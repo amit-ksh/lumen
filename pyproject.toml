@@ -1,0 +1,36 @@
+[project]
+name = "mediguard-workspace"
+version = "0.0.0"
+requires-python = "==3.13.*"
+dependencies = []
+
+[tool.uv.workspace]
+members = ["apps/api"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+testpaths = ["apps/api/tests", "tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+
+[dependency-groups]
+dev = [
+    "detect-secrets==1.5.0",
+    "httpx==0.28.1",
+    "httpx2==2.16.0",
+    "mypy==2.4.1",
+    "pip-audit==2.10.1",
+    "pytest==9.2.0",
+    "pyyaml==6.0.3",
+    "ruff==0.17.3",
+]

@@ -1,0 +1,93 @@
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+:root {
+  color-scheme: light;
+  --canvas: #f5f7f5;
+  --ink: #172b25;
+  --green: #246c48;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font:
+    400 15px/1.7 "Plus Jakarta Sans",
+    system-ui,
+    sans-serif;
+}
+.bootstrap {
+  max-width: 720px;
+  padding: 72px 32px;
+  margin: auto;
+}
+.brand-icon {
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+  color: var(--green);
+  background: #e5f0e7;
+  border-radius: 20px;
+}
+h1 {
+  font-size: 40px;
+  letter-spacing: -0.03em;
+  margin-bottom: 4px;
+}
+h2 {
+  font-size: 25px;
+  letter-spacing: -0.025em;
+  margin-top: 36px;
+}
+p {
+  max-width: 65ch;
+  color: #53665d;
+}
+.notice {
+  margin-top: 28px;
+  padding: 12px 16px;
+  background: #e5f0e7;
+  border-radius: 10px;
+  color: #246c48;
+}
+.primary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 10px 18px;
+  background: var(--green);
+  border-radius: 10px;
+  color: white;
+  text-decoration: none;
+  font-weight: 600;
+  margin: 12px 0;
+}
+.primary-link:hover {
+  background: #1d583b;
+}
+:focus-visible {
+  outline: 3px solid #805000;
+  outline-offset: 4px;
+}
+.small {
+  font-size: 13px;
+  margin-top: 28px;
+}
+::selection {
+  background: #d7e9db;
+  color: #172b25;
+}
+@media (max-width: 600px) {
+  .bootstrap {
+    padding: 36px 22px;
+  }
+  h1 {
+    font-size: 32px;
+  }
+}

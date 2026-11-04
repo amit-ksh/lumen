@@ -1,0 +1,87 @@
+"""Small cross-platform task interface; no shell interpolation or reset commands."""
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main() -> int:
+    tasks = (
+        "doctor",
+        "infra-up",
+        "infra-down",
+        "api",
+        "web",
+        "test",
+        "lint",
+        "build",
+        "db-migrate",
+        "seed-demo",
+        "zeek-replay",
+        "forwarder",
+        "test-e2e",
+    )
+    parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
+    parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
+    args = parser.parse_args()
+    if args.task in {"db-migrate", "seed-demo", "zeek-replay", "forwarder"}:
+        print("error: not_implemented")
+        print('help: "See docs/implementation-state.md for the next implementation issue."')
+        return 2
+    local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
+    uv = str(local_uv) if local_uv.exists() else "uv"
+    compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
+    commands = {
+        "doctor": [[sys.executable, "scripts/doctor.py"]],
+        "infra-up": [compose + ["up", "-d", "--wait"]],
+        "infra-down": [compose + ["stop"]],
+        "api": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "uvicorn",
+                "mediguard_api.main:app",
+                "--host",
+                "127.0.0.1",
+                "--port",
+                "8000",
+            ]
+        ],
+        "web": [["pnpm", "dev"]],
+        "test": [[uv, "run", "--locked", "pytest"]],
+        "lint": [
+            [uv, "run", "--locked", "ruff", "check", "."],
+            [uv, "run", "--locked", "ruff", "format", "--check", "."],
+            [uv, "run", "--locked", "mypy", "apps/api/src", "scripts"],
+            ["pnpm", "lint"],
+            ["pnpm", "typecheck"],
+        ],
+        "build": [["pnpm", "build"]],
+        "test-e2e": [["pnpm", "test:ui"]],
+    }
+    for command in commands[args.task]:
+        executable = shutil.which(command[0])
+        if executable is None:
+            print("error: required_tool_missing")
+            print('help: "Run python scripts/doctor.py and follow the environment guide."')
+            return 1
+        try:
+            result = subprocess.run([executable, *command[1:]], cwd=ROOT, check=False)
+        except OSError:
+            print("error: task_start_failed")
+            return 1
+        if result.returncode:
+            return result.returncode
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

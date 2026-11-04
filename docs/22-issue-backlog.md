@@ -136,6 +136,7 @@ Existing IDs/priorities remain unchanged. Status/evidence is maintained in [impl
 | MG-102 | P2 | Managed secrets and production access operations | MG-086/087; rotation/recovery/enrollment tests |
 | MG-103 | P2 | Formal incident response, support and DR | MG-067/101; owners, vulnerability policy, exercised recovery and defined RPO/RTO |
 | MG-104 | P2 | Regulatory/QMS and conditional vendor integration gates | Intended-use/jurisdiction and independent assessment; device-side changes need explicit new approval/ADR |
+| MG-105 | P0 | Update deprecated ESLint baseline once Next plugin peers support the new major | Before CP9; retain React/accessibility/import checks, test compatible upgrade, dependency audit |
 
 ## Definition of Ready (continued)
 

@@ -1,0 +1,40 @@
+# Developer environment and verification
+
+Initial supported route: native Windows/PowerShell at this repository, Docker Desktop Linux engine, Node 24.22.2, pnpm 10.33.4, Python 3.13.18 and uv 0.13.7. WSL2 Ubuntu 26.04.1 is available for later sensor work. Existing global defaults are preserved; project Volta pins select Node locally. Dependencies resolve into committed `pnpm-lock.yaml` and `uv.lock`. Source evidence and actual checks are in [state](implementation-state.md).
+
+PostgreSQL image: `postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81`. Docker readiness and both API health endpoints were exercised successfully. `.env` is ignored and contains generated local-only secrets. Use `pnpm exec node --version` to confirm the script runtime: pnpm's launcher may report the user's global Node 22, while `useNodeVersion` selects 24.22.2 for project scripts.
+
+ESLint 9.39.5 is temporarily retained because the current Next React/accessibility/import plugins do not declare ESLint 10 compatibility. This deprecated development-tool constraint is tracked as MG-105; it must be revisited before release. A moderate minimatch advisory found during setup was fixed with a narrow `@typescript-eslint/typescript-estree>minimatch` override to 11.0.1. Lint/types and the dependency scan were rerun; no known JavaScript vulnerabilities remained. Python locked dependencies also passed pip-audit. No scanner proves absence of vulnerabilities.
+
+Secret scanning uses detect-secrets 1.5.0 on Git-tracked and nonignored source. It skips binary media/font/icon assets and only filters pnpm's exact parsed SHA-512 integrity field in `pnpm-lock.yaml`; a test proves unrelated filenames, token keys and additional content are not excluded. Nonfunctional documentation placeholders and an intentionally invalid short-secret test input carry local comments. No entire source/lockfile or secret detector is disabled.
+
+## First run
+
+Install the exact toolchain using official distributions. This workstation uses project-local uv at `.tools/uv/bin/uv.exe`, installed with `python -m pip install --target .tools/uv uv==0.13.7`; other systems may put the same uv version on PATH. Volta users can `volta fetch node@24.22.2` without changing their global default.
+
+```powershell
+pnpm install --frozen-lockfile
+.tools/uv/bin/uv.exe sync --locked --all-packages
+python scripts/bootstrap_env.py
+python scripts/mg.py doctor
+python scripts/mg.py infra-up
+```
+
+The bootstrap creates local random secrets without printing them; an existing `.env` is preserved. Do not paste generated values into issues or commits. Start API and web in separate terminals:
+
+```powershell
+python scripts/mg.py api
+python scripts/mg.py web
+```
+
+API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` has `stage: bootstrap`: it proves DB connectivity only until MG-011 adds schema-version checks. No domain endpoint is implemented by this checkpoint. Same-origin `/api/v1` forwarding is configured for later authenticated APIs.
+
+## Commands and pending capabilities
+
+`python scripts/mg.py --help` and `make help` list local tasks. `infra-down` stops services and preserves the named database volume. `test`, `lint`, `build`, and `test-e2e` run installed checks. There is no reset/drop-volume command. `db-migrate`, `seed-demo`, `zeek-replay` and `forwarder` intentionally fail with `not_implemented` until their issues land; do not report a full demo based on this scaffold. Make `dev` explains the two-terminal workflow.
+
+Existing [setup document](05-environment-setup.md) remains the broader target. This record takes precedence for the currently verified host route and executable command interface. No Zeek/live-capture compatibility, QNX support, auth/tenant guarantee or production readiness is established by successful boot. Exact PostgreSQL digest is recorded after the pull and verified by Compose readiness.
+
+## Testing and release limits
+
+Unit tests cover configuration boundary rejection and safe health errors. The initial browser checks cover only the current mockup/scaffold. Full migrations, auth/tenant, detection regression, container release/SBOM and restore evidence remain tracked by CP5–9. Starter CI should run locked install, lint/type checks, unit tests, browser accessibility, build and dependency/secret scans; release gates expand with actual features. Do not silently replace blocked checks with passing placeholders.

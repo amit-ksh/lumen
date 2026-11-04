@@ -1,0 +1,28 @@
+{
+  "name": "mediguard",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.33.4",
+  "engines": {
+    "node": "24.22.2"
+  },
+  "volta": {
+    "node": "24.22.2",
+    "pnpm": "10.33.4"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @mediguard/web dev",
+    "build": "pnpm --filter @mediguard/web build",
+    "lint": "pnpm --filter @mediguard/web lint",
+    "typecheck": "pnpm --filter @mediguard/web typecheck",
+    "format": "prettier --write package.json pnpm-workspace.yaml apps/web/src references/mediguard-dashboard.html",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web/src references/mediguard-dashboard.html",
+    "test:ui": "playwright test",
+    "doctor": "python scripts/doctor.py"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.64.1",
+    "prettier": "3.9.10"
+  }
+}
