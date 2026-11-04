@@ -115,4 +115,28 @@ Preserve IDs when mirrored into GitHub/Linear. P0 = MVP blocker; P1 = post-MVP; 
 
 ## Definition of Ready
 
+## Audit additions and checkpoint status (5 November 2026)
+
+Existing IDs/priorities remain unchanged. Status/evidence is maintained in [implementation state](implementation-state.md), with dependency order in [roadmap](28-implementation-roadmap.md). “Planned” is not acceptance.
+
+| ID | Priority | Issue | Dependencies / acceptance |
+|---|---|---|---|
+| MG-090 | P0 | Source sessions and replay identity | MG-010/011/024; ownership, fresh Zeek UID replay, stable manifest record keys, conflict tests |
+| MG-091 | P0 | Transactional detection outbox and worker recovery | MG-011/012/035; crash/concurrent retry produces one logical result |
+| MG-092 | P0 | Time/history/replay correctness suite | MG-023/040/043; synthetic clock, historical revisions, lateness/skew boundaries and ordering |
+| MG-093 | P0 | Observable latency/visibility instrumentation | MG-033/037/045; commit-to-alert separated from source/log/receive delays; no false live claims |
+| MG-094 | P0 | Complete resource lifecycle/API role matrix | MG-020/021/062; users/settings/mappings/archive/incident lifecycle, tenant/CSRF/concurrency tests |
+| MG-095 | P0 | Convert prompts and add domain implementation skills | MG-001; discoverable validated project skills and maintained prompt pointers |
+| MG-096 | P0 | Adapt supplied UI reference to MediGuard | MG-001; light Hugeicons mockup, responsive/keyboard states, safe monitoring copy |
+| MG-097 | P1 | Saved filters and richer incident notes | MG-054/082; bounded safe content, tenant-scoped persistence and accessibility |
+| MG-098 | P1 | Additional volume/identity deterministic rules | MG-047/081; versioned thresholds and positive/negative synthetic scenarios |
+| MG-099 | P1 | Extended load/resilience/observability | MG-093; measured replay, disk/DB restart/outage and capacity limits |
+| MG-100 | P2 | DNS/DHCP/LLDP and biomed adapter coverage | MG-080/081/085; approved contracts, privacy, passive-only boundary |
+| MG-101 | P2 | Customer appliance, HA/fleet and packaging | CP9; signed updates, capture approval, capacity/failover proof |
+| MG-102 | P2 | Managed secrets and production access operations | MG-086/087; rotation/recovery/enrollment tests |
+| MG-103 | P2 | Formal incident response, support and DR | MG-067/101; owners, vulnerability policy, exercised recovery and defined RPO/RTO |
+| MG-104 | P2 | Regulatory/QMS and conditional vendor integration gates | Intended-use/jurisdiction and independent assessment; device-side changes need explicit new approval/ADR |
+
+## Definition of Ready (continued)
+
 Each issue needs stable ID, scope, requirement links, dependencies, acceptance criteria, test approach, data/security impact, UI copy impact and ADRs. Any new data collection, external egress, device control or regulatory claim requires privacy/security/regulatory review before implementation.

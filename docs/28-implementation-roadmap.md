@@ -1,0 +1,66 @@
+# Implementation roadmap and retained feature ledger
+
+Updated 5 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
+
+## Dependency-ordered checkpoints
+
+| Checkpoint | Sprint / issues | Depends on | Exit evidence |
+|---|---|---|---|
+| CP0 supplied baseline | 0 / MG-001 | Original inventory | Supplied pack/references preserved in Git |
+| CP1 reviewed plan | 0 / MG-001, MG-090–094 | CP0 | Three desk reviews, conflict decisions, all FR/NFR and feature commitments mapped |
+| CP2 project skills | 0 / MG-095 | CP1 | Five prompt conversions and essential domain skills validate; original prompts route to maintained skills |
+| CP3 environment | 0 / MG-002–005 | CP1 | Exact pins/lockfiles, doctor, PostgreSQL health, API live/ready, web build, initial CI; limitations recorded |
+| CP4 UI reference | 0 / MG-096 | CP1 | Light interactive monitoring mockup, Hugeicons, desktop/mobile/keyboard/accessibility review |
+| CP5 foundation/access | 1–2 / MG-010–015, MG-020–026, MG-062/094 | CP3 | Real PostgreSQL migrations, composite tenant FKs, hashed credentials, RBAC/session/CSRF, immutable audit, deterministic seed |
+| CP6 replay pipeline | 3 / MG-030–037, MG-090–092 | CP5 | Source ownership, bounded schemas, indexed ACK, restart/rotation/response-loss tests, duplicate replay, transactional outbox |
+| CP7 baseline/rules | 4 / MG-040–047, MG-091–093 | CP6 | Historical config, four rules, positive/negative/boundary scenarios, crash/concurrency/late-event evidence |
+| CP8 analyst experience | 5 / MG-050–057, MG-094 | CP4 + CP7 | All P0 screens use authorized APIs; notes/status/baselines audited; edge states; accessibility/XSS checks |
+| CP9 P0 release | 6 / MG-060–065; local MG-067 rehearsal | CP8 | Every P0 requirement; repeated 1,000-event demo; measured >=20 records/s and <=5s post-commit; scans/SBOM/restore |
+| CP10 retained P1 | 7–8 / MG-066/067, MG-070–082, MG-097–099 | CP9 + specific gates | AI, export/filters/notes, identity, retention, resilience; DNS remains gated by authorized boundary review |
+| CP11 retained P2 | 8+ / MG-083–089, MG-100–104 | Relevant P1 + external gates | Enterprise adapters/access/PKI, multi-tenant UX, WORM, appliance/HA, assessed production lifecycle |
+
+Within CP5: tenant/audit schema → sessions → inventory/mappings/sensors → baseline schema. Within CP6: source sessions/acceptance → outbox recovery → forwarder. Within CP7: historical snapshots → predicates → grouping → timer/recovery. Do not expose unauthenticated data while building a vertical slice. Commit each independently completed increment and each checkpoint with actual evidence; never bundle unfinished work to claim completion.
+
+## Implementation contracts and missing surfaces
+
+[ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) fixes replay identity, indexed outcomes, checkpoints, snapshots, windows and durable jobs. Generate frontend types from FastAPI OpenAPI and check drift. Composite tenant FKs cover all nested resources including notes, evidence, credentials and jobs. PostgreSQL integration tests are mandatory for locks/constraints; SQLite is not a substitute.
+
+Schema increments: tenancy/users/sessions/audit → devices/segments/mapping revisions/sensors → source sessions/events/outbox → baseline revisions/evaluations/alerts/evidence/incidents/notes/history → retention/AI/export. Every migration tests empty and prior-schema upgrade. No automatic migration/reset of shared environments.
+
+RBAC: viewer reads approved inventory/sensor summaries/alerts/incidents; analyst additionally reads raw metadata and writes notes/status; admin additionally manages users/devices/sensors/baselines/settings/audit. Every list/detail/nested write tests missing auth, wrong role, cross-tenant access and foreign-parent references. IDs, cursors and worker bodies confer no authority. Use row versions/If-Match and 409 for competing edits. Incident resolution requires a human reason; reopen is explicit. Archive referenced inventory rather than cascade-delete evidence. User deactivation revokes sessions. Token rotation atomically invalidates old credentials; replies use no-store.
+
+Add explicit source-session, user lifecycle, mapping revision, settings allowlist, incident create/attach/reopen/assignment and inventory archive endpoints under MG-090/094. Baseline publish/retire creates immutable revisions. Audit verification GET is read-only; a verification job uses POST. No endpoint or UI offers device control.
+
+## Full retained feature ledger
+
+| Existing commitment | Issues / checkpoint | Preserved gate |
+|---|---|---|
+| Three fictional profiles, inventory/static identity | MG-014/022/023/051; CP5/8 | Synthetic, effective-dated and segment-scoped |
+| Sensor registry, one-time token/rotation/revoke, heartbeat/coverage | MG-024–026/037/044/052; CP5–8 | Credential-derived identity, hash-only secrets |
+| Zeek JSONL, canonical events, replay/forwarder/simulator | MG-030–037/090–092; CP6 | Strict metadata profile, verified Zeek provenance separately from fixture mode |
+| Peer/service baseline; NET-001/002/003 and SYS-001 | MG-040–047; CP7 | Nullable actual service; port/transport fully retained; deterministic versions |
+| Overview, inventory/detail, sensors, alerts/detail, incidents, baselines, audit, settings | MG-050–057/094; CP8 | Light UI; real authorized APIs and edge states |
+| Notes/status/assignment; application audit chain | MG-054/062/094; CP5/8 | Human disposition, immutable history; privileged-rewrite limitation |
+| Analyst/admin/viewer access | MG-020/021/094; CP5 | CSRF/session/tenant/object tests |
+| Optional AI facts/hypotheses/checks/drafts | MG-070–075; CP10 | Off by default, minimized evidence, provider review, no model actions |
+| DNS metadata/SNI when observable; DNS rule | MG-080; CP10 | Retained; explicit new ADR/authorization for L7 payload inspection before implementation |
+| DHCP/ARP identity and identity-change signals | MG-081/098; CP10 | Passive approved adapter, ambiguity/time/segment tests |
+| CSV export, saved filters, richer notes | MG-082/097; CP10 | Bounded tenant exports, formula escaping and safe rich text |
+| Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection |
+| Retention/deletion, observability, backup/restore | MG-066/067/093/099; CP9/10 | Evidence pinning/audit epochs; minimum local restore before P0 release |
+| OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Versioned mapping; explicit destination authorization |
+| CMMS/biomed, NAC, DNS/DHCP, LLDP integrations | MG-085/100; CP11 | Customer contracts/privacy/security and passive data |
+| Managed multi-tenant onboarding/admin | MG-089; CP11 | DB/API isolation already required in CP5 |
+| Customer Linux appliance, HA/fleet/packaging | MG-101; CP11 | Capture approvals, signed updates, capacity/DR proof |
+| PKI/mTLS, SSO/MFA and managed secrets | MG-086/087/102; CP11 | Enrollment/revocation/recovery/rotation tests |
+| WORM/external anchoring | MG-088; CP11 | Independent anchor and verification |
+| Formal incident response/DR/vulnerability handling | MG-102/103; CP11 | Named owners, support policy, tested RPO/RTO |
+| Regulatory impact/QMS/independent conformity | MG-104; CP11 | Qualified jurisdiction/intended-use review; no self-certification |
+| Optional QNX lab traffic source | OD-005; CP6+ | Optional, never prerequisite |
+| Future device-side QNX/vendor integration | MG-104; separate conditional track | Existing explicit authorization + new ADR + safety/change-control gate |
+
+## Verification and completion
+
+For each increment run relevant formatting/lint/types, unit/domain, actual PostgreSQL integration/migrations, detection, auth/tenant, dependency/secret and build checks. UI adds browser/keyboard/accessibility/XSS verification. Release adds container scan, SBOM, restore and repeated demo. Scaffold smoke tests never count as auth/detection acceptance. Record failed/unrun gates with next issues.
+
+P0 release is CP9, not completion of the entire retained feature set. Full completion requires agreed acceptance for all required work; external gates remain visible. No feature is removed to make a completion claim. Routine decisions proceed without waiting for the unavailable user, while existing boundary approvals remain enforced.

@@ -24,3 +24,17 @@ Initial qualitative ratings for prototype; review every sprint and whenever data
 | R-018 | Production capture without hospital approval | Low / Critical | Isolated-lab-only demo boundary and deployment checklist | P0 / Product |
 
 A risk is not closed merely because a mitigation issue exists. Record owner, status, residual risk and evidence for closure.
+
+## Audit additions
+
+All below are open until executable evidence exists; design decisions alone do not close them.
+
+| ID | Risk | Likelihood / impact | Mitigation / proof | Priority / owner |
+|---|---|---|---|---|
+| R-019 | Crash/concurrent retries lose or duplicate detection | Medium / High | Transactional outbox, unique consequences; crash/concurrency tests MG-091 | P0 / Backend |
+| R-020 | Default Zeek L7 analyzers cross payload boundary | High / High | ADR-0010 minimal profile; loaded-analyzer/sentinel verification before live use | P0 / Sensor |
+| R-021 | ACK/checkpoint error silently skips metadata | Medium / High | Indexed post-commit outcomes, atomic contiguous checkpoint, disk/outage tests MG-036 | P0 / Sensor |
+| R-022 | Historical config/time changes reinterpret evidence | High / High | Immutable revisions, explicit synthetic/event clocks, late/skew boundaries MG-092 | P0 / Backend |
+| R-023 | Concurrent audit writes fork chain | Medium / High | Transaction + chain-head lock; concurrent append and truncation-limit tests MG-062 | P0 / Backend |
+| R-024 | Scaffold/visual demo mistaken for release assurance | Medium / High | State ledger, planned vs verified traceability, release gates and synthetic labels | P0 / Product |
+| R-025 | Source logging delay masks long-lived flows | High / Medium | Source/receive/commit lag shown separately; commit target never advertised as capture target | P0 / Sensor |

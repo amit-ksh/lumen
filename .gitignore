@@ -1,0 +1,25 @@
+# Local secrets and private runtime state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.tools/
+.venv/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+data/generated/
+artifacts/
+.DS_Store
+Thumbs.db

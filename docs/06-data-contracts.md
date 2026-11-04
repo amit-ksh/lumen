@@ -2,6 +2,8 @@
 
 These are conceptual contracts to implement as Pydantic schemas, SQL constraints, OpenAPI schemas and frontend types. Keep field names/enums synchronized; do not expose ORM objects directly.
 
+[ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) is authoritative for replay identity, timestamp precision, indexed batch outcomes, checkpoints, immutable historical references and durable evaluation. Executable schemas add `source_session_id`, `fingerprint_version`, `stable_record_key`, `capture_segment_id`, `mapping_revision_id`, `baseline_revision_id` and evaluation time quality where applicable. Referenced tenant resources require composite tenant foreign keys. Zeek UID alone is not stable replay identity.
+
 ## Canonical network event
 
 | Field | Type | Notes |

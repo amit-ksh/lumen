@@ -6,6 +6,8 @@ Zeek is the primary MVP network metadata engine. Do not build a custom packet pa
 
 ## MVP source
 
+[ADR-0010](adr/ADR-0010-strict-metadata-sensor-profile.md) requires disabling application payload analyzers, not merely unwanted logs. Live support stays unverified until the exact minimal profile passes analyzer/sentinel checks. conn.log can appear only after connection termination/timeout; post-commit detection latency is distinct from capture-to-alert delay. Fixture mode states its actual provenance.
+
 - `conn.log` in JSON format.
 - `dns.log` disabled by default because hostnames/queries can reveal sensitive information and are unnecessary for first end-to-end demo.
 - No packet payload retention or forwarding.

@@ -2,6 +2,8 @@
 
 ## Principles
 
+[ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) fixes v1 predicates/defaults, late/skew handling, grouping and heartbeat episodes. It resolves the ambiguities below: no active baseline is a configuration gap; NET-003 uses event time only; receive-time fallback is restricted to labelled temporal views. Service remains nullable under [ADR-0010](adr/ADR-0010-strict-metadata-sensor-profile.md).
+
 - Deterministic, version-controlled, reproducible rules.
 - Each alert explains its exact predicate and references event IDs.
 - A match is an investigative signal, not proof of attack.

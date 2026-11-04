@@ -2,6 +2,8 @@
 
 These are ordered engineering phases, not date-based commitments. Extend/split as needed. Do not compress quality gates to meet arbitrary time limits.
 
+[Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
+
 ## Sprint 0 — Discovery, repository audit and environment
 
 **Goal:** establish baseline and reproducible developer environment.

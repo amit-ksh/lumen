@@ -45,4 +45,6 @@ FastAPI OpenAPI is the contract source. Exact route spelling can change during i
 
 ## API requirements
 
+Missing P0 surfaces are tracked by MG-090/MG-094: sensor-auth source-session registration, admin user lifecycle/session revocation, settings allowlist, mapping revisions/inventory archive, incident create/attach/reopen/assignment and baseline revision publish/retire. Use optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification GET is read-only; requesting a verification job uses POST. Ingestion implements indexed transactional outcomes from ADR-0009. Freeze exact spelling in generated OpenAPI during implementation.
+
 Every endpoint declares role and tenant scope. IDs are opaque; user-supplied IDs never confer access. Lists are paginated/capped. Mutations validate state transitions and write audit in same transaction where feasible. Ingestion response reports accepted/duplicate/rejected counts without echoing secrets/raw sensitive request. Use request IDs and safe error codes.

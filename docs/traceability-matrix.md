@@ -2,6 +2,48 @@
 
 Update as implementation lands.
 
+## Complete requirement coverage after repository audit
+
+Status at audit: every row is planned/unimplemented. Evidence must be linked here as work lands; a mockup or scaffold smoke test does not satisfy application acceptance. ADR-0009/0010/0011 refine the existing contracts without removing requirements.
+
+| Requirement | Issues / checkpoint | Required verification |
+|---|---|---|
+| FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |
+| FR-002 | MG-024/025; CP5 | One-time token/no-store, hash-only persistence and redaction |
+| FR-003 | MG-026/037; CP5/6 | Credential-derived server heartbeat and time boundary |
+| FR-004 | MG-033/090; CP6 | Body spoof/source-session foreign-owner rejection |
+| FR-005 | MG-031/032/036; CP6 | JSONL-to-DB, partial lines/rotation/outage/disk full |
+| FR-006 | MG-035/090/091; CP6/7 | Lost response, duplicate/fresh replay, worker crash/concurrency |
+| FR-007 | MG-034/092; CP6 | Decimal source precision, UTC/receive separation, skew |
+| FR-008 | MG-023/092; CP5/7 | Segment/time-bound static, zero/multiple mappings |
+| FR-009 | MG-040/055; CP7/8 | Rationale, immutable version/effective time and concurrency |
+| FR-010 | MG-041; CP7 | NET-001 positive/negative/config-gap/history tests |
+| FR-011 | MG-042; CP7 | NET-002 port/transport, nullable service and near miss |
+| FR-012 | MG-043/092; CP7 | Threshold/window/late/duplicate/order boundaries |
+| FR-013 | MG-044; CP7 | Enrollment/stale/recovery/new episode; telemetry-gap copy |
+| FR-014 | MG-045/047; CP7 | Rule version and immutable evidence/config references |
+| FR-015 | MG-053/054; CP8 | Bounded filters/list/detail, roles/tenant, browser flow |
+| FR-016 | MG-054/094; CP8 | Human reason/note/status/reopen, immutable audited history |
+| FR-017 | MG-050–052; CP8 | Capture/identity/heartbeat and stale/unknown/empty states |
+| FR-018 | MG-062/094; CP5/8 | Sensitive mutation + audit transaction; concurrent chain |
+| FR-019 | MG-013/021; CP5 onward | Every resource read/write/nested FK/cursor/job tenant negative |
+| FR-020 | MG-014/031/096; CP4/6 | Reviewed fictional fixtures and visible synthetic banner |
+| FR-021 | MG-070–075; CP10 | Allowlist, claim validator, injection/provider failure/AI off |
+| FR-022 | MG-080; CP10 gated | Enrichment preserves existing event identity; privacy/boundary approval |
+| FR-023 | MG-082; CP10 | Formula/CSV escaping, size/auth/tenant/rate limit |
+| NFR-001 | MG-002–005; CP3/9 | Locked new-machine installation, doctor and repeated clean setup |
+| NFR-002 | MG-033/061; CP6/9 | Pre-parse body/batch/line bounds incl chunked; malformed/auth negatives |
+| NFR-003 | MG-030/063/070; CP6/10 | Analyzer policy, allowlist, no raw row/DLQ/log/AI payload |
+| NFR-004 | MG-005/063/064; CP3/9 | Secret scanner, redaction and credential tests |
+| NFR-005 | MG-020/021; CP5 | Adaptive password hash, session rotation/expiry/revoke, cookie/CSRF |
+| NFR-006 | MG-061/094; CP8/9 | Maximum page/batch/export, stable cursor and RBAC |
+| NFR-007 | MG-057/096; CP4/8 | Keyboard/focus, semantic labels, contrast and edge states |
+| NFR-008 | MG-093/099; CP9/10 | Hardware/dataset/version p50/p95 and >=20/s, <=5s post-commit |
+| NFR-009 | MG-067; CP9/10 | Disposable DB backup/restore rehearsal with recovery evidence |
+| NFR-010 | MG-002/030/064/065; CP3/9 | Exact pins/locks, frozen install, tested image digest/SBOM |
+| NFR-011 | MG-066; CP10 | Entity policy, evidence pinning, deletion verification/audit epochs |
+| NFR-012 | MG-062; CP5/9 | Canonical chain, concurrent append, alteration/missing entry and limitation |
+
 | Requirement/risk | Implementation area | Verification | Documentation |
 |---|---|---|---|
 | FR-002, FR-004, TH-001 | Sensor auth/ingestion | Spoofed sensor ID, revoked token, body ID tampering | `06-data-contracts`, `08-sensor-zeek`, `10-security-threat-model` |

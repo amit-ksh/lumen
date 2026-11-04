@@ -19,4 +19,8 @@ Resolve when needed; do not block the first vertical slice on enterprise decisio
 
 ## ADR triggers
 
+## Audit decisions, 5 November 2026
+
+OD-001 resolved: supplied repository was planning-only. Native Windows at the existing path plus Docker Desktop is the initial developer route; WSL2 Ubuntu 26.04.1 exists for Linux sensor work (ADR-0011). Node 24 LTS, pnpm 10.33.4 and Python 3.13/uv 0.13.7 are selected; exact patches and lockfile evidence go in implementation state. OD-002/003 remain open until Zeek/profile and generated fixture validation. OD-004 remains replay-default; OD-005 is optional. OD-006–012 retain their original external/review gates. ADR-0009 resolves replay/window/concurrency defaults; ADR-0010 makes the DNS/payload boundary explicit without removing that planned feature.
+
 Create/update ADR before changing agentless decision; adding device control; enabling payload capture; collecting new personal/health data; external AI egress; changing event identity/dedupe; changing tenancy/auth; swapping Zeek/Suricata; active network scanning; or claiming standards/regulatory conformity.
