@@ -49,6 +49,14 @@ As applicable, every change must pass formatting/lint, static/type checks, unit 
 
 ## Codex completion report
 
+## Project skills and continuation
+
+Discoverable project skills are in `.agents/skills/`. Use `mediguard-audit`, `mediguard-implement`, `mediguard-feature-plan`, `mediguard-release-review` and `mediguard-scenario` for the converted prompt workflows. Domain skills: `mediguard-ingestion`, `mediguard-database-auth`, `mediguard-detection`, `mediguard-ui`, `mediguard-environment`, `mediguard-ai`; load the one relevant to the current increment. Original `prompts/` files remain entry points.
+
+Read `docs/implementation-state.md` when continuing this goal; dependency and feature commitments live in `docs/28-implementation-roadmap.md`. The user requests autonomous routine decisions while unavailable and a commit after each completed checkpoint. Preserve user changes and record actual verification before committing. Existing boundary approval requirements still apply.
+
+## Codex completion report (continued)
+
 Report: scope and requirement/ADR links; files inspected; implementation plan; files changed; commands/tests actually run and results; remaining risks/limitations; docs/traceability updates; next issue IDs.
 
 Any request that conflicts with product boundaries requires explicit user approval and a new ADR before implementation. Do not silently reinterpret scope.

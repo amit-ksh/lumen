@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mediguard Environment"
+  short_description: "Prepare or diagnose the MediGuard pinned Windows/WSL/Docker"
+  default_prompt: "Use $mediguard-environment for the selected MediGuard task."

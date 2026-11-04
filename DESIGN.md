@@ -1,0 +1,23 @@
+# MediGuard interface system
+
+Derived from the supplied Mediq reference and the user's pinned light-dashboard direction. Mode: Operate. Primary workflow: find the signal, inspect evidence, record a human decision.
+
+## Visual authority
+
+Warm white/very light sage canvas, white panels, dark green-black text, restrained green navigation/actions, amber uncertainty and muted red for material warning/error. Preserve light mode even when the OS requests dark. No clinical screens or green “all devices secure” state. Reference: `references/Mediq – UI Mockup & Design System.html`; active adaptation: `references/mediguard-dashboard.html` once CP4 lands. Preserve the original file for comparison.
+
+## Tokens
+
+Canvas #f5f7f5; panel #ffffff; ink #172b25; secondary #53665d; line #dce4de; green #246c48; green-soft #e5f0e7; amber #805000 on #fff0d2; red #9d3333 on #fae9e5. Validate text at 4.5:1 and nontext/focus at 3:1. Body 14px/1.55; table 13px minimum; headings 28–32px with -0.025em tracking. Prefer supplied Plus Jakarta Sans, self-hosted when used; safe system fallback for offline files. Numerals tabular; endpoints use monospace only where it helps parsing.
+
+Spacing base 4px; related controls 8–12px; panel padding 24px; major regions 24–32px. Panel radius 16px, input/control 10px, small status pills fully rounded. Use borders for operational surfaces and a soft offset shadow only for floating menus/dialogs.
+
+## Icons and interaction
+
+Hugeicons free stroke icons, 24px navigation/actions and 36–44px summary/section symbols. Use one consistent stroke weight, decorative icons aria-hidden, and real labels for controls. Large icons complement readable text rather than replacing it. Buttons have 44px touch targets, visible focus, hover and disabled states.
+
+The overview uses a clear navigation shell, scoped inventory/incident/sensor summaries, a central investigative alert table, and a visibility/identity side panel. Detail is an inline section/drawer with a clear back path and labelled evidence. Severity, evidence confidence, identity confidence, time quality and analyst status each have a distinct label.
+
+## Responsive and states
+
+At narrow widths stack regions, preserve reading order and use a bounded horizontal scroll for data tables. Never hide evidence or confidence to make the layout fit. Navigation wraps or scrolls accessibly. Include loading/empty/error/stale/unknown/unauthorized and no-baseline/no-coverage states. Reduced motion disables decorative transitions. Synthetic static values and mock actions are explicitly labelled; active mocks never pretend to call the backend.

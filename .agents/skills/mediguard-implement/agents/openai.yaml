@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mediguard Implement"
+  short_description: "Implement a selected MediGuard issue or sprint increment"
+  default_prompt: "Use $mediguard-implement for the selected MediGuard task."

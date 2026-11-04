@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mediguard Scenario"
+  short_description: "Author deterministic synthetic MediGuard detection scenarios"
+  default_prompt: "Use $mediguard-scenario for the selected MediGuard task."

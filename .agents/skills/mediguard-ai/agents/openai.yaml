@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mediguard Ai"
+  short_description: "Implement MediGuard optional evidence-grounded AI summaries"
+  default_prompt: "Use $mediguard-ai for the selected MediGuard task."

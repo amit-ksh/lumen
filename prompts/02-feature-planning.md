@@ -1,7 +1,3 @@
-# Codex Prompt 02 — Plan a New Feature
+# MediGuard — mediguard-feature-plan
 
-Evaluate the requested MediGuard feature against product scope and accepted ADRs. Do not code immediately.
-
-Return: user problem/outcome; scope and non-goals; P0/P1/P2; impacted components/contracts/API/UI; threat/privacy/regulatory impact and new data flows; acceptance criteria/tests; dependencies/migration/operations; ADR need; backlog issues.
-
-Flag any proposal that adds device control, clinical decision-making, payload capture, real patient data, process-level QNX claims or external AI egress without explicit approval and documented risk review.
+Use `$mediguard-feature-plan` from [the project skill](../.agents/skills/mediguard-feature-plan/SKILL.md). This file remains a compatible entry point; the skill is the maintained workflow. Read `AGENTS.md` and `docs/implementation-state.md` first.

@@ -6,7 +6,8 @@ Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.m
 
 - CP0 complete: supplied 49 files preserved in `da9548d`. Initial limited secret-pattern search had no matches; no full scanner had run.
 - CP1 complete: three desk review passes, conflict register, full roadmap and ADR-0009/0010/0011 prepared. Local Markdown link check passed; all 35 FR/NFR IDs mapped; `git diff --check` passed. Runtime verification of these designs remains pending.
-- CP2–4 in progress: skills, environment and light monitoring mockup.
+- CP2 complete: 11 discoverable project skills created; all 11 passed the skill-creator `quick_validate.py` validator. Five original prompts now point to maintained workflows; AGENTS.md routes skills. PRODUCT.md/DESIGN.md capture the user's delegated, light reference direction. `git diff --check` passed. Behavioral proof still comes from using the skills on real implementation increments.
+- CP3–4 in progress: environment and light monitoring mockup.
 - CP5 onward not implemented. No application feature acceptance has passed at this point.
 
 ## Scheduler and Git

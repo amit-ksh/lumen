@@ -1,5 +1,3 @@
-# Codex Prompt 04 — Add a Detection Scenario
+# MediGuard — mediguard-scenario
 
-Add a deterministic synthetic scenario. Read `docs/07-detection-and-correlation.md` and `docs/09-simulator-scenarios.md`.
-
-Provide scenario ID, synthetic topology, source Zeek records, expected normalized events, identity confidence, alerts/non-alerts, timestamps, duplicate/replay behaviour and cleanup. Add positive, negative, boundary, unknown-identity and duplicate tests. Never use real patient/customer captures. Do not claim process visibility from network data. Update catalogue and traceability.
+Use `$mediguard-scenario` from [the project skill](../.agents/skills/mediguard-scenario/SKILL.md). This file remains a compatible entry point; the skill is the maintained workflow. Read `AGENTS.md` and `docs/implementation-state.md` first.

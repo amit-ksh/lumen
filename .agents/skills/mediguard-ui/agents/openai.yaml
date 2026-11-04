@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mediguard Ui"
+  short_description: "Build or review MediGuard light monitoring screens using the"
+  default_prompt: "Use $mediguard-ui for the selected MediGuard task."
