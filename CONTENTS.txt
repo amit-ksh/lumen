@@ -44,7 +44,6 @@ apps/web/README.md
 apps/web/eslint.config.mjs
 apps/web/next.config.ts
 apps/web/package.json
-apps/web/pnpm-workspace.yaml
 apps/web/public/file.svg
 apps/web/public/globe.svg
 apps/web/public/next.svg
@@ -87,6 +86,7 @@ docs/27-repository-audit-and-plan.md
 docs/28-implementation-roadmap.md
 docs/29-environment-verification.md
 docs/30-ui-reference-review.md
+docs/31-checkpoint-report.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md

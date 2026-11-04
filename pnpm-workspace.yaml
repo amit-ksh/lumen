@@ -6,3 +6,6 @@ useNodeVersion: 24.22.2
 saveExact: true
 overrides:
   "@typescript-eslint/typescript-estree>minimatch": 11.0.1
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

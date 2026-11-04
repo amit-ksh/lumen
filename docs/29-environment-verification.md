@@ -37,4 +37,6 @@ Existing [setup document](05-environment-setup.md) remains the broader target. T
 
 ## Testing and release limits
 
+An isolated clean Git checkout of `f7f5627` installed both frozen lockfiles, passed the nine Python tests and built the production web app without the main workspace's `.env`. The same machine/cache was used; this is clean-checkout evidence, not a new-machine or complete demo acceptance. The nested-checkout Next warning only concerned ignoring the outer repository's workspace configuration.
+
 Unit tests cover configuration boundary rejection and safe health errors. The initial browser checks cover only the current mockup/scaffold. Full migrations, auth/tenant, detection regression, container release/SBOM and restore evidence remain tracked by CP5–9. Starter CI should run locked install, lint/type checks, unit tests, browser accessibility, build and dependency/secret scans; release gates expand with actual features. Do not silently replace blocked checks with passing placeholders.

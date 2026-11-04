@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -35,10 +36,15 @@ def main() -> int:
     parser.add_argument("--services", action="store_true", help="also require local API and web")
     args = parser.parse_args()
     package = json.loads((ROOT / "package.json").read_text())
+    local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
+    uv = str(local_uv) if local_uv.exists() else "uv"
+    python = ROOT / ".venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
     checks = {
         "node": check(["node", "--version"], package["volta"]["node"]),
         "pnpm": check(["pnpm", "--version"], package["volta"]["pnpm"]),
         "git": check(["git", "--version"]),
+        "uv": check([uv, "--version"], "0.13.7"),
+        "python_runtime": check([str(python), "--version"], "3.13.18"),
         "docker_engine": check(["docker", "info", "--format", "{{.ServerVersion}}"]),
         "compose": check(["docker", "compose", "version"]),
         "local_environment": (ROOT / ".env").exists(),

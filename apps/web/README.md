@@ -1,36 +1,9 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MediGuard web workspace
 
-## Getting Started
+Generated with create-next-app 16.4.5; adapted to the accepted Next.js/React/TypeScript stack.
 
-First, run the development server:
+Run commands from the repository root: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm typecheck`, `pnpm test:ui`. The web server binds to loopback. `pnpm prototype:sync` copies the maintained reference and local font assets before development/build; the active mockup is at `/prototype.html`.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Plus Jakarta Sans is self-hosted from the pinned Fontsource package. Hugeicons supplies outline icons. The initial home page and static prototype describe development progress; they do not claim that auth, ingestion or detection is complete. Read the root AGENTS.md, local AGENTS.md and relevant bundled Next.js docs before framework changes.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+See [environment verification](../../docs/29-environment-verification.md), [UI review](../../docs/30-ui-reference-review.md) and [implementation state](../../docs/implementation-state.md). Deployment is not authorized by this starter.
