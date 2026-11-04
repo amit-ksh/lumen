@@ -1,0 +1,43 @@
+# 09 — Synthetic Simulator and Demo Scenarios
+
+## Safety boundary
+
+Simulator creates benign, fictional network behaviour to exercise ingestion/detection. It is not a medical device emulator and does not model treatment, alarms, patient data, clinical safety or firmware. Use fictional names, reserved documentation IP ranges and `.test`/`.invalid` hostnames.
+
+## Device profiles
+
+| Profile | Fictional device | Expected peers | Notes |
+|---|---|---|---|
+| DEV-PM-01 | Patient Monitor Demo | lab time server, demo telemetry collector | No patient telemetry |
+| DEV-IP-01 | Infusion Pump Demo | lab management service | No infusion/control simulation |
+| DEV-VENT-01 | Ventilator Demo | lab time server, demo telemetry collector | No clinical simulation |
+
+## Scenario catalogue
+
+| Scenario | Traffic pattern | Expected result |
+|---|---|---|
+| SCN-001 Normal baseline | Approved peer and port | No network anomaly |
+| SCN-002 New peer | Device contacts unapproved lab IP | NET-001 |
+| SCN-003 Unexpected service | Approved peer, unexpected port | NET-002 |
+| SCN-004 Repeated failures | Several failed connections to responder | NET-003 |
+| SCN-005 Sensor gap | Heartbeat stops past threshold | SYS-001 and stale sensor state |
+| SCN-006 Unknown identity | Unmapped origin IP | Store unresolved; no confident device alert |
+| SCN-007 Duplicate replay | Replay records twice | No duplicate events/alerts/incidents |
+| SCN-008 Clock skew | Source time outside tolerance | Preserve times; mark skew |
+| SCN-009 Baseline change | Admin approves previously unapproved peer | Future match no longer triggers NET-001; audit change |
+| SCN-010 Invalid input | Malformed/oversized Zeek JSON | Safe rejection/dead-letter; worker continues |
+
+## Reproducibility
+
+Each scenario needs stable ID, input fixture, expected event count, expected alerts/non-alerts and cleanup. No external networks or real captures. Review generated fixtures before committing.
+
+## Demo script
+
+1. Show synthetic/non-clinical banner and capture scope.
+2. Show three fictional devices and static mappings.
+3. Run normal baseline; show no anomaly.
+4. Run new-peer, unexpected-port and repeated-failure cases; inspect evidence.
+5. Stop heartbeat; show SYS-001 and explain it is lost visibility, not compromise.
+6. Add note and update incident status.
+7. Replay same data to demonstrate idempotency.
+8. Explain limitations: capture-point visibility, no process insight, no control, synthetic data only.

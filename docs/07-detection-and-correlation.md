@@ -1,0 +1,65 @@
+# 07 — Detection and Correlation Specification
+
+## Principles
+
+- Deterministic, version-controlled, reproducible rules.
+- Each alert explains its exact predicate and references event IDs.
+- A match is an investigative signal, not proof of attack.
+- Severity, evidence confidence and identity confidence are separate.
+- No LLM evaluation of rules or severity.
+
+## Baseline model
+
+For each demo device: expected peer IP or lab asset, expected destination port/service and transport, optional direction/segment, effective dates, owner/rationale/approval actor and baseline version. Use fixed lab peers; do not rely on public cloud/CDN IP allowlists. Dynamic vendor clouds, DNS/SNI, maintenance schedules and vendor remote sessions are deferred. Admin explicitly approves changes; no automatic learning.
+
+## MVP rules
+
+### NET-001 — Unapproved peer observed
+
+Trigger: an origin device mapped with sufficient identity confidence initiates a connection to a responder IP not in its active peer baseline.
+
+Evidence: event ID, mapping, origin/responder IP, port, transport, baseline version and rule version.
+
+Severity: default `medium`. Confidence may be `high` that peer is absent from baseline for an unambiguous static mapping, but this does not prove malicious intent. Suppression only through an explicit scoped baseline approval; never through AI judgment.
+
+### NET-002 — Unexpected service/port
+
+Trigger: mapped origin device initiates a connection to a responder port/transport combination not approved for that device, even if peer IP is approved.
+
+Evidence: event, mapping and exact mismatch. Default severity `medium`; high only for a specifically documented/reviewed rule.
+
+### NET-003 — Repeated connection failures
+
+Trigger: configured number of failed/unsuccessful Zeek connection states for the same mapped device and responder tuple within a rolling window.
+
+Implementation: define which `conn_state` values count for pinned Zeek version; keep configurable/tested. Use event-time window with bounded late-arrival tolerance. Deduplicate before counting.
+
+Evidence: count, window, tuple, sample event IDs and threshold. Default severity `low` or `medium`; do not infer scanning/DoS without additional evidence.
+
+### SYS-001 — Sensor heartbeat overdue
+
+Trigger: no valid heartbeat within threshold. Set sensor to `stale`; create/update telemetry-gap alert. This means MediGuard may not be receiving telemetry; it does not establish device compromise or failure.
+
+## Optional rules (P1)
+
+- DNS query to unapproved synthetic lab domain, only after `dns.log` privacy review.
+- DHCP/ARP identity change with cautious confidence.
+- Unusual volume versus fixed synthetic profile; deterministic thresholds only.
+
+## Correlation
+
+Group only when same confidently mapped device and related endpoint/time-window criteria apply. No all-to-all correlation. Describe as temporal co-occurrence, not causation. If clocks skew, use server receive time as fallback and lower time confidence. No process-to-network correlation exists.
+
+## Lifecycle and false-positive controls
+
+- Dedupe events before detection.
+- Repeated matches may update `last_seen_at`/evidence count, but not erase history.
+- Baseline changes affect future evaluations unless audited re-evaluation is explicitly built.
+- Human incident status is independent of AI and sensor health.
+- Show identity mapping and capture scope.
+- No automatic device disconnection/service shutdown.
+- Always support “not enough visibility”.
+
+## Rule test matrix
+
+Every rule: trigger, near-miss non-trigger, threshold boundary, duplicate replay, out-of-order timestamp, unknown device, low-confidence mapping, disabled/expired baseline and tenant-isolation test.

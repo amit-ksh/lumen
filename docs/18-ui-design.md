@@ -1,0 +1,33 @@
+# 18 — UI and Interaction Specification
+
+## Design direction
+
+Professional, calm and operational. Use clean neutral canvas, restrained security accents and compact but readable data density. Avoid alarmist red for every event; reserve it for material high-severity/error states, amber for warning/uncertainty and neutral for informational. Use existing component system where possible.
+
+## Navigation
+
+Overview · Devices · Sensors · Alerts · Incidents · Baselines · Audit · Settings (admin only).
+
+## Overview
+
+Show distinct groups: registered demo devices (inventory count, not online/healthy count); sensor heartbeat/health; alerts and open incident count; visibility scope, last event time, unresolved identity count and explicit caveat. Never show green “all devices secure”.
+
+## Device detail
+
+Display profile/mapping, identity source/confidence, observed peers/services, first/last seen, alerts/incidents, active baseline/version/rationale and sensor/capture context. Do not display process names, QNX PID, firmware integrity or clinical health unless a future authorized source actually provides them.
+
+## Alert detail
+
+Show rule ID/version, concise predicate, severity separately from confidence, identity method/confidence, exact event facts, source/receive timestamps, capture scope and related incident. No automatic remediation button.
+
+## Incident workflow
+
+Statuses: Open, Under review, Resolved. Show status history, notes, actor and timestamps. Resolution requires a human note/reason. No AI-only resolution.
+
+## Sensor/visibility UX
+
+States: Healthy (recent sensor heartbeat), Stale, Unavailable, Unknown. “Healthy” refers only to sensor process heartbeat, not full capture coverage or device safety. Show capture point/scope.
+
+## Accessibility and content
+
+Keyboard navigation, visible focus, semantic labels, accessible table headers, severity not conveyed by colour alone, timezone context, safe rendering of observed strings, clear empty/error/stale states and confirmation for baseline change/incident resolution.

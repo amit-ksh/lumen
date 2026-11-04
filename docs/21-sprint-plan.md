@@ -1,0 +1,75 @@
+# 21 — Sprint Plan (No Calendar Dates)
+
+These are ordered engineering phases, not date-based commitments. Extend/split as needed. Do not compress quality gates to meet arbitrary time limits.
+
+## Sprint 0 — Discovery, repository audit and environment
+
+**Goal:** establish baseline and reproducible developer environment.
+
+Tasks: inspect repository/git status/stack/tests; identify existing work and gaps; adopt this pack and resolve conflicts via ADR; create/validate workspace, `AGENTS.md`, `.env.example`, tool pins and scripts; set up PostgreSQL Compose service and health checks; add CI lint/type/unit checks; verify clean clone setup.
+
+**Exit:** clean developer setup starts infrastructure and runs health-checked web/API skeleton. Existing work is preserved.
+
+## Sprint 1 — Domain model, contracts and persistence
+
+**Goal:** stable schema and tenancy foundation.
+
+Tasks: canonical Pydantic contracts; tenant/user/sensor/device/mapping/baseline/event/alert/incident/audit models; Alembic initial migration and deterministic seed; tenant repository helpers and cross-tenant tests; OpenAPI snapshot and frontend API client base.
+
+**Exit:** migrations work from empty DB; demo inventory fetches; tenant-isolation tests pass.
+
+## Sprint 2 — Authentication, authorization and inventory
+
+**Goal:** secure analyst/admin access and usable inventory.
+
+Tasks: login/logout/session; password hash/cookie/CSRF; admin/analyst/viewer role checks; device CRUD and static IP mapping; sensor registry/one-time token/rotate/revoke; audit login and inventory changes.
+
+**Exit:** unauthorized requests denied; role/tenant tests pass; demo devices visible.
+
+## Sprint 3 — Zeek integration and idempotent ingestion
+
+**Goal:** accept Zeek metadata through replay fixtures.
+
+Tasks: pin Zeek release and JSON `conn.log`; add version-specific fixtures; implement forwarder reader/checkpoint/batching; sensor auth and server-side identity derivation; normalization and validation; event fingerprint/unique constraint; heartbeat and forwarder diagnostics.
+
+**Exit:** fixture → Zeek or clearly labelled fixture input → forwarder → API → DB works; duplicate replay does not duplicate events; malformed event does not crash worker.
+
+## Sprint 4 — Baselines and deterministic detections
+
+**Goal:** convert events into explainable alerts.
+
+Tasks: versioned peer/service baseline; NET-001, NET-002, NET-003; SYS-001 stale sensor; severity/confidence/identity separation; rule version/evidence; alert dedup/group; scenario regression suite.
+
+**Exit:** SCN-001 through SCN-008 pass; every alert traces to source facts; no “device compromised” overclaim.
+
+## Sprint 5 — Analyst workflow and dashboard
+
+**Goal:** full investigation loop.
+
+Tasks: overview/visibility panel; device detail/observed peers/baseline; sensor health; alert list/detail/evidence; incident list/detail/notes/status; audit viewer; baseline approval; all empty/stale/error/unknown states; accessibility.
+
+**Exit:** analyst reviews, annotates and resolves an incident with audit history; dashboard never implies complete visibility.
+
+## Sprint 6 — Hardening, operations and release candidate
+
+**Goal:** repeatable and safe local demo.
+
+Tasks: input/rate limits and safe errors; dependency/secret/container scans and SBOM; audit hash-chain verification; backup/restore rehearsal; performance and repeated replay tests; security/accessibility fixes; seed/reset scripts, runbook and release notes.
+
+**Exit:** P0 requirements pass; no unresolved P0 risk; end-to-end demo reproducible twice.
+
+## Sprint 7 — Optional AI investigation assistant (P1)
+
+**Goal:** evidence-grounded assistance without weakening deterministic detection.
+
+Tasks: evidence bundle/provider abstraction; disabled-by-default feature flag; pseudonymization/minimization; structured response schema/evidence IDs; claim validation/fallback; prompt-injection and provider-failure tests; UI review/accept flow.
+
+**Exit:** AI cannot change severity/status/configuration; unsupported facts rejected; core workflow functions with AI off.
+
+## Sprint 8 — Optional enrichments (P1/P2)
+
+Consider DNS after privacy review, DHCP/ARP identity, CSV export, OCSF/ECS adapter, SIEM, observability/retention and customer packaging. Each needs an ADR, requirements, privacy/security review, tests and limitations.
+
+## Sprint governance
+
+At start select backlog issues and verify dependencies. During sprint update status/evidence. At end demo, run acceptance suite, review risks, update docs/ADRs and explicitly defer unfinished work. Definition of Done outranks calendar pressure.

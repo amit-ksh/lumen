@@ -1,0 +1,66 @@
+# MediGuard — Codex Implementation Pack
+
+> Version 1.0 · Prepared 4 November 2026 · Product direction: agentless network monitoring
+
+This pack is the planning and implementation source of truth for MediGuard. It defines the product boundary, MVP, architecture, environment, contracts, detection logic, security/privacy controls, compliance applicability, sprint phases, issues and architecture decisions.
+
+## Start here
+
+1. Read `AGENTS.md`.
+2. Read `docs/00-product-charter.md`, `docs/01-product-scope.md` and `docs/04-architecture.md`.
+3. Set up the developer machine and repository using `docs/05-environment-setup.md`; follow the CI baseline in `docs/26-ci-cd-and-quality-gates.md`.
+4. Review `docs/02-requirements-and-acceptance.md`, `docs/06-data-contracts.md` and `docs/19-api-surface.md` before implementing APIs.
+5. Follow `docs/21-sprint-plan.md` in order. Sprints are delivery phases, not calendar commitments.
+6. Keep `docs/22-issue-backlog.md`, ADRs, traceability and risk records current.
+
+## Decisions already made
+
+- **Agentless MVP:** no QNX-side agent or changes to device images.
+- **Network metadata only:** Zeek is the primary sensor engine. Do not write a packet parser or retain packet payloads.
+- **No process visibility:** passive network monitoring cannot identify which process created a connection. Do not claim PID/process/filesystem telemetry.
+- **Synthetic lab data:** demo and automated tests use fictional device profiles and benign synthetic traffic only. No production hospital captures or real patient traffic.
+- **Deterministic first:** severity and detection facts come from versioned rules. An LLM, if enabled, can explain evidence and propose safe read-only checks, but cannot set severity or take actions.
+- **No control plane:** no remote device configuration, blocking, isolation, reboot or clinical recommendations.
+- **Non-clinical prototype:** cybersecurity monitoring/analytics only; not a diagnosis, treatment, clinical alarm or clinical decision system. This is product intent, not a legal classification opinion.
+
+## Recommended stack
+
+- Web: Next.js App Router, React, TypeScript, pnpm, TanStack Query and an accessible component system.
+- API: Python, FastAPI, Pydantic, SQLAlchemy, Alembic.
+- Database: PostgreSQL.
+- Sensor: Zeek `conn.log` JSON; DNS logging disabled until privacy review.
+- Forwarder: small Python process that tails Zeek JSONL and sends idempotent batches.
+- Simulator: Python scenario runner for isolated lab traffic and deterministic fixtures.
+- Runtime: Docker Compose for local dependencies; Linux host/VM for live capture; PCAP replay for portable demos and CI.
+- Tests: pytest, Vitest/Testing Library, Playwright, API integration and detection scenario tests.
+
+If a repository already exists, Codex must inspect it before changing stack choices. Preserve working conventions unless an ADR approves a change.
+
+## Proposed repository map
+
+```text
+mediguard/
+├── AGENTS.md
+├── README.md
+├── apps/{web,api,sensor-forwarder,simulator}/
+├── packages/{contracts,detection-rules}/
+├── infra/{compose,zeek}/
+├── data/fixtures/           # synthetic PCAP/Zeek JSON only
+├── data/generated/          # ignored runtime output
+├── docs/                    # product, architecture, security, compliance
+├── tests/                   # cross-service integration/scenario tests
+└── scripts/                 # setup, lint, test, demo commands
+```
+
+## Source of truth
+
+- Scope and MVP: `docs/01-product-scope.md`, `docs/23-mvp-deliverables.md`
+- Requirements: `docs/02-requirements-and-acceptance.md`
+- Architecture and environment: `docs/04-architecture.md`, `docs/05-environment-setup.md`
+- Data/detection: `docs/06-data-contracts.md`, `docs/07-detection-and-correlation.md`, `docs/08-sensor-zeek.md`
+- Security/privacy/risk: `docs/10-security-threat-model.md`, `docs/11-privacy-data-classification.md`, `docs/12-risk-register.md`, `docs/13-ai-safety.md`
+- Compliance: `docs/14-compliance-and-standards.md`
+- Delivery: `docs/21-sprint-plan.md`, `docs/22-issue-backlog.md`, `docs/26-ci-cd-and-quality-gates.md`
+- ADRs: `docs/adr/`
+
+Any change to scope, trust boundaries, data collected, persistence, detection semantics, external egress or deployment topology requires an ADR/update. A passive sensor sees only traffic reaching its capture point; missing traffic is not proof of safety, compromise or device health.

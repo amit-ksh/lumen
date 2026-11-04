@@ -1,0 +1,114 @@
+# 26 — CI/CD, Repository Governance and Quality Gates
+
+## 1. Repository policy
+
+- Keep the repository a modular monolith until an ADR demonstrates a need for service separation.
+- Protect the default branch; require reviewed pull requests for shared branches.
+- No direct commits of secrets, production captures, PHI, generated runtime logs, local database files, or build artifacts.
+- Keep `pnpm-lock.yaml` and `uv.lock` committed. Reproducible CI uses frozen/locked dependency installation.
+- Use conventional or consistently structured commit messages; reference issue IDs (for example `MG-041`).
+- Every change to data collected, trust boundaries, external egress, sensor privilege, tenant model, detection semantics, or deployment topology requires an ADR or explicit update to an accepted ADR.
+
+## 2. Pull request requirements
+
+Every PR must include:
+
+- Problem statement and linked issue/requirement IDs.
+- User-visible behavior and screenshots for material UI changes.
+- API/schema/database migration impact.
+- Security, privacy, tenant-isolation and logging impact.
+- Tests added/updated and exact commands/results.
+- Documentation, environment and operational updates.
+- Rollback/migration considerations for schema or configuration changes.
+
+Large generated diffs and dependency upgrades must be separated from functional changes where practical.
+
+## 3. CI pipeline stages
+
+### Fast checks on every PR
+
+1. Validate formatting and lint for TypeScript and Python.
+2. Type-check frontend/backend contracts.
+3. Run frontend component/unit tests and backend unit tests.
+4. Validate Pydantic/schema fixtures.
+5. Run migration model drift check.
+6. Run secret scanning and dependency vulnerability scan.
+7. Build the frontend and backend container/image.
+
+### Integration checks
+
+1. Start an ephemeral PostgreSQL service.
+2. Apply migrations from an empty database.
+3. Seed synthetic tenant/device/sensor/baseline data.
+4. Run API tests for tenant isolation, sensor authorization and role authorization.
+5. Replay canonical Zeek JSON fixtures through the forwarder/ingestion pipeline.
+6. Verify idempotency and deterministic detection outputs.
+7. Verify audit sequence and tamper-detection behavior.
+
+### Release checks
+
+1. Run full backend, frontend, integration, scenario and E2E suites.
+2. Generate an SBOM for the release commit and built images.
+3. Scan dependencies and container images; triage and record findings.
+4. Verify migrations and backup/restore in a disposable environment.
+5. Run accessibility checks and safe-rendering/XSS tests.
+6. Produce release notes, known limitations and artifact checksums.
+7. Verify the synthetic-only demo dataset and remove all local secrets from artifacts.
+
+## 4. Quality gates
+
+| Gate | Required evidence | Failure behavior |
+|---|---|---|
+| Static quality | formatter, linter, type checker | Block merge |
+| Unit tests | domain, normalization, detection, auth | Block merge for changed behavior |
+| Tenant isolation | cross-tenant negative tests | Block merge; treat as security defect |
+| Ingestion | schema, auth, size limits, idempotency | Block merge |
+| Detection | positive and negative scenario tests | Block merge for rule changes |
+| UI safety | escaping, authorization, keyboard/accessibility | Block merge for affected surfaces |
+| Supply chain | dependency review, secret scan, SBOM | Block release for unresolved critical/high issue without approved exception |
+| Documentation | setup/API/ADR/runbook updates | Block merge when behavior is undocumented |
+| Release demo | clean setup and repeatable scenario | Block MVP release |
+
+The project owner must define severity thresholds and exception approval policy before a production pipeline is represented as release-gating. Never silently suppress a scanner finding to make CI green.
+
+## 5. Database and migration policy
+
+- All schema changes use Alembic migrations; never mutate shared environments manually.
+- Test both a clean install and a supported upgrade from the last release.
+- Prefer additive expand/contract migrations for deployed environments.
+- Back up before destructive migrations; rehearse restore on a separate database.
+- Use explicit transaction boundaries and stable seed IDs.
+- Never run `drop`, reset or volume deletion commands automatically in CI against shared environments.
+
+## 6. Dependency and supply-chain policy
+
+- Pin direct dependencies and lock transitive dependency resolution.
+- Review dependency purpose, maintainer/source, license and known vulnerabilities before adoption.
+- Avoid unnecessary packet-capture libraries; Zeek is the sensor engine in the chosen architecture.
+- Produce SPDX or CycloneDX SBOM output; choose one canonical release format and keep the tool/version recorded.
+- Define a vulnerability triage SLA before production use; hackathon status is not a reason to ignore a critical vulnerability.
+- Rebuild images from reviewed source; do not deploy mutable `latest` tags.
+
+## 7. Environment parity
+
+- `.env.example` is the documented configuration contract; automated validation checks that settings and examples do not drift.
+- CI uses the same locked language dependencies and PostgreSQL major as local development.
+- Zeek fixture schema compatibility is tested against the pinned Zeek version.
+- PCAP replay is the reproducible test path; live packet capture is not required in CI.
+- Any environment-specific behavior is surfaced in the runbook, not hidden in developer shell history.
+
+## 8. Required branch protection checks
+
+At minimum require: lint, typecheck, unit tests, API integration tests, tenant-isolation tests, detection scenarios, build, secret scan and dependency scan. Require one human review for shared branches. Protect workflow files and release permissions.
+
+## 9. CI/CD implementation acceptance
+
+- [ ] A clean clone can install dependencies from lockfiles.
+- [ ] PR workflow runs without developer secrets.
+- [ ] Test DB is isolated and discarded safely.
+- [ ] Schema migrations run from empty DB and supported prior version.
+- [ ] Synthetic Zeek fixtures replay deterministically.
+- [ ] Cross-tenant tests are mandatory checks.
+- [ ] Security scan results are retained and triaged.
+- [ ] SBOM is attached to release artifacts.
+- [ ] Release has known limitations and rollback notes.

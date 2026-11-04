@@ -1,0 +1,45 @@
+# 08 — Sensor and Zeek Integration
+
+## Decision
+
+Zeek is the primary MVP network metadata engine. Do not build a custom packet parser. Do not deploy Zeek and Suricata together in MVP unless a documented requirement proves the added complexity is necessary. Suricata is a potential later IDS/signature source.
+
+## MVP source
+
+- `conn.log` in JSON format.
+- `dns.log` disabled by default because hostnames/queries can reveal sensitive information and are unnecessary for first end-to-end demo.
+- No packet payload retention or forwarding.
+- No raw PCAP upload to API.
+
+## Replay vs live capture
+
+**Replay mode** is default for dev, CI and portable demo. It is reproducible and avoids NIC permission/switch configuration requirements.
+
+**Live capture mode** requires dedicated Linux host/VM and documented isolated capture point. Hospital SPAN/TAP requires customer network/security/biomedical change approval; do not configure it for hackathon.
+
+## Coverage limitations
+
+A SPAN/TAP only sees traffic delivered to that point. It may miss east-west traffic on other switches, wireless, other VLANs, bypass paths or packets dropped under oversubscription. Document sensor/version, interface/capture point, VLAN/subnet scope, expected segments, clock source, known drops, and capture window. Never claim 100% coverage without evidence. No traffic is not evidence of device safety.
+
+## Forwarder requirements
+
+- Tail JSONL using file identity and byte-offset checkpoint.
+- Handle log rotation and truncated final line.
+- Process line-by-line; malformed record must not crash service.
+- Bound batch count/body size.
+- Retry network errors/5xx with exponential backoff and jitter; do not retry permanent auth/schema errors forever.
+- API reports accepted, duplicate and rejected counts.
+- Write bounded/redacted dead-letter records.
+- Restart/replay safely through server-side idempotency.
+
+## Sensor identity
+
+Use one server-issued high-entropy token per sensor for MVP. API maps token to sensor/tenant. Hash at rest; rotate/revoke; do not trust request-body IDs. TLS required outside local dev. mTLS/customer PKI may be evaluated later.
+
+## Device identity
+
+MVP uses static origin IP-to-simulator mapping. IP is not durable hardware identity. DHCP/ARP and MAC history are P1. NAT, churn, spoofing, overlapping subnets and asymmetric routing can make mapping ambiguous; retain identity method/confidence and do not guess.
+
+## Zeek versioning
+
+Pin exact release/container digest and keep source fixtures from that version. Treat log schema changes as compatibility changes. Run parser tests before upgrade. Use versioned Zeek docs. Zeek `uid` associates related Zeek logs; app idempotency still uses its own fingerprint scoped by sensor/source.

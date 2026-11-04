@@ -1,0 +1,38 @@
+# 11 — Privacy and Data Classification
+
+## Privacy posture
+
+MVP uses synthetic lab traffic only. MediGuard collects connection metadata rather than packet payloads, but metadata is not automatically non-sensitive: IPs, device names, DNS queries, hostnames, timestamps and communication patterns can reveal people, facility or operational details.
+
+Do not claim PHI is impossible in arbitrary captures. “No PHI” applies only to reviewed synthetic fixtures and no real patient traffic.
+
+## Data classes
+
+| Class | Examples | MVP handling |
+|---|---|---|
+| Public | Public docs, release notes | May be public |
+| Internal | App config, synthetic rules/fixtures | Repo access controlled |
+| Sensitive operational metadata | IP/port, hostnames, device mapping, sensor interface, notes | Minimize, restrict, redact logs, bounded retention |
+| Secrets | Sensor tokens, session secret, passwords, API keys | Never log; hash/tokenize; secret manager in deployment |
+| Restricted health/personal | PHI, patient identifiers, clinical records, linked personal metadata | Prohibited in demo; future use requires formal privacy/legal review and controls |
+
+## Collection minimization
+
+- `conn.log` only for MVP.
+- No packet payload capture; synthetic fixtures only.
+- DNS logs disabled until documented purpose and privacy review.
+- Do not collect clinical values or treatment data.
+- Keep notes concise and prohibit PHI in demo guidance.
+- Pseudonymize identifiers before optional external AI; synthetic only for MVP.
+
+## Access and retention
+
+Apply roles to inventory/events/incidents/audit. Restrict raw event view. Retention must be configurable and entity-specific; do not assume a universal legal period. Deletion/export is authorized and audited. Local fixtures and production logs have separate policies.
+
+## AI egress
+
+External AI disabled by default. Before enabling: record provider/region, review data terms/retention, send minimum evidence, redact/pseudonymize, exclude PHI/real hospital metadata for MVP, log egress appropriately, and ensure provider failures do not interrupt detections.
+
+## Privacy incident response
+
+If actual personal/health data is accidentally imported: stop ingestion, restrict access, preserve only minimum incident evidence, notify owner, determine scope and legal/contract duties with counsel, securely remove unauthorized copies and document remediation. Do not make legal notification decisions from this file alone.

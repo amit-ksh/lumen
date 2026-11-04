@@ -1,0 +1,41 @@
+# 10 — Security Threat Model
+
+## Scope and assets
+
+Covers dashboard, API, DB, Zeek sensor/forwarder, ingestion, identity mapping, rules, audit and optional AI. It does not claim a complete QNX-device threat model because no agent/device internals are in scope.
+
+Assets: sensor credentials, user sessions, tenant boundaries, inventory, network metadata, baselines, alerts/incidents, audit integrity, AI provider keys/egress settings, build pipeline and deployment secrets.
+
+Threat actors: external web/API attacker; compromised or malicious lab endpoint generating crafted metadata; stolen sensor credential; malicious authenticated user/cross-tenant user; privileged insider; prompt injection embedded in attacker-controlled host/service strings.
+
+## Threats and required controls
+
+| ID | Threat | Required controls |
+|---|---|---|
+| TH-001 | Forged sensor/device identity | Derive sensor/tenant from credential; server-side device mapping; spoof tests |
+| TH-002 | Replayed batch | Idempotency fingerprint, unique constraint, bounded batch/rate limit |
+| TH-003 | Malformed/oversized record | Schema validation, bounds, dead-letter, fuzz/boundary tests |
+| TH-004 | Stolen sensor token | Hash, rotate/revoke, TLS, least privilege, audit |
+| TH-005 | Cross-tenant IDOR | Tenant-scoped helpers; negative test for every resource |
+| TH-006 | Unauthorized incident/baseline change | RBAC, rationale, audit, immutable history |
+| TH-007 | Stored XSS from hostname/domain/service | Output encoding, no raw HTML, CSP, bounds |
+| TH-008 | SQL injection | Parameterized ORM/query API, least-privilege DB role, tests |
+| TH-009 | Prompt injection via metadata | Treat strings as data; fixed policy; no tools/actions; output validation |
+| TH-010 | Sensitive metadata sent to AI | Disabled by default, minimization/pseudonymization, provider review |
+| TH-011 | Audit tampering | Append-only app interface, hash chain, restricted DB roles; external anchor later |
+| TH-012 | Capture blind spots/drop | Coverage banner, sensor health, no “safe” status |
+| TH-013 | Dependency/container compromise | Lockfiles, image pinning, SBOM, SCA, secret scan |
+| TH-014 | Session theft/CSRF | Secure cookies, CSRF defense, SameSite, expiry/rotation |
+| TH-015 | Unbounded exports/lists | Pagination, limits, rate limits, auth and audit |
+
+## Baseline controls
+
+TLS in deployed environments; Argon2id or reviewed modern adaptive password hash; HTTP-only/Secure/SameSite cookies and CSRF defense; server-side roles; tenant scoping; hashed/revocable sensor tokens; bounded fields/body/batch/page size; parameterized queries; SCA/secret/container scanning; SBOM; restricted DB/filesystem permissions; auditable sensitive changes.
+
+## AI-specific rules
+
+LLM receives curated evidence only, not unrestricted DB/network access. Hostnames, DNS, service labels and notes are untrusted data. No model tools capable of changing baselines, severity, status, credentials or device configuration. Factual claims cite evidence IDs; unsupported claims are rejected/marked hypotheses. AI cannot suppress/close alerts or recommend device removal. Log provider/model/prompt-template/evidence IDs and validation result without retaining unnecessary sensitive prompt text.
+
+## Security review gates
+
+Before demo: threat review, dependency scan, auth/tenant tests, input-size tests, XSS checks, token review, audit verification and AI-off verification. Before customer pilot: independent penetration test, deployment hardening, incident response, backup/restore, privacy/security review and network-change approval.

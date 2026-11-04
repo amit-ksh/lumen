@@ -1,0 +1,26 @@
+# 12 — Risk Register
+
+Initial qualitative ratings for prototype; review every sprint and whenever data sources, egress, identity, deployment or control capabilities change.
+
+| ID | Risk | Likelihood / impact | Mitigation | Priority / owner |
+|---|---|---|---|---|
+| R-001 | Sensor misses traffic outside capture point | High / High | Document capture scope, replay/live distinction, coverage banner; no completeness claims | P0 / Sensor |
+| R-002 | Static IP mapping wrong after address change | Medium / High | Lab-only mapping, effective dates, unresolved state, confidence display | P0 / Backend |
+| R-003 | Metadata contains personal/health identifiers | Medium / High | Synthetic-only, no payload, DNS disabled, redaction and policy | P0 / Product+Security |
+| R-004 | False positive prompts unsafe response | Medium / High | Investigative language, human review, no device removal advice/action | P0 / Product |
+| R-005 | Sensor credential stolen | Medium / High | Hash, rotate/revoke, TLS, least privilege, audit | P0 / Security |
+| R-006 | Cross-tenant exposure | Medium / Critical | tenant_id everywhere, scoped query helpers, adversarial tests | P0 / Backend |
+| R-007 | Replay duplicates events/alerts | High / Medium | Stable fingerprint, unique constraint, idempotency tests | P0 / Backend |
+| R-008 | Zeek schema changes | Medium / Medium | Pin release, fixture corpus, compatibility tests | P0 / Sensor |
+| R-009 | AI hallucination/injection produces unsafe advice | Medium / High | Optional AI, evidence IDs, schema validation, no actions | P1 / AI |
+| R-010 | AI provider receives sensitive metadata | Medium / High | Disabled default, synthetic-only, minimize/pseudonymize, provider review | P1 / Security |
+| R-011 | Hash chain described as tamper-proof | Medium / Medium | Accurate wording; external/WORM anchoring later | P0 / Backend |
+| R-012 | Windows/macOS live capture fails | High / Medium | PCAP replay default; WSL2/Linux live mode guide | P0 / DevEx |
+| R-013 | Overbroad compliance claims | Medium / High | Applicability matrix, legal review gate, no certification language | P0 / Product |
+| R-014 | Data retained longer than intended | Medium / High | Configurable retention, purge and backup policy | P1 / Ops |
+| R-015 | Baseline change masks future alerts | Medium / High | Rationale, audit, effective-dated version, preserve old alerts | P0 / Backend |
+| R-016 | Clock skew distorts correlation | Medium / Medium | Preserve source/receive time, skew flag, confidence reduction | P1 / Backend |
+| R-017 | Demo mistaken for clinical device emulator | Medium / High | Fictional data, visible banner, demo narration and docs | P0 / Product |
+| R-018 | Production capture without hospital approval | Low / Critical | Isolated-lab-only demo boundary and deployment checklist | P0 / Product |
+
+A risk is not closed merely because a mitigation issue exists. Record owner, status, residual risk and evidence for closure.

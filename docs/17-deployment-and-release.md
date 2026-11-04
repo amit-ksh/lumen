@@ -1,0 +1,44 @@
+# 17 — Deployment and Release Strategy
+
+## Environments
+
+- `local`: workstation, synthetic fixtures, local-only cookie/TLS allowances.
+- `ci`: ephemeral DB, deterministic fixtures, no external data egress.
+- `demo`: isolated network, synthetic data, generated demo credentials, AI off unless explicitly configured.
+- `pilot` (future): customer-managed environment, reviewed capture point, security/privacy/legal approvals, supported upgrade/backup/incident process.
+
+## Container and secret handling
+
+- Pin base images by version and digest for release builds.
+- Run non-root where practical; read-only FS and drop unnecessary Linux capabilities.
+- Zeek capture may require elevated packet capture privileges; isolate them to sensor host/container, never API/web.
+- Secrets live in a deployment secret manager; `.env` is local development only.
+- Expose only required ports; do not publish PostgreSQL.
+- Separate migration job from API runtime where possible.
+
+## CI pipeline
+
+1. Install from lockfiles.
+2. Format/lint/typecheck.
+3. Unit tests.
+4. API integration tests with ephemeral PostgreSQL.
+5. Detection scenario tests.
+6. Frontend/accessibility tests.
+7. Production builds.
+8. Secret and dependency scans.
+9. Container scan and SBOM generation.
+10. Provenance/signing where available.
+
+A critical known vulnerability blocks release unless a reviewed, time-bounded risk exception exists.
+
+## Database migrations
+
+Every schema change is an Alembic migration. Test from empty DB and previous release schema. Destructive migration needs backup/rollback plan. Never edit an already-applied migration; create a forward migration.
+
+## Release artifact
+
+Include version/tag, source commit, lockfiles, container digests, SBOM, scan reports, migration set, test report, release notes, known limitations, deployment config and rollback instructions.
+
+## Pilot readiness
+
+A hackathon demo is not a pilot. Pilot requires independent security review, privacy/legal assessment, supported deployment, customer network approvals, operational support, logging/retention, incident response, backup/restore and agreed service objectives.

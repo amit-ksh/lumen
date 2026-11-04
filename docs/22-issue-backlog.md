@@ -1,0 +1,118 @@
+# 22 — Implementation Issue Backlog
+
+Preserve IDs when mirrored into GitHub/Linear. P0 = MVP blocker; P1 = post-MVP; P2 = production/conditional. Initial status: Todo. Owners are role placeholders.
+
+## Epic E0 — Repository and environment
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-001 | P0 | Audit existing repo and map gaps to pack | Audit report; no destructive changes |
+| MG-002 | P0 | Bootstrap workspace/tool pins/base scripts | Clean clone setup verified |
+| MG-003 | P0 | Add PostgreSQL Compose service/health checks | DB starts/readiness passes |
+| MG-004 | P0 | Add CI lint/type/test/build | Required PR checks run |
+| MG-005 | P0 | Add `.env.example`, secret scan and ignore rules | No secrets committed; settings validated |
+
+## Epic E1 — Contracts, tenancy and database
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-010 | P0 | Define canonical Zeek event contract | Pydantic schema and fixtures |
+| MG-011 | P0 | Implement tenant/user/sensor/device/event schema | Empty DB migration passes |
+| MG-012 | P0 | Implement alert/incident/audit schema | FKs/indexes/constraints tested |
+| MG-013 | P0 | Add tenant-scoped repository helpers | Cross-tenant negative tests |
+| MG-014 | P0 | Add deterministic demo seed | Stable IDs; synthetic-only |
+| MG-015 | P0 | Add migration upgrade test | Upgrade path tested |
+
+## Epic E2 — Identity and inventory
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-020 | P0 | Implement user auth/session | Login/logout/expiry tests |
+| MG-021 | P0 | Implement roles/server-side authorization | Admin/analyst/viewer matrix tested |
+| MG-022 | P0 | Implement device inventory CRUD | Fields and profile validation |
+| MG-023 | P0 | Implement static IP-to-device mapping | Unknown/ambiguous remains unresolved |
+| MG-024 | P0 | Implement sensor registry | Token bound to sensor/tenant |
+| MG-025 | P0 | Implement sensor token rotation/revocation | Hash only; old token invalid |
+| MG-026 | P0 | Implement heartbeat and stale state | Stale means telemetry gap only |
+
+## Epic E3 — Zeek and ingestion
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-030 | P0 | Pin Zeek version and JSON config | Version/config documented |
+| MG-031 | P0 | Add synthetic Zeek fixture corpus | No real traffic; version documented |
+| MG-032 | P0 | Implement forwarder JSONL/checkpoint | Rotation/restart/partial-line tests |
+| MG-033 | P0 | Implement authenticated ingestion API | Sensor ID derived server-side |
+| MG-034 | P0 | Implement canonical normalization | Optional/malformed fields handled |
+| MG-035 | P0 | Implement fingerprint and dedup | Replay twice stores one event |
+| MG-036 | P0 | Implement bounded retries/dead-letter | Worker survives downtime/bad rows |
+| MG-037 | P0 | Add heartbeat/forwarder diagnostics | Health states visible |
+
+## Epic E4 — Baseline and detection
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-040 | P0 | Implement peer/service baseline schema | Effective dates and rationale |
+| MG-041 | P0 | Implement NET-001 unapproved peer | Positive/negative tests |
+| MG-042 | P0 | Implement NET-002 unexpected service/port | Positive/negative tests |
+| MG-043 | P0 | Implement NET-003 repeated failures | Window/threshold/duplicate tests |
+| MG-044 | P0 | Implement SYS-001 heartbeat overdue | Never marks device compromised |
+| MG-045 | P0 | Implement evidence refs/rule versioning | Facts map to event/config IDs |
+| MG-046 | P0 | Implement alert grouping/dedup | Bounded correlation; no all-to-all |
+| MG-047 | P0 | Implement categorical confidence and basis | No false numeric probability |
+
+## Epic E5 — Analyst experience
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-050 | P0 | Implement dashboard overview | Sensor health/coverage caveat visible |
+| MG-051 | P0 | Implement devices/device detail | Peers, mapping and baseline shown |
+| MG-052 | P0 | Implement sensors page | Heartbeat and capture scope shown |
+| MG-053 | P0 | Implement alert list/detail | Evidence and uncertainty clear |
+| MG-054 | P0 | Implement incidents/notes/status | Human action/audit history preserved |
+| MG-055 | P0 | Implement baseline approval UI | Admin rationale; historical alerts preserved |
+| MG-056 | P0 | Implement audit viewer/verification | Chain invalidity reported |
+| MG-057 | P0 | Accessibility and safe observed-string rendering | Keyboard/accessibility/XSS tests |
+
+## Epic E6 — Security, privacy and release
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-060 | P0 | Complete threat-control mapping | Threats linked to code/tests |
+| MG-061 | P0 | Enforce input/body/batch/page limits | Boundary tests |
+| MG-062 | P0 | Implement audit hash chain | Verification detects altered entry |
+| MG-063 | P0 | Secure logging/redaction | No secrets/raw payload in logs |
+| MG-064 | P0 | Add dependency/secret/container scans | Reports reviewed/stored |
+| MG-065 | P0 | Generate release SBOM | Artifact tied to build commit |
+| MG-066 | P1 | Retention/deletion job | Configurable and auditable |
+| MG-067 | P1 | Backup/restore runbook/rehearsal | Restore validated |
+
+## Epic E7 — AI assistant
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-070 | P1 | Build evidence bundle | Allowlisted fields and bounded count |
+| MG-071 | P1 | Provider adapter behind disabled flag | Core works with AI off |
+| MG-072 | P1 | Response schema and claim validator | Unsupported fact rejected |
+| MG-073 | P1 | Prompt-injection test suite | Untrusted metadata cannot override policy |
+| MG-074 | P1 | AI UX with review/accept/edit | No automatic incident changes |
+| MG-075 | P1 | Provider egress/retention documentation | Provider review before enablement |
+
+## Epic E8 — Integrations and scale
+
+| ID | Priority | Issue | Acceptance |
+|---|---|---|---|
+| MG-080 | P1 | DNS metadata with privacy review | Field allowlist/retention reviewed |
+| MG-081 | P1 | DHCP/ARP identity enrichment | Confidence/ambiguity tested |
+| MG-082 | P1 | CSV export | Tenant/auth/escaping/size tests |
+| MG-083 | P2 | OCSF/ECS adapter | Versioned mapping/schema tests |
+| MG-084 | P2 | SIEM integration | Protocol/auth documented |
+| MG-085 | P2 | CMMS/NAC/LLDP integration | Contract/security review |
+| MG-086 | P2 | Enterprise SSO/MFA | Threat/authorization tests |
+| MG-087 | P2 | mTLS/customer PKI sensor identity | Enrollment/rotation/revocation tested |
+| MG-088 | P2 | WORM/external audit anchoring | Independent anchor and verification |
+| MG-089 | P2 | Multi-tenant administration workflows | Isolation/ops model reviewed |
+
+## Definition of Ready
+
+Each issue needs stable ID, scope, requirement links, dependencies, acceptance criteria, test approach, data/security impact, UI copy impact and ADRs. Any new data collection, external egress, device control or regulatory claim requires privacy/security/regulatory review before implementation.
