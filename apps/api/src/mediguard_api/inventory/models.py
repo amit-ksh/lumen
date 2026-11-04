@@ -1,0 +1,183 @@
+from datetime import datetime
+from enum import StrEnum
+from ipaddress import IPv4Address, IPv6Address
+from uuid import UUID, uuid4
+
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    Enum,
+    ForeignKey,
+    ForeignKeyConstraint,
+    Index,
+    Integer,
+    String,
+    UniqueConstraint,
+    func,
+    text,
+)
+from sqlalchemy.dialects.postgresql import INET
+from sqlalchemy.orm import Mapped, mapped_column
+
+from mediguard_api.db import Base
+
+
+class DeviceProfile(StrEnum):
+    PATIENT_MONITOR = "patient_monitor"
+    INFUSION_PUMP = "infusion_pump"
+    VENTILATOR = "ventilator"
+    OTHER = "other"
+
+
+class IdentityConfidence(StrEnum):
+    HIGH = "high"
+    MEDIUM = "medium"
+    LOW = "low"
+
+
+class MappingState(StrEnum):
+    ACTIVE = "active"
+    RETIRED = "retired"
+
+
+class CaptureSegment(Base):
+    __tablename__ = "capture_segments"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_capture_segments_tenant_id_id"),
+        UniqueConstraint("tenant_id", "slug", name="uq_capture_segments_tenant_slug"),
+        CheckConstraint("slug ~ '^[a-z][a-z0-9-]{1,62}$'", name="slug_format"),
+        CheckConstraint("length(trim(name)) BETWEEN 1 AND 100", name="name_length"),
+        CheckConstraint("length(trim(capture_scope)) BETWEEN 1 AND 500", name="scope_length"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    slug: Mapped[str] = mapped_column(String(63))
+    name: Mapped[str] = mapped_column(String(100))
+    capture_scope: Mapped[str] = mapped_column(String(500))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Device(Base):
+    __tablename__ = "devices"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_devices_tenant_id_id"),
+        UniqueConstraint("tenant_id", "asset_tag", name="uq_devices_tenant_asset_tag"),
+        CheckConstraint("asset_tag ~ '^[A-Z0-9][A-Z0-9_-]{1,63}$'", name="asset_tag_format"),
+        CheckConstraint("length(trim(name)) BETWEEN 1 AND 100", name="name_length"),
+        CheckConstraint("length(description) <= 500", name="description_length"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(
+            "(archived_at IS NULL AND archive_reason IS NULL) OR "
+            "(archived_at IS NOT NULL AND archive_reason IS NOT NULL "
+            "AND length(trim(archive_reason)) BETWEEN 10 AND 500)",
+            name="archive_reason_required",
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    asset_tag: Mapped[str] = mapped_column(String(64))
+    name: Mapped[str] = mapped_column(String(100))
+    profile: Mapped[DeviceProfile] = mapped_column(
+        Enum(
+            DeviceProfile,
+            native_enum=False,
+            create_constraint=True,
+            values_callable=lambda cls: [item.value for item in cls],
+            name="device_profile",
+        )
+    )
+    description: Mapped[str] = mapped_column(String(500), default="", server_default=text("''"))
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    archive_reason: Mapped[str | None] = mapped_column(String(500))
+
+
+class DeviceMapping(Base):
+    __tablename__ = "device_mappings"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_device_mappings_tenant_id_id"),
+        ForeignKeyConstraint(
+            ["tenant_id", "device_id"],
+            ["devices.tenant_id", "devices.id"],
+            name="fk_device_mappings_tenant_device",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "capture_segment_id"],
+            ["capture_segments.tenant_id", "capture_segments.id"],
+            name="fk_device_mappings_tenant_segment",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("version >= 1", name="version_positive"),
+        Index("ix_device_mappings_tenant_device", "tenant_id", "device_id", "id"),
+        Index("ix_device_mappings_tenant_segment", "tenant_id", "capture_segment_id", "id"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    device_id: Mapped[UUID]
+    capture_segment_id: Mapped[UUID]
+    version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class MappingRevision(Base):
+    __tablename__ = "mapping_revisions"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_mapping_revisions_tenant_id_id"),
+        UniqueConstraint("tenant_id", "mapping_id", "version", name="uq_mapping_revisions_version"),
+        ForeignKeyConstraint(
+            ["tenant_id", "mapping_id"],
+            ["device_mappings.tenant_id", "device_mappings.id"],
+            name="fk_mapping_revisions_tenant_mapping",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "actor_user_id"],
+            ["users.tenant_id", "users.id"],
+            name="fk_mapping_revisions_tenant_actor",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(
+            "effective_until IS NULL OR effective_until > effective_from", name="interval_order"
+        ),
+        CheckConstraint("effective_from >= recorded_at", name="not_backdated"),
+        CheckConstraint("length(trim(rationale)) BETWEEN 10 AND 500", name="rationale_length"),
+        CheckConstraint(
+            "masklen(address) = CASE family(address) WHEN 4 THEN 32 ELSE 128 END",
+            name="host_address",
+        ),
+        Index(
+            "ix_mapping_revisions_tenant_mapping_time", "tenant_id", "mapping_id", "effective_from"
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    mapping_id: Mapped[UUID]
+    version: Mapped[int] = mapped_column(Integer)
+    address: Mapped[IPv4Address | IPv6Address] = mapped_column(INET)
+    identity_confidence: Mapped[IdentityConfidence] = mapped_column(
+        Enum(
+            IdentityConfidence,
+            native_enum=False,
+            create_constraint=True,
+            values_callable=lambda cls: [item.value for item in cls],
+            name="mapping_confidence",
+        )
+    )
+    state: Mapped[MappingState] = mapped_column(
+        Enum(
+            MappingState,
+            native_enum=False,
+            create_constraint=True,
+            values_callable=lambda cls: [item.value for item in cls],
+            name="mapping_state",
+        )
+    )
+    effective_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    effective_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    rationale: Mapped[str] = mapped_column(String(500))
+    actor_user_id: Mapped[UUID]
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

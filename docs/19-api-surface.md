@@ -21,6 +21,13 @@ Role or active-state changes revoke sessions atomically with the audit event; th
 
 ## Devices and baselines
 
+Inventory server routes are implemented and verified in the [inventory checkpoint](34-inventory-and-static-identity.md). Baseline/peer routes remain planned. Additional implemented inventory surfaces:
+
+- `GET/POST /api/v1/capture-segments`, `GET /api/v1/capture-segments/{id}`
+- `POST /api/v1/devices/{id}/archive` (inventory archive, never a device action)
+- `GET/POST /api/v1/device-mappings`, `GET /api/v1/device-mappings/{id}`
+- `GET/POST /api/v1/device-mappings/{id}/revisions` (immutable history; publication requires current version)
+
 - `GET/POST /api/v1/devices`
 - `GET/PATCH /api/v1/devices/{device_id}`
 - `GET /api/v1/devices/{device_id}/peers`

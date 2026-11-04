@@ -6,6 +6,8 @@ Current evidence: MG-010 contract increment committed (`bef1863`). MG-011/012/01
 
 Authentication increment: MG-020 server API and the current MG-021/094 user-resource role matrix are implemented with migration, real PostgreSQL and commit-failure tests; [evidence](33-authentication-and-access.md) records 117 passing tests across the complete Python suite. Login UI/seed and authorization coverage for future resources remain pending. MG-061/063 have current auth/user HTTP bounds and safe-error evidence, not full ingestion/export/release acceptance.
 
+Inventory increment: MG-022/023 server contracts/schema/APIs and source-time resolver are implemented under ADR-0013; [evidence](34-inventory-and-static-identity.md) distinguishes verified backend behavior from pending UI, seed, sensor and ingestion integration. Current-resource MG-013/015/021/061/094 tests extend role/tenant/FK/body/version/rollback coverage. Device peers/baselines and full UI acceptance remain later work; issue titles are not completion claims.
+
 ## Epic E0 — Repository and environment
 
 | ID | Priority | Issue | Acceptance |

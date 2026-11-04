@@ -1,6 +1,7 @@
 """${message}"""
 from alembic import op
 import sqlalchemy as sa
+${imports if imports else ""}
 
 revision = ${repr(up_revision)}
 down_revision = ${repr(down_revision)}
@@ -13,4 +14,4 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    ${downgrades if downgrades else "pass"}
+    raise RuntimeError("Destructive downgrade is disabled; use reviewed recovery")

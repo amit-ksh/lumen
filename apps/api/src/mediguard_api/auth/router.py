@@ -10,6 +10,7 @@ from mediguard_api.auth.dependencies import (
     Administrator,
     Authenticated,
     AuthRuntime,
+    admin_mutation_budget,
     require_origin,
     security,
     session_factory,
@@ -65,16 +66,6 @@ def _view(runtime: AuthRuntime, issued: IssuedSession) -> SessionView:
         user=UserView.from_user(issued.user),
         csrf_token=runtime.proofs.csrf(issued.token.get_secret_value()),
         expires_at=issued.record.expires_at,
-    )
-
-
-def _mutation_budget(request: Request, context: Administrator) -> None:
-    assert context.runtime.proofs is not None
-    consume_budgets(
-        cast(Engine, request.app.state.engine),
-        context.runtime.proofs,
-        [(f"admin:{context.identity.scope.tenant_id}:{context.identity.user.id}", 30)],
-        context.runtime.clock(),
     )
 
 
@@ -176,7 +167,7 @@ def user_detail(user_id: UUID, context: Administrator) -> UserView:
 
 @users_router.post("", response_model=UserView, status_code=201)
 def create_user(payload: UserCreate, context: Administrator, request: Request) -> UserView:
-    _mutation_budget(request, context)
+    admin_mutation_budget(request, context)
     user = provision_user(
         context.session,
         context.identity.scope,
@@ -195,7 +186,7 @@ def create_user(payload: UserCreate, context: Administrator, request: Request) -
 def update_user(
     user_id: UUID, payload: UserPatch, context: Administrator, request: Request, response: Response
 ) -> UserView:
-    _mutation_budget(request, context)
+    admin_mutation_budget(request, context)
     user = change_access(
         context.session,
         context.identity,
@@ -217,7 +208,7 @@ def update_user(
 
 @users_router.post("/{user_id}/revoke-sessions", response_model=OperationResult)
 def revoke_sessions(user_id: UUID, context: Administrator, request: Request) -> OperationResult:
-    _mutation_budget(request, context)
+    admin_mutation_budget(request, context)
     user = find_user(context.session, context.identity.scope, user_id)
     if user is None:
         raise ApiError(404, "not_found", "Resource not found")

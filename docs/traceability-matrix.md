@@ -14,6 +14,8 @@ Database foundation evidence: `tests/integration/test_foundation.py` and `test_s
 
 Authentication evidence: [checkpoint record](33-authentication-and-access.md) records 117 passing tests, including 58 PostgreSQL tests. `test_auth_api.py` and `test_auth_boundaries.py` verify FR-018 atomic user/session/audit behavior including failed commit; FR-019 current-resource tenant/FK/role checks; NFR-002 request bounds; NFR-004 safe errors/hash-only persistence; NFR-005 Argon2id/legacy rehash/session lifecycle/cookie/Origin/CSRF; NFR-006 bounded user pages/shared budgets; NFR-012 existing chain preservation across migration. Unit tests verify proof tampering, password work caps and configuration privacy. This supersedes the foundation's pending MG-020 server work; browser login, other resources, deployment and release acceptance remain pending.
 
+Inventory evidence: [checkpoint](34-inventory-and-static-identity.md), `test_inventory_contracts.py`, `test_inventory_api.py`, `test_inventory_constraints.py`, `test_static_identity.py` and extended `test_foundation.py` cover FR-001 current server inventory/archive; FR-008 exact source-time/segment identity and unknown/ambiguity/history; FR-018 sensitive writes/commit failure; FR-019 current endpoint/parent FK/role/cursor scope; NFR-002/004/006 typed bounded requests/safe errors/pages; NFR-012 preserved audit across upgrade and atomic mutations. Real browser inventory, sensor/ingestion attribution and detection acceptance remain pending.
+
 | Requirement | Issues / checkpoint | Required verification |
 |---|---|---|
 | FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |

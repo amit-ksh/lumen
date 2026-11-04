@@ -4,6 +4,7 @@ from alembic import context
 from mediguard_api.audit.models import AuditEvent, AuditHead  # noqa: F401
 from mediguard_api.auth.models import User  # noqa: F401
 from mediguard_api.db import Base, database_engine
+from mediguard_api.inventory.models import CaptureSegment, Device, DeviceMapping, MappingRevision  # noqa: F401
 from mediguard_api.settings import get_settings
 from mediguard_api.tenancy.models import Tenant  # noqa: F401
 from sqlalchemy.engine import Connection

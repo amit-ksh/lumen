@@ -50,6 +50,8 @@ Zeek fields vary by version/protocol. Required fields must validate; optional fi
 
 MVP resolves origin IP to a static configured mapping inside a tenant/lab segment. Mapping includes effective period and optionally MAC/interface context. IP is not a stable hardware identity. If zero or multiple devices match, leave unresolved/ambiguous; do not guess.
 
+Executable inventory/mapping schemas are in `apps/api/src/mediguard_api/inventory/schemas.py`; [ADR-0013](adr/ADR-0013-inventory-and-historical-static-identity.md) and [checkpoint](34-inventory-and-static-identity.md) specify fields, bounds and tests. Stable mapping bindings reference tenant/device/capture segment; append-only revisions reference author, address, confidence, state, rationale and UTC effective/recorded times. Choose the highest published version eligible at source time before filtering address/state/end. This supports future cancellation and prevents old revisions from reappearing. Archive time affects current/future identity while preserving earlier resolution. The internal resolver returns resolved/unknown/ambiguous, exact selected revision or bounded candidate IDs/count lower bound; ingestion persistence still needs integration. Device profile/name edits do not rewrite mapping snapshots or stored evidence.
+
 ## Sensor credential contract
 
 One high-entropy token per sensor. Store only a one-way hash/HMAC using a server-held pepper. Display raw token once. Bind token to sensor and tenant server-side. Revoke/rotate with audit event. Use TLS outside local development. The request body cannot select a different sensor or tenant.

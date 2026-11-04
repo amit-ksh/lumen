@@ -21,6 +21,7 @@ from mediguard_api.auth.router import auth_router, users_router
 from mediguard_api.db import MIGRATION_HEAD, database_engine
 from mediguard_api.errors import ApiError, error_response
 from mediguard_api.http_boundary import ApiBoundary
+from mediguard_api.inventory.router import router as inventory_router
 from mediguard_api.settings import Settings, get_settings
 
 
@@ -121,6 +122,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     api.include_router(health)
     api.include_router(auth_router)
     api.include_router(users_router)
+    api.include_router(inventory_router)
     return api
 
 

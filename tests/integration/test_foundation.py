@@ -1,4 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import UTC, datetime, timedelta
+from hashlib import sha256
 from uuid import uuid4
 
 import pytest
@@ -12,7 +14,7 @@ from mediguard_api.audit.service import (
     list_audit_events,
     verify_chain,
 )
-from mediguard_api.auth.models import Role, User
+from mediguard_api.auth.models import BrowserSession, Role, User
 from mediguard_api.auth.service import provision_user
 from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.tenancy.models import Tenant
@@ -70,6 +72,10 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "audit_events",
             "browser_sessions",
             "auth_rate_buckets",
+            "capture_segments",
+            "devices",
+            "device_mappings",
+            "mapping_revisions",
         }
         command.check(migration_config(connection))
 
@@ -112,6 +118,58 @@ def test_MG015_auth_upgrade_preserves_existing_audit_history(raw_pg_engine: Engi
     with transaction(raw_pg_engine) as session:
         history = list_audit_events(session, scope)
         assert len(history) == 1 and history[0].entry_hash == previous
+        assert verify_chain(session, scope).valid
+        assert append(session, scope).sequence == 2
+        command.check(migration_config(session.connection()))
+
+
+def test_MG015_inventory_upgrade_preserves_users_sessions_and_audit(
+    raw_pg_engine: Engine,
+    encoded_credential: str,
+) -> None:
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "0003_browser_auth")
+    scope = tenant(raw_pg_engine)
+    user_id, session_id = uuid4(), uuid4()
+    now = datetime.now(UTC)
+    with transaction(raw_pg_engine) as session:
+        provision_user(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            user_id=user_id,
+            username="prior-admin",
+            display_name="Fictional prior admin",
+            password_hash=encoded_credential,
+            role=Role.ADMIN,
+            request_id=uuid4(),
+        )
+        session.add(
+            BrowserSession(
+                id=session_id,
+                tenant_id=scope.tenant_id,
+                user_id=user_id,
+                token_hash=sha256(b"synthetic-session-fixture").hexdigest(),
+                user_version=1,
+                created_at=now,
+                authenticated_at=now,
+                expires_at=now + timedelta(minutes=30),
+            )
+        )
+        previous = list_audit_events(session, scope)[0].entry_hash
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "head")
+    with transaction(raw_pg_engine) as session:
+        assert find_user(session, scope, user_id).active
+        assert (
+            session.scalar(
+                select(BrowserSession.id).where(
+                    BrowserSession.tenant_id == scope.tenant_id, BrowserSession.id == session_id
+                )
+            )
+            == session_id
+        )
+        assert list_audit_events(session, scope)[0].entry_hash == previous
         assert verify_chain(session, scope).valid
         assert append(session, scope).sequence == 2
         command.check(migration_config(session.connection()))

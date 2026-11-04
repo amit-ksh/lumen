@@ -116,7 +116,17 @@ class ApiBoundary:
         body = b""
         if scope["path"].startswith("/api/"):
             limit = (
-                4096 if scope["path"].startswith(("/api/v1/auth", "/api/v1/users")) else 1_048_576
+                4096
+                if scope["path"].startswith(
+                    (
+                        "/api/v1/auth",
+                        "/api/v1/users",
+                        "/api/v1/devices",
+                        "/api/v1/capture-segments",
+                        "/api/v1/device-mappings",
+                    )
+                )
+                else 1_048_576
             )
             try:
                 length = headers.get("content-length")

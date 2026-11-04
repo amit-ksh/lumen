@@ -30,6 +30,9 @@ AuditAction = Literal[
     "device.created",
     "device.updated",
     "device.archived",
+    "segment.created",
+    "mapping.created",
+    "mapping.published",
     "baseline.published",
     "incident.created",
     "incident.note_added",
@@ -37,7 +40,16 @@ AuditAction = Literal[
     "audit.verified",
 ]
 ResourceType = Literal[
-    "tenant", "user", "session", "sensor", "device", "baseline", "incident", "audit"
+    "tenant",
+    "user",
+    "session",
+    "sensor",
+    "device",
+    "segment",
+    "mapping",
+    "baseline",
+    "incident",
+    "audit",
 ]
 
 

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from mediguard_api.auth.models import Role
 from mediguard_api.auth.passwords import Passwords
 from mediguard_api.auth.proofs import SessionProofs
+from mediguard_api.auth.rate_limits import consume_budgets
 from mediguard_api.auth.session_service import Identity, resolve_session
 from mediguard_api.errors import ApiError
 from mediguard_api.settings import Settings
@@ -90,3 +91,13 @@ def require_admin(context: Authenticated) -> AuthContext:
 
 
 Administrator = Annotated[AuthContext, Depends(require_admin)]
+
+
+def admin_mutation_budget(request: Request, context: AuthContext) -> None:
+    assert context.runtime.proofs is not None
+    consume_budgets(
+        cast(Engine, request.app.state.engine),
+        context.runtime.proofs,
+        [(f"admin:{context.identity.scope.tenant_id}:{context.identity.user.id}", 30)],
+        context.runtime.clock(),
+    )

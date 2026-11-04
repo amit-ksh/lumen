@@ -1,0 +1,257 @@
+from datetime import datetime
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from mediguard_api.audit.service import (
+    AuditAction,
+    AuditActor,
+    AuditMetadata,
+    ResourceType,
+    append_audit,
+)
+from mediguard_api.auth.session_service import lock_tenant
+from mediguard_api.errors import ApiError
+from mediguard_api.inventory.models import (
+    CaptureSegment,
+    Device,
+    DeviceMapping,
+    MappingRevision,
+    MappingState,
+)
+from mediguard_api.inventory.schemas import (
+    DeviceArchive,
+    DeviceCreate,
+    DevicePatch,
+    MappingCreate,
+    MappingFields,
+    MappingPublish,
+    SegmentCreate,
+)
+from mediguard_api.tenancy.repository import TenantScope
+
+
+def record_change(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    request_id: UUID,
+    action: AuditAction,
+    resource_type: ResourceType,
+    resource_id: UUID,
+    fields: tuple[str, ...] = (),
+) -> None:
+    append_audit(
+        session,
+        scope,
+        actor=AuditActor(actor_type="user", user_id=actor_id),
+        action=action,
+        resource_type=resource_type,
+        resource_id=resource_id,
+        request_id=request_id,
+        metadata=AuditMetadata(fields_changed=fields),
+    )
+
+
+def find_device(session: Session, scope: TenantScope, device_id: UUID) -> Device:
+    row = session.scalar(
+        select(Device).where(Device.tenant_id == scope.tenant_id, Device.id == device_id)
+    )
+    if row is None:
+        raise ApiError(404, "not_found", "Resource not found")
+    return row
+
+
+def find_segment(session: Session, scope: TenantScope, segment_id: UUID) -> CaptureSegment:
+    row = session.scalar(
+        select(CaptureSegment).where(
+            CaptureSegment.tenant_id == scope.tenant_id, CaptureSegment.id == segment_id
+        )
+    )
+    if row is None:
+        raise ApiError(404, "not_found", "Resource not found")
+    return row
+
+
+def find_mapping(session: Session, scope: TenantScope, mapping_id: UUID) -> DeviceMapping:
+    row = session.scalar(
+        select(DeviceMapping).where(
+            DeviceMapping.tenant_id == scope.tenant_id, DeviceMapping.id == mapping_id
+        )
+    )
+    if row is None:
+        raise ApiError(404, "not_found", "Resource not found")
+    return row
+
+
+def current_version(actual: int, expected: int) -> None:
+    if actual != expected:
+        raise ApiError(409, "version_conflict", "The resource changed; refresh and retry")
+
+
+def editable(device: Device) -> None:
+    if device.archived_at is not None:
+        raise ApiError(409, "inventory_archived", "Archived inventory cannot be changed")
+
+
+def create_segment(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    payload: SegmentCreate,
+    now: datetime,
+    request_id: UUID,
+) -> CaptureSegment:
+    lock_tenant(session, scope, write=True)
+    row = CaptureSegment(tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now)
+    session.add(row)
+    session.flush()
+    record_change(session, scope, actor_id, request_id, "segment.created", "segment", row.id)
+    return row
+
+
+def create_device(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    payload: DeviceCreate,
+    now: datetime,
+    request_id: UUID,
+) -> Device:
+    lock_tenant(session, scope, write=True)
+    row = Device(tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now, updated_at=now)
+    session.add(row)
+    session.flush()
+    record_change(session, scope, actor_id, request_id, "device.created", "device", row.id)
+    return row
+
+
+def update_device(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    device_id: UUID,
+    payload: DevicePatch,
+    now: datetime,
+    request_id: UUID,
+) -> Device:
+    lock_tenant(session, scope, write=True)
+    row = find_device(session, scope, device_id)
+    current_version(row.version, payload.version)
+    editable(row)
+    changes = payload.model_dump(exclude_unset=True, exclude={"version"})
+    changed = tuple(sorted(key for key, value in changes.items() if getattr(row, key) != value))
+    if not changed:
+        return row
+    for key in changed:
+        setattr(row, key, changes[key])
+    row.version += 1
+    row.updated_at = now
+    record_change(session, scope, actor_id, request_id, "device.updated", "device", row.id, changed)
+    return row
+
+
+def archive_device(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    device_id: UUID,
+    payload: DeviceArchive,
+    now: datetime,
+    request_id: UUID,
+) -> Device:
+    lock_tenant(session, scope, write=True)
+    row = find_device(session, scope, device_id)
+    current_version(row.version, payload.version)
+    editable(row)
+    row.archived_at, row.archive_reason = now, payload.rationale
+    row.version += 1
+    row.updated_at = now
+    record_change(session, scope, actor_id, request_id, "device.archived", "device", row.id)
+    return row
+
+
+def append_revision(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    mapping: DeviceMapping,
+    fields: MappingFields,
+    state: MappingState,
+    now: datetime,
+) -> MappingRevision:
+    if fields.effective_from < now:
+        raise ApiError(422, "backdated_mapping", "Mapping start cannot precede server time")
+    row = MappingRevision(
+        tenant_id=scope.tenant_id,
+        mapping_id=mapping.id,
+        version=mapping.version,
+        state=state,
+        **fields.model_dump(
+            include={
+                "address",
+                "identity_confidence",
+                "effective_from",
+                "effective_until",
+                "rationale",
+            }
+        ),
+        actor_user_id=actor_id,
+        recorded_at=now,
+    )
+    session.add(row)
+    session.flush()
+    return row
+
+
+def create_mapping(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    payload: MappingCreate,
+    now: datetime,
+    request_id: UUID,
+) -> DeviceMapping:
+    lock_tenant(session, scope, write=True)
+    editable(find_device(session, scope, payload.device_id))
+    find_segment(session, scope, payload.capture_segment_id)
+    row = DeviceMapping(
+        tenant_id=scope.tenant_id,
+        device_id=payload.device_id,
+        capture_segment_id=payload.capture_segment_id,
+        created_at=now,
+    )
+    session.add(row)
+    session.flush()
+    append_revision(session, scope, actor_id, row, payload, MappingState.ACTIVE, now)
+    record_change(session, scope, actor_id, request_id, "mapping.created", "mapping", row.id)
+    return row
+
+
+def publish_mapping(
+    session: Session,
+    scope: TenantScope,
+    actor_id: UUID,
+    mapping_id: UUID,
+    payload: MappingPublish,
+    now: datetime,
+    request_id: UUID,
+) -> MappingRevision:
+    lock_tenant(session, scope, write=True)
+    mapping = find_mapping(session, scope, mapping_id)
+    current_version(mapping.version, payload.version)
+    editable(find_device(session, scope, mapping.device_id))
+    previous = session.scalar(
+        select(MappingRevision).where(
+            MappingRevision.tenant_id == scope.tenant_id,
+            MappingRevision.mapping_id == mapping.id,
+            MappingRevision.version == mapping.version,
+        )
+    )
+    if previous is None:
+        raise ApiError(503, "unavailable", "Mapping history is unavailable")
+    mapping.version += 1
+    revision = append_revision(session, scope, actor_id, mapping, payload, payload.state, now)
+    record_change(session, scope, actor_id, request_id, "mapping.published", "mapping", mapping.id)
+    return revision
