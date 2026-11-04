@@ -1,0 +1,2302 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <title>MediGuard — Monitoring workspace prototype</title>
+    <style>
+      @font-face {
+        font-family: Jakarta;
+        src: url("assets/plus-jakarta-latin.woff2") format("woff2");
+        font-style: normal;
+        font-weight: 500;
+        font-display: swap;
+      }
+      :root {
+        color-scheme: light;
+        --canvas: #f5f7f5;
+        --panel: #fff;
+        --ink: #172b25;
+        --muted: #53665d;
+        --line: #dce4de;
+        --green: #246c48;
+        --soft: #e5f0e7;
+        --amber: #805000;
+        --amber-bg: #fff0d2;
+        --red: #9d3333;
+        --red-bg: #fae9e5;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: #eaf0ea;
+        color: var(--ink);
+        font:
+          500 14px/1.55 Jakarta,
+          system-ui,
+          sans-serif;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+      }
+      button,
+      a,
+      input,
+      select,
+      textarea {
+        -webkit-tap-highlight-color: transparent;
+      }
+      button {
+        cursor: pointer;
+        color: inherit;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+      a {
+        color: var(--green);
+        text-underline-offset: 4px;
+      }
+      button,
+      a {
+        touch-action: manipulation;
+      }
+      :focus-visible {
+        outline: 3px solid var(--amber);
+        outline-offset: 3px;
+      }
+      ::selection {
+        background: #cce5d2;
+        color: var(--ink);
+      }
+      ::placeholder {
+        color: var(--muted);
+        opacity: 1;
+      }
+      .skip {
+        position: fixed;
+        top: -100px;
+        left: 20px;
+        z-index: 20;
+        padding: 12px;
+        background: white;
+      }
+      .skip:focus {
+        top: 12px;
+      }
+      .shell {
+        max-width: 1512px;
+        margin: 24px auto;
+        background: var(--canvas);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        min-height: calc(100vh - 48px);
+        padding: 0 32px 24px;
+      }
+      .top {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+        min-height: 100px;
+        border-bottom: 1px solid var(--line);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        margin-right: auto;
+      }
+      .logo {
+        display: grid;
+        place-items: center;
+        width: 45px;
+        height: 48px;
+        color: var(--green);
+      }
+      svg.icon {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      .logo .icon {
+        width: 42px;
+        height: 42px;
+      }
+      .large-icon .icon {
+        width: 38px;
+        height: 38px;
+      }
+      .lab {
+        border: 1px solid #c7d6ca;
+        border-radius: 8px;
+        padding: 5px 9px;
+        color: var(--muted);
+        font-size: 12px;
+        letter-spacing: 0;
+        font-weight: 600;
+      }
+      .topmeta {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #dae6dc;
+        color: var(--ink);
+        font-size: 12px;
+        font-weight: 700;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        overflow: auto;
+        padding: 20px 0 12px;
+        scrollbar-color: #bdcdbf transparent;
+      }
+      nav button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        border: 0;
+        background: transparent;
+        padding: 11px 14px;
+        border-radius: 10px;
+        min-height: 46px;
+        color: var(--muted);
+      }
+      nav button[aria-current="page"] {
+        color: var(--green);
+        background: var(--soft);
+        font-weight: 700;
+      }
+      nav button:hover {
+        background: #eaf0e9;
+      }
+      .nav-count {
+        background: #d3e4d7;
+        border-radius: 5px;
+        padding: 0 5px;
+        font-size: 11px;
+        color: #20563a;
+      }
+      .banner {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 10px 14px;
+        background: #eaf0e9;
+        border-radius: 10px;
+        margin: 10px 0 28px;
+        font-size: 12px;
+        color: #40584b;
+      }
+      .banner .icon {
+        width: 18px;
+        height: 18px;
+      }
+      .banner span {
+        flex: 1;
+      }
+      .banner a {
+        font-weight: 700;
+      }
+      .pagehead {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: 30px;
+        letter-spacing: -0.03em;
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      h2 {
+        font-size: 17px;
+        letter-spacing: -0.02em;
+        font-weight: 700;
+      }
+      h3 {
+        font-size: 14px;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+        margin-top: 7px;
+        max-width: 75ch;
+      }
+      .muted {
+        color: var(--muted);
+      }
+      .small {
+        font-size: 12px;
+      }
+      .btn {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--line);
+        background: white;
+        min-height: 44px;
+        padding: 9px 14px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .btn:hover {
+        background: #edf3ee;
+      }
+      .btn.primary {
+        color: white;
+        background: var(--green);
+        border-color: var(--green);
+      }
+      .btn.primary:hover {
+        background: #1b5739;
+      }
+      .btn .icon {
+        width: 19px;
+        height: 19px;
+      }
+      .textbutton {
+        border: 0;
+        background: none;
+        color: var(--green);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        min-height: 44px;
+        padding: 4px;
+        font-weight: 600;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+      }
+      .metric {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 16px;
+      }
+      .metric .label {
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .metric .value {
+        font-size: 32px;
+        font-weight: 700;
+        line-height: 1.3;
+        letter-spacing: -0.035em;
+        font-variant-numeric: tabular-nums;
+      }
+      .metric .large-icon {
+        grid-column: 2;
+        grid-row: 1/3;
+        color: #4a7059;
+        align-self: center;
+      }
+      .metric .foot {
+        grid-column: 1/-1;
+        border-top: 1px solid #edf1ed;
+        padding-top: 12px;
+        margin-top: 5px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .metric .value.word {
+        font-size: 25px;
+        padding-top: 5px;
+      }
+      .metric.warn .large-icon {
+        color: var(--amber);
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 325px;
+        gap: 22px;
+        align-items: start;
+      }
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 22px;
+        min-width: 0;
+      }
+      .panelhead {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .panelhead .heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .panelhead .heading .icon {
+        width: 25px;
+        height: 25px;
+        color: var(--green);
+      }
+      .tools {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 18px;
+      }
+      .search {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--canvas);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 0 12px;
+        min-height: 44px;
+        flex: 1;
+        min-width: 180px;
+      }
+      .search input {
+        min-width: 0;
+        width: 100%;
+        border: 0;
+        outline: none;
+        background: none;
+        color: var(--ink);
+        font-size: 12px;
+      }
+      .search:focus-within {
+        outline: 3px solid var(--amber);
+        outline-offset: 2px;
+      }
+      .search .icon {
+        width: 19px;
+        height: 19px;
+        color: var(--muted);
+      }
+      select {
+        background: white;
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 9px;
+        min-height: 44px;
+        padding: 8px 28px 8px 10px;
+        font-size: 12px;
+      }
+      .tablewrap {
+        overflow-x: auto;
+        scrollbar-color: #bdcdbf #f5f7f5;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        text-align: left;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      th {
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 10px 10px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+      td {
+        padding: 17px 10px;
+        border-bottom: 1px solid #e9eee9;
+        vertical-align: top;
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      tbody tr:hover {
+        background: #f8faf7;
+      }
+      td:first-child,
+      th:first-child {
+        padding-left: 0;
+      }
+      td:last-child,
+      th:last-child {
+        padding-right: 0;
+      }
+      .twoline strong {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .twoline small {
+        display: block;
+        color: var(--muted);
+        margin-top: 5px;
+        font-size: 10px;
+      }
+      .code {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 11px;
+        white-space: nowrap;
+      }
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .amber {
+        background: var(--amber-bg);
+        color: var(--amber);
+      }
+      .green {
+        background: var(--soft);
+        color: #225b3c;
+      }
+      .neutral {
+        background: #edf1ed;
+        color: #44594b;
+      }
+      .red {
+        background: var(--red-bg);
+        color: var(--red);
+      }
+      .rowbutton {
+        background: none;
+        border: 0;
+        text-align: left;
+        padding: 0;
+        min-height: 44px;
+        color: var(--ink);
+      }
+      .rowbutton:hover strong {
+        color: var(--green);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .rowend {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        border-top: 1px solid #edf1ed;
+        padding-top: 16px;
+        margin-top: 12px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .aside {
+        display: grid;
+        gap: 18px;
+      }
+      .scope {
+        background: #edf4ec;
+        border-color: #d5e2d3;
+      }
+      .scope h2 {
+        margin: 8px 0 10px;
+      }
+      .scope > svg {
+        width: 38px;
+        height: 38px;
+        color: var(--green);
+      }
+      dl {
+        margin: 14px 0 0;
+      }
+      dl > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 10px 0;
+        border-bottom: 1px solid #dce6da;
+        font-size: 11px;
+      }
+      dl > div:last-child {
+        border: 0;
+      }
+      dt {
+        color: var(--muted);
+      }
+      dd {
+        margin: 0;
+        font-weight: 600;
+        text-align: right;
+      }
+      .scope-note {
+        font-size: 11px;
+        color: #405a47;
+        border-top: 1px solid #d6e3d3;
+        padding-top: 14px;
+        margin-top: 10px;
+      }
+      .identityline {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 0;
+      }
+      .device-icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        background: #f0f4ef;
+        display: grid;
+        place-items: center;
+        color: #4b7058;
+        flex: none;
+      }
+      .identityline .content {
+        flex: 1;
+      }
+      .identityline strong {
+        display: block;
+        font-size: 12px;
+      }
+      .identityline small {
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .incident-strip {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        margin-top: 22px;
+      }
+      .incident {
+        padding: 18px;
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+      }
+      .incident .incidenttop {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+      .incident h3 {
+        margin-bottom: 6px;
+      }
+      .detailgrid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+      }
+      .wide {
+        grid-column: 1/-1;
+      }
+      .form {
+        display: grid;
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .form label {
+        font-size: 12px;
+        font-weight: 600;
+      }
+      input.field,
+      textarea {
+        display: block;
+        margin-top: 6px;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #b9c9bc;
+        border-radius: 9px;
+        color: var(--ink);
+        background: white;
+        min-height: 44px;
+      }
+      textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+      .form button {
+        justify-self: start;
+      }
+      .timeline {
+        list-style: none;
+        padding: 0;
+        margin: 12px 0;
+      }
+      .timeline li {
+        padding: 12px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .timeline time {
+        color: var(--muted);
+        display: block;
+        font-size: 10px;
+        margin-bottom: 4px;
+      }
+      .footbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-top: 30px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 10px;
+        flex-wrap: wrap;
+      }
+      .preview {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .preview select {
+        min-height: 36px;
+        font-size: 10px;
+        padding: 6px;
+      }
+      .statebox {
+        padding: 22px;
+        border: 1px solid var(--line);
+        background: white;
+        border-radius: 12px;
+        margin-bottom: 22px;
+      }
+      .statebox h2 {
+        margin-bottom: 8px;
+      }
+      .statebox p {
+        max-width: 70ch;
+        margin-bottom: 12px;
+        color: var(--muted);
+      }
+      .empty {
+        padding: 40px 16px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .empty .icon {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 10px;
+      }
+      .empty h3 {
+        color: var(--ink);
+        margin-bottom: 7px;
+      }
+      dialog {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 28px;
+        width: min(670px, calc(100% - 32px));
+        color: var(--ink);
+        max-height: 90vh;
+        overflow: auto;
+        box-shadow: 0 18px 70px #18312026;
+        background: white;
+      }
+      dialog::backdrop {
+        background: #142c254d;
+      }
+      dialog .panelhead {
+        align-items: start;
+      }
+      dialog .sub {
+        margin-bottom: 20px;
+      }
+      .fact {
+        padding: 14px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      .fact strong {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 5px;
+      }
+      .fact span {
+        font-size: 13px;
+      }
+      .dialogbadges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin: 18px 0;
+      }
+      .closebtn {
+        padding: 8px;
+        min-width: 44px;
+        min-height: 44px;
+        border: 1px solid var(--line);
+        background: var(--canvas);
+        border-radius: 9px;
+      }
+      .toast {
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #203e2c;
+        color: white;
+        padding: 14px 20px;
+        border-radius: 10px;
+        max-width: calc(100% - 32px);
+        box-shadow: 0 6px 24px #19382326;
+        font-size: 12px;
+        z-index: 30;
+      }
+      .status-dot {
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: var(--green);
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+      @media (min-width: 1000px) {
+        .view {
+          animation: enter 0.25s ease-out;
+        }
+      }
+      @keyframes enter {
+        from {
+          opacity: 0.85;
+          translate: 0 5px;
+        }
+        to {
+          opacity: 1;
+          translate: 0 0;
+        }
+      }
+      @media (max-width: 1250px) {
+        .shell {
+          margin: 12px;
+          padding: 0 24px 22px;
+        }
+        .columns {
+          grid-template-columns: minmax(0, 1fr) 285px;
+          gap: 16px;
+        }
+        .panel {
+          padding: 18px;
+        }
+        nav button {
+          padding: 10px 11px;
+        }
+        .topmeta .date {
+          display: none;
+        }
+      }
+      @media (max-width: 1000px) {
+        .metrics {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .columns {
+          grid-template-columns: 1fr;
+        }
+        .aside {
+          grid-template-columns: 1fr 1fr;
+        }
+        .topmeta .role {
+          display: none;
+        }
+      }
+      @media (max-width: 620px) {
+        .shell {
+          border-radius: 0;
+          margin: 0;
+          border: 0;
+          padding: 0 18px 20px;
+        }
+        .top {
+          gap: 10px;
+          min-height: 82px;
+        }
+        .brand {
+          font-size: 19px;
+          gap: 5px;
+        }
+        .lab {
+          font-size: 10px;
+        }
+        .topmeta {
+          gap: 5px;
+        }
+        .topmeta .avatar {
+          display: none;
+        }
+        nav {
+          padding-top: 14px;
+        }
+        nav button {
+          font-size: 12px;
+        }
+        nav .icon {
+          width: 21px;
+          height: 21px;
+        }
+        .banner {
+          margin-bottom: 24px;
+          align-items: start;
+        }
+        .banner a {
+          display: none;
+        }
+        h1 {
+          font-size: 26px;
+        }
+        .pagehead {
+          gap: 14px;
+        }
+        .metrics {
+          gap: 10px;
+          margin-bottom: 18px;
+        }
+        .metric {
+          padding: 15px;
+          gap: 6px 6px;
+        }
+        .metric .value {
+          font-size: 28px;
+        }
+        .large-icon .icon {
+          width: 30px;
+          height: 30px;
+        }
+        .metric .value.word {
+          font-size: 20px;
+        }
+        .metric .label {
+          font-size: 10px;
+        }
+        .metric .foot {
+          font-size: 10px;
+        }
+        .aside,
+        .incident-strip,
+        .detailgrid {
+          grid-template-columns: 1fr;
+        }
+        .panel {
+          padding: 17px;
+        }
+        .panelhead {
+          flex-wrap: wrap;
+        }
+        .footbar {
+          align-items: start;
+        }
+        .preview {
+          flex-wrap: wrap;
+        }
+        .detailgrid .wide {
+          grid-column: auto;
+        }
+        td {
+          padding: 14px 10px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          scroll-behavior: auto !important;
+          transition: none !important;
+        }
+      }
+
+      .banner > span:first-child {
+        flex: none;
+      }
+      .columns > div,
+      .aside {
+        min-width: 0;
+      }
+      .tablewrap {
+        max-width: 100%;
+      }
+      @media (max-width: 1000px) {
+        .columns {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+      @font-face {
+        font-family: Jakarta;
+        src: url("assets/plus-jakarta-400.woff2") format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Jakarta;
+        src: url("assets/plus-jakarta-600.woff2") format("woff2");
+        font-weight: 600;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: Jakarta;
+        src: url("assets/plus-jakarta-700.woff2") format("woff2");
+        font-weight: 700;
+        font-display: swap;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to workspace</a>
+    <!-- HUGEICONS_START -->
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      style="position: absolute; width: 0; height: 0; overflow: hidden"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="Shield01Icon" viewBox="0 0 24 24">
+          <path
+            d="M18.7088 3.49534C16.8165 2.55382 14.5009 2 12 2C9.4991 2 7.1835 2.55382 5.29116 3.49534C4.36318 3.95706 3.89919 4.18792 3.4496 4.91378C3 5.63965 3 6.34248 3 7.74814V11.2371C3 16.9205 7.54236 20.0804 10.173 21.4338C10.9067 21.8113 11.2735 22 12 22C12.7265 22 13.0933 21.8113 13.8269 21.4338C16.4576 20.0804 21 16.9205 21 11.2371L21 7.74814C21 6.34249 21 5.63966 20.5504 4.91378C20.1008 4.18791 19.6368 3.95706 18.7088 3.49534Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="DashboardSquare01Icon" viewBox="0 0 24 24">
+          <path
+            d="M13.6903 19.4567C13.5 18.9973 13.5 18.4149 13.5 17.25C13.5 16.0851 13.5 15.5027 13.6903 15.0433C13.944 14.4307 14.4307 13.944 15.0433 13.6903C15.5027 13.5 16.0851 13.5 17.25 13.5C18.4149 13.5 18.9973 13.5 19.4567 13.6903C20.0693 13.944 20.556 14.4307 20.8097 15.0433C21 15.5027 21 16.0851 21 17.25C21 18.4149 21 18.9973 20.8097 19.4567C20.556 20.0693 20.0693 20.556 19.4567 20.8097C18.9973 21 18.4149 21 17.25 21C16.0851 21 15.5027 21 15.0433 20.8097C14.4307 20.556 13.944 20.0693 13.6903 19.4567Z"
+            stroke="currentColor"
+            strokeLinecap="square"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M13.6903 8.95671C13.5 8.49728 13.5 7.91485 13.5 6.75C13.5 5.58515 13.5 5.00272 13.6903 4.54329C13.944 3.93072 14.4307 3.44404 15.0433 3.1903C15.5027 3 16.0851 3 17.25 3C18.4149 3 18.9973 3 19.4567 3.1903C20.0693 3.44404 20.556 3.93072 20.8097 4.54329C21 5.00272 21 5.58515 21 6.75C21 7.91485 21 8.49728 20.8097 8.95671C20.556 9.56928 20.0693 10.056 19.4567 10.3097C18.9973 10.5 18.4149 10.5 17.25 10.5C16.0851 10.5 15.5027 10.5 15.0433 10.3097C14.4307 10.056 13.944 9.56928 13.6903 8.95671Z"
+            stroke="currentColor"
+            strokeLinecap="square"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M3.1903 19.4567C3 18.9973 3 18.4149 3 17.25C3 16.0851 3 15.5027 3.1903 15.0433C3.44404 14.4307 3.93072 13.944 4.54329 13.6903C5.00272 13.5 5.58515 13.5 6.75 13.5C7.91485 13.5 8.49728 13.5 8.95671 13.6903C9.56928 13.944 10.056 14.4307 10.3097 15.0433C10.5 15.5027 10.5 16.0851 10.5 17.25C10.5 18.4149 10.5 18.9973 10.3097 19.4567C10.056 20.0693 9.56928 20.556 8.95671 20.8097C8.49728 21 7.91485 21 6.75 21C5.58515 21 5.00272 21 4.54329 20.8097C3.93072 20.556 3.44404 20.0693 3.1903 19.4567Z"
+            stroke="currentColor"
+            strokeLinecap="square"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M3.1903 8.95671C3 8.49728 3 7.91485 3 6.75C3 5.58515 3 5.00272 3.1903 4.54329C3.44404 3.93072 3.93072 3.44404 4.54329 3.1903C5.00272 3 5.58515 3 6.75 3C7.91485 3 8.49728 3 8.95671 3.1903C9.56928 3.44404 10.056 3.93072 10.3097 4.54329C10.5 5.00272 10.5 5.58515 10.5 6.75C10.5 7.91485 10.5 8.49728 10.3097 8.95671C10.056 9.56928 9.56928 10.056 8.95671 10.3097C8.49728 10.5 7.91485 10.5 6.75 10.5C5.58515 10.5 5.00272 10.5 4.54329 10.3097C3.93072 10.056 3.44404 9.56928 3.1903 8.95671Z"
+            stroke="currentColor"
+            strokeLinecap="square"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="ComputerIcon" viewBox="0 0 24 24">
+          <path
+            d="M14 21H16M14 21C13.1716 21 12.5 20.3284 12.5 19.5V17L12 17M14 21H10M10 21H8M10 21C10.8284 21 11.5 20.3284 11.5 19.5V17L12 17M12 17V21"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M16 3H8C5.17157 3 3.75736 3 2.87868 3.87868C2 4.75736 2 6.17157 2 9V11C2 13.8284 2 15.2426 2.87868 16.1213C3.75736 17 5.17157 17 8 17H16C18.8284 17 20.2426 17 21.1213 16.1213C22 15.2426 22 13.8284 22 11V9C22 6.17157 22 4.75736 21.1213 3.87868C20.2426 3 18.8284 3 16 3Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="Radar01Icon" viewBox="0 0 24 24">
+          <path
+            d="M16.5962 16.5962C14.0578 19.1346 9.94221 19.1346 7.40381 16.5962C4.8654 14.0578 4.8654 9.94221 7.40381 7.40381C8.92815 5.87946 11.0212 5.27051 13 5.57693"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12 12L16.9497 7.05025C17.9829 6.01707 18.4995 5.50048 18.3867 4.75173C18.2739 4.00298 17.7382 3.7198 16.6667 3.15343C15.2736 2.41699 13.6855 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22C17.5228 22 22 17.5228 22 12C22 10.5778 21.7031 9.22492 21.1679 8"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="Alert02Icon" viewBox="0 0 24 24">
+          <path
+            d="M13.9248 21H10.0752C5.44476 21 3.12955 21 2.27636 19.4939C1.42317 17.9879 2.60736 15.9914 4.97574 11.9985L6.90057 8.75333C9.17559 4.91778 10.3131 3 12 3C13.6869 3 14.8244 4.91777 17.0994 8.75332L19.0243 11.9985C21.3926 15.9914 22.5768 17.9879 21.7236 19.4939C20.8704 21 18.5552 21 13.9248 21Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12 9V13"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="Folder01Icon" viewBox="0 0 24 24">
+          <path
+            d="M13.6656 6.49446H16C18.8284 6.49446 20.2426 6.49446 21.1213 7.37314C22 8.25182 22 9.66603 22 12.4945V14.5C22 17.3284 22 18.7426 21.1213 19.6213C20.2426 20.5 18.8284 20.5 16 20.5H8C5.17157 20.5 3.75736 20.5 2.87868 19.6213C2 18.7426 2 17.3284 2 14.5V8.99183C2 6.65409 2 5.48521 2.61604 4.67881C2.7778 4.46706 2.96706 4.2778 3.17881 4.11604C3.98521 3.5 5.15409 3.5 7.49183 3.5C8.16633 3.5 8.50358 3.5 8.81392 3.60442C8.8976 3.63257 8.97932 3.66623 9.05854 3.70518C9.35239 3.84965 9.59179 4.08719 10.0706 4.56227L10.8483 5.33389C11.4254 5.9066 11.714 6.19295 12.08 6.3437C12.446 6.49446 12.8525 6.49446 13.6656 6.49446Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="CheckListIcon" viewBox="0 0 24 24">
+          <path
+            d="M11 6L21 6"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M11 12L21 12"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M11 18L21 18"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M3 7.39286C3 7.39286 4 8.04466 4.5 9C4.5 9 6 5.25 8 4"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M3 18.3929C3 18.3929 4 19.0447 4.5 20C4.5 20 6 16.25 8 15"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="Clock01Icon" viewBox="0 0 24 24">
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12 8V12L14 14"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="Settings01Icon" viewBox="0 0 24 24">
+          <path
+            d="M3.95631 10.5829L3.03254 9.07084C2.74505 8.60024 2.7389 8.00978 3.01652 7.5333L3.63533 6.47124C3.90953 6.00064 4.41721 5.71571 4.96162 5.7269L6.69131 5.76245C6.92616 5.76728 7.15379 5.68727 7.34333 5.54846C7.79531 5.21745 8.28334 4.93276 8.80042 4.70139C9.01191 4.60675 9.19222 4.45165 9.30469 4.24903L10.1203 2.77965C10.3847 2.30328 10.8865 2.00781 11.4312 2.00781H12.6937C13.2384 2.00781 13.7403 2.30329 14.0047 2.77966L14.8202 4.24902C14.9327 4.45165 15.113 4.60675 15.3245 4.70139C15.8416 4.93274 16.3296 5.2174 16.7815 5.54838C16.9711 5.68718 17.1987 5.76718 17.4336 5.76235L19.1634 5.72676C19.7078 5.71557 20.2155 6.00049 20.4897 6.47111L21.1085 7.53314C21.3862 8.00963 21.38 8.60009 21.0925 9.07068L20.1687 10.5828C20.0481 10.7803 20.002 11.0134 20.0235 11.2439C20.0707 11.7486 20.0707 12.267 20.0235 12.7717C20.002 13.0022 20.0481 13.2353 20.1687 13.4329L21.0924 14.9448C21.3799 15.4154 21.3861 16.0058 21.1084 16.4823L20.4896 17.5444C20.2154 18.015 19.7077 18.2999 19.1633 18.2887L17.4338 18.2531C17.1989 18.2483 16.9713 18.3283 16.7817 18.4671C16.3297 18.7982 15.8416 19.0829 15.3245 19.3142C15.113 19.4089 14.9327 19.564 14.8202 19.7666L14.0047 21.236C13.7403 21.7123 13.2384 22.0078 12.6937 22.0078H11.4312C10.8866 22.0078 10.3847 21.7123 10.1203 21.236L9.30468 19.7665C9.19222 19.5639 9.01191 19.4088 8.80042 19.3142C8.28329 19.0828 7.79519 18.798 7.34316 18.467C7.15362 18.3282 6.92597 18.2482 6.69111 18.253L4.96175 18.2886C4.41733 18.2998 3.90963 18.0148 3.63543 17.5442L3.01663 16.4822C2.739 16.0057 2.74515 15.4152 3.03264 14.9446L3.95631 13.4327C4.07699 13.2351 4.12309 13.002 4.10154 12.7715C4.05437 12.267 4.05438 11.7486 4.10154 11.244C4.12308 11.0135 4.07699 10.7805 3.95631 10.5829Z"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+          <circle
+            cx="12.0625"
+            cy="12.0078"
+            r="3.5"
+            stroke="currentColor"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="InformationCircleIcon" viewBox="0 0 24 24">
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12 16V12"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12.125 8.25H12M12.25 8.25C12.25 8.11193 12.1381 8 12 8C11.8619 8 11.75 8.11193 11.75 8.25C11.75 8.38807 11.8619 8.5 12 8.5C12.1381 8.5 12.25 8.38807 12.25 8.25Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="Search01Icon" viewBox="0 0 24 24">
+          <path
+            d="M17 17L21 21"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="HelpCircleIcon" viewBox="0 0 24 24">
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M9.5 9.5C9.5 8.11929 10.6193 7 12 7C13.3807 7 14.5 8.11929 14.5 9.5C14.5 10.3569 14.0689 11.1131 13.4117 11.5636C12.7283 12.0319 12 12.6716 12 13.5"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12.125 16.75H12M12.25 16.75C12.25 16.8881 12.1381 17 12 17C11.8619 17 11.75 16.8881 11.75 16.75C11.75 16.6119 11.8619 16.5 12 16.5C12.1381 16.5 12.25 16.6119 12.25 16.75Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+        <symbol id="Cancel01Icon" viewBox="0 0 24 24">
+          <path
+            d="M18.9991 19L5 5.00098"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M19 5L5.00092 18.999"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
+      </defs>
+    </svg>
+    <!-- HUGEICONS_END -->
+    <div class="shell">
+      <header class="top">
+        <div class="brand">
+          <span class="logo" data-icon="Shield01Icon"></span>MediGuard
+          <span class="lab">Synthetic lab</span>
+        </div>
+        <div class="topmeta">
+          <span class="date">5 November 2026 · UTC</span
+          ><span class="role" id="role-label"
+            >Alex Morgan · Analyst preview</span
+          ><span class="avatar" aria-hidden="true">AM</span>
+        </div>
+      </header>
+      <nav aria-label="Main navigation" id="navigation">
+        <button data-page="overview" aria-current="page">
+          <span data-icon="DashboardSquare01Icon"></span>Overview
+        </button>
+        <button data-page="devices">
+          <span data-icon="ComputerIcon"></span>Devices
+        </button>
+        <button data-page="sensors">
+          <span data-icon="Radar01Icon"></span>Sensors
+        </button>
+        <button data-page="alerts">
+          <span data-icon="Alert02Icon"></span>Alerts
+          <span class="nav-count">4</span>
+        </button>
+        <button data-page="incidents">
+          <span data-icon="Folder01Icon"></span>Incidents
+        </button>
+        <button data-page="baselines">
+          <span data-icon="CheckListIcon"></span>Baselines
+        </button>
+        <button data-page="audit">
+          <span data-icon="Clock01Icon"></span>Audit
+        </button>
+        <button data-page="settings">
+          <span data-icon="Settings01Icon"></span>Settings
+        </button>
+      </nav>
+      <div class="banner" role="region" aria-label="Prototype information">
+        <span data-icon="InformationCircleIcon"></span
+        ><span
+          >Interactive design prototype · all values are fictional · changes
+          stay in this tab.</span
+        ><a href="#limitations" id="scope-link">View limitations</a>
+      </div>
+      <main id="main" tabindex="-1">
+        <div class="pagehead">
+          <div>
+            <h1 id="page-title">Your monitoring workspace</h1>
+            <p class="sub" id="page-subtitle">
+              A clear view of observed communications, signals and investigation
+              activity.
+            </p>
+          </div>
+          <button class="btn" id="review-incidents">
+            <span data-icon="Folder01Icon"></span>Review incidents
+            <span class="nav-count">2</span>
+          </button>
+        </div>
+        <div class="statebox" id="state-message" hidden role="status"></div>
+        <section id="view-overview" class="view" aria-label="Overview">
+          <div class="metrics">
+            <div class="metric">
+              <span class="label">Registered devices</span
+              ><span class="value">3</span
+              ><span class="large-icon" data-icon="ComputerIcon"></span
+              ><span class="foot"
+                >Fictional inventory · static lab mappings</span
+              >
+            </div>
+            <div class="metric warn">
+              <span class="label">Recorded alert signals</span
+              ><span class="value">4</span
+              ><span class="large-icon" data-icon="Alert02Icon"></span
+              ><span class="foot"
+                >3 network signals · 1 prior visibility gap</span
+              >
+            </div>
+            <div class="metric">
+              <span class="label">Active investigations</span
+              ><span class="value" id="incident-count">2</span
+              ><span class="large-icon" data-icon="Folder01Icon"></span
+              ><span class="foot">Human review · open or under review</span>
+            </div>
+            <div class="metric">
+              <span class="label">Sensor heartbeat</span
+              ><span class="value word" id="heartbeat-title">Recent</span
+              ><span class="large-icon" data-icon="Radar01Icon"></span
+              ><span class="foot" id="heartbeat-foot"
+                >1 sensor · 28 seconds ago (illustrative)</span
+              >
+            </div>
+          </div>
+          <div class="columns">
+            <div>
+              <section class="panel" aria-labelledby="signals-heading">
+                <div class="panelhead">
+                  <div class="heading">
+                    <span data-icon="Alert02Icon"></span>
+                    <h2 id="signals-heading">Signals to investigate</h2>
+                  </div>
+                  <span class="small muted"
+                    >Source window · 14:30–14:35 UTC</span
+                  >
+                </div>
+                <div class="tools">
+                  <label class="search"
+                    ><span data-icon="Search01Icon"></span
+                    ><input
+                      id="search-overview"
+                      type="search"
+                      placeholder="Search device, rule or peer…"
+                      aria-label="Search overview signals" /></label
+                  ><select
+                    id="severity-overview"
+                    aria-label="Filter overview severity"
+                  >
+                    <option value="all">All severities</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                    <option value="Info">Info</option>
+                  </select>
+                </div>
+                <div class="tablewrap">
+                  <table>
+                    <caption hidden>
+                      Fictional alert signals. Select a signal to inspect
+                      evidence.
+                    </caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Observed signal / device</th>
+                        <th scope="col">Severity</th>
+                        <th scope="col">Evidence confidence</th>
+                        <th scope="col">Source time</th>
+                      </tr>
+                    </thead>
+                    <tbody id="overview-alerts"></tbody>
+                  </table>
+                </div>
+                <div class="empty" id="overview-empty" hidden>
+                  <span data-icon="Search01Icon"></span>
+                  <h3>No signals match this view</h3>
+                  <p class="small">
+                    Try another rule, device or severity. An empty result does
+                    not establish device safety.
+                  </p>
+                </div>
+                <div class="rowend">
+                  <span id="overview-result"
+                    >4 recorded signals · synthetic fixtures</span
+                  ><button class="textbutton" data-go="alerts">
+                    View all alerts
+                  </button>
+                </div>
+              </section>
+              <div class="incident-strip">
+                <article class="incident">
+                  <div class="incidenttop">
+                    <span class="small muted">INC-001 · Monitor Demo</span
+                    ><span class="badge amber">Open</span>
+                  </div>
+                  <h3>Unapproved peer observation</h3>
+                  <p class="small muted">
+                    One deterministic signal awaiting human review.
+                  </p>
+                  <button class="textbutton" data-go="incidents">
+                    Open investigation
+                  </button>
+                </article>
+                <article class="incident">
+                  <div class="incidenttop">
+                    <span class="small muted">INC-002 · Pump Demo</span
+                    ><span class="badge neutral">Under review</span>
+                  </div>
+                  <h3>Unexpected destination port</h3>
+                  <p class="small muted">
+                    Verify the configured service baseline and peer owner.
+                  </p>
+                  <button class="textbutton" data-go="incidents">
+                    Continue review
+                  </button>
+                </article>
+              </div>
+            </div>
+            <aside class="aside">
+              <section class="panel scope" aria-labelledby="scope-heading">
+                <span data-icon="Radar01Icon"></span>
+                <h2 id="scope-heading">Know what you can see</h2>
+                <p class="small muted">
+                  Replay Sensor 01 · fictional lab segment A
+                </p>
+                <dl>
+                  <div>
+                    <dt>Input mode</dt>
+                    <dd>Metadata fixture replay</dd>
+                  </div>
+                  <div>
+                    <dt>Capture scope</dt>
+                    <dd>Segment A only</dd>
+                  </div>
+                  <div>
+                    <dt>Last event</dt>
+                    <dd>14:34:12 UTC</dd>
+                  </div>
+                  <div>
+                    <dt>Unresolved identities</dt>
+                    <dd>1 event</dd>
+                  </div>
+                  <div>
+                    <dt>Heartbeat</dt>
+                    <dd id="scope-heartbeat">Recent · 28s ago</dd>
+                  </div>
+                </dl>
+                <p class="scope-note">
+                  Visibility is limited to the input source. A recent heartbeat
+                  does not prove complete coverage or device security.
+                </p>
+                <button class="textbutton" data-go="sensors">
+                  Inspect sensor scope
+                </button>
+              </section>
+              <section class="panel">
+                <div class="panelhead">
+                  <h2>Identity context</h2>
+                  <span class="badge neutral">Static IP</span>
+                </div>
+                <div class="identityline">
+                  <span class="device-icon" data-icon="ComputerIcon"></span>
+                  <div class="content">
+                    <strong>3 mapped demo devices</strong
+                    ><small>High mapping confidence · segment A</small>
+                  </div>
+                </div>
+                <div class="identityline">
+                  <span class="device-icon" data-icon="HelpCircleIcon"></span>
+                  <div class="content">
+                    <strong>1 unresolved observation</strong
+                    ><small>No device identity inferred</small>
+                  </div>
+                </div>
+                <button class="textbutton" data-go="devices">
+                  Review inventory
+                </button>
+              </section>
+            </aside>
+          </div>
+        </section>
+        <section
+          id="view-devices"
+          class="view panel"
+          aria-label="Device inventory"
+          hidden
+        >
+          <div class="panelhead">
+            <h2>Fictional device inventory</h2>
+            <span class="badge neutral">3 registered profiles</span>
+          </div>
+          <p class="sub">
+            These profiles represent network behavior only. IP mappings are
+            scoped to segment A.
+          </p>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Device / profile</th>
+                  <th scope="col">Origin address</th>
+                  <th scope="col">Identity method</th>
+                  <th scope="col">Identity confidence</th>
+                  <th scope="col">Baseline</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="twoline">
+                    <strong>Monitor Demo 01</strong
+                    ><small>DEV-PM-01 · Fictional monitor profile</small>
+                  </td>
+                  <td class="code">192.0.2.11</td>
+                  <td>Static IP · segment A</td>
+                  <td><span class="badge green">High</span></td>
+                  <td>
+                    <button class="textbutton" data-go="baselines">
+                      Version 3
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="twoline">
+                    <strong>Pump Demo 01</strong
+                    ><small>DEV-IP-01 · Fictional pump profile</small>
+                  </td>
+                  <td class="code">192.0.2.12</td>
+                  <td>Static IP · segment A</td>
+                  <td><span class="badge green">High</span></td>
+                  <td>
+                    <button class="textbutton" data-go="baselines">
+                      Version 2
+                    </button>
+                  </td>
+                </tr>
+                <tr>
+                  <td class="twoline">
+                    <strong>Ventilator Demo 01</strong
+                    ><small>DEV-VENT-01 · Fictional ventilator profile</small>
+                  </td>
+                  <td class="code">192.0.2.13</td>
+                  <td>Static IP · segment A</td>
+                  <td><span class="badge green">High</span></td>
+                  <td>
+                    <button class="textbutton" data-go="baselines">
+                      Version 2
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="statebox" style="margin-top: 18px; margin-bottom: 0">
+            <h3>Unresolved origin · 192.0.2.99</h3>
+            <p class="small">
+              No matching inventory mapping exists. The event remains
+              unresolved; no confidently attributed device alert is generated.
+            </p>
+          </div>
+        </section>
+        <section
+          id="view-sensors"
+          class="view panel"
+          aria-label="Sensors"
+          hidden
+        >
+          <div class="panelhead">
+            <h2>Replay Sensor 01</h2>
+            <span class="badge green" id="sensor-badge">Recent heartbeat</span>
+          </div>
+          <div class="detailgrid">
+            <div>
+              <h3>Source and scope</h3>
+              <dl>
+                <div>
+                  <dt>Mode</dt>
+                  <dd>Hand-authored metadata fixture</dd>
+                </div>
+                <div>
+                  <dt>Segment</dt>
+                  <dd>Fictional lab A</dd>
+                </div>
+                <div>
+                  <dt>Source session</dt>
+                  <dd class="code">fixture-demo-001</dd>
+                </div>
+                <div>
+                  <dt>Live Zeek compatibility</dt>
+                  <dd>Not verified</dd>
+                </div>
+              </dl>
+            </div>
+            <div>
+              <h3>Visibility limits</h3>
+              <p class="sub">
+                Fixture replay proves no live capture coverage. No application
+                payloads, process identity or device-internal state is
+                represented.
+              </p>
+              <p class="sub">
+                The prior heartbeat gap ended at 14:31 UTC. Its alert and human
+                disposition remain in history.
+              </p>
+            </div>
+          </div>
+        </section>
+        <section id="view-alerts" class="view panel" aria-label="Alerts" hidden>
+          <div class="panelhead">
+            <h2>Recorded investigative signals</h2>
+            <span class="small muted">Select a signal for its evidence</span>
+          </div>
+          <div class="tools">
+            <label class="search"
+              ><span data-icon="Search01Icon"></span
+              ><input
+                id="search-alerts"
+                type="search"
+                placeholder="Search device, rule or peer…"
+                aria-label="Search alerts" /></label
+            ><select id="severity-alerts" aria-label="Filter alert severity">
+              <option value="all">All severities</option>
+              <option value="Medium">Medium</option>
+              <option value="Low">Low</option>
+              <option value="Info">Info</option>
+            </select>
+          </div>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Signal / device</th>
+                  <th scope="col">Severity</th>
+                  <th scope="col">Evidence confidence</th>
+                  <th scope="col">Source time</th>
+                </tr>
+              </thead>
+              <tbody id="all-alerts"></tbody>
+            </table>
+          </div>
+          <div class="empty" id="alerts-empty" hidden>
+            <h3>No matching signals</h3>
+            <p>Broaden your search or severity filter.</p>
+          </div>
+        </section>
+        <section id="view-incidents" class="view" aria-label="Incidents" hidden>
+          <div class="detailgrid">
+            <section class="panel">
+              <div class="panelhead">
+                <h2>INC-001 · Peer observation</h2>
+                <span class="badge amber" id="incident-status-badge">Open</span>
+              </div>
+              <p class="sub">
+                Monitor Demo 01 contacted an IP outside baseline v3. This is a
+                signal for investigation, not confirmed compromise.
+              </p>
+              <button class="textbutton" data-alert="0">
+                Inspect NET-001 evidence
+              </button>
+              <form id="note-form" class="form">
+                <label for="note"
+                  >Investigation note / resolution reason<textarea
+                    id="note"
+                    maxlength="1000"
+                    required
+                    placeholder="Record evidence reviewed and the reason for your decision. Use synthetic information only."
+                  ></textarea></label
+                ><label for="incident-status"
+                  >Human investigation status<select id="incident-status">
+                    <option value="open">Open</option>
+                    <option value="under_review">Under review</option>
+                    <option value="resolved">Resolved</option>
+                  </select></label
+                ><button class="btn primary" id="save-note" type="submit">
+                  Save note and status in prototype
+                </button>
+              </form>
+              <p class="small muted" style="margin-top: 12px">
+                Local preview only. The production API will enforce roles,
+                tenant scope and audit transactions.
+              </p>
+            </section>
+            <section class="panel">
+              <h2>Investigation timeline</h2>
+              <ol class="timeline" id="timeline">
+                <li>
+                  <time>5 Nov 2026 · 14:32:04 UTC</time>NET-001 v1 recorded for
+                  event EVT-001.
+                </li>
+                <li>
+                  <time>5 Nov 2026 · 14:33:00 UTC</time>Investigation opened for
+                  human review.
+                </li>
+              </ol>
+              <p class="small muted">
+                INC-002 is under review. INC-003 and the earlier sensor-gap
+                investigation were resolved by a fictional analyst with recorded
+                reasons.
+              </p>
+            </section>
+          </div>
+        </section>
+        <section
+          id="view-baselines"
+          class="view panel"
+          aria-label="Baselines"
+          hidden
+        >
+          <div class="panelhead">
+            <h2>Monitor Demo 01 · approved communications</h2>
+            <span class="badge neutral" id="baseline-version">Version 3</span>
+          </div>
+          <p class="sub">
+            Changes affect future evaluations. Historical alerts keep their
+            original baseline reference.
+          </p>
+          <div class="tablewrap">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Approved peer</th>
+                  <th scope="col">Transport / destination port</th>
+                  <th scope="col">Rationale</th>
+                </tr>
+              </thead>
+              <tbody id="baseline-rows">
+                <tr>
+                  <td class="code">198.51.100.20</td>
+                  <td>TCP / 443</td>
+                  <td>Fictional telemetry collector</td>
+                </tr>
+                <tr>
+                  <td class="code">192.0.2.30</td>
+                  <td>UDP / 123</td>
+                  <td>Fictional lab time source</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <form class="form" id="baseline-form">
+            <label for="rationale"
+              >Admin preview · rationale to approve observed peer
+              203.0.113.84<textarea
+                id="rationale"
+                maxlength="500"
+                required
+                placeholder="Document why this peer and TCP/443 are expected in the fictional lab."
+              ></textarea></label
+            ><button class="btn primary" type="submit" id="approve-baseline">
+              Publish prototype baseline revision
+            </button>
+          </form>
+          <p class="small muted" style="margin-top: 12px">
+            This screen previews an admin workflow. The current tab does not
+            provide real authorization or modify detections.
+          </p>
+        </section>
+        <section
+          id="view-audit"
+          class="view panel"
+          aria-label="Audit preview"
+          hidden
+        >
+          <div class="panelhead">
+            <h2>Application audit trail</h2>
+            <span class="badge neutral">Illustrative entries</span>
+          </div>
+          <p class="sub">
+            The application hash chain is planned. This prototype does not
+            verify a database chain; a chain without an independent anchor
+            cannot rule out privileged rewrites.
+          </p>
+          <ol class="timeline" id="audit-timeline">
+            <li>
+              <time>5 Nov 2026 · 14:30 UTC · Demo admin</time>Baseline v3
+              approved with a fictional lab rationale.
+            </li>
+            <li>
+              <time>5 Nov 2026 · 14:31 UTC · Demo analyst</time>Prior
+              visibility-gap investigation resolved with a reason; source alert
+              retained.
+            </li>
+          </ol>
+        </section>
+        <section
+          id="view-settings"
+          class="view panel"
+          aria-label="Settings preview"
+          hidden
+        >
+          <div class="panelhead">
+            <h2>Workspace settings</h2>
+            <span class="badge neutral">Admin design preview</span>
+          </div>
+          <dl>
+            <div>
+              <dt>Dataset</dt>
+              <dd>Synthetic fixtures only</dd>
+            </div>
+            <div>
+              <dt>External AI</dt>
+              <dd>Disabled · provider review required</dd>
+            </div>
+            <div>
+              <dt>Live capture</dt>
+              <dd>Disabled · runtime validation pending</dd>
+            </div>
+            <div>
+              <dt>DNS / SNI</dt>
+              <dd>Boundary/privacy approval required</dd>
+            </div>
+            <div>
+              <dt>Theme</dt>
+              <dd>Light</dd>
+            </div>
+          </dl>
+          <p class="sub">
+            Retention, user management and credential controls will use
+            authorized API workflows. No real credentials are issued by this
+            mockup.
+          </p>
+        </section>
+      </main>
+      <footer class="footbar">
+        <p id="limitations">
+          Synthetic, non-clinical prototype · limited source visibility · alerts
+          require investigation
+        </p>
+        <div class="preview">
+          <label for="preview-state">Preview state</label
+          ><select id="preview-state">
+            <option value="normal">Normal</option>
+            <option value="empty">Empty results</option>
+            <option value="stale">Stale sensor</option>
+            <option value="error">API error</option>
+            <option value="loading">Loading</option>
+            <option value="unknown">Unknown identity</option>
+            <option value="viewer">Viewer role</option>
+          </select>
+        </div>
+      </footer>
+    </div>
+    <dialog id="evidence-dialog" aria-labelledby="evidence-title">
+      <div class="panelhead">
+        <h2 id="evidence-title">Signal evidence</h2>
+        <button
+          class="closebtn"
+          id="close-evidence"
+          aria-label="Close evidence"
+        >
+          <span data-icon="Cancel01Icon"></span>
+        </button>
+      </div>
+      <p class="sub" id="evidence-description"></p>
+      <div class="dialogbadges" id="evidence-badges"></div>
+      <div id="evidence-facts"></div>
+      <p class="sub" style="margin-top: 18px">
+        Observed metadata describes this fictional connection. It does not
+        identify a process, establish malicious intent or determine a device's
+        clinical condition.
+      </p>
+      <button class="btn primary" id="evidence-incident">
+        Review related investigation
+      </button>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <script>
+      const alerts = [
+        {
+          rule: "NET-001",
+          title: "Unapproved peer observed",
+          device: "Monitor Demo 01",
+          severity: "Medium",
+          confidence: "High",
+          identity: "High · static IP",
+          time: "14:32:04",
+          event: "EVT-001",
+          origin: "192.0.2.11:49152",
+          peer: "203.0.113.84:443",
+          transport: "TCP",
+          state: "SF",
+          baseline: "v3 · BL-PM-003",
+          received: "14:32:06",
+          predicate:
+            "Responder IP is absent from the active approved peer baseline.",
+        },
+        {
+          rule: "NET-002",
+          title: "Unexpected destination port",
+          device: "Pump Demo 01",
+          severity: "Medium",
+          confidence: "High",
+          identity: "High · static IP",
+          time: "14:32:41",
+          event: "EVT-002",
+          origin: "192.0.2.12:49210",
+          peer: "198.51.100.20:8443",
+          transport: "TCP",
+          state: "SF",
+          baseline: "v2 · BL-IP-002",
+          received: "14:32:43",
+          predicate:
+            "TCP/8443 is absent from the approved destination port/transport combinations.",
+        },
+        {
+          rule: "NET-003",
+          title: "Repeated connection failures",
+          device: "Ventilator Demo 01",
+          severity: "Low",
+          confidence: "Medium",
+          identity: "High · static IP",
+          time: "14:34:12",
+          event: "EVT-003–007",
+          origin: "192.0.2.13 · distinct ports",
+          peer: "192.0.2.30:443",
+          transport: "TCP",
+          state: "5 distinct S0 events",
+          baseline: "v2 · BL-VENT-002",
+          received: "14:34:14",
+          predicate:
+            "Five distinct S0/REJ TCP events share the responder tuple in (14:33:12, 14:34:12] UTC.",
+        },
+        {
+          rule: "SYS-001",
+          title: "Prior sensor heartbeat gap",
+          device: "Replay Sensor 01",
+          severity: "Info",
+          confidence: "High",
+          identity: "Not device-attributed",
+          time: "14:30:01",
+          event: "GAP-001 · server timer",
+          origin: "Sensor heartbeat",
+          peer: "Not applicable",
+          transport: "Not applicable",
+          state: "Recovered at 14:31:00",
+          baseline: "Not applicable",
+          received: "14:30:01",
+          predicate:
+            "Authenticated heartbeat age exceeded 180 seconds. Recovery is recorded; the prior signal is preserved.",
+        },
+      ];
+      const names = {
+        overview: [
+          "Your monitoring workspace",
+          "A clear view of observed communications, signals and investigation activity.",
+        ],
+        devices: [
+          "Device inventory",
+          "Registered profiles and observed identity context.",
+        ],
+        sensors: [
+          "Sensors & visibility",
+          "Heartbeat status and the limits of the input source.",
+        ],
+        alerts: [
+          "Investigative signals",
+          "Deterministic rule matches with their supporting evidence.",
+        ],
+        incidents: [
+          "Human investigations",
+          "Review evidence, record your reasoning and preserve history.",
+        ],
+        baselines: [
+          "Communication baselines",
+          "Explicitly approved peers and destination port/transport combinations.",
+        ],
+        audit: [
+          "Audit history",
+          "Sensitive changes and their recorded actor and rationale.",
+        ],
+        settings: [
+          "Workspace settings",
+          "Review the data, access and integration boundaries.",
+        ],
+      };
+      let page = "overview",
+        preview = "normal",
+        incidentStatus = "open",
+        baselineVersion = 3,
+        toastTimer;
+      function iconize(root = document) {
+        root.querySelectorAll("[data-icon]").forEach((el) => {
+          if (el.querySelector("svg")) return;
+          const svg = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          );
+          svg.setAttribute("class", "icon");
+          svg.setAttribute("aria-hidden", "true");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          const use = document.createElementNS(svg.namespaceURI, "use");
+          use.setAttribute("href", "#" + el.dataset.icon);
+          svg.append(use);
+          el.append(svg);
+        });
+      }
+      function showToast(message) {
+        const el = document.getElementById("toast");
+        el.textContent = message;
+        el.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => (el.hidden = true), 5000);
+      }
+      function go(next) {
+        page = next;
+        document
+          .querySelectorAll(".view")
+          .forEach((el) => (el.hidden = el.id !== "view-" + next));
+        document.querySelectorAll("[data-page]").forEach((el) => {
+          if (el.dataset.page === next) el.setAttribute("aria-current", "page");
+          else el.removeAttribute("aria-current");
+        });
+        document.getElementById("page-title").textContent = names[next][0];
+        document.getElementById("page-subtitle").textContent = names[next][1];
+        document.getElementById("page-title").setAttribute("tabindex", "-1");
+        document.getElementById("page-title").focus();
+        applyState();
+      }
+      function renderRows(target, query, severity) {
+        const body = document.getElementById(target);
+        body.replaceChildren();
+        let count = 0;
+        alerts.forEach((a, index) => {
+          if (
+            preview === "empty" ||
+            !Object.values(a)
+              .join(" ")
+              .toLowerCase()
+              .includes(query.toLowerCase()) ||
+            (severity !== "all" && severity !== a.severity)
+          )
+            return;
+          count++;
+          const row = document.createElement("tr"),
+            signal = document.createElement("td"),
+            button = document.createElement("button");
+          button.className = "rowbutton twoline";
+          button.dataset.alert = index;
+          const title = document.createElement("strong");
+          title.textContent = a.title;
+          const subtitle = document.createElement("small");
+          subtitle.textContent = a.device + " · " + a.rule + " v1";
+          button.append(title, subtitle);
+          signal.append(button);
+          row.append(signal);
+          [a.severity, a.confidence, a.time + " UTC"].forEach((value, i) => {
+            const td = document.createElement("td"),
+              span = document.createElement("span");
+            span.textContent = value;
+            if (i === 0)
+              span.className =
+                "badge " + (value === "Medium" ? "amber" : "neutral");
+            if (i === 1) span.className = "badge neutral";
+            td.append(span);
+            row.append(td);
+          });
+          body.append(row);
+        });
+        return count;
+      }
+      function renderAlerts() {
+        const count = renderRows(
+          "overview-alerts",
+          document.getElementById("search-overview").value,
+          document.getElementById("severity-overview").value,
+        );
+        document.getElementById("overview-empty").hidden = count !== 0;
+        document.getElementById("overview-result").textContent =
+          count + " matching signals · synthetic fixtures";
+        const all = renderRows(
+          "all-alerts",
+          document.getElementById("search-alerts").value,
+          document.getElementById("severity-alerts").value,
+        );
+        document.getElementById("alerts-empty").hidden = all !== 0;
+      }
+      function evidence(index) {
+        const a = alerts[index];
+        document.getElementById("evidence-title").textContent = a.title;
+        document.getElementById("evidence-description").textContent =
+          a.rule + " v1 · " + a.device;
+        const badges = document.getElementById("evidence-badges");
+        badges.replaceChildren();
+        [
+          "Severity: " + a.severity,
+          "Evidence confidence: " + a.confidence,
+          "Identity: " + a.identity,
+        ].forEach((value) => {
+          const badge = document.createElement("span");
+          badge.className = "badge neutral";
+          badge.textContent = value;
+          badges.append(badge);
+        });
+        const facts = document.getElementById("evidence-facts");
+        facts.replaceChildren();
+        Object.entries({
+          "Exact predicate": a.predicate,
+          "Evidence reference": a.event,
+          Origin: a.origin,
+          Responder: a.peer,
+          "Transport / observed service": a.transport + " / unavailable",
+          "Connection state": a.state,
+          "Baseline revision": a.baseline,
+          "Source / receive time":
+            "5 Nov 2026 · " + a.time + " / " + a.received + " UTC",
+          "Capture context":
+            "fixture-demo-001 · segment A · no live coverage claimed",
+        }).forEach(([key, value]) => {
+          const fact = document.createElement("div");
+          fact.className = "fact";
+          const label = document.createElement("strong"),
+            content = document.createElement("span");
+          label.textContent = key;
+          content.textContent = value;
+          fact.append(label, content);
+          facts.append(fact);
+        });
+        const link = document.getElementById("evidence-incident");
+        link.hidden = index !== 0;
+        document.getElementById("evidence-dialog").showModal();
+      }
+      function addAudit(message) {
+        const li = document.createElement("li"),
+          time = document.createElement("time");
+        time.textContent = "Prototype action · current tab";
+        li.append(time, document.createTextNode(message));
+        document.getElementById("audit-timeline").append(li);
+      }
+      function applyState() {
+        const box = document.getElementById("state-message");
+        box.replaceChildren();
+        box.hidden = ["normal", "empty", "viewer"].includes(preview);
+        const states = {
+          stale: [
+            "Sensor heartbeat overdue",
+            "Telemetry visibility may be incomplete. This state does not establish device compromise or failure.",
+          ],
+          error: [
+            "Unable to load the latest observations",
+            "The simulated API request failed. Previously shown values are illustrative and may be stale. Retry to restore the preview.",
+          ],
+          loading: [
+            "Loading observations…",
+            "Previewing a pending request. The interface keeps the source uncertainty visible.",
+          ],
+          unknown: [
+            "Identity remains unresolved",
+            "The origin 192.0.2.99 has no unambiguous mapping. No device identity or device-attributed alert is inferred.",
+          ],
+        };
+        if (states[preview]) {
+          const h = document.createElement("h2"),
+            p = document.createElement("p");
+          h.textContent = states[preview][0];
+          p.textContent = states[preview][1];
+          box.append(h, p);
+          if (["error", "loading"].includes(preview)) {
+            const button = document.createElement("button");
+            button.className = "btn";
+            button.textContent =
+              preview === "error" ? "Retry preview" : "Finish loading preview";
+            button.onclick = () => {
+              document.getElementById("preview-state").value = "normal";
+              preview = "normal";
+              applyState();
+            };
+            box.append(button);
+          }
+        }
+        document.getElementById("heartbeat-title").textContent =
+          preview === "stale" ? "Stale" : "Recent";
+        document.getElementById("heartbeat-foot").textContent =
+          preview === "stale"
+            ? "1 sensor · heartbeat 4 minutes ago"
+            : "1 sensor · 28 seconds ago (illustrative)";
+        document.getElementById("scope-heartbeat").textContent =
+          preview === "stale" ? "Stale · 4 minutes" : "Recent · 28s ago";
+        const badge = document.getElementById("sensor-badge");
+        badge.textContent =
+          preview === "stale" ? "Heartbeat overdue" : "Recent heartbeat";
+        badge.className = "badge " + (preview === "stale" ? "amber" : "green");
+        document.getElementById("role-label").textContent =
+          preview === "viewer"
+            ? "Alex Morgan · Viewer preview"
+            : "Alex Morgan · Analyst preview";
+        document.getElementById("save-note").disabled = preview === "viewer";
+        document.getElementById("approve-baseline").disabled =
+          preview === "viewer";
+        renderAlerts();
+      }
+      document.addEventListener("click", (event) => {
+        const nav = event.target.closest("[data-page],[data-go]");
+        if (nav) go(nav.dataset.page || nav.dataset.go);
+        const signal = event.target.closest("[data-alert]");
+        if (signal) evidence(Number(signal.dataset.alert));
+      });
+      document.getElementById("review-incidents").onclick = () =>
+        go("incidents");
+      document.getElementById("close-evidence").onclick = () =>
+        document.getElementById("evidence-dialog").close();
+      document.getElementById("evidence-incident").onclick = () => {
+        document.getElementById("evidence-dialog").close();
+        go("incidents");
+      };
+      document.getElementById("scope-link").onclick = () => {
+        document.getElementById("limitations").setAttribute("tabindex", "-1");
+        document.getElementById("limitations").focus();
+      };
+      [
+        "search-overview",
+        "severity-overview",
+        "search-alerts",
+        "severity-alerts",
+      ].forEach((id) =>
+        document.getElementById(id).addEventListener("input", renderAlerts),
+      );
+      document.getElementById("preview-state").onchange = (event) => {
+        preview = event.target.value;
+        applyState();
+      };
+      document.getElementById("note-form").onsubmit = (event) => {
+        event.preventDefault();
+        if (preview === "viewer") return;
+        const note = document.getElementById("note").value.trim();
+        if (!note) return;
+        const next = document.getElementById("incident-status").value;
+        const li = document.createElement("li"),
+          time = document.createElement("time");
+        time.textContent =
+          "Prototype action · Alex Morgan · " + next.replace("_", " ");
+        li.append(time, document.createTextNode(note));
+        document.getElementById("timeline").append(li);
+        incidentStatus = next;
+        document.querySelector(".incident .badge").textContent = {
+          open: "Open",
+          under_review: "Under review",
+          resolved: "Resolved",
+        }[next];
+        document.querySelector("#review-incidents .nav-count").textContent =
+          next === "resolved" ? "1" : "2";
+        document.getElementById("incident-status-badge").textContent = {
+          open: "Open",
+          under_review: "Under review",
+          resolved: "Resolved",
+        }[next];
+        document.getElementById("incident-count").textContent =
+          next === "resolved" ? "1" : "2";
+        addAudit(
+          "INC-001 note added and status set to " +
+            next.replace("_", " ") +
+            ". Human reason retained.",
+        );
+        document.getElementById("note").value = "";
+        showToast("Prototype note saved in this tab. No server data changed.");
+      };
+      document.getElementById("baseline-form").onsubmit = (event) => {
+        event.preventDefault();
+        if (preview === "viewer") return;
+        const rationale = document.getElementById("rationale").value.trim();
+        if (!rationale) return;
+        const row = document.createElement("tr");
+        ["203.0.113.84", "TCP / 443", rationale].forEach((value) => {
+          const cell = document.createElement("td");
+          cell.textContent = value;
+          row.append(cell);
+        });
+        document.getElementById("baseline-rows").append(row);
+        baselineVersion++;
+        document.getElementById("baseline-version").textContent =
+          "Version " + baselineVersion + " · prototype";
+        addAudit(
+          "Monitor Demo baseline v" +
+            baselineVersion +
+            " published with rationale. Existing alerts unchanged.",
+        );
+        event.target.hidden = true;
+        showToast(
+          "Prototype baseline published. Historical signals remain unchanged.",
+        );
+      };
+      iconize();
+      renderAlerts();
+    </script>
+  </body>
+</html>

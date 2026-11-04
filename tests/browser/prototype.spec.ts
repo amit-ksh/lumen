@@ -1,0 +1,84 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+test("light prototype supports evidence, safe notes, filters and uncertainty states", async ({
+  page,
+}) => {
+  await page.goto("/prototype.html");
+  await expect(
+    page.getByRole("heading", { name: "Your monitoring workspace" }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Unapproved peer observed" }).click();
+  await expect(page.getByRole("dialog")).toContainText(
+    "Evidence confidence: High",
+  );
+  await expect(page.getByRole("dialog")).toContainText("Identity: High");
+  await expect(page.getByRole("dialog")).toContainText("EVT-001");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).not.toBeVisible();
+  await page
+    .getByRole("searchbox", { name: "Search overview signals" })
+    .fill("no-matching-fixture");
+  await expect(
+    page.getByRole("heading", { name: "No signals match this view" }),
+  ).toBeVisible();
+  await page.getByLabel("Preview state").selectOption("stale");
+  await expect(
+    page.getByRole("heading", { name: "Sensor heartbeat overdue" }),
+  ).toBeVisible();
+  await page.getByLabel("Preview state").selectOption("error");
+  await page.getByRole("button", { name: "Retry preview" }).click();
+  await expect(page.getByLabel("Preview state")).toHaveValue("normal");
+  await page.getByRole("button", { name: "Incidents", exact: true }).click();
+  await page
+    .getByLabel("Investigation note / resolution reason")
+    .fill("<img src=x onerror=alert(1)> Reviewed fictional evidence.");
+  await page.getByLabel("Human investigation status").selectOption("resolved");
+  await page
+    .getByRole("button", { name: "Save note and status in prototype" })
+    .click();
+  await expect(page.locator("#timeline")).toContainText(
+    "<img src=x onerror=alert(1)>",
+  );
+  await expect(page.locator("#timeline img")).toHaveCount(0);
+  await page.getByLabel("Preview state").selectOption("viewer");
+  await expect(
+    page.getByRole("button", { name: "Save note and status in prototype" }),
+  ).toBeDisabled();
+});
+
+test("navigation, baseline history, accessibility and responsive light layout", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/prototype.html");
+  await expect(page.locator("html")).toHaveCSS("color-scheme", "light");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBeTruthy();
+  const audit = await new AxeBuilder({ page }).analyze();
+  expect(audit.violations).toEqual([]);
+  await page.getByRole("button", { name: "Baselines", exact: true }).click();
+  await page
+    .getByLabel(
+      "Admin preview · rationale to approve observed peer 203.0.113.84",
+    )
+    .fill("Verified fictional peer owner for future lab traffic.");
+  await page
+    .getByRole("button", { name: "Publish prototype baseline revision" })
+    .click();
+  await expect(page.locator("#baseline-version")).toContainText("Version 4");
+  await page
+    .getByRole("button", { name: "Alerts", exact: false })
+    .first()
+    .click();
+  await page.getByRole("button", { name: "Unapproved peer observed" }).click();
+  await expect(page.getByRole("dialog")).toContainText("v3 · BL-PM-003");
+  await page.getByRole("button", { name: "Close evidence" }).click();
+  for (const name of ["Devices", "Sensors", "Audit", "Settings", "Overview"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(page.locator("#page-title")).toBeFocused();
+  }
+});

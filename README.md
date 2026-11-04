@@ -6,6 +6,8 @@ This pack is the planning and implementation source of truth for MediGuard. It d
 
 ## Start here
 
+Local commands now exist: `python scripts/mg.py --help`, `python scripts/mg.py doctor`, `python scripts/mg.py infra-up`, then `python scripts/mg.py api` and `python scripts/mg.py web` in separate terminals. See the [verified environment guide](docs/29-environment-verification.md) for exact pins/setup and pending capabilities. Preview the [light dashboard mockup](references/mediguard-dashboard.html); its [verification record](docs/30-ui-reference-review.md) distinguishes design behavior from application readiness.
+
 Current execution record: [repository audit](docs/27-repository-audit-and-plan.md), [dependency roadmap and full feature ledger](docs/28-implementation-roadmap.md), and [implementation state](docs/implementation-state.md). The supplied pack started without application code; completion claims require recorded runtime evidence. The active MediGuard mockup will be separate from the preserved Mediq reference.
 
 1. Read `AGENTS.md`.

@@ -2,6 +2,8 @@
 
 ## Design direction
 
+The user's pinned direction is light theme with large Hugeicons and the supplied references. [DESIGN.md](../DESIGN.md) fixes the tokens; [active mockup](../references/mediguard-dashboard.html) and [review evidence](30-ui-reference-review.md) describe the prototype. The original Mediq HTML/video are preserved visual references, not clinical feature requirements. The interactive mockup does not implement authorized backend workflows.
+
 Professional, calm and operational. Use clean neutral canvas, restrained security accents and compact but readable data density. Avoid alarmist red for every event; reserve it for material high-severity/error states, amber for warning/uncertainty and neutral for informational. Use existing component system where possible.
 
 ## Navigation

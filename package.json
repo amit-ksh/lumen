@@ -11,6 +11,9 @@
     "pnpm": "10.33.4"
   },
   "scripts": {
+    "prototype:sync": "node scripts/sync_prototype.mjs",
+    "predev": "pnpm prototype:sync",
+    "prebuild": "pnpm prototype:sync",
     "dev": "pnpm --filter @mediguard/web dev",
     "build": "pnpm --filter @mediguard/web build",
     "lint": "pnpm --filter @mediguard/web lint",

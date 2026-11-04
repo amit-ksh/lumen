@@ -8,7 +8,7 @@ Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.m
 - CP1 complete: three desk review passes, conflict register, full roadmap and ADR-0009/0010/0011 prepared. Local Markdown link check passed; all 35 FR/NFR IDs mapped; `git diff --check` passed. Runtime verification of these designs remains pending.
 - CP2 complete: 11 discoverable project skills created; all 11 passed the skill-creator `quick_validate.py` validator. Five original prompts now point to maintained workflows; AGENTS.md routes skills. PRODUCT.md/DESIGN.md capture the user's delegated, light reference direction. `git diff --check` passed. Behavioral proof still comes from using the skills on real implementation increments.
 - CP3 complete: pinned Windows/pnpm/uv workspace, PostgreSQL 18.6 digest on loopback, ignored generated local secrets, API bootstrap health and starter CI prepared. `doctor.py --services` passes all 11 checks; API live/ready return 200 with `stage: bootstrap`. Nine Python/config/filter tests pass; Ruff and mypy pass; web lint/types/production build pass. Python pip-audit and JavaScript audit report no known vulnerabilities after the targeted minimatch fix. Secret scan and current source recheck are recorded below. CI is configured but has not run remotely; fresh-machine walkthrough is still MG-002 acceptance work. No auth/migration/detection feature is claimed.
-- CP4 in final verification: light reference adaptation and browser evidence.
+- CP4 complete: original HTML/video visually reviewed and preserved; active light Hugeicons mockup with offline assets and working local design interactions. Four desktop/mobile Chromium tests pass, including Axe (no violations in tested overview state), safe note rendering and historical baseline preservation. Confirmation captures verify no document overflow at 1440px/390px. Detector ran in degraded regex mode and its warning is documented in the UI review. No backend/auth/detection acceptance follows from the prototype.
 - CP5 onward not implemented. No application feature acceptance has passed at this point.
 
 ## Scheduler and Git
@@ -28,7 +28,9 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 
 ## Next issues
 
-Finish MG-096 evidence/commit → MG-010–015/020–026 foundation. MG-002 remains partial against its full clean-clone/new-machine acceptance; MG-004 is a starter pipeline rather than complete feature/release gates; MG-105 tracks ESLint peer compatibility. Follow roadmap dependencies. Keep AI/live capture off and synthetic-only. No compliance, zero-defect or QNX runtime support claim is established.
+Next: MG-010–015/020–026 foundation, starting canonical executable contracts and tenancy/audit migrations. MG-002 remains partial against its full clean-clone/new-machine acceptance; MG-004 is a starter pipeline rather than complete feature/release gates; MG-105 tracks ESLint peer compatibility. Follow roadmap dependencies. Keep AI/live capture off and synthetic-only. No compliance, zero-defect or QNX runtime support claim is established.
+
+Checkpoint commits: CP0 `da9548d`, CP1 `2fdf365`, CP2 `ed10ef0`, CP3 `8a5dd1b`; CP4 is the commit containing this updated ledger. Source secret scan: 127 nonignored text files, zero findings after narrow documented exclusions.
 
 ## Verification details and limits
 
