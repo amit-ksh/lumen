@@ -1,0 +1,284 @@
+"""Tenant-scoped session authority and transactional access changes."""
+
+import hmac
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from uuid import UUID, uuid4
+
+from pydantic import SecretStr
+from sqlalchemy import func, select, update
+from sqlalchemy.orm import Session
+
+from mediguard_api.audit.models import AuditHead
+from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
+from mediguard_api.auth.models import BrowserSession, Role, User
+from mediguard_api.auth.passwords import Passwords
+from mediguard_api.auth.proofs import SessionProofs
+from mediguard_api.auth.schemas import LoginRequest, UserPatch
+from mediguard_api.errors import ApiError
+from mediguard_api.tenancy.models import Tenant
+from mediguard_api.tenancy.repository import TenantScope, find_user_by_name
+
+
+@dataclass(frozen=True)
+class Identity:
+    scope: TenantScope
+    user: User
+    record: BrowserSession
+    token: SecretStr
+
+
+@dataclass(frozen=True)
+class IssuedSession:
+    token: SecretStr
+    user: User
+    record: BrowserSession
+
+
+def lock_tenant(session: Session, scope: TenantScope, *, write: bool) -> None:
+    head = session.scalar(
+        select(AuditHead)
+        .where(AuditHead.tenant_id == scope.tenant_id)
+        .with_for_update(read=not write)
+    )
+    if head is None:
+        raise ApiError(503, "unavailable", "Authentication is unavailable")
+
+
+def resolve_session(
+    session: Session, proofs: SessionProofs, raw: str | None, now: datetime, *, write: bool
+) -> Identity:
+    locator = proofs.locate(raw or "")
+    if locator is None:
+        raise ApiError(401, "unauthenticated", "Authentication required")
+    scope = TenantScope(locator.tenant_id)
+    lock_tenant(session, scope, write=write)
+    record = session.scalar(
+        select(BrowserSession)
+        .where(BrowserSession.tenant_id == scope.tenant_id, BrowserSession.id == locator.session_id)
+        .with_for_update(read=not write)
+    )
+    if (
+        record is None
+        or record.revoked_at is not None
+        or record.expires_at <= now
+        or not hmac.compare_digest(record.token_hash, proofs.stored_hash(raw or ""))
+    ):
+        raise ApiError(401, "unauthenticated", "Authentication required")
+    user = session.scalar(
+        select(User)
+        .where(User.tenant_id == scope.tenant_id, User.id == record.user_id)
+        .with_for_update(read=not write)
+    )
+    if user is None or not user.active or user.version != record.user_version:
+        raise ApiError(401, "unauthenticated", "Authentication required")
+    return Identity(scope, user, record, SecretStr(raw or ""))
+
+
+def _issue(
+    session: Session,
+    proofs: SessionProofs,
+    scope: TenantScope,
+    user: User,
+    now: datetime,
+    expires_at: datetime,
+    authenticated_at: datetime,
+) -> IssuedSession:
+    session_id = uuid4()
+    token = proofs.issue(scope.tenant_id, session_id)
+    record = BrowserSession(
+        id=session_id,
+        tenant_id=scope.tenant_id,
+        user_id=user.id,
+        token_hash=proofs.stored_hash(token),
+        user_version=user.version,
+        created_at=now,
+        authenticated_at=authenticated_at,
+        expires_at=expires_at,
+    )
+    session.add(record)
+    session.flush()
+    return IssuedSession(SecretStr(token), user, record)
+
+
+def login(
+    session: Session,
+    proofs: SessionProofs,
+    passwords: Passwords,
+    payload: LoginRequest,
+    now: datetime,
+    request_id: UUID,
+    ttl: int,
+    previous_token: str | None,
+) -> IssuedSession | None:
+    tenant_id = session.scalar(select(Tenant.id).where(Tenant.slug == payload.tenant_slug))
+    if tenant_id is None:
+        passwords.verify(payload.password.get_secret_value(), None)
+        return None
+    scope = TenantScope(tenant_id)
+    lock_tenant(session, scope, write=True)
+    user = find_user_by_name(session, scope, payload.username)
+    encoded = user.password_hash if user and user.active else None
+    accepted = passwords.verify(payload.password.get_secret_value(), encoded)
+    if user is None or not user.active or not accepted:
+        append_audit(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            action="auth.login",
+            resource_type="tenant",
+            resource_id=tenant_id,
+            request_id=request_id,
+            metadata=AuditMetadata(outcome="denied", reason_code="invalid_credentials"),
+        )
+        return None
+    if passwords.needs_rehash(user.password_hash):
+        user.password_hash = passwords.hash(payload.password.get_secret_value())
+        append_audit(
+            session,
+            scope,
+            actor=AuditActor(actor_type="user", user_id=user.id),
+            action="user.updated",
+            resource_type="user",
+            resource_id=user.id,
+            request_id=request_id,
+            metadata=AuditMetadata(fields_changed=("password_hash",)),
+        )
+    locator = proofs.locate(previous_token or "")
+    if locator and locator.tenant_id == scope.tenant_id:
+        session.execute(
+            update(BrowserSession)
+            .where(
+                BrowserSession.tenant_id == scope.tenant_id,
+                BrowserSession.user_id == user.id,
+                BrowserSession.id == locator.session_id,
+                BrowserSession.token_hash == proofs.stored_hash(previous_token or ""),
+            )
+            .values(revoked_at=now)
+        )
+    # Keep at most four previous active sessions; the new login becomes the fifth.
+    overflow = (
+        select(BrowserSession.id)
+        .where(
+            BrowserSession.tenant_id == scope.tenant_id,
+            BrowserSession.user_id == user.id,
+            BrowserSession.revoked_at.is_(None),
+            BrowserSession.expires_at > now,
+        )
+        .order_by(BrowserSession.created_at.desc(), BrowserSession.id)
+    )
+    session.execute(
+        update(BrowserSession)
+        .where(
+            BrowserSession.tenant_id == scope.tenant_id,
+            BrowserSession.user_id == user.id,
+            BrowserSession.id.in_(overflow.offset(4)),
+        )
+        .values(revoked_at=now)
+    )
+    issued = _issue(session, proofs, scope, user, now, now + timedelta(seconds=ttl), now)
+    append_audit(
+        session,
+        scope,
+        actor=AuditActor(actor_type="user", user_id=user.id),
+        action="auth.login",
+        resource_type="session",
+        resource_id=issued.record.id,
+        request_id=request_id,
+    )
+    return issued
+
+
+def logout(session: Session, identity: Identity, now: datetime, request_id: UUID) -> None:
+    identity.record.revoked_at = now
+    append_audit(
+        session,
+        identity.scope,
+        actor=AuditActor(actor_type="user", user_id=identity.user.id),
+        action="auth.logout",
+        resource_type="session",
+        resource_id=identity.record.id,
+        request_id=request_id,
+    )
+
+
+def rotate(
+    session: Session, proofs: SessionProofs, identity: Identity, now: datetime, request_id: UUID
+) -> IssuedSession:
+    identity.record.revoked_at = now
+    issued = _issue(
+        session,
+        proofs,
+        identity.scope,
+        identity.user,
+        now,
+        identity.record.expires_at,
+        identity.record.authenticated_at,
+    )
+    append_audit(
+        session,
+        identity.scope,
+        actor=AuditActor(actor_type="user", user_id=identity.user.id),
+        action="session.rotated",
+        resource_type="session",
+        resource_id=issued.record.id,
+        request_id=request_id,
+    )
+    return issued
+
+
+def change_access(
+    session: Session,
+    identity: Identity,
+    target_id: UUID,
+    patch: UserPatch,
+    now: datetime,
+    request_id: UUID,
+) -> User:
+    target = session.scalar(
+        select(User)
+        .where(User.tenant_id == identity.scope.tenant_id, User.id == target_id)
+        .with_for_update()
+    )
+    if target is None:
+        raise ApiError(404, "not_found", "Resource not found")
+    if target.version != patch.version:
+        raise ApiError(409, "version_conflict", "The user changed; refresh and retry")
+    role = patch.role if patch.role is not None else target.role
+    active = patch.active if patch.active is not None else target.active
+    if target.role == role and target.active == active:
+        return target
+    if target.active and target.role is Role.ADMIN and (not active or role is not Role.ADMIN):
+        count = session.scalar(
+            select(func.count())
+            .select_from(User)
+            .where(
+                User.tenant_id == identity.scope.tenant_id,
+                User.active.is_(True),
+                User.role == Role.ADMIN,
+            )
+        )
+        if count is None or count <= 1:
+            raise ApiError(409, "last_admin_required", "Keep at least one active administrator")
+    target.role, target.active = role, active
+    target.version += 1
+    session.execute(
+        update(BrowserSession)
+        .where(
+            BrowserSession.tenant_id == identity.scope.tenant_id,
+            BrowserSession.user_id == target.id,
+            BrowserSession.revoked_at.is_(None),
+        )
+        .values(revoked_at=now)
+    )
+    append_audit(
+        session,
+        identity.scope,
+        actor=AuditActor(actor_type="user", user_id=identity.user.id),
+        action="user.updated",
+        resource_type="user",
+        resource_id=target.id,
+        request_id=request_id,
+        metadata=AuditMetadata(reason_code="access_changed", fields_changed=("role", "active")),
+    )
+    return target

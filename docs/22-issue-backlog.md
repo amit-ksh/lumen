@@ -4,6 +4,8 @@ Preserve IDs when mirrored into GitHub/Linear. P0 = MVP blocker; P1 = post-MVP; 
 
 Current evidence: MG-010 contract increment committed (`bef1863`). MG-011/012/013/015/062 have tenant/user/audit foundation and real PostgreSQL verification in [foundation record](32-contracts-and-database-foundation.md); remaining entities, authenticated endpoints and release evidence are pending. Do not read table issue titles as a claim that the complete issue is done.
 
+Authentication increment: MG-020 server API and the current MG-021/094 user-resource role matrix are implemented with migration, real PostgreSQL and commit-failure tests; [evidence](33-authentication-and-access.md) records 117 passing tests across the complete Python suite. Login UI/seed and authorization coverage for future resources remain pending. MG-061/063 have current auth/user HTTP bounds and safe-error evidence, not full ingestion/export/release acceptance.
+
 ## Epic E0 — Repository and environment
 
 | ID | Priority | Issue | Acceptance |

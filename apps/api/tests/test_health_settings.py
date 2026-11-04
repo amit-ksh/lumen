@@ -2,7 +2,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.main import app
+from mediguard_api.main import create_app
 from mediguard_api.settings import Settings, get_settings
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
@@ -17,12 +17,14 @@ def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_liveness_does_not_claim_domain_readiness() -> None:
+    app = create_app(Settings(_env_file=None, database_url=None, api_allowed_hosts=["testserver"]))
     with TestClient(app) as client:
         assert client.get("/health/live").json() == {"status": "ok", "stage": "schema"}
         assert client.get("/health/ready").status_code == 503
 
 
 def test_readiness_hides_database_errors() -> None:
+    app = create_app(Settings(_env_file=None, database_url=None, api_allowed_hosts=["testserver"]))
     with TestClient(app) as client:
         engine = MagicMock()
         engine.connect.side_effect = OperationalError("sensitive-sql", {}, Exception("secret"))

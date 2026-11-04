@@ -12,6 +12,8 @@ MG-010 contract evidence: `packages/contracts/tests/test_network.py` verifies so
 
 Database foundation evidence: `tests/integration/test_foundation.py` and `test_schema_health.py` pass 14 real PostgreSQL tests for current-schema upgrades/drift, tenant reads/composite actor FK (FR-019), atomic provisioning/audit rollback (FR-018), serialized append/corruption detection/bounds (NFR-012), guarded downgrade and schema-aware safe readiness. Coverage is limited to current tenant/user/audit primitives, not all future resources or auth endpoints. Internal provisioning uses an already-hashed credential; modern password/session behavior still requires MG-020/021 tests.
 
+Authentication evidence: [checkpoint record](33-authentication-and-access.md) records 117 passing tests, including 58 PostgreSQL tests. `test_auth_api.py` and `test_auth_boundaries.py` verify FR-018 atomic user/session/audit behavior including failed commit; FR-019 current-resource tenant/FK/role checks; NFR-002 request bounds; NFR-004 safe errors/hash-only persistence; NFR-005 Argon2id/legacy rehash/session lifecycle/cookie/Origin/CSRF; NFR-006 bounded user pages/shared budgets; NFR-012 existing chain preservation across migration. Unit tests verify proof tampering, password work caps and configuration privacy. This supersedes the foundation's pending MG-020 server work; browser login, other resources, deployment and release acceptance remain pending.
+
 | Requirement | Issues / checkpoint | Required verification |
 |---|---|---|
 | FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |

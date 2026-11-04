@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0002_audit_chain"
+MIGRATION_HEAD = "0003_browser_auth"
 
 
 class Base(DeclarativeBase):

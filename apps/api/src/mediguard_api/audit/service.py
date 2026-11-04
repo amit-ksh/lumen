@@ -23,6 +23,7 @@ AuditAction = Literal[
     "auth.login",
     "auth.logout",
     "session.revoked",
+    "session.rotated",
     "sensor.created",
     "sensor.token_rotated",
     "sensor.token_revoked",
@@ -53,6 +54,8 @@ class AuditMetadata(BaseModel):
         "baseline_approved",
         "demo_seed",
         "synthetic_test",
+        "invalid_credentials",
+        "access_changed",
     ] = "user_requested"
 
 

@@ -7,6 +7,17 @@ FastAPI OpenAPI is the contract source. Exact route spelling can change during i
 - `POST /api/v1/auth/login`
 - `POST /api/v1/auth/logout`
 - `GET /api/v1/auth/me`
+- `POST /api/v1/auth/rotate-session`
+
+Implemented authentication and user routes are recorded in [authentication evidence](33-authentication-and-access.md) and generated `/openapi.json`. Remaining routes below are plans until their evidence lands. Login requires configured Origin; authenticated mutations also require the session-bound CSRF header. Bearer/query credentials and body tenant/role overrides confer no authority.
+
+## Users (admin)
+
+- `GET/POST /api/v1/users` (UUID keyset cursor, maximum 100)
+- `GET/PATCH /api/v1/users/{user_id}` (PATCH requires current `version`)
+- `POST /api/v1/users/{user_id}/revoke-sessions`
+
+Role or active-state changes revoke sessions atomically with the audit event; the last active administrator cannot be removed. Password changes/recovery and the broader resource lifecycle remain later work.
 
 ## Devices and baselines
 

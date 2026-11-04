@@ -68,6 +68,8 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "users",
             "audit_heads",
             "audit_events",
+            "browser_sessions",
+            "auth_rate_buckets",
         }
         command.check(migration_config(connection))
 
@@ -96,6 +98,22 @@ def test_MG015_prior_schema_upgrade_preserves_users(
     with transaction(raw_pg_engine) as session:
         assert find_user(session, TenantScope(tenant_id), user_id).username == "analyst"
         assert verify_chain(session, TenantScope(tenant_id)).valid
+        command.check(migration_config(session.connection()))
+
+
+def test_MG015_auth_upgrade_preserves_existing_audit_history(raw_pg_engine: Engine) -> None:
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "0002_audit_chain")
+    scope = tenant(raw_pg_engine)
+    with transaction(raw_pg_engine) as session:
+        previous = append(session, scope).entry_hash
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "head")
+    with transaction(raw_pg_engine) as session:
+        history = list_audit_events(session, scope)
+        assert len(history) == 1 and history[0].entry_hash == previous
+        assert verify_chain(session, scope).valid
+        assert append(session, scope).sequence == 2
         command.check(migration_config(session.connection()))
 
 

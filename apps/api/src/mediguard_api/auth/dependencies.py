@@ -1,0 +1,92 @@
+"""Function-scoped authorization: domain/audit commits precede HTTP success."""
+
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Annotated, cast
+
+from fastapi import Depends, Request
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from mediguard_api.auth.models import Role
+from mediguard_api.auth.passwords import Passwords
+from mediguard_api.auth.proofs import SessionProofs
+from mediguard_api.auth.session_service import Identity, resolve_session
+from mediguard_api.errors import ApiError
+from mediguard_api.settings import Settings
+
+
+@dataclass
+class AuthRuntime:
+    settings: Settings
+    passwords: Passwords
+    proofs: SessionProofs | None
+    clock: Callable[[], datetime] = lambda: datetime.now(UTC)
+
+    @property
+    def cookie_name(self) -> str:
+        return (
+            "__Host-mediguard_session"
+            if self.settings.session_cookie_secure
+            else "mediguard_session"
+        )
+
+
+@dataclass(frozen=True)
+class AuthContext:
+    session: Session
+    identity: Identity
+    runtime: AuthRuntime
+
+
+def security(request: Request) -> AuthRuntime:
+    runtime = cast(AuthRuntime, request.app.state.auth)
+    if runtime.proofs is None:
+        raise ApiError(503, "unavailable", "Authentication is unavailable")
+    return runtime
+
+
+def require_origin(request: Request, runtime: AuthRuntime) -> None:
+    if request.headers.get("origin") != runtime.settings.web_origin:
+        raise ApiError(403, "origin_rejected", "Request origin is not allowed")
+
+
+def session_factory(request: Request) -> sessionmaker[Session]:
+    engine = cast(Engine | None, request.app.state.engine)
+    if engine is None:
+        raise ApiError(503, "unavailable", "Database is unavailable")
+    return cast(sessionmaker[Session], request.app.state.session_factory)
+
+
+def authenticated(request: Request) -> Iterator[AuthContext]:
+    runtime = security(request)
+    assert runtime.proofs is not None
+    write = request.method not in {"GET", "HEAD", "OPTIONS"}
+    with session_factory(request).begin() as session:
+        identity = resolve_session(
+            session,
+            runtime.proofs,
+            request.cookies.get(runtime.cookie_name),
+            runtime.clock(),
+            write=write,
+        )
+        if write:
+            require_origin(request, runtime)
+            if not runtime.proofs.check_csrf(
+                identity.token.get_secret_value(), request.headers.get("x-csrf-token")
+            ):
+                raise ApiError(403, "csrf_rejected", "CSRF token is missing or invalid")
+        yield AuthContext(session, identity, runtime)
+
+
+Authenticated = Annotated[AuthContext, Depends(authenticated, scope="function")]
+
+
+def require_admin(context: Authenticated) -> AuthContext:
+    if context.identity.user.role is not Role.ADMIN:
+        raise ApiError(403, "forbidden", "Administrator role required")
+    return context
+
+
+Administrator = Annotated[AuthContext, Depends(require_admin)]

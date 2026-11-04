@@ -76,6 +76,8 @@ def main() -> int:
                 "127.0.0.1",
                 "--port",
                 "8000",
+                "--no-proxy-headers",
+                "--no-access-log",
             ]
         ],
         "web": [["pnpm", "dev"]],

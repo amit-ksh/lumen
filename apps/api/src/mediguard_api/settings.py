@@ -2,13 +2,16 @@
 
 from functools import lru_cache
 from typing import Literal
+from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore", case_sensitive=False)
+    model_config = SettingsConfigDict(
+        env_file=".env", extra="ignore", case_sensitive=False, hide_input_in_errors=True
+    )
 
     app_env: Literal["development", "test", "demo", "production"] = "development"
     database_url: SecretStr | None = None
@@ -19,9 +22,33 @@ class Settings(BaseSettings):
     demo_mode: bool = False
     demo_seed: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
+    web_origin: str = "http://127.0.0.1:3000"
+    api_allowed_hosts: list[str] = Field(
+        default_factory=lambda: ["127.0.0.1", "localhost"], min_length=1, max_length=10
+    )
+    session_ttl_seconds: int = Field(default=1800, ge=60, le=28_800)
 
     @model_validator(mode="after")
     def validate_boundaries(self) -> "Settings":
+        origin = urlsplit(self.web_origin)
+        if (
+            origin.scheme not in {"http", "https"}
+            or not origin.hostname
+            or origin.username
+            or origin.password
+            or origin.query
+            or origin.fragment
+            or origin.path
+        ):
+            raise ValueError("Browser origin must be an exact HTTP(S) origin without a path")
+        if "*" in "".join(self.api_allowed_hosts) or any(
+            not host or "/" in host or ":" in host for host in self.api_allowed_hosts
+        ):
+            raise ValueError("API hosts must be explicit host names")
+        if self.app_env in {"demo", "production"} and origin.scheme != "https":
+            raise ValueError("Deployed browser origin requires HTTPS")
+        if not self.session_cookie_secure and origin.hostname not in {"localhost", "127.0.0.1"}:
+            raise ValueError("Insecure cookies are restricted to loopback development")
         for secret in (self.database_url, self.session_secret, self.sensor_token_pepper):
             if secret and any(
                 marker in secret.get_secret_value().lower()

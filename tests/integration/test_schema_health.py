@@ -1,6 +1,6 @@
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.main import app
+from mediguard_api.main import create_app
 from mediguard_api.settings import Settings
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
@@ -12,11 +12,11 @@ def test_readiness_requires_current_schema_and_hides_revision_details(
     pg_engine: Engine,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setattr(
-        "mediguard_api.main.get_settings", lambda: Settings(_env_file=None, database_url=None)
+    app = create_app(
+        Settings(_env_file=None, database_url=None, api_allowed_hosts=["testserver"]),
+        engine=pg_engine,
     )
     with TestClient(app) as client:
-        app.state.engine = pg_engine
         assert client.get("/health/ready").json() == {"status": "ok", "stage": "schema"}
         with pg_engine.begin() as connection:
             connection.execute(

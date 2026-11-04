@@ -27,7 +27,7 @@ python scripts/mg.py api
 python scripts/mg.py web
 ```
 
-API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` now requires migration `0002_audit_chain` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. No domain resource endpoint is implemented yet. Same-origin `/api/v1` forwarding is configured for later authenticated APIs.
+API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` now requires migration `0003_browser_auth` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Browser authentication and admin user endpoints are implemented; inventory/detection endpoints and the login UI/seed are pending. Same-origin `/api/v1` forwarding is configured. See [authentication setup and evidence](33-authentication-and-access.md).
 
 ## Commands and pending capabilities
 

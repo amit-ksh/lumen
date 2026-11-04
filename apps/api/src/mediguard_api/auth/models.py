@@ -8,6 +8,8 @@ from sqlalchemy import (
     DateTime,
     Enum,
     ForeignKey,
+    ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     UniqueConstraint,
@@ -60,3 +62,48 @@ class User(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=True, server_default=text("true"))
     version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class BrowserSession(Base):
+    __tablename__ = "browser_sessions"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_browser_sessions_tenant_id_id"),
+        UniqueConstraint("tenant_id", "token_hash", name="uq_browser_sessions_tenant_token"),
+        ForeignKeyConstraint(
+            ["tenant_id", "user_id"],
+            ["users.tenant_id", "users.id"],
+            name="fk_browser_sessions_tenant_user",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("token_hash ~ '^[a-f0-9]{64}$'", name="token_hash_format"),
+        CheckConstraint("user_version >= 1", name="user_version_positive"),
+        CheckConstraint(
+            "expires_at > created_at AND authenticated_at <= created_at", name="time_order"
+        ),
+        Index("ix_browser_sessions_tenant_user", "tenant_id", "user_id", "created_at"),
+        Index("ix_browser_sessions_expiry", "expires_at"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    user_id: Mapped[UUID] = mapped_column()
+    token_hash: Mapped[str] = mapped_column(String(64))
+    user_version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    authenticated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class AuthRateBucket(Base):
+    """Global infrastructure control; HMAC-only routing labels, never identity records."""
+
+    __tablename__ = "auth_rate_buckets"
+    __table_args__ = (
+        CheckConstraint("key_hash ~ '^[a-f0-9]{64}$'", name="key_hash_format"),
+        CheckConstraint("attempts >= 1", name="attempts_positive"),
+        Index("ix_auth_rate_buckets_expiry", "expires_at"),
+    )
+    key_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

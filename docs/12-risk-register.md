@@ -40,3 +40,7 @@ All below are open until executable evidence exists; design decisions alone do n
 | R-023 | Concurrent audit writes fork chain | Medium / High | Transaction + chain-head lock; concurrent append and truncation-limit tests MG-062 | P0 / Backend |
 | R-024 | Scaffold/visual demo mistaken for release assurance | Medium / High | State ledger, planned vs verified traceability, release gates and synthetic labels | P0 / Product |
 | R-025 | Source logging delay masks long-lived flows | High / Medium | Source/receive/commit lag shown separately; commit target never advertised as capture target | P0 / Sensor |
+| R-026 | Session theft, stale authority or CSRF exposes tenant state | Medium / High | ADR-0012; current real-DB role/tenant/revoke/CSRF/commit-failure tests; deployed TLS/proxy, browser flow and independent review pending | P0 / Security |
+| R-027 | Authentication throttling/serialization causes availability loss | Medium / High | Shared HMAC-only budgets, bounded Argon2 work and request sizes; production peer attribution, clocks, timeouts and capacity/abuse measurement pending | P0 / Backend+Ops |
+
+Authentication update: R-006/R-026/R-027 remain **open**. [117-test evidence](33-authentication-and-access.md) adds executable current-resource controls, session limits and shared/concurrent budget tests. It does not cover future resource authorization, full browser flow, distributed abuse or production deployment. Revoked/expired session rows still need the retained MG-066 purge policy. No zero-error or release assurance is inferred from passing tests.

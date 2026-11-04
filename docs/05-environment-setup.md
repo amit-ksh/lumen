@@ -238,3 +238,7 @@ Do not expose PostgreSQL publicly. Do not use real hospital hostnames, productio
 ## 16. Environment support policy
 
 The MVP officially supports the tested developer path recorded in CI and this document. Other host OS versions may work but are not supported until verified. A successful PCAP replay is the portable acceptance path; live capture is an optional lab capability and must have a separate verification record.
+
+## 17. Current authentication configuration
+
+The verified native Windows commands and migration head are maintained in [environment verification](29-environment-verification.md). Set `WEB_ORIGIN` to the exact browser origin (default `http://127.0.0.1:3000`), `API_ALLOWED_HOSTS` to a JSON list of explicit API hostnames and `SESSION_TTL_SECONDS` to the absolute lifetime (default 1800). Existing generated `.env` files are preserved; these defaults also work when the new keys are absent. Secure cookies are disabled only for loopback development; demo/production requires HTTPS and Secure cookies. The local launcher disables proxy-header trust and raw Uvicorn access logs. Deployment TLS/proxy attribution remains a separate unverified gate. No default account is installed; deterministic seed and browser login UI are next implementation work. Never invent or publish shared credentials.

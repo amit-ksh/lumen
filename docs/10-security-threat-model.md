@@ -39,3 +39,7 @@ LLM receives curated evidence only, not unrestricted DB/network access. Hostname
 ## Security review gates
 
 Before demo: threat review, dependency scan, auth/tenant tests, input-size tests, XSS checks, token review, audit verification and AI-off verification. Before customer pilot: independent penetration test, deployment hardening, incident response, backup/restore, privacy/security review and network-change approval.
+
+## Implemented authentication controls (5 November 2026)
+
+[ADR-0012](adr/ADR-0012-browser-authentication-and-session-lifecycle.md) and [authentication evidence](33-authentication-and-access.md) link TH-005/006/008/014/015 to current user/session code and real PostgreSQL/API tests. Tested controls include tenant-scoped object queries/composite session-user FK, current server role/version checks, last-admin protection, CSRF/Origin, cookie/expiry/rotation/revoke, bounded requests/pages/password work, committed shared throttles, minimized errors/logging and commit-before-response failure handling. These controls apply to implemented resources; every future resource must add its own tests. HTTPS-cookie ASGI tests do not verify deployment TLS, proxy trust, DB role permissions, distributed abuse resilience or independent penetration testing.

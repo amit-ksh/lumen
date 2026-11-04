@@ -10,6 +10,8 @@ Local commands now exist: `python scripts/mg.py --help`, `python scripts/mg.py d
 
 Current execution record: [repository audit](docs/27-repository-audit-and-plan.md), [dependency roadmap and full feature ledger](docs/28-implementation-roadmap.md), and [implementation state](docs/implementation-state.md). The supplied pack started without application code; completion claims require recorded runtime evidence. The active MediGuard mockup will be separate from the preserved Mediq reference.
 
+Current server authentication/user APIs and their migration/security evidence are in the [access checkpoint](docs/33-authentication-and-access.md). Browser login, deterministic seed and inventory/detection implementation remain pending; the dashboard is still a design prototype.
+
 1. Read `AGENTS.md`.
 2. Read `docs/00-product-charter.md`, `docs/01-product-scope.md` and `docs/04-architecture.md`.
 3. Set up the developer machine and repository using `docs/05-environment-setup.md`; follow the CI baseline in `docs/26-ci-cd-and-quality-gates.md`.

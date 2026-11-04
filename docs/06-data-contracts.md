@@ -77,3 +77,9 @@ Canonicalize hash input (stable JSON order, UTF-8 and documented timestamp seria
 ## API envelope and lifecycle
 
 Use a consistent error envelope with machine code, human-safe message and request ID. No stack traces/raw DB errors. Lists are paginated and capped. Use ISO-8601 UTC. Retention is configurable and entity-specific; do not hardcode a universal legal duration.
+
+## Executable browser/user contracts
+
+`apps/api/src/mediguard_api/auth/schemas.py` defines strict extra-field rejection, secret-wrapped bounded password inputs, safe user views and UUID cursor pages. The error contract is `{"request_id": "UUID", "error": {"code": "stable_code", "message": "safe text"}}`; validation errors never include submitted values. Login/me/rotation return user, CSRF proof and absolute expiry; the session credential appears only in a host-only HttpOnly cookie. User views omit password/session hashes. User access PATCH requires a positive integer version and non-null role/active changes; conflicts return 409.
+
+Migration `0003_browser_auth` adds tenant-owned sessions with a composite tenant/user FK, stored token HMAC, user-version snapshot, created/authenticated/expiry/revocation times and indexes. `auth_rate_buckets` is explicitly global infrastructure state containing HMAC-only keys and short-lived counters, never plaintext credential-routing labels. [ADR-0012](adr/ADR-0012-browser-authentication-and-session-lifecycle.md) and [verification](33-authentication-and-access.md) define its narrow exception to tenant-owned query rules. Future resource and sensor contracts still require implementation and their own authorization tests.
