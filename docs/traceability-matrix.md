@@ -8,6 +8,8 @@ Status at audit: every row is planned/unimplemented. Evidence must be linked her
 
 Current partial evidence: [environment](29-environment-verification.md) verifies local boot/configuration/tooling and source/dependency scans; [UI review](30-ui-reference-review.md) verifies prototype interactions, safe text rendering and tested accessibility states. Full FR/NFR acceptance remains pending the real application. In particular, bootstrap DB connectivity is not migration/tenant isolation evidence, and viewer preview is not server authorization.
 
+MG-010 contract evidence: `packages/contracts/tests/test_network.py` verifies source/receive time precision (FR-007), synthetic provenance (FR-020), allowlist and bounded safe parsing (NFR-002/003), and pure fingerprint scoping/replay prerequisites (FR-006). These are 32 passing contract tests; persisted ingestion, HTTP request bounds and credential-derived source ownership remain later acceptance gates.
+
 | Requirement | Issues / checkpoint | Required verification |
 |---|---|---|
 | FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |
