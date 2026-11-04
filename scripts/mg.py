@@ -18,6 +18,9 @@ def main() -> int:
         "api",
         "web",
         "test",
+        "test-db",
+        "infra-test-up",
+        "infra-test-down",
         "lint",
         "build",
         "db-migrate",
@@ -29,17 +32,37 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
     args = parser.parse_args()
-    if args.task in {"db-migrate", "seed-demo", "zeek-replay", "forwarder"}:
+    if args.task in {"seed-demo", "zeek-replay", "forwarder"}:
         print("error: not_implemented")
         print('help: "See docs/implementation-state.md for the next implementation issue."')
         return 2
     local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
     uv = str(local_uv) if local_uv.exists() else "uv"
     compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
+    test_compose = ["docker", "compose", "--env-file", ".env.test", "-f", "infra/compose/test.yaml"]
     commands = {
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
         "infra-down": [compose + ["stop"]],
+        "infra-test-up": [
+            [sys.executable, "scripts/bootstrap_env.py", "--test"],
+            test_compose + ["up", "-d", "--wait"],
+        ],
+        "infra-test-down": [test_compose + ["stop"]],
+        "db-migrate": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "alembic",
+                "-c",
+                "apps/api/alembic.ini",
+                "upgrade",
+                "head",
+            ]
+        ],
         "api": [
             [
                 uv,
@@ -57,6 +80,7 @@ def main() -> int:
         ],
         "web": [["pnpm", "dev"]],
         "test": [[uv, "run", "--locked", "--all-packages", "pytest"]],
+        "test-db": [[uv, "run", "--locked", "--all-packages", "pytest", "--require-postgres"]],
         "lint": [
             [
                 uv,

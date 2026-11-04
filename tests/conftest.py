@@ -1,0 +1,86 @@
+"""Real PostgreSQL tests use a separate test DB and owned random schemas only."""
+
+import os
+import re
+from collections.abc import Iterator
+from pathlib import Path
+from uuid import uuid4
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from dotenv import dotenv_values
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import Connection, Engine, make_url
+from sqlalchemy.pool import NullPool
+from sqlalchemy.schema import CreateSchema, DropSchema
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def pytest_addoption(parser: pytest.Parser) -> None:
+    parser.addoption(
+        "--require-postgres", action="store_true", help="Fail if test DB is unavailable"
+    )
+
+
+def migration_config(connection: Connection) -> Config:
+    config = Config(str(ROOT / "apps/api/alembic.ini"))
+    config.attributes["connection"] = connection
+    return config
+
+
+@pytest.fixture
+def raw_pg_engine(request: pytest.FixtureRequest) -> Iterator[Engine]:
+    url = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env.test").get(
+        "TEST_DATABASE_URL"
+    )
+    if not url:
+        if request.config.getoption("--require-postgres"):
+            pytest.fail("TEST_DATABASE_URL is required for the PostgreSQL gate", pytrace=False)
+        pytest.skip("PostgreSQL gate not requested; run test-db with --require-postgres")
+    parsed = make_url(url)
+    if (
+        parsed.drivername != "postgresql+psycopg"
+        or parsed.database != "mediguard_test"
+        or parsed.username != "mediguard_test"
+        or parsed.host not in {"127.0.0.1", "localhost"}
+    ):
+        pytest.fail(
+            "Integration tests require the isolated loopback mediguard_test DB/user", pytrace=False
+        )
+    admin = create_engine(
+        parsed, poolclass=NullPool, hide_parameters=True, connect_args={"connect_timeout": 3}
+    )
+    schema = "mg_test_" + uuid4().hex
+    assert re.fullmatch(r"mg_test_[a-f0-9]{32}", schema)
+    with admin.begin() as connection:
+        connection.execute(CreateSchema(schema))
+    engine = create_engine(
+        parsed, poolclass=NullPool, hide_parameters=True, connect_args={"connect_timeout": 3}
+    )
+
+    @event.listens_for(engine, "connect")
+    def configure_test_connection(dbapi_connection, connection_record):  # type: ignore[no-untyped-def]
+        with dbapi_connection.cursor() as cursor:
+            cursor.execute("SELECT set_config('search_path', %s, false)", (schema,))
+            cursor.execute("SELECT set_config('lock_timeout', '5s', false)")
+        dbapi_connection.commit()
+
+    try:
+        with engine.connect() as connection:
+            connection.dialect.default_schema_name = schema
+        yield engine
+    finally:
+        engine.dispose()
+        # This fixture created this exact validated schema; no database/volume reset exists.
+        with admin.begin() as connection:
+            connection.execute(DropSchema(schema, cascade=True))
+        admin.dispose()
+
+
+@pytest.fixture
+def pg_engine(raw_pg_engine: Engine) -> Engine:
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "head")
+    return raw_pg_engine

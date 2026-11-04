@@ -18,7 +18,7 @@ def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_liveness_does_not_claim_domain_readiness() -> None:
     with TestClient(app) as client:
-        assert client.get("/health/live").json() == {"status": "ok", "stage": "bootstrap"}
+        assert client.get("/health/live").json() == {"status": "ok", "stage": "schema"}
         assert client.get("/health/ready").status_code == 503
 
 
@@ -29,7 +29,7 @@ def test_readiness_hides_database_errors() -> None:
         app.state.engine = engine
         response = client.get("/health/ready")
         assert response.status_code == 503
-        assert response.json() == {"status": "not_ready", "stage": "bootstrap"}
+        assert response.json() == {"status": "not_ready", "stage": "schema"}
         assert "secret" not in response.text
 
 

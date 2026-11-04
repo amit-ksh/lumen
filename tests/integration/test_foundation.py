@@ -1,0 +1,314 @@
+from concurrent.futures import ThreadPoolExecutor
+from uuid import uuid4
+
+import pytest
+from alembic import command
+from argon2 import PasswordHasher
+from mediguard_api.audit.models import AuditEvent, AuditHead
+from mediguard_api.audit.service import (
+    AuditActor,
+    AuditMetadata,
+    append_audit,
+    list_audit_events,
+    verify_chain,
+)
+from mediguard_api.auth.models import Role, User
+from mediguard_api.auth.service import provision_user
+from mediguard_api.db import MIGRATION_HEAD, transaction
+from mediguard_api.tenancy.models import Tenant
+from mediguard_api.tenancy.repository import (
+    TenantScope,
+    create_tenant,
+    find_user,
+    find_user_by_name,
+    list_users,
+)
+from pydantic import ValidationError
+from sqlalchemy import inspect, select, text, update
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from tests.conftest import migration_config
+
+pytestmark = pytest.mark.postgres
+
+
+@pytest.fixture(scope="module")
+def encoded_credential() -> str:
+    return PasswordHasher().hash("fictional-lab-fixture-value")
+
+
+def tenant(engine: Engine, slug: str = "synthetic-lab") -> TenantScope:
+    scope = TenantScope(uuid4())
+    with transaction(engine) as session:
+        create_tenant(session, tenant_id=scope.tenant_id, slug=slug, display_name="Fictional lab")
+    return scope
+
+
+def append(session: Session, scope: TenantScope, actor: AuditActor | None = None) -> AuditEvent:
+    return append_audit(
+        session,
+        scope,
+        actor=actor or AuditActor(actor_type="system"),
+        action="user.updated",
+        resource_type="user",
+        resource_id=uuid4(),
+        request_id=uuid4(),
+        metadata=AuditMetadata(reason_code="synthetic_test", fields_changed=("active",)),
+    )
+
+
+def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
+    with pg_engine.begin() as connection:
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
+        assert set(inspect(connection).get_table_names()) == {
+            "alembic_version",
+            "tenants",
+            "users",
+            "audit_heads",
+            "audit_events",
+        }
+        command.check(migration_config(connection))
+
+
+def test_MG015_prior_schema_upgrade_preserves_users(
+    raw_pg_engine: Engine, encoded_credential: str
+) -> None:
+    tenant_id, user_id = uuid4(), uuid4()
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "0001_tenancy_users")
+    with transaction(raw_pg_engine) as session:
+        session.add(Tenant(id=tenant_id, slug="prior-lab", display_name="Fictional prior lab"))
+        session.flush()
+        session.add(
+            User(
+                id=user_id,
+                tenant_id=tenant_id,
+                username="analyst",
+                display_name="Demo",
+                password_hash=encoded_credential,
+                role=Role.ANALYST,
+            )
+        )
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "head")
+    with transaction(raw_pg_engine) as session:
+        assert find_user(session, TenantScope(tenant_id), user_id).username == "analyst"
+        assert verify_chain(session, TenantScope(tenant_id)).valid
+        command.check(migration_config(session.connection()))
+
+
+@pytest.mark.parametrize("revision", ["0001_tenancy_users", MIGRATION_HEAD])
+def test_destructive_downgrade_is_disabled_and_preserves_schema(
+    raw_pg_engine: Engine,
+    revision: str,
+) -> None:
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), revision)
+    with (
+        pytest.raises(RuntimeError, match="downgrade is disabled"),
+        raw_pg_engine.begin() as connection,
+    ):
+        command.downgrade(migration_config(connection), "base")
+    with raw_pg_engine.connect() as connection:
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == revision
+        assert "users" in inspect(connection).get_table_names()
+
+
+def test_FR019_tenant_reads_and_username_uniqueness(
+    pg_engine: Engine, encoded_credential: str
+) -> None:
+    a, b = tenant(pg_engine, "lab-a"), tenant(pg_engine, "lab-b")
+    ids = [uuid4(), uuid4()]
+    for scope, user_id in zip([a, b], ids, strict=True):
+        with transaction(pg_engine) as session:
+            provision_user(
+                session,
+                scope,
+                actor=AuditActor(actor_type="system"),
+                user_id=user_id,
+                username="analyst",
+                display_name="Fictional analyst",
+                password_hash=encoded_credential,
+                role=Role.ANALYST,
+                request_id=uuid4(),
+            )
+    with transaction(pg_engine) as session:
+        assert find_user(session, a, ids[1]) is None
+        assert find_user_by_name(session, a, "analyst").id == ids[0]
+        assert [user.id for user in list_users(session, a)] == [ids[0]]
+        assert all(event.tenant_id == a.tenant_id for event in list_audit_events(session, a))
+        assert verify_chain(session, a).checked_count == 1
+    with pytest.raises(IntegrityError), transaction(pg_engine) as session:
+        provision_user(
+            session,
+            a,
+            actor=AuditActor(actor_type="system"),
+            user_id=uuid4(),
+            username="analyst",
+            display_name="Duplicate",
+            password_hash=encoded_credential,
+            role=Role.VIEWER,
+            request_id=uuid4(),
+        )
+
+
+def test_FR019_cross_tenant_actor_fk_and_failed_append_roll_back(
+    pg_engine: Engine, encoded_credential: str
+) -> None:
+    a, b = tenant(pg_engine, "lab-a"), tenant(pg_engine, "lab-b")
+    foreign_id = uuid4()
+    with transaction(pg_engine) as session:
+        provision_user(
+            session,
+            b,
+            actor=AuditActor(actor_type="system"),
+            user_id=foreign_id,
+            username="foreign",
+            display_name="Fictional foreign actor",
+            password_hash=encoded_credential,
+            role=Role.ADMIN,
+            request_id=uuid4(),
+        )
+    with pytest.raises(IntegrityError), transaction(pg_engine) as session:
+        append(session, a, AuditActor(actor_type="user", user_id=foreign_id))
+    with transaction(pg_engine) as session:
+        assert verify_chain(session, a).checked_count == 0
+        assert append(session, a).sequence == 1
+
+
+def test_FR018_domain_mutation_and_audit_rollback_together(
+    pg_engine: Engine, encoded_credential: str
+) -> None:
+    scope = tenant(pg_engine)
+    user_id = uuid4()
+    with (
+        pytest.raises(RuntimeError, match="synthetic interruption"),
+        transaction(pg_engine) as session,
+    ):
+        provision_user(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            user_id=user_id,
+            username="rollback",
+            display_name="Fictional analyst",
+            password_hash=encoded_credential,
+            role=Role.ANALYST,
+            request_id=uuid4(),
+        )
+        raise RuntimeError("synthetic interruption")
+    with transaction(pg_engine) as session:
+        assert find_user(session, scope, user_id) is None
+        assert verify_chain(session, scope).checked_count == 0
+
+
+def test_NFR012_concurrent_appends_serialize_per_tenant(pg_engine: Engine) -> None:
+    scope = tenant(pg_engine)
+    other = tenant(pg_engine, "other-lab")
+
+    def write_event(_: int) -> int:
+        with transaction(pg_engine) as session:
+            return append(session, scope).sequence
+
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        sequences = list(workers.map(write_event, range(20)))
+    assert sorted(sequences) == list(range(1, 21))
+    with transaction(pg_engine) as session:
+        assert verify_chain(session, scope).model_dump() == {
+            "valid": True,
+            "checked_count": 20,
+            "failure_code": None,
+        }
+        assert verify_chain(session, other).checked_count == 0
+        assert len(list_audit_events(session, scope, after_sequence=18, limit=1)) == 1
+        assert list_audit_events(session, other) == []
+
+
+@pytest.mark.parametrize(
+    "tamper,code",
+    [
+        ("change", "hash_mismatch"),
+        ("middle_delete", "sequence_gap"),
+        ("tail_delete", "head_mismatch"),
+    ],
+)
+def test_NFR012_tamper_detection(pg_engine: Engine, tamper: str, code: str) -> None:
+    scope = tenant(pg_engine)
+    with transaction(pg_engine) as session:
+        for _ in range(3):
+            append(session, scope)
+    # Direct privileged SQL simulates corruption outside the append-only application interface.
+    with pg_engine.begin() as connection:
+        if tamper == "change":
+            connection.execute(
+                update(AuditEvent)
+                .where(AuditEvent.tenant_id == scope.tenant_id, AuditEvent.sequence == 2)
+                .values(action="user.deactivated")
+            )
+        else:
+            connection.execute(
+                AuditEvent.__table__.delete().where(
+                    AuditEvent.tenant_id == scope.tenant_id,
+                    AuditEvent.sequence == (2 if tamper == "middle_delete" else 3),
+                )
+            )
+    with transaction(pg_engine) as session:
+        result = verify_chain(session, scope)
+        assert result.valid is False
+        assert result.failure_code == code
+
+
+def test_verification_limits_missing_head_and_metadata_minimization(pg_engine: Engine) -> None:
+    scope = tenant(pg_engine)
+    with transaction(pg_engine) as session:
+        for _ in range(2):
+            append(session, scope)
+        assert verify_chain(session, scope, max_entries=1).failure_code == "verification_limit"
+        assert verify_chain(session, TenantScope(uuid4())).failure_code == "missing_head"
+        with pytest.raises(ValueError):
+            list_audit_events(session, scope, limit=101)
+    with pytest.raises(ValidationError):
+        AuditMetadata.model_validate({"note_body": "untrusted-sentinel"})
+    with pytest.raises(ValidationError):
+        AuditActor(actor_type="system", user_id=uuid4())
+
+
+def test_duplicate_audit_sequence_is_rejected(pg_engine: Engine) -> None:
+    scope = tenant(pg_engine)
+    with transaction(pg_engine) as session:
+        event = append(session, scope)
+        original_id = event.id
+    with pytest.raises(IntegrityError), transaction(pg_engine) as session:
+        original = session.scalar(
+            select(AuditEvent).where(
+                AuditEvent.tenant_id == scope.tenant_id, AuditEvent.id == original_id
+            )
+        )
+        session.add(
+            AuditEvent(
+                id=uuid4(),
+                tenant_id=scope.tenant_id,
+                sequence=original.sequence,
+                encoding_version=1,
+                actor_type="system",
+                user_actor_id=None,
+                action="user.updated",
+                resource_type="user",
+                resource_id=uuid4(),
+                occurred_at=original.occurred_at,
+                request_id=uuid4(),
+                details={},
+                previous_hash=original.previous_hash,
+                entry_hash=original.entry_hash,
+            )
+        )
+    with transaction(pg_engine) as session:
+        assert (
+            session.scalar(
+                select(AuditHead.last_sequence).where(AuditHead.tenant_id == scope.tenant_id)
+            )
+            == 1
+        )
+        assert verify_chain(session, scope).valid

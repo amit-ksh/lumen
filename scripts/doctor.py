@@ -54,7 +54,7 @@ def main() -> int:
     if args.services:
         for name, url in {
             "api_live": "http://127.0.0.1:8000/health/live",
-            "api_ready_bootstrap": "http://127.0.0.1:8000/health/ready",
+            "api_ready_schema": "http://127.0.0.1:8000/health/ready",
             "web": "http://127.0.0.1:3000",
         }.items():
             try:
@@ -64,7 +64,7 @@ def main() -> int:
                 checks[name] = False
     for name, passed in checks.items():
         print(f"{name}: {'pass' if passed else 'fail'}")
-    print("stage: bootstrap")
+    print("stage: foundation")
     print(f"result: {'ready' if all(checks.values()) else 'needs_attention'}")
     if not all(checks.values()):
         print('help: "See docs/29-environment-verification.md; no resets are performed."')

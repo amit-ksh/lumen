@@ -1,0 +1,199 @@
+"""Append/verify only: no application interface rewrites audit history."""
+
+import hashlib
+import json
+from datetime import UTC, datetime
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from mediguard_api.audit.models import AuditEvent, AuditHead
+from mediguard_api.tenancy.repository import TenantScope
+
+ZERO_HASH = "0" * 64
+FieldName = Annotated[str, Field(min_length=1, max_length=48, pattern=r"^[a-z][a-z0-9_]*$")]
+AuditAction = Literal[
+    "tenant.created",
+    "user.created",
+    "user.updated",
+    "user.deactivated",
+    "auth.login",
+    "auth.logout",
+    "session.revoked",
+    "sensor.created",
+    "sensor.token_rotated",
+    "sensor.token_revoked",
+    "device.created",
+    "device.updated",
+    "device.archived",
+    "baseline.published",
+    "incident.created",
+    "incident.note_added",
+    "incident.status_changed",
+    "audit.verified",
+]
+ResourceType = Literal[
+    "tenant", "user", "session", "sensor", "device", "baseline", "incident", "audit"
+]
+
+
+class AuditMetadata(BaseModel):
+    """Field names and reason codes only; never note bodies, secrets or original request rows."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+    outcome: Literal["success", "denied"] = "success"
+    fields_changed: tuple[FieldName, ...] = Field(default=(), max_length=16)
+    reason_code: Literal[
+        "user_requested",
+        "session_expired",
+        "credential_revoked",
+        "baseline_approved",
+        "demo_seed",
+        "synthetic_test",
+    ] = "user_requested"
+
+
+class AuditActor(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+    actor_type: Literal["user", "system"]
+    user_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def identity(self) -> "AuditActor":
+        if (self.actor_type == "user") != (self.user_id is not None):
+            raise ValueError("Actor type and identity must agree")
+        return self
+
+
+class Verification(BaseModel):
+    valid: bool
+    checked_count: int
+    failure_code: (
+        Literal[
+            "missing_head", "sequence_gap", "hash_mismatch", "head_mismatch", "verification_limit"
+        ]
+        | None
+    ) = None
+
+
+def hash_entry(event: AuditEvent) -> str:
+    content = {
+        "encoding_version": event.encoding_version,
+        "id": str(event.id),
+        "tenant_id": str(event.tenant_id),
+        "sequence": event.sequence,
+        "actor_type": event.actor_type,
+        "actor_id": str(event.user_actor_id) if event.user_actor_id else None,
+        "action": event.action,
+        "resource_type": event.resource_type,
+        "resource_id": str(event.resource_id),
+        "occurred_at": event.occurred_at.astimezone(UTC)
+        .isoformat(timespec="microseconds")
+        .replace("+00:00", "Z"),
+        "request_id": str(event.request_id),
+        "metadata": event.details,
+        "previous_hash": event.previous_hash,
+    }
+    return hashlib.sha256(
+        json.dumps(
+            content, sort_keys=True, ensure_ascii=False, allow_nan=False, separators=(",", ":")
+        ).encode("utf-8")
+    ).hexdigest()
+
+
+def append_audit(
+    session: Session,
+    scope: TenantScope,
+    *,
+    actor: AuditActor,
+    action: AuditAction,
+    resource_type: ResourceType,
+    resource_id: UUID,
+    request_id: UUID,
+    metadata: AuditMetadata | None = None,
+) -> AuditEvent:
+    if not session.in_transaction():
+        raise RuntimeError("Audit append requires the caller's domain transaction")
+    head = session.scalar(
+        select(AuditHead)
+        .where(AuditHead.tenant_id == scope.tenant_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
+    )
+    if head is None:
+        raise RuntimeError("Tenant audit head is missing")
+    event = AuditEvent(
+        id=uuid4(),
+        tenant_id=scope.tenant_id,
+        sequence=head.last_sequence + 1,
+        encoding_version=1,
+        actor_type=actor.actor_type,
+        user_actor_id=actor.user_id,
+        action=action,
+        resource_type=resource_type,
+        resource_id=resource_id,
+        occurred_at=datetime.now(UTC),
+        request_id=request_id,
+        details=(metadata or AuditMetadata()).model_dump(mode="json"),
+        previous_hash=head.last_hash,
+    )
+    event.entry_hash = hash_entry(event)
+    session.add(event)
+    head.last_sequence = event.sequence
+    head.last_hash = event.entry_hash
+    session.flush()
+    return event
+
+
+def list_audit_events(
+    session: Session, scope: TenantScope, *, after_sequence: int = 0, limit: int = 100
+) -> list[AuditEvent]:
+    if not 0 <= after_sequence <= 2**63 - 1 or not 1 <= limit <= 100:
+        raise ValueError("Invalid audit page bounds")
+    return list(
+        session.scalars(
+            select(AuditEvent)
+            .where(AuditEvent.tenant_id == scope.tenant_id, AuditEvent.sequence > after_sequence)
+            .order_by(AuditEvent.sequence)
+            .limit(limit)
+        )
+    )
+
+
+def verify_chain(
+    session: Session, scope: TenantScope, *, max_entries: int = 10_000
+) -> Verification:
+    if not 1 <= max_entries <= 10_000:
+        raise ValueError("Verification limit must be between 1 and 10000")
+    # Readers hold a shared head lock so appends cannot change the claimed end during verification.
+    head = session.scalar(
+        select(AuditHead)
+        .where(AuditHead.tenant_id == scope.tenant_id)
+        .with_for_update(read=True)
+        .execution_options(populate_existing=True)
+    )
+    if head is None:
+        return Verification(valid=False, checked_count=0, failure_code="missing_head")
+    if head.last_sequence > max_entries:
+        return Verification(valid=False, checked_count=0, failure_code="verification_limit")
+    events = list(
+        session.scalars(
+            select(AuditEvent)
+            .where(AuditEvent.tenant_id == scope.tenant_id)
+            .order_by(AuditEvent.sequence)
+            .limit(max_entries + 1)
+        )
+    )
+    previous = ZERO_HASH
+    for index, event in enumerate(events, start=1):
+        if event.sequence != index:
+            return Verification(valid=False, checked_count=index - 1, failure_code="sequence_gap")
+        if event.previous_hash != previous or event.entry_hash != hash_entry(event):
+            return Verification(valid=False, checked_count=index - 1, failure_code="hash_mismatch")
+        previous = event.entry_hash
+    if len(events) != head.last_sequence or previous != head.last_hash:
+        return Verification(valid=False, checked_count=len(events), failure_code="head_mismatch")
+    return Verification(valid=True, checked_count=len(events))

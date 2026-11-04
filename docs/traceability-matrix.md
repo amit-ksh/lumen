@@ -10,6 +10,8 @@ Current partial evidence: [environment](29-environment-verification.md) verifies
 
 MG-010 contract evidence: `packages/contracts/tests/test_network.py` verifies source/receive time precision (FR-007), synthetic provenance (FR-020), allowlist and bounded safe parsing (NFR-002/003), and pure fingerprint scoping/replay prerequisites (FR-006). These are 32 passing contract tests; persisted ingestion, HTTP request bounds and credential-derived source ownership remain later acceptance gates.
 
+Database foundation evidence: `tests/integration/test_foundation.py` and `test_schema_health.py` pass 14 real PostgreSQL tests for current-schema upgrades/drift, tenant reads/composite actor FK (FR-019), atomic provisioning/audit rollback (FR-018), serialized append/corruption detection/bounds (NFR-012), guarded downgrade and schema-aware safe readiness. Coverage is limited to current tenant/user/audit primitives, not all future resources or auth endpoints. Internal provisioning uses an already-hashed credential; modern password/session behavior still requires MG-020/021 tests.
+
 | Requirement | Issues / checkpoint | Required verification |
 |---|---|---|
 | FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |

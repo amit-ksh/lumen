@@ -1,5 +1,6 @@
 """Create local-only secrets once; never overwrite or print their values."""
 
+import argparse
 import os
 import secrets
 from pathlib import Path
@@ -7,9 +8,16 @@ from pathlib import Path
 
 def main() -> None:
     root = Path(__file__).resolve().parents[1]
-    target = root / ".env"
+    parser = argparse.ArgumentParser(
+        description="Create local secrets once; preserve existing files"
+    )
+    parser.add_argument(
+        "--test", action="store_true", help="create isolated PostgreSQL test settings"
+    )
+    args = parser.parse_args()
+    target = root / (".env.test" if args.test else ".env")
     if target.exists():
-        print("environment: existing .env preserved")
+        print("environment: existing settings preserved")
         return
     password = secrets.token_hex(32)
     values = {
@@ -26,10 +34,19 @@ def main() -> None:
         "DEMO_SEED": "false",
         "LOG_LEVEL": "INFO",
     }
+    if args.test:
+        values = {
+            "POSTGRES_USER": "mediguard_test",
+            "POSTGRES_PASSWORD": password,
+            "POSTGRES_DB": "mediguard_test",
+            "TEST_DATABASE_URL": (
+                f"postgresql+psycopg://mediguard_test:{password}@127.0.0.1:55432/mediguard_test"
+            ),
+        }
     descriptor = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(descriptor, "w", encoding="utf-8", newline="\n") as stream:
         stream.write("".join(f"{key}={value}\n" for key, value in values.items()))
-    print("environment: created ignored local .env with generated secrets")
+    print("environment: created ignored local settings with generated secrets")
 
 
 if __name__ == "__main__":

@@ -25,6 +25,8 @@ Initial qualitative ratings for prototype; review every sprint and whenever data
 
 A risk is not closed merely because a mitigation issue exists. Record owner, status, residual risk and evidence for closure.
 
+Foundation evidence update: R-006/R-023 now have PostgreSQL tenant-read/composite actor FK, 20 serialized audit appends from four concurrent workers, rollback and tamper-detection tests. Risks remain **open** while the other resource endpoints, roles, deployed DB privileges and independent review are unfinished. R-007 has pure fingerprint tests only; persisted ingestion idempotency is still unverified. See [foundation record](32-contracts-and-database-foundation.md).
+
 ## Audit additions
 
 All below are open until executable evidence exists; design decisions alone do not close them.

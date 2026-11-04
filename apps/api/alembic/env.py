@@ -1,0 +1,33 @@
+"""Use a supplied transaction for tests; never print the database URL."""
+
+from alembic import context
+from mediguard_api.audit.models import AuditEvent, AuditHead  # noqa: F401
+from mediguard_api.auth.models import User  # noqa: F401
+from mediguard_api.db import Base, database_engine
+from mediguard_api.settings import get_settings
+from mediguard_api.tenancy.models import Tenant  # noqa: F401
+from sqlalchemy.engine import Connection
+
+config = context.config
+
+
+def migrate(connection: Connection) -> None:
+    context.configure(connection=connection, target_metadata=Base.metadata, compare_type=True)
+    with context.begin_transaction():
+        context.run_migrations()
+
+
+if context.is_offline_mode():
+    raise RuntimeError("Offline migrations require a separately reviewed SQL export workflow")
+elif config.attributes.get("connection") is not None:
+    migrate(config.attributes["connection"])
+else:
+    settings = get_settings()
+    if settings.database_url is None:
+        raise RuntimeError("Database configuration is required")
+    engine = database_engine(settings.database_url.get_secret_value())
+    try:
+        with engine.connect() as connection:
+            migrate(connection)
+    finally:
+        engine.dispose()

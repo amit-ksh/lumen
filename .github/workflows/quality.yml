@@ -8,10 +8,23 @@ jobs:
   bootstrap:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81
+        env:
+          POSTGRES_USER: mediguard_test
+          POSTGRES_DB: mediguard_test
+          POSTGRES_PASSWORD: ci-disposable-only # pragma: allowlist secret -- isolated CI service
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U mediguard_test -d mediguard_test"
+          --health-interval 5s --health-timeout 3s --health-retries 20
     env:
       APP_ENV: test
       AI_ENABLED: "false"
       NEXT_TELEMETRY_DISABLED: "1"
+      TEST_DATABASE_URL: postgresql+psycopg://mediguard_test:ci-disposable-only@127.0.0.1:55432/mediguard_test # pragma: allowlist secret -- isolated CI service
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -29,7 +42,7 @@ jobs:
       - run: uv run --locked ruff check apps/api packages/contracts scripts tests
       - run: uv run --locked ruff format --check apps/api packages/contracts scripts tests
       - run: uv run --locked mypy apps/api/src packages/contracts/src scripts
-      - run: uv run --locked --all-packages pytest
+      - run: uv run --locked --all-packages pytest --require-postgres
       - run: uv run --locked python scripts/check_secrets.py
       - run: uv export --locked --all-packages --no-emit-workspace --format requirements-txt --output-file /tmp/mediguard-requirements.txt
       - run: uv run --locked pip-audit --no-deps --disable-pip --require-hashes -r /tmp/mediguard-requirements.txt

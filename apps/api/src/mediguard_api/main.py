@@ -7,29 +7,23 @@ from typing import Literal
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
+from mediguard_api.db import MIGRATION_HEAD, database_engine
 from mediguard_api.settings import get_settings
 
 
 class Health(BaseModel):
     status: Literal["ok", "not_ready"]
-    stage: Literal["bootstrap"] = "bootstrap"
+    stage: Literal["schema"] = "schema"
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     app.state.engine = (
-        create_engine(
-            settings.database_url.get_secret_value(),
-            pool_pre_ping=True,
-            connect_args={"connect_timeout": 2},
-            hide_parameters=True,
-        )
-        if settings.database_url
-        else None
+        database_engine(settings.database_url.get_secret_value()) if settings.database_url else None
     )
     yield
     if app.state.engine is not None:
@@ -51,8 +45,13 @@ def ready() -> Health | JSONResponse:
         return JSONResponse(status_code=503, content=Health(status="not_ready").model_dump())
     try:
         with engine.connect() as connection:
-            connection.execute(text("SELECT 1"))
+            heads = list(
+                connection.execute(text("SELECT version_num FROM alembic_version")).scalars()
+            )
+            if heads != [MIGRATION_HEAD]:
+                return JSONResponse(
+                    status_code=503, content=Health(status="not_ready").model_dump()
+                )
     except SQLAlchemyError:
         return JSONResponse(status_code=503, content=Health(status="not_ready").model_dump())
-    # CP5 adds schema-version readiness; bootstrap only proves DB connectivity.
     return Health(status="ok")
