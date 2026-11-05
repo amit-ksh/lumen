@@ -37,6 +37,9 @@ class Baseline(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_baselines_tenant_id_id"),
         UniqueConstraint(
+            "tenant_id", "id", "device_id", "capture_segment_id", name="uq_baselines_event_binding"
+        ),
+        UniqueConstraint(
             "tenant_id", "device_id", "capture_segment_id", name="uq_baselines_device_segment"
         ),
         ForeignKeyConstraint(
@@ -66,6 +69,9 @@ class BaselineRevision(Base):
     __tablename__ = "baseline_revisions"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_baseline_revisions_tenant_id_id"),
+        UniqueConstraint(
+            "tenant_id", "id", "baseline_id", name="uq_baseline_revisions_parent_binding"
+        ),
         UniqueConstraint(
             "tenant_id", "baseline_id", "version", name="uq_baseline_revisions_version"
         ),

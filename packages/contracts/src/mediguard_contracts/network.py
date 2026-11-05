@@ -72,18 +72,24 @@ class ZeekConnection(Contract):
             return None
         if isinstance(value, bool) or not isinstance(value, (Decimal, int)):
             raise ValueError("Expected an exact JSON number")
-        return Decimal(value)
+        number = Decimal(value)
+        parts = number.as_tuple()
+        # Bound encoding work as well as magnitude. Tiny scientific exponents and
+        # huge coefficients must not expand into unbounded decimal strings/SQL.
+        if not number.is_finite() or len(parts.digits) > 100 or abs(int(parts.exponent)) > 100:
+            raise ValueError("Number encoding exceeds bounds")
+        return number
 
     @field_validator("ts")
     @classmethod
     def timestamp_precision(cls, value: Decimal) -> Decimal:
-        if value * 1_000_000 != (value * 1_000_000).to_integral_value():
+        if exact_shift(value, 6) != exact_shift(value, 6).to_integral_value():
             raise ValueError("Source time exceeds microsecond precision")
         return value
 
     @property
     def observed_us(self) -> int:
-        return int(self.ts * 1_000_000)
+        return int(exact_shift(self.ts, 6))
 
     @property
     def observed_at(self) -> datetime:
@@ -167,6 +173,30 @@ class MetadataDecodeError(ValueError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(code)
+
+
+def exact_shift(value: Decimal, places: int) -> Decimal:
+    """Scale without the ambient Decimal context rounding significant digits."""
+    sign, digits, exponent = value.as_tuple()
+    return Decimal((sign, digits, int(exponent) + places))
+
+
+def record_digest(record: ZeekConnection) -> str:
+    """Version-one complete facts hash; equivalent decimals/IPs and fresh UIDs agree."""
+    values: list[object] = [1]
+    for name, value in record.model_dump(exclude={"uid"}).items():
+        if isinstance(value, Decimal):
+            sign, digits, exponent = value.as_tuple()
+            coefficient = "".join(str(digit) for digit in digits).rstrip("0")
+            value = (
+                [sign, coefficient, int(exponent) + len(digits) - len(coefficient)]
+                if coefficient
+                else [0, "0", 0]
+            )
+        elif name in {"origin_ip", "responder_ip"}:
+            value = str(value)
+        values.append([name, value])
+    return hashlib.sha256(json.dumps(values, separators=(",", ":")).encode()).hexdigest()
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -255,7 +285,7 @@ def normalize_connection(
         transport=record.proto,
         service=record.service,
         connection_state=record.conn_state,
-        duration_ms=record.duration * 1000 if record.duration is not None else None,
+        duration_ms=exact_shift(record.duration, 3) if record.duration is not None else None,
         origin_bytes=record.orig_bytes,
         response_bytes=record.resp_bytes,
         origin_packets=record.orig_pkts,

@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0008_source_sessions"
+MIGRATION_HEAD = "0009_metadata_ingestion"
 
 
 class Base(DeclarativeBase):

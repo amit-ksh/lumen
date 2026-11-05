@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+Ingestion update: [checkpoint 42](42-durable-metadata-ingestion.md) adds reviewed
+fixture-only facts, bounded exact decoding, immutable indexed retry receipts,
+historical attribution and transactional pending jobs/audit. R-002/R-006/R-007/
+R-015/R-016/R-022/R-024 remain open for completion/worker/forwarder convergence,
+operational clocks, retention/capacity, deployed TLS/proxy and privileged SQL
+protection. The independent payload authorization and failed image scan gates
+remain unchanged. A 500-row duplicate batch does not establish distinct-event
+performance or clinical correctness.
+
 Initial qualitative ratings for prototype; review every sprint and whenever data sources, egress, identity, deployment or control capabilities change.
 
 | ID | Risk | Likelihood / impact | Mitigation | Priority / owner |

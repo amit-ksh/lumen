@@ -92,6 +92,11 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "baseline_peers",
             "baseline_services",
             "source_sessions",
+            "network_events",
+            "event_identity_candidates",
+            "ingest_batches",
+            "ingest_results",
+            "evaluation_jobs",
         }
         command.check(migration_config(connection))
 

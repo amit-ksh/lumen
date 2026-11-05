@@ -278,6 +278,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/ingest/zeek/connections": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Connections */
+    post: operations["connections_api_v1_ingest_zeek_connections_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/sensor/heartbeat": {
     parameters: {
       query?: never;
@@ -627,6 +644,40 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** BatchReceipt */
+    BatchReceipt: {
+      /** Accepted Count */
+      accepted_count: number;
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Duplicate Count */
+      duplicate_count: number;
+      /** Input Count */
+      input_count: number;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /** Rejected Count */
+      rejected_count: number;
+      /** Results */
+      results: components["schemas"]["RowOutcome"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Source Session Id
+       * Format: uuid
+       */
+      source_session_id: string;
+    };
     /**
      * CaptureMode
      * @enum {string}
@@ -829,6 +880,34 @@ export interface components {
      * @enum {string}
      */
     IdentityConfidence: "high" | "medium" | "low";
+    /** IngestRequest */
+    IngestRequest: {
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Records */
+      records: components["schemas"]["IngestRow"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version: 1;
+      /**
+       * Source Session Id
+       * Format: uuid
+       */
+      source_session_id: string;
+    };
+    /** IngestRow */
+    IngestRow: {
+      /** Stable Record Key */
+      stable_record_key: string;
+      /** Zeek Json */
+      zeek_json: string;
+    };
     /** IssuedCredentialView */
     IssuedCredentialView: {
       sensor: components["schemas"]["SensorView"];
@@ -1052,6 +1131,31 @@ export interface components {
      * @enum {string}
      */
     Role: "admin" | "analyst" | "viewer";
+    /** RowOutcome */
+    RowOutcome: {
+      /**
+       * Code
+       * @enum {string}
+       */
+      code:
+        | "ok"
+        | "invalid_connection"
+        | "line_too_large"
+        | "duplicate_json_key"
+        | "nonfinite_number"
+        | "expected_object"
+        | "unreviewed_record"
+        | "record_conflict";
+      /** Event Id */
+      event_id: string | null;
+      /** Index */
+      index: number;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "accepted" | "duplicate" | "rejected";
+    };
     /** SegmentCreate */
     SegmentCreate: {
       /** Capture Scope */
@@ -3883,6 +3987,120 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["mediguard_api__baselines__schemas__RevisionView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  connections_api_v1_ingest_zeek_connections_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IngestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BatchReceipt"];
         };
       };
       /** @description Bad Request */

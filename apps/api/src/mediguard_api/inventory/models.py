@@ -98,6 +98,16 @@ class DeviceMapping(Base):
     __tablename__ = "device_mappings"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_device_mappings_tenant_id_id"),
+        UniqueConstraint(
+            "tenant_id",
+            "id",
+            "device_id",
+            "capture_segment_id",
+            name="uq_device_mappings_event_binding",
+        ),
+        UniqueConstraint(
+            "tenant_id", "id", "capture_segment_id", name="uq_device_mappings_candidate_binding"
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "device_id"],
             ["devices.tenant_id", "devices.id"],
@@ -126,6 +136,9 @@ class MappingRevision(Base):
     __tablename__ = "mapping_revisions"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_mapping_revisions_tenant_id_id"),
+        UniqueConstraint(
+            "tenant_id", "id", "mapping_id", name="uq_mapping_revisions_parent_binding"
+        ),
         UniqueConstraint("tenant_id", "mapping_id", "version", name="uq_mapping_revisions_version"),
         ForeignKeyConstraint(
             ["tenant_id", "mapping_id"],

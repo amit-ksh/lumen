@@ -281,6 +281,76 @@
         "title": "BaselineView",
         "type": "object"
       },
+      "BatchReceipt": {
+        "properties": {
+          "accepted_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "duplicate_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Duplicate Count",
+            "type": "integer"
+          },
+          "input_count": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Input Count",
+            "type": "integer"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "rejected_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Rejected Count",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/RowOutcome"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Results",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_session_id": {
+            "format": "uuid",
+            "title": "Source Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "batch_id",
+          "source_session_id",
+          "received_at",
+          "input_count",
+          "accepted_count",
+          "duplicate_count",
+          "rejected_count",
+          "results"
+        ],
+        "title": "BatchReceipt",
+        "type": "object"
+      },
       "CaptureMode": {
         "enum": [
           "fixture",
@@ -829,6 +899,67 @@
         "title": "IdentityConfidence",
         "type": "string"
       },
+      "IngestRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/IngestRow"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Records",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_session_id": {
+            "format": "uuid",
+            "title": "Source Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source_session_id",
+          "batch_id",
+          "records"
+        ],
+        "title": "IngestRequest",
+        "type": "object"
+      },
+      "IngestRow": {
+        "additionalProperties": false,
+        "properties": {
+          "stable_record_key": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Stable Record Key",
+            "type": "string"
+          },
+          "zeek_json": {
+            "maxLength": 16384,
+            "minLength": 1,
+            "title": "Zeek Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stable_record_key",
+          "zeek_json"
+        ],
+        "title": "IngestRow",
+        "type": "object"
+      },
       "IssuedCredentialView": {
         "properties": {
           "sensor": {
@@ -1306,6 +1437,59 @@
         ],
         "title": "Role",
         "type": "string"
+      },
+      "RowOutcome": {
+        "properties": {
+          "code": {
+            "enum": [
+              "ok",
+              "invalid_connection",
+              "line_too_large",
+              "duplicate_json_key",
+              "nonfinite_number",
+              "expected_object",
+              "unreviewed_record",
+              "record_conflict"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "event_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Event Id"
+          },
+          "index": {
+            "maximum": 499.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "duplicate",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "outcome",
+          "code",
+          "event_id"
+        ],
+        "title": "RowOutcome",
+        "type": "object"
       },
       "SegmentCreate": {
         "additionalProperties": false,
@@ -5589,6 +5773,142 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/ingest/zeek/connections": {
+      "post": {
+        "operationId": "connections_api_v1_ingest_zeek_connections_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BatchReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Connections",
+        "tags": [
+          "metadata ingestion"
+        ],
+        "x-mediguard-client": {
+          "browser": false,
+          "csrf": false,
           "session": "none"
         }
       }

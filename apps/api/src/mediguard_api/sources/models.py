@@ -25,6 +25,14 @@ class SourceSession(Base):
         UniqueConstraint(
             "tenant_id",
             "sensor_id",
+            "id",
+            "capture_segment_id",
+            "fixture_id",
+            name="uq_source_sessions_event_binding",
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "sensor_id",
             "fixture_id",
             "simulation_run_id",
             name="uq_source_sessions_replay_identity",

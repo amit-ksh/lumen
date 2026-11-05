@@ -6,6 +6,8 @@ export function typeContract(api: BrowserApi) {
   void api.request("heartbeat_api_v1_sensor_heartbeat_post", {});
   // @ts-expect-error Source registration also requires machine bearer authority.
   void api.request("register_api_v1_sensor_source_sessions_post", {});
+  // @ts-expect-error Ingestion is a machine bearer operation.
+  void api.request("connections_api_v1_ingest_zeek_connections_post", {});
   // @ts-expect-error Login requires its typed body.
   void api.request("login_route_api_v1_auth_login_post", {});
   // @ts-expect-error Read-only operations do not accept mutation bodies.

@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+Durable fixture acceptance: [checkpoint 42](42-durable-metadata-ingestion.md)
+implements the reviewed-source portions of MG-033/034/035 and extends
+MG-011/013/015/061/090/091/092 with typed event history, exact complete-facts
+conflict detection, immutable indexed receipts and atomic pending jobs/audit.
+Completion/watermarks, job leasing/evaluation, forwarder, native source/scenario
+corpus, event read/UI and full CP6/7 acceptance remain open. MG-030 payload
+authorization and MG-107 image hardening remain separate gates.
+
 Reviewed fixture source registration: [checkpoint](40-reviewed-source-sessions.md) implements the fixture-mode part of MG-090 and current MG-011/013/015/031/061 ownership, schema, package and replay-identity prerequisites. It does not complete event ingestion/dedup, completion/watermarks, outbox/forwarder or Zeek runtime support. MG-030 and MG-033/034/035/090/091/092 retain their remaining acceptance. Earlier status paragraphs describe their historical increments; the state ledger is authoritative for current evidence.
 
 Preserve IDs when mirrored into GitHub/Linear. P0 = MVP blocker; P1 = post-MVP; P2 = production/conditional. Initial status: Todo. Owners are role placeholders.

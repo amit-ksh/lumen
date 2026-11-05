@@ -40,7 +40,13 @@ def authenticated_sensor(request: Request) -> Iterator[SensorContext]:
     factory = session_factory(request)
     budget_time = request.app.state.auth.clock()
     peer = request.client.host if request.client else "unknown"
-    operation = "heartbeat" if request.url.path == "/api/v1/sensor/heartbeat" else "source"
+    operation = (
+        "heartbeat"
+        if request.url.path == "/api/v1/sensor/heartbeat"
+        else "ingest"
+        if request.url.path.startswith("/api/v1/ingest/")
+        else "source"
+    )
     consume_budgets(
         cast(Engine, request.app.state.engine),
         proofs,

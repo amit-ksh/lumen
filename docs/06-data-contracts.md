@@ -52,7 +52,7 @@ Zeek fields vary by version/protocol. Required fields must validate; optional fi
 
 MVP resolves origin IP to a static configured mapping inside a tenant/lab segment. Mapping includes effective period and optionally MAC/interface context. IP is not a stable hardware identity. If zero or multiple devices match, leave unresolved/ambiguous; do not guess.
 
-Executable inventory/mapping schemas are in `apps/api/src/mediguard_api/inventory/schemas.py`; [ADR-0013](adr/ADR-0013-inventory-and-historical-static-identity.md) and [checkpoint](34-inventory-and-static-identity.md) specify fields, bounds and tests. Stable mapping bindings reference tenant/device/capture segment; append-only revisions reference author, address, confidence, state, rationale and UTC effective/recorded times. Choose the highest published version eligible at source time before filtering address/state/end. This supports future cancellation and prevents old revisions from reappearing. Archive time affects current/future identity while preserving earlier resolution. The internal resolver returns resolved/unknown/ambiguous, exact selected revision or bounded candidate IDs/count lower bound; ingestion persistence still needs integration. Device profile/name edits do not rewrite mapping snapshots or stored evidence.
+Executable inventory/mapping schemas are in `apps/api/src/mediguard_api/inventory/schemas.py`; [ADR-0013](adr/ADR-0013-inventory-and-historical-static-identity.md) and [checkpoint](34-inventory-and-static-identity.md) specify fields, bounds and tests. Stable mapping bindings reference tenant/device/capture segment; append-only revisions reference author, address, confidence, state, rationale and UTC effective/recorded times. Choose the highest published version eligible at source time before filtering address/state/end. This supports future cancellation and prevents old revisions from reappearing. Archive time affects current/future identity while preserving earlier resolution. The internal resolver returns resolved/unknown/ambiguous, exact selected revision or bounded candidate IDs/count lower bound. [Ingestion](42-durable-metadata-ingestion.md) now persists that selection and normalized candidate rows. Device profile/name edits do not rewrite mapping snapshots or stored evidence.
 
 ## Sensor credential contract
 
@@ -64,7 +64,25 @@ Executable registry/credential/heartbeat contracts are in `apps/api/src/mediguar
 
 `apps/api/src/mediguard_api/baselines/` implements tenant/device/capture-segment containers and immutable full approval snapshots under [ADR-0016](adr/ADR-0016-immutable-scoped-baseline-publication.md); [evidence](37-baseline-publication.md) records exact scope. Revisions contain state/version, owner/approver, rationale, UTC recorded/effective interval and derived peer/service counts. Required explicit arrays are bounded to 100 each; canonical peer IPs and scoped nullable service tuples are unique. Peer annotations do not infer identity; configured service labels do not imply observed L7 telemetry. PostgreSQL composite tenant and same-revision peer FKs use RESTRICT. Normal publication cannot backdate.
 
-Historical selection uses highest eligible publication version before state/end filtering. Active empty policy is distinct from missing/not-yet-effective/retired/expired configuration. Current context includes published version, explicit status/reason and selected full snapshot when available. Device archive excludes at/after archive time; earlier policy remains readable. Ingestion/evaluation must still persist the selected immutable revision ID; current schema does not claim implemented detectors or evidence storage.
+Historical selection uses highest eligible publication version before state/end filtering. Active empty policy is distinct from missing/not-yet-effective/retired/expired configuration. Current context includes published version, explicit status/reason and selected full snapshot when available. Device archive excludes at/after archive time; earlier policy remains readable. Ingestion now persists the selected immutable baseline/revision and reason at original source time. Detection evaluation and alert evidence remain required; pending jobs do not claim implemented detectors.
+
+## Executable batch ingestion
+
+[ADR-0021](adr/ADR-0021-durable-reviewed-metadata-batches.md) and
+[checkpoint 42](42-durable-metadata-ingestion.md) define the bearer-only
+`POST /api/v1/ingest/zeek/connections` contract. A version-one envelope carries
+`source_session_id`, `batch_id` and 1–500 `records`, each with `stable_record_key`
+and `zeek_json`. JSON text preserves exact inner numbers; rows are capped at
+16 KiB and the body at 1 MiB. Reviewed packaged facts must match the source pins.
+Numeric coefficient/exponent encodings are bounded to 100; scaling is exact.
+
+Receipts include the original receive time, input/accepted/duplicate/rejected
+counts and ordered `{index, outcome, code, event_id}` results. Envelope errors
+are atomic; valid envelopes permit safe indexed rejections. Semantic batch hashes
+exclude UID changes, bind order and prevent conflicting key reuse. Events,
+historical snapshots/candidates, results, pending jobs and audit commit together.
+Retries preserve prior attribution/contact. No raw malformed JSON is persisted.
+Completion/watermarks, worker evaluation, forwarder and event read/UI remain open.
 
 ## Alert contract
 

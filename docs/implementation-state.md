@@ -59,6 +59,46 @@ Final relevant regression: **200 Python/contract tests passed in 18.90s; 232 unc
 
 **Open image gate:** Docker Scout v1.24.0 required login; no credential/account change occurred. Pinned Trivy v0.76.1 scanned only the public image in an unprivileged container without app data/socket, and returned exit 1: **146 HIGH/CRITICAL package findings (139 HIGH, 7 CRITICAL), 84 unique CVE IDs, 30 listed fix-available findings**. The database snapshot is 5 November 2026 01:19 UTC. `infra/zeek/image-review.json` binds the raw report and explicitly rejects release acceptance. MG-107/MG-064 and R-029 track hardening/triage/SBOM/re-scan; no findings are waived or called exploitable without review. This is not a clean dependency/image result. Full scope and goal remain **active**; no live capture, deployment, push or external AI occurred.
 
+## CP6 durable reviewed metadata batches
+
+MG-033/034/035 reviewed-source ingestion and partial MG-011/061/090/091/092 are
+implemented under ADR-0021. Additive `0009_metadata_ingestion` stores typed events,
+historical mapping/baseline references and normalized ambiguity, immutable indexed
+batch outcomes and one pending evaluation job per new event. Credential-derived
+ownership, complete-facts hashes excluding UID, changed-key conflicts, exact
+decimal scaling and reviewed-input matching prevent arbitrary fixture traffic.
+Events/results/jobs/audit commit together before HTTP success; retry preserves
+original receipt, timestamps, attribution and heartbeat contact. [Checkpoint 42](42-durable-metadata-ingestion.md)
+records inspected/changed areas, corrections, commands and limits.
+
+Full gate: **507 passed in 588.52s**, including **301 real PostgreSQL cases** and
+206 non-PG tests; none skipped. Covers response loss, post-write commit/audit
+rollback, concurrent retries/revocation, rotation, catalog withdrawal, 500-row and
+body bounds, malformed input, exact numeric encodings, original-time active and
+inactive configuration, ambiguity, same-tenant foreign-parent/source FKs and
+empty/prior upgrades/model drift. **48 client tests**, negative machine-ingest
+type exclusion, **12 real-application desktop/mobile tests in 39.5s**, schema/client
+drift, Ruff check/format (**121 files**), mypy (**71 sources**), web lint/types/
+Prettier and production build pass. Contracts/API distributions build and both
+wheel imports verify packaged records and 40 operations/33 browser operations.
+Locked Python and JavaScript moderate-level audits find no known vulnerabilities;
+the separate Zeek image scan remains failed.
+
+Dev explicitly upgraded 0008 → 0009 with seeded row counts and private bundle
+preserved, no model drift/reset. Owned API restarted as launcher **25404**. Actual
+live bearer HTTP creates one reviewed event/pending job, identical UID-changed
+retry and duplicate new batch; SQL verifies high static identity/active historical
+baseline, separated times and valid audit. All **13 doctor/service checks pass**.
+No completion/watermark, leased/evaluated job, rule/alert, forwarder, event browser
+read/UI, live capture, payload probe, external AI, push or deployment is claimed.
+The full feature ledger and goal remain **active**.
+
+Ingestion checkpoint source checks: **299 text files scanned, zero findings**;
+**305 inventory entries**; **56 distinct local Markdown targets exist**;
+`git diff --check` passes. Earlier migration files remain unchanged. These are
+local checks; image/payload authorization, remote CI, recovery/capacity and all
+remaining application acceptance gates stay open.
+
 ### Scheduler and Git
 
 Header checkpoint final source checks: **288 text files scanned, zero findings**, **294 inventory entries**, **56 distinct local Markdown targets exist**, whitespace check passed. The image scan remains failed and the payload probe remains unauthorized; a passing source scan/header test does not override either gate.
@@ -80,7 +120,7 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 
 ## Next issues
 
-Next independent dependency: MG-011/033/034/035/090/091/092 source events, completion/watermarks, historical attribution, bounded idempotent ingestion and transactional outbox for reviewed fixture input. MG-030 payload-sentinel authorization/live acceptance and MG-107/MG-064 runtime image hardening remain explicit gates; header-only proof does not close them. Whole MG-090 and CP6 remain open. Sprint 2 login/inventory is verified, not CP8 analyst acceptance. Mapping/baseline/user/sensor administration UI, alert/incident schemas/seed, all rules/workflow/release and retained P1/P2 features remain required; future-resource MG-021/094 stays open. Prior increments: contracts `bef1863`; DB `ab2db40`; auth `d676d1b`; inventory `f180c9e`; sensors `fabe36c`; seed `55a0498`; baseline `c3ff5fb`; client `be3fa22`; live UI `4eb9f70`; source `bc4afee`; header proof is in its checkpoint commit. MG-002 still needs fresh-machine/remote-CI proof; MG-004 evolves through release; MG-105 tracks ESLint compatibility. Keep AI/live capture off and synthetic-only; no compliance, zero-defect or QNX runtime support claim is established.
+Next independent dependency: MG-090 source completion/watermarks and MG-091 durable lease/retry/evaluation, then MG-032/036 forwarder recovery and MG-092 deterministic rules using stored snapshots. Remaining MG-031 scenario/native corpus and event read/UI remain required. MG-030 payload-sentinel authorization/live acceptance and MG-107/MG-064 runtime image hardening remain explicit gates; header-only proof does not close them. Whole MG-090 and CP6 remain open. Sprint 2 login/inventory is verified, not CP8 analyst acceptance. Mapping/baseline/user/sensor administration UI, alert/incident schemas/seed, all rules/workflow/release and retained P1/P2 features remain required; future-resource MG-021/094 stays open. Prior increments: contracts `bef1863`; DB `ab2db40`; auth `d676d1b`; inventory `f180c9e`; sensors `fabe36c`; seed `55a0498`; baseline `c3ff5fb`; client `be3fa22`; live UI `4eb9f70`; source `bc4afee`; header `0f3ccc0`; ingestion is in its checkpoint commit. MG-002 still needs fresh-machine/remote-CI proof; MG-004 evolves through release; MG-105 tracks ESLint compatibility. Keep AI/live capture off and synthetic-only; no compliance, zero-defect or QNX runtime support claim is established.
 
 Checkpoint commits: CP0 `da9548d`, CP1 `2fdf365`, CP2 `ed10ef0`, CP3 `8a5dd1b`, CP4 `f7f5627`. Source secret scan: 127 nonignored text files, zero findings after narrow documented exclusions (final report adds one more document).
 

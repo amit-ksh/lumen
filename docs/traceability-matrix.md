@@ -2,6 +2,15 @@
 
 Update as implementation lands.
 
+Durable metadata acceptance: [checkpoint 42](42-durable-metadata-ingestion.md),
+`test_record_digest.py`, `test_ingestion.py` and `test_event_snapshots.py` extend
+FR-004/006/007/008/009/018/019/020 and NFR-002/003/004/012 with credential-owned
+reviewed input, exact complete-facts deduplication, indexed receipts, atomic
+events/jobs/audit, original-time configuration snapshots and composite owner/parent
+constraints. Includes response loss, transaction rollback, concurrency/revocation,
+rotation, malformed/body/batch bounds and prior-schema preservation. Pending jobs
+are not rule results; completion/forwarder/detection/workflow/release stay open.
+
 MG-030/031 partial evidence: [Zeek checkpoint](41-zeek-header-verification.md) covers exact runtime pin, enumerated disable/allow operations, no-content/reassembly guards, native JSON contract fixtures, header-only IPv4/IPv6/VLAN transport cases and fresh-UID stable fingerprints (FR-004/006/007/020 and NFR-002/003/010 prerequisites). It does not prove payload-sentinel or live readiness, ingestion or alert correctness. The rejected payload probe and failed image scan (MG-107/R-029) remain explicit gates. Secret-checksum exclusions are exact-path/field rules with negative tests.
 
 Source identity evidence: [checkpoint](40-reviewed-source-sessions.md), `test_fixture_catalog.py`, `test_source_contract.py`, `test_source_sessions.py` and `test_source_constraints.py` extend FR-004/019 credential-derived ownership, FR-006 retry prerequisites, FR-007 synthetic/source-vs-registration time separation, FR-020 reviewed synthetic provenance, NFR-002 bounds/strict version, NFR-003 metadata-only catalog, NFR-004 safe errors and FR-018/NFR-012 atomic source/audit behavior. Includes actual post-commit response loss, concurrency, rotation/revocation, foreign/same-sensor composite FKs, prior seed-preserving upgrade and installed-wheel resources. Event/alert idempotency and full ingestion/detection/privacy/release acceptance remain open.

@@ -8,7 +8,13 @@ from typing import Literal
 
 from pydantic import AwareDatetime, Field, model_validator
 
-from mediguard_contracts.network import Contract, Fingerprint, RecordKey, parse_connection
+from mediguard_contracts.network import (
+    Contract,
+    Fingerprint,
+    RecordKey,
+    ZeekConnection,
+    parse_connection,
+)
 
 MAX_FIXTURE_RECORDS = 10_000
 MAX_FIXTURE_BYTES = 2_097_152
@@ -106,3 +112,29 @@ def approved_fixtures() -> tuple[ApprovedFixture, ...]:
     if len(result) > 32 or len({item.fixture_id for item in result}) != len(result):
         raise ValueError("Invalid packaged fixture catalog")
     return tuple(result)
+
+
+@lru_cache(maxsize=32)
+def reviewed_input(
+    fixture_id: str,
+) -> tuple[ApprovedFixture, tuple[tuple[str, ZeekConnection], ...]]:
+    """Immutable reviewed facts, never a caller path or an uploaded manifest."""
+    root = files("mediguard_contracts").joinpath("fixtures")
+    for name in REVIEWED_MANIFESTS:
+        with root.joinpath(name).open("rb") as handle:
+            raw = handle.read(262_145)
+        manifest = parse_manifest(raw)
+        if manifest.fixture_id != fixture_id:
+            continue
+        with root.joinpath(name.rsplit("/", 1)[0], manifest.input).open("rb") as handle:
+            content = handle.read(MAX_FIXTURE_BYTES + 1)
+        approved = checked_fixture(raw, content)
+        records = tuple(
+            zip(
+                manifest.stable_record_keys,
+                map(parse_connection, content.splitlines()),
+                strict=True,
+            )
+        )
+        return approved, records
+    raise ValueError("Reviewed input is unavailable")
