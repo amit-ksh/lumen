@@ -2,6 +2,15 @@
 
 Update as implementation lands.
 
+Reviewed forwarder: [checkpoint 44](44-reviewed-forwarder.md), `test_forwarder.py`
+and the reader/transport/store tests extend FR-004/006/007/019/020 and
+NFR-002/003/004/010 with reviewed metadata-only forwarding, durable pending IDs,
+contiguous checkpoint/quarantine, strict receipt verification, restart/rotation/
+response-loss/413/429/auth/disk handling, explicit fixture contact and isolated
+wheel resources/dependencies. Shared DTOs preserve the frozen API. Hardware
+power-loss, native/live lifecycle, worker/rules, throughput/recovery and release
+acceptance remain open; one-record replay is not capacity evidence.
+
 Finite-source completion: [checkpoint 43](43-source-completion-watermarks.md) and
 `test_source_completion.py` extend FR-004/006/007/018/019/020 and
 NFR-002/003/004/012 with server-derived all-record completion, immutable final

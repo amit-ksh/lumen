@@ -166,10 +166,18 @@ test("admin registers, edits and archives an inventory record", async ({
     },
   );
   expect(revoked.status()).toBe(200);
-  await page.getByRole("button", { name: "Refresh record" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Sign in to your workspace" }),
-  ).toBeVisible();
+  const signedOut = page.getByRole("heading", {
+    name: "Sign in to your workspace",
+  });
+  try {
+    await page
+      .getByRole("button", { name: "Refresh record" })
+      .click({ timeout: 5_000 });
+  } catch (error) {
+    // Session revalidation can remove the private UI before this click executes.
+    if (!(await signedOut.isVisible())) throw error;
+  }
+  await expect(signedOut).toBeVisible();
   await expect(
     page.getByText("Fictional renamed device", { exact: true }),
   ).toHaveCount(0);

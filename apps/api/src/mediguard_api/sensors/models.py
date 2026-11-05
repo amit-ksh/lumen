@@ -2,6 +2,7 @@ from datetime import datetime
 from enum import StrEnum
 from uuid import UUID, uuid4
 
+from mediguard_contracts.machine import ReportedCaptureState as ReportedCaptureState
 from sqlalchemy import (
     BigInteger,
     CheckConstraint,
@@ -24,13 +25,6 @@ class CaptureMode(StrEnum):
     FIXTURE = "fixture"
     PCAP_REPLAY = "pcap_replay"
     LIVE = "live"
-
-
-class ReportedCaptureState(StrEnum):
-    UNKNOWN = "unknown"
-    RUNNING = "running"
-    STOPPED = "stopped"
-    NOT_APPLICABLE = "not_applicable"
 
 
 class Sensor(Base):

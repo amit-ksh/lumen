@@ -217,7 +217,7 @@ def parse_connection(line: bytes) -> ZeekConnection:
         raise MetadataDecodeError("line_too_large")
     try:
         value = json.loads(
-            line,
+            line.decode("utf-8"),
             parse_float=Decimal,
             parse_constant=_reject_constant,
             object_pairs_hook=_unique_object,

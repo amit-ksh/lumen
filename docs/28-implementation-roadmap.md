@@ -25,6 +25,12 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Reviewed forwarder checkpoint](44-reviewed-forwarder.md) adds a separate metadata
+client and shared contracts/runtime, finite fixture-to-API/PostgreSQL completion,
+durable prefix/quarantine/retry/restart and reported contact. It does not close
+durable evaluation, native/live source lifecycle or full CP6/7 acceptance. Existing
+release, payload authorization and image-hardening gates and retained features apply.
+
 Current CP6 increment: [reviewed fixture source registration](40-reviewed-source-sessions.md), [durable batch ingestion](42-durable-metadata-ingestion.md) and [finite fixture completion](43-source-completion-watermarks.md) provide credential-owned input identity, indexed immutable receipts, event deduplication, historical attribution, final synthetic watermarks and atomic pending event/completion jobs/audit. They can precede MG-030 under ADR-0010's explicit hand-authored fixture allowance. Durable job leasing/evaluation, forwarder, full source lifecycle and exact Zeek/PCAP/live acceptance remain required. [Header-only runtime proof](41-zeek-header-verification.md) does not close payload authorization or image-hardening gates. The completed Sprint 2 login/inventory UI is recorded in [workspace evidence](39-live-inventory-workspace.md); all remaining analyst/admin features and retained P1/P2 commitments still apply.
 
 [ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) fixes replay identity, indexed outcomes, checkpoints, snapshots, windows and durable jobs. Generate frontend types from FastAPI OpenAPI and check drift (MG-106, the existing Sprint 1 client commitment). Composite tenant FKs cover all nested resources including notes, evidence, credentials and jobs. PostgreSQL integration tests are mandatory for locks/constraints; SQLite is not a substitute.

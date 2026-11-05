@@ -6,6 +6,8 @@ requires-python = "==3.13.*"
 members = [
     "mediguard-api",
     "mediguard-contracts",
+    "mediguard-forwarder",
+    "mediguard-runtime",
     "mediguard-workspace",
 ]
 
@@ -540,6 +542,7 @@ dependencies = [
     { name = "argon2-cffi" },
     { name = "fastapi" },
     { name = "mediguard-contracts" },
+    { name = "mediguard-runtime" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
@@ -552,6 +555,7 @@ requires-dist = [
     { name = "argon2-cffi", specifier = "==25.1.0" },
     { name = "fastapi", specifier = "==0.162.0" },
     { name = "mediguard-contracts", editable = "packages/contracts" },
+    { name = "mediguard-runtime", editable = "packages/runtime" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.8" },
     { name = "pydantic-settings", specifier = "==2.16.2" },
     { name = "sqlalchemy", specifier = "==2.1.8" },
@@ -568,6 +572,28 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [{ name = "pydantic", specifier = "==2.14.2" }]
+
+[[package]]
+name = "mediguard-forwarder"
+version = "0.0.0"
+source = { editable = "apps/forwarder" }
+dependencies = [
+    { name = "httpx" },
+    { name = "mediguard-contracts" },
+    { name = "mediguard-runtime" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "httpx", specifier = "==0.28.1" },
+    { name = "mediguard-contracts", editable = "packages/contracts" },
+    { name = "mediguard-runtime", editable = "packages/runtime" },
+]
+
+[[package]]
+name = "mediguard-runtime"
+version = "0.0.0"
+source = { editable = "packages/runtime" }
 
 [[package]]
 name = "mediguard-workspace"

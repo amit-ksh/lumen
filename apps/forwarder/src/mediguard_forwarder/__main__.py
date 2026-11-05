@@ -1,0 +1,139 @@
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+from typing import Never
+from uuid import UUID
+
+from mediguard_contracts.fixture_catalog import reviewed_input
+from mediguard_runtime.durable import exclusive_state
+from mediguard_runtime.private_files import (
+    _no_link,
+    ensure_private_directory,
+    read_private,
+    write_private_once,
+)
+from pydantic import SecretStr
+
+from mediguard_forwarder.engine import Forwarder
+from mediguard_forwarder.errors import ForwarderError
+from mediguard_forwarder.state import Store, unique_json
+from mediguard_forwarder.transport import Transport
+
+
+class SafeParser(argparse.ArgumentParser):
+    def error(self, message: str) -> Never:
+        self.print_usage(sys.stderr)
+        self.exit(2, "error: invalid_arguments\n")
+
+
+def main() -> int:
+    parser = SafeParser(description="Reviewed synthetic fixture metadata only; no capture input.")
+    parser.add_argument("--fixture", default="metadata-v1-normal")
+    parser.add_argument("--simulation-run-id", type=UUID)
+    parser.add_argument("--follow", action="store_true")
+    args = parser.parse_args()
+    transport = None
+    try:
+        root = Path.cwd().resolve()
+        if (
+            not (root / "AGENTS.md").is_file()
+            or not (root / "apps/forwarder/pyproject.toml").is_file()
+        ):
+            raise ForwarderError("workspace_required")
+        approved, _ = reviewed_input(args.fixture)
+        delivery = root / "data/generated/local-demo/credentials.json"
+        for ancestor in [delivery, *delivery.parents]:
+            if ancestor == root:
+                break
+            _no_link(ancestor)
+        value = unique_json(read_private(delivery))
+        if (
+            not isinstance(value, dict)
+            or type(value.get("schema_version")) is not int
+            or value.get("schema_version") != 1
+        ):
+            raise ForwarderError("invalid_sensor_credentials")
+        token = value.get("sensor_token")
+        if not isinstance(token, str) or len(token) != 155 or not token.startswith("mgs1."):
+            raise ForwarderError("invalid_sensor_credentials")
+        base = root / "data/generated/forwarder"
+        ensure_private_directory(base)
+        directory = base / (approved.fixture_id + "-" + str(args.simulation_run_id or "canonical"))
+        ensure_private_directory(directory)
+        path = directory / "connections.jsonl"
+        transport = Transport("http://127.0.0.1:8000", SecretStr(token))
+        with exclusive_state(directory):
+            if not path.exists():
+                # This exact catalog path is reviewed; CLI accepts no file or packet argument.
+                from importlib.resources import files
+
+                from mediguard_contracts.fixture_catalog import REVIEWED_MANIFESTS, parse_manifest
+
+                for name in REVIEWED_MANIFESTS:
+                    resource = files("mediguard_contracts").joinpath("fixtures", name)
+                    with resource.open("rb") as handle:
+                        manifest = parse_manifest(handle.read(262_145))
+                    if manifest.fixture_id == approved.fixture_id:
+                        source = files("mediguard_contracts").joinpath(
+                            "fixtures", name.rsplit("/", 1)[0], manifest.input
+                        )
+                        with source.open("rb") as handle:
+                            content = handle.read(2_097_153)
+                        import hashlib
+
+                        if (
+                            len(content) > 2_097_152
+                            or hashlib.sha256(content).hexdigest() != approved.content_sha256
+                        ):
+                            raise ForwarderError("reviewed_input_changed")
+                        write_private_once(path, content, max_bytes=2_097_152)
+                        break
+            forwarder = Forwarder(
+                transport,
+                Store(directory),
+                path,
+                approved.fixture_id,
+                simulation_run_id=args.simulation_run_id,
+            )
+            state = forwarder.pulse(forwarder.start())
+            last_pulse = time.monotonic()
+            for _ in range(10000):
+                if time.monotonic() - last_pulse >= 60:
+                    state = forwarder.pulse(state)
+                    last_pulse = time.monotonic()
+                updated = forwarder.step(state)
+                if updated == state:
+                    if updated.completion_id is not None:
+                        print(
+                            json.dumps(
+                                {
+                                    "status": "complete",
+                                    "synthetic_only": True,
+                                    "source_session_id": str(updated.source.id),
+                                }
+                            )
+                        )
+                        return 0
+                    if not args.follow:
+                        print("status: incomplete; checkpoint_retained: true")
+                        return 2
+                    time.sleep(2)
+                state = updated
+            raise ForwarderError("step_limit")
+    except ForwarderError as exc:
+        print("error:", exc.code)
+        print("checkpoint_retained: true; external_ai: disabled")
+        return 1
+    except Exception:
+        # No input, credential, URL/header, filesystem error or raw response is echoed.
+        print("error: forwarder_halted; checkpoint_retained: true")
+        return 1
+    finally:
+        if transport is not None:
+            transport.close()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

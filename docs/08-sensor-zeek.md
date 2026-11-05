@@ -42,7 +42,7 @@ The [credential/heartbeat checkpoint](35-sensor-credentials-and-heartbeat.md) no
 
 ## Device identity
 
-The [reviewed source checkpoint](40-reviewed-source-sessions.md) adds a packaged input catalog and immutable bearer-owned fixture registration/detail, separate from heartbeat contact. Replay identity survives response loss and rotation; changed pins conflict and intentional runs persist a simulation UUID. Live and PCAP registration remain disabled pending minimal Zeek profile proof. Event ingestion, completion/watermarks and the forwarder remain required.
+The [reviewed source checkpoint](40-reviewed-source-sessions.md), [batch ingestion](42-durable-metadata-ingestion.md), [finite completion](43-source-completion-watermarks.md) and [forwarder](44-reviewed-forwarder.md) implement credential-owned fixture identity, indexed ACKs/dedup, historical snapshots, final synthetic watermarks and durable local retry/checkpoint/quarantine. Forwarder contact reports fixture capture as not applicable; missing measurements remain null. Current input is reviewed hand-authored metadata, not live/native capture. Live/PCAP registration and full lifecycle remain gated. Detection jobs are pending; worker/rule acceptance remains required.
 
 MVP uses static origin IP-to-simulator mapping. IP is not durable hardware identity. DHCP/ARP and MAC history are P1. NAT, churn, spoofing, overlapping subnets and asymmetric routing can make mapping ambiguous; retain identity method/confidence and do not guess.
 

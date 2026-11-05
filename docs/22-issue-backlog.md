@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+Reviewed forwarder: [checkpoint 44](44-reviewed-forwarder.md) implements the finite
+fixture portions of MG-032/036/037 with shared machine contracts, private durable
+prefix/quarantine, unknown-outcome recovery, deterministic splits, persisted
+Retry-After, contact diagnostics and completion. MG-033/035/090 gain real client/
+API/PostgreSQL evidence. General/native/live source lifecycle, leased/evaluated
+jobs, full scenarios/capacity and release acceptance remain open.
+
 Finite fixture completion: [checkpoint 43](43-source-completion-watermarks.md)
 adds the reviewed-input portion of MG-090, immutable server-derived final
 watermarks, preserved original event-clock quality and distinct pending completion

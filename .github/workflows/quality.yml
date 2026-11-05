@@ -40,9 +40,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked --all-packages
       - run: pnpm api:check
-      - run: uv run --locked ruff check apps/api packages/contracts scripts tests
-      - run: uv run --locked ruff format --check apps/api packages/contracts scripts tests
-      - run: uv run --locked mypy apps/api/src packages/contracts/src scripts
+      - run: uv run --locked ruff check apps/api apps/forwarder packages/contracts packages/runtime scripts tests
+      - run: uv run --locked ruff format --check apps/api apps/forwarder packages/contracts packages/runtime scripts tests
+      - run: uv run --locked mypy apps/api/src apps/forwarder/src packages/contracts/src packages/runtime/src scripts
       - run: uv run --locked --all-packages pytest --require-postgres
       - run: uv run --locked python scripts/check_secrets.py
       - run: uv export --locked --all-packages --no-emit-workspace --format requirements-txt --output-file /tmp/mediguard-requirements.txt

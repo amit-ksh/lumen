@@ -48,8 +48,8 @@ If a repository already exists, Codex must inspect it before changing stack choi
 mediguard/
 ├── AGENTS.md
 ├── README.md
-├── apps/{web,api,sensor-forwarder,simulator}/
-├── packages/{contracts,detection-rules}/
+├── apps/{web,api,forwarder,simulator}/
+├── packages/{contracts,runtime,detection-rules}/
 ├── infra/{compose,zeek}/
 ├── data/fixtures/           # synthetic PCAP/Zeek JSON only
 ├── data/generated/          # ignored runtime output
@@ -59,6 +59,15 @@ mediguard/
 ```
 
 ## Source of truth
+
+`python scripts/mg.py forwarder` now runs the [reviewed fixture forwarder](docs/44-reviewed-forwarder.md)
+against the local API using the existing protected synthetic sensor bundle. It
+persists pending identities/checkpoints and hash-only quarantine, recovers retries
+and completes the finite reviewed source. Its separate wheel does not depend on
+the API/database stack. It accepts no arbitrary capture/file argument; native/live
+source and release gates remain open. Detection jobs remain pending until their
+real worker/rules are implemented. Install all workspace packages with
+`uv sync --locked --all-packages` after checkout updates.
 
 `python scripts/mg.py zeek-verify` runs the [header-only Zeek exercise](docs/41-zeek-header-verification.md), with an exact image/profile, generated inputs and native metadata fixtures. `zeek-replay` is its alias; it does not ingest events or accept an external PCAP/interface. Payload-probe authorization and the failed image vulnerability scan remain gates; live/PCAP source registration stays disabled. These checks do not establish runtime release readiness.
 

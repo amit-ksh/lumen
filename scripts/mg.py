@@ -36,15 +36,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
     args = parser.parse_args()
-    if args.task == "forwarder":
-        print("error: not_implemented")
-        print('help: "See docs/implementation-state.md for the next implementation issue."')
-        return 2
     local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
     uv = str(local_uv) if local_uv.exists() else "uv"
     compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
     test_compose = ["docker", "compose", "--env-file", ".env.test", "-f", "infra/compose/test.yaml"]
     commands = {
+        "forwarder": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-forwarder",
+                "python",
+                "-m",
+                "mediguard_forwarder",
+            ]
+        ],
         "zeek-verify": [
             [uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.zeek_verify"]
         ],
@@ -129,7 +137,9 @@ def main() -> int:
                 "ruff",
                 "check",
                 "apps/api",
+                "apps/forwarder",
                 "packages/contracts",
+                "packages/runtime",
                 "scripts",
                 "tests",
             ],
@@ -141,11 +151,23 @@ def main() -> int:
                 "format",
                 "--check",
                 "apps/api",
+                "apps/forwarder",
                 "packages/contracts",
+                "packages/runtime",
                 "scripts",
                 "tests",
             ],
-            [uv, "run", "--locked", "mypy", "apps/api/src", "packages/contracts/src", "scripts"],
+            [
+                uv,
+                "run",
+                "--locked",
+                "mypy",
+                "apps/api/src",
+                "apps/forwarder/src",
+                "packages/contracts/src",
+                "packages/runtime/src",
+                "scripts",
+            ],
             ["pnpm", "lint"],
             ["pnpm", "typecheck"],
         ],

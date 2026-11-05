@@ -8,13 +8,13 @@ export function typeContract(api: BrowserApi) {
   void api.request("register_api_v1_sensor_source_sessions_post", {});
   // @ts-expect-error Ingestion is a machine bearer operation.
   void api.request("connections_api_v1_ingest_zeek_connections_post", {});
-  // @ts-expect-error Completion requires machine bearer authority.
   void api.request(
+    // @ts-expect-error Completion requires machine bearer authority.
     "complete_api_v1_sensor_source_sessions__source_id__complete_post",
     {},
   );
-  // @ts-expect-error Completion receipts also require machine bearer authority.
   void api.request(
+    // @ts-expect-error Completion receipts also require machine bearer authority.
     "completion_api_v1_sensor_source_sessions__source_id__completion_get",
     {},
   );

@@ -1,5 +1,13 @@
 # 12 — Risk Register
 
+Forwarder update: [checkpoint 44](44-reviewed-forwarder.md) adds private pending
+identities/prefix/quarantine, fixed reviewed inputs, strict wire validation,
+idempotent response-loss recovery and persisted backoff. R-006/R-007/R-016/R-024/
+R-027 remain open for hardware durability, permanent pending-input loss, general
+native/live rotation/clock operations, capacity/retention, worker consequences,
+deployment and independent review. Same-user/administrator tampering remains
+outside ordinary-user ACL protection. Contact is not capture coverage.
+
 Completion update: [checkpoint 43](43-source-completion-watermarks.md) adds explicit
 finite fixture time and immutable server-derived completion with owner, declared
 count/interval and completing-credential bindings. Existing facts/clock uncertainty

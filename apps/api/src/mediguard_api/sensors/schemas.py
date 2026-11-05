@@ -1,16 +1,21 @@
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_serializer, field_validator
+from mediguard_contracts.machine import (
+    HeartbeatAck as HeartbeatAck,
+)
+from mediguard_contracts.machine import (
+    HeartbeatDiagnostics as HeartbeatDiagnostics,
+)
+from mediguard_contracts.machine import (
+    HeartbeatRequest as HeartbeatRequest,
+)
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_serializer
 
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.inventory.schemas import Name, Rationale, Version
-from mediguard_api.sensors.models import CaptureMode, ReportedCaptureState
-
-ComponentVersion = Annotated[
-    str, Field(min_length=1, max_length=32, pattern=r"^[0-9][0-9A-Za-z.+-]*$")
-]
+from mediguard_api.sensors.models import CaptureMode
 
 
 class SensorCreate(RequestContract):
@@ -29,33 +34,6 @@ class SensorPatch(RequestContract):
 class CredentialChange(RequestContract):
     version: Version
     rationale: Rationale
-
-
-class HeartbeatDiagnostics(RequestContract):
-    forwarder_version: ComponentVersion | None = None
-    zeek_version: ComponentVersion | None = None
-    reported_capture_state: ReportedCaptureState = ReportedCaptureState.UNKNOWN
-    capture_drops: int | None = Field(default=None, strict=True, ge=0, le=2**63 - 1)
-    pending_records: int | None = Field(default=None, strict=True, ge=0, le=1_000_000)
-
-
-class HeartbeatRequest(HeartbeatDiagnostics):
-    schema_version: Literal[1] = 1
-    heartbeat_id: UUID
-
-    @field_validator("schema_version", mode="before")
-    @classmethod
-    def strict_schema_version(cls, value: object) -> object:
-        if type(value) is not int or value != 1:
-            raise ValueError("Unsupported heartbeat schema version")
-        return value
-
-
-class HeartbeatAck(BaseModel):
-    sensor_id: UUID
-    heartbeat_id: UUID
-    received_at: datetime
-    outcome: Literal["accepted", "duplicate"]
 
 
 class ContactHealth(BaseModel):
