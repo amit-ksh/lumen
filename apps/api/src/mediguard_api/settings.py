@@ -55,8 +55,12 @@ class Settings(BaseSettings):
                 for marker in ("replace-with", "change-me")
             ):
                 raise ValueError("Placeholder configuration must be replaced")
-        if self.app_env == "test" and self.ai_enabled:
-            raise ValueError("External AI is disabled in test environments")
+        # A flag is not provider/egress approval or a repository-supplied credential.
+        # No reviewed provider adapter exists yet; fail closed in every environment.
+        if self.ai_enabled:
+            raise ValueError(
+                "External AI is unavailable pending repository-specific enablement review"
+            )
         if self.app_env in {"production", "demo"}:
             if not self.session_cookie_secure:
                 raise ValueError("Deployed sessions require secure cookies")

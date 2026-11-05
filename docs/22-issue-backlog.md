@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+AI prerequisite: [checkpoint 49](49-ai-credential-boundary.md) makes the current
+unsupported `AI_ENABLED=true` setting fail closed in every environment and
+adds isolated synthetic credential/configuration regression cases. MG-071/075
+remain open for the actual adapter and provider review. Only a key explicitly
+supplied for MediGuard may be considered; no cable/global/other-repo key is used.
+Independent MG-053/054/094 evidence and human-workflow work remains next.
+
 Current event evidence prerequisite: [checkpoint 48](48-normalized-event-read-api.md)
 implements MG-053/094 normalized event list/detail with analyst role, tenant,
 precision/history, bounded cursor/filter/SQL and actual native API evidence.

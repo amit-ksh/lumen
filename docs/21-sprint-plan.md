@@ -15,7 +15,7 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 | 4 — Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots and grouping implemented | Complete native/scenario/capacity and API/UI acceptance |
 | 5 — Dashboard/workflow | Light Hugeicons mockup and live inventory/configuration/contact UI verified | Authorized normalized event APIs implemented; overview, event/alert/incident UI, approval/audit/settings and full workflow acceptance remain |
 | 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
-| 7 — AI | Planned, off by default | Evidence/egress/provider/injection and review flow gates |
+| 7 — AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
 | 8+ — Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
 
 These phases overlap by dependency; Sprints 1–2 remain open while the fixture source foundation begins Sprint 3. A backend checkpoint or mockup does not complete a whole sprint. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.

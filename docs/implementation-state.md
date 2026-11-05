@@ -2,6 +2,50 @@
 
 Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
 
+## Current AI credential-source guard
+
+The user's credential restriction is enforced in AGENTS.md and clarified in
+[ADR-0008](adr/ADR-0008-ai-external-egress-disabled-by-default.md) and
+[checkpoint 49](49-ai-credential-boundary.md). No cable/OpenAI credential was
+accessed or used; no provider-key field, SDK or adapter exists. Configuration
+now rejects `AI_ENABLED=true` in all environments until repository-specific
+enablement review. This closes a misleading accepted flag outside tests, not
+the retained optional AI feature. Valid explicit false remains accepted.
+
+Four environments and constructor/environment/synthetic-dotenv sources are
+covered by 12 enablement negatives/AI-off positives; two additional isolated
+dummy-key cases prove no key enters settings/health/schema or imports OpenAI.
+Children inherit only the Windows OS installation path, never the host provider
+environment. First focused run: 14 subprocess failures from missing SystemRoot,
+20 existing passes; corrected the isolated harness. Final focused gate: **34
+passed in 22.10s**. Complete non-PostgreSQL regression after the final positive
+assertion: **318 passed, 490 deselected in 104.34s**. Actual isolated PostgreSQL
+auth and every-browser-operation wire gate: **27 passed in 55.55s**, validating
+35 operations/70 actual request-response pairs. These are applicable subsets,
+not a fresh complete PostgreSQL regression. Previous checkpoint's complete
+794-case result remains historical evidence, not a result of this change.
+
+Complete Ruff check/format passes (171 files); full strict workspace mypy passes
+(100 sources). Initial API-only type command omitted shared source roots and
+reported nine untyped imports; the documented full command passes unchanged.
+API sdist/wheel build passes. Frozen OpenAPI and generated client drift checks
+pass unchanged (44 total/35 browser operations). All 13 doctor/service checks
+passed before changes. No schema, migration, dependency, UI, provider request,
+credential, domain data or runtime service configuration was changed. Existing
+API/web/worker remain running. Browser/web-build, full DB/detection, dependency
+and image scans are not rerun for this configuration-only change; no new result
+for those gates is claimed. Final source scan: **397 text files, zero findings**;
+inventory: **403 entries**, **71 existing local Markdown targets**; whitespace
+passes. All **13 final doctor/service checks pass**. The reviewed commit scope
+is 11 files; AGENTS, all 14 migrations, lockfiles, reviewed fixtures, OpenAPI
+and generated client remain unchanged. Final proof verifies all 11 staged files
+against normalized reviewed bytes and all 76 API wheel modules against source.
+
+The full application goal remains active. Next: MG-053/054/094 typed network/
+sensor alert/incident evidence, full human/manual workflow and real light
+Hugeicons screens. MG-070–075/provider review, the rejected payload probe and
+MG-107 failed-image release gates remain required. No push/deployment occurred.
+
 ## Current normalized metadata read increment
 
 MG-053/094 event prerequisite is implemented under

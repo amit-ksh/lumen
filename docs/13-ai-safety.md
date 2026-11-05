@@ -4,6 +4,15 @@
 
 P1 optional. Core ingestion, detection and incident workflow must work with AI disabled.
 
+Current implementation has no reviewed provider adapter. `AI_ENABLED=true`
+fails configuration validation in every environment until the existing
+enablement review is satisfied; see [credential checkpoint](49-ai-credential-boundary.md)
+and [ADR-0008](adr/ADR-0008-ai-external-egress-disabled-by-default.md).
+Only use an OpenAI key explicitly supplied by the user for MediGuard. Never
+read/reuse keys from the cable repository, another repository, global
+environment, profiles or credential stores. Supplying a key does not replace
+the provider/data/region/retention review below.
+
 ## Allowed tasks
 
 - Summarize facts in an evidence bundle.

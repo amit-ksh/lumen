@@ -1,5 +1,13 @@
 # Traceability Matrix
 
+AI credential boundary: [checkpoint 49](49-ai-credential-boundary.md) and
+`test_ai_configuration.py` add prerequisite FR-021 / NFR-003/004 evidence:
+unreviewed enablement rejected through constructor/environment/dotenv in all
+four environments, valid AI-off settings, ignored synthetic provider keys,
+safe errors/serialization and core startup without an OpenAI import. No
+existing provider credential is accessed. MG-070–075 and full AI acceptance
+remain open; no provider egress/claim-validation completion is asserted.
+
 Normalized metadata: [checkpoint 48](48-normalized-event-read-api.md),
 `test_event_reads.py`, `test_pagination.py`, expanded browser wire/client cases
 and migration 0014 extend FR-007/008/014/015/019 and NFR-002/003/004/006 with

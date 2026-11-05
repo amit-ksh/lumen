@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+AI configuration update: [checkpoint 49](49-ai-credential-boundary.md) rejects
+unreviewed enablement in all environments and tests ignored dummy provider keys
+using isolated synthetic child environments. No existing OpenAI key is read or
+used. R-009/R-010 remain open: a future explicitly repository-supplied credential
+still requires a reviewed provider adapter, minimized evidence, claim/injection/
+failure checks and the existing egress gates. The full AI feature remains planned.
+
 NET-003 update: [checkpoint 46](46-net003-event-time-windows.md) verifies source
 clock admission, late promotion, positive history, dependency-safe finalization,
 fenced rollback/concurrency and native reviewed replay. R-002/R-004/R-006/R-007/

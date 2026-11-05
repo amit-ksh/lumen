@@ -122,6 +122,7 @@ apps/api/src/mediguard_api/sources/service.py
 apps/api/src/mediguard_api/tenancy/__init__.py
 apps/api/src/mediguard_api/tenancy/models.py
 apps/api/src/mediguard_api/tenancy/repository.py
+apps/api/tests/test_ai_configuration.py
 apps/api/tests/test_auth_settings.py
 apps/api/tests/test_baseline_contracts.py
 apps/api/tests/test_database_configuration.py
@@ -250,6 +251,7 @@ docs/45-durable-network-evaluation.md
 docs/46-net003-event-time-windows.md
 docs/47-durable-sensor-visibility.md
 docs/48-normalized-event-read-api.md
+docs/49-ai-credential-boundary.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
