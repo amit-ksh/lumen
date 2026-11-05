@@ -10,6 +10,8 @@ Inventory increment: MG-022/023 server contracts/schema/APIs and source-time res
 
 Sensor increment: MG-024/025/026 server registry, one-time credentials and durable idempotent heartbeat/contact summaries are implemented under ADR-0014; [evidence](35-sensor-credentials-and-heartbeat.md) records actual role/tenant/FK/key/time/retry/race/commit-failure tests. MG-037 has reported diagnostics groundwork, not forwarder or capture verification. MG-044/091 gap episodes/timers and full sensor UI remain pending. Next ready implementation is MG-014 deterministic synthetic seed and remaining CP5 prerequisites.
 
+Initial MG-014 seed is now verified for current users/inventory/mappings/sensor with stable IDs, private random credentials, safe repeat/recovery and local/API evidence in the [seed checkpoint](36-demo-seed.md). Full suite: 275 passed. Future baseline/event/alert/incident seed phases need their domain implementations; no reset/force path or production seeding is supplied. Sprint 1–2 and CP5 remain open for the remaining schema/client/UI prerequisites.
+
 ## Epic E0 — Repository and environment
 
 | ID | Priority | Issue | Acceptance |

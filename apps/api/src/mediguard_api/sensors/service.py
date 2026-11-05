@@ -191,9 +191,18 @@ def issue_credential(
     actor: UUID,
     proofs: SensorProofs,
     now: datetime,
+    *,
+    credential_id: UUID | None = None,
+    prepared_token: SecretStr | None = None,
 ) -> IssuedSensor:
-    credential_id = uuid4()
-    token = proofs.issue(scope.tenant_id, sensor.id, credential_id)
+    credential_id = credential_id or uuid4()
+    token = (
+        prepared_token.get_secret_value()
+        if prepared_token is not None
+        else proofs.issue(scope.tenant_id, sensor.id, credential_id)
+    )
+    if proofs.locate(token) != SensorLocator(scope.tenant_id, sensor.id, credential_id):
+        raise ValueError("Invalid prepared sensor credential")
     session.add(
         SensorCredential(
             id=credential_id,
@@ -217,13 +226,28 @@ def create_sensor(
     proofs: SensorProofs,
     now: datetime,
     request_id: UUID,
+    *,
+    sensor_id: UUID | None = None,
+    credential_id: UUID | None = None,
+    prepared_token: SecretStr | None = None,
 ) -> IssuedSensor:
     lock_tenant(session, scope, write=True)
     find_segment(session, scope, payload.capture_segment_id)
-    sensor = Sensor(tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now)
+    sensor = Sensor(
+        id=sensor_id or uuid4(), tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now
+    )
     session.add(sensor)
     session.flush()
-    issued = issue_credential(session, scope, sensor, actor, proofs, now)
+    issued = issue_credential(
+        session,
+        scope,
+        sensor,
+        actor,
+        proofs,
+        now,
+        credential_id=credential_id,
+        prepared_token=prepared_token,
+    )
     audit_change(session, scope, actor, "sensor.created", sensor.id, request_id)
     return issued
 

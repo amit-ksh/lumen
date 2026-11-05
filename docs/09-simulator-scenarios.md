@@ -31,6 +31,8 @@ Simulator creates benign, fictional network behaviour to exercise ingestion/dete
 
 Each scenario needs stable ID, input fixture, expected event count, expected alerts/non-alerts and cleanup. No external networks or real captures. Review generated fixtures before committing.
 
+The [initial seed](36-demo-seed.md) now provides these three profiles/mappings with stable IDs, users and fixture sensor. It creates no scenario traffic, heartbeat or alert. Configuration epoch covers the supplied metadata fixtures; future baseline phases/runner clocks must remain explicit. Scenario catalogue acceptance still requires actual ingestion/rule/worker implementation and replay evidence.
+
 ## Demo script
 
 1. Show synthetic/non-clinical banner and capture scope.

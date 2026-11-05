@@ -4,6 +4,22 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
 
+## Current evidence-based status (5 November 2026)
+
+| Sprint | Status | Remaining acceptance |
+|---|---|---|
+| 0 — Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
+| 1 — Domain/persistence | In progress; initial synthetic seed verified | Remaining baseline/event/alert/incident schema and typed client prerequisites |
+| 2 — Auth/inventory | Current backend APIs verified | Real login/resource UI and complete browser flows |
+| 3 — Zeek/ingestion | Prerequisites ready; pipeline pending | Source sessions, strict profile, forwarder, durable dedup/outbox |
+| 4 — Baselines/detections | Planned | Versioned baselines, four rules, grouping/scenario evidence |
+| 5 — Dashboard/workflow | Light Hugeicons mockup verified | Actual authorized APIs, analyst workflow and UI acceptance |
+| 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
+| 7 — AI | Planned, off by default | Evidence/egress/provider/injection and review flow gates |
+| 8+ — Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
+
+These phases overlap by dependency; the app is currently within Sprints 1–2. A backend checkpoint or mockup does not complete a whole sprint. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.
+
 ## Sprint 0 — Discovery, repository audit and environment
 
 **Goal:** establish baseline and reproducible developer environment.

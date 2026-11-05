@@ -32,7 +32,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
     args = parser.parse_args()
-    if args.task in {"seed-demo", "zeek-replay", "forwarder"}:
+    if args.task in {"zeek-replay", "forwarder"}:
         print("error: not_implemented")
         print('help: "See docs/implementation-state.md for the next implementation issue."')
         return 2
@@ -81,6 +81,18 @@ def main() -> int:
             ]
         ],
         "web": [["pnpm", "dev"]],
+        "seed-demo": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "-m",
+                "mediguard_api.demo",
+            ]
+        ],
         "test": [[uv, "run", "--locked", "--all-packages", "pytest"]],
         "test-db": [[uv, "run", "--locked", "--all-packages", "pytest", "--require-postgres"]],
         "lint": [

@@ -1,0 +1,21 @@
+# ADR-0015: Deterministic local demo provisioning
+
+- Status: Accepted; initial local implementation and [evidence](../36-demo-seed.md); later data phases/UI/deployment operations pending
+- Date: 2026-11-05
+- Issues: MG-014/015; FR-001/002/008/018/019/020, NFR-001/004; extends ADR-0009/0013/0014
+
+The explicit `seed-demo` CLI operates only in development with demo mode on, AI off, current schema and the named loopback developer database/user. It never runs at API startup and never seeds demo/production deployments. Tests use private PostgreSQL schemas through internal provisioning, not a CLI target override. No reset, deletion, credential reset or force flag is provided.
+
+Use UUIDv5 IDs in a fixed reviewed namespace for the fictional tenant, three role users, segment, three device profiles/static mappings/revisions, fixture sensor and initial credential. Passwords and sensor token entropy remain random. Mappings use an explicit synthetic epoch covering the supplied fixtures; sensor enrollment and credential creation use actual server time, and no heartbeat/event/alert is fabricated. Baselines/ingestion/detection remain subsequent work.
+
+Deliver generated secrets once to an ignored local private directory/file, never stdout or DB plaintext. Python 3.13 creates the Windows directory with mode 0700; a read-only verifier checks protected DACL, current ownership and grants restricted to owner/current user, SYSTEM and Administrators before writing. POSIX uses owner/mode/link checks. Reject ordinary-user grants, reparse/symlink paths, unsafe ownership/permissions, oversized/malformed bundles and target/proof mismatches. Do not silently repair or overwrite existing files. Local administrators, SYSTEM and same-user processes remain outside this storage assurance.
+
+Database and filesystem cannot share a transaction. Under a fixed transaction advisory lock, write/fsync the complete exclusive credential bundle before domain changes, then commit all demo resources/audit/seed marker together. Marker binds tenant, seed version, bundle ID/digest and synthetic epoch. A DB failure or uncertain commit leaves the same private bundle for safe retry. A partial/corrupt file fails closed for operator repair; it is not replaced automatically. Losing a committed bundle does not trigger secret reconstruction/reset. No post-commit file rewrite is required.
+
+Repeat seed verifies marker/bundle and required stable resource identities, returns already applied and never restores edited names, roles, mappings, revoked tokens or other operator changes. Collision, missing/partial existing demo state, wrong bundle or wrong target is a safe conflict. Other tenants are preserved. Internal domain helpers accept explicit trusted provisioning IDs/prepared token; strict HTTP contracts still forbid those overrides and prepared token locators are verified before persistence.
+
+Markers are unique by tenant and phase. Future explicit data-only phases may reuse the original bundle binding without a new password/token delivery; no uniqueness rule ties a bundle to only one phase. Current code applies only `lab-v1` and does not silently create baseline/alert data. Future phases need their own contracts/tests and preserve operator edits. Once the current marker is complete, later pepper rotation does not cause seed to reset credentials; current-key proof matching is required only for an unapplied bundle.
+
+Required evidence: stable identities across fresh schemas; generated/hash-only credentials; actual login/sensor use; repeat preserves edits/revocation; concurrent/failed/uncertain commit recovery; target/deployment gates; missing/corrupt/unsafe/wrong bundles; no secrets in output/logs; Windows/POSIX applicable permissions; migration/drift/prior upgrade; full existing regression, scans and build. No seed completion means the whole app is complete.
+
+Permission implementation reference: [Python 3.13 Windows mkdir mode 0700](https://docs.python.org/3.13/library/os.html#os.mkdir). An initial Set-Acl draft required an unavailable privilege; the final implementation uses native restricted creation and read-only verification. No recursive ACL change, ownership change, privilege enablement or execution-policy bypass is performed.

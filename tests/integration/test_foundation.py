@@ -20,6 +20,10 @@ from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.inventory.models import MappingRevision
 from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, SegmentCreate
 from mediguard_api.inventory.service import create_device, create_mapping, create_segment
+from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
+from mediguard_api.sensors.proofs import SensorProofs
+from mediguard_api.sensors.schemas import HeartbeatRequest, SensorCreate
+from mediguard_api.sensors.service import accept_heartbeat, authenticate_sensor, create_sensor
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import (
     TenantScope,
@@ -82,6 +86,7 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "sensors",
             "sensor_credentials",
             "sensor_heartbeats",
+            "demo_seed_runs",
         }
         command.check(migration_config(connection))
 
@@ -258,6 +263,97 @@ def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
             and verify_chain(session, scope).valid
         )
         assert append(session, scope).sequence == count + 1
+        command.check(migration_config(session.connection()))
+
+
+def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
+    raw_pg_engine: Engine,
+    encoded_credential: str,
+) -> None:
+    import secrets
+
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "0005_sensors")
+    scope = tenant(raw_pg_engine)
+    actor = uuid4()
+    now = datetime.now(UTC)
+    proofs = SensorProofs(secrets.token_hex(32))
+    nonce = HeartbeatRequest(heartbeat_id=uuid4())
+    with transaction(raw_pg_engine) as session:
+        provision_user(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            user_id=actor,
+            username="prior-admin",
+            display_name="Fictional",
+            password_hash=encoded_credential,
+            role=Role.ADMIN,
+            request_id=uuid4(),
+        )
+        segment = create_segment(
+            session,
+            scope,
+            actor,
+            SegmentCreate(
+                slug="prior-fixture", name="Fictional", capture_scope="Synthetic prior fixture only"
+            ),
+            now,
+            uuid4(),
+        )
+        issued = create_sensor(
+            session,
+            scope,
+            actor,
+            SensorCreate(slug="prior-fixture", name="Fictional", capture_segment_id=segment.id),
+            proofs,
+            now,
+            uuid4(),
+        )
+        raw = issued.token.get_secret_value()
+        locator = proofs.locate(raw)
+        identity = authenticate_sensor(session, proofs, locator, raw)
+        accepted = accept_heartbeat(session, identity, nonce, now)
+        token_hash = identity.credential.token_hash
+        sensor_id = issued.sensor.id
+        prior_hash = list_audit_events(session, scope)[-1].entry_hash
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "head")
+    with transaction(raw_pg_engine) as session:
+        identity = authenticate_sensor(session, proofs, locator, raw)
+        assert identity.credential.token_hash == token_hash
+        duplicate = accept_heartbeat(session, identity, nonce, now)
+        assert duplicate.received_at == accepted.received_at and duplicate.outcome == "duplicate"
+        assert (
+            session.scalar(
+                select(Sensor.heartbeat_sequence).where(
+                    Sensor.tenant_id == scope.tenant_id, Sensor.id == sensor_id
+                )
+            )
+            == 1
+        )
+        assert (
+            session.scalar(
+                select(SensorHeartbeat.heartbeat_id).where(
+                    SensorHeartbeat.tenant_id == scope.tenant_id,
+                    SensorHeartbeat.sensor_id == sensor_id,
+                )
+            )
+            == nonce.heartbeat_id
+        )
+        assert (
+            session.scalar(
+                select(SensorCredential.id).where(
+                    SensorCredential.tenant_id == scope.tenant_id,
+                    SensorCredential.sensor_id == sensor_id,
+                )
+            )
+            == locator.credential_id
+        )
+        assert (
+            list_audit_events(session, scope)[-1].entry_hash == prior_hash
+            and verify_chain(session, scope).valid
+        )
         command.check(migration_config(session.connection()))
 
 

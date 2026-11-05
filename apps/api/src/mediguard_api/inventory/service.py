@@ -1,5 +1,5 @@
 from datetime import datetime
-from uuid import UUID
+from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -102,9 +102,13 @@ def create_segment(
     payload: SegmentCreate,
     now: datetime,
     request_id: UUID,
+    *,
+    segment_id: UUID | None = None,
 ) -> CaptureSegment:
     lock_tenant(session, scope, write=True)
-    row = CaptureSegment(tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now)
+    row = CaptureSegment(
+        id=segment_id or uuid4(), tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now
+    )
     session.add(row)
     session.flush()
     record_change(session, scope, actor_id, request_id, "segment.created", "segment", row.id)
@@ -118,9 +122,17 @@ def create_device(
     payload: DeviceCreate,
     now: datetime,
     request_id: UUID,
+    *,
+    device_id: UUID | None = None,
 ) -> Device:
     lock_tenant(session, scope, write=True)
-    row = Device(tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now, updated_at=now)
+    row = Device(
+        id=device_id or uuid4(),
+        tenant_id=scope.tenant_id,
+        **payload.model_dump(),
+        created_at=now,
+        updated_at=now,
+    )
     session.add(row)
     session.flush()
     record_change(session, scope, actor_id, request_id, "device.created", "device", row.id)
@@ -180,10 +192,13 @@ def append_revision(
     fields: MappingFields,
     state: MappingState,
     now: datetime,
+    *,
+    revision_id: UUID | None = None,
 ) -> MappingRevision:
     if fields.effective_from < now:
         raise ApiError(422, "backdated_mapping", "Mapping start cannot precede server time")
     row = MappingRevision(
+        id=revision_id or uuid4(),
         tenant_id=scope.tenant_id,
         mapping_id=mapping.id,
         version=mapping.version,
@@ -212,11 +227,15 @@ def create_mapping(
     payload: MappingCreate,
     now: datetime,
     request_id: UUID,
+    *,
+    mapping_id: UUID | None = None,
+    revision_id: UUID | None = None,
 ) -> DeviceMapping:
     lock_tenant(session, scope, write=True)
     editable(find_device(session, scope, payload.device_id))
     find_segment(session, scope, payload.capture_segment_id)
     row = DeviceMapping(
+        id=mapping_id or uuid4(),
         tenant_id=scope.tenant_id,
         device_id=payload.device_id,
         capture_segment_id=payload.capture_segment_id,
@@ -224,7 +243,9 @@ def create_mapping(
     )
     session.add(row)
     session.flush()
-    append_revision(session, scope, actor_id, row, payload, MappingState.ACTIVE, now)
+    append_revision(
+        session, scope, actor_id, row, payload, MappingState.ACTIVE, now, revision_id=revision_id
+    )
     record_change(session, scope, actor_id, request_id, "mapping.created", "mapping", row.id)
     return row
 
