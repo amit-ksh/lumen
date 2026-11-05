@@ -1,6 +1,7 @@
 from datetime import datetime
 from ipaddress import ip_address
 from pathlib import Path
+from time import monotonic, sleep
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -56,6 +57,22 @@ PROFILES = (
 
 class SeedError(Exception):
     pass
+
+
+SEED_LOCK_KEY = 7215839104501
+SEED_LOCK_TIMEOUT_SECONDS = 30.0
+
+
+def lock_seed(session: Session) -> None:
+    """Bounded contention without aborting a transaction on DB lock_timeout."""
+    deadline = monotonic() + SEED_LOCK_TIMEOUT_SECONDS
+    while not session.scalar(
+        text("SELECT pg_try_advisory_xact_lock(:key)"), {"key": SEED_LOCK_KEY}
+    ):
+        remaining = deadline - monotonic()
+        if remaining <= 0:
+            raise SeedError("seed_busy")
+        sleep(min(0.05, remaining))
 
 
 type DemoEntity = (
@@ -238,7 +255,7 @@ def seed_with_delivery(
         raise SeedError("transaction_required")
     if now.tzinfo is None or now.utcoffset() is None or now < SYNTHETIC_EPOCH:
         raise SeedError("clock_not_ready")
-    session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": 7215839104501})
+    lock_seed(session)
     if list(session.execute(text("SELECT version_num FROM alembic_version")).scalars()) != [
         MIGRATION_HEAD
     ]:

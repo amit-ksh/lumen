@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+Finite fixture completion: [checkpoint 43](43-source-completion-watermarks.md)
+adds the reviewed-input portion of MG-090, immutable server-derived final
+watermarks, preserved original event-clock quality and distinct pending completion
+jobs. Full lifecycle/live, MG-032/036 forwarder, MG-091 leasing/evaluation and
+MG-043/092 convergence/finalization remain open. No job is marked done by a stub.
+
 Durable fixture acceptance: [checkpoint 42](42-durable-metadata-ingestion.md)
 implements the reviewed-source portions of MG-033/034/035 and extends
 MG-011/013/015/061/090/091/092 with typed event history, exact complete-facts

@@ -97,6 +97,7 @@ class NetworkEvent(Base):
         ),
         CheckConstraint("schema_version = 1 AND fingerprint_version = 1", name="versions"),
         CheckConstraint("source_type = 'fixture'", name="fixture_only"),
+        CheckConstraint("clock_basis = 'registered_fixture'", name="fixture_clock"),
         CheckConstraint("stable_record_key ~ '^[A-Za-z0-9_.:-]{1,128}$'", name="stable_key"),
         CheckConstraint("source_event_id ~ '^[A-Za-z0-9]{1,128}$'", name="source_key"),
         CheckConstraint(
@@ -189,6 +190,7 @@ class NetworkEvent(Base):
     schema_version: Mapped[int] = mapped_column(Integer)
     fingerprint_version: Mapped[int] = mapped_column(Integer)
     source_type: Mapped[str] = mapped_column(String(16))
+    clock_basis: Mapped[str] = mapped_column(String(24))
     fixture_id: Mapped[str] = mapped_column(String(128))
     source_event_id: Mapped[str] = mapped_column(String(128))
     stable_record_key: Mapped[str] = mapped_column(String(128))
@@ -309,7 +311,7 @@ class IngestResult(Base):
             "(outcome IN ('accepted','duplicate') AND code = 'ok' AND event_id IS NOT NULL) "
             "OR (outcome = 'rejected' AND code IN ('invalid_connection','line_too_large',"
             "'duplicate_json_key','nonfinite_number','expected_object','unreviewed_record',"
-            "'record_conflict') AND event_id IS NULL)",
+            "'record_conflict','source_completed') AND event_id IS NULL)",
             name="outcome_shape",
         ),
     )
@@ -326,6 +328,23 @@ class EvaluationJob(Base):
     __tablename__ = "evaluation_jobs"
     __table_args__ = (
         UniqueConstraint("tenant_id", "event_id", name="uq_jobs_event"),
+        UniqueConstraint("tenant_id", "completion_id", name="uq_jobs_completion"),
+        ForeignKeyConstraint(
+            ["tenant_id", "source_session_id"],
+            ["source_sessions.tenant_id", "source_sessions.id"],
+            name="fk_jobs_source",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "completion_id", "source_session_id"],
+            [
+                "source_completions.tenant_id",
+                "source_completions.id",
+                "source_completions.source_session_id",
+            ],
+            name="fk_jobs_completion",
+            ondelete="RESTRICT",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "event_id", "source_session_id"],
             ["network_events.tenant_id", "network_events.id", "network_events.source_session_id"],
@@ -333,11 +352,18 @@ class EvaluationJob(Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint("state = 'pending'", name="pending_only"),
+        CheckConstraint(
+            "(kind = 'event_ingested' AND event_id IS NOT NULL AND completion_id IS NULL) OR "
+            "(kind = 'source_completed' AND event_id IS NULL AND completion_id IS NOT NULL)",
+            name="kind_binding",
+        ),
         Index("ix_jobs_pending", "state", "created_at", "id"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
-    event_id: Mapped[UUID]
+    event_id: Mapped[UUID | None]
+    completion_id: Mapped[UUID | None]
+    kind: Mapped[str] = mapped_column(String(16))
     source_session_id: Mapped[UUID]
     state: Mapped[str] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

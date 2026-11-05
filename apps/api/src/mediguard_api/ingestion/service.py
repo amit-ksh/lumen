@@ -31,7 +31,7 @@ from mediguard_api.ingestion.schemas import BatchReceipt, IngestRequest, IngestR
 from mediguard_api.inventory.models import MappingRevision
 from mediguard_api.inventory.resolver import resolve_static_identity
 from mediguard_api.sensors.service import SensorIdentity
-from mediguard_api.sources.models import SourceSession
+from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.sources.service import owned_source
 
 
@@ -167,6 +167,7 @@ def create_event(
         sensor_id=source.sensor_id,
         accepted_credential_id=identity.credential.id,
         record_hash=parsed.digest,
+        clock_basis="registered_fixture",
         snapshot_at=now,
         origin_ip_bytes=record.orig_ip_bytes,
         response_ip_bytes=record.resp_ip_bytes,
@@ -208,6 +209,7 @@ def create_event(
             event_id=item.id,
             source_session_id=source.id,
             state="pending",
+            kind="event_ingested",
             created_at=now,
         )
     )
@@ -258,6 +260,15 @@ def accept_batch(
     )
     session.add(batch)
     session.flush()
+    completed = (
+        session.scalar(
+            select(SourceCompletion.id).where(
+                SourceCompletion.tenant_id == source.tenant_id,
+                SourceCompletion.source_session_id == source.id,
+            )
+        )
+        is not None
+    )
     for index, row in enumerate(rows):
         outcome, code, event_id = "rejected", row.error, None
         if row.record is not None:
@@ -274,6 +285,8 @@ def accept_batch(
                     outcome, code, event_id = "duplicate", "ok", existing.id
                 else:
                     code = "record_conflict"
+            elif completed:
+                code = "source_completed"
             else:
                 if expected is None:
                     expected = reviewed_hashes(source)

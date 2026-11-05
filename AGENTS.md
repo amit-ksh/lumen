@@ -35,6 +35,7 @@
 
 ## Security and privacy
 
+- Use an OpenAI API key only when the user explicitly supplies it for this repository. Do not read or reuse OpenAI credentials from the cable repository, other repositories, global environment, profiles or credential stores. Keep external AI disabled until its existing review/enablement gates are satisfied.
 - Never commit `.env`, private keys, credentials, patient records, real captures or customer identifiers.
 - Hash stored sensor tokens; display raw tokens only once on creation/rotation.
 - Use secure, HTTP-only, SameSite cookies in deployed environments. Do not put long-lived credentials in local storage.

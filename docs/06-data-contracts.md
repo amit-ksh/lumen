@@ -82,7 +82,18 @@ are atomic; valid envelopes permit safe indexed rejections. Semantic batch hashe
 exclude UID changes, bind order and prevent conflicting key reuse. Events,
 historical snapshots/candidates, results, pending jobs and audit commit together.
 Retries preserve prior attribution/contact. No raw malformed JSON is persisted.
-Completion/watermarks, worker evaluation, forwarder and event read/UI remain open.
+Finite reviewed fixture completion now has an immutable sensor-only receipt under
+[ADR-0022](adr/ADR-0022-fixture-completion-and-final-watermark.md) and
+[checkpoint 43](43-source-completion-watermarks.md). POST
+`/api/v1/sensor/source-sessions/{source_id}/complete` accepts only schema version
+and completion UUID; GET `/completion` recovers the same receipt. Server-derived
+count/interval/facts digest/final watermark and completing credential are bound to
+the registered source. Incomplete inputs cannot complete; closed sources accept
+only existing event duplicates, matching prior receipts or safe rejections. A new
+distinct key receives `source_completed`. Event clock basis is explicitly
+`registered_fixture`, preserving original wall-clock skew. Event/completion jobs
+remain pending; full source lifecycle, worker evaluation, forwarder and event
+read/UI remain required.
 
 ## Alert contract
 

@@ -360,6 +360,88 @@
         "title": "CaptureMode",
         "type": "string"
       },
+      "CompletionView": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_count": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "clock_basis": {
+            "const": "registered_fixture",
+            "title": "Clock Basis",
+            "type": "string"
+          },
+          "completed_at": {
+            "format": "date-time",
+            "title": "Completed At",
+            "type": "string"
+          },
+          "completed_credential_id": {
+            "format": "uuid",
+            "title": "Completed Credential Id",
+            "type": "string"
+          },
+          "completion_key": {
+            "format": "uuid",
+            "title": "Completion Key",
+            "type": "string"
+          },
+          "digest_version": {
+            "const": 1,
+            "title": "Digest Version",
+            "type": "integer"
+          },
+          "facts_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Facts Sha256",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "source_session_id": {
+            "format": "uuid",
+            "title": "Source Session Id",
+            "type": "string"
+          },
+          "synthetic_start_at": {
+            "format": "date-time",
+            "title": "Synthetic Start At",
+            "type": "string"
+          },
+          "watermark_at": {
+            "format": "date-time",
+            "title": "Watermark At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "schema_version",
+          "digest_version",
+          "id",
+          "source_session_id",
+          "completion_key",
+          "completed_credential_id",
+          "accepted_count",
+          "facts_sha256",
+          "clock_basis",
+          "synthetic_start_at",
+          "watermark_at",
+          "completed_at"
+        ],
+        "title": "CompletionView",
+        "type": "object"
+      },
       "ContactHealth": {
         "properties": {
           "heartbeat_age_seconds": {
@@ -1449,7 +1531,8 @@
               "nonfinite_number",
               "expected_object",
               "unreviewed_record",
-              "record_conflict"
+              "record_conflict",
+              "source_completed"
             ],
             "title": "Code",
             "type": "string"
@@ -1956,6 +2039,27 @@
           "inputs"
         ],
         "title": "SourceCatalog",
+        "type": "object"
+      },
+      "SourceComplete": {
+        "additionalProperties": false,
+        "properties": {
+          "completion_key": {
+            "format": "uuid",
+            "title": "Completion Key",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "completion_key"
+        ],
+        "title": "SourceComplete",
         "type": "object"
       },
       "SourceRegister": {
@@ -6439,6 +6543,292 @@
           }
         },
         "summary": "Detail",
+        "tags": [
+          "source sessions"
+        ],
+        "x-mediguard-client": {
+          "browser": false,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/sensor/source-sessions/{source_id}/complete": {
+      "post": {
+        "operationId": "complete_api_v1_sensor_source_sessions__source_id__complete_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceComplete"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Complete",
+        "tags": [
+          "source sessions"
+        ],
+        "x-mediguard-client": {
+          "browser": false,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/sensor/source-sessions/{source_id}/completion": {
+      "get": {
+        "operationId": "completion_api_v1_sensor_source_sessions__source_id__completion_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CompletionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Completion",
         "tags": [
           "source sessions"
         ],

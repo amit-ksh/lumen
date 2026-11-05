@@ -3,6 +3,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Event
+from time import sleep
 from uuid import uuid4
 
 import pytest
@@ -35,7 +37,7 @@ from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.settings import Settings
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope, create_tenant
-from sqlalchemy import event, func, select, update
+from sqlalchemy import event, func, select, text, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -274,6 +276,54 @@ def test_concurrent_seed_has_one_run_and_one_delivery(demo_case: DemoCase) -> No
             )
             == 1
         )
+
+
+def test_seed_contention_longer_than_db_lock_timeout_keeps_one_durable_delivery(
+    demo_case: DemoCase,
+):
+    from mediguard_api.demo.service import SEED_LOCK_KEY
+
+    case = demo_case
+    waiting = Event()
+
+    def seed():
+        with transaction(case.engine) as session:
+            session.execute(text("SET LOCAL lock_timeout = '20ms'"))
+            waiting.set()
+            return seed_with_delivery(
+                session, case.path, case.proofs, case.passwords, case.target, case.now
+            )
+
+    with case.engine.connect() as blocker:
+        blocker.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": SEED_LOCK_KEY})
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            future = pool.submit(seed)
+            assert waiting.wait(5)
+            sleep(0.15)
+            blocker.rollback()
+            assert future.result(timeout=30) == "created"
+    assert case.run() == "already_applied"
+    assert read_private(case.path)
+
+
+def test_seed_busy_deadline_preserves_transaction_and_does_not_write_bundle(
+    demo_case: DemoCase, monkeypatch
+):
+    from mediguard_api.demo import service
+
+    case = demo_case
+    ticks = iter([100.0, 131.0])
+    monkeypatch.setattr(service, "monotonic", lambda: next(ticks))
+    with case.engine.connect() as blocker:
+        blocker.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": service.SEED_LOCK_KEY})
+        with transaction(case.engine) as session:
+            with pytest.raises(SeedError, match="seed_busy"):
+                seed_with_delivery(
+                    session, case.path, case.proofs, case.passwords, case.target, case.now
+                )
+            assert session.scalar(text("SELECT 1")) == 1
+        blocker.rollback()
+    assert not case.path.exists()
 
 
 @pytest.mark.parametrize(

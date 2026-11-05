@@ -2,6 +2,15 @@
 
 Update as implementation lands.
 
+Finite-source completion: [checkpoint 43](43-source-completion-watermarks.md) and
+`test_source_completion.py` extend FR-004/006/007/018/019/020 and
+NFR-002/003/004/012 with server-derived all-record completion, immutable final
+fixture watermarks, original clock-quality preservation and atomic receipt/job/
+audit. Tests cover incomplete/closed-source behavior, ownership/count/interval/
+credential/job bindings, rotation/revocation/races, response loss, post-write
+rollback, clock guards, catalog withdrawal and non-destructive prior-job backfill.
+This is not completed evaluation, a live clock policy, or forwarder acceptance.
+
 Durable metadata acceptance: [checkpoint 42](42-durable-metadata-ingestion.md),
 `test_record_digest.py`, `test_ingestion.py` and `test_event_snapshots.py` extend
 FR-004/006/007/008/009/018/019/020 and NFR-002/003/004/012 with credential-owned

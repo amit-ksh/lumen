@@ -99,6 +99,54 @@ Ingestion checkpoint source checks: **299 text files scanned, zero findings**;
 local checks; image/payload authorization, remote CI, recovery/capacity and all
 remaining application acceptance gates stay open.
 
+## CP6 finite fixture completion
+
+Reviewed fixture MG-090 completion/watermark prerequisites are implemented under
+ADR-0022. `0010_source_completion` adds an immutable receipt, manifest count/interval
+and owner/credential FKs, explicit fixture event clock basis and exclusive event/
+completion pending jobs. Incomplete sources cannot finalize; matching receipt and
+event retries remain recoverable after completion. New distinct records receive
+safe `source_completed`; final watermark is original synthetic end, not server
+clock or contact. Receipt/job/audit commit atomically before success.
+[Checkpoint 43](43-source-completion-watermarks.md) records scope, inspection,
+corrections, commands and limits.
+
+Focused completion/migration gate: **41 passed in 83.30s**. The first full gate had
+**545 passes and one concurrent seed lock-timeout failure in 727.61s**. Replaced
+blocking advisory-lock acquisition with bounded nonblocking retry, preserving DB
+timeouts and writing nothing before lock acquisition. Three targeted PG tests
+pass in **10.10s**, including 20ms lock-timeout contention and safe deadline without
+transaction abortion or bundle writes. No test/timeout was weakened. Final full
+rerun: **548 passed in 682.01s**, including **342 PostgreSQL cases** and 206 non-PG
+tests, none skipped. Marker collection independently confirms the 342/548 split.
+
+**48 client tests**, machine-completion negative type cases, **12 real app desktop/
+mobile tests in 49.0s**, web lint/types/Prettier/build, schema/client drift,
+Ruff check/format (**124 files**) and mypy (**72 sources**) pass. API distribution
+and wheel imports verify 42 total/33 browser operations. Both locked dependency
+audits report no known vulnerabilities; the separate Zeek image scan remains
+failed. Prototype/Zeek replay/remote CI are not claimed rerun.
+
+Dev explicitly upgraded 0009 → 0010 preserving original event facts/times/hash/
+attribution, job IDs/state, source pins, users/devices and private bundle. No model
+drift; explicit clock/kind backfill passes. API restarted hidden as launcher
+**25852**. Live completion/retry/GET are identical, competing key is 409,
+post-completion ingestion remains duplicate, contact/sequence are unchanged, and
+SQL verifies **one event, one completion, two pending typed jobs** with valid audit.
+All **13 doctor/service checks pass**. Earlier migrations remain unchanged.
+
+The user's credential-source restriction is recorded in AGENTS.md security rules.
+No cable credentials or OpenAI API key were accessed/used; AI remains disabled.
+No worker evaluation, alert, forwarder, capture, payload probe, push or deployment
+is claimed. MG-032/036 forwarder and MG-091/092 evaluation are next independent
+work; live/image authorization, full workflow/release and all retained P1/P2
+commitments remain required. The goal remains **active**.
+
+Completion checkpoint final source checks: **304 text files scanned, zero findings**;
+**310 inventory entries**; **58 distinct local Markdown targets exist**;
+whitespace check passes. These are local checks, not remote CI, capacity/recovery,
+complete scenario/workflow or release acceptance.
+
 ### Scheduler and Git
 
 Header checkpoint final source checks: **288 text files scanned, zero findings**, **294 inventory entries**, **56 distinct local Markdown targets exist**, whitespace check passed. The image scan remains failed and the payload probe remains unauthorized; a passing source scan/header test does not override either gate.
@@ -120,7 +168,7 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 
 ## Next issues
 
-Next independent dependency: MG-090 source completion/watermarks and MG-091 durable lease/retry/evaluation, then MG-032/036 forwarder recovery and MG-092 deterministic rules using stored snapshots. Remaining MG-031 scenario/native corpus and event read/UI remain required. MG-030 payload-sentinel authorization/live acceptance and MG-107/MG-064 runtime image hardening remain explicit gates; header-only proof does not close them. Whole MG-090 and CP6 remain open. Sprint 2 login/inventory is verified, not CP8 analyst acceptance. Mapping/baseline/user/sensor administration UI, alert/incident schemas/seed, all rules/workflow/release and retained P1/P2 features remain required; future-resource MG-021/094 stays open. Prior increments: contracts `bef1863`; DB `ab2db40`; auth `d676d1b`; inventory `f180c9e`; sensors `fabe36c`; seed `55a0498`; baseline `c3ff5fb`; client `be3fa22`; live UI `4eb9f70`; source `bc4afee`; header `0f3ccc0`; ingestion is in its checkpoint commit. MG-002 still needs fresh-machine/remote-CI proof; MG-004 evolves through release; MG-105 tracks ESLint compatibility. Keep AI/live capture off and synthetic-only; no compliance, zero-defect or QNX runtime support claim is established.
+Next independent dependencies: MG-032/036 forwarder integration/recovery and MG-091 durable lease/retry/evaluation, then MG-092 rules using stored snapshots and final fixture watermarks. Remaining MG-031 scenario/native corpus, full MG-090 lifecycle/live and event read/UI remain required. MG-030 payload-sentinel authorization/live acceptance and MG-107/MG-064 runtime image hardening remain explicit gates; header-only proof does not close them. CP6 remains open. Sprint 2 login/inventory is verified, not CP8 analyst acceptance. Mapping/baseline/user/sensor administration UI, alert/incident schemas/seed, all rules/workflow/release and retained P1/P2 features remain required; future-resource MG-021/094 stays open. Prior increments: contracts `bef1863`; DB `ab2db40`; auth `d676d1b`; inventory `f180c9e`; sensors `fabe36c`; seed `55a0498`; baseline `c3ff5fb`; client `be3fa22`; live UI `4eb9f70`; source `bc4afee`; header `0f3ccc0`; ingestion `e4a1bde`; completion is in its checkpoint commit. MG-002 still needs fresh-machine/remote-CI proof; MG-004 evolves through release; MG-105 tracks ESLint compatibility. Keep AI/live capture off and synthetic-only; no compliance, zero-defect or QNX runtime support claim is established.
 
 Checkpoint commits: CP0 `da9548d`, CP1 `2fdf365`, CP2 `ed10ef0`, CP3 `8a5dd1b`, CP4 `f7f5627`. Source secret scan: 127 nonignored text files, zero findings after narrow documented exclusions (final report adds one more document).
 

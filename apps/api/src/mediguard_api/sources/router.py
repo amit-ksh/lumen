@@ -5,9 +5,12 @@ from mediguard_contracts.fixture_catalog import approved_fixtures
 
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.sensors.dependencies import AuthenticatedSensor
+from mediguard_api.sources.completion import complete_source, completion_detail
 from mediguard_api.sources.schemas import (
+    CompletionView,
     RegistrationResult,
     SourceCatalog,
+    SourceComplete,
     SourceRegister,
     SourceView,
 )
@@ -33,3 +36,25 @@ def register(
 @router.get("/source-sessions/{source_id}", response_model=SourceView)
 def detail(source_id: UUID, context: AuthenticatedSensor) -> SourceView:
     return SourceView.model_validate(owned_source(context.session, context.identity, source_id))
+
+
+@router.post("/source-sessions/{source_id}/complete", response_model=CompletionView)
+def complete(
+    source_id: UUID,
+    payload: SourceComplete,
+    context: AuthenticatedSensor,
+    request: Request,
+) -> CompletionView:
+    return complete_source(
+        context.session,
+        context.identity,
+        source_id,
+        payload,
+        context.received_at,
+        request_id(request),
+    )
+
+
+@router.get("/source-sessions/{source_id}/completion", response_model=CompletionView)
+def completion(source_id: UUID, context: AuthenticatedSensor) -> CompletionView:
+    return completion_detail(context.session, context.identity, source_id)

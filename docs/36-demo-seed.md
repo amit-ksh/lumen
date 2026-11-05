@@ -1,5 +1,12 @@
 # Deterministic synthetic seed checkpoint
 
+Concurrency update: [checkpoint 43](43-source-completion-watermarks.md) replaces
+blocking seed advisory-lock acquisition with bounded nonblocking polling. It waits
+at most 30 seconds, reports safe `seed_busy` on exhaustion and writes no bundle or
+domain data before acquiring the same serialization lock. Database lock timeouts
+remain unchanged. PostgreSQL tests cover contention beyond a 20ms lock timeout,
+one durable concurrent delivery and a deadline that leaves the transaction usable.
+
 Subsequent data phase: [baseline publication checkpoint](37-baseline-publication.md) adds `baseline-v1` while retaining this original private credential bundle. Baseline-pending statements below describe the initial checkpoint; ingestion/events/alerts/incidents and real UI remain pending.
 
 MG-014 local bootstrap, with MG-015 and current FR-001/002/008/018/019/020, NFR-001/004 evidence. This initializes the existing authentication/inventory/sensor domain. Baseline/event/alert/incident seed phases and the full app remain pending; all [feature commitments](28-implementation-roadmap.md) are retained.

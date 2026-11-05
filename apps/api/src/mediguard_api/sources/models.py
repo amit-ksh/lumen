@@ -24,6 +24,14 @@ class SourceSession(Base):
         ),
         UniqueConstraint(
             "tenant_id",
+            "id",
+            "record_count",
+            "synthetic_start_at",
+            "synthetic_end_at",
+            name="uq_source_sessions_completion_facts",
+        ),
+        UniqueConstraint(
+            "tenant_id",
             "sensor_id",
             "id",
             "capture_segment_id",
@@ -79,3 +87,64 @@ class SourceSession(Base):
     synthetic_start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     synthetic_end_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class SourceCompletion(Base):
+    __tablename__ = "source_completions"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "source_session_id", name="uq_completions_source"),
+        UniqueConstraint("tenant_id", "id", "source_session_id", name="uq_completions_job_binding"),
+        ForeignKeyConstraint(
+            ["tenant_id", "sensor_id", "source_session_id"],
+            ["source_sessions.tenant_id", "source_sessions.sensor_id", "source_sessions.id"],
+            name="fk_completions_source",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            [
+                "tenant_id",
+                "source_session_id",
+                "accepted_count",
+                "synthetic_start_at",
+                "watermark_at",
+            ],
+            [
+                "source_sessions.tenant_id",
+                "source_sessions.id",
+                "source_sessions.record_count",
+                "source_sessions.synthetic_start_at",
+                "source_sessions.synthetic_end_at",
+            ],
+            name="fk_completions_manifest_facts",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "sensor_id", "completed_credential_id"],
+            [
+                "sensor_credentials.tenant_id",
+                "sensor_credentials.sensor_id",
+                "sensor_credentials.id",
+            ],
+            name="fk_completions_credential",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("schema_version = 1 AND digest_version = 1", name="versions"),
+        CheckConstraint("accepted_count BETWEEN 1 AND 10000", name="count_bound"),
+        CheckConstraint("facts_sha256 ~ '^[a-f0-9]{64}$'", name="facts_digest"),
+        CheckConstraint("clock_basis = 'registered_fixture'", name="fixture_clock"),
+        CheckConstraint("watermark_at >= synthetic_start_at", name="source_interval"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    sensor_id: Mapped[UUID]
+    source_session_id: Mapped[UUID]
+    completed_credential_id: Mapped[UUID]
+    completion_key: Mapped[UUID]
+    schema_version: Mapped[int] = mapped_column(Integer)
+    digest_version: Mapped[int] = mapped_column(Integer)
+    accepted_count: Mapped[int] = mapped_column(Integer)
+    facts_sha256: Mapped[str] = mapped_column(String(64))
+    clock_basis: Mapped[str] = mapped_column(String(24))
+    synthetic_start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    watermark_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    completed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

@@ -1,5 +1,13 @@
 # 12 — Risk Register
 
+Completion update: [checkpoint 43](43-source-completion-watermarks.md) adds explicit
+finite fixture time and immutable server-derived completion with owner, declared
+count/interval and completing-credential bindings. Existing facts/clock uncertainty
+and jobs survive migration unchanged. R-006/R-007/R-016/R-022/R-024 remain open for
+forwarder/worker/window convergence, operational clocks, retention, capacity,
+deployed controls and privileged SQL protection. A final fixture watermark is
+neither a detection result nor verified live visibility.
+
 Ingestion update: [checkpoint 42](42-durable-metadata-ingestion.md) adds reviewed
 fixture-only facts, bounded exact decoding, immutable indexed retry receipts,
 historical attribution and transactional pending jobs/audit. R-002/R-006/R-007/

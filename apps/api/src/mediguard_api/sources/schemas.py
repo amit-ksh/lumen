@@ -43,3 +43,31 @@ class RegistrationResult(BaseModel):
 
 class SourceCatalog(BaseModel):
     inputs: tuple[ApprovedFixture, ...] = Field(max_length=32)
+
+
+class SourceComplete(RequestContract):
+    schema_version: Literal[1] = 1
+    completion_key: UUID
+
+    @field_validator("schema_version", mode="before")
+    @classmethod
+    def exact_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Schema version must be an integer")
+        return value
+
+
+class CompletionView(BaseModel):
+    model_config = ConfigDict(from_attributes=True, frozen=True, extra="forbid")
+    schema_version: Literal[1]
+    digest_version: Literal[1]
+    id: UUID
+    source_session_id: UUID
+    completion_key: UUID
+    completed_credential_id: UUID
+    accepted_count: int = Field(ge=1, le=10000)
+    facts_sha256: Fingerprint
+    clock_basis: Literal["registered_fixture"]
+    synthetic_start_at: datetime
+    watermark_at: datetime
+    completed_at: datetime

@@ -40,6 +40,7 @@ class RowOutcome(BaseModel):
         "expected_object",
         "unreviewed_record",
         "record_conflict",
+        "source_completed",
     ]
     event_id: UUID | None
 
