@@ -8,6 +8,8 @@ Authentication increment: MG-020 server API and the current MG-021/094 user-reso
 
 Inventory increment: MG-022/023 server contracts/schema/APIs and source-time resolver are implemented under ADR-0013; [evidence](34-inventory-and-static-identity.md) distinguishes verified backend behavior from pending UI, seed, sensor and ingestion integration. Current-resource MG-013/015/021/061/094 tests extend role/tenant/FK/body/version/rollback coverage. Device peers/baselines and full UI acceptance remain later work; issue titles are not completion claims.
 
+Sensor increment: MG-024/025/026 server registry, one-time credentials and durable idempotent heartbeat/contact summaries are implemented under ADR-0014; [evidence](35-sensor-credentials-and-heartbeat.md) records actual role/tenant/FK/key/time/retry/race/commit-failure tests. MG-037 has reported diagnostics groundwork, not forwarder or capture verification. MG-044/091 gap episodes/timers and full sensor UI remain pending. Next ready implementation is MG-014 deterministic synthetic seed and remaining CP5 prerequisites.
+
 ## Epic E0 — Repository and environment
 
 | ID | Priority | Issue | Acceptance |

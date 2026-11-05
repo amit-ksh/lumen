@@ -79,6 +79,7 @@ def auth_env(pg_engine: Engine, credential: tuple[str, str]):
         app_env="test",
         database_url=None,
         session_secret=secrets.token_hex(32),
+        sensor_token_pepper=secrets.token_hex(32),
         session_cookie_secure=False,
         api_allowed_hosts=["testserver"],
         web_origin=ORIGIN,

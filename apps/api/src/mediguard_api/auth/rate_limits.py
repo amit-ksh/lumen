@@ -1,18 +1,22 @@
 """Committed global infrastructure budgets; no submitted routing label is stored."""
 
 from datetime import datetime, timedelta
+from typing import Protocol
 
 from sqlalchemy import case, delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.engine import Engine
 
 from mediguard_api.auth.models import AuthRateBucket
-from mediguard_api.auth.proofs import SessionProofs
 from mediguard_api.errors import ApiError
 
 
+class RateKeys(Protocol):
+    def budget_key(self, label: str) -> str: ...
+
+
 def consume_budgets(
-    engine: Engine, proofs: SessionProofs, budgets: list[tuple[str, int]], now: datetime
+    engine: Engine, proofs: RateKeys, budgets: list[tuple[str, int]], now: datetime
 ) -> None:
     exceeded = False
     with engine.begin() as connection:

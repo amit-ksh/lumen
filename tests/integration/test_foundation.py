@@ -17,6 +17,9 @@ from mediguard_api.audit.service import (
 from mediguard_api.auth.models import BrowserSession, Role, User
 from mediguard_api.auth.service import provision_user
 from mediguard_api.db import MIGRATION_HEAD, transaction
+from mediguard_api.inventory.models import MappingRevision
+from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, SegmentCreate
+from mediguard_api.inventory.service import create_device, create_mapping, create_segment
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import (
     TenantScope,
@@ -76,6 +79,9 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "devices",
             "device_mappings",
             "mapping_revisions",
+            "sensors",
+            "sensor_credentials",
+            "sensor_heartbeats",
         }
         command.check(migration_config(connection))
 
@@ -172,6 +178,86 @@ def test_MG015_inventory_upgrade_preserves_users_sessions_and_audit(
         assert list_audit_events(session, scope)[0].entry_hash == previous
         assert verify_chain(session, scope).valid
         assert append(session, scope).sequence == 2
+        command.check(migration_config(session.connection()))
+
+
+def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
+    raw_pg_engine: Engine,
+    encoded_credential: str,
+) -> None:
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "0004_inventory")
+    scope = tenant(raw_pg_engine)
+    actor = uuid4()
+    now = datetime.now(UTC)
+    with transaction(raw_pg_engine) as session:
+        provision_user(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            user_id=actor,
+            username="prior-admin",
+            display_name="Fictional prior admin",
+            password_hash=encoded_credential,
+            role=Role.ADMIN,
+            request_id=uuid4(),
+        )
+        segment = create_segment(
+            session,
+            scope,
+            actor,
+            SegmentCreate(
+                slug="prior-lab", name="Fictional", capture_scope="Synthetic prior fixture"
+            ),
+            now,
+            uuid4(),
+        )
+        device = create_device(
+            session,
+            scope,
+            actor,
+            DeviceCreate(asset_tag="PRIOR-01", name="Fictional", profile="other"),
+            now,
+            uuid4(),
+        )
+        mapping = create_mapping(
+            session,
+            scope,
+            actor,
+            MappingCreate(
+                device_id=device.id,
+                capture_segment_id=segment.id,
+                address="192.0.2.10",
+                identity_confidence="high",
+                effective_from=now,
+                rationale="Synthetic prior mapping snapshot",
+            ),
+            now,
+            uuid4(),
+        )
+        revision = session.scalar(
+            select(MappingRevision).where(
+                MappingRevision.tenant_id == scope.tenant_id,
+                MappingRevision.mapping_id == mapping.id,
+            )
+        )
+        expected = (revision.id, revision.address, revision.rationale)
+        prior = list_audit_events(session, scope)[-1].entry_hash
+        count = verify_chain(session, scope).checked_count
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "head")
+    with transaction(raw_pg_engine) as session:
+        revision = session.scalar(
+            select(MappingRevision).where(
+                MappingRevision.tenant_id == scope.tenant_id, MappingRevision.id == expected[0]
+            )
+        )
+        assert (revision.id, revision.address, revision.rationale) == expected
+        assert (
+            list_audit_events(session, scope)[-1].entry_hash == prior
+            and verify_chain(session, scope).valid
+        )
+        assert append(session, scope).sequence == count + 1
         command.check(migration_config(session.connection()))
 
 

@@ -37,6 +37,8 @@ Inventory server routes are implemented and verified in the [inventory checkpoin
 
 ## Sensors and ingestion
 
+Registry/token/heartbeat routes are implemented in the [sensor checkpoint](35-sensor-credentials-and-heartbeat.md); Zeek ingestion below is still planned. Added `GET/PATCH /api/v1/sensors/{sensor_id}`. Registry mutations require admin session/Origin/CSRF; rotate/revoke require current version and rationale. Heartbeat requires the separate sensor bearer and per-sensor UUID nonce, returning only a post-commit accepted/duplicate receipt. Contact summaries do not establish capture coverage.
+
 - `GET/POST /api/v1/sensors`
 - `POST /api/v1/sensors/{sensor_id}/rotate-token`
 - `POST /api/v1/sensors/{sensor_id}/revoke-token`

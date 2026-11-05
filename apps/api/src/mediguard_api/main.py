@@ -22,6 +22,8 @@ from mediguard_api.db import MIGRATION_HEAD, database_engine
 from mediguard_api.errors import ApiError, error_response
 from mediguard_api.http_boundary import ApiBoundary
 from mediguard_api.inventory.router import router as inventory_router
+from mediguard_api.sensors.proofs import SensorProofs
+from mediguard_api.sensors.router import router as sensors_router
 from mediguard_api.settings import Settings, get_settings
 
 
@@ -77,6 +79,11 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     api = FastAPI(title="MediGuard API", version="0.0.0", lifespan=lifespan)
     api.state.engine = engine
     api.state.owns_engine = engine is None
+    api.state.sensor_proofs = (
+        SensorProofs(configuration.sensor_token_pepper.get_secret_value())
+        if configuration.sensor_token_pepper
+        else None
+    )
     api.state.auth = AuthRuntime(
         configuration,
         Passwords(),
@@ -89,6 +96,8 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     @api.exception_handler(ApiError)
     async def known_error(request: Request, error: ApiError) -> JSONResponse:
         response = error_response(request, error)
+        if error.code == "sensor_unauthenticated":
+            response.headers["WWW-Authenticate"] = "Bearer"
         if error.code == "unauthenticated":
             response.delete_cookie(
                 api.state.auth.cookie_name,
@@ -123,6 +132,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     api.include_router(auth_router)
     api.include_router(users_router)
     api.include_router(inventory_router)
+    api.include_router(sensors_router)
     return api
 
 

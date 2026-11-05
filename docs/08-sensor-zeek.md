@@ -38,6 +38,8 @@ A SPAN/TAP only sees traffic delivered to that point. It may miss east-west traf
 
 Use one server-issued high-entropy token per sensor for MVP. API maps token to sensor/tenant. Hash at rest; rotate/revoke; do not trust request-body IDs. TLS required outside local dev. mTLS/customer PKI may be evaluated later.
 
+The [credential/heartbeat checkpoint](35-sensor-credentials-and-heartbeat.md) now implements this server boundary, current registry APIs and durable contact receipts. A recent authenticated heartbeat is contact only; capture state/version/drop/backlog are reported and nullable, not independently measured visibility. Old ACK retries cannot refresh contact. `fixture`/`pcap_replay`/`live` are declared registry modes; registering one does not start or verify capture. Source-session/Zeek ingestion/forwarder, analyzer verification and SYS-001 workers remain pending. No raw credential retrieval endpoint exists; lost creation/rotation replies require explicit reissue at the current version.
+
 ## Device identity
 
 MVP uses static origin IP-to-simulator mapping. IP is not durable hardware identity. DHCP/ARP and MAC history are P1. NAT, churn, spoofing, overlapping subnets and asymmetric routing can make mapping ambiguous; retain identity method/confidence and do not guess.

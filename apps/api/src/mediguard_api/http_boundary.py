@@ -124,6 +124,8 @@ class ApiBoundary:
                         "/api/v1/devices",
                         "/api/v1/capture-segments",
                         "/api/v1/device-mappings",
+                        "/api/v1/sensors",
+                        "/api/v1/sensor/heartbeat",
                     )
                 )
                 else 1_048_576

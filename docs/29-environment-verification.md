@@ -27,7 +27,7 @@ python scripts/mg.py api
 python scripts/mg.py web
 ```
 
-API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0004_inventory` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Browser authentication, admin users and tenant inventory/mapping APIs are implemented; sensors/detection and the real login/inventory UI/seed are pending. Same-origin `/api/v1` forwarding is configured. See [authentication setup](33-authentication-and-access.md) and [inventory evidence](34-inventory-and-static-identity.md).
+API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0005_sensors` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Authentication/users, tenant inventory/mappings and sensor credential/heartbeat APIs are implemented; seed, ingestion/detection and real login/resource UI remain pending. Same-origin `/api/v1` forwarding is configured. See [authentication](33-authentication-and-access.md), [inventory](34-inventory-and-static-identity.md) and [sensor evidence](35-sensor-credentials-and-heartbeat.md).
 
 ## Commands and pending capabilities
 

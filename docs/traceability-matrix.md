@@ -16,6 +16,8 @@ Authentication evidence: [checkpoint record](33-authentication-and-access.md) re
 
 Inventory evidence: [checkpoint](34-inventory-and-static-identity.md), `test_inventory_contracts.py`, `test_inventory_api.py`, `test_inventory_constraints.py`, `test_static_identity.py` and extended `test_foundation.py` cover FR-001 current server inventory/archive; FR-008 exact source-time/segment identity and unknown/ambiguity/history; FR-018 sensitive writes/commit failure; FR-019 current endpoint/parent FK/role/cursor scope; NFR-002/004/006 typed bounded requests/safe errors/pages; NFR-012 preserved audit across upgrade and atomic mutations. Real browser inventory, sensor/ingestion attribution and detection acceptance remain pending.
 
+Sensor evidence: [checkpoint](35-sensor-credentials-and-heartbeat.md), `test_sensor_contracts_proofs.py`, `test_sensor_api.py`, `test_sensor_constraints.py` and extended migration tests cover FR-002 one-time hash-only credentials; FR-003 server contact/time/clock/retry behavior; FR-004 heartbeat credential-derived identity and spoof rejection (Zeek/source-session ownership pending); FR-017 contact/capture caveat summaries (real UI pending); FR-018 token/admin/audit commit atomicity; FR-019 current endpoints and parent/same-sensor FKs; NFR-002/004/006 strict bounds, no secret leakage and shared limits. Durable gap alerts, ingestion, capture verification and release acceptance remain pending.
+
 | Requirement | Issues / checkpoint | Required verification |
 |---|---|---|
 | FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |

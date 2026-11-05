@@ -25,6 +25,7 @@ AuditAction = Literal[
     "session.revoked",
     "session.rotated",
     "sensor.created",
+    "sensor.updated",
     "sensor.token_rotated",
     "sensor.token_revoked",
     "device.created",

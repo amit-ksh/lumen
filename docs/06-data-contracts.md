@@ -56,6 +56,8 @@ Executable inventory/mapping schemas are in `apps/api/src/mediguard_api/inventor
 
 One high-entropy token per sensor. Store only a one-way hash/HMAC using a server-held pepper. Display raw token once. Bind token to sensor and tenant server-side. Revoke/rotate with audit event. Use TLS outside local development. The request body cannot select a different sensor or tenant.
 
+Executable registry/credential/heartbeat contracts are in `apps/api/src/mediguard_api/sensors/`; [ADR-0014](adr/ADR-0014-sensor-credentials-and-heartbeat-contact.md) and [checkpoint](35-sensor-credentials-and-heartbeat.md) define current evidence. Sensor bearer proofs are separate from user sessions; only token HMAC/key fingerprint are stored, with one unrevoked credential per sensor. Heartbeat UUID keys are scoped by credential-derived tenant/sensor; same normalized request returns its original ACK without refreshing last-seen, conflicts return 409. Receipts preserve credential/sequence/server contact/previous-contact lineage and typed reported diagnostics. Sender clocks and body identity/payload extensions are rejected. Contact time is sampled after authenticated serialization and is not wire-arrival measurement; diagnostics/declared mode never establish packet coverage.
+
 ## Alert contract
 
 Fields: `id`, `tenant_id`, `rule_id`, `rule_version`, `title`, `description`, `severity`, `confidence`, `status`, `first_seen_at`, `last_seen_at`, `event_ids[]`, optional `device_id`, `identity_method`, `identity_confidence`, `evidence_facts[]`, `created_at`.
