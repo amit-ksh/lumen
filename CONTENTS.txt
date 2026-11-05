@@ -138,6 +138,9 @@ apps/web/tsconfig.json
 CONTENTS.txt
 data/fixtures/metadata-v1/manifest.json
 data/fixtures/metadata-v1/normal.jsonl
+data/fixtures/zeek-9.0.1/header.jsonl
+data/fixtures/zeek-9.0.1/manifest.json
+data/fixtures/zeek-9.0.1/matrix.jsonl
 DESIGN.md
 docs/00-product-charter.md
 docs/01-product-scope.md
@@ -180,6 +183,7 @@ docs/37-baseline-publication.md
 docs/38-browser-contract-and-client.md
 docs/39-live-inventory-workspace.md
 docs/40-reviewed-source-sessions.md
+docs/41-zeek-header-verification.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -199,10 +203,14 @@ docs/adr/ADR-0016-immutable-scoped-baseline-publication.md
 docs/adr/ADR-0017-generated-browser-contract-and-transport.md
 docs/adr/ADR-0018-browser-session-and-inventory-workflow.md
 docs/adr/ADR-0019-reviewed-fixture-source-sessions.md
+docs/adr/ADR-0020-pinned-offline-zeek-profile.md
 docs/implementation-state.md
 docs/traceability-matrix.md
 infra/compose/compose.yaml
 infra/compose/test.yaml
+infra/zeek/image-review.json
+infra/zeek/runtime.json
+infra/zeek/strict.zeek
 Makefile
 package.json
 packages/contracts/openapi.json
@@ -244,6 +252,8 @@ scripts/generate_client.mjs
 scripts/mg.py
 scripts/secret_filters.py
 scripts/sync_prototype.mjs
+scripts/synthetic_pcap.py
+scripts/zeek_verify.py
 templates/adr-template.md
 templates/issue-template.md
 templates/risk-template.md
@@ -279,5 +289,6 @@ tests/integration/test_source_constraints.py
 tests/integration/test_source_sessions.py
 tests/integration/test_static_identity.py
 tests/test_secret_filter.py
+tests/test_zeek_profile.py
 tsconfig.client-tests.json
 uv.lock

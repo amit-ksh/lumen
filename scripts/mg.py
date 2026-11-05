@@ -26,6 +26,7 @@ def main() -> int:
         "db-migrate",
         "seed-demo",
         "zeek-replay",
+        "zeek-verify",
         "forwarder",
         "test-e2e",
         "test-app",
@@ -35,7 +36,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
     args = parser.parse_args()
-    if args.task in {"zeek-replay", "forwarder"}:
+    if args.task == "forwarder":
         print("error: not_implemented")
         print('help: "See docs/implementation-state.md for the next implementation issue."')
         return 2
@@ -44,6 +45,12 @@ def main() -> int:
     compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
     test_compose = ["docker", "compose", "--env-file", ".env.test", "-f", "infra/compose/test.yaml"]
     commands = {
+        "zeek-verify": [
+            [uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.zeek_verify"]
+        ],
+        "zeek-replay": [
+            [uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.zeek_verify"]
+        ],
         "api-generate": [
             [uv, "run", "--locked", "--all-packages", "python", "scripts/export_openapi.py"],
             ["pnpm", "exec", "node", "scripts/generate_client.mjs"],

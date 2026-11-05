@@ -159,4 +159,10 @@ Existing IDs/priorities remain unchanged. Status/evidence is maintained in [impl
 
 ## Definition of Ready (continued)
 
+| ID | Priority | Issue | Dependencies / acceptance |
+|---|---|---|---|
+| MG-107 | P0 | Harden and assess the pinned Zeek runtime image | MG-030/064; triage the recorded 146 high/critical package findings, minimize/patch runtime, produce SBOM/provenance, re-scan and retain explicit release blockers; no self-waiver or hidden findings |
+
+MG-030/031 now have [header-only runtime/fixture evidence](41-zeek-header-verification.md), not full acceptance. Automatic approval review rejected the payload-sentinel action; it remains gated and was not executed. MG-107 tracks the failed image scan. Fixture ingestion/detection work remains independent and required. No feature was removed to make a completion claim.
+
 Each issue needs stable ID, scope, requirement links, dependencies, acceptance criteria, test approach, data/security impact, UI copy impact and ADRs. Any new data collection, external egress, device control or regulatory claim requires privacy/security/regulatory review before implementation.

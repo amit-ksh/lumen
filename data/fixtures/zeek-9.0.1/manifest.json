@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "source_type": "zeek",
+  "zeek_version": "9.0.1",
+  "profile": "strict-metadata-v1",
+  "image": "zeek/zeek:9.0.1@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0",
+  "platform": "linux/amd64",
+  "profile_sha256": "a4c077f381b2c6220baab5dcc0bdf5cb9b73eb357a0e561aea95322724aaa6e6",
+  "generator_sha256": "118d45af5ffad4bec882e3a7af52b50f3d3e5ceb44fea5bda94e31aa6276a7fc",
+  "provenance": "Zeek-generated from fixed synthetic header-only PCAP; no application bytes",
+  "datasets": {
+    "header": {
+      "input_sha256": "12322bafb7fe30747dcde9476ad1dd69d18ada566e42d3e8dceca1768f738ee2",
+      "output_sha256": "d8a378fac12107b6bbf869e4daf8afd769d4015bbe8d62206379515e30c2ada4",
+      "records": 1,
+      "stable_record_keys": [
+        "header-001"
+      ]
+    },
+    "matrix": {
+      "input_sha256": "3223b9a46e82dd27b5cf86ef18d2d063af6c35408ecaf3cda7a422b72f4cf85a",
+      "output_sha256": "b44f87971d19373ed045909ae9630e1e298d544ff40e7ed25a3e4fdacbdea215",
+      "records": 7,
+      "stable_record_keys": [
+        "matrix-001",
+        "matrix-002",
+        "matrix-003",
+        "matrix-004",
+        "matrix-005",
+        "matrix-006",
+        "matrix-007"
+      ]
+    }
+  }
+}

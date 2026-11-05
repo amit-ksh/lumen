@@ -29,6 +29,12 @@ Foundation evidence update: R-006/R-023 now have PostgreSQL tenant-read/composit
 
 ## Audit additions
 
+| ID | Risk | Likelihood / impact | Mitigation / proof | Priority / owner |
+|---|---|---|---|---|
+| R-029 | Vendor Zeek runtime ships vulnerable tooling/userspace | Observed / High | Trivy snapshot: 146 high/critical package findings, 84 unique IDs; MG-107/064 hardening/triage/SBOM/re-scan; release not accepted | P0 / Security+Ops |
+
+R-020 remains **open**: [header-only runtime evidence](41-zeek-header-verification.md) verifies explicit analyzer/content controls, native metadata and replay/startup negatives, but payload-sentinel authorization and live proof are missing. Automatic approval review rejected the payload probe; do not bypass it. R-029 is an actual failed scan, not a theoretical warning; disabled tooling and isolation do not automatically close any CVE finding.
+
 Source registration update: R-003/R-005/R-006/R-007/R-019/R-021/R-024/R-027 remain **open**. [Source evidence](40-reviewed-source-sessions.md) verifies a reviewed packaged catalog, credential-derived tenant/sensor/segment, immutable pins/clock, restricted FKs, same replay identity after response loss/rotation, conflicts and atomic audit/commit rollback. This is not persisted event deduplication, checkpoint/outbox recovery or verified Zeek capture. Rate limits are not a total source/storage quota; retention/capacity remain required. Privileged code/SQL rewrite and authorization for real capture remain outside this proof.
 
 All below are open until executable evidence exists; design decisions alone do not close them.

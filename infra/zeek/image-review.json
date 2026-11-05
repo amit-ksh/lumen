@@ -1,0 +1,69 @@
+{
+  "schema_version": 1,
+  "subject_image": "zeek/zeek:9.0.1@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0",
+  "scanner_image": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "scanner_version": "0.76.1",
+  "platform": "linux/amd64",
+  "scope": "OS and detected language vulnerabilities; HIGH/CRITICAL",
+  "scan_created_at": "2026-11-05T06:56:40.700194622Z",
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-11-06T01:19:45.907162401Z",
+    "UpdatedAt": "2026-11-05T01:19:45.907162652Z",
+    "DownloadedAt": "2026-11-05T06:56:25.870608787Z"
+  },
+  "report_digest": "sha256:001f18294f2e43239bdb443b215f59034341b01376fbc4d3e0fc330c56fa4c5d",
+  "package_findings": {
+    "HIGH": 139,
+    "CRITICAL": 7
+  },
+  "unique_cve_ids": 84,
+  "fix_available_package_findings": 30,
+  "release_accepted": false,
+  "issue": "MG-107 / MG-064",
+  "critical_package_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-109383",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-109829",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-13697",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-1525",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-84961",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-42284",
+      "PkgName": "python3-git",
+      "InstalledVersion": "3.1.44-1",
+      "FixedVersion": "3.1.44-1+deb13u1"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78676",
+      "PkgName": "python3-git",
+      "InstalledVersion": "3.1.44-1",
+      "FixedVersion": "3.1.44-1+deb13u1"
+    }
+  ],
+  "limitations": "Scanner snapshot, not exploitability triage or a complete release scan. Only fixed header-only offline replay is exercised; payload probe and live readiness remain gated."
+}

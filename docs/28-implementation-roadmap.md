@@ -65,6 +65,8 @@ Add explicit source-session, user lifecycle, mapping revision, settings allowlis
 
 ## Verification and completion
 
+Current sensor gates: [native header-only Zeek evidence](41-zeek-header-verification.md) implements part of MG-030/031. The payload-sentinel action was rejected by automatic approval review and needs explicit new authorization; live/PCAP registration stays disabled. MG-107/MG-064 must address the pinned image's failed high/critical scan before runtime release. These gates do not remove any feature or prevent independent reviewed fixture ingestion/outbox/workflow development.
+
 For each increment run relevant formatting/lint/types, unit/domain, actual PostgreSQL integration/migrations, detection, auth/tenant, dependency/secret and build checks. UI adds browser/keyboard/accessibility/XSS verification. Release adds container scan, SBOM, restore and repeated demo. Scaffold smoke tests never count as auth/detection acceptance. Record failed/unrun gates with next issues.
 
 P0 release is CP9, not completion of the entire retained feature set. Full completion requires agreed acceptance for all required work; external gates remain visible. No feature is removed to make a completion claim. Routine decisions proceed without waiting for the unavailable user, while existing boundary approvals remain enforced.

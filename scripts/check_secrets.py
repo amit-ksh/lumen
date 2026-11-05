@@ -31,6 +31,8 @@ def main() -> int:
             "--no-verify",
             "--filter",
             "scripts.secret_filters.is_package_integrity",
+            "--filter",
+            "scripts.secret_filters.is_fixture_checksum",
             *paths,
         ],
         cwd=ROOT,
