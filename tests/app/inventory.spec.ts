@@ -1,0 +1,298 @@
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+
+const accounts = JSON.parse(
+  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+) as { workspace: string; passwords: Record<string, string> };
+async function signIn(page: Page, role: string) {
+  await page.goto("/");
+  await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
+  await page.getByLabel("Username", { exact: true }).fill(role);
+  await page
+    .getByLabel("Password", { exact: true })
+    .fill(accounts.passwords[role]);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Devices", exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Review DEV-PM-01" }),
+  ).toBeVisible();
+}
+test("viewer reviews real inventory, baseline history and sensor visibility", async ({
+  page,
+}) => {
+  await signIn(page, "viewer");
+  await expect(
+    page.getByRole("button", { name: "Register device" }),
+  ).toHaveCount(0);
+  await page.getByRole("button", { name: "Review DEV-PM-01" }).click();
+  await expect(page.getByText("Configured identity confidence:")).toBeVisible();
+  await page
+    .getByRole("button", { name: "Review baseline in this segment" })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Approved peers · 2" }),
+  ).toBeVisible();
+  await page.getByText("Approval history", { exact: true }).click();
+  await page.getByRole("button", { name: /Version 1 · active/ }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Historical approved configuration · v1",
+    }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Sensors", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Replay Sensor 01" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Contact unknown", { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Sign out", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sign in to your workspace" }),
+  ).toBeVisible();
+  await expect(page.getByText("Replay Sensor 01", { exact: true })).toHaveCount(
+    0,
+  );
+});
+test("admin registers, edits and archives an inventory record", async ({
+  page,
+}, testInfo) => {
+  await signIn(page, "admin");
+  const tag = "BROWSER-" + testInfo.project.name.toUpperCase();
+  let postAttempts = 0;
+  await page.route("**/api/v1/devices", async (route) => {
+    if (route.request().method() === "POST") {
+      postAttempts++;
+      const response = await route.fetch();
+      expect(response.status()).toBe(201);
+      await route.abort("failed");
+    } else await route.continue();
+  });
+  await page.getByRole("button", { name: "Register device" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Asset tag").fill(tag);
+  await dialog.getByLabel("Device name").fill("Fictional browser device");
+  await dialog.getByRole("button", { name: "Save inventory" }).click();
+  await expect(
+    dialog.getByText("The response was not confirmed."),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Save inventory" }),
+  ).toBeDisabled();
+  expect(postAttempts).toBe(1);
+  await dialog.getByRole("button", { name: "Refresh and review" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: `Review ${tag}` }).click();
+  await page
+    .getByRole("button", { name: "Edit inventory", exact: true })
+    .click();
+  const currentSession = await (
+    await page.request.get("/api/v1/auth/me")
+  ).json();
+  const device = await (
+    await page.request.get("/api/v1/devices?limit=20")
+  ).json();
+  const record = device.items.find(
+    (item: { asset_tag: string }) => item.asset_tag === tag,
+  );
+  const concurrentName = '<img src=x onerror="window.untrustedNameRan=true">';
+  const competing = await page.request.patch(`/api/v1/devices/${record.id}`, {
+    headers: {
+      Origin: "http://127.0.0.1:3100",
+      "X-CSRF-Token": currentSession.csrf_token,
+    },
+    data: {
+      version: record.version,
+      name: concurrentName,
+      profile: record.profile,
+      description: record.description,
+    },
+  });
+  expect(competing.status()).toBe(200);
+  await page
+    .getByRole("dialog")
+    .getByLabel("Device name")
+    .fill("Stale browser edit");
+  await page.getByRole("button", { name: "Save inventory" }).click();
+  await expect(page.getByRole("dialog").getByRole("alert")).toContainText(
+    "The change was not accepted.",
+  );
+  await expect(
+    page.getByRole("button", { name: "Save inventory" }),
+  ).toBeDisabled();
+  await page.getByRole("button", { name: "Refresh and review" }).click();
+  await expect(
+    page.getByRole("heading", { name: concurrentName, exact: true }),
+  ).toBeVisible();
+  await expect(page.locator("h1 img")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => Object.hasOwn(window, "untrustedNameRan")),
+  ).toBe(false);
+  await page
+    .getByRole("button", { name: "Edit inventory", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Device name")
+    .fill("Fictional renamed device");
+  await page.getByRole("button", { name: "Save inventory" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Fictional renamed device" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Archive record", exact: true })
+    .click();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Reason for archiving")
+    .fill("Reviewed fictional browser archive");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Archive record", exact: true })
+    .click();
+  await expect(
+    page.getByText("Archived inventory", { exact: true }),
+  ).toBeVisible();
+  const revoked = await page.request.post(
+    `/api/v1/users/${currentSession.user.id}/revoke-sessions`,
+    {
+      headers: {
+        Origin: "http://127.0.0.1:3100",
+        "X-CSRF-Token": currentSession.csrf_token,
+      },
+    },
+  );
+  expect(revoked.status()).toBe(200);
+  await page.getByRole("button", { name: "Refresh record" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Sign in to your workspace" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Fictional renamed device", { exact: true }),
+  ).toHaveCount(0);
+});
+test("light workspace is accessible and does not overflow the viewport", async ({
+  page,
+}, testInfo) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  await signIn(page, "analyst");
+  const results = await new AxeBuilder({ page }).analyze();
+  expect(results.violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () =>
+        document.documentElement.scrollWidth <=
+        document.documentElement.clientWidth,
+    ),
+  ).toBe(true);
+  await page.screenshot({
+    path: `artifacts/live-inventory-${testInfo.project.name}.png`,
+    fullPage: true,
+  });
+});
+
+test("keyboard dialog and cross-tab sign-out hide the old scope", async ({
+  page,
+  context,
+}) => {
+  await signIn(page, "admin");
+  const opener = page.getByRole("button", { name: "Register device" });
+  await opener.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Asset tag")).toBeFocused();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(opener).toBeFocused();
+  const other = await context.newPage();
+  await other.goto("/");
+  await expect(
+    other.getByRole("heading", { name: "Devices", exact: true }),
+  ).toBeVisible();
+  await other.getByRole("button", { name: "Sign out", exact: true }).click();
+  for (const tab of [page, other]) {
+    await tab.bringToFront();
+    await expect(
+      tab.getByRole("heading", { name: "Sign in to your workspace" }),
+    ).toBeVisible();
+    await expect(
+      tab.getByText("Patient Monitor Demo", { exact: true }),
+    ).toHaveCount(0);
+    expect(
+      await tab.evaluate(() => [localStorage.length, sessionStorage.length]),
+    ).toEqual([0, 0]);
+  }
+  await other.close();
+});
+
+test("read failures hide stale records and require explicit retry", async ({
+  page,
+}) => {
+  await signIn(page, "viewer");
+  const url = "**/api/v1/devices?*";
+  await page.route(url, (route) =>
+    route.fulfill({
+      status: 503,
+      contentType: "text/plain",
+      body: "untrusted raw upstream detail",
+    }),
+  );
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(
+    page
+      .getByRole("region", { name: "Registered devices", exact: true })
+      .getByRole("alert"),
+  ).toContainText("Information is unavailable");
+  await expect(
+    page.getByRole("button", { name: "Review DEV-PM-01" }),
+  ).toHaveCount(0);
+  await expect(page.getByText("untrusted raw upstream detail")).toHaveCount(0);
+  await page.unroute(url);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(
+    page.getByRole("button", { name: "Review DEV-PM-01" }),
+  ).toBeVisible();
+  await page.getByRole("searchbox").fill("absent-on-this-page");
+  await expect(
+    page.getByText("No records on this page match your filter."),
+  ).toBeVisible();
+  await page.getByRole("searchbox").fill("");
+  // This explicit response mock exercises the empty UI state; other tests use real records.
+  await page.route(url, (route) =>
+    route.fulfill({ status: 200, json: { items: [], next_cursor: null } }),
+  );
+  await page.getByRole("button", { name: "Refresh", exact: true }).click();
+  await expect(
+    page.getByText("No registered devices in this view."),
+  ).toBeVisible();
+});
+
+test("mapped policy scope stays visible outside the loaded segment chooser page", async ({
+  page,
+}) => {
+  await signIn(page, "analyst");
+  // Model a bounded chooser page that does not contain the mapping's actual segment.
+  await page.route("**/api/v1/capture-segments?*", (route) =>
+    route.fulfill({ status: 200, json: { items: [], next_cursor: null } }),
+  );
+  await page.getByRole("button", { name: "Review DEV-PM-01" }).click();
+  await page
+    .getByRole("button", { name: "Review baseline in this segment" })
+    .click();
+  const chooser = page.getByRole("combobox", {
+    name: "Capture segment",
+    exact: true,
+  });
+  const segment = await chooser.inputValue();
+  expect(segment).toMatch(/^[a-f0-9-]{36}$/);
+  await expect(chooser.locator("option:checked")).toHaveText(
+    `Selected mapping segment · ${segment}`,
+  );
+  await expect(
+    page.getByRole("heading", { name: "Approved peers · 2" }),
+  ).toBeVisible();
+});

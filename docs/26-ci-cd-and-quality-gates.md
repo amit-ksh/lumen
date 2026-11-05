@@ -1,5 +1,7 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+Current local browser gate: `pnpm test:app` provisions and cleans an owned synthetic PostgreSQL/API/browser lab, testing real session/inventory flows on desktop/mobile. `pnpm test:client` now type-checks its test/config sources as well as client negatives. It supplements `pnpm test:ui` (prototype/native transport); neither replaces detection/full analyst/release acceptance. [Checkpoint evidence](39-live-inventory-workspace.md) records the distinction. The workflow includes all three commands; remote execution and branch protection remain unverified.
+
 ## 1. Repository policy
 
 - Keep the repository a modular monolith until an ADR demonstrates a need for service separation.

@@ -10,10 +10,10 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 |---|---|---|
 | 0 — Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
 | 1 — Domain/persistence | In progress; baseline phase and typed browser contract verified | Remaining event/alert/incident schema and full-domain acceptance |
-| 2 — Auth/inventory | Current backend APIs verified | Real login/resource UI and complete browser flows |
+| 2 — Auth/inventory | Backend plus real login/inventory browser increment verified | Mapping publication, users/sensor credential administration and complete lifecycle UI |
 | 3 — Zeek/ingestion | Prerequisites ready; pipeline pending | Source sessions, strict profile, forwarder, durable dedup/outbox |
 | 4 — Baselines/detections | Baseline server APIs/history and initial policies verified | Four rules, persisted evidence, grouping/scenario acceptance and UI |
-| 5 — Dashboard/workflow | Light Hugeicons mockup verified | Actual authorized APIs, analyst workflow and UI acceptance |
+| 5 — Dashboard/workflow | Light Hugeicons mockup and live inventory/configuration/contact UI verified | Overview, events/alerts/incidents, approval/audit/settings workflow and full UI acceptance |
 | 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
 | 7 — AI | Planned, off by default | Evidence/egress/provider/injection and review flow gates |
 | 8+ — Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |

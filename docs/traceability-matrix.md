@@ -2,6 +2,8 @@
 
 Update as implementation lands.
 
+Live browser increment: [checkpoint](39-live-inventory-workspace.md) supplies current FR-001/008/009/017/018/019/020 and NFR-002/004/005/006/007 evidence: real authenticated inventory/configuration/contact reads; role-aware audited CRUD/archive; epoch-scoped query clearing, revocation and cross-tab logout; immutable history display; explicit coverage gaps; conflict/unknown-outcome reconciliation; safe text and tested desktop/mobile keyboard/Axe states. `tests/app/inventory.spec.ts` uses a real isolated API/PostgreSQL lab except explicitly labelled failure/empty response mocks. `tests/client/session.test.mts` adds seven controller negatives. Server tenant/business enforcement still comes from the unchanged PostgreSQL suite; complete workflow/release and retained features remain pending.
+
 ## Complete requirement coverage after repository audit
 
 Status at audit: every row is planned/unimplemented. Evidence must be linked here as work lands; a mockup or scaffold smoke test does not satisfy application acceptance. ADR-0009/0010/0011 refine the existing contracts without removing requirements.

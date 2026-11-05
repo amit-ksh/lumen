@@ -16,14 +16,15 @@
     "prebuild": "pnpm api:check && pnpm prototype:sync",
     "api:generate": "python scripts/mg.py api-generate",
     "api:check": "python scripts/mg.py api-check",
-    "test:client": "pnpm --filter @mediguard/web exec tsc -p ../../tsconfig.client-tests.json && node --test tests/client/client.test.mts",
+    "test:client": "pnpm --filter @mediguard/web exec tsc -p ../../tsconfig.client-tests.json && node --test tests/client/client.test.mts tests/client/session.test.mts",
     "dev": "pnpm --filter @mediguard/web dev",
     "build": "pnpm --filter @mediguard/web build",
     "lint": "pnpm --filter @mediguard/web lint",
     "typecheck": "pnpm --filter @mediguard/web typecheck",
     "format": "prettier --write package.json pnpm-workspace.yaml apps/web/src references/mediguard-dashboard.html",
-    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web/src references/mediguard-dashboard.html scripts/generate_client.mjs tests/client tests/browser/api-client.spec.ts tsconfig.client-tests.json",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web/src apps/web/next.config.ts apps/web/tsconfig.json references/mediguard-dashboard.html scripts/generate_client.mjs tests/client tests/app tests/browser/api-client.spec.ts playwright.app.config.ts tsconfig.client-tests.json",
     "test:ui": "playwright test",
+    "test:app": "python scripts/mg.py test-app",
     "doctor": "python scripts/doctor.py"
   },
   "devDependencies": {

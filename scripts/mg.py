@@ -28,6 +28,7 @@ def main() -> int:
         "zeek-replay",
         "forwarder",
         "test-e2e",
+        "test-app",
         "api-generate",
         "api-check",
     )
@@ -143,6 +144,7 @@ def main() -> int:
         ],
         "build": [["pnpm", "build"]],
         "test-e2e": [["pnpm", "test:ui"]],
+        "test-app": [[uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.app_e2e"]],
     }
     for command in commands[args.task]:
         executable = shutil.which(command[0])

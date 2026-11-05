@@ -1,0 +1,105 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { SessionController } from "../lib/session.ts";
+
+const SessionContext = createContext<SessionController | null>(null);
+
+export function SessionProvider({ children }: { children: React.ReactNode }) {
+  const [session] = useState(() => new SessionController());
+  useEffect(() => {
+    let active = true;
+    const remote = new Map<string, ReturnType<typeof setTimeout>>();
+    const channel =
+      typeof BroadcastChannel === "undefined"
+        ? undefined
+        : new BroadcastChannel("mediguard-session");
+    const refresh = () => {
+      if (active && !document.hidden && !remote.size)
+        void session.refresh().catch(() => undefined);
+    };
+    const hide = () => session.suspend();
+    const visibility = () => {
+      if (document.hidden) hide();
+      else refresh();
+    };
+    session.setNotifier((phase, id) => {
+      try {
+        channel?.postMessage({ phase, id });
+      } catch {
+        /* Closing tab: no credentials or state are sent. */
+      }
+    });
+    if (channel)
+      channel.onmessage = (event: MessageEvent<unknown>) => {
+        const data = event.data as { phase?: unknown; id?: unknown } | null;
+        if (
+          !data ||
+          typeof data.id !== "string" ||
+          !/^[a-f0-9-]{36}$/.test(data.id)
+        )
+          return;
+        if (data.phase === "begin") {
+          session.suspend();
+          if (remote.has(data.id)) return;
+          const id = data.id;
+          remote.set(
+            id,
+            setTimeout(() => {
+              remote.delete(id);
+              session.verificationFailed();
+            }, 15_000),
+          );
+        } else if (data.phase === "settled") {
+          clearTimeout(remote.get(data.id));
+          remote.delete(data.id);
+          session.suspend();
+          refresh();
+        }
+      };
+    // Delay first restore one microtask so React's development effect rehearsal does not abort it.
+    queueMicrotask(refresh);
+    window.addEventListener("focus", refresh);
+    window.addEventListener("online", refresh);
+    window.addEventListener("pageshow", refresh);
+    window.addEventListener("pagehide", hide);
+    document.addEventListener("visibilitychange", visibility);
+    return () => {
+      active = false;
+      channel?.close();
+      for (const timer of remote.values()) clearTimeout(timer);
+      window.removeEventListener("focus", refresh);
+      window.removeEventListener("online", refresh);
+      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("pagehide", hide);
+      document.removeEventListener("visibilitychange", visibility);
+      // Do not cancel an auth request during React Strict Mode's effect rehearsal.
+      session.suspend();
+    };
+  }, [session]);
+  return (
+    <SessionContext.Provider value={session}>
+      <QueryClientProvider client={session.queries}>
+        {children}
+      </QueryClientProvider>
+    </SessionContext.Provider>
+  );
+}
+
+export function useSession() {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error("Session provider is required");
+  const state = useSyncExternalStore(
+    session.subscribe,
+    session.getSnapshot,
+    session.getServerSnapshot,
+  );
+  return { session, state };
+}

@@ -60,7 +60,7 @@ mediguard/
 
 ## Source of truth
 
-The generated browser API contract and transport are recorded in [MG-106 evidence](docs/38-browser-contract-and-client.md). After reviewed API changes run `pnpm api:generate`; `pnpm api:check` verifies drift without changing files and gates the production web build. `pnpm test:client` runs runtime and negative type checks. Real login/inventory screens and the ingestion/detection workflow remain implementation work tracked in [state](docs/implementation-state.md).
+The generated browser API contract and transport are recorded in [MG-106 evidence](docs/38-browser-contract-and-client.md). After reviewed API changes run `pnpm api:generate`; `pnpm api:check` verifies drift without changing files and gates the production web build. `pnpm test:client` runs runtime and negative type checks. The [live inventory workspace](docs/39-live-inventory-workspace.md) connects login/session, devices, approved configuration history and sensor visibility to the actual API. `pnpm test:app` owns an isolated synthetic PostgreSQL/API/browser lab. Ingestion/detection and the remaining full application stay tracked in [state](docs/implementation-state.md).
 
 - Scope and MVP: `docs/01-product-scope.md`, `docs/23-mvp-deliverables.md`
 - Requirements: `docs/02-requirements-and-acceptance.md`

@@ -16,6 +16,8 @@ MG-040 baseline schema/publication/history and MG-014 initial baseline data phas
 
 ## Epic E0 — Repository and environment
 
+Sprint 2 browser increment: MG-020/022/051 login/session/inventory and current read-only MG-023/040/052 configuration/contact UI are implemented in the [live workspace checkpoint](39-live-inventory-workspace.md). MG-057 adds desktop/mobile/keyboard/Axe/safe-string evidence for these screens, and MG-021/094 gain current-role/session browser verification. Mapping publication, baseline approval, user/sensor credential administration, complete analyst screens and future-resource authorization remain open. Next pipeline dependencies are MG-030 and MG-011/090, then MG-033/035/091; no later feature is removed.
+
 MG-106 is locally implemented and verified: [client checkpoint](38-browser-contract-and-client.md), complete OpenAPI snapshot, generated static/runtime contracts for 33 browser operations, bounded cookie/CSRF/session transport, drift/CI/prebuild gates, 41 client and eight browser tests. Real login/session/inventory UI (MG-020/022/051) is the next ready Sprint 2 vertical slice; CP8 analyst acceptance still depends on ingestion/rules. MG-030–037/090–092 pipeline, remaining schemas and release/full-feature gates stay open.
 
 | ID | Priority | Issue | Acceptance |

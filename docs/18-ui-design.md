@@ -33,3 +33,7 @@ States: Healthy (recent sensor heartbeat), Stale, Unavailable, Unknown. “Healt
 ## Accessibility and content
 
 Keyboard navigation, visible focus, semantic labels, accessible table headers, severity not conveyed by colour alone, timezone context, safe rendering of observed strings, clear empty/error/stale states and confirmation for baseline change/incident resolution.
+
+## Implemented inventory increment
+
+[Live workspace evidence](39-live-inventory-workspace.md) covers login/session, paginated device inventory/detail, admin register/edit/archive, approved mapping and baseline history, and contact/capture declarations. Its navigation exposes these implemented surfaces only; the complete navigation and investigation workflow above remain required. The preserved HTML design preview remains explicitly illustrative. Real browser tests verify mobile scrolling, wrapped untrusted names, keyboard dialog focus, safe text, role/session transitions, conflict/response-loss reconciliation and tested Axe states. Those checks do not establish full-app accessibility or clinical/device-health visibility.

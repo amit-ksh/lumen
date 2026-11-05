@@ -8,7 +8,9 @@
   "include": [
     "tests/client/**/*.mts",
     "tests/client/**/*.ts",
-    "tests/browser/api-client.spec.ts"
+    "tests/browser/api-client.spec.ts",
+    "tests/app/**/*.ts",
+    "playwright.app.config.ts"
   ],
   "exclude": ["node_modules"]
 }

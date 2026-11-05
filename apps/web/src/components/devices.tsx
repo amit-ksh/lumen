@@ -1,0 +1,322 @@
+"use client";
+
+import { useState } from "react";
+import {
+  ComputerIcon,
+  PlusSignIcon,
+  RefreshIcon,
+  Search01Icon,
+  PencilEdit01Icon,
+  Archive01Icon,
+  ArrowLeft01Icon,
+} from "@hugeicons/core-free-icons";
+import type { components } from "../lib/api/generated/schema.d.ts";
+import { useSession } from "./session-provider";
+import { DeviceEditor } from "./device-editor";
+import { BaselinePanel, MappingPanel } from "./inventory-detail";
+import {
+  ErrorPanel,
+  Icon,
+  Loading,
+  PageHeading,
+  Pagination,
+  profileLabels,
+  Time,
+  useResource,
+} from "./ui";
+
+type Device = components["schemas"]["DeviceView"];
+export function Devices() {
+  const { state } = useSession();
+  const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
+  const [archived, setArchived] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [selected, setSelected] = useState<string>();
+  const [creating, setCreating] = useState(false);
+  const query = useResource("devices_api_v1_devices_get", {
+    query: { limit: 20, after: cursors.at(-1), include_archived: archived },
+  });
+  if (selected)
+    return <DeviceDetail id={selected} back={() => setSelected(undefined)} />;
+  const rows =
+    query.data?.items.filter((item) =>
+      `${item.name} ${item.asset_tag} ${profileLabels[item.profile]}`
+        .toLowerCase()
+        .includes(filter.toLowerCase()),
+    ) ?? [];
+  return (
+    <>
+      <PageHeading
+        eyebrow="Asset inventory"
+        title="Devices"
+        actions={
+          <>
+            <button
+              className="button secondary"
+              onClick={() => void query.refetch()}
+              disabled={query.isFetching}
+            >
+              <Icon icon={RefreshIcon} size={19} />
+              Refresh
+            </button>
+            {state.user?.role === "admin" && (
+              <button className="button" onClick={() => setCreating(true)}>
+                <Icon icon={PlusSignIcon} size={20} />
+                Register device
+              </button>
+            )}
+          </>
+        }
+      >
+        Registered lab assets and their approved configuration.
+      </PageHeading>
+      <div className="visibility-note">
+        <Icon icon={ComputerIcon} size={36} />
+        <div>
+          <strong>Inventory is ready for review</strong>
+          <p>
+            Network observation data is unavailable. Capture coverage and device
+            availability are unverified.
+          </p>
+        </div>
+      </div>
+      <section className="panel" aria-labelledby="inventory-title">
+        <div className="panel-heading">
+          <div>
+            <h2 id="inventory-title">Registered devices</h2>
+            <p>
+              {query.data
+                ? `${query.data.items.length} records on this page${query.data.next_cursor ? "; more pages available" : ""}`
+                : "A verified inventory page will appear here."}
+            </p>
+          </div>
+          <span className="pill">Synthetic lab</span>
+        </div>
+        <div className="toolbar">
+          <label className="search-field">
+            <Icon icon={Search01Icon} size={19} />
+            <span className="sr-only">Filter this device page</span>
+            <input
+              type="search"
+              placeholder="Filter this page by name, tag or profile"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+            />
+          </label>
+          <label className="checkbox-label">
+            <input
+              type="checkbox"
+              checked={archived}
+              onChange={(event) => {
+                setArchived(event.target.checked);
+                setCursors([undefined]);
+              }}
+            />
+            Include archived
+          </label>
+        </div>
+        {query.isPending || query.isFetching ? (
+          <Loading />
+        ) : query.isError ? (
+          <ErrorPanel error={query.error} retry={() => void query.refetch()} />
+        ) : (
+          <>
+            {!rows.length ? (
+              <div className="state-panel">
+                {filter
+                  ? "No records on this page match your filter."
+                  : "No registered devices in this view."}
+              </div>
+            ) : (
+              <div
+                className="table-scroll"
+                role="region"
+                aria-label="Registered device table"
+                tabIndex={0}
+              >
+                <table>
+                  <thead>
+                    <tr>
+                      <th scope="col">Device</th>
+                      <th scope="col">Profile</th>
+                      <th scope="col">Inventory state</th>
+                      <th scope="col">Last inventory update</th>
+                      <th scope="col">
+                        <span className="sr-only">Open</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((device) => (
+                      <tr key={device.id}>
+                        <td>
+                          <button
+                            className="record-link"
+                            onClick={() => setSelected(device.id)}
+                          >
+                            <span className="device-symbol">
+                              <Icon icon={ComputerIcon} size={25} />
+                            </span>
+                            <span>
+                              <strong>{device.name}</strong>
+                              <small>{device.asset_tag}</small>
+                            </span>
+                          </button>
+                        </td>
+                        <td>{profileLabels[device.profile]}</td>
+                        <td>
+                          <span
+                            className={`pill ${device.archived_at ? "neutral" : "soft"}`}
+                          >
+                            {device.archived_at ? "Archived" : "Registered"}
+                          </span>
+                        </td>
+                        <td>
+                          <Time value={device.updated_at} />
+                        </td>
+                        <td>
+                          <button
+                            className="text-button"
+                            onClick={() => setSelected(device.id)}
+                            aria-label={`Review ${device.asset_tag}`}
+                          >
+                            Review →
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            <Pagination
+              hasNext={!!query.data?.next_cursor}
+              hasPrevious={cursors.length > 1}
+              next={() => {
+                setCursors([...cursors, query.data!.next_cursor!]);
+                setFilter("");
+              }}
+              previous={() => {
+                setCursors(cursors.slice(0, -1));
+                setFilter("");
+              }}
+            />
+          </>
+        )}
+      </section>
+      {creating && <DeviceEditor close={() => setCreating(false)} />}
+    </>
+  );
+}
+
+function DeviceDetail({ id, back }: { id: string; back: () => void }) {
+  const { session, state } = useSession();
+  const query = useResource("device_detail_api_v1_devices__device_id__get", {
+    path: { device_id: id },
+  });
+  const [editor, setEditor] = useState<"edit" | "archive">();
+  const [segment, setSegment] = useState("");
+  const device = query.data;
+  return (
+    <>
+      <button className="text-button back-link" onClick={back}>
+        <Icon icon={ArrowLeft01Icon} size={18} />
+        Back to devices
+      </button>
+      <PageHeading
+        eyebrow="Inventory record"
+        title={device?.name ?? "Device review"}
+        actions={
+          <button
+            className="button secondary"
+            onClick={() => void session.queries.invalidateQueries()}
+            disabled={query.isFetching}
+          >
+            <Icon icon={RefreshIcon} size={18} />
+            Refresh record
+          </button>
+        }
+      >
+        {device?.asset_tag ?? "Approved inventory and configuration history"}
+      </PageHeading>
+      {query.isPending || query.isFetching ? (
+        <Loading />
+      ) : query.isError || !device ? (
+        <ErrorPanel error={query.error} retry={() => void query.refetch()} />
+      ) : (
+        <>
+          <section
+            className="panel record-summary"
+            aria-label="Device inventory details"
+          >
+            <div className="summary-symbol">
+              <Icon icon={ComputerIcon} size={42} />
+            </div>
+            <div>
+              <h2>{profileLabels[device.profile]}</h2>
+              <p>
+                {device.description || "No additional inventory description."}
+              </p>
+              <div className="inline-facts">
+                <span className="pill neutral">
+                  {device.archived_at
+                    ? "Archived inventory"
+                    : "Registered inventory"}
+                </span>
+                <span>Record version {device.version}</span>
+                <span>Availability unverified</span>
+              </div>
+              {device.archived_at && (
+                <p>
+                  Archived <Time value={device.archived_at} /> ·{" "}
+                  {device.archive_reason}
+                </p>
+              )}
+            </div>
+            {state.user?.role === "admin" && !device.archived_at && (
+              <div className="record-actions">
+                <button
+                  className="button secondary"
+                  onClick={() => setEditor("edit")}
+                >
+                  <Icon icon={PencilEdit01Icon} size={18} />
+                  Edit inventory
+                </button>
+                <button
+                  className="button quiet"
+                  onClick={() => setEditor("archive")}
+                >
+                  <Icon icon={Archive01Icon} size={18} />
+                  Archive record
+                </button>
+              </div>
+            )}
+          </section>
+          <div className="detail-grid">
+            <MappingPanel deviceId={id} selectSegment={setSegment} />
+            <BaselinePanel
+              deviceId={id}
+              segment={segment}
+              setSegment={setSegment}
+            />
+          </div>
+          <section className="panel">
+            <h2>Observation visibility</h2>
+            <p>
+              Observed peers, connection history and investigative alerts are
+              unavailable in this view. Approved configuration does not
+              establish observed network behavior.
+            </p>
+          </section>
+          {editor && (
+            <DeviceEditor
+              device={device as Device}
+              archive={editor === "archive"}
+              close={() => setEditor(undefined)}
+            />
+          )}
+        </>
+      )}
+    </>
+  );
+}

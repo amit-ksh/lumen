@@ -1,0 +1,197 @@
+"""Own the disposable PostgreSQL schema/API lifecycle for real application browser tests."""
+
+import json
+import os
+import re
+import secrets
+import shutil
+import socket
+import subprocess
+import sys
+import threading
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from uuid import uuid4
+
+import uvicorn
+from alembic import command
+from alembic.config import Config
+from dotenv import dotenv_values
+from mediguard_api.auth.models import Role
+from mediguard_api.auth.passwords import Passwords
+from mediguard_api.db import transaction
+from mediguard_api.demo.bundle import TENANT_SLUG, decode_bundle
+from mediguard_api.demo.private_files import read_private, write_private_once
+from mediguard_api.demo.service import seed_with_delivery
+from mediguard_api.factory import create_app
+from mediguard_api.sensors.proofs import SensorProofs
+from pydantic import SecretStr
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import make_url
+from sqlalchemy.pool import NullPool
+from sqlalchemy.schema import CreateSchema, DropSchema
+
+from scripts.export_openapi import SchemaSettings
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def run() -> int:
+    raw = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env.test").get(
+        "TEST_DATABASE_URL"
+    )
+    if not raw:
+        raise ValueError("test_database_required")
+    url = make_url(raw)
+    if (
+        url.drivername != "postgresql+psycopg"
+        or url.database != "mediguard_test"
+        or url.username != "mediguard_test"
+        or url.host not in {"127.0.0.1", "localhost"}
+        or url.query
+    ):
+        raise ValueError("isolated_test_database_required")
+    schema = "mg_app_e2e_" + uuid4().hex
+    assert re.fullmatch(r"mg_app_e2e_[a-f0-9]{32}", schema)
+    private = ROOT / "artifacts" / ("app-e2e-" + uuid4().hex)
+    credentials, delivery = private / "accounts.json", private / "bundle.json"
+    admin = create_engine(
+        url, poolclass=NullPool, hide_parameters=True, connect_args={"connect_timeout": 3}
+    )
+    engine = create_engine(
+        url, poolclass=NullPool, hide_parameters=True, connect_args={"connect_timeout": 3}
+    )
+    created = False
+    server = None
+    worker = None
+    listener = None
+
+    @event.listens_for(engine, "connect")
+    def scope_connection(dbapi, record):  # type: ignore[no-untyped-def]
+        with dbapi.cursor() as cursor:
+            cursor.execute("SELECT set_config('search_path', %s, false)", (schema,))
+            cursor.execute("SELECT set_config('lock_timeout', '5s', false)")
+        dbapi.commit()
+
+    try:
+        with admin.begin() as connection:
+            connection.execute(CreateSchema(schema))
+        created = True
+        with engine.begin() as connection:
+            connection.dialect.default_schema_name = schema
+            config = Config(str(ROOT / "apps/api/alembic.ini"))
+            config.attributes["connection"] = connection
+            command.upgrade(config, "head")
+        settings = SchemaSettings(
+            app_env="test",
+            database_url=None,
+            session_secret=SecretStr(secrets.token_hex(32)),
+            sensor_token_pepper=SecretStr(secrets.token_hex(32)),
+            session_cookie_secure=False,
+            ai_enabled=False,
+            web_origin="http://127.0.0.1:3100",
+            api_allowed_hosts=["127.0.0.1", "localhost"],
+        )
+        assert settings.sensor_token_pepper is not None
+        with transaction(engine) as session:
+            seed_with_delivery(
+                session,
+                delivery,
+                SensorProofs(settings.sensor_token_pepper.get_secret_value()),
+                Passwords(),
+                secrets.token_hex(32),
+                datetime.now(UTC),
+            )
+        bundle = decode_bundle(read_private(delivery))
+        write_private_once(
+            credentials,
+            json.dumps(
+                {
+                    "workspace": TENANT_SLUG,
+                    "passwords": {
+                        role.value: bundle.passwords[role].get_secret_value() for role in Role
+                    },
+                }
+            ).encode(),
+        )
+        app = create_app(settings, engine=engine)
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(128)
+        port = listener.getsockname()[1]
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                log_level="warning",
+                access_log=False,
+                proxy_headers=False,
+            )
+        )
+        worker = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        worker.start()
+        deadline = time.monotonic() + 30
+        while not server.started:
+            if not worker.is_alive() or time.monotonic() >= deadline:
+                raise RuntimeError("test_api_start_failed")
+            time.sleep(0.05)
+        env = {
+            **os.environ,
+            "MEDIGUARD_E2E": "true",
+            "MEDIGUARD_E2E_API_PORT": str(port),
+            "MEDIGUARD_E2E_CREDENTIALS": str(credentials),
+        }
+        executable = shutil.which("pnpm")
+        if executable is None:
+            raise RuntimeError("pnpm_required")
+        print("app_e2e: isolated services ready", flush=True)
+        return subprocess.run(
+            [
+                executable,
+                "exec",
+                "playwright",
+                "test",
+                "--config",
+                "playwright.app.config.ts",
+                *sys.argv[1:],
+            ],
+            cwd=ROOT,
+            env=env,
+            check=False,
+        ).returncode
+    finally:
+        if server is not None:
+            server.should_exit = True
+        if worker is not None:
+            worker.join(10)
+        stopped = worker is None or not worker.is_alive()
+        if listener is not None and stopped:
+            listener.close()
+        if stopped:
+            engine.dispose()
+            if created:
+                with admin.begin() as connection:
+                    connection.execute(DropSchema(schema, cascade=True))
+            for path in [credentials, delivery]:
+                path.unlink(missing_ok=True)
+            if private.exists():
+                private.rmdir()
+            print(
+                "app_e2e: owned resources cleaned"
+                if created
+                else "app_e2e: no test schema was created",
+                flush=True,
+            )
+        else:
+            raise RuntimeError("test_service_cleanup_incomplete")
+        admin.dispose()
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(run())
+    except Exception:
+        print("error: app_e2e_failed; inspect sanitized test output and test DB readiness")
+        raise SystemExit(1) from None
