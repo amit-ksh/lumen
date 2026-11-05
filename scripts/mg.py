@@ -28,6 +28,7 @@ def main() -> int:
         "zeek-replay",
         "zeek-verify",
         "forwarder",
+        "worker",
         "test-e2e",
         "test-app",
         "api-generate",
@@ -41,6 +42,18 @@ def main() -> int:
     compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
     test_compose = ["docker", "compose", "--env-file", ".env.test", "-f", "infra/compose/test.yaml"]
     commands = {
+        "worker": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "-m",
+                "mediguard_api.detection",
+            ]
+        ],
         "forwarder": [
             [
                 uv,

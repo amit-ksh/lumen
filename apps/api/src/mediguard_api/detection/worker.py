@@ -1,0 +1,479 @@
+import hashlib
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from ipaddress import IPv4Address, IPv6Address
+from typing import Literal, cast
+from uuid import UUID, uuid4
+
+from sqlalchemy import and_, func, or_, select
+from sqlalchemy.engine import Engine
+from sqlalchemy.orm import Session
+
+from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
+from mediguard_api.auth.session_service import lock_tenant
+from mediguard_api.baselines.models import BaselineRevision, BaselineState
+from mediguard_api.baselines.service import snapshot_view
+from mediguard_api.db import transaction
+from mediguard_api.detection.models import (
+    AlertMatch,
+    IncidentAlert,
+    NetworkAlert,
+    NetworkIncident,
+    RuleDefinition,
+    RuleEvaluation,
+    RuleTask,
+)
+from mediguard_api.detection.rules import (
+    SPECS,
+    SUPPORTED,
+    Observation,
+    Service,
+    evaluate,
+    spec_digest,
+)
+from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
+from mediguard_api.tenancy.repository import TenantScope
+
+type QueueModel = type[EvaluationJob] | type[RuleTask]
+
+
+class LeaseLost(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class Lease:
+    scope: TenantScope
+    id: UUID
+    token: UUID
+    queue: Literal["dispatch", "rule"]
+
+
+def claim(
+    engine: Engine, scope: TenantScope, queue: Literal["dispatch", "rule"], now: datetime
+) -> Lease | Literal["attempts_exhausted"] | None:
+    model: QueueModel = EvaluationJob if queue == "dispatch" else RuleTask
+    with transaction(engine) as session:
+        statement = select(model).where(
+            model.tenant_id == scope.tenant_id,
+            or_(
+                and_(model.state == "pending", model.available_at <= now),
+                and_(model.state == "leased", model.lease_until <= now),
+            ),
+        )
+        if model is RuleTask:
+            statement = statement.where(
+                RuleTask.kind == "event",
+                RuleTask.rule_id.in_(SUPPORTED),
+                RuleTask.rule_version == 1,
+            )
+        row = cast(
+            EvaluationJob | RuleTask | None,
+            session.scalar(
+                statement.order_by(model.available_at, model.created_at, model.id)
+                .limit(1)
+                .with_for_update(skip_locked=True)
+            ),
+        )
+        if row is None:
+            return None
+        if row.attempts >= 10:
+            row.state, row.error_code = "failed", "lease_attempts_exhausted"
+            row.lease_token = row.lease_until = None
+            return "attempts_exhausted"
+        token = uuid4()
+        row.state, row.lease_token = "leased", token
+        row.lease_until, row.attempts = now + timedelta(seconds=30), row.attempts + 1
+        return Lease(scope, row.id, token, queue)
+
+
+def leased(session: Session, lease: Lease, now: datetime) -> EvaluationJob | RuleTask:
+    model: QueueModel = EvaluationJob if lease.queue == "dispatch" else RuleTask
+    row = cast(
+        EvaluationJob | RuleTask | None,
+        session.scalar(
+            select(model)
+            .where(model.tenant_id == lease.scope.tenant_id, model.id == lease.id)
+            .with_for_update()
+        ),
+    )
+    if (
+        row is None
+        or row.state != "leased"
+        or row.lease_token != lease.token
+        or row.lease_until is None
+        or now >= row.lease_until
+    ):
+        raise LeaseLost
+    return row
+
+
+def definition(session: Session, rule_id: str, version: int) -> RuleDefinition:
+    expected = next(
+        (spec for spec in SPECS if spec["rule_id"] == rule_id and spec["version"] == version), None
+    )
+    row = session.scalar(
+        select(RuleDefinition).where(
+            RuleDefinition.rule_id == rule_id, RuleDefinition.version == version
+        )
+    )
+    if (
+        expected is None
+        or row is None
+        or row.spec_sha256 != spec_digest(expected)
+        or hashlib.sha256(row.spec_json.encode()).hexdigest() != row.spec_sha256
+    ):
+        raise ValueError("rule_spec_unavailable")
+    return row
+
+
+def dispatch(session: Session, scope: TenantScope, row: EvaluationJob, now: datetime) -> None:
+    rule_ids = ("NET-001", "NET-002", "NET-003") if row.kind == "event_ingested" else ("NET-003",)
+    for rule_id in rule_ids:
+        spec = definition(session, rule_id, 1)
+        existing = session.scalar(
+            select(RuleTask).where(
+                RuleTask.tenant_id == scope.tenant_id,
+                RuleTask.parent_job_id == row.id,
+                RuleTask.rule_id == rule_id,
+                RuleTask.rule_version == 1,
+            )
+        )
+        if existing is None:
+            session.add(
+                RuleTask(
+                    tenant_id=scope.tenant_id,
+                    parent_job_id=row.id,
+                    source_session_id=row.source_session_id,
+                    event_id=row.event_id,
+                    completion_id=row.completion_id,
+                    rule_id=rule_id,
+                    rule_version=1,
+                    spec_sha256=spec.spec_sha256,
+                    kind="event" if row.kind == "event_ingested" else "finalize_source",
+                    state="pending",
+                    created_at=now,
+                    available_at=now,
+                )
+            )
+
+
+def bucket(at: datetime) -> datetime:
+    at = at.astimezone(UTC)
+    return at.replace(minute=at.minute - at.minute % 5, second=0, microsecond=0)
+
+
+def consequence(
+    session: Session, scope: TenantScope, event: NetworkEvent, result: RuleEvaluation, now: datetime
+) -> None:
+    assert event.device_id is not None
+    start = bucket(event.observed_at)
+    key = [
+        NetworkAlert.tenant_id == scope.tenant_id,
+        NetworkAlert.device_id == event.device_id,
+        NetworkAlert.responder_ip == event.responder_ip,
+        NetworkAlert.responder_port == event.responder_port,
+        NetworkAlert.transport == event.transport,
+        NetworkAlert.bucket_at == start,
+        NetworkAlert.rule_id == result.rule_id,
+        NetworkAlert.rule_version == result.rule_version,
+    ]
+    alert = session.scalar(select(NetworkAlert).where(*key))
+    if alert is None:
+        alert = NetworkAlert(
+            tenant_id=scope.tenant_id,
+            device_id=event.device_id,
+            responder_ip=event.responder_ip,
+            responder_port=event.responder_port,
+            transport=event.transport,
+            rule_id=result.rule_id,
+            rule_version=result.rule_version,
+            spec_sha256=result.spec_sha256,
+            bucket_at=start,
+            severity="medium",
+            evidence_confidence="high",
+            identity_confidence="high",
+            title="Peer outside approved baseline"
+            if result.rule_id == "NET-001"
+            else "Port or transport outside approved baseline",
+            description=(
+                "A deterministic baseline predicate matched network metadata. "
+                "Human investigation is required; this is not proof of compromise."
+            ),
+            match_count=1,
+            first_seen_at=event.observed_at,
+            last_seen_at=event.observed_at,
+            created_at=now,
+            updated_at=now,
+        )
+        session.add(alert)
+        session.flush()
+        append_audit(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            action="alert.created",
+            resource_type="alert",
+            resource_id=alert.id,
+            request_id=uuid4(),
+            metadata=AuditMetadata(reason_code="deterministic_rule"),
+        )
+    session.add(
+        AlertMatch(
+            tenant_id=scope.tenant_id,
+            alert_id=alert.id,
+            evaluation_id=result.id,
+            device_id=event.device_id,
+            rule_id=result.rule_id,
+            rule_version=result.rule_version,
+            evaluation_outcome="matched",
+        )
+    )
+    session.flush()
+    alert.match_count = (
+        session.scalar(
+            select(func.count())
+            .select_from(AlertMatch)
+            .where(AlertMatch.tenant_id == scope.tenant_id, AlertMatch.alert_id == alert.id)
+        )
+        or 0
+    )
+    alert.first_seen_at = min(alert.first_seen_at, event.observed_at)
+    alert.last_seen_at = max(alert.last_seen_at, event.observed_at)
+    alert.updated_at = now
+    append_audit(
+        session,
+        scope,
+        actor=AuditActor(actor_type="system"),
+        action="alert.evidence_added",
+        resource_type="alert",
+        resource_id=alert.id,
+        request_id=uuid4(),
+        metadata=AuditMetadata(reason_code="deterministic_rule"),
+    )
+    incident = session.scalar(
+        select(NetworkIncident).where(
+            NetworkIncident.tenant_id == scope.tenant_id,
+            NetworkIncident.device_id == event.device_id,
+            NetworkIncident.responder_ip == event.responder_ip,
+            NetworkIncident.responder_port == event.responder_port,
+            NetworkIncident.transport == event.transport,
+            NetworkIncident.bucket_at == start,
+        )
+    )
+    if incident is None:
+        incident = NetworkIncident(
+            tenant_id=scope.tenant_id,
+            device_id=event.device_id,
+            responder_ip=event.responder_ip,
+            responder_port=event.responder_port,
+            transport=event.transport,
+            bucket_at=start,
+            status="open",
+            severity_max="medium",
+            alert_count=1,
+            version=1,
+            title="Network baseline observations",
+            summary=(
+                "Approved-baseline predicates matched metadata. Human investigation is required."
+            ),
+            first_seen_at=event.observed_at,
+            last_seen_at=event.observed_at,
+            created_at=now,
+            updated_at=now,
+        )
+        session.add(incident)
+        session.flush()
+        append_audit(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            action="incident.created",
+            resource_type="incident",
+            resource_id=incident.id,
+            request_id=uuid4(),
+            metadata=AuditMetadata(reason_code="deterministic_rule"),
+        )
+    member = session.scalar(
+        select(IncidentAlert).where(
+            IncidentAlert.tenant_id == scope.tenant_id,
+            IncidentAlert.incident_id == incident.id,
+            IncidentAlert.alert_id == alert.id,
+        )
+    )
+    if member is None:
+        session.add(
+            IncidentAlert(
+                tenant_id=scope.tenant_id,
+                incident_id=incident.id,
+                alert_id=alert.id,
+                device_id=event.device_id,
+            )
+        )
+        session.flush()
+        append_audit(
+            session,
+            scope,
+            actor=AuditActor(actor_type="system"),
+            action="incident.alert_linked",
+            resource_type="incident",
+            resource_id=incident.id,
+            request_id=uuid4(),
+            metadata=AuditMetadata(reason_code="deterministic_rule"),
+        )
+    incident.alert_count = (
+        session.scalar(
+            select(func.count())
+            .select_from(IncidentAlert)
+            .where(
+                IncidentAlert.tenant_id == scope.tenant_id, IncidentAlert.incident_id == incident.id
+            )
+        )
+        or 0
+    )
+    incident.first_seen_at = min(incident.first_seen_at, event.observed_at)
+    incident.last_seen_at = max(incident.last_seen_at, event.observed_at)
+    incident.updated_at = now  # Human status/version/assignment/resolution are untouched.
+
+
+def evaluate_task(session: Session, scope: TenantScope, task: RuleTask, now: datetime) -> None:
+    spec = definition(session, task.rule_id, task.rule_version)
+    if (
+        spec.spec_sha256 != task.spec_sha256
+        or task.rule_id not in SUPPORTED
+        or task.kind != "event"
+    ):
+        raise ValueError("unsupported_rule")
+    previous = session.scalar(
+        select(RuleEvaluation).where(
+            RuleEvaluation.tenant_id == scope.tenant_id, RuleEvaluation.task_id == task.id
+        )
+    )
+    if previous is not None:
+        if (
+            previous.outcome == "matched"
+            and session.scalar(
+                select(AlertMatch).where(
+                    AlertMatch.tenant_id == scope.tenant_id, AlertMatch.evaluation_id == previous.id
+                )
+            )
+            is None
+        ):
+            raise ValueError("match_evidence_unavailable")
+        return
+    event = session.scalar(
+        select(NetworkEvent).where(
+            NetworkEvent.tenant_id == scope.tenant_id,
+            NetworkEvent.id == task.event_id,
+            NetworkEvent.source_session_id == task.source_session_id,
+        )
+    )
+    if event is None:
+        raise ValueError("event_unavailable")
+    peers: frozenset[IPv4Address | IPv6Address] = frozenset()
+    services: tuple[Service, ...] = ()
+    if (
+        event.identity_status == "resolved"
+        and event.identity_method == "static_ip"
+        and event.identity_confidence == "high"
+        and event.baseline_reason == "active"
+    ):
+        revision = session.scalar(
+            select(BaselineRevision).where(
+                BaselineRevision.tenant_id == scope.tenant_id,
+                BaselineRevision.id == event.baseline_revision_id,
+            )
+        )
+        if (
+            revision is None
+            or revision.state is not BaselineState.ACTIVE
+            or revision.effective_from > event.observed_at
+            or (
+                revision.effective_until is not None
+                and event.observed_at >= revision.effective_until
+            )
+        ):
+            raise ValueError("baseline_snapshot_unavailable")
+        policy = snapshot_view(session, scope, revision)
+        peers = frozenset(peer.address for peer in policy.peers)
+        services = tuple(
+            Service(item.peer_address, str(item.transport), item.port) for item in policy.services
+        )
+    decision = evaluate(
+        task.rule_id,
+        Observation(
+            event.identity_status,
+            event.identity_method,
+            event.identity_confidence,
+            event.baseline_reason,
+            event.responder_ip,
+            event.responder_port,
+            event.transport,
+        ),
+        peers,
+        services,
+    )
+    result = RuleEvaluation(
+        tenant_id=scope.tenant_id,
+        task_id=task.id,
+        event_id=event.id,
+        device_id=event.device_id,
+        rule_id=task.rule_id,
+        rule_version=task.rule_version,
+        spec_sha256=task.spec_sha256,
+        outcome=decision.outcome,
+        reason=decision.reason,
+        evaluated_at=now,
+    )
+    session.add(result)
+    session.flush()
+    if decision.outcome == "matched":
+        consequence(session, scope, event, result, now)
+
+
+def complete(engine: Engine, lease: Lease, clock: Callable[[], datetime]) -> bool:
+    with transaction(engine) as session:
+        lock_tenant(session, lease.scope, write=True)
+        started = clock()
+        row = leased(session, lease, started)
+        if isinstance(row, EvaluationJob):
+            dispatch(session, lease.scope, row, started)
+        else:
+            evaluate_task(session, lease.scope, row, started)
+        finished = clock()
+        if row.lease_until is None or finished >= row.lease_until or finished < started:
+            raise LeaseLost
+        row.state = "dispatched" if isinstance(row, EvaluationJob) else "done"
+        row.finished_at, row.lease_token, row.lease_until = finished, None, None
+        row.error_code = None
+    return True
+
+
+def fail(engine: Engine, lease: Lease, now: datetime) -> str:
+    try:
+        with transaction(engine) as session:
+            lock_tenant(session, lease.scope, write=True)
+            row = leased(session, lease, now)
+            row.state = "failed" if row.attempts >= 10 else "pending"
+            row.error_code = "evaluation_failed"
+            row.available_at = now + timedelta(seconds=min(300, 2**row.attempts))
+            row.lease_token = row.lease_until = None
+        return "failed" if row.state == "failed" else "retry_scheduled"
+    except LeaseLost:
+        return "lease_lost"
+
+
+def run_one(engine: Engine, scope: TenantScope, clock: Callable[[], datetime]) -> str:
+    lease = claim(engine, scope, "rule", clock()) or claim(engine, scope, "dispatch", clock())
+    if lease is None:
+        return "idle"
+    if lease == "attempts_exhausted":
+        return lease
+    try:
+        complete(engine, lease, clock)
+        return "evaluated" if lease.queue == "rule" else "dispatched"
+    except LeaseLost:
+        return "lease_lost"
+    except Exception:
+        return fail(engine, lease, clock())

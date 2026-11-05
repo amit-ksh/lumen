@@ -117,6 +117,7 @@ def complete_source(
             kind="source_completed",
             state="pending",
             created_at=now,
+            available_at=now,
         )
     )
     append_audit(

@@ -40,6 +40,9 @@ AuditAction = Literal[
     "baseline.published",
     "baseline.retired",
     "incident.created",
+    "alert.created",
+    "alert.evidence_added",
+    "incident.alert_linked",
     "incident.note_added",
     "incident.status_changed",
     "audit.verified",
@@ -57,6 +60,7 @@ ResourceType = Literal[
     "mapping",
     "baseline",
     "incident",
+    "alert",
     "audit",
 ]
 
@@ -76,6 +80,7 @@ class AuditMetadata(BaseModel):
         "synthetic_test",
         "invalid_credentials",
         "access_changed",
+        "deterministic_rule",
     ] = "user_requested"
 
 

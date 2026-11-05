@@ -1,5 +1,15 @@
 # 12 — Risk Register
 
+Network evaluation update: [checkpoint 45](45-durable-network-evaluation.md)
+verifies current NET-001/002 policy provenance, explicit configuration/identity
+gaps, transactional evidence/audit, fenced recovery and preserved human resolution.
+R-002/R-004/R-006/R-007/R-015/R-016/R-022/R-024 remain open for NET-003 late-window
+convergence, SYS timers, complete scenarios/API/UI, continuously operated workers,
+measured capacity/recovery, operational clocks and privileged SQL/independent
+integrity controls. Static rule confidence is predicate confidence, not malicious
+intent. Tenant serialization is deliberately conservative; scale is unmeasured.
+Existing image/payload/provider gates remain in force.
+
 Forwarder update: [checkpoint 44](44-reviewed-forwarder.md) adds private pending
 identities/prefix/quarantine, fixed reviewed inputs, strict wire validation,
 idempotent response-loss recovery and persisted backoff. R-006/R-007/R-016/R-024/

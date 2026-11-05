@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+Durable network increment: [checkpoint 45](45-durable-network-evaluation.md)
+implements the current network portion of MG-012/041/042/045/046/047 and MG-091/092
+with migration, frozen rule tasks, original policy predicates, fenced recovery and
+atomic evidence/alerts/incidents/audit. MG-043/044 handlers are still required;
+unsupported NET-003 event/finalization tasks stay pending. Full MG-031 scenarios,
+MG-053/054/094 resource workflows/UI, continuous operation and MG-093/099/067
+capacity/recovery/release acceptance remain open. Whole sprints are not complete.
+
 Reviewed forwarder: [checkpoint 44](44-reviewed-forwarder.md) implements the finite
 fixture portions of MG-032/036/037 with shared machine contracts, private durable
 prefix/quarantine, unknown-outcome recovery, deterministic splits, persisted

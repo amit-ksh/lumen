@@ -65,9 +65,15 @@ against the local API using the existing protected synthetic sensor bundle. It
 persists pending identities/checkpoints and hash-only quarantine, recovers retries
 and completes the finite reviewed source. Its separate wheel does not depend on
 the API/database stack. It accepts no arbitrary capture/file argument; native/live
-source and release gates remain open. Detection jobs remain pending until their
-real worker/rules are implemented. Install all workspace packages with
+source and release gates remain open. Install all workspace packages with
 `uv sync --locked --all-packages` after checkout updates.
+
+After migration, `python scripts/mg.py worker` runs the finite
+[durable network worker](docs/45-durable-network-evaluation.md). NET-001/002 use
+stored historical policy and atomically persist real results/evidence; unsupported
+NET-003 work remains pending and is reported explicitly. The command is not a
+continuous service or full detection acceptance. Full workflow/release and the
+retained feature ledger remain open.
 
 `python scripts/mg.py zeek-verify` runs the [header-only Zeek exercise](docs/41-zeek-header-verification.md), with an exact image/profile, generated inputs and native metadata fixtures. `zeek-replay` is its alias; it does not ingest events or accept an external PCAP/interface. Payload-probe authorization and the failed image vulnerability scan remain gates; live/PCAP source registration stays disabled. These checks do not establish runtime release readiness.
 

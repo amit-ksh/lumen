@@ -9,10 +9,10 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
 | 0 — Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
-| 1 — Domain/persistence | In progress; baseline phase and typed browser contract verified | Remaining event/alert/incident schema and full-domain acceptance |
+| 1 — Domain/persistence | Event and initial network evaluation/alert/incident schema verified alongside baseline/client phases | Remaining timer/window/workflow domains, seed and full-domain acceptance |
 | 2 — Auth/inventory | Backend plus real login/inventory browser increment verified | Mapping publication, users/sensor credential administration and complete lifecycle UI |
-| 3 — Zeek/ingestion | Reviewed source/batch ingestion, historical events/dedup, finite completion/watermarks, durable fixture forwarder/contact, pending jobs and header-only replay verified | Payload probe authorization/image hardening, full native/live lifecycle and job leasing/evaluation |
-| 4 — Baselines/detections | Baseline server APIs/history and initial policies verified | Four rules, persisted evidence, grouping/scenario acceptance and UI |
+| 3 — Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay and fenced dispatch/NET-001/002 worker verified | Payload authorization/image hardening, full native/live lifecycle and complete rule/timer recovery |
+| 4 — Baselines/detections | Historical baseline and NET-001/002 evidence/alert/incident grouping verified | NET-003 late windows, SYS-001 episodes, complete scenarios and API/UI acceptance |
 | 5 — Dashboard/workflow | Light Hugeicons mockup and live inventory/configuration/contact UI verified | Overview, events/alerts/incidents, approval/audit/settings workflow and full UI acceptance |
 | 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
 | 7 — AI | Planned, off by default | Evidence/egress/provider/injection and review flow gates |

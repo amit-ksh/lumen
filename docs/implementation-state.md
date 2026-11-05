@@ -2,6 +2,45 @@
 
 Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
 
+## Current network evaluation increment
+
+MG-091/092 supported NET-001/002 worker is implemented under ADR-0024; see
+[checkpoint 45](45-durable-network-evaluation.md). Migration
+`0011_network_evaluation` adds frozen tasks/evaluations and network evidence/
+alerts/incidents; generic jobs gain fenced leases and bounded retries. Dispatch
+commits rule tasks, not detection coverage. NET-003 event/finalization remains
+pending with zero attempts. Original policy references, explicit identity/policy
+gaps, positive-only evidence, atomic audit and human resolution are preserved.
+
+Focused gate: **62 passed in 94.24s**, including **27 PostgreSQL tests**. Full
+regression: **665 passed in 1452.96s (24:12)**, **383 PostgreSQL** and **282 non-PG**;
+none skipped. Ruff/format **149
+files**, strict mypy **89 sources**, frozen schema/client, web lint/types/format/
+build, **48 client tests**, and **12 actual application browser tests in 46.7s**
+pass. Both locked dependency audits report no known vulnerabilities. API sdist/
+wheel builds. The earlier unsupported pip-audit option combination was corrected.
+Source scan: **335 text files, zero findings**; inventory **341 entries**, **62
+distinct local Markdown targets exist**, whitespace passes. Staged normalized
+bytes match verified files; all ten earlier migrations, both lockfiles and the
+credential-source rule are unchanged.
+
+Existing development database explicitly upgraded **0010 → 0011**, preserving
+the event/completion/jobs/seed and private bundle exactly. Normal API launcher is
+**25216**; all **13 doctor/service checks pass**. Actual
+`python scripts/mg.py worker` performed four actions, then zero on repeat. SQL and
+real HTTP duplicate replay prove **one event, one completion, two dispatched
+generic jobs, two completed NET-001/002 tasks/evaluations, two pending NET-003
+tasks, zero alerts**, valid audit and unchanged credentials. Normal policy is a
+real near miss; no synthetic alert is invented to fill the UI.
+
+Next: MG-043/091/092 NET-003 rolling/late/finalization logic and MG-044 durable SYS
+episodes, MG-031 scenario/native corpus, then MG-053/054/094 authorized evidence/
+alert/incident/workflow APIs/UI. Continuous worker operation, MG-093/099 capacity,
+MG-067 restore, full release and all retained P1/P2 features remain required.
+Payload-sentinel authorization and MG-107 failed image scan remain external gates.
+No cable/OpenAI credential, external AI, capture, payload inspection, device
+control, push or deployment was used. The full goal remains **active**.
+
 ## Checkpoints
 
 - CP0 complete: supplied 49 files preserved in `da9548d`. Initial limited secret-pattern search had no matches; no full scanner had run.
@@ -216,7 +255,23 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 
 ## Next issues
 
-Next independent dependencies: MG-091 durable lease/retry/evaluation and MG-092 rules using stored snapshots and final fixture watermarks, with MG-031 scenario/native corpus. Full MG-090 native/live lifecycle and event read/UI remain required. MG-030 payload-sentinel authorization/live acceptance and MG-107/MG-064 runtime image hardening remain explicit gates; header-only proof does not close them. CP6 remains open. Sprint 2 login/inventory is verified, not CP8 analyst acceptance. Mapping/baseline/user/sensor administration UI, alert/incident schemas/seed, all rules/workflow/release and retained P1/P2 features remain required; future-resource MG-021/094 stays open. Prior increments: contracts `bef1863`; DB `ab2db40`; auth `d676d1b`; inventory `f180c9e`; sensors `fabe36c`; seed `55a0498`; baseline `c3ff5fb`; client `be3fa22`; live UI `4eb9f70`; source `bc4afee`; header `0f3ccc0`; ingestion `e4a1bde`; completion `8c2ae20`; forwarder is in its checkpoint commit. MG-002 still needs fresh-machine/remote-CI proof; MG-004 evolves through release; MG-105 tracks ESLint compatibility. Keep AI/live capture off and synthetic-only; no compliance, zero-defect or QNX runtime support claim is established.
+Next independent dependencies: MG-043/091/092 NET-003 rolling windows, late-anchor
+convergence/finalization, MG-044 durable SYS episodes and MG-031 scenario/native
+corpus. NET-001/002 worker is verified above; full MG-090 native/live lifecycle,
+continuous operation and event/alert/incident read/workflow UI remain required.
+MG-030 payload-sentinel authorization and MG-107/MG-064 image hardening remain
+explicit gates. CP6/7 remain open. Sprint 2 login/inventory is verified, not CP8
+analyst acceptance. Remaining administration, domain/seed/workflow/release and all
+retained P1/P2 features remain required; future-resource MG-021/094 stays open.
+MG-002 still needs fresh-machine/remote-CI proof; MG-004 evolves through release;
+MG-105 tracks ESLint compatibility. Keep AI/live capture off and synthetic-only;
+no compliance, zero-defect or QNX runtime support claim is established.
+
+Prior increments: contracts `bef1863`; DB `ab2db40`; auth `d676d1b`; inventory
+`f180c9e`; sensors `fabe36c`; seed `55a0498`; baseline `c3ff5fb`; client `be3fa22`;
+live UI `4eb9f70`; source `bc4afee`; header `0f3ccc0`; ingestion `e4a1bde`;
+completion `8c2ae20`; forwarder `d53292c`. Network worker is in its checkpoint
+commit. Check `git log` for the exact current checkpoint identifier.
 
 Checkpoint commits: CP0 `da9548d`, CP1 `2fdf365`, CP2 `ed10ef0`, CP3 `8a5dd1b`, CP4 `f7f5627`. Source secret scan: 127 nonignored text files, zero findings after narrow documented exclusions (final report adds one more document).
 

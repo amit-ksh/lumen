@@ -2,6 +2,15 @@
 
 Update as implementation lands.
 
+Durable network evaluation: [checkpoint 45](45-durable-network-evaluation.md),
+`test_detection_rules.py`, `test_detection_worker.py` and `test_worker_cli.py`
+extend FR-006/008/009/010/011/014/018/019 and NFR-003/004/010/012. Evidence covers
+original policy predicates, explicit gaps, unique positive-only matches, bounded
+grouping, preserved human disposition, fenced claims/expiry/retry, atomic audit/
+commit failure and tenant/parent/upgrade negatives. Generic dispatch is not
+evaluation coverage. NET-003/SYS-001, complete scenario/role/API/UI, capacity and
+release acceptance remain open.
+
 Reviewed forwarder: [checkpoint 44](44-reviewed-forwarder.md), `test_forwarder.py`
 and the reader/transport/store tests extend FR-004/006/007/019/020 and
 NFR-002/003/004/010 with reviewed metadata-only forwarding, durable pending IDs,

@@ -211,6 +211,7 @@ def create_event(
             state="pending",
             kind="event_ingested",
             created_at=now,
+            available_at=now,
         )
     )
     return item

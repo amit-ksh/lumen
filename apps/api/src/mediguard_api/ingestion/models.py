@@ -20,6 +20,7 @@ from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mediguard_api.db import Base
+from mediguard_api.detection.leases import LeaseFields, lease_checks
 
 
 class NetworkEvent(Base):
@@ -27,6 +28,7 @@ class NetworkEvent(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", "source_session_id", name="uq_events_source_id"),
         UniqueConstraint("tenant_id", "id", "capture_segment_id", name="uq_events_segment_id"),
+        UniqueConstraint("tenant_id", "id", "device_id", name="uq_events_device_binding"),
         UniqueConstraint("tenant_id", "event_fingerprint", name="uq_events_fingerprint"),
         UniqueConstraint(
             "tenant_id",
@@ -324,9 +326,20 @@ class IngestResult(Base):
     event_id: Mapped[UUID | None]
 
 
-class EvaluationJob(Base):
+class EvaluationJob(LeaseFields, Base):
     __tablename__ = "evaluation_jobs"
     __table_args__ = (
+        UniqueConstraint("tenant_id", "id", "source_session_id", name="uq_jobs_source_binding"),
+        UniqueConstraint(
+            "tenant_id", "id", "source_session_id", "event_id", name="uq_jobs_event_binding"
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "id",
+            "source_session_id",
+            "completion_id",
+            name="uq_jobs_completion_binding",
+        ),
         UniqueConstraint("tenant_id", "event_id", name="uq_jobs_event"),
         UniqueConstraint("tenant_id", "completion_id", name="uq_jobs_completion"),
         ForeignKeyConstraint(
@@ -351,7 +364,7 @@ class EvaluationJob(Base):
             name="fk_jobs_event",
             ondelete="RESTRICT",
         ),
-        CheckConstraint("state = 'pending'", name="pending_only"),
+        *lease_checks("dispatched"),
         CheckConstraint(
             "(kind = 'event_ingested' AND event_id IS NOT NULL AND completion_id IS NULL) OR "
             "(kind = 'source_completed' AND event_id IS NULL AND completion_id IS NOT NULL)",

@@ -6,6 +6,15 @@ from mediguard_api.auth.models import User  # noqa: F401
 from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService  # noqa: F401
 from mediguard_api.db import Base, database_engine
 from mediguard_api.demo.models import DemoSeedRun  # noqa: F401
+from mediguard_api.detection.models import (  # noqa: F401
+    AlertMatch,
+    IncidentAlert,
+    NetworkAlert,
+    NetworkIncident,
+    RuleDefinition,
+    RuleEvaluation,
+    RuleTask,
+)
 from mediguard_api.ingestion.models import (  # noqa: F401
     EvaluationJob,
     EventIdentityCandidate,

@@ -98,6 +98,13 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "ingest_batches",
             "ingest_results",
             "evaluation_jobs",
+            "rule_definitions",
+            "rule_tasks",
+            "rule_evaluations",
+            "network_alerts",
+            "alert_matches",
+            "network_incidents",
+            "incident_alerts",
         }
         command.check(migration_config(connection))
 

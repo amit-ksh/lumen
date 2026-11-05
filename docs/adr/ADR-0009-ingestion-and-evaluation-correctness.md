@@ -18,6 +18,12 @@ Forwarder checkpoints represent the contiguous prefix of durable outcomes. Retry
 
 Detection jobs are PostgreSQL rows in the monolith, leased with `FOR UPDATE SKIP LOCKED` and retry metadata. No Redis/Kafka/Celery dependency. Idempotent evaluations use unique rule version/event or sensor-gap episode keys. Alert evidence and incident membership have unique keys. Crash recovery and concurrent workers must produce the same logical results.
 
+[ADR-0024](ADR-0024-durable-rule-tasks-and-network-matches.md) separates generic
+outbox dispatch from per-rule completion. `dispatched` confirms only atomic
+creation of durable rule tasks. A rule task is acknowledged as `done` only with
+its evaluation/consequences; unsupported handlers remain pending. Dispatch never
+claims evaluation coverage or relaxes the atomic consequence requirement above.
+
 Mappings and baselines are immutable effective-dated revisions with half-open UTC intervals. Device mapping uses tenant + capture segment + source event time, not IP alone. Zero/multiple matches remain unresolved; preserve candidate ambiguity separately. Baseline selection uses the recorded evaluation time/revision; late events use historical revisions. A baseline published now cannot backdate ordinary approvals. No active baseline means “baseline not configured”, not blanket anomalies. Unknown/ambiguous identity does not produce device-attributed NET alerts. No actual protocol/service is inferred from a port.
 
 ## Rule and time policy
