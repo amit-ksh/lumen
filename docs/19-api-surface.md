@@ -2,6 +2,8 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 36 current operations are classified; the browser transport contains the 33 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+
 ## Authentication
 
 - `POST /api/v1/auth/login`

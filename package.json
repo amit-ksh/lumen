@@ -13,19 +13,26 @@
   "scripts": {
     "prototype:sync": "node scripts/sync_prototype.mjs",
     "predev": "pnpm prototype:sync",
-    "prebuild": "pnpm prototype:sync",
+    "prebuild": "pnpm api:check && pnpm prototype:sync",
+    "api:generate": "python scripts/mg.py api-generate",
+    "api:check": "python scripts/mg.py api-check",
+    "test:client": "pnpm --filter @mediguard/web exec tsc -p ../../tsconfig.client-tests.json && node --test tests/client/client.test.mts",
     "dev": "pnpm --filter @mediguard/web dev",
     "build": "pnpm --filter @mediguard/web build",
     "lint": "pnpm --filter @mediguard/web lint",
     "typecheck": "pnpm --filter @mediguard/web typecheck",
     "format": "prettier --write package.json pnpm-workspace.yaml apps/web/src references/mediguard-dashboard.html",
-    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web/src references/mediguard-dashboard.html",
+    "format:check": "prettier --check package.json pnpm-workspace.yaml apps/web/src references/mediguard-dashboard.html scripts/generate_client.mjs tests/client tests/browser/api-client.spec.ts tsconfig.client-tests.json",
     "test:ui": "playwright test",
     "doctor": "python scripts/doctor.py"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.64.1",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "esbuild": "0.28.2",
+    "openapi-typescript": "7.13.0",
     "prettier": "3.9.10"
   }
 }

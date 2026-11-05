@@ -22,6 +22,8 @@ Initial seed evidence: [checkpoint](36-demo-seed.md), `test_demo_files_contracts
 
 Baseline evidence: [checkpoint](37-baseline-publication.md), `test_baseline_contracts.py`, `test_baseline_api.py`, `test_baseline_history.py`, `test_baseline_constraints.py` and extended seed/foundation tests cover FR-009 immutable approved configuration/history; FR-018 publish/retire/audit atomicity; FR-019 current endpoint/nested/FK/role scope; FR-020 explicit fictional initial policies; NFR-001 guarded repeatable data phase; NFR-002/004/006 bounded typed snapshots/pages, safe errors and shared limits; NFR-012 preserved prior seed/audit across migration. Historical revision selection is groundwork for FR-014; persisted event/evaluation references, actual rules, observed peers and baseline approval UI remain pending.
 
+Generated client evidence: [checkpoint](38-browser-contract-and-client.md) covers NFR-001 deterministic environment-free schema/static/runtime generation and drift gates; NFR-002/004/006 bounded typed requests/decoded responses, safe numbers/errors and fixed operation paths; NFR-005 cookie/CSRF/session-generation transport; FR-018 explicit uncertain mutation outcome without automatic replay; FR-019 exclusion of machine authority and continued server role/tenant enforcement. 41 client tests, compiled type negatives, four native-browser transport tests and a PostgreSQL-to-JavaScript check of all 33 browser operations/66 wire samples support this scope, alongside the full existing API suite. Real UI authorization/query invalidation and deployment/release acceptance remain pending.
+
 | Requirement | Issues / checkpoint | Required verification |
 |---|---|---|
 | FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |

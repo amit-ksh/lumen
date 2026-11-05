@@ -11,7 +11,7 @@ Updated 5 November 2026. Priorities and issue IDs from the supplied pack are pre
 | CP2 project skills | 0 / MG-095 | CP1 | Five prompt conversions and essential domain skills validate; original prompts route to maintained skills |
 | CP3 environment | 0 / MG-002–005 | CP1 | Exact pins/lockfiles, doctor, PostgreSQL health, API live/ready, web build, initial CI; limitations recorded |
 | CP4 UI reference | 0 / MG-096 | CP1 | Light interactive monitoring mockup, Hugeicons, desktop/mobile/keyboard/accessibility review |
-| CP5 foundation/access | 1–2 / MG-010–015, MG-020–026, MG-062/094 | CP3 | Real PostgreSQL migrations, composite tenant FKs, hashed credentials, RBAC/session/CSRF, immutable audit, deterministic seed |
+| CP5 foundation/access | 1–2 / MG-010–015, MG-020–026, MG-062/094/106 | CP3 | Real PostgreSQL migrations, composite tenant FKs, hashed credentials, RBAC/session/CSRF, immutable audit, deterministic seed and generated browser contract |
 | CP6 replay pipeline | 3 / MG-030–037, MG-090–092 | CP5 | Source ownership, bounded schemas, indexed ACK, restart/rotation/response-loss tests, duplicate replay, transactional outbox |
 | CP7 baseline/rules | 4 / MG-040–047, MG-091–093 | CP6 | Historical config, four rules, positive/negative/boundary scenarios, crash/concurrency/late-event evidence |
 | CP8 analyst experience | 5 / MG-050–057, MG-094 | CP4 + CP7 | All P0 screens use authorized APIs; notes/status/baselines audited; edge states; accessibility/XSS checks |
@@ -20,6 +20,8 @@ Updated 5 November 2026. Priorities and issue IDs from the supplied pack are pre
 | CP11 retained P2 | 8+ / MG-083–089, MG-100–104 | Relevant P1 + external gates | Enterprise adapters/access/PKI, multi-tenant UX, WORM, appliance/HA, assessed production lifecycle |
 
 Within CP5: tenant/audit schema → sessions → inventory/mappings/sensors → baseline schema. Within CP6: source sessions/acceptance → outbox recovery → forwarder. Within CP7: historical snapshots → predicates → grouping → timer/recovery. Do not expose unauthenticated data while building a vertical slice. Commit each independently completed increment and each checkpoint with actual evidence; never bundle unfinished work to claim completion.
+
+The current auth/inventory/baseline backend and MG-106 client permit the existing Sprint 2 browser login/inventory slice. It can precede the broader CP8 analyst workflow; it cannot satisfy alert/incident/detection acceptance. Remaining event/outbox and alert/incident schemas land with their dependent pipeline/evaluation increments. Sprint 1 remains open until its complete domain-model commitment is verified.
 
 ## Implementation contracts and missing surfaces
 

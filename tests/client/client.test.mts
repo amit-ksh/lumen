@@ -1,0 +1,440 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ApiFailure, BrowserApi } from "../../apps/web/src/lib/api/client.ts";
+import type { FailureCode } from "../../apps/web/src/lib/api/client.ts";
+import {
+  deferred,
+  devices,
+  fakeFetch,
+  id,
+  json,
+  login,
+  loginArgs,
+  logout,
+  me,
+  rotate,
+  session,
+} from "./fixtures.mts";
+
+function failure(code: FailureCode, outcome?: string) {
+  return (error: unknown) => {
+    assert.ok(error instanceof ApiFailure);
+    assert.equal(error.code, code);
+    if (outcome) assert.equal(error.outcome, outcome);
+    return true;
+  };
+}
+
+test("cookie/CSRF lifecycle stays in memory and transport options are fixed", async () => {
+  const fake = fakeFetch((_, __, index) =>
+    json(
+      index === 0 ? session() : index === 1 ? session("b") : { status: "ok" },
+    ),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const logged = await api.request(login, loginArgs());
+  assert.equal(logged.expires_at, "2026-11-05T12:00:00.123456Z");
+  await api.request(rotate, {});
+  await api.request(logout, {});
+  assert.equal(
+    new Headers(fake.calls[0].init.headers).get("X-CSRF-Token"),
+    null,
+  );
+  assert.equal(
+    new Headers(fake.calls[1].init.headers).get("X-CSRF-Token"),
+    session().csrf_token,
+  );
+  assert.equal(
+    new Headers(fake.calls[2].init.headers).get("X-CSRF-Token"),
+    session("b").csrf_token,
+  );
+  for (const { url, init } of fake.calls) {
+    assert.ok(url.startsWith("/api/v1/"));
+    assert.equal(init.credentials, "same-origin");
+    assert.equal(init.mode, "same-origin");
+    assert.equal(init.cache, "no-store");
+    assert.equal(init.redirect, "error");
+    assert.equal(init.referrerPolicy, "no-referrer");
+    assert.equal(new Headers(init.headers).get("authorization"), null);
+    assert.equal(new Headers(init.headers).get("origin"), null); // Browser supplies protected Origin.
+  }
+  await assert.rejects(
+    api.request(rotate, {}),
+    failure("session_required", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 3);
+  assert.equal(JSON.stringify(api), "{}");
+});
+
+test("request paths and query are typed, validated and encoded", async () => {
+  const fake = fakeFetch(() => json({ items: [], next_cursor: null }));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request(devices, {
+    query: { limit: 1, after: id, include_archived: true },
+  });
+  assert.equal(
+    fake.calls[0].url,
+    `/api/v1/devices?limit=1&after=${id}&include_archived=true`,
+  );
+  for (const args of [
+    { query: { limit: 101 } },
+    { query: { limit: "1" } },
+    { query: { tenant_id: id } },
+    { body: { authorization: "untrusted" } },
+  ]) {
+    await assert.rejects(
+      api.request(devices, args as never),
+      failure("invalid_request", "not_sent"),
+    );
+  }
+  await assert.rejects(
+    api.request("device_detail_api_v1_devices__device_id__get", {
+      path: { device_id: "https://untrusted.invalid/secret" },
+    }),
+    failure("invalid_request", "not_sent"),
+  );
+  await assert.rejects(
+    api.request("heartbeat" as never, {} as never),
+    failure("invalid_request", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 1);
+});
+
+for (const [status, code] of [
+  [400, "invalid_request"],
+  [401, "unauthenticated"],
+  [403, "forbidden"],
+  [404, "not_found"],
+  [409, "conflict"],
+  [413, "invalid_request"],
+  [415, "invalid_request"],
+  [422, "invalid_request"],
+  [429, "rate_limited"],
+  [500, "unavailable"],
+  [503, "unavailable"],
+  [408, "unavailable"],
+] as const) {
+  test(`HTTP ${status} returns a safe ${code} error and never retries`, async () => {
+    const privateValue = randomSecret();
+    const fake = fakeFetch(() =>
+      json(
+        { error: { message: privateValue } },
+        {
+          status,
+          headers: { "X-Request-ID": id, "Retry-After": "7" },
+        },
+      ),
+    );
+    const api = new BrowserApi({ fetch: fake.fetcher });
+    await assert.rejects(api.request(devices, {}), (error: unknown) => {
+      assert.ok(error instanceof ApiFailure);
+      assert.equal(error.code, code);
+      assert.equal(error.requestId, id);
+      assert.equal(error.retryAfterSeconds, status === 429 ? 7 : undefined);
+      assert.ok(
+        !JSON.stringify(error).includes(privateValue) &&
+          !String(error).includes(privateValue),
+      );
+      return true;
+    });
+    assert.equal(fake.calls.length, 1);
+  });
+}
+
+function randomSecret() {
+  return loginArgs().body.password;
+}
+
+test("error headers are allowlisted and raw text is never propagated", async () => {
+  const fake = fakeFetch(
+    () =>
+      new Response("<script>untrusted-private-text</script>", {
+        status: 429,
+        headers: {
+          "X-Request-ID": "untrusted-private-text",
+          "Retry-After": "99999999",
+        },
+      }),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await assert.rejects(api.request(devices, {}), (error: unknown) => {
+    assert.ok(error instanceof ApiFailure);
+    assert.equal(error.requestId, undefined);
+    assert.equal(error.retryAfterSeconds, undefined);
+    assert.ok(!JSON.stringify(error).includes("untrusted-private-text"));
+    return true;
+  });
+});
+
+const invalidResponses: [string, () => Response][] = [
+  ["missing field", () => json({ items: [] })],
+  ["wrong shape", () => json({ items: "untrusted", next_cursor: null })],
+  [
+    "unexpected secret field",
+    () =>
+      json({
+        items: [],
+        next_cursor: null,
+        password_hash: "untrusted", // pragma: allowlist secret -- rejected synthetic field
+      }),
+  ],
+  [
+    "HTML",
+    () =>
+      new Response("<script>untrusted</script>", {
+        headers: { "Content-Type": "text/html" },
+      }),
+  ],
+  [
+    "wrong success status",
+    () => json({ items: [], next_cursor: null }, { status: 201 }),
+  ],
+  [
+    "malformed JSON",
+    () =>
+      new Response("{broken", {
+        headers: { "Content-Type": "application/json" },
+      }),
+  ],
+  [
+    "invalid UTF8",
+    () =>
+      new Response(new Uint8Array([255]), {
+        headers: { "Content-Type": "application/json" },
+      }),
+  ],
+  [
+    "oversized declared body",
+    () => json({}, { headers: { "Content-Length": "1048577" } }),
+  ],
+  [
+    "incorrect content length",
+    () =>
+      json(
+        { items: [], next_cursor: null },
+        { headers: { "Content-Length": "1" } },
+      ),
+  ],
+  [
+    "unsafe record key",
+    () =>
+      new Response('{"items":[],"next_cursor":null,"__proto__":{}}', {
+        headers: { "Content-Type": "application/json" },
+      }),
+  ],
+];
+for (const [name, response] of invalidResponses) {
+  test(`invalid success response: ${name}`, async () => {
+    const fake = fakeFetch(response);
+    await assert.rejects(
+      new BrowserApi({ fetch: fake.fetcher }).request(devices, {}),
+      failure("invalid_response"),
+    );
+    assert.equal(fake.calls.length, 1);
+  });
+}
+
+test("streaming limit cancels oversized bodies", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(1_048_577));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  });
+  const fake = fakeFetch(
+    () =>
+      new Response(stream, { headers: { "Content-Type": "application/json" } }),
+  );
+  await assert.rejects(
+    new BrowserApi({ fetch: fake.fetcher }).request(devices, {}),
+    failure("invalid_response"),
+  );
+  assert.equal(cancelled, true);
+});
+
+for (const malformed of [
+  { ...session(), csrf_token: "invalid" },
+  { ...session(), user: { ...session().user, role: "superuser" } },
+  { ...session(), user: { ...session().user, version: 9_007_199_254_740_992 } },
+  { ...session(), expires_at: "2026-11-05T12:00:00" },
+]) {
+  test("invalid session response never enables mutations", async () => {
+    const fake = fakeFetch(() => json(malformed));
+    const api = new BrowserApi({ fetch: fake.fetcher });
+    await assert.rejects(api.request(me, {}), failure("invalid_response"));
+    await assert.rejects(
+      api.request(rotate, {}),
+      failure("session_required", "not_sent"),
+    );
+    assert.equal(fake.calls.length, 1);
+  });
+}
+
+test("network loss and timeout distinguish unknown mutation outcome without retry", async () => {
+  for (const kind of ["network", "timeout"] as const) {
+    const fake = fakeFetch(() =>
+      kind === "network"
+        ? Promise.reject(new Error(randomSecret()))
+        : new Promise(() => {}),
+    );
+    const api = new BrowserApi({ fetch: fake.fetcher, timeoutMs: 10 });
+    await assert.rejects(
+      api.request(login, loginArgs()),
+      failure(kind, "unknown"),
+    );
+    assert.equal(fake.calls.length, 1);
+    await assert.rejects(
+      api.request(rotate, {}),
+      failure("session_required", "not_sent"),
+    );
+  }
+});
+
+test("deadline covers response streaming and cancels it", async () => {
+  let cancelled = false;
+  const fake = fakeFetch(
+    () =>
+      new Response(
+        new ReadableStream({
+          cancel() {
+            cancelled = true;
+          },
+        }),
+        {
+          headers: { "Content-Type": "application/json" },
+        },
+      ),
+  );
+  await assert.rejects(
+    new BrowserApi({ fetch: fake.fetcher, timeoutMs: 10 }).request(devices, {}),
+    failure("timeout"),
+  );
+  assert.equal(cancelled, true);
+});
+
+test("abort before send and after mutation send have distinct outcomes", async () => {
+  const fake = fakeFetch(() => new Promise(() => {}));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const first = new AbortController();
+  first.abort();
+  await assert.rejects(
+    api.request(login, loginArgs(), { signal: first.signal }),
+    failure("aborted", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 0);
+  const second = new AbortController();
+  const pending = api.request(login, loginArgs(), { signal: second.signal });
+  const checked = assert.rejects(pending, failure("aborted", "unknown"));
+  second.abort();
+  await checked;
+  assert.equal(fake.calls.length, 1);
+});
+
+test("session changes reject stale data and stale 401 cannot clear new CSRF", async () => {
+  const old = deferred<Response>();
+  const fake = fakeFetch((_, __, index) =>
+    index === 0 ? old.promise : json(session("b")),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const stale = assert.rejects(
+    api.request(devices, {}),
+    failure("session_changed"),
+  );
+  await api.request(me, {});
+  await stale;
+  old.resolve(json({}, { status: 401 }));
+  await api.request(rotate, {});
+  assert.equal(
+    new Headers(fake.calls[2].init.headers).get("x-csrf-token"),
+    session("b").csrf_token,
+  );
+});
+
+test("concurrent session changes are refused and 401 clears memory", async () => {
+  const pending = deferred<Response>();
+  const fake = fakeFetch((_, __, index) =>
+    index === 0 ? pending.promise : json({}, { status: 401 }),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const first = api.request(me, {});
+  await assert.rejects(
+    api.request(login, loginArgs()),
+    failure("session_busy", "not_sent"),
+  );
+  await assert.rejects(
+    api.request(devices, {}),
+    failure("session_busy", "not_sent"),
+  );
+  pending.resolve(json(session()));
+  await first;
+  await assert.rejects(api.request(devices, {}), failure("unauthenticated"));
+  await assert.rejects(
+    api.request(rotate, {}),
+    failure("session_required", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 2);
+});
+
+test("forgetting a session cancels a sent mutation without claiming rollback", async () => {
+  const fake = fakeFetch((_, __, index) =>
+    index === 0 ? json(session()) : new Promise(() => {}),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request(me, {});
+  const pending = assert.rejects(
+    api.request(rotate, {}),
+    failure("session_changed", "unknown"),
+  );
+  api.forgetSession();
+  await pending;
+  assert.equal(fake.calls.length, 2);
+});
+
+test("client instances do not share CSRF or credentials", async () => {
+  const fake = fakeFetch(() => json(session()));
+  const first = new BrowserApi({ fetch: fake.fetcher });
+  const second = new BrowserApi({ fetch: fake.fetcher });
+  await first.request(me, {});
+  await assert.rejects(
+    second.request(rotate, {}),
+    failure("session_required", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 1);
+});
+
+for (const response of [
+  () => json({}, { status: 503 }),
+  () => json({}, { status: 408 }),
+  () => json({ user: "broken" }),
+]) {
+  test("sent mutation error is unknown until server state is refreshed", async () => {
+    const fake = fakeFetch(response);
+    const api = new BrowserApi({ fetch: fake.fetcher });
+    await assert.rejects(api.request(login, loginArgs()), (error: unknown) => {
+      assert.ok(error instanceof ApiFailure && error.outcome === "unknown");
+      return true;
+    });
+    assert.equal(fake.calls.length, 1);
+    await assert.rejects(
+      api.request(rotate, {}),
+      failure("session_required", "not_sent"),
+    );
+  });
+}
+
+test("a synchronous abort still observes and redacts the rejected fetch promise", async () => {
+  const abort = new AbortController();
+  const fake = fakeFetch(() => {
+    abort.abort();
+    return Promise.reject(new Error(randomSecret()));
+  });
+  await assert.rejects(
+    new BrowserApi({ fetch: fake.fetcher }).request(login, loginArgs(), {
+      signal: abort.signal,
+    }),
+    failure("aborted", "unknown"),
+  );
+});

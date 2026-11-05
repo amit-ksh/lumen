@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, field_validator, model_validator
@@ -86,7 +86,7 @@ class UserView(BaseModel):
 
 class SessionView(BaseModel):
     user: UserView
-    csrf_token: str
+    csrf_token: str = Field(min_length=46, max_length=46, pattern=r"^v1\.[A-Za-z0-9_-]{43}$")
     expires_at: datetime
 
 
@@ -96,4 +96,4 @@ class UserPage(BaseModel):
 
 
 class OperationResult(BaseModel):
-    status: str = "ok"
+    status: Literal["ok"] = "ok"

@@ -7,5 +7,7 @@ saveExact: true
 overrides:
   "@typescript-eslint/typescript-estree>minimatch": 11.0.1
 ignoredBuiltDependencies:
+  # Optional platform binary is installed without running esbuild's install script; browser tests verify it.
+  - esbuild
   - sharp
   - unrs-resolver

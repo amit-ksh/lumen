@@ -1,0 +1,230 @@
+"""Every browser operation: real PostgreSQL-backed wire JSON vs the generated JS validator."""
+
+import json
+import shutil
+import subprocess
+from datetime import timedelta
+
+import pytest
+
+from tests.conftest import ROOT
+from tests.integration.auth_support import mutation_headers
+
+pytestmark = pytest.mark.postgres
+
+
+def test_all_browser_operation_inputs_and_real_responses_match_javascript(inventory_env):
+    env = inventory_env
+    schema = json.loads((ROOT / "packages/contracts/openapi.json").read_text())
+    rows, seen = [], set()
+    info = env.info
+
+    def call(method, template, *, path=None, query=None, body=None):
+        operation = schema["paths"][template][method.lower()]
+        assert operation["x-mediguard-client"]["browser"]
+        target, args, kwargs = template, {}, {}
+        if path:
+            args["path"] = path
+            for name, value in path.items():
+                target = target.replace("{" + name + "}", value)
+        if query:
+            args["query"] = query
+            kwargs["params"] = query
+        if body is not None:
+            args["body"] = body
+            kwargs["json"] = body
+        response = env.auth.client.request(method, target, headers=mutation_headers(info), **kwargs)
+        assert response.status_code in {200, 201}, (method, template, response.status_code)
+        result = response.json()
+        identifier = operation["operationId"]
+        rows.extend(
+            [
+                {"operation": identifier, "phase": "request", "value": args},
+                {"operation": identifier, "phase": "response", "value": result},
+            ]
+        )
+        seen.add(identifier)
+        return result
+
+    info = call(
+        "POST",
+        "/api/v1/auth/login",
+        body={
+            "tenant_slug": "lab-a",
+            "username": "admin",
+            "password": env.auth.passphrase,
+        },
+    )
+    call("GET", "/api/v1/auth/me")
+    info = call("POST", "/api/v1/auth/rotate-session")
+    user = call(
+        "POST",
+        "/api/v1/users",
+        body={
+            "username": "wire-viewer",
+            "display_name": "Fictional wire viewer",
+            "role": "viewer",
+            "password": env.auth.passphrase,
+        },
+    )
+    user_path = {"user_id": user["id"]}
+    call("GET", "/api/v1/users", query={"limit": 1})
+    call("GET", "/api/v1/users/{user_id}", path=user_path)
+    call("PATCH", "/api/v1/users/{user_id}", path=user_path, body={"version": 1, "role": "analyst"})
+    call("POST", "/api/v1/users/{user_id}/revoke-sessions", path=user_path)
+    segment = call(
+        "POST",
+        "/api/v1/capture-segments",
+        body={
+            "slug": "wire-lab",
+            "name": "Fictional wire segment",
+            "capture_scope": "Synthetic metadata only",
+        },
+    )
+    call("GET", "/api/v1/capture-segments", query={"limit": 1})
+    call("GET", "/api/v1/capture-segments/{segment_id}", path={"segment_id": segment["id"]})
+    device = call(
+        "POST",
+        "/api/v1/devices",
+        body={
+            "asset_tag": "WIRE-01",
+            "name": "Fictional wire device",
+            "profile": "other",
+        },
+    )
+    device_path = {"device_id": device["id"]}
+    call("GET", "/api/v1/devices", query={"limit": 1, "include_archived": False})
+    call("GET", "/api/v1/devices/{device_id}", path=device_path)
+    device = call(
+        "PATCH",
+        "/api/v1/devices/{device_id}",
+        path=device_path,
+        body={"version": 1, "name": "Fictional wire label"},
+    )
+    mapping = call(
+        "POST",
+        "/api/v1/device-mappings",
+        body={
+            "device_id": device["id"],
+            "capture_segment_id": segment["id"],
+            "address": "192.0.2.99",
+            "identity_confidence": "high",
+            "effective_from": env.auth.clock().isoformat(),
+            "rationale": "Reviewed fictional wire mapping",
+        },
+    )
+    mapping_path = {"mapping_id": mapping["id"]}
+    call("GET", "/api/v1/device-mappings", query={"device_id": device["id"], "limit": 1})
+    call("GET", "/api/v1/device-mappings/{mapping_id}", path=mapping_path)
+    call(
+        "GET",
+        "/api/v1/device-mappings/{mapping_id}/revisions",
+        path=mapping_path,
+        query={"limit": 1},
+    )
+    env.auth.clock.now += timedelta(seconds=1)
+    call(
+        "POST",
+        "/api/v1/device-mappings/{mapping_id}/revisions",
+        path=mapping_path,
+        body={
+            "version": 1,
+            "state": "active",
+            "address": "192.0.2.99",
+            "identity_confidence": "high",
+            "effective_from": env.auth.clock().isoformat(),
+            "rationale": "Reviewed fictional wire revision",
+        },
+    )
+    revision = call(
+        "POST",
+        "/api/v1/devices/{device_id}/baseline/revisions",
+        path=device_path,
+        query={"capture_segment_id": segment["id"]},
+        body={
+            "expected_version": 0,
+            "rationale": "Reviewed fictional wire baseline",
+            "peers": [{"address": "198.51.100.20"}],
+            "services": [{"peer_address": "198.51.100.20", "transport": "tcp", "port": 443}],
+        },
+    )
+    call("GET", "/api/v1/baselines", query={"device_id": device["id"], "limit": 1})
+    call(
+        "GET",
+        "/api/v1/devices/{device_id}/baseline",
+        path=device_path,
+        query={"capture_segment_id": segment["id"]},
+    )
+    call(
+        "GET",
+        "/api/v1/devices/{device_id}/baseline/revisions",
+        path=device_path,
+        query={"capture_segment_id": segment["id"], "limit": 1},
+    )
+    call(
+        "GET",
+        "/api/v1/baselines/{baseline_id}/revisions/{revision_id}",
+        path={
+            "baseline_id": revision["baseline_id"],
+            "revision_id": revision["id"],
+        },
+    )
+    issued = call(
+        "POST",
+        "/api/v1/sensors",
+        body={
+            "slug": "wire-sensor",
+            "name": "Fictional wire sensor",
+            "capture_segment_id": segment["id"],
+            "capture_mode": "fixture",
+            "sensor_interface": "fixture-jsonl",
+        },
+    )
+    sensor_path = {"sensor_id": issued["sensor"]["id"]}
+    call("GET", "/api/v1/sensors", query={"limit": 1})
+    call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
+    sensor = call(
+        "PATCH",
+        "/api/v1/sensors/{sensor_id}",
+        path=sensor_path,
+        body={"version": 1, "name": "Fictional wire renamed"},
+    )
+    rotated = call(
+        "POST",
+        "/api/v1/sensors/{sensor_id}/rotate-token",
+        path=sensor_path,
+        body={"version": sensor["version"], "rationale": "Fictional wire rotation"},
+    )
+    call(
+        "POST",
+        "/api/v1/sensors/{sensor_id}/revoke-token",
+        path=sensor_path,
+        body={"version": rotated["sensor"]["version"], "rationale": "Fictional wire revocation"},
+    )
+    call(
+        "POST",
+        "/api/v1/devices/{device_id}/archive",
+        path=device_path,
+        body={"version": device["version"], "rationale": "Fictional wire inventory archive"},
+    )
+    call("POST", "/api/v1/auth/logout")
+    expected = {
+        op["operationId"]
+        for entry in schema["paths"].values()
+        for op in entry.values()
+        if op["x-mediguard-client"]["browser"]
+    }
+    assert seen == expected and len(rows) == 66
+    executable = shutil.which("pnpm")
+    assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
+    result = subprocess.run(
+        [executable, "exec", "node", "tests/client/validate-wire.mjs"],
+        cwd=ROOT,
+        input=json.dumps(rows),
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "wire_contracts_validated: 66" in result.stdout

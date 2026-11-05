@@ -1,0 +1,84 @@
+import json
+
+from fastapi import APIRouter
+from mediguard_api.auth.dependencies import Authenticated
+from mediguard_api.openapi import mark_client_operations
+
+from scripts import export_openapi
+
+
+def test_checked_schema_matches_current_factory_and_all_operations_classified() -> None:
+    schema = json.loads(export_openapi.schema_bytes())
+    assert export_openapi.TARGET.read_bytes() == export_openapi.schema_bytes()
+    operations = [op for entry in schema["paths"].values() for op in entry.values()]
+    assert len(operations) == 36
+    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 33
+    for path, entries in schema["paths"].items():
+        for method, operation in entries.items():
+            policy = operation["x-mediguard-client"]
+            if path.startswith("/health/") or path == "/api/v1/sensor/heartbeat":
+                assert policy == {"browser": False, "csrf": False, "session": "none"}
+            else:
+                assert policy["browser"]
+                assert policy["csrf"] == (method != "get" and path != "/api/v1/auth/login")
+                assert (
+                    "application/json"
+                    in next(
+                        response
+                        for status, response in operation["responses"].items()
+                        if status.startswith("2")
+                    )["content"]
+                )
+
+
+def test_export_ignores_hostile_environment_and_never_constructs_engine(monkeypatch) -> None:
+    before = export_openapi.schema_bytes()
+    for key, value in {
+        "APP_ENV": "production",
+        "DATABASE_URL": "invalid-private-dsn",
+        "AI_ENABLED": "true",
+        "SESSION_SECRET": "invalid-private-key",  # pragma: allowlist secret -- invalid fixture
+        "API_ALLOWED_HOSTS": "malformed-json",
+        "WEB_ORIGIN": "invalid-origin",
+    }.items():
+        monkeypatch.setenv(key, value)
+
+    def forbidden(*args):
+        raise AssertionError("Schema export must not construct a DB engine")
+
+    monkeypatch.setattr("mediguard_api.factory.database_engine", forbidden)
+    monkeypatch.setattr(
+        "pydantic_settings.sources.providers.dotenv.DotEnvSettingsSource._read_env_file", forbidden
+    )
+    after = export_openapi.schema_bytes()
+    assert before == after
+    for marker in (b"invalid-private-dsn", b"invalid-private-key", b"malformed-json"):
+        assert marker not in after
+
+
+def test_drift_check_is_read_only_and_fails_missing_or_stale_schema(tmp_path, monkeypatch, capsys):
+    target = tmp_path / "openapi.json"
+    monkeypatch.setattr(export_openapi, "TARGET", target)
+    monkeypatch.setattr("sys.argv", ["export_openapi.py", "--check"])
+    assert export_openapi.main() == 1 and not target.exists()
+    target.write_bytes(b"{}")
+    assert export_openapi.main() == 1 and target.read_bytes() == b"{}"
+    target.write_bytes(export_openapi.schema_bytes())
+    assert export_openapi.main() == 0
+    assert "contract_drift" in capsys.readouterr().out
+
+
+def test_new_anonymous_or_sensor_routes_do_not_become_browser_authority():
+    router = APIRouter()
+
+    @router.get("/api/v1/future-anonymous")
+    def anonymous():
+        return {}
+
+    @router.get("/api/v1/future-cookie")
+    def cookie(context: Authenticated):
+        return {}
+
+    mark_client_operations(router)
+    assert router.routes[0].openapi_extra["x-mediguard-client"]["browser"] is False
+    assert router.routes[1].openapi_extra["x-mediguard-client"]["browser"] is True

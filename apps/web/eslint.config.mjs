@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Ajv compiler output is verified byte-for-byte by api:check and exercised in Node/browser.
+    "src/lib/api/generated/validators.cjs",
   ]),
 ]);
 

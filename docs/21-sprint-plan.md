@@ -9,7 +9,7 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
 | 0 — Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
-| 1 — Domain/persistence | In progress; baseline schema/data phase added | Remaining event/alert/incident schema and typed client prerequisites |
+| 1 — Domain/persistence | In progress; baseline phase and typed browser contract verified | Remaining event/alert/incident schema and full-domain acceptance |
 | 2 — Auth/inventory | Current backend APIs verified | Real login/resource UI and complete browser flows |
 | 3 — Zeek/ingestion | Prerequisites ready; pipeline pending | Source sessions, strict profile, forwarder, durable dedup/outbox |
 | 4 — Baselines/detections | Baseline server APIs/history and initial policies verified | Four rules, persisted evidence, grouping/scenario acceptance and UI |

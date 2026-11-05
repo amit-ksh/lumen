@@ -39,6 +39,7 @@ jobs:
           python-version: 3.13.18
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked --all-packages
+      - run: pnpm api:check
       - run: uv run --locked ruff check apps/api packages/contracts scripts tests
       - run: uv run --locked ruff format --check apps/api packages/contracts scripts tests
       - run: uv run --locked mypy apps/api/src packages/contracts/src scripts
@@ -49,6 +50,7 @@ jobs:
       - run: pnpm audit --audit-level=high
       - run: pnpm lint
       - run: pnpm typecheck
+      - run: pnpm test:client
       - run: pnpm build
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:ui

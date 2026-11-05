@@ -1,141 +1,14 @@
-"""Configured API factory; authorization commits before HTTP success."""
+"""Runtime entry point. Offline schema generation imports the configuration-free factory."""
 
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
-from typing import Literal
-
-from fastapi import APIRouter, FastAPI, Request
-from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
-from pydantic import BaseModel
-from sqlalchemy import text
+from fastapi import FastAPI
 from sqlalchemy.engine import Engine
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
-from sqlalchemy.orm import sessionmaker
-from starlette.exceptions import HTTPException
 
-from mediguard_api.auth.dependencies import AuthRuntime
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.auth.router import auth_router, users_router
-from mediguard_api.baselines.router import router as baselines_router
-from mediguard_api.db import MIGRATION_HEAD, database_engine
-from mediguard_api.errors import ApiError, error_response
-from mediguard_api.http_boundary import ApiBoundary
-from mediguard_api.inventory.router import router as inventory_router
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.sensors.router import router as sensors_router
+from mediguard_api.factory import create_app as configured_app
 from mediguard_api.settings import Settings, get_settings
 
 
-class Health(BaseModel):
-    status: Literal["ok", "not_ready"]
-    stage: Literal["schema"] = "schema"
-
-
-@asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    settings = app.state.auth.settings
-    if app.state.owns_engine:
-        app.state.engine = (
-            database_engine(settings.database_url.get_secret_value())
-            if settings.database_url
-            else None
-        )
-    app.state.session_factory = sessionmaker(bind=app.state.engine, expire_on_commit=False)
-    yield
-    if app.state.owns_engine and app.state.engine is not None:
-        app.state.engine.dispose()
-
-
-health = APIRouter()
-
-
-@health.get("/health/live", response_model=Health)
-def live() -> Health:
-    return Health(status="ok")
-
-
-@health.get("/health/ready", response_model=Health, responses={503: {"model": Health}})
-def ready(request: Request) -> Health | JSONResponse:
-    engine = request.app.state.engine
-    if engine is None:
-        return JSONResponse(status_code=503, content=Health(status="not_ready").model_dump())
-    try:
-        with engine.connect() as connection:
-            heads = list(
-                connection.execute(text("SELECT version_num FROM alembic_version")).scalars()
-            )
-            if heads != [MIGRATION_HEAD]:
-                return JSONResponse(
-                    status_code=503, content=Health(status="not_ready").model_dump()
-                )
-    except SQLAlchemyError:
-        return JSONResponse(status_code=503, content=Health(status="not_ready").model_dump())
-    return Health(status="ok")
-
-
 def create_app(settings: Settings | None = None, *, engine: Engine | None = None) -> FastAPI:
-    configuration = settings or get_settings()
-    api = FastAPI(title="MediGuard API", version="0.0.0", lifespan=lifespan)
-    api.state.engine = engine
-    api.state.owns_engine = engine is None
-    api.state.sensor_proofs = (
-        SensorProofs(configuration.sensor_token_pepper.get_secret_value())
-        if configuration.sensor_token_pepper
-        else None
-    )
-    api.state.auth = AuthRuntime(
-        configuration,
-        Passwords(),
-        SessionProofs(configuration.session_secret.get_secret_value())
-        if configuration.session_secret
-        else None,
-    )
-    api.add_middleware(ApiBoundary, settings=configuration)
-
-    @api.exception_handler(ApiError)
-    async def known_error(request: Request, error: ApiError) -> JSONResponse:
-        response = error_response(request, error)
-        if error.code == "sensor_unauthenticated":
-            response.headers["WWW-Authenticate"] = "Bearer"
-        if error.code == "unauthenticated":
-            response.delete_cookie(
-                api.state.auth.cookie_name,
-                path="/",
-                secure=configuration.session_cookie_secure,
-                httponly=True,
-                samesite="lax",
-            )
-        return response
-
-    @api.exception_handler(RequestValidationError)
-    async def invalid_request(request: Request, error: RequestValidationError) -> JSONResponse:
-        return error_response(
-            request, ApiError(422, "invalid_request", "Request could not be validated")
-        )
-
-    @api.exception_handler(SQLAlchemyError)
-    async def database_error(request: Request, error: SQLAlchemyError) -> JSONResponse:
-        if isinstance(error, IntegrityError):
-            return error_response(
-                request, ApiError(409, "resource_conflict", "Resource conflicts with existing data")
-            )
-        return error_response(request, ApiError(503, "unavailable", "Service is unavailable"))
-
-    @api.exception_handler(HTTPException)
-    async def http_error(request: Request, error: HTTPException) -> JSONResponse:
-        return error_response(
-            request, ApiError(error.status_code, "request_rejected", "Request rejected")
-        )
-
-    api.include_router(health)
-    api.include_router(auth_router)
-    api.include_router(users_router)
-    api.include_router(inventory_router)
-    api.include_router(sensors_router)
-    api.include_router(baselines_router)
-    return api
+    return configured_app(settings or get_settings(), engine=engine)
 
 
 app = create_app()

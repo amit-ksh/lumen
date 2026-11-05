@@ -16,6 +16,8 @@ MG-040 baseline schema/publication/history and MG-014 initial baseline data phas
 
 ## Epic E0 — Repository and environment
 
+MG-106 is locally implemented and verified: [client checkpoint](38-browser-contract-and-client.md), complete OpenAPI snapshot, generated static/runtime contracts for 33 browser operations, bounded cookie/CSRF/session transport, drift/CI/prebuild gates, 41 client and eight browser tests. Real login/session/inventory UI (MG-020/022/051) is the next ready Sprint 2 vertical slice; CP8 analyst acceptance still depends on ingestion/rules. MG-030–037/090–092 pipeline, remaining schemas and release/full-feature gates stay open.
+
 | ID | Priority | Issue | Acceptance |
 |---|---|---|---|
 | MG-001 | P0 | Audit existing repo and map gaps to pack | Audit report; no destructive changes |

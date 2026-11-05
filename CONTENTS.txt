@@ -72,6 +72,7 @@ apps/api/src/mediguard_api/demo/private_acl.ps1
 apps/api/src/mediguard_api/demo/private_files.py
 apps/api/src/mediguard_api/demo/service.py
 apps/api/src/mediguard_api/errors.py
+apps/api/src/mediguard_api/factory.py
 apps/api/src/mediguard_api/http_boundary.py
 apps/api/src/mediguard_api/inventory/__init__.py
 apps/api/src/mediguard_api/inventory/models.py
@@ -80,6 +81,7 @@ apps/api/src/mediguard_api/inventory/router.py
 apps/api/src/mediguard_api/inventory/schemas.py
 apps/api/src/mediguard_api/inventory/service.py
 apps/api/src/mediguard_api/main.py
+apps/api/src/mediguard_api/openapi.py
 apps/api/src/mediguard_api/sensors/__init__.py
 apps/api/src/mediguard_api/sensors/dependencies.py
 apps/api/src/mediguard_api/sensors/models.py
@@ -97,6 +99,7 @@ apps/api/tests/test_database_configuration.py
 apps/api/tests/test_demo_files_contracts.py
 apps/api/tests/test_health_settings.py
 apps/api/tests/test_inventory_contracts.py
+apps/api/tests/test_openapi_contract.py
 apps/api/tests/test_sensor_contracts_proofs.py
 apps/api/tests/test_session_proofs_passwords.py
 apps/web/.gitignore
@@ -115,6 +118,11 @@ apps/web/src/app/globals.css
 apps/web/src/app/layout.tsx
 apps/web/src/app/page.module.css
 apps/web/src/app/page.tsx
+apps/web/src/lib/api/client.ts
+apps/web/src/lib/api/generated/operations.ts
+apps/web/src/lib/api/generated/schema.d.ts
+apps/web/src/lib/api/generated/validators.cjs
+apps/web/src/lib/api/generated/validators.d.cts
 apps/web/tsconfig.json
 data/fixtures/metadata-v1/manifest.json
 data/fixtures/metadata-v1/normal.jsonl
@@ -156,6 +164,7 @@ docs/34-inventory-and-static-identity.md
 docs/35-sensor-credentials-and-heartbeat.md
 docs/36-demo-seed.md
 docs/37-baseline-publication.md
+docs/38-browser-contract-and-client.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -172,11 +181,13 @@ docs/adr/ADR-0013-inventory-and-historical-static-identity.md
 docs/adr/ADR-0014-sensor-credentials-and-heartbeat-contact.md
 docs/adr/ADR-0015-deterministic-local-demo-provisioning.md
 docs/adr/ADR-0016-immutable-scoped-baseline-publication.md
+docs/adr/ADR-0017-generated-browser-contract-and-transport.md
 docs/implementation-state.md
 docs/traceability-matrix.md
 infra/compose/compose.yaml
 infra/compose/test.yaml
 package.json
+packages/contracts/openapi.json
 packages/contracts/pyproject.toml
 packages/contracts/src/mediguard_contracts/__init__.py
 packages/contracts/src/mediguard_contracts/network.py
@@ -202,6 +213,8 @@ references/mediguard-dashboard.html
 scripts/bootstrap_env.py
 scripts/check_secrets.py
 scripts/doctor.py
+scripts/export_openapi.py
+scripts/generate_client.mjs
 scripts/mg.py
 scripts/secret_filters.py
 scripts/sync_prototype.mjs
@@ -209,7 +222,12 @@ templates/adr-template.md
 templates/issue-template.md
 templates/risk-template.md
 tests/__init__.py
+tests/browser/api-client.spec.ts
 tests/browser/prototype.spec.ts
+tests/client/client.test.mts
+tests/client/fixtures.mts
+tests/client/types.test.ts
+tests/client/validate-wire.mjs
 tests/conftest.py
 tests/integration/auth_support.py
 tests/integration/baseline_support.py
@@ -221,6 +239,7 @@ tests/integration/test_auth_boundaries.py
 tests/integration/test_baseline_api.py
 tests/integration/test_baseline_constraints.py
 tests/integration/test_baseline_history.py
+tests/integration/test_browser_wire_contracts.py
 tests/integration/test_demo_seed.py
 tests/integration/test_foundation.py
 tests/integration/test_inventory_api.py
@@ -230,4 +249,5 @@ tests/integration/test_sensor_api.py
 tests/integration/test_sensor_constraints.py
 tests/integration/test_static_identity.py
 tests/test_secret_filter.py
+tsconfig.client-tests.json
 uv.lock

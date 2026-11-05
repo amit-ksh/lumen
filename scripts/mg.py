@@ -28,6 +28,8 @@ def main() -> int:
         "zeek-replay",
         "forwarder",
         "test-e2e",
+        "api-generate",
+        "api-check",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
@@ -41,6 +43,22 @@ def main() -> int:
     compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
     test_compose = ["docker", "compose", "--env-file", ".env.test", "-f", "infra/compose/test.yaml"]
     commands = {
+        "api-generate": [
+            [uv, "run", "--locked", "--all-packages", "python", "scripts/export_openapi.py"],
+            ["pnpm", "exec", "node", "scripts/generate_client.mjs"],
+        ],
+        "api-check": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--all-packages",
+                "python",
+                "scripts/export_openapi.py",
+                "--check",
+            ],
+            ["pnpm", "exec", "node", "scripts/generate_client.mjs", "--check"],
+        ],
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
         "infra-down": [compose + ["stop"]],

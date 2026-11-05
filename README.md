@@ -10,7 +10,7 @@ Local commands now exist: `python scripts/mg.py --help`, `python scripts/mg.py d
 
 Current execution record: [repository audit](docs/27-repository-audit-and-plan.md), [dependency roadmap and full feature ledger](docs/28-implementation-roadmap.md), and [implementation state](docs/implementation-state.md). The supplied pack started without application code; completion claims require recorded runtime evidence. The active MediGuard mockup will be separate from the preserved Mediq reference.
 
-Current server APIs and migration/security evidence: [authentication/users](docs/33-authentication-and-access.md), [inventory/source-time identity](docs/34-inventory-and-static-identity.md), [sensor credentials/heartbeat](docs/35-sensor-credentials-and-heartbeat.md), [initial synthetic seed](docs/36-demo-seed.md). Browser login/resource UI, ingestion and detection remain pending; the dashboard is still a design prototype. After migration, explicit `python scripts/mg.py seed-demo` generates private local credentials and three fictional profiles; it never resets operator changes.
+Current server APIs and migration/security evidence: [authentication/users](docs/33-authentication-and-access.md), [inventory/source-time identity](docs/34-inventory-and-static-identity.md), [sensor credentials/heartbeat](docs/35-sensor-credentials-and-heartbeat.md), [initial synthetic seed](docs/36-demo-seed.md), [baseline approvals/history](docs/37-baseline-publication.md) and [generated browser transport](docs/38-browser-contract-and-client.md). Browser login/resource UI, ingestion and detection remain pending; the dashboard is still a design prototype. After migration, explicit `python scripts/mg.py seed-demo` generates private local credentials and three fictional profiles/policies; it never resets operator changes.
 
 1. Read `AGENTS.md`.
 2. Read `docs/00-product-charter.md`, `docs/01-product-scope.md` and `docs/04-architecture.md`.
@@ -59,6 +59,8 @@ mediguard/
 ```
 
 ## Source of truth
+
+The generated browser API contract and transport are recorded in [MG-106 evidence](docs/38-browser-contract-and-client.md). After reviewed API changes run `pnpm api:generate`; `pnpm api:check` verifies drift without changing files and gates the production web build. `pnpm test:client` runs runtime and negative type checks. Real login/inventory screens and the ingestion/detection workflow remain implementation work tracked in [state](docs/implementation-state.md).
 
 - Scope and MVP: `docs/01-product-scope.md`, `docs/23-mvp-deliverables.md`
 - Requirements: `docs/02-requirements-and-acceptance.md`
