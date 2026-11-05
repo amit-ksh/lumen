@@ -2,6 +2,8 @@
 
 Update as implementation lands.
 
+Source identity evidence: [checkpoint](40-reviewed-source-sessions.md), `test_fixture_catalog.py`, `test_source_contract.py`, `test_source_sessions.py` and `test_source_constraints.py` extend FR-004/019 credential-derived ownership, FR-006 retry prerequisites, FR-007 synthetic/source-vs-registration time separation, FR-020 reviewed synthetic provenance, NFR-002 bounds/strict version, NFR-003 metadata-only catalog, NFR-004 safe errors and FR-018/NFR-012 atomic source/audit behavior. Includes actual post-commit response loss, concurrency, rotation/revocation, foreign/same-sensor composite FKs, prior seed-preserving upgrade and installed-wheel resources. Event/alert idempotency and full ingestion/detection/privacy/release acceptance remain open.
+
 Live browser increment: [checkpoint](39-live-inventory-workspace.md) supplies current FR-001/008/009/017/018/019/020 and NFR-002/004/005/006/007 evidence: real authenticated inventory/configuration/contact reads; role-aware audited CRUD/archive; epoch-scoped query clearing, revocation and cross-tab logout; immutable history display; explicit coverage gaps; conflict/unknown-outcome reconciliation; safe text and tested desktop/mobile keyboard/Axe states. `tests/app/inventory.spec.ts` uses a real isolated API/PostgreSQL lab except explicitly labelled failure/empty response mocks. `tests/client/session.test.mts` adds seven controller negatives. Server tenant/business enforcement still comes from the unchanged PostgreSQL suite; complete workflow/release and retained features remain pending.
 
 ## Complete requirement coverage after repository audit

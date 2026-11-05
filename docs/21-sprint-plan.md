@@ -11,14 +11,14 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 | 0 — Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
 | 1 — Domain/persistence | In progress; baseline phase and typed browser contract verified | Remaining event/alert/incident schema and full-domain acceptance |
 | 2 — Auth/inventory | Backend plus real login/inventory browser increment verified | Mapping publication, users/sensor credential administration and complete lifecycle UI |
-| 3 — Zeek/ingestion | Prerequisites ready; pipeline pending | Source sessions, strict profile, forwarder, durable dedup/outbox |
+| 3 — Zeek/ingestion | Reviewed fixture source registration verified | Strict profile, event ingestion/completion, forwarder, durable dedup/outbox |
 | 4 — Baselines/detections | Baseline server APIs/history and initial policies verified | Four rules, persisted evidence, grouping/scenario acceptance and UI |
 | 5 — Dashboard/workflow | Light Hugeicons mockup and live inventory/configuration/contact UI verified | Overview, events/alerts/incidents, approval/audit/settings workflow and full UI acceptance |
 | 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
 | 7 — AI | Planned, off by default | Evidence/egress/provider/injection and review flow gates |
 | 8+ — Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
 
-These phases overlap by dependency; the app is currently within Sprints 1–2. A backend checkpoint or mockup does not complete a whole sprint. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.
+These phases overlap by dependency; Sprints 1–2 remain open while the fixture source foundation begins Sprint 3. A backend checkpoint or mockup does not complete a whole sprint. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.
 
 ## Sprint 0 — Discovery, repository audit and environment
 

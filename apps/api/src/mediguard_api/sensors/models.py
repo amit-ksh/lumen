@@ -37,6 +37,9 @@ class Sensor(Base):
     __tablename__ = "sensors"
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_sensors_tenant_id_id"),
+        UniqueConstraint(
+            "tenant_id", "id", "capture_segment_id", name="uq_sensors_tenant_id_segment"
+        ),
         UniqueConstraint("tenant_id", "slug", name="uq_sensors_tenant_slug"),
         ForeignKeyConstraint(
             ["tenant_id", "capture_segment_id"],

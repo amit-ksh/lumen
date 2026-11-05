@@ -1,0 +1,92 @@
+import hashlib
+import json
+from pathlib import Path
+
+import pytest
+from mediguard_contracts.fixture_catalog import approved_fixtures, checked_fixture, parse_manifest
+from mediguard_contracts.network import MetadataDecodeError
+from pydantic import ValidationError
+
+ROOT = Path(__file__).resolve().parents[3]
+FIXTURE = ROOT / "data/fixtures/metadata-v1"
+PACKAGED = Path(__file__).resolve().parents[1] / "src/mediguard_contracts/fixtures/metadata-v1"
+
+
+def test_duplicate_or_oversized_manifest_fails_before_input_loading() -> None:
+    with pytest.raises(ValueError):
+        parse_manifest(b'{"fixture_id":"first","fixture_id":"second"}')
+    with pytest.raises(ValueError):
+        parse_manifest(b" " * 262_145)
+
+
+def test_reviewed_catalog_pins_exact_preserved_input_and_clock() -> None:
+    for name in ["manifest.json", "normal.jsonl"]:
+        assert (FIXTURE / name).read_bytes() == (PACKAGED / name).read_bytes()
+    original = (FIXTURE / "normal.jsonl").read_bytes()
+    descriptor = approved_fixtures()[0]
+    assert len(approved_fixtures()) == 1
+    assert descriptor.record_count == 1 and descriptor.provenance == "hand_authored_synthetic"
+    assert descriptor.content_sha256 == hashlib.sha256(original).hexdigest()
+    assert descriptor.synthetic_start_at == descriptor.synthetic_end_at
+    assert descriptor.synthetic_start_at.isoformat() == "2026-11-05T06:30:00.123456+00:00"
+    manifest = json.loads((FIXTURE / "manifest.json").read_bytes())
+    identity = {
+        "encoding_version": 1,
+        "manifest": manifest,
+        "content_sha256": descriptor.content_sha256,
+    }
+    assert (
+        descriptor.manifest_sha256
+        == hashlib.sha256(
+            json.dumps(identity, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode()
+        ).hexdigest()
+    )
+    assert checked_fixture(json.dumps(manifest, indent=4).encode(), original) == descriptor
+
+
+@pytest.mark.parametrize(
+    "change", ["keys", "count", "duplicate", "path", "payload", "version", "extension"]
+)
+def test_bad_manifest_cannot_enter_catalog(change: str) -> None:
+    manifest = json.loads((FIXTURE / "manifest.json").read_bytes())
+    if change == "keys":
+        manifest["stable_record_keys"] = []
+    elif change == "count":
+        manifest["expected_events"] = 2
+    elif change == "duplicate":
+        manifest["stable_record_keys"] = ["same", "same"]
+        manifest["expected_events"] = 2
+    elif change == "path":
+        manifest["input"] = "../private.jsonl"
+    elif change == "payload":
+        manifest["contains_payload"] = True
+    elif change == "version":
+        manifest["zeek_version"] = "unverified"
+    else:
+        manifest["packet_bytes"] = "untrusted"
+    with pytest.raises((ValueError, ValidationError)):
+        checked_fixture(json.dumps(manifest).encode(), (FIXTURE / "normal.jsonl").read_bytes())
+
+
+@pytest.mark.parametrize(
+    "change", ["partial", "crlf", "extra", "application", "oversized", "row_extension"]
+)
+def test_invalid_packaged_metadata_is_rejected(change: str) -> None:
+    content = (FIXTURE / "normal.jsonl").read_bytes()
+    if change == "partial":
+        content = content.rstrip(b"\n")
+    elif change == "crlf":
+        content = content.replace(b"\n", b"\r\n")
+    elif change == "extra":
+        content += content
+    elif change == "oversized":
+        content = b" " * 2_097_153
+    else:
+        content = content.replace(
+            b'"proto":"tcp"',
+            b'"proto":"tcp","service":"http"'
+            if change == "application"
+            else b'"proto":"tcp","payload":"untrusted"',
+        )
+    with pytest.raises((ValueError, MetadataDecodeError)):
+        checked_fixture((FIXTURE / "manifest.json").read_bytes(), content)

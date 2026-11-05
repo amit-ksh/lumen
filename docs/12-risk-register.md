@@ -29,6 +29,8 @@ Foundation evidence update: R-006/R-023 now have PostgreSQL tenant-read/composit
 
 ## Audit additions
 
+Source registration update: R-003/R-005/R-006/R-007/R-019/R-021/R-024/R-027 remain **open**. [Source evidence](40-reviewed-source-sessions.md) verifies a reviewed packaged catalog, credential-derived tenant/sensor/segment, immutable pins/clock, restricted FKs, same replay identity after response loss/rotation, conflicts and atomic audit/commit rollback. This is not persisted event deduplication, checkpoint/outbox recovery or verified Zeek capture. Rate limits are not a total source/storage quota; retention/capacity remain required. Privileged code/SQL rewrite and authorization for real capture remain outside this proof.
+
 All below are open until executable evidence exists; design decisions alone do not close them.
 
 | ID | Risk | Likelihood / impact | Mitigation / proof | Priority / owner |

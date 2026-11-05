@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+Reviewed fixture source registration: [checkpoint](40-reviewed-source-sessions.md) implements the fixture-mode part of MG-090 and current MG-011/013/015/031/061 ownership, schema, package and replay-identity prerequisites. It does not complete event ingestion/dedup, completion/watermarks, outbox/forwarder or Zeek runtime support. MG-030 and MG-033/034/035/090/091/092 retain their remaining acceptance. Earlier status paragraphs describe their historical increments; the state ledger is authoritative for current evidence.
+
 Preserve IDs when mirrored into GitHub/Linear. P0 = MVP blocker; P1 = post-MVP; P2 = production/conditional. Initial status: Todo. Owners are role placeholders.
 
 Current evidence: MG-010 contract increment committed (`bef1863`). MG-011/012/013/015/062 have tenant/user/audit foundation and real PostgreSQL verification in [foundation record](32-contracts-and-database-foundation.md); remaining entities, authenticated endpoints and release evidence are pending. Do not read table issue titles as a claim that the complete issue is done.

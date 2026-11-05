@@ -4,6 +4,8 @@ export function typeContract(api: BrowserApi) {
   void api.request("devices_api_v1_devices_get", { query: { limit: 10 } });
   // @ts-expect-error Machine bearer operations cannot be called by the browser client.
   void api.request("heartbeat_api_v1_sensor_heartbeat_post", {});
+  // @ts-expect-error Source registration also requires machine bearer authority.
+  void api.request("register_api_v1_sensor_source_sessions_post", {});
   // @ts-expect-error Login requires its typed body.
   void api.request("login_route_api_v1_auth_login_post", {});
   // @ts-expect-error Read-only operations do not accept mutation bodies.

@@ -27,6 +27,7 @@ from mediguard_api.openapi import mark_client_operations
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sensors.router import router as sensors_router
 from mediguard_api.settings import Settings
+from mediguard_api.sources.router import router as sources_router
 
 
 class Health(BaseModel):
@@ -137,6 +138,7 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         inventory_router,
         sensors_router,
         baselines_router,
+        sources_router,
     ):
         mark_client_operations(router)
         api.include_router(router)

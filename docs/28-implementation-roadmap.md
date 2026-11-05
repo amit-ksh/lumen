@@ -25,6 +25,8 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+Current CP6 increment: [reviewed fixture source registration](40-reviewed-source-sessions.md) provides durable credential-owned input identity and replay/rotation/conflict/rollback evidence. It can precede MG-030 under ADR-0010's explicit hand-authored fixture allowance. Source completion/watermarks, event persistence/dedup/outbox, forwarder and exact Zeek/PCAP/live profile proof remain required. The completed Sprint 2 login/inventory UI is recorded in [workspace evidence](39-live-inventory-workspace.md); all remaining analyst/admin features and retained P1/P2 commitments still apply.
+
 [ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) fixes replay identity, indexed outcomes, checkpoints, snapshots, windows and durable jobs. Generate frontend types from FastAPI OpenAPI and check drift (MG-106, the existing Sprint 1 client commitment). Composite tenant FKs cover all nested resources including notes, evidence, credentials and jobs. PostgreSQL integration tests are mandatory for locks/constraints; SQLite is not a substitute.
 
 Schema increments: tenancy/users/sessions/audit → devices/segments/mapping revisions/sensors → source sessions/events/outbox → baseline revisions/evaluations/alerts/evidence/incidents/notes/history → retention/AI/export. Every migration tests empty and prior-schema upgrade. No automatic migration/reset of shared environments.

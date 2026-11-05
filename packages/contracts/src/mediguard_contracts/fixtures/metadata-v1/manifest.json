@@ -1,0 +1,10 @@
+{
+  "fixture_id": "metadata-v1-normal",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional L3/L4 metadata; not Zeek-generated or captured traffic.",
+  "zeek_version": null,
+  "input": "normal.jsonl",
+  "stable_record_keys": ["normal-001"],
+  "expected_events": 1,
+  "contains_payload": false
+}

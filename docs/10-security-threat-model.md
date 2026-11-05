@@ -1,5 +1,7 @@
 # 10 — Security Threat Model
 
+[Reviewed source evidence](40-reviewed-source-sessions.md) extends TH-001/004/005/014/015 with server-derived sensor ownership, packaged synthetic input pins, immutable replay identity and clock, same-sensor credential/segment constraints, minimized atomic audit, post-commit response-loss recovery and separate source/contact budgets. Source IDs, cookie sessions, client paths/manifests and declared capture modes confer no machine authority. This is fixture registration; event/outbox/forwarder guarantees, verified Zeek analyzers, deployed controls, storage quotas/retention and independent review remain required.
+
 ## Scope and assets
 
 Covers dashboard, API, DB, Zeek sensor/forwarder, ingestion, identity mapping, rules, audit and optional AI. It does not claim a complete QNX-device threat model because no agent/device internals are in scope.

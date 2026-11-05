@@ -91,6 +91,7 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "baseline_revisions",
             "baseline_peers",
             "baseline_services",
+            "source_sessions",
         }
         command.check(migration_config(connection))
 

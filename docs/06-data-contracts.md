@@ -8,6 +8,8 @@ The first executable network contract is in `packages/contracts/src/mediguard_co
 
 ## Canonical network event
 
+Current source registration is implemented under [ADR-0019](adr/ADR-0019-reviewed-fixture-source-sessions.md) and [evidence](40-reviewed-source-sessions.md). Machine credentials derive tenant/sensor/segment; the server catalog pins reviewed hand-authored bytes, canonical manifest and synthetic interval. Default identity is unique per tenant/sensor/fixture with a null simulation UUID; intentional runs persist an explicit UUID. Changed pins conflict; retry/rotation preserves the source and creation-credential lineage. The three machine operations are excluded from browser eligibility. Registration does not imply event ACK, completion/watermark, Zeek runtime or outbox implementation.
+
 | Field | Type | Notes |
 |---|---|---|
 | `id` | UUID | Server-generated canonical ID |
