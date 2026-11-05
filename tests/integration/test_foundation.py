@@ -72,6 +72,12 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
     with pg_engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         assert set(inspect(connection).get_table_names()) == {
+            "heartbeat_gap_jobs",
+            "sensor_gap_timers",
+            "sensor_visibility_clocks",
+            "sensor_gap_episodes",
+            "sensor_gap_alerts",
+            "sensor_gap_incidents",
             "source_window_clocks",
             "window_admissions",
             "failure_window_anchors",
@@ -292,6 +298,7 @@ def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
 def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
     raw_pg_engine: Engine,
     encoded_credential: str,
+    monkeypatch,
 ) -> None:
     import secrets
 
@@ -302,44 +309,50 @@ def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
     now = datetime.now(UTC)
     proofs = SensorProofs(secrets.token_hex(32))
     nonce = HeartbeatRequest(heartbeat_id=uuid4())
-    with transaction(raw_pg_engine) as session:
-        provision_user(
-            session,
-            scope,
-            actor=AuditActor(actor_type="system"),
-            user_id=actor,
-            username="prior-admin",
-            display_name="Fictional",
-            password_hash=encoded_credential,
-            role=Role.ADMIN,
-            request_id=uuid4(),
-        )
-        segment = create_segment(
-            session,
-            scope,
-            actor,
-            SegmentCreate(
-                slug="prior-fixture", name="Fictional", capture_scope="Synthetic prior fixture only"
-            ),
-            now,
-            uuid4(),
-        )
-        issued = create_sensor(
-            session,
-            scope,
-            actor,
-            SensorCreate(slug="prior-fixture", name="Fictional", capture_segment_id=segment.id),
-            proofs,
-            now,
-            uuid4(),
-        )
-        raw = issued.token.get_secret_value()
-        locator = proofs.locate(raw)
-        identity = authenticate_sensor(session, proofs, locator, raw)
-        accepted = accept_heartbeat(session, identity, nonce, now)
-        token_hash = identity.credential.token_hash
-        sensor_id = issued.sensor.id
-        prior_hash = list_audit_events(session, scope)[-1].entry_hash
+    # Reproduce the old producer; SYS schedules did not exist at revision 0005.
+    with monkeypatch.context() as patch:
+        patch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
+        patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
+        with transaction(raw_pg_engine) as session:
+            provision_user(
+                session,
+                scope,
+                actor=AuditActor(actor_type="system"),
+                user_id=actor,
+                username="prior-admin",
+                display_name="Fictional",
+                password_hash=encoded_credential,
+                role=Role.ADMIN,
+                request_id=uuid4(),
+            )
+            segment = create_segment(
+                session,
+                scope,
+                actor,
+                SegmentCreate(
+                    slug="prior-fixture",
+                    name="Fictional",
+                    capture_scope="Synthetic prior fixture only",
+                ),
+                now,
+                uuid4(),
+            )
+            issued = create_sensor(
+                session,
+                scope,
+                actor,
+                SensorCreate(slug="prior-fixture", name="Fictional", capture_segment_id=segment.id),
+                proofs,
+                now,
+                uuid4(),
+            )
+            raw = issued.token.get_secret_value()
+            locator = proofs.locate(raw)
+            identity = authenticate_sensor(session, proofs, locator, raw)
+            accepted = accept_heartbeat(session, identity, nonce, now)
+            token_hash = identity.credential.token_hash
+            sensor_id = issued.sensor.id
+            prior_hash = list_audit_events(session, scope)[-1].entry_hash
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "head")
     with transaction(raw_pg_engine) as session:

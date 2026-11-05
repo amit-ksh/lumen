@@ -1,5 +1,14 @@
 # Traceability Matrix
 
+SYS-001: [checkpoint 47](47-durable-sensor-visibility.md),
+`test_sensor_gaps.py`, `test_worker_cli.py` and historical foundation tests extend
+FR-006/007/013/014/018/019/020 and NFR-002/003/004/010/012 with exact grace/threshold,
+durable timer/receipt history, downtime/order/race/clock/lease/rollback negatives,
+composite tenant/fact FKs, preserved human resolution and migration preservation.
+Native HTTP recovery uses a real continuous local worker. Future resource/role/
+workflow/browser, complete scenario/capacity and release acceptance remain open.
+
+
 Update as implementation lands.
 
 NET-003: [checkpoint 46](46-net003-event-time-windows.md), `test_window_clock.py`,

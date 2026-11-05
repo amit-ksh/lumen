@@ -109,3 +109,16 @@ Baseline update: R-006/R-015/R-016/R-022/R-024 remain **open**. [Policy tests](3
 Client update: R-006/R-024/R-026/R-028 remain **open**. [Transport evidence](38-browser-contract-and-client.md) verifies bounded closed JSON, safe integer/time representation, no raw errors, browser eligibility, session/CSRF races, unknown mutation outcomes and native cookie/gzip/CSP behavior. Already-returned data requires UI query/cache invalidation; cancellation cannot guarantee DB rollback. Strict output validation requires coordinated client/backend updates and refresh on drift. Actual application session/navigation/data flows, deployment headers/proxy/TLS, capacity and independent review remain pending.
 
 Workspace update: R-002/R-006/R-015/R-024/R-026/R-028 remain **open**. [Live UI evidence](39-live-inventory-workspace.md) verifies current inventory/session/history/contact flows, hidden private data during scope changes, revoked sessions/cross-tab logout, actual committed-response loss without automatic retry, competing edits, React text encoding, keyboard focus and desktop/mobile Axe/overflow checks. Drafts are discarded on session revalidation; already-returned information cannot be erased from a caller's memory. Physical Safari, complete application accessibility/authorization, deployed TLS/CSP/proxy, privileged DB protection, capacity/recovery and independent review remain pending. Passing checks do not guarantee zero error.
+
+
+SYS-001 update: R-005/R-006/R-014/R-016/R-019/R-022/R-024/R-027 remain **open**.
+[Checkpoint 47](47-durable-sensor-visibility.md) verifies exact receipt-derived
+intervals, durable timers, high-water clock guards, fenced atomic recovery,
+null-safe composite references, worker ordering and preserved human disposition.
+A regression exposed timer overtaking pending recovery; exact receipt reconciliation
+fixes it without removing the unique open-episode constraint. Queue/traversal
+rotation and bounded visited-tenant pagination address starvation; future timers
+are not backlog. Native HTTP/continuous service is local correctness evidence,
+not production latency, full multi-tenant saturation or trusted clock assurance.
+Missing facts retain retry/failed work; production diagnostics, retention, backup,
+restricted DB roles, full resource UI and independent review remain required.

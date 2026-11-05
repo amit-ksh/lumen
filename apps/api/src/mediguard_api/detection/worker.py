@@ -15,7 +15,8 @@ from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.baselines.models import BaselineRevision, BaselineState
 from mediguard_api.baselines.service import snapshot_view
 from mediguard_api.db import transaction
-from mediguard_api.detection import windows
+from mediguard_api.detection import sensor_gaps, windows
+from mediguard_api.detection.gap_models import HeartbeatGapJob, SensorGapTimer
 from mediguard_api.detection.models import (
     AlertMatch,
     IncidentAlert,
@@ -36,7 +37,21 @@ from mediguard_api.detection.rules import (
 from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
 from mediguard_api.tenancy.repository import TenantScope
 
-type QueueModel = type[EvaluationJob] | type[RuleTask]
+type QueueName = Literal["dispatch", "rule", "sensor_heartbeat", "sensor_timer"]
+type QueueRow = EvaluationJob | RuleTask | HeartbeatGapJob | SensorGapTimer
+type QueueModel = (
+    type[EvaluationJob] | type[RuleTask] | type[HeartbeatGapJob] | type[SensorGapTimer]
+)
+
+
+def queue_model(queue: QueueName) -> QueueModel:
+    models: dict[QueueName, QueueModel] = {
+        "dispatch": EvaluationJob,
+        "rule": RuleTask,
+        "sensor_heartbeat": HeartbeatGapJob,
+        "sensor_timer": SensorGapTimer,
+    }
+    return models[queue]
 
 
 class LeaseLost(Exception):
@@ -48,13 +63,13 @@ class Lease:
     scope: TenantScope
     id: UUID
     token: UUID
-    queue: Literal["dispatch", "rule"]
+    queue: QueueName
 
 
 def claim(
-    engine: Engine, scope: TenantScope, queue: Literal["dispatch", "rule"], now: datetime
+    engine: Engine, scope: TenantScope, queue: QueueName, now: datetime
 ) -> Lease | Literal["attempts_exhausted"] | None:
-    model: QueueModel = EvaluationJob if queue == "dispatch" else RuleTask
+    model = queue_model(queue)
     with transaction(engine) as session:
         statement = select(model).where(
             model.tenant_id == scope.tenant_id,
@@ -70,7 +85,7 @@ def claim(
                 RuleTask.rule_version == 1,
             )
         row = cast(
-            EvaluationJob | RuleTask | None,
+            QueueRow | None,
             session.scalar(
                 statement.order_by(model.available_at, model.created_at, model.id)
                 .limit(1)
@@ -89,10 +104,10 @@ def claim(
         return Lease(scope, row.id, token, queue)
 
 
-def leased(session: Session, lease: Lease, now: datetime) -> EvaluationJob | RuleTask:
-    model: QueueModel = EvaluationJob if lease.queue == "dispatch" else RuleTask
+def leased(session: Session, lease: Lease, now: datetime) -> QueueRow:
+    model = queue_model(lease.queue)
     row = cast(
-        EvaluationJob | RuleTask | None,
+        QueueRow | None,
         session.scalar(
             select(model)
             .where(model.tenant_id == lease.scope.tenant_id, model.id == lease.id)
@@ -466,8 +481,16 @@ def complete(engine: Engine, lease: Lease, clock: Callable[[], datetime]) -> boo
         row = leased(session, lease, started)
         if isinstance(row, EvaluationJob):
             dispatch(session, lease.scope, row, started)
-        else:
+        elif isinstance(row, RuleTask):
             evaluate_task(session, lease.scope, row, started)
+        else:
+            spec = definition(session, row.rule_id, row.rule_version)
+            if row.spec_sha256 != spec.spec_sha256:
+                raise ValueError("rule_spec_unavailable")
+            if isinstance(row, HeartbeatGapJob):
+                sensor_gaps.evaluate_heartbeat(session, lease.scope, row, started)
+            else:
+                sensor_gaps.evaluate_timer(session, lease.scope, row, started)
         finished = clock()
         if row.lease_until is None or finished >= row.lease_until or finished < started:
             raise LeaseLost
@@ -491,15 +514,24 @@ def fail(engine: Engine, lease: Lease, now: datetime) -> str:
         return "lease_lost"
 
 
-def run_one(engine: Engine, scope: TenantScope, clock: Callable[[], datetime]) -> str:
-    lease = claim(engine, scope, "rule", clock()) or claim(engine, scope, "dispatch", clock())
+def run_one(
+    engine: Engine, scope: TenantScope, clock: Callable[[], datetime], *, queue_offset: int = 0
+) -> str:
+    queues: tuple[QueueName, ...] = ("rule", "dispatch", "sensor_heartbeat", "sensor_timer")
+    if not 0 <= queue_offset < len(queues):
+        raise ValueError("queue_offset")
+    lease = None
+    for queue in queues[queue_offset:] + queues[:queue_offset]:
+        lease = claim(engine, scope, queue, clock())
+        if lease is not None:
+            break
     if lease is None:
         return "idle"
     if lease == "attempts_exhausted":
         return lease
     try:
         complete(engine, lease, clock)
-        return "evaluated" if lease.queue == "rule" else "dispatched"
+        return "dispatched" if lease.queue == "dispatch" else "evaluated"
     except LeaseLost:
         return "lease_lost"
     except Exception:

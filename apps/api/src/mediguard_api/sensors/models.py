@@ -30,6 +30,7 @@ class CaptureMode(StrEnum):
 class Sensor(Base):
     __tablename__ = "sensors"
     __table_args__ = (
+        UniqueConstraint("tenant_id", "id", "created_at", name="uq_sensors_enrollment_binding"),
         UniqueConstraint("tenant_id", "id", name="uq_sensors_tenant_id_id"),
         UniqueConstraint(
             "tenant_id", "id", "capture_segment_id", name="uq_sensors_tenant_id_segment"
@@ -135,6 +136,14 @@ class SensorCredential(Base):
 class SensorHeartbeat(Base):
     __tablename__ = "sensor_heartbeats"
     __table_args__ = (
+        UniqueConstraint(
+            "tenant_id",
+            "sensor_id",
+            "id",
+            "sequence",
+            "received_at",
+            name="uq_heartbeat_fact_binding",
+        ),
         UniqueConstraint("tenant_id", "id", name="uq_sensor_heartbeats_tenant_id_id"),
         UniqueConstraint("tenant_id", "sensor_id", "heartbeat_id", name="uq_sensor_heartbeats_key"),
         UniqueConstraint(

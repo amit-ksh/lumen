@@ -29,9 +29,12 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 [NET-003 windows](46-net003-event-time-windows.md) add fenced dispatch, three real
 network handlers, original snapshots, acceptance-time eligibility, late promotion,
 positive history and receipt-bound finalization with atomic consequences/audit.
-Generic dispatch alone remains distinct from completed per-rule work. Full SYS
-timer/recovery and native/scenario/capacity acceptance, continuous operation and
-all API/UI/release commitments remain open. MG-044/091 SYS episodes are next.
+Generic dispatch alone remains distinct from completed per-rule work.
+[SYS-001 checkpoint](47-durable-sensor-visibility.md) adds durable enrollment/
+receipt schedules, historical gap recovery, owned sensor alerts/incidents and
+continuous fair processing under ADR-0026. Full native/scenario/capacity and all
+API/UI/release commitments remain open. MG-053/054/094 authorized evidence and
+human investigation workflows are next; all retained features still apply.
 
 [Reviewed forwarder checkpoint](44-reviewed-forwarder.md) adds a separate metadata
 client and shared contracts/runtime, finite fixture-to-API/PostgreSQL completion,
@@ -46,7 +49,7 @@ Current fixture pipeline: [source registration](40-reviewed-source-sessions.md),
 provide reviewed ownership, immutable indexed receipts, deduplication, historical
 attribution and final synthetic watermarks with durable dispatch/evaluation.
 They can precede MG-030 under ADR-0010's hand-authored fixture allowance. Complete
-window/timer workers, source lifecycle and Zeek/PCAP/live acceptance remain
+source lifecycle, full scenario/operations and Zeek/PCAP/live acceptance remain
 required. [Header-only runtime proof](41-zeek-header-verification.md) does not
 close payload authorization or image-hardening gates. Sprint 2 login/inventory UI
 is recorded in [workspace evidence](39-live-inventory-workspace.md); all remaining

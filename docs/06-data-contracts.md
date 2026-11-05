@@ -130,3 +130,19 @@ Migration `0003_browser_auth` adds tenant-owned sessions with a composite tenant
 [ADR-0017](adr/ADR-0017-generated-browser-contract-and-transport.md) and [client evidence](38-browser-contract-and-client.md) freeze the current complete OpenAPI schema in `packages/contracts/openapi.json` and generate TypeScript inputs/results plus standalone runtime validators. Browser eligibility comes from actual cookie dependencies plus the explicit login exception; health and sensor bearer calls remain excluded. `pnpm api:generate` updates reviewed artifacts; read-only `pnpm api:check` gates CI/production prebuild. No runtime secrets, dotenv, DB or external schema source is used by export.
 
 The browser transport validates/encodes same-origin requests, bounds decoded JSON responses, rejects unsafe integers/unreviewed fields, keeps source timestamp strings intact and maintains CSRF only in private session memory. Raw error bodies are never surfaced. Aborted/timed-out/lost mutation responses can have `unknown` outcome and require refresh/reconciliation, not automatic replay. Server business validation, current role and tenant authorization remain authoritative. Real UI session/query invalidation remains the next acceptance gate.
+
+
+## Internal sensor visibility evidence
+
+[ADR-0026](adr/ADR-0026-durable-sensor-visibility-episodes.md) and
+[checkpoint 47](47-durable-sensor-visibility.md) add versioned SYS-001 receipt jobs,
+sensor timers/high-water clocks and unique tenant/sensor/basis-sequence episodes.
+Enrollment and exact heartbeat ID/sequence/server-time composite FKs bind evidence;
+basis, detection and optional exact-next-receipt recovery clocks stay separate.
+Each episode owns a low-severity, high-evidence, unknown-device-identity alert and
+sensor incident with independent human disposition. Network device/responder
+keys are not fabricated for a sensor gap. These are internal database contracts;
+existing machine DTOs and frozen browser OpenAPI remain unchanged. MG-053/054/094
+must expose authorized typed network/sensor resource kinds and immutable workflow
+history before dashboard/analyst use. Future timers are scheduled work; finite
+worker reporting includes due/outstanding/failed work separately.

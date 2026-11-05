@@ -24,7 +24,8 @@ class RuleDefinition(Base):
     __table_args__ = (
         UniqueConstraint("rule_id", "version", "spec_sha256", name="uq_rules_digest"),
         CheckConstraint(
-            "rule_id IN ('NET-001','NET-002','NET-003') AND version = 1", name="known_version"
+            "rule_id IN ('NET-001','NET-002','NET-003','SYS-001') AND version = 1",
+            name="known_version",
         ),
         CheckConstraint(
             "spec_sha256 ~ '^[a-f0-9]{64}$' AND octet_length(spec_json) BETWEEN 2 AND 4096",
@@ -40,6 +41,7 @@ class RuleDefinition(Base):
 class RuleTask(LeaseFields, Base):
     __tablename__ = "rule_tasks"
     __table_args__ = (
+        CheckConstraint("rule_id IN ('NET-001','NET-002','NET-003')", name="network_rule"),
         Index(
             "ix_rule_tasks_source_dependency",
             "tenant_id",
@@ -151,6 +153,7 @@ class RuleTask(LeaseFields, Base):
 class RuleEvaluation(Base):
     __tablename__ = "rule_evaluations"
     __table_args__ = (
+        CheckConstraint("rule_id IN ('NET-001','NET-002','NET-003')", name="network_rule"),
         UniqueConstraint(
             "tenant_id",
             "id",
@@ -226,6 +229,7 @@ class RuleEvaluation(Base):
 class NetworkAlert(Base):
     __tablename__ = "network_alerts"
     __table_args__ = (
+        CheckConstraint("rule_id IN ('NET-001','NET-002','NET-003')", name="network_rule"),
         UniqueConstraint("tenant_id", "id", name="uq_alerts_tenant_id"),
         UniqueConstraint(
             "tenant_id",

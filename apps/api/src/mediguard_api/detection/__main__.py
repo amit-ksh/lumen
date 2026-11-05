@@ -1,6 +1,7 @@
-"""Bounded operator-only drain; unsupported rule work remains durable and visible."""
+"""Bounded operator drain and explicit continuous processing of durable rule work."""
 
 import argparse
+import time
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -8,10 +9,11 @@ from datetime import UTC, datetime
 from typing import Never
 from uuid import UUID
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.engine import Engine
 
 from mediguard_api.db import MIGRATION_HEAD, database_engine, transaction
+from mediguard_api.detection.gap_models import HeartbeatGapJob, SensorGapTimer
 from mediguard_api.detection.models import RuleTask
 from mediguard_api.detection.rules import SUPPORTED
 from mediguard_api.detection.worker import run_one
@@ -32,6 +34,7 @@ class BatchResult:
     unsupported_pending: int
     supported_outstanding: int
     failed: int
+    scheduled_timers: int
 
 
 def run_batch(
@@ -41,8 +44,9 @@ def run_batch(
     max_jobs: int = 1000,
     max_tenants: int = 100,
     after: UUID | None = None,
+    queue_offset: int = 0,
 ) -> BatchResult:
-    if not 1 <= max_jobs <= 10_000 or not 1 <= max_tenants <= 1000:
+    if not 1 <= max_jobs <= 10_000 or not 1 <= max_tenants <= 1000 or not 0 <= queue_offset < 4:
         raise ValueError("worker_bounds")
     with transaction(engine) as session:
         if session.scalar(text("SELECT version_num FROM alembic_version")) != MIGRATION_HEAD:
@@ -54,22 +58,35 @@ def run_batch(
     truncated = len(tenants) > max_tenants
     tenants = tenants[:max_tenants]
     actions = 0
+    visited: set[UUID] = set()
+    offsets = {tenant: queue_offset for tenant in tenants}
+    next_after = tenants[-1] if truncated else None
     while actions < max_jobs:
         progress = False
-        for tenant_id in tenants:
+        for index, tenant_id in enumerate(tenants):
             if actions >= max_jobs:
+                # Resume at the first unvisited tenant even when the job budget
+                # is smaller than the selected tenant page.
+                next_after = tenants[index - 1]
                 break
-            outcome = run_one(engine, TenantScope(tenant_id), clock)
+            visited.add(tenant_id)
+            outcome = run_one(
+                engine, TenantScope(tenant_id), clock, queue_offset=offsets[tenant_id]
+            )
+            offsets[tenant_id] = (offsets[tenant_id] + 1) % 4
             if outcome != "idle":
                 actions += 1
                 progress = True
         if not progress:
             break
     totals: Counter[str] = Counter()
+    now = clock()
     with transaction(engine) as session:
         for tenant_id in tenants:
+            if tenant_id not in visited:
+                continue
             supported = RuleTask.rule_id.in_(SUPPORTED) & (RuleTask.rule_version == 1)
-            for model in (EvaluationJob, RuleTask):
+            for model in (EvaluationJob, RuleTask, HeartbeatGapJob, SensorGapTimer):
                 totals["failed"] += (
                     session.scalar(
                         select(func.count())
@@ -85,6 +102,22 @@ def run_batch(
                 )
                 if model is RuleTask:
                     outstanding = outstanding.where(supported)
+                if model is SensorGapTimer:
+                    outstanding = outstanding.where(
+                        or_(model.state == "leased", model.available_at <= now)
+                    )
+                    totals["scheduled"] += (
+                        session.scalar(
+                            select(func.count())
+                            .select_from(model)
+                            .where(
+                                model.tenant_id == tenant_id,
+                                model.state == "pending",
+                                model.available_at > now,
+                            )
+                        )
+                        or 0
+                    )
                 totals["outstanding"] += session.scalar(outstanding) or 0
             totals["unsupported"] += (
                 session.scalar(
@@ -110,12 +143,101 @@ def run_batch(
     return BatchResult(
         status,
         actions,
-        len(tenants),
-        tenants[-1] if truncated else None,
+        len(visited),
+        next_after,
         totals["unsupported"],
         totals["outstanding"],
         totals["failed"],
+        totals["scheduled"],
     )
+
+
+def report(result: BatchResult) -> None:
+    for name in (
+        "status",
+        "actions",
+        "tenants",
+        "unsupported_pending",
+        "supported_outstanding",
+        "failed",
+        "scheduled_timers",
+    ):
+        print(f"{name}: {getattr(result, name)}", flush=True)
+    print("supported_rules[4]: NET-001,NET-002,NET-003,SYS-001", flush=True)
+    print("detection_coverage: partial", flush=True)
+    if result.next_after is not None:
+        print("next_after_tenant:", result.next_after, flush=True)
+
+
+def follow(
+    engine: Engine,
+    clock: Callable[[], datetime],
+    *,
+    max_jobs: int,
+    max_tenants: int,
+    after: UUID | None,
+    poll_seconds: int,
+    sleep: Callable[[float], None] = time.sleep,
+) -> None:
+    cursor, offset, failures = after, 0, 0
+    previous: BatchResult | None = None
+    sweep: Counter[str] = Counter()
+    while True:
+        try:
+            result = run_batch(
+                engine,
+                clock,
+                max_jobs=max_jobs,
+                max_tenants=max_tenants,
+                after=cursor,
+                queue_offset=offset,
+            )
+        except Exception:
+            failures += 1
+            if failures == 1:
+                print("error: worker_unavailable", flush=True)
+                print(
+                    'help: "Restore database readiness and migration; retry is automatic."',
+                    flush=True,
+                )
+            sleep(min(30, 2 ** min(failures - 1, 5)))
+            continue
+        if failures:
+            print("status: worker_reconnected", flush=True)
+            failures, previous = 0, None
+        for name in (
+            "actions",
+            "tenants",
+            "unsupported_pending",
+            "supported_outstanding",
+            "failed",
+            "scheduled_timers",
+        ):
+            sweep[name] += getattr(result, name)
+        cursor = result.next_after
+        if cursor is None:
+            summary = BatchResult(
+                "attention_required"
+                if sweep["failed"]
+                else "work_outstanding"
+                if sweep["supported_outstanding"]
+                else "idle_supported",
+                sweep["actions"],
+                sweep["tenants"],
+                None,
+                sweep["unsupported_pending"],
+                sweep["supported_outstanding"],
+                sweep["failed"],
+                sweep["scheduled_timers"],
+            )
+            if summary.actions or summary != previous:
+                report(summary)
+            previous = summary
+            sweep.clear()
+            # Rotate once per complete traversal, not per page. Otherwise the
+            # page count and queue count can synchronize and starve a queue.
+            offset = (offset + 1) % 4
+            sleep(poll_seconds)
 
 
 class SafeParser(argparse.ArgumentParser):
@@ -123,20 +245,29 @@ class SafeParser(argparse.ArgumentParser):
         # Do not echo arbitrary argument values, DSNs or supplied credentials.
         print("error: worker_usage")
         print(
-            'help: "Use --max-jobs 1..10000, --max-tenants 1..1000, --after-tenant UUID or --help."'
+            'help: "Use --max-jobs 1..10000, --max-tenants 1..1000, --after-tenant UUID, '
+            '--follow, --poll-seconds 1..60 or --help."'
         )
         raise SystemExit(2)
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = SafeParser(
-        description="Drain implemented rule work; report unsupported pending tasks."
-    )
+    parser = SafeParser(description="Process durable network rules and sensor visibility episodes.")
     parser.add_argument("--max-jobs", type=int, default=1000)
     parser.add_argument("--max-tenants", type=int, default=100)
     parser.add_argument("--after-tenant", type=UUID)
+    parser.add_argument(
+        "--follow", action="store_true", help="Continuously visit bounded tenant pages"
+    )
+    parser.add_argument(
+        "--poll-seconds", type=int, default=1, help="Full-traversal polling interval"
+    )
     args = parser.parse_args(argv)
-    if not 1 <= args.max_jobs <= 10_000 or not 1 <= args.max_tenants <= 1000:
+    if (
+        not 1 <= args.max_jobs <= 10_000
+        or not 1 <= args.max_tenants <= 1000
+        or not 1 <= args.poll_seconds <= 60
+    ):
         parser.error("worker_bounds")
     engine = None
     try:
@@ -144,27 +275,32 @@ def main(argv: list[str] | None = None) -> int:
         if settings.database_url is None or settings.ai_enabled:
             raise ValueError("worker_configuration")
         engine = database_engine(settings.database_url.get_secret_value())
+
+        def clock() -> datetime:
+            return datetime.now(UTC)
+
+        if args.follow:
+            follow(
+                engine,
+                clock,
+                max_jobs=args.max_jobs,
+                max_tenants=args.max_tenants,
+                after=args.after_tenant,
+                poll_seconds=args.poll_seconds,
+            )
+            return 0
         result = run_batch(
             engine,
-            lambda: datetime.now(UTC),
+            clock,
             max_jobs=args.max_jobs,
             max_tenants=args.max_tenants,
             after=args.after_tenant,
         )
-        for name in (
-            "status",
-            "actions",
-            "tenants",
-            "unsupported_pending",
-            "supported_outstanding",
-            "failed",
-        ):
-            print(f"{name}: {getattr(result, name)}")
-        print("supported_rules[3]: NET-001,NET-002,NET-003")
-        print("detection_coverage: partial")
-        if result.next_after is not None:
-            print("next_after_tenant:", result.next_after)
+        report(result)
         return 1 if result.failed else 0
+    except KeyboardInterrupt:
+        print("status: worker_stopped", flush=True)
+        return 0
     except Exception:
         print("error: worker_failed")
         print('help: "Check database readiness, migration and queue diagnostics; retry safely."')

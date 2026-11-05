@@ -183,7 +183,7 @@ def test_revisions_and_annotations_cannot_be_cascade_deleted(inventory_env):
             )
 
 
-def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine):
+def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine, monkeypatch):
     engine = raw_pg_engine
     with engine.begin() as connection:
         command.upgrade(migration_config(connection), "0006_demo_seed")
@@ -191,14 +191,17 @@ def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine):
     bundle = generate_bundle(proofs, target)
     now = datetime(2026, 11, 5, tzinfo=UTC)
     scope = TenantScope(TENANT_ID)
-    with transaction(engine) as session:
-        provision_demo(session, bundle, proofs, Passwords(), target, now)
-        before = verify_chain(session, scope)
-        expected = session.scalar(
-            select(DemoSeedRun.bundle_digest).where(
-                DemoSeedRun.tenant_id == TENANT_ID, DemoSeedRun.seed_version == "lab-v1"
+    # Historical seed producer: SYS schedules did not exist in this schema.
+    with monkeypatch.context() as patch:
+        patch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
+        with transaction(engine) as session:
+            provision_demo(session, bundle, proofs, Passwords(), target, now)
+            before = verify_chain(session, scope)
+            expected = session.scalar(
+                select(DemoSeedRun.bundle_digest).where(
+                    DemoSeedRun.tenant_id == TENANT_ID, DemoSeedRun.seed_version == "lab-v1"
+                )
             )
-        )
     with engine.begin() as connection:
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))

@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from mediguard_api.audit.service import AuditAction, AuditActor, AuditMetadata, append_audit
 from mediguard_api.auth.session_service import lock_tenant
+from mediguard_api.detection.gap_queue import schedule_enrollment, schedule_heartbeat
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import CaptureSegment
 from mediguard_api.inventory.service import current_version, find_segment
@@ -249,6 +250,7 @@ def create_sensor(
         prepared_token=prepared_token,
     )
     audit_change(session, scope, actor, "sensor.created", sensor.id, request_id)
+    schedule_enrollment(session, sensor, now)
     return issued
 
 
@@ -408,6 +410,7 @@ def accept_heartbeat(
     sensor.heartbeat_sequence += 1
     session.add(receipt)
     session.flush()
+    schedule_heartbeat(session, sensor, receipt)
     return HeartbeatAck(
         sensor_id=sensor.id, heartbeat_id=payload.heartbeat_id, received_at=now, outcome="accepted"
     )

@@ -45,3 +45,13 @@ External AI disabled by default. Before enabling: record provider/region, review
 ## Privacy incident response
 
 If actual personal/health data is accidentally imported: stop ingestion, restrict access, preserve only minimum incident evidence, notify owner, determine scope and legal/contract duties with counsel, securely remove unauthorized copies and document remediation. Do not make legal notification decisions from this file alone.
+
+
+[Sensor visibility evidence](47-durable-sensor-visibility.md) stores enrollment,
+server receipt/sequence references, gap/recovery/detection times, rule digest,
+declared capture mode/segment and low-severity sensor investigation records.
+These are sensitive operational metadata, not clinical state or device identity.
+No payload, reported device internals or new egress is added. Tenant/access/log
+controls and retained MG-066 deletion/retention requirements apply; none of these
+rows is automatically eligible for external AI. OpenAI credentials may be used
+only if explicitly supplied for this repository and existing AI review gates pass.

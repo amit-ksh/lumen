@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 36 current operations are classified; the browser transport contains the 33 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 42 current operations are classified; the browser transport contains the 33 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -43,13 +43,19 @@ Baseline publication replaces conceptual direct peer PATCH/DELETE with immutable
 
 ## Sensors and ingestion
 
-Registry/token/heartbeat routes are implemented in the [sensor checkpoint](35-sensor-credentials-and-heartbeat.md); Zeek ingestion below is still planned. Added `GET/PATCH /api/v1/sensors/{sensor_id}`. Registry mutations require admin session/Origin/CSRF; rotate/revoke require current version and rationale. Heartbeat requires the separate sensor bearer and per-sensor UUID nonce, returning only a post-commit accepted/duplicate receipt. Contact summaries do not establish capture coverage.
+Registry/token/heartbeat routes are implemented in the [sensor checkpoint](35-sensor-credentials-and-heartbeat.md). Reviewed source/ingestion/completion routes are implemented in checkpoints [40](40-reviewed-source-sessions.md), [42](42-durable-metadata-ingestion.md) and [43](43-source-completion-watermarks.md); native/live registration remains gated. Added `GET/PATCH /api/v1/sensors/{sensor_id}`. Registry mutations require admin session/Origin/CSRF; rotate/revoke require current version and rationale. Heartbeat requires the separate sensor bearer and per-sensor UUID nonce, returning only a post-commit accepted/duplicate receipt. Contact summaries do not establish capture coverage.
 
 - `GET/POST /api/v1/sensors`
 - `POST /api/v1/sensors/{sensor_id}/rotate-token`
 - `POST /api/v1/sensors/{sensor_id}/revoke-token`
 - `POST /api/v1/sensor/heartbeat` (sensor auth; sensor derived from token)
 - `POST /api/v1/ingest/zeek/connections` (sensor auth; bounded batch)
+
+SYS-001 internal timers/receipt jobs and sensor investigation records are
+implemented in [checkpoint 47](47-durable-sensor-visibility.md), with finite and
+continuous operator worker commands. They add no browser endpoint. The event/
+alert/incident routes below remain required MG-053/054/094 work, including both
+network and sensor kinds, complete human lifecycle and manual create/attach.
 
 ## Events, alerts and incidents
 

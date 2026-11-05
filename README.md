@@ -72,9 +72,13 @@ After migration, `python scripts/mg.py worker` runs the finite
 [durable network worker](docs/45-durable-network-evaluation.md). NET-001/002/003
 use stored historical policy and atomically persist real results/evidence.
 [NET-003 windows](docs/46-net003-event-time-windows.md) add admission-time lateness,
-late-anchor promotion, positive snapshots and final fixture watermarks. The command is not a
-continuous service or full detection acceptance. Full workflow/release and the
-retained feature ledger remain open.
+late-anchor promotion, positive snapshots and final fixture watermarks.
+[SYS-001 visibility](docs/47-durable-sensor-visibility.md) adds durable sensor gap/
+recovery episodes and independent human investigation records. Use
+`python scripts/mg.py worker-follow` to continuously process bounded tenant pages,
+due timers and receipt jobs with fair queue rotation and outage backoff. The finite
+`worker` command reports outstanding/failed work and scheduled future timers.
+Full workflow/scenario/capacity/release and the retained feature ledger remain open.
 
 `python scripts/mg.py zeek-verify` runs the [header-only Zeek exercise](docs/41-zeek-header-verification.md), with an exact image/profile, generated inputs and native metadata fixtures. `zeek-replay` is its alias; it does not ingest events or accept an external PCAP/interface. Payload-probe authorization and the failed image vulnerability scan remain gates; live/PCAP source registration stays disabled. These checks do not establish runtime release readiness.
 

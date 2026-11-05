@@ -2,6 +2,41 @@
 
 Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
 
+## Current SYS-001 increment
+
+MG-044 durable sensor gap/recovery and continuous worker implementation is under
+[ADR-0026](adr/ADR-0026-durable-sensor-visibility-episodes.md);
+[checkpoint 47](47-durable-sensor-visibility.md) records exact scope and evidence.
+Migration 0013 preserves 353 original rows in 37 developer tables and the
+private credential bundle. Six real backfill/timer actions produced four episodes
+(three historical recoveries); actual HTTP heartbeat sequence six recovered the
+current gap through the owned continuous worker. All 13 service checks passed.
+Focused 76 PostgreSQL cases plus five final added cases and 13 CLI cases pass;
+Ruff/format 162 files, mypy 95 sources and unchanged API/client drift pass.
+Frontend lint/types/format/production build, 48 client tests, 12 real desktop/
+mobile browser/accessibility cases (44.2s), both locked dependency audits and
+385-file secret scan pass. Candidate full run: 749 passed/two historical seed
+fixture failures (1200.54s); corrected fixtures and both ordering branches pass
+four focused cases. Final complete regression: **752 passed in 1186.40s (19:46)**,
+**456 PostgreSQL / 296 non-PG**, none skipped. API launcher 3588, web 27896,
+continuous worker 392. Final native counts: 14 network events, 45 done tasks,
+42 evaluations, two network alerts/incidents; seven heartbeat receipts/jobs,
+three done timers and six sensor episodes/alerts/incidents, valid audit. The
+fixture sensor's later stale interval is expected when contact stops. Real future deadline delay was 0.574967s; next HTTP contact recovered
+it and old duplicate retained its receipt. Actual developer DB outage/restart
+proved readiness 503→200, same worker reconnection and identical row digests;
+isolated test DB untouched. The first outage probe had a byte/text cursor bug,
+corrected without hiding application errors.
+Final source proof: 35 staged files match verified normalized bytes; 12 old
+migrations, AGENTS, locks, schema and reviewed fixtures unchanged. Source scan
+385 files/zero findings; inventory 391 entries/67 existing local Markdown targets;
+whitespace passes. No private/generated/unrelated work is included. Check Git log
+for the current SYS-001 checkpoint identifier.
+Next dependency: MG-053/054/094 evidence/resource APIs and human investigation
+workflow, then the real light Hugeicons screens. CP6/7 and all remaining full
+scenario/native/live/capacity/restore/release/P1/P2 commitments remain open.
+External AI stays off under AGENTS.md's repository-specific credential policy.
+
 ## Current NET-003 increment
 
 MG-043 and reviewed-fixture MG-031/045/046/047/091/092 are implemented under
@@ -309,10 +344,11 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 
 ## Next issues
 
-Next independent dependencies: MG-044/091 SYS-001 durable gap/recovery episodes,
-then MG-053/054/094 authorized evidence/raw/alert/incident APIs and human workflow.
-NET-001/002/003 reviewed-fixture worker is verified above; full MG-031/090 native/live lifecycle,
-continuous operation and event/alert/incident read/workflow UI remain required.
+Next independent dependencies: MG-053/054/094 authorized evidence/raw/alert/
+incident APIs and human workflow for network and sensor kinds. SYS-001 and the
+continuous local worker are implemented above; full MG-031/090 native/live
+lifecycle, measured operations and event/alert/incident read/workflow UI remain
+required. Remaining sprint and feature commitments are preserved.
 MG-030 payload-sentinel authorization and MG-107/MG-064 image hardening remain
 explicit gates. CP6/7 remain open. Sprint 2 login/inventory is verified, not CP8
 analyst acceptance. Remaining administration, domain/seed/workflow/release and all

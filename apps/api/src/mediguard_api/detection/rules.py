@@ -38,6 +38,21 @@ SPECS: tuple[dict[str, object], ...] = (
         "severity": "medium",
     },
 )
+SYS_SPEC: dict[str, object] = {
+    "rule_id": "SYS-001",
+    "version": 1,
+    "predicate": "server_heartbeat_gap",
+    "threshold_seconds": 180,
+    "strictly_greater": True,
+    "enrollment_grace_seconds": 180,
+    "clock": "server_enrollment_or_receipt",
+    "severity": "low",
+    "evidence_confidence": "high",
+    "device_identity_confidence": "unknown",
+    "recovery": "next_accepted_heartbeat",
+    "human_resolution": "unchanged",
+}
+SPECS = (*SPECS, SYS_SPEC)
 BASELINE_RULES = ("NET-001", "NET-002")
 SUPPORTED = (*BASELINE_RULES, "NET-003")
 

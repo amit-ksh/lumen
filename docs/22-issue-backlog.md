@@ -1,5 +1,14 @@
 # 22 — Implementation Issue Backlog
 
+Current SYS-001 implementation: [checkpoint 47](47-durable-sensor-visibility.md)
+adds MG-044 and sensor MG-045/046/047/091/092 durable schedules, receipt-derived
+historical recovery, unique owned alerts/incidents, preserved human disposition,
+clock/fencing/atomicity/tenant tests and continuous fair processing. Final full
+regression passes 752 cases (456 PostgreSQL); source/build/browser gates pass.
+MG-053/054/094 authorized evidence and human workflows are next. Complete
+scenarios/native/live/capacity/restore/release and all retained scope remain open.
+
+
 NET-003 increment: [checkpoint 46](46-net003-event-time-windows.md) implements the
 reviewed-fixture portions of MG-043/031/045/046/047/091/092: admission-time
 eligibility, rolling anchors, late promotion, retained positive snapshots,

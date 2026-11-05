@@ -53,6 +53,14 @@ Evidence: count, window, tuple, sample event IDs and threshold. Default severity
 
 Trigger: no valid heartbeat within threshold. Set sensor to `stale`; create/update telemetry-gap alert. This means MediGuard may not be receiving telemetry; it does not establish device compromise or failure.
 
+[ADR-0026](adr/ADR-0026-durable-sensor-visibility-episodes.md) implements the
+strict >180-second server-time predicate with enrollment grace, durable timers
+and immutable next-receipt jobs. Worker downtime cannot erase a whole historical
+gap/recovery. One episode per sensor/predecessor sequence owns a low-severity
+signal with high predicate confidence and unknown device identity. Recovery
+preserves human disposition; later gaps create separate episodes. See
+[checkpoint 47](47-durable-sensor-visibility.md) for native and regression evidence.
+
 ## Optional rules (P1)
 
 - DNS query to unapproved synthetic lab domain, only after `dns.log` privacy review.
