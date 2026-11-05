@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 42 current operations are classified; the browser transport contains the 33 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 44 current operations are classified; the browser transport contains the 35 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -53,11 +53,21 @@ Registry/token/heartbeat routes are implemented in the [sensor checkpoint](35-se
 
 SYS-001 internal timers/receipt jobs and sensor investigation records are
 implemented in [checkpoint 47](47-durable-sensor-visibility.md), with finite and
-continuous operator worker commands. They add no browser endpoint. The event/
-alert/incident routes below remain required MG-053/054/094 work, including both
+continuous operator worker commands. They add no browser endpoint. The remaining
+alert/incident routes below are MG-053/054/094 work, including both
 network and sensor kinds, complete human lifecycle and manual create/attach.
 
 ## Events, alerts and incidents
+
+Normalized event list/detail are implemented under
+[ADR-0027](adr/ADR-0027-authorized-evidence-reads.md) and
+[checkpoint 48](48-normalized-event-read-api.md). Analyst/admin cookie authority
+is required; viewer and machine bearer cannot read raw metadata. Closed filters,
+100-row maximum, half-open observed-time bounds and user/tenant/filter-bound
+HMAC cursors apply. Int64 counters and exact decimal milliseconds are strings;
+source/receive/snapshot times and stored historical identity stay separate.
+Raw input and accepted credential references are excluded. Alert/incident
+surfaces and complete human/manual workflow below remain required.
 
 - `GET /api/v1/events`, `GET /api/v1/events/{event_id}`
 - `GET /api/v1/alerts`, `GET /api/v1/alerts/{alert_id}`

@@ -33,7 +33,7 @@ python scripts/mg.py api
 python scripts/mg.py web
 ```
 
-API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0013_sensor_gaps` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Current authentication/inventory/sensor/baseline APIs, seed, login/inventory UI, reviewed source/ingestion/completion, fixture forwarder and NET-001/002/003 worker are implemented. SYS-001 durable gap/recovery and continuous worker are implemented under [checkpoint 47](47-durable-sensor-visibility.md); full workflows remain pending. Same-origin `/api/v1` forwarding is configured. See [state](implementation-state.md), [live workspace](39-live-inventory-workspace.md) and [NET-003 windows](46-net003-event-time-windows.md).
+API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0014_event_browse` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Current authentication/inventory/sensor/baseline APIs, seed, login/inventory UI, reviewed source/ingestion/completion, fixture forwarder and NET-001/002/003 worker are implemented. SYS-001 durable gap/recovery and continuous worker are implemented under [checkpoint 47](47-durable-sensor-visibility.md); full workflows remain pending. Same-origin `/api/v1` forwarding is configured. See [state](implementation-state.md), [live workspace](39-live-inventory-workspace.md) and [NET-003 windows](46-net003-event-time-windows.md).
 
 ## Commands and pending capabilities
 
@@ -50,3 +50,10 @@ Current browser contract tooling: `pnpm api:generate`, read-only `pnpm api:check
 An isolated clean Git checkout of `f7f5627` installed both frozen lockfiles, passed the nine Python tests and built the production web app without the main workspace's `.env`. The same machine/cache was used; this is clean-checkout evidence, not a new-machine or complete demo acceptance. The nested-checkout Next warning only concerned ignoring the outer repository's workspace configuration.
 
 Unit/contract tests cover configuration, safe health errors, reviewed fixture catalogs and bounded metadata normalization. PostgreSQL migration/tenant/auth/audit tests cover current resource modules; real application browser tests supplement the prototype and transport checks. Complete future-resource authorization, detection regression, container release/SBOM and restore remain CP6–9 work. CI configures these current checks, but remote execution remains unverified. Do not replace blocked checks with passing placeholders.
+
+
+[Event metadata checkpoint](48-normalized-event-read-api.md) adds analyst/admin
+list/detail, 44 total/35 browser operations and index-only migration 0014.
+Use explicit `db-migrate` before restarting API/worker at the new head; startup
+never changes the schema. Native upgrade preservation and real-role reads are
+recorded in that checkpoint. Full event/alert/incident workflow UI remains open.

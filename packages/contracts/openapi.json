@@ -351,6 +351,33 @@
         "title": "BatchReceipt",
         "type": "object"
       },
+      "Candidate": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "mapping_id": {
+            "format": "uuid",
+            "title": "Mapping Id",
+            "type": "string"
+          },
+          "mapping_revision_id": {
+            "format": "uuid",
+            "title": "Mapping Revision Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mapping_id",
+          "mapping_revision_id",
+          "device_id"
+        ],
+        "title": "Candidate",
+        "type": "object"
+      },
       "CaptureMode": {
         "enum": [
           "fixture",
@@ -768,6 +795,681 @@
           "request_id"
         ],
         "title": "ErrorEnvelope",
+        "type": "object"
+      },
+      "EventDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Id"
+          },
+          "baseline_reason": {
+            "enum": [
+              "identity_unresolved",
+              "missing",
+              "active",
+              "expired",
+              "retired",
+              "not_yet_effective"
+            ],
+            "title": "Baseline Reason",
+            "type": "string"
+          },
+          "baseline_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Revision Id"
+          },
+          "candidate_count_lower_bound": {
+            "maximum": 101.0,
+            "minimum": 0.0,
+            "title": "Candidate Count Lower Bound",
+            "type": "integer"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "maxItems": 100,
+            "title": "Candidates",
+            "type": "array"
+          },
+          "candidates_truncated": {
+            "title": "Candidates Truncated",
+            "type": "boolean"
+          },
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "clock_basis": {
+            "const": "registered_fixture",
+            "title": "Clock Basis",
+            "type": "string"
+          },
+          "connection_state": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection State"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "duration_ms": {
+            "anyOf": [
+              {
+                "maxLength": 242,
+                "pattern": "^(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Ms"
+          },
+          "event_fingerprint": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Event Fingerprint",
+            "type": "string"
+          },
+          "fingerprint_version": {
+            "const": 1,
+            "title": "Fingerprint Version",
+            "type": "integer"
+          },
+          "fixture_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Fixture Id",
+            "type": "string"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "History"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "enum": [
+              "static_ip",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "identity_status": {
+            "enum": [
+              "resolved",
+              "unknown",
+              "ambiguous"
+            ],
+            "title": "Identity Status",
+            "type": "string"
+          },
+          "ip_proto": {
+            "anyOf": [
+              {
+                "maximum": 255.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ip Proto"
+          },
+          "local_orig": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Orig"
+          },
+          "local_resp": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Local Resp"
+          },
+          "mapping_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Id"
+          },
+          "mapping_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Revision Id"
+          },
+          "missed_bytes": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Missed Bytes"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "origin_bytes": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Bytes"
+          },
+          "origin_ip": {
+            "format": "ipvanyaddress",
+            "title": "Origin Ip",
+            "type": "string"
+          },
+          "origin_ip_bytes": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Ip Bytes"
+          },
+          "origin_packets": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin Packets"
+          },
+          "origin_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Origin Port",
+            "type": "integer"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "responder_ip": {
+            "format": "ipvanyaddress",
+            "title": "Responder Ip",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "response_bytes": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Bytes"
+          },
+          "response_ip_bytes": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Ip Bytes"
+          },
+          "response_packets": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Response Packets"
+          },
+          "schema_version": {
+            "const": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "service": {
+            "title": "Service",
+            "type": "null"
+          },
+          "snapshot_at": {
+            "format": "date-time",
+            "title": "Snapshot At",
+            "type": "string"
+          },
+          "source_event_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Source Event Id",
+            "type": "string"
+          },
+          "source_session_id": {
+            "format": "uuid",
+            "title": "Source Session Id",
+            "type": "string"
+          },
+          "source_type": {
+            "const": "fixture",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "stable_record_key": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Stable Record Key",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp",
+              "icmp",
+              "unknown"
+            ],
+            "title": "Transport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "observed_at",
+          "received_at",
+          "snapshot_at",
+          "source_type",
+          "clock_basis",
+          "fixture_id",
+          "sensor_id",
+          "capture_segment_id",
+          "source_session_id",
+          "origin_ip",
+          "responder_ip",
+          "origin_port",
+          "responder_port",
+          "transport",
+          "connection_state",
+          "time_quality",
+          "identity_status",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "baseline_reason",
+          "schema_version",
+          "fingerprint_version",
+          "source_event_id",
+          "stable_record_key",
+          "event_fingerprint",
+          "mapping_id",
+          "mapping_revision_id",
+          "baseline_id",
+          "baseline_revision_id",
+          "candidate_count_lower_bound",
+          "candidates_truncated",
+          "candidates",
+          "service",
+          "duration_ms",
+          "origin_bytes",
+          "response_bytes",
+          "origin_packets",
+          "response_packets",
+          "origin_ip_bytes",
+          "response_ip_bytes",
+          "missed_bytes",
+          "history",
+          "local_orig",
+          "local_resp",
+          "ip_proto"
+        ],
+        "title": "EventDetail",
+        "type": "object"
+      },
+      "EventPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/EventSummary"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "EventPage",
+        "type": "object"
+      },
+      "EventSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_reason": {
+            "enum": [
+              "identity_unresolved",
+              "missing",
+              "active",
+              "expired",
+              "retired",
+              "not_yet_effective"
+            ],
+            "title": "Baseline Reason",
+            "type": "string"
+          },
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "clock_basis": {
+            "const": "registered_fixture",
+            "title": "Clock Basis",
+            "type": "string"
+          },
+          "connection_state": {
+            "anyOf": [
+              {
+                "maxLength": 8,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection State"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "fixture_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Fixture Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "enum": [
+              "static_ip",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "identity_status": {
+            "enum": [
+              "resolved",
+              "unknown",
+              "ambiguous"
+            ],
+            "title": "Identity Status",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "origin_ip": {
+            "format": "ipvanyaddress",
+            "title": "Origin Ip",
+            "type": "string"
+          },
+          "origin_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Origin Port",
+            "type": "integer"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "responder_ip": {
+            "format": "ipvanyaddress",
+            "title": "Responder Ip",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "snapshot_at": {
+            "format": "date-time",
+            "title": "Snapshot At",
+            "type": "string"
+          },
+          "source_session_id": {
+            "format": "uuid",
+            "title": "Source Session Id",
+            "type": "string"
+          },
+          "source_type": {
+            "const": "fixture",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp",
+              "icmp",
+              "unknown"
+            ],
+            "title": "Transport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "observed_at",
+          "received_at",
+          "snapshot_at",
+          "source_type",
+          "clock_basis",
+          "fixture_id",
+          "sensor_id",
+          "capture_segment_id",
+          "source_session_id",
+          "origin_ip",
+          "responder_ip",
+          "origin_port",
+          "responder_port",
+          "transport",
+          "connection_state",
+          "time_quality",
+          "identity_status",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "baseline_reason"
+        ],
+        "title": "EventSummary",
         "type": "object"
       },
       "Health": {
@@ -5877,6 +6579,508 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "operationId": "events_api_v1_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sensor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sensor Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capture_segment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capture Segment Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "source_session_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Session Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin_ip",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "ipvanyaddress",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin Ip"
+            }
+          },
+          {
+            "in": "query",
+            "name": "responder_ip",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "ipvanyaddress",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responder Ip"
+            }
+          },
+          {
+            "in": "query",
+            "name": "transport",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tcp",
+                    "udp",
+                    "icmp",
+                    "unknown"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Transport"
+            }
+          },
+          {
+            "in": "query",
+            "name": "identity_status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "resolved",
+                    "unknown",
+                    "ambiguous"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Identity Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "time_quality",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "normal",
+                    "skew_suspected"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Time Quality"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Events",
+        "tags": [
+          "normalized metadata"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/events/{event_id}": {
+      "get": {
+        "operationId": "event_detail_api_v1_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Event Detail",
+        "tags": [
+          "normalized metadata"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
           "session": "none"
         }
       }

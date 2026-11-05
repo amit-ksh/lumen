@@ -2,6 +2,46 @@
 
 Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
 
+## Current normalized metadata read increment
+
+MG-053/094 event prerequisite is implemented under
+[ADR-0027](adr/ADR-0027-authorized-evidence-reads.md);
+[checkpoint 48](48-normalized-event-read-api.md) records scope and actual evidence.
+Current analyst/admin-only list/detail uses bounded exact metadata, historical
+identity/candidate refs, scoped HMAC cursors, closed filters, rate budgets and
+transaction-local SQL deadline. Viewer/bearer/foreign access, revocation, expiry,
+precision, UTC overflow, candidate truncation and rollback are covered. No raw
+packet/Zeek input, credential refs or inferred service is exposed. No event UI
+or alert/incident workflow completion is claimed.
+
+Migration 0014 adds one index; exact 405-row/43-table and private bundle preservation
+verified on the actual developer DB before new logins. Native API proves viewer
+denial and analyst pagination of all 14 original events, then logout denial.
+Final API launcher 16820, worker 21176; web was paused for the final build and
+restored as launcher 11084. All 13 doctor/service checks pass. Generated schema
+has 44 operations/35 browser operations; all old 42 operations/64 schemas are unchanged.
+Ruff/format 170 files, mypy 100 sources, 53 client cases, schema drift and frontend
+lint/types/format/build pass. Focused initial 54 cases, expanded 29 event cases,
+14 malformed queries and one ambiguity cap pass in separate overlapping runs.
+Candidate full run: 790 pass/one wire-harness failure (1206.89s), exposing old
+33-operation coverage. Added real source/ingestion event request/response cases;
+unchanged every-operation assertion now checks 35 operations/70 pairs. Final
+focused event/wire/pagination/schema gate: 47 pass in 75.21s; cursor/filter gate:
+8 pass in 1.50s. Diagnostic found seven fractional time digits were truncated;
+server and browser now reject unsupported precision. Final client gate 53 pass;
+actual desktop/mobile browser/accessibility 12 pass in 38.8s with cleanup. Final
+complete regression: **794 passed in 1298.25s (21:38)**, **490 PostgreSQL /
+304 non-PG**, none skipped. API wheel bytes match 76 sources; both locked audits pass.
+Source scan 395 text files/zero findings; inventory 401 entries and 69 local
+Markdown targets exist. Final staged proof: 36 files match verified normalized
+bytes; 13 previous migrations, AGENTS, locks and reviewed fixtures unchanged;
+42 previous operations/64 schemas preserved, only two new event GETs. No private,
+unrelated or generated runtime artifact is included. Check Git log for this
+checkpoint identifier. External AI remains off.
+Next: complete typed network/sensor alert/incident evidence and human/manual
+create/attach/notes/history/status/reopen/assignment, then real light Hugeicons
+screens. All roadmap features and existing external gates remain required.
+
 ## Current SYS-001 increment
 
 MG-044 durable sensor gap/recovery and continuous worker implementation is under
@@ -344,9 +384,10 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 
 ## Next issues
 
-Next independent dependencies: MG-053/054/094 authorized evidence/raw/alert/
-incident APIs and human workflow for network and sensor kinds. SYS-001 and the
-continuous local worker are implemented above; full MG-031/090 native/live
+Next independent dependencies: MG-053/054/094 authorized alert/incident evidence
+and human workflow for network and sensor kinds. Normalized event reads are
+implemented above; full event UI and field-level evidence acceptance remain.
+SYS-001 and the continuous local worker are implemented above; full MG-031/090 native/live
 lifecycle, measured operations and event/alert/incident read/workflow UI remain
 required. Remaining sprint and feature commitments are preserved.
 MG-030 payload-sentinel authorization and MG-107/MG-064 image hardening remain

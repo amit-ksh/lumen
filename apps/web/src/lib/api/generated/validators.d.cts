@@ -121,6 +121,14 @@ export function request_publish_api_v1_devices__device_id__baseline_revisions_po
 export function response_publish_api_v1_devices__device_id__baseline_revisions_post(
   value: unknown,
 ): boolean;
+export function request_events_api_v1_events_get(value: unknown): boolean;
+export function response_events_api_v1_events_get(value: unknown): boolean;
+export function request_event_detail_api_v1_events__event_id__get(
+  value: unknown,
+): boolean;
+export function response_event_detail_api_v1_events__event_id__get(
+  value: unknown,
+): boolean;
 export function request_sensors_api_v1_sensors_get(value: unknown): boolean;
 export function response_sensors_api_v1_sensors_get(value: unknown): boolean;
 export function request_create_sensor_api_v1_sensors_post(

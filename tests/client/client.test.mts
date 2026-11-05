@@ -4,6 +4,7 @@ import { ApiFailure, BrowserApi } from "../../apps/web/src/lib/api/client.ts";
 import type { FailureCode } from "../../apps/web/src/lib/api/client.ts";
 import {
   deferred,
+  eventMetadata,
   devices,
   fakeFetch,
   id,
@@ -98,6 +99,18 @@ test("request paths and query are typed, validated and encoded", async () => {
     failure("invalid_request", "not_sent"),
   );
   assert.equal(fake.calls.length, 1);
+});
+
+test("event time filters reject submicrosecond precision before sending", async () => {
+  const fake = fakeFetch(() => json({ items: [], next_cursor: null }));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await assert.rejects(
+    api.request("events_api_v1_events_get", {
+      query: { observed_from: "2026-11-05T00:00:00.1234567Z" },
+    }),
+    failure("invalid_request", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 0);
 });
 
 for (const [status, code] of [
@@ -437,4 +450,64 @@ test("a synchronous abort still observes and redacts the rejected fetch promise"
     }),
     failure("aborted", "unknown"),
   );
+});
+
+test("normalized metadata preserves int64 counters, decimals and distinct precise timestamps", async () => {
+  const expected = eventMetadata();
+  const fake = fakeFetch((_, __, index) =>
+    json(index === 0 ? session() : expected),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request(me, {});
+  const result = await api.request(
+    "event_detail_api_v1_events__event_id__get",
+    { path: { event_id: id } },
+  );
+  assert.deepEqual(result, expected);
+  assert.equal(result.origin_bytes, "9223372036854775807");
+  assert.notEqual(result.observed_at, result.received_at);
+  assert.equal(
+    new Headers(fake.calls[1].init.headers).get("x-csrf-token"),
+    null,
+  );
+});
+
+for (const invalid of [
+  { ...eventMetadata(), origin_bytes: Number("9223372036854775807") },
+  { ...eventMetadata(), accepted_credential_id: id },
+]) {
+  test("metadata transport rejects rounded counters and unreviewed credential fields", async () => {
+    const fake = fakeFetch(() => json(invalid));
+    await assert.rejects(
+      new BrowserApi({ fetch: fake.fetcher }).request(
+        "event_detail_api_v1_events__event_id__get",
+        { path: { event_id: id } },
+      ),
+      failure("invalid_response"),
+    );
+  });
+}
+
+test("event query encodes exact source times and refuses a tenant override before transport", async () => {
+  const fake = fakeFetch(() => json({ items: [], next_cursor: null }));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const at = "2026-11-05T00:00:00.123456Z";
+  await api.request("events_api_v1_events_get", {
+    query: { observed_from: at, limit: 100 },
+  });
+  assert.equal(
+    new URL(fake.calls[0].url, "http://localhost").searchParams.get(
+      "observed_from",
+    ),
+    at,
+  );
+  const unexpected = { query: { tenant_id: id } };
+  await assert.rejects(
+    async () => {
+      // @ts-expect-error Tenant authority is not an event filter.
+      await api.request("events_api_v1_events_get", unexpected);
+    },
+    failure("invalid_request", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 1);
 });

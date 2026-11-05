@@ -6,9 +6,11 @@ import subprocess
 from datetime import timedelta
 
 import pytest
+from mediguard_contracts.fixture_catalog import approved_fixtures
 
 from tests.conftest import ROOT
 from tests.integration.auth_support import mutation_headers
+from tests.integration.test_ingestion import body as ingest_body
 
 pytestmark = pytest.mark.postgres
 
@@ -181,6 +183,27 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         },
     )
     sensor_path = {"sensor_id": issued["sensor"]["id"]}
+    descriptor = approved_fixtures()[0]
+    machine_headers = {"Authorization": "Bearer " + issued["token"]}
+    source = env.auth.client.post(
+        "/api/v1/sensor/source-sessions",
+        headers=machine_headers,
+        json={
+            "mode": "fixture",
+            "fixture_id": descriptor.fixture_id,
+            "manifest_sha256": descriptor.manifest_sha256,
+            "content_sha256": descriptor.content_sha256,
+        },
+    )
+    assert source.status_code == 200
+    ingested = env.auth.client.post(
+        "/api/v1/ingest/zeek/connections",
+        headers=machine_headers,
+        json=ingest_body(source.json()["source"]),
+    )
+    assert ingested.status_code == 200 and ingested.json()["accepted_count"] == 1
+    event_page = call("GET", "/api/v1/events", query={"limit": 1})
+    call("GET", "/api/v1/events/{event_id}", path={"event_id": event_page["items"][0]["id"]})
     call("GET", "/api/v1/sensors", query={"limit": 1})
     call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
     sensor = call(
@@ -214,7 +237,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         for op in entry.values()
         if op["x-mediguard-client"]["browser"]
     }
-    assert seen == expected and len(rows) == 66
+    assert seen == expected and len(rows) == 70
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -227,4 +250,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 66" in result.stdout
+    assert "wire_contracts_validated: 70" in result.stdout

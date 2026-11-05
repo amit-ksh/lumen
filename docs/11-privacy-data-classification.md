@@ -55,3 +55,11 @@ No payload, reported device internals or new egress is added. Tenant/access/log
 controls and retained MG-066 deletion/retention requirements apply; none of these
 rows is automatically eligible for external AI. OpenAI credentials may be used
 only if explicitly supplied for this repository and existing AI review gates pass.
+
+
+[Normalized event access](48-normalized-event-read-api.md) is analyst/admin only.
+It exposes existing approved synthetic operational facts, exact time/counters and
+stored historical identity references, not original input or credentials. Viewer
+alert summaries must not reuse this raw-detail DTO. Cursor signatures are scoped
+pagination proofs, not authorization credentials. Reads do not enable AI egress;
+existing metadata sensitivity, retention and deployment review gates still apply.

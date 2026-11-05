@@ -122,3 +122,15 @@ are not backlog. Native HTTP/continuous service is local correctness evidence,
 not production latency, full multi-tenant saturation or trusted clock assurance.
 Missing facts retain retry/failed work; production diagnostics, retention, backup,
 restricted DB roles, full resource UI and independent review remain required.
+
+
+Normalized event read update: R-003/R-006/R-016/R-022/R-024/R-026/R-027/R-028
+remain **open**. [Checkpoint 48](48-normalized-event-read-api.md) adds explicit
+analyst/admin role and tenant queries, no credential/raw-input projection,
+exact numeric text, original-time identity and bounded missing/truncated evidence.
+HMAC cursors bind current actor/filter context; SQL deadlines/rate budgets and
+actual timeout rollback/role revoke tests reduce availability/exposure risk.
+Live keyset pages are not a repeatable snapshot; refresh for new earlier-position
+records. Production saturation/pools/privileges, full field-level evidence APIs,
+UI, deployed proxy and independent review remain required. No zero-error or
+clinical guarantee follows from the small native lab or passing focused cases.

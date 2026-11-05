@@ -93,6 +93,28 @@ def require_admin(context: Authenticated) -> AuthContext:
 Administrator = Annotated[AuthContext, Depends(require_admin)]
 
 
+def require_analyst(context: Authenticated) -> AuthContext:
+    if context.identity.user.role not in {Role.ADMIN, Role.ANALYST}:
+        raise ApiError(403, "forbidden", "Analyst role required")
+    return context
+
+
+Analyst = Annotated[AuthContext, Depends(require_analyst)]
+
+
+def metadata_read_budget(request: Request, context: AuthContext) -> None:
+    assert context.runtime.proofs is not None
+    consume_budgets(
+        cast(Engine, request.app.state.engine),
+        context.runtime.proofs,
+        [
+            (f"metadata-user:{context.identity.scope.tenant_id}:{context.identity.user.id}", 120),
+            (f"metadata-tenant:{context.identity.scope.tenant_id}", 600),
+        ],
+        context.runtime.clock(),
+    )
+
+
 def admin_mutation_budget(request: Request, context: AuthContext) -> None:
     assert context.runtime.proofs is not None
     consume_budgets(

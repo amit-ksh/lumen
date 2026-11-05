@@ -146,3 +146,18 @@ existing machine DTOs and frozen browser OpenAPI remain unchanged. MG-053/054/09
 must expose authorized typed network/sensor resource kinds and immutable workflow
 history before dashboard/analyst use. Future timers are scheduled work; finite
 worker reporting includes due/outstanding/failed work separately.
+
+
+## Authorized normalized event views
+
+[ADR-0027](adr/ADR-0027-authorized-evidence-reads.md) and
+[checkpoint 48](48-normalized-event-read-api.md) define analyst/admin-only event
+summary/detail and a maximum-100-row page. Counter and exact decimal fields are
+bounded strings; observed/received/snapshot times are distinct. Selected identity,
+mapping, baseline and bounded candidate references retain their original meaning.
+No accepted credential reference or original raw input is exposed. Closed filters
+use timezone-aware timestamps with at most six fractional digits and half-open
+bounds. HMAC cursor positions bind tenant/user/purpose/filters but grant no
+permission. GETs recheck current session/role and use hash-only rate budgets and
+transaction-local SQL deadlines. Viewer alert summaries must not reuse the raw
+metadata DTO. Human/manual workflow contracts remain required before full UI.

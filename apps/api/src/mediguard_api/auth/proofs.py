@@ -53,3 +53,8 @@ class SessionProofs:
 
     def budget_key(self, label: str) -> str:
         return self._mac(b"auth-rate", label.encode("utf-8")).hex()
+
+    def cursor_signature(self, content: bytes) -> str:
+        if len(content) > 1024:
+            raise ValueError("cursor_bounds")
+        return self._mac(b"resource-cursor", content).hex()

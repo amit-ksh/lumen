@@ -1,5 +1,13 @@
 # Traceability Matrix
 
+Normalized metadata: [checkpoint 48](48-normalized-event-read-api.md),
+`test_event_reads.py`, `test_pagination.py`, expanded browser wire/client cases
+and migration 0014 extend FR-007/008/014/015/019 and NFR-002/003/004/006 with
+analyst-only tenant reads, exact strings/clocks, historical candidates, bounded
+queries/cursors/rates, role/session negatives and native preservation. Full
+alert/incident/manual workflow, UI and release acceptance remain open.
+
+
 SYS-001: [checkpoint 47](47-durable-sensor-visibility.md),
 `test_sensor_gaps.py`, `test_worker_cli.py` and historical foundation tests extend
 FR-006/007/013/014/018/019/020 and NFR-002/003/004/010/012 with exact grace/threshold,

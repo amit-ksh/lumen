@@ -155,6 +155,20 @@ export const browserOperations = {
     session: "none",
     status: 201,
   },
+  events_api_v1_events_get: {
+    path: "/api/v1/events",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  event_detail_api_v1_events__event_id__get: {
+    path: "/api/v1/events/{event_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   sensors_api_v1_sensors_get: {
     path: "/api/v1/sensors",
     method: "GET",
@@ -357,6 +371,16 @@ export interface Inputs {
       operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["requestBody"]
     >["content"]["application/json"];
   };
+  events_api_v1_events_get: {
+    query?: NonNullable<
+      operations["events_api_v1_events_get"]["parameters"]["query"]
+    >;
+  };
+  event_detail_api_v1_events__event_id__get: {
+    path: NonNullable<
+      operations["event_detail_api_v1_events__event_id__get"]["parameters"]["path"]
+    >;
+  };
   sensors_api_v1_sensors_get: {
     query?: NonNullable<
       operations["sensors_api_v1_sensors_get"]["parameters"]["query"]
@@ -448,6 +472,8 @@ export interface Outputs {
   current_api_v1_devices__device_id__baseline_get: operations["current_api_v1_devices__device_id__baseline_get"]["responses"][200]["content"]["application/json"];
   history_api_v1_devices__device_id__baseline_revisions_get: operations["history_api_v1_devices__device_id__baseline_revisions_get"]["responses"][200]["content"]["application/json"];
   publish_api_v1_devices__device_id__baseline_revisions_post: operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["responses"][201]["content"]["application/json"];
+  events_api_v1_events_get: operations["events_api_v1_events_get"]["responses"][200]["content"]["application/json"];
+  event_detail_api_v1_events__event_id__get: operations["event_detail_api_v1_events__event_id__get"]["responses"][200]["content"]["application/json"];
   sensors_api_v1_sensors_get: operations["sensors_api_v1_sensors_get"]["responses"][200]["content"]["application/json"];
   create_sensor_api_v1_sensors_post: operations["create_sensor_api_v1_sensors_post"]["responses"][201]["content"]["application/json"];
   sensor_detail_api_v1_sensors__sensor_id__get: operations["sensor_detail_api_v1_sensors__sensor_id__get"]["responses"][200]["content"]["application/json"];

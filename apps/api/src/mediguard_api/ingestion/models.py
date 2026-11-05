@@ -194,6 +194,7 @@ class NetworkEvent(Base):
             )
         ),
         Index("ix_events_tenant_source", "tenant_id", "source_session_id", "id"),
+        Index("ix_events_tenant_observed", "tenant_id", "observed_at", "id"),
         Index("ix_events_tenant_device_time", "tenant_id", "device_id", "observed_at", "id"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)

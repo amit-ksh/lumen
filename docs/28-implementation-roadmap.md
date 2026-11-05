@@ -63,6 +63,13 @@ RBAC: viewer reads approved inventory/sensor summaries/alerts/incidents; analyst
 
 Add explicit source-session, user lifecycle, mapping revision, settings allowlist, incident create/attach/reopen/assignment and inventory archive endpoints under MG-090/094. Baseline publish/retire creates immutable revisions. Audit verification GET is read-only; a verification job uses POST. No endpoint or UI offers device control.
 
+[Normalized event reads](48-normalized-event-read-api.md) implement the first
+MG-053/094 evidence dependency with analyst/admin role enforcement, bounded
+historical facts, exact numeric text and scoped cursor pagination. This does
+not complete alert/incident evidence or the full manual/human workflow. Typed
+network/sensor refs and all retained create/attach/notes/status/reopen/assignment
+commitments remain required before analyst UI acceptance.
+
 ## Full retained feature ledger
 
 | Existing commitment | Issues / checkpoint | Preserved gate |

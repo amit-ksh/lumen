@@ -1,5 +1,14 @@
 # 22 — Implementation Issue Backlog
 
+Current event evidence prerequisite: [checkpoint 48](48-normalized-event-read-api.md)
+implements MG-053/094 normalized event list/detail with analyst role, tenant,
+precision/history, bounded cursor/filter/SQL and actual native API evidence.
+Final full regression passes 794 cases (490 PostgreSQL); all-operation wire,
+client and real application browser gates pass.
+Next are typed network/sensor alert/incident evidence and complete human/manual
+workflows; no roadmap feature is removed or considered complete by these reads.
+
+
 Current SYS-001 implementation: [checkpoint 47](47-durable-sensor-visibility.md)
 adds MG-044 and sensor MG-045/046/047/091/092 durable schedules, receipt-derived
 historical recovery, unique owned alerts/incidents, preserved human disposition,

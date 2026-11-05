@@ -13,7 +13,7 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 | 2 — Auth/inventory | Backend plus real login/inventory browser increment verified | Mapping publication, users/sensor credential administration and complete lifecycle UI |
 | 3 — Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and continuous sensor gap/recovery implemented | Payload authorization/image hardening, full native/live lifecycle and measured operations acceptance |
 | 4 — Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots and grouping implemented | Complete native/scenario/capacity and API/UI acceptance |
-| 5 — Dashboard/workflow | Light Hugeicons mockup and live inventory/configuration/contact UI verified | Overview, events/alerts/incidents, approval/audit/settings workflow and full UI acceptance |
+| 5 — Dashboard/workflow | Light Hugeicons mockup and live inventory/configuration/contact UI verified | Authorized normalized event APIs implemented; overview, event/alert/incident UI, approval/audit/settings and full workflow acceptance remain |
 | 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
 | 7 — AI | Planned, off by default | Evidence/egress/provider/injection and review flow gates |
 | 8+ — Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
