@@ -31,6 +31,16 @@ Simulator creates benign, fictional network behaviour to exercise ingestion/dete
 
 Each scenario needs stable ID, input fixture, expected event count, expected alerts/non-alerts and cleanup. No external networks or real captures. Review generated fixtures before committing.
 
+Nine reviewed metadata inputs now cover normal/new-peer/new-port/failure/unknown
+and replay/time boundary cases in the real ingestion/worker regression under
+[checkpoint 46](46-net003-event-time-windows.md). Their exact configuration,
+record/group/match counts and near misses are in the
+[fixture profile](../data/fixtures/metadata-v1/README.md). Source/package copies are
+byte-verified; they are hand-authored metadata, not native Zeek/captured traffic.
+Native forwarding of the failure fixture produces actual NET-003 evidence and
+idempotent repeat. SCN-005 SYS timers, full SCN-009/010 workflow/runner, native/live,
+complete scenarios and measured 1,000-event/release acceptance remain required.
+
 The [initial seed](36-demo-seed.md) now provides these three profiles/mappings with stable IDs, users and fixture sensor. It creates no scenario traffic, heartbeat or alert. Configuration epoch covers the supplied metadata fixtures; future baseline phases/runner clocks must remain explicit. Scenario catalogue acceptance still requires actual ingestion/rule/worker implementation and replay evidence.
 
 ## Demo script

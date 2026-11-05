@@ -69,9 +69,10 @@ source and release gates remain open. Install all workspace packages with
 `uv sync --locked --all-packages` after checkout updates.
 
 After migration, `python scripts/mg.py worker` runs the finite
-[durable network worker](docs/45-durable-network-evaluation.md). NET-001/002 use
-stored historical policy and atomically persist real results/evidence; unsupported
-NET-003 work remains pending and is reported explicitly. The command is not a
+[durable network worker](docs/45-durable-network-evaluation.md). NET-001/002/003
+use stored historical policy and atomically persist real results/evidence.
+[NET-003 windows](docs/46-net003-event-time-windows.md) add admission-time lateness,
+late-anchor promotion, positive snapshots and final fixture watermarks. The command is not a
 continuous service or full detection acceptance. Full workflow/release and the
 retained feature ledger remain open.
 

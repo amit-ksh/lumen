@@ -1,0 +1,20 @@
+{
+  "fixture_id": "metadata-v1-failure-near-misses",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional L3/L4 metadata; not Zeek-generated, captured traffic or clinical behavior.",
+  "zeek_version": null,
+  "input": "failure-near-misses.jsonl",
+  "stable_record_keys": [
+    "failure-near-misses-001",
+    "failure-near-misses-002",
+    "failure-near-misses-003",
+    "failure-near-misses-004",
+    "failure-near-misses-005",
+    "failure-near-misses-006",
+    "failure-near-misses-007",
+    "failure-near-misses-008",
+    "failure-near-misses-009"
+  ],
+  "expected_events": 9,
+  "contains_payload": false
+}

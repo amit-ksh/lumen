@@ -38,6 +38,14 @@ Historical fixture replay uses its registered synthetic clock and recorded compl
 
 An eligible late insertion recomputes the existing anchor's count under the same evaluation identity; a stored near-miss is not a permanent skip marker. Serialize affected tuple evaluation, preserve emitted positive evidence snapshots, and finalize anchors at the watermark. Grouped alerts retain the union of qualifying match evidence so permitted arrival permutations converge. Test this explicitly before MG-043 is accepted.
 
+[ADR-0025](ADR-0025-net003-event-time-and-positive-snapshots.md) makes that clock
+scope and finalization protocol explicit: independent registered source epochs
+have independent rolling counters; grouping keys are unchanged. Admission
+precedes workers, equal timestamps all count, stable keys order bounded witnesses,
+positive snapshots remain, and finalization waits for already-admitted event work.
+The [NET-003 checkpoint](../46-net003-event-time-windows.md) records the current
+reviewed-fixture evidence and remaining live/scenario/operations acceptance.
+
 Alert grouping is separate from rule predicates. Version 1 groups matching network alerts only by tenant, mapped device, responder tuple, rule version and five-minute UTC grouping bucket. Each match/evaluation remains referenced; first/last source time and evidence count update without deleting history. Network incidents group those related alerts in the same bucket; SYS gaps have their own sensor episode. New evidence does not change human-resolved status; a new episode can form a new linked incident. Baseline edits preserve old alerts.
 
 SYS-001 uses server time: never-seen sensor is `unknown` until enrollment grace expires; `recent → stale` at age strictly greater than 180 seconds creates one unique gap episode. Recovery records an end, preserves alert/history and does not resolve an analyst incident. A later gap is a new episode. Timer execution is durable and safe with multiple workers.

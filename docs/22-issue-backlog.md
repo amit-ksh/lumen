@@ -1,10 +1,18 @@
 # 22 — Implementation Issue Backlog
 
-Durable network increment: [checkpoint 45](45-durable-network-evaluation.md)
-implements the current network portion of MG-012/041/042/045/046/047 and MG-091/092
+NET-003 increment: [checkpoint 46](46-net003-event-time-windows.md) implements the
+reviewed-fixture portions of MG-043/031/045/046/047/091/092: admission-time
+eligibility, rolling anchors, late promotion, retained positive snapshots,
+five-witness evidence and receipt-bound finalization. Native reviewed forwarding
+produces real positives and idempotent replay. MG-044 SYS episodes are next;
+continuous operation, complete source/native/scenario/analyst/admin UI, measured
+MG-093/099 capacity/recovery and release remain open. All retained scope applies.
+
+Earlier durable network increment: [checkpoint 45](45-durable-network-evaluation.md)
+implemented the initial network portion of MG-012/041/042/045/046/047 and MG-091/092
 with migration, frozen rule tasks, original policy predicates, fenced recovery and
-atomic evidence/alerts/incidents/audit. MG-043/044 handlers are still required;
-unsupported NET-003 event/finalization tasks stay pending. Full MG-031 scenarios,
+atomic evidence/alerts/incidents/audit. NET-003 pending at that checkpoint is now
+implemented above; MG-044 remains required. Full MG-031 scenarios,
 MG-053/054/094 resource workflows/UI, continuous operation and MG-093/099/067
 capacity/recovery/release acceptance remain open. Whole sprints are not complete.
 

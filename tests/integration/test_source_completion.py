@@ -21,6 +21,7 @@ from tests.integration.auth_support import mutation_headers
 from tests.integration.sensor_support import bearer, heartbeat_body
 from tests.integration.test_ingestion import RAW, body, row, send
 from tests.integration.test_source_sessions import another_sensor, register
+from tests.integration.window_support import legacy_input
 
 pytestmark = pytest.mark.postgres
 
@@ -343,11 +344,12 @@ def test_completion_database_constraints_and_manifest_count_binding(sensor_env, 
             )
 
 
-def test_completion_job_same_source_binding_and_downgrade_protect_evidence(sensor_env):
+def test_completion_job_same_source_binding_and_downgrade_protect_evidence(sensor_env, monkeypatch):
     env = sensor_env
-    source = ready(env)
-    assert complete(env, source).status_code == 200
-    other = ready(env, simulation_run_id=str(uuid4()))
+    with legacy_input(env, monkeypatch):
+        source = ready(env)
+        assert complete(env, source).status_code == 200
+        other = ready(env, simulation_run_id=str(uuid4()))
     with pytest.raises(IntegrityError):
         with transaction(env.auth.engine) as session:
             session.execute(
@@ -507,9 +509,12 @@ def test_competing_completion_keys_and_revocation_have_consistent_outcomes(senso
     assert counts(env)[:2] == (1 + int(completed.status_code == 200),) * 2
 
 
-def test_prior_event_jobs_gain_explicit_kind_and_fixture_clock_without_rewriting_facts(sensor_env):
+def test_prior_event_jobs_gain_explicit_kind_and_fixture_clock_without_rewriting_facts(
+    sensor_env, monkeypatch
+):
     env = sensor_env
-    source = ready(env)
+    with legacy_input(env, monkeypatch):
+        source = ready(env)
     event_sql = text(
         "SELECT id, source_event_id, event_fingerprint, record_hash, observed_at, received_at, "
         "snapshot_at, mapping_revision_id, baseline_revision_id, time_quality FROM network_events"

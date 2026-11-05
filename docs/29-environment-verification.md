@@ -33,7 +33,7 @@ python scripts/mg.py api
 python scripts/mg.py web
 ```
 
-API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0011_network_evaluation` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Current authentication/inventory/sensor/baseline APIs, seed, login/inventory UI, reviewed source/ingestion/completion, fixture forwarder and NET-001/002 worker are implemented. Full rules/workflows remain pending. Same-origin `/api/v1` forwarding is configured. See [state](implementation-state.md), [live workspace](39-live-inventory-workspace.md) and [network evaluation](45-durable-network-evaluation.md).
+API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0012_failure_windows` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Current authentication/inventory/sensor/baseline APIs, seed, login/inventory UI, reviewed source/ingestion/completion, fixture forwarder and NET-001/002/003 worker are implemented. SYS-001 and full workflows remain pending. Same-origin `/api/v1` forwarding is configured. See [state](implementation-state.md), [live workspace](39-live-inventory-workspace.md) and [NET-003 windows](46-net003-event-time-windows.md).
 
 ## Commands and pending capabilities
 

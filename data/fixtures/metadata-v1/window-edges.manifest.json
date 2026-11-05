@@ -1,0 +1,17 @@
+{
+  "fixture_id": "metadata-v1-window-edges",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional L3/L4 metadata; not Zeek-generated, captured traffic or clinical behavior.",
+  "zeek_version": null,
+  "input": "window-edges.jsonl",
+  "stable_record_keys": [
+    "window-edges-001",
+    "window-edges-002",
+    "window-edges-003",
+    "window-edges-004",
+    "window-edges-005",
+    "window-edges-006"
+  ],
+  "expected_events": 6,
+  "contains_payload": false
+}

@@ -30,6 +30,7 @@ AuditAction = Literal[
     "sensor.token_revoked",
     "source.registered",
     "source.completed",
+    "source.windows_finalized",
     "ingest.recorded",
     "device.created",
     "device.updated",

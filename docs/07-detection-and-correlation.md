@@ -16,6 +16,15 @@ For each demo device: expected peer IP or lab asset, expected destination port/s
 
 [ADR-0016](adr/ADR-0016-immutable-scoped-baseline-publication.md) and the [baseline checkpoint](37-baseline-publication.md) now implement origin-device policy scoped to a required capture segment. Complete peer/service arrays are approved as immutable snapshots; services optionally scope to an exact peer in that same revision. Choose highest eligible publication version before state/end filtering; no old-policy resurrection after expiry/retirement. An explicit empty active policy and missing configuration remain different states. Missing configuration is a gap, never a blanket alert. Rule predicates and persisted evaluation references still require their own acceptance evidence.
 
+Current network evidence is recorded in [NET-001/002](45-durable-network-evaluation.md)
+and [NET-003](46-net003-event-time-windows.md) checkpoints. The latter implements
+[ADR-0025](adr/ADR-0025-net003-event-time-and-positive-snapshots.md): source clock
+isolation, acceptance-time eligibility, exact inclusive/exclusive edges, late
+promotion with immutable positive snapshots and dependency-safe finalization.
+All network rules require original high static identity and active policy. Equal
+timestamps count within the interval; ASCII stable keys order witnesses. SYS-001,
+complete API/UI/scenario/native/live/capacity and release acceptance remain open.
+
 ## MVP rules
 
 ### NET-001 — Unapproved peer observed

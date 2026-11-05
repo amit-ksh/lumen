@@ -81,7 +81,10 @@ def another_sensor(env, *, foreign=False, mode="fixture"):
 def test_registration_is_durable_recoverable_and_not_heartbeat(sensor_env):
     env = sensor_env
     catalog = env.auth.client.get(CATALOG, headers=bearer(env))
-    assert catalog.status_code == 200 and len(catalog.json()["inputs"]) == 1
+    assert catalog.status_code == 200 and len(catalog.json()["inputs"]) == len(approved_fixtures())
+    assert {item["fixture_id"] for item in catalog.json()["inputs"]} == {
+        item.fixture_id for item in approved_fixtures()
+    }
     assert "stable_record_keys" not in catalog.text and "SyntheticC001" not in catalog.text
     before = counts(env)
     first = register(env)

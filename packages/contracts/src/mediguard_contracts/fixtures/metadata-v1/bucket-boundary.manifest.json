@@ -1,0 +1,18 @@
+{
+  "fixture_id": "metadata-v1-bucket-boundary",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional L3/L4 metadata; not Zeek-generated, captured traffic or clinical behavior.",
+  "zeek_version": null,
+  "input": "bucket-boundary.jsonl",
+  "stable_record_keys": [
+    "bucket-boundary-001",
+    "bucket-boundary-002",
+    "bucket-boundary-003",
+    "bucket-boundary-004",
+    "bucket-boundary-005",
+    "bucket-boundary-006",
+    "bucket-boundary-007"
+  ],
+  "expected_events": 7,
+  "contains_payload": false
+}

@@ -29,6 +29,15 @@ Do not claim PHI is impossible in arbitrary captures. “No PHI” applies only 
 
 Apply roles to inventory/events/incidents/audit. Restrict raw event view. Retention must be configurable and entity-specific; do not assume a universal legal period. Deletion/export is authorized and audited. Local fixtures and production logs have separate policies.
 
+[NET-003 derived evidence](46-net003-event-time-windows.md) adds source watermarks,
+eligibility reasons, exact counts, anchor/event/configuration references and five
+event witnesses per immutable positive snapshot. Treat these as sensitive
+operational metadata with the same tenant/access/logging boundaries as source
+events. They contain no packet payload or clinical fields. History is protected
+by restricted FKs/application writes; configurable retention/deletion remains
+MG-066, and privileged SQL is not independent immutability assurance. These rows
+are not automatically eligible for external AI egress.
+
 ## AI egress
 
 External AI disabled by default. Before enabling: record provider/region, review data terms/retention, send minimum evidence, redact/pseudonymize, exclude PHI/real hospital metadata for MVP, log egress appropriately, and ensure provider failures do not interrupt detections.

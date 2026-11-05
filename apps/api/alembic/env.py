@@ -15,6 +15,13 @@ from mediguard_api.detection.models import (  # noqa: F401
     RuleEvaluation,
     RuleTask,
 )
+from mediguard_api.detection.temporal_models import (  # noqa: F401
+    FailureWindowAnchor,
+    FailureWindowSnapshot,
+    FailureWindowWitness,
+    SourceWindowClock,
+    WindowAdmission,
+)
 from mediguard_api.ingestion.models import (  # noqa: F401
     EvaluationJob,
     EventIdentityCandidate,

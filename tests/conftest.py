@@ -12,7 +12,7 @@ from alembic.config import Config
 from dotenv import dotenv_values
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Connection, Engine, make_url
-from sqlalchemy.pool import NullPool
+from sqlalchemy.pool import NullPool, QueuePool
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,7 +57,14 @@ def raw_pg_engine(request: pytest.FixtureRequest) -> Iterator[Engine]:
     with admin.begin() as connection:
         connection.execute(CreateSchema(schema))
     engine = create_engine(
-        parsed, poolclass=NullPool, hide_parameters=True, connect_args={"connect_timeout": 3}
+        parsed,
+        poolclass=QueuePool,
+        pool_size=5,
+        max_overflow=5,
+        pool_timeout=5,
+        pool_pre_ping=True,
+        hide_parameters=True,
+        connect_args={"connect_timeout": 3},
     )
 
     @event.listens_for(engine, "connect")

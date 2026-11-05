@@ -68,11 +68,7 @@ def run_batch(
     totals: Counter[str] = Counter()
     with transaction(engine) as session:
         for tenant_id in tenants:
-            supported = (
-                (RuleTask.kind == "event")
-                & RuleTask.rule_id.in_(SUPPORTED)
-                & (RuleTask.rule_version == 1)
-            )
+            supported = RuleTask.rule_id.in_(SUPPORTED) & (RuleTask.rule_version == 1)
             for model in (EvaluationJob, RuleTask):
                 totals["failed"] += (
                     session.scalar(
@@ -164,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
             "failed",
         ):
             print(f"{name}: {getattr(result, name)}")
-        print("supported_rules[2]: NET-001,NET-002")
+        print("supported_rules[3]: NET-001,NET-002,NET-003")
         print("detection_coverage: partial")
         if result.next_after is not None:
             print("next_after_tenant:", result.next_after)

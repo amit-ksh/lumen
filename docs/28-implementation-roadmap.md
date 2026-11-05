@@ -25,12 +25,13 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
-[Network evaluation checkpoint](45-durable-network-evaluation.md) adds fenced
-generic dispatch, supported NET-001/002 tasks, original-snapshot evaluations and
-atomic network evidence/alert/incident/audit consequences. Dispatched outbox rows
-are not completed detection coverage: NET-003 event/finalization tasks remain
-pending with zero attempts. Full MG-091/092 window/timer/recovery and scenario
-acceptance, continuous operation and all API/UI/release commitments remain open.
+[Network evaluation](45-durable-network-evaluation.md) and
+[NET-003 windows](46-net003-event-time-windows.md) add fenced dispatch, three real
+network handlers, original snapshots, acceptance-time eligibility, late promotion,
+positive history and receipt-bound finalization with atomic consequences/audit.
+Generic dispatch alone remains distinct from completed per-rule work. Full SYS
+timer/recovery and native/scenario/capacity acceptance, continuous operation and
+all API/UI/release commitments remain open. MG-044/091 SYS episodes are next.
 
 [Reviewed forwarder checkpoint](44-reviewed-forwarder.md) adds a separate metadata
 client and shared contracts/runtime, finite fixture-to-API/PostgreSQL completion,

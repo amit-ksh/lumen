@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+NET-003 update: [checkpoint 46](46-net003-event-time-windows.md) verifies source
+clock admission, late promotion, positive history, dependency-safe finalization,
+fenced rollback/concurrency and native reviewed replay. R-002/R-004/R-006/R-007/
+R-015/R-016/R-022/R-024 stay open for live clock operations, independent source
+visibility, saturated failure workloads, full SYS/API/UI/scenarios, retention/
+recovery and privileged SQL/independent integrity assurance. Connection failures
+can reflect benign network/configuration conditions. Exact predicate confidence
+does not establish intent. Missing evidence keeps work visibly unacknowledged.
+
 Network evaluation update: [checkpoint 45](45-durable-network-evaluation.md)
 verifies current NET-001/002 policy provenance, explicit configuration/identity
 gaps, transactional evidence/audit, fenced recovery and preserved human resolution.

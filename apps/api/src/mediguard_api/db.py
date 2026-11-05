@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0011_network_evaluation"
+MIGRATION_HEAD = "0012_failure_windows"
 
 
 class Base(DeclarativeBase):

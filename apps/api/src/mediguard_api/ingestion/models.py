@@ -26,6 +26,19 @@ from mediguard_api.detection.leases import LeaseFields, lease_checks
 class NetworkEvent(Base):
     __tablename__ = "network_events"
     __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "id", "source_session_id", "device_id", name="uq_events_window_binding"
+        ),
+        Index(
+            "ix_events_failure_window",
+            "tenant_id",
+            "source_session_id",
+            "device_id",
+            "responder_ip",
+            "responder_port",
+            "transport",
+            "observed_at",
+        ),
         UniqueConstraint("tenant_id", "id", "source_session_id", name="uq_events_source_id"),
         UniqueConstraint("tenant_id", "id", "capture_segment_id", name="uq_events_segment_id"),
         UniqueConstraint("tenant_id", "id", "device_id", name="uq_events_device_binding"),

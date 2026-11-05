@@ -2,6 +2,15 @@
 
 Update as implementation lands.
 
+NET-003: [checkpoint 46](46-net003-event-time-windows.md), `test_window_clock.py`,
+`test_failure_windows.py` and catalog/legacy upgrade tests extend
+FR-006/007/008/009/012/014/018/019/020 and NFR-002/003/004/010/012 with fixed
+admission, source-clock isolation, exact thresholds/ties/edges, late promotion,
+positive witness history, dependency-safe finalization and real native replay.
+Includes tenant/source/FK, concurrency/corruption/rollback and non-destructive
+legacy coverage. These nine reviewed metadata inputs do not close SYS-001,
+complete native/scenario/API/UI/capacity or release acceptance.
+
 Durable network evaluation: [checkpoint 45](45-durable-network-evaluation.md),
 `test_detection_rules.py`, `test_detection_worker.py` and `test_worker_cli.py`
 extend FR-006/008/009/010/011/014/018/019 and NFR-003/004/010/012. Evidence covers

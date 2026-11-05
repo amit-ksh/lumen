@@ -32,6 +32,7 @@ from tests.integration.test_event_snapshots import configuration
 from tests.integration.test_ingestion import body, send, source_time
 from tests.integration.test_source_completion import complete as finish_source
 from tests.integration.test_source_sessions import register
+from tests.integration.window_support import legacy_input
 
 pytestmark = pytest.mark.postgres
 
@@ -53,20 +54,28 @@ def counts(session):
     )
 
 
-def test_matches_are_atomic_idempotent_and_keep_unsupported_work_pending(sensor_env):
+def test_matches_are_atomic_idempotent_and_complete_all_network_rules(sensor_env):
     env = sensor_env
     source = register(env).json()["source"]
     configuration(env, source)
     payload = body(source)
     assert send(env, payload).status_code == 200
-    assert sorted(drain(env)) == ["dispatched", "evaluated", "evaluated"]
+    assert sorted(drain(env)) == ["dispatched", "evaluated", "evaluated", "evaluated"]
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
         results = session.scalars(select(RuleEvaluation)).all()
-        assert {item.rule_id for item in results} == {"NET-001", "NET-002"}
-        assert {item.outcome for item in results} == {"matched"}
-        pending = session.scalar(select(RuleTask).where(RuleTask.state == "pending"))
-        assert pending.rule_id == "NET-003" and pending.attempts == 0
+        assert {item.rule_id: item.outcome for item in results} == {
+            "NET-001": "matched",
+            "NET-002": "matched",
+            "NET-003": "not_applicable",
+        }
+        assert (
+            session.scalar(
+                select(func.count()).select_from(RuleTask).where(RuleTask.state == "pending")
+            )
+            == 0
+        )
+        assert set(session.scalars(select(RuleTask.state))) == {"done"}
         assert session.scalar(select(EvaluationJob.state)) == "dispatched"
         assert verify_chain(session, env.auth.scope).valid
     env.auth.clock.now += timedelta(seconds=2)
@@ -74,7 +83,7 @@ def test_matches_are_atomic_idempotent_and_keep_unsupported_work_pending(sensor_
     assert send(env, body(source)).json()["duplicate_count"] == 1
     assert drain(env) == []
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
 
 
 @pytest.mark.parametrize("baseline", ["missing", "expired", "retired", "not_yet_effective"])
@@ -83,9 +92,9 @@ def test_inactive_policy_is_a_recorded_configuration_gap(sensor_env, baseline):
     source = register(env).json()["source"]
     configuration(env, source, baseline=baseline)
     assert send(env, body(source)).status_code == 200
-    assert drain(env) == ["dispatched", "evaluated", "evaluated"]
+    assert drain(env) == ["dispatched", "evaluated", "evaluated", "evaluated"]
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 0, 0, 0, 0)
+        assert counts(session) == (3, 0, 0, 0, 0)
         assert set(session.scalars(select(RuleEvaluation.reason))) == {"baseline_not_active"}
 
 
@@ -96,9 +105,9 @@ def test_unresolved_identity_cannot_create_network_alerts(sensor_env, identity):
     if identity == "ambiguous":
         configuration(env, source, count=2)
     assert send(env, body(source)).status_code == 200
-    assert drain(env) == ["dispatched", "evaluated", "evaluated"]
+    assert drain(env) == ["dispatched", "evaluated", "evaluated", "evaluated"]
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 0, 0, 0, 0)
+        assert counts(session) == (3, 0, 0, 0, 0)
         assert set(session.scalars(select(RuleEvaluation.reason))) == {"identity_unresolved"}
 
 
@@ -110,6 +119,19 @@ def prepare(env):
 
 
 def lease_for(env, queue="dispatch", now=None):
+    if queue == "rule":
+        # These tests exercise baseline consequence/audit failure, even when
+        # the independent temporal task is also ready.
+        with transaction(env.auth.engine) as session:
+            session.execute(
+                update(RuleTask)
+                .where(
+                    RuleTask.tenant_id == env.auth.scope.tenant_id,
+                    RuleTask.state == "pending",
+                    RuleTask.rule_id.in_(("NET-001", "NET-002")),
+                )
+                .values(available_at=(now or env.auth.clock()) - timedelta(seconds=1))
+            )
     lease = claim(env.auth.engine, env.auth.scope, queue, now or env.auth.clock())
     assert isinstance(lease, Lease)
     return lease
@@ -160,7 +182,7 @@ def test_exact_original_policy_near_misses_and_independent_predicates(
     drain(env)
     with transaction(env.auth.engine) as session:
         assert set(session.scalars(select(NetworkAlert.rule_id))) == expected
-        assert session.scalar(select(func.count()).select_from(RuleEvaluation)) == 2
+        assert session.scalar(select(func.count()).select_from(RuleEvaluation)) == 3
 
 
 def test_later_policy_does_not_reinterpret_stored_event(sensor_env):
@@ -175,19 +197,31 @@ def test_later_policy_does_not_reinterpret_stored_event(sensor_env):
     )
     drain(env)
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
 
 
-def test_completion_dispatch_is_not_net003_evaluation(sensor_env):
+def test_completion_dispatch_waits_for_real_net003_evaluation(sensor_env):
     env = sensor_env
     source, _ = prepare(env)
     assert finish_source(env, source).status_code == 200
-    assert sorted(drain(env)) == ["dispatched", "dispatched", "evaluated", "evaluated"]
+    assert sorted(drain(env)) == [
+        "dispatched",
+        "dispatched",
+        "evaluated",
+        "evaluated",
+        "evaluated",
+        "evaluated",
+    ]
     with transaction(env.auth.engine) as session:
-        pending = session.scalars(select(RuleTask).where(RuleTask.state == "pending")).all()
-        assert len(pending) == 2
-        assert {item.kind for item in pending} == {"event", "finalize_source"}
-        assert all(item.rule_id == "NET-003" and item.attempts == 0 for item in pending)
+        assert set(session.scalars(select(RuleTask.state))) == {"done"}
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(RuleEvaluation)
+                .where(RuleEvaluation.rule_id == "NET-003")
+            )
+            == 1
+        )
         assert set(session.scalars(select(EvaluationJob.state))) == {"dispatched"}
 
 
@@ -213,7 +247,7 @@ def test_new_evidence_groups_and_preserves_human_resolution(sensor_env):
     assert send(env, body(source)).status_code == 200
     drain(env)
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (4, 2, 4, 1, 2)
+        assert counts(session) == (6, 2, 4, 1, 2)
         assert set(session.scalars(select(NetworkAlert.match_count))) == {2}
         incident = session.scalar(select(NetworkIncident))
         assert (
@@ -243,7 +277,7 @@ def test_expired_claim_is_recovered_and_stale_worker_is_fenced(sensor_env, queue
     assert worker.complete(env.auth.engine, new, env.auth.clock)
     drain(env)
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
 
 
 def test_expiry_during_consequences_rolls_back_everything(sensor_env):
@@ -262,7 +296,7 @@ def test_expiry_during_consequences_rolls_back_everything(sensor_env):
     env.auth.clock.now += timedelta(seconds=30)
     drain(env)
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
 
 
 @pytest.mark.parametrize("fault", ["audit", "commit"])
@@ -295,7 +329,7 @@ def test_audit_or_commit_failure_keeps_claim_and_zero_partial_consequences(
     assert worker.complete(env.auth.engine, lease, env.auth.clock)
     drain(env)
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
 
 
 def test_worker_tenant_fence_and_cross_tenant_task_rejection(sensor_env):
@@ -316,7 +350,7 @@ def test_worker_tenant_fence_and_cross_tenant_task_rejection(sensor_env):
             )
     drain(env)
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
 
 
 def test_concurrent_claimers_take_distinct_jobs_and_evaluators_group_once(sensor_env):
@@ -335,8 +369,9 @@ def test_concurrent_claimers_take_distinct_jobs_and_evaluators_group_once(sensor
         assert all(
             pool.map(lambda lease: worker.complete(env.auth.engine, lease, env.auth.clock), leases)
         )
+    assert drain(env) == ["evaluated", "evaluated"]
     with transaction(env.auth.engine) as session:
-        assert counts(session) == (2, 2, 2, 1, 2)
+        assert counts(session) == (3, 2, 2, 1, 2)
         assert verify_chain(session, env.auth.scope).valid
 
 
@@ -382,23 +417,24 @@ def test_cli_batch_bounds_pagination_and_partial_coverage(sensor_env):
     prepare(env)
     first = run_batch(env.auth.engine, env.auth.clock, max_jobs=1)
     assert first.actions == 1 and first.status == "budget_reached"
-    assert first.supported_outstanding == 2 and first.unsupported_pending == 1
+    assert first.supported_outstanding == 3 and first.unsupported_pending == 0
     second = run_batch(env.auth.engine, env.auth.clock)
-    assert second.status == "idle_supported" and second.actions == 2
-    assert second.supported_outstanding == 0 and second.unsupported_pending == 1
+    assert second.status == "idle_supported" and second.actions == 3
+    assert second.supported_outstanding == 0 and second.unsupported_pending == 0
     empty = run_batch(env.auth.engine, env.auth.clock, after=UUID(int=2**128 - 1))
     assert empty.tenants == 0 and empty.actions == 0 and empty.next_after is None
     page = run_batch(env.auth.engine, env.auth.clock, max_tenants=1)
     assert page.tenants == 1 and page.next_after is not None
     last = run_batch(env.auth.engine, env.auth.clock, max_tenants=1, after=page.next_after)
     assert last.tenants == 1 and last.next_after is None
-    assert page.unsupported_pending + last.unsupported_pending == 1
+    assert page.unsupported_pending + last.unsupported_pending == 0
 
 
-def test_prior_migration_preserves_pending_jobs_and_backfills_schedule(sensor_env):
+def test_prior_migration_preserves_pending_jobs_and_backfills_schedule(sensor_env, monkeypatch):
     env = sensor_env
-    source, _ = prepare(env)
-    assert finish_source(env, source).status_code == 200
+    with legacy_input(env, monkeypatch):
+        source, _ = prepare(env)
+        assert finish_source(env, source).status_code == 200
     with transaction(env.auth.engine) as session:
         original = [
             (row.id, row.created_at, row.event_id, row.completion_id)
@@ -417,8 +453,8 @@ def test_prior_migration_preserves_pending_jobs_and_backfills_schedule(sensor_en
             row.state == "pending" and row.attempts == 0 and row.available_at == row.created_at
             for row in rows
         )
-    assert len(drain(env)) == 4
-    with pytest.raises(RuntimeError, match="queue history"):
+    assert len(drain(env)) == 6
+    with pytest.raises(RuntimeError, match="window admission/evaluation history"):
         with env.auth.engine.begin() as connection:
             command.downgrade(migration_config(connection), "0010_source_completion")
 

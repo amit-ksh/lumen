@@ -40,6 +40,14 @@ class RuleDefinition(Base):
 class RuleTask(LeaseFields, Base):
     __tablename__ = "rule_tasks"
     __table_args__ = (
+        Index(
+            "ix_rule_tasks_source_dependency",
+            "tenant_id",
+            "source_session_id",
+            "rule_id",
+            "kind",
+            "state",
+        ),
         UniqueConstraint(
             "tenant_id",
             "id",
@@ -143,6 +151,14 @@ class RuleTask(LeaseFields, Base):
 class RuleEvaluation(Base):
     __tablename__ = "rule_evaluations"
     __table_args__ = (
+        UniqueConstraint(
+            "tenant_id",
+            "id",
+            "event_id",
+            "rule_id",
+            "rule_version",
+            name="uq_evaluations_anchor_binding",
+        ),
         UniqueConstraint("tenant_id", "task_id", name="uq_evaluations_task"),
         UniqueConstraint(
             "tenant_id", "event_id", "rule_id", "rule_version", name="uq_evaluations_event_rule"
@@ -178,15 +194,19 @@ class RuleEvaluation(Base):
         CheckConstraint("outcome IN ('matched','not_matched','not_applicable')", name="outcome"),
         CheckConstraint(
             "reason IN ('identity_unresolved','identity_not_high','baseline_not_active',"
-            "'within_baseline','peer_not_approved','port_transport_not_approved')",
+            "'within_baseline','peer_not_approved','port_transport_not_approved',"
+            "'failure_threshold','below_failure_threshold','not_failure','not_tcp',"
+            "'late_excluded','skew_excluded')",
             name="reason",
         ),
         CheckConstraint(
             "(outcome = 'matched' AND device_id IS NOT NULL AND "
-            "reason IN ('peer_not_approved','port_transport_not_approved')) OR "
-            "(outcome = 'not_matched' AND reason = 'within_baseline') OR "
+            "reason IN ('peer_not_approved','port_transport_not_approved','failure_threshold')) OR "
+            "(outcome = 'not_matched' AND reason IN "
+            "('within_baseline','below_failure_threshold')) OR "
             "(outcome = 'not_applicable' AND reason IN "
-            "('identity_unresolved','identity_not_high','baseline_not_active'))",
+            "('identity_unresolved','identity_not_high','baseline_not_active','not_failure',"
+            "'not_tcp','late_excluded','skew_excluded'))",
             name="decision_shape",
         ),
     )

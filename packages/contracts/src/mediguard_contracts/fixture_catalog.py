@@ -18,7 +18,17 @@ from mediguard_contracts.network import (
 
 MAX_FIXTURE_RECORDS = 10_000
 MAX_FIXTURE_BYTES = 2_097_152
-REVIEWED_MANIFESTS = ("metadata-v1/manifest.json",)
+REVIEWED_MANIFESTS = (
+    "metadata-v1/manifest.json",
+    "metadata-v1/failures.manifest.json",
+    "metadata-v1/window-edges.manifest.json",
+    "metadata-v1/failure-ties.manifest.json",
+    "metadata-v1/failure-near-misses.manifest.json",
+    "metadata-v1/new-peer.manifest.json",
+    "metadata-v1/new-port.manifest.json",
+    "metadata-v1/unknown-origin.manifest.json",
+    "metadata-v1/bucket-boundary.manifest.json",
+)
 
 
 class FixtureManifest(Contract):

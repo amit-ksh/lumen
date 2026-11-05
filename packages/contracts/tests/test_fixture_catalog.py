@@ -3,13 +3,30 @@ import json
 from pathlib import Path
 
 import pytest
-from mediguard_contracts.fixture_catalog import approved_fixtures, checked_fixture, parse_manifest
+from mediguard_contracts.fixture_catalog import (
+    REVIEWED_MANIFESTS,
+    approved_fixtures,
+    checked_fixture,
+    parse_manifest,
+)
 from mediguard_contracts.network import MetadataDecodeError
 from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "data/fixtures/metadata-v1"
 PACKAGED = Path(__file__).resolve().parents[1] / "src/mediguard_contracts/fixtures/metadata-v1"
+
+
+def test_every_reviewed_scenario_has_identical_packaged_bytes_and_verified_identity():
+    descriptors = {item.fixture_id: item for item in approved_fixtures()}
+    for path in REVIEWED_MANIFESTS:
+        name = path.rsplit("/", 1)[1]
+        manifest = (FIXTURE / name).read_bytes()
+        assert manifest == (PACKAGED / name).read_bytes()
+        parsed = parse_manifest(manifest)
+        content = (FIXTURE / parsed.input).read_bytes()
+        assert content == (PACKAGED / parsed.input).read_bytes()
+        assert checked_fixture(manifest, content) == descriptors[parsed.fixture_id]
 
 
 def test_duplicate_or_oversized_manifest_fails_before_input_loading() -> None:
@@ -24,7 +41,17 @@ def test_reviewed_catalog_pins_exact_preserved_input_and_clock() -> None:
         assert (FIXTURE / name).read_bytes() == (PACKAGED / name).read_bytes()
     original = (FIXTURE / "normal.jsonl").read_bytes()
     descriptor = approved_fixtures()[0]
-    assert len(approved_fixtures()) == 1
+    assert {item.fixture_id for item in approved_fixtures()} == {
+        "metadata-v1-normal",
+        "metadata-v1-failures",
+        "metadata-v1-window-edges",
+        "metadata-v1-failure-ties",
+        "metadata-v1-failure-near-misses",
+        "metadata-v1-new-peer",
+        "metadata-v1-new-port",
+        "metadata-v1-unknown-origin",
+        "metadata-v1-bucket-boundary",
+    }
     assert descriptor.record_count == 1 and descriptor.provenance == "hand_authored_synthetic"
     assert descriptor.content_sha256 == hashlib.sha256(original).hexdigest()
     assert descriptor.synthetic_start_at == descriptor.synthetic_end_at

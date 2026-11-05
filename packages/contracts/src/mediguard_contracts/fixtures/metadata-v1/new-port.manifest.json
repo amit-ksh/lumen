@@ -1,0 +1,12 @@
+{
+  "fixture_id": "metadata-v1-new-port",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional L3/L4 metadata; not Zeek-generated, captured traffic or clinical behavior.",
+  "zeek_version": null,
+  "input": "new-port.jsonl",
+  "stable_record_keys": [
+    "new-port-001"
+  ],
+  "expected_events": 1,
+  "contains_payload": false
+}

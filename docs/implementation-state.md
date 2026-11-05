@@ -2,7 +2,61 @@
 
 Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
 
-## Current network evaluation increment
+## Current NET-003 increment
+
+MG-043 and reviewed-fixture MG-031/045/046/047/091/092 are implemented under
+ADR-0025; [checkpoint 46](46-net003-event-time-windows.md) records scope, files,
+commands and remaining acceptance. `0012_failure_windows` adds five temporal
+tables, immutable admission decisions, exact rolling anchors and five-witness
+positive history. NET-003 supports late promotion, distinct source clocks,
+dependency-safe finalization, existing grouping and human resolution. SYS-001 is
+next; all source/native/API/UI/capacity/release and retained P1/P2 scope remains.
+
+Final focused gate **57 passed in 112.94s** (35 PostgreSQL / 22 non-PG), including
+evidence timestamp refresh across buckets and bounded connection reuse/rollback.
+Earlier candidate full run **705 passed in 1355.62s**. A concurrent follow-up had
+18 passes/one socket 10048 connection failure; measured scoped NullPool churn was
+52 connections/50 transactions. A per-schema bounded pool preserves real rollback,
+search-path, lock-timeout and concurrency isolation; no global/production setting
+or security gate was weakened. Historical port exhaustion is an inference, not a
+captured peak. Final serial full run: **707 passed in 1096.27s (18:16)**, **418
+PostgreSQL / 289 non-PG**, none skipped. Ruff/format **157 files**, strict
+mypy **92 sources**, frozen schema/client, frontend lint/types/format/build and
+**48 client tests** pass. Actual application browser **12 in 42.1s**, with owned
+resources cleaned. Both locked dependency audits report no known vulnerabilities.
+API/contracts distributions build; wheel bytes include all nine reviewed inputs
+and the verified detection modules exactly.
+Final source scan **378 text files, zero findings**; inventory **384 entries**,
+**65 distinct local Markdown targets exist**, whitespace passes. Normalized
+staged bytes are compared with verified files; all eleven earlier migrations,
+lockfiles, original normal fixtures and the credential-source restriction are
+unchanged.
+
+Existing development DB explicitly upgraded **0011 → 0012** with exact original
+event/source/completion/job/task/evaluation/catalog/seed/private-bundle preservation.
+One normal legacy admission is labelled; its two pending temporal tasks finish
+without alerts. Normal API launcher **16216**; all **13 doctor/service checks
+pass**. Actual independent forwarder `--fixture metadata-v1-failures` → API/PG →
+worker performs **26 actions**, produces six exact anchors, **two positive
+matches, one medium alert/incident, two immutable snapshots and ten witnesses**.
+Repeat adds zero worker actions with identical counts, valid audit and unchanged
+credentials. A second actual HTTP late/bucket proof refreshes existing group
+timestamps without changing human fields, retains all positive snapshots and
+replays with zero new actions. Latest totals: **14 events, 3 completions, 17
+dispatched jobs, 45 done tasks, 42 evaluations, 2 alerts, 2 incidents, 3 source
+clocks, 14 admissions, 13 anchors, 7 snapshots, 35 witnesses**; three sources
+finalized. This is correctness evidence,
+not distinct-event capacity or complete workflow acceptance.
+
+Next ready: MG-044/091 SYS-001 durable timer/gap/recovery, then MG-053/054/094
+authorized evidence/raw/alert/incident APIs and human workflow/UI. Full MG-031/090
+native/source lifecycle, continuous worker operation, MG-093/099 performance/fault
+recovery, MG-067 restore and release remain required. Existing payload authorization
+and MG-107 failed-image gates remain. No cable/OpenAI credential, external AI,
+capture/payload/real traffic, device control, push or deployment was used. Goal
+remains **active**.
+
+## Prior network evaluation increment (checkpoint 45)
 
 MG-091/092 supported NET-001/002 worker is implemented under ADR-0024; see
 [checkpoint 45](45-durable-network-evaluation.md). Migration
@@ -255,9 +309,9 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 
 ## Next issues
 
-Next independent dependencies: MG-043/091/092 NET-003 rolling windows, late-anchor
-convergence/finalization, MG-044 durable SYS episodes and MG-031 scenario/native
-corpus. NET-001/002 worker is verified above; full MG-090 native/live lifecycle,
+Next independent dependencies: MG-044/091 SYS-001 durable gap/recovery episodes,
+then MG-053/054/094 authorized evidence/raw/alert/incident APIs and human workflow.
+NET-001/002/003 reviewed-fixture worker is verified above; full MG-031/090 native/live lifecycle,
 continuous operation and event/alert/incident read/workflow UI remain required.
 MG-030 payload-sentinel authorization and MG-107/MG-064 image hardening remain
 explicit gates. CP6/7 remain open. Sprint 2 login/inventory is verified, not CP8
@@ -270,8 +324,8 @@ no compliance, zero-defect or QNX runtime support claim is established.
 Prior increments: contracts `bef1863`; DB `ab2db40`; auth `d676d1b`; inventory
 `f180c9e`; sensors `fabe36c`; seed `55a0498`; baseline `c3ff5fb`; client `be3fa22`;
 live UI `4eb9f70`; source `bc4afee`; header `0f3ccc0`; ingestion `e4a1bde`;
-completion `8c2ae20`; forwarder `d53292c`. Network worker is in its checkpoint
-commit. Check `git log` for the exact current checkpoint identifier.
+completion `8c2ae20`; forwarder `d53292c`; baseline network worker `7beb046`.
+NET-003 is in its checkpoint commit. Check `git log` for the current identifier.
 
 Checkpoint commits: CP0 `da9548d`, CP1 `2fdf365`, CP2 `ed10ef0`, CP3 `8a5dd1b`, CP4 `f7f5627`. Source secret scan: 127 nonignored text files, zero findings after narrow documented exclusions (final report adds one more document).
 

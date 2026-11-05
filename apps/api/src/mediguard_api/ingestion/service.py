@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.baselines.service import effective_baseline
+from mediguard_api.detection.clock import admit
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import (
     EvaluationJob,
@@ -193,6 +194,7 @@ def create_event(
     )
     session.add(item)
     session.flush()
+    admit(session, item)
     for candidate, parent in candidate_parents.items():
         session.add(
             EventIdentityCandidate(

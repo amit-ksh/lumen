@@ -1,0 +1,48 @@
+# Reviewed synthetic metadata scenarios
+
+These nine inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
+native Zeek output, medical-device behavior or clinical simulation. They contain
+no packet payload or patient/customer data. The original `normal.jsonl` and its
+manifest are preserved byte-for-byte. Packaged copies have identical bytes and
+are tested against the closed metadata contract and descriptor/clock pins.
+
+The deterministic regression profile maps `192.0.2.11` with high static identity
+to one fictional device in a synthetic segment, approves peer `198.51.100.20` and
+global TCP port 443 with an active immutable baseline, and leaves `192.0.2.99`
+unmapped. Source time is the registered November 2026 fixture clock. Each source
+has stable manifest record keys; retries reuse the source, intentional runs use a
+new UUID. Table results assume file-order admission and that explicit profile.
+
+| Input | Records | Expected alert groups / positive matches |
+|---|---:|---|
+| normal | 1 | None |
+| new-peer | 1 | NET-001: 1 / 1 |
+| new-port | 1 | NET-002: 1 / 1 |
+| unknown-origin | 1 | None; unresolved identity |
+| failures | 6 | NET-003: 1 / 2; mixed TCP S0/REJ, 25 seconds |
+| window-edges | 6 | NET-003: 1 / 1; count 4 at 60 seconds, 5 one microsecond later |
+| failure-ties | 5 | NET-003: 1 / 5; equal source time, reverse key order |
+| failure-near-misses | 9 | NET-001: 1 / 1; NET-002: 2 / 2; no NET-003 |
+| bucket-boundary | 7 | NET-003: 2 / 3; rolling count spans two grouping buckets |
+
+The near-miss fixture separates four same-tuple failures from an SF connection,
+UDP observation, different peer, different port and unknown origin. A connection
+to unapproved UDP/443 also matches NET-002 independently of the TCP/8443 match.
+A connection
+state is an observed rule input, not a finding about intent. No service is inferred
+from a port. The ordinary seed scopes services to its approved peer; using that
+different profile can make a new peer also match NET-002. The independent
+predicates and exact historical baseline must be shown with each result.
+
+NET-003 eligibility is fixed at acceptance, independently of worker order.
+Permutations within the 30-second lateness allowance converge; older excluded
+records remain stored with explicit reasons. Equal timestamps are counted; ASCII
+keys order the five witness samples. Positive snapshots are retained when an
+eligible late record raises a prior near miss or count. Different source clock
+domains have independent rolling counters; related positive anchors retain the
+existing source-independent alert/incident grouping key.
+
+These fixtures support SCN-001/002/003/004/006/007/008 and boundary regressions.
+Complete SYS-001 SCN-005, SCN-009/010 workflow and full native/live/capacity/release
+acceptance remain required. Use the reviewed forwarder fixture selector; no
+arbitrary file, interface, packet generation or external network is required.

@@ -1,0 +1,16 @@
+{
+  "fixture_id": "metadata-v1-failure-ties",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional L3/L4 metadata; not Zeek-generated, captured traffic or clinical behavior.",
+  "zeek_version": null,
+  "input": "failure-ties.jsonl",
+  "stable_record_keys": [
+    "failure-ties-005",
+    "failure-ties-004",
+    "failure-ties-003",
+    "failure-ties-002",
+    "failure-ties-001"
+  ],
+  "expected_events": 5,
+  "contains_payload": false
+}

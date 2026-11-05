@@ -15,6 +15,7 @@ from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.baselines.models import BaselineRevision, BaselineState
 from mediguard_api.baselines.service import snapshot_view
 from mediguard_api.db import transaction
+from mediguard_api.detection import windows
 from mediguard_api.detection.models import (
     AlertMatch,
     IncidentAlert,
@@ -64,7 +65,7 @@ def claim(
         )
         if model is RuleTask:
             statement = statement.where(
-                RuleTask.kind == "event",
+                windows.claimable_rules(),
                 RuleTask.rule_id.in_(SUPPORTED),
                 RuleTask.rule_version == 1,
             )
@@ -168,6 +169,14 @@ def consequence(
     session: Session, scope: TenantScope, event: NetworkEvent, result: RuleEvaluation, now: datetime
 ) -> None:
     assert event.device_id is not None
+    previous = session.scalar(
+        select(AlertMatch).where(
+            AlertMatch.tenant_id == scope.tenant_id,
+            AlertMatch.evaluation_id == result.id,
+        )
+    )
+    if previous is not None:
+        return
     start = bucket(event.observed_at)
     key = [
         NetworkAlert.tenant_id == scope.tenant_id,
@@ -196,9 +205,11 @@ def consequence(
             identity_confidence="high",
             title="Peer outside approved baseline"
             if result.rule_id == "NET-001"
+            else "Repeated connection failures"
+            if result.rule_id == "NET-003"
             else "Port or transport outside approved baseline",
             description=(
-                "A deterministic baseline predicate matched network metadata. "
+                "A deterministic network predicate matched metadata. "
                 "Human investigation is required; this is not proof of compromise."
             ),
             match_count=1,
@@ -274,9 +285,10 @@ def consequence(
             severity_max="medium",
             alert_count=1,
             version=1,
-            title="Network baseline observations",
+            title="Network observations",
             summary=(
-                "Approved-baseline predicates matched metadata. Human investigation is required."
+                "Deterministic network predicates matched metadata. "
+                "Human investigation is required."
             ),
             first_seen_at=event.observed_at,
             last_seen_at=event.observed_at,
@@ -342,9 +354,24 @@ def evaluate_task(session: Session, scope: TenantScope, task: RuleTask, now: dat
     if (
         spec.spec_sha256 != task.spec_sha256
         or task.rule_id not in SUPPORTED
-        or task.kind != "event"
+        or (task.kind != "event" and task.rule_id != "NET-003")
     ):
         raise ValueError("unsupported_rule")
+    if task.rule_id == "NET-003":
+        if task.kind == "finalize_source":
+            windows.finalize_source(session, scope, task, now)
+        else:
+            event = session.scalar(
+                select(NetworkEvent).where(
+                    NetworkEvent.tenant_id == scope.tenant_id,
+                    NetworkEvent.id == task.event_id,
+                    NetworkEvent.source_session_id == task.source_session_id,
+                )
+            )
+            if event is None:
+                raise ValueError("event_unavailable")
+            windows.event_task(session, scope, task, event, now, consequence)
+        return
     previous = session.scalar(
         select(RuleEvaluation).where(
             RuleEvaluation.tenant_id == scope.tenant_id, RuleEvaluation.task_id == task.id

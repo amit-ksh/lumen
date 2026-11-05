@@ -38,7 +38,8 @@ SPECS: tuple[dict[str, object], ...] = (
         "severity": "medium",
     },
 )
-SUPPORTED = ("NET-001", "NET-002")
+BASELINE_RULES = ("NET-001", "NET-002")
+SUPPORTED = (*BASELINE_RULES, "NET-003")
 
 
 def spec_digest(spec: dict[str, object]) -> str:
@@ -77,7 +78,7 @@ def evaluate(
     peers: frozenset[IPv4Address | IPv6Address],
     services: tuple[Service, ...],
 ) -> Decision:
-    if rule_id not in SUPPORTED:
+    if rule_id not in BASELINE_RULES:
         raise ValueError("unsupported_rule")
     if event.identity_status != "resolved":
         return Decision("not_applicable", "identity_unresolved")
