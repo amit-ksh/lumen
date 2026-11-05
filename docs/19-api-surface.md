@@ -21,7 +21,7 @@ Role or active-state changes revoke sessions atomically with the audit event; th
 
 ## Devices and baselines
 
-Inventory server routes are implemented and verified in the [inventory checkpoint](34-inventory-and-static-identity.md). Baseline/peer routes remain planned. Additional implemented inventory surfaces:
+Inventory server routes are implemented and verified in the [inventory checkpoint](34-inventory-and-static-identity.md). Baseline revision routes are implemented in the [baseline checkpoint](37-baseline-publication.md). Read-only observed peers remain planned and will come from ingestion; configured peers are not observations. Additional implemented inventory surfaces:
 
 - `GET/POST /api/v1/capture-segments`, `GET /api/v1/capture-segments/{id}`
 - `POST /api/v1/devices/{id}/archive` (inventory archive, never a device action)
@@ -30,10 +30,14 @@ Inventory server routes are implemented and verified in the [inventory checkpoin
 
 - `GET/POST /api/v1/devices`
 - `GET/PATCH /api/v1/devices/{device_id}`
-- `GET /api/v1/devices/{device_id}/peers`
-- `GET /api/v1/devices/{device_id}/baseline`
-- `POST /api/v1/devices/{device_id}/baseline/peers`
-- `PATCH/DELETE /api/v1/baseline/peers/{baseline_peer_id}`
+- `GET /api/v1/devices/{device_id}/peers` (planned observed metadata)
+- `GET /api/v1/baselines` (bounded UUID cursor; optional device/segment filters)
+- `GET /api/v1/devices/{device_id}/baseline?capture_segment_id=UUID` (current effective context)
+- `GET /api/v1/devices/{device_id}/baseline/revisions?capture_segment_id=UUID` (bounded version cursor)
+- `GET /api/v1/baselines/{baseline_id}/revisions/{revision_id}` (complete approved snapshot)
+- `POST /api/v1/devices/{device_id}/baseline/revisions?capture_segment_id=UUID` (admin publication/retirement)
+
+Baseline publication replaces conceptual direct peer PATCH/DELETE with immutable complete snapshots under ADR-0016. `expected_version` is zero initially, then the current publication version; owner/rationale/effective times, explicit peer/service arrays (maximum 100 each) and state are validated. Body size is capped at 256 KiB; header/history/list pages at 100. Active empty policy is explicit, while missing/retired/expired context is a gap. All roles read approved configuration, only admin publishes with Origin/CSRF and the shared mutation budget. No HTTP backdating, approval-actor/tenant override or historical mutation is offered. UI draft editing still needs implementation.
 
 ## Sensors and ingestion
 

@@ -18,6 +18,7 @@ from mediguard_api.auth.dependencies import AuthRuntime
 from mediguard_api.auth.passwords import Passwords
 from mediguard_api.auth.proofs import SessionProofs
 from mediguard_api.auth.router import auth_router, users_router
+from mediguard_api.baselines.router import router as baselines_router
 from mediguard_api.db import MIGRATION_HEAD, database_engine
 from mediguard_api.errors import ApiError, error_response
 from mediguard_api.http_boundary import ApiBoundary
@@ -133,6 +134,7 @@ def create_app(settings: Settings | None = None, *, engine: Engine | None = None
     api.include_router(users_router)
     api.include_router(inventory_router)
     api.include_router(sensors_router)
+    api.include_router(baselines_router)
     return api
 
 

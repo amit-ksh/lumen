@@ -116,7 +116,10 @@ class ApiBoundary:
         body = b""
         if scope["path"].startswith("/api/"):
             limit = (
-                4096
+                262_144
+                if scope["path"].startswith("/api/v1/devices/")
+                and scope["path"].endswith("/baseline/revisions")
+                else 4096
                 if scope["path"].startswith(
                     (
                         "/api/v1/auth",

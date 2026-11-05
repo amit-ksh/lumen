@@ -58,6 +58,12 @@ One high-entropy token per sensor. Store only a one-way hash/HMAC using a server
 
 Executable registry/credential/heartbeat contracts are in `apps/api/src/mediguard_api/sensors/`; [ADR-0014](adr/ADR-0014-sensor-credentials-and-heartbeat-contact.md) and [checkpoint](35-sensor-credentials-and-heartbeat.md) define current evidence. Sensor bearer proofs are separate from user sessions; only token HMAC/key fingerprint are stored, with one unrevoked credential per sensor. Heartbeat UUID keys are scoped by credential-derived tenant/sensor; same normalized request returns its original ACK without refreshing last-seen, conflicts return 409. Receipts preserve credential/sequence/server contact/previous-contact lineage and typed reported diagnostics. Sender clocks and body identity/payload extensions are rejected. Contact time is sampled after authenticated serialization and is not wire-arrival measurement; diagnostics/declared mode never establish packet coverage.
 
+## Executable baseline contract
+
+`apps/api/src/mediguard_api/baselines/` implements tenant/device/capture-segment containers and immutable full approval snapshots under [ADR-0016](adr/ADR-0016-immutable-scoped-baseline-publication.md); [evidence](37-baseline-publication.md) records exact scope. Revisions contain state/version, owner/approver, rationale, UTC recorded/effective interval and derived peer/service counts. Required explicit arrays are bounded to 100 each; canonical peer IPs and scoped nullable service tuples are unique. Peer annotations do not infer identity; configured service labels do not imply observed L7 telemetry. PostgreSQL composite tenant and same-revision peer FKs use RESTRICT. Normal publication cannot backdate.
+
+Historical selection uses highest eligible publication version before state/end filtering. Active empty policy is distinct from missing/not-yet-effective/retired/expired configuration. Current context includes published version, explicit status/reason and selected full snapshot when available. Device archive excludes at/after archive time; earlier policy remains readable. Ingestion/evaluation must still persist the selected immutable revision ID; current schema does not claim implemented detectors or evidence storage.
+
 ## Alert contract
 
 Fields: `id`, `tenant_id`, `rule_id`, `rule_version`, `title`, `description`, `severity`, `confidence`, `status`, `first_seen_at`, `last_seen_at`, `event_ids[]`, optional `device_id`, `identity_method`, `identity_confidence`, `evidence_facts[]`, `created_at`.

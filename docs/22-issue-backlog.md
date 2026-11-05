@@ -12,6 +12,8 @@ Sensor increment: MG-024/025/026 server registry, one-time credentials and durab
 
 Initial MG-014 seed is now verified for current users/inventory/mappings/sensor with stable IDs, private random credentials, safe repeat/recovery and local/API evidence in the [seed checkpoint](36-demo-seed.md). Full suite: 275 passed. Future baseline/event/alert/incident seed phases need their domain implementations; no reset/force path or production seeding is supplied. Sprint 1–2 and CP5 remain open for the remaining schema/client/UI prerequisites.
 
+MG-040 baseline schema/publication/history and MG-014 initial baseline data phase are implemented under ADR-0016; [checkpoint](37-baseline-publication.md) distinguishes verified policy/API/seed behavior from pending observed peers, persisted detection evidence, rules and MG-055 UI. MG-013/015/021/061/094 gain current-resource tenant/FK/role/version/rollback coverage. Full Sprint 1/4 acceptance remains open; next prerequisites are the typed frontend client and MG-030–037/090–092 ingestion/durable evaluation.
+
 ## Epic E0 — Repository and environment
 
 | ID | Priority | Issue | Acceptance |
@@ -147,6 +149,7 @@ Existing IDs/priorities remain unchanged. Status/evidence is maintained in [impl
 | MG-103 | P2 | Formal incident response, support and DR | MG-067/101; owners, vulnerability policy, exercised recovery and defined RPO/RTO |
 | MG-104 | P2 | Regulatory/QMS and conditional vendor integration gates | Intended-use/jurisdiction and independent assessment; device-side changes need explicit new approval/ADR |
 | MG-105 | P0 | Update deprecated ESLint baseline once Next plugin peers support the new major | Before CP9; retain React/accessibility/import checks, test compatible upgrade, dependency audit |
+| MG-106 | P0 | Freeze OpenAPI snapshot and typed frontend client base | Existing Sprint 1 commitment; current schemas/routes, generation/drift check, same-origin session/CSRF, safe bounded error handling, no stored long-lived bearer credentials |
 
 ## Definition of Ready (continued)
 

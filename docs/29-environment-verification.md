@@ -27,7 +27,7 @@ python scripts/mg.py api
 python scripts/mg.py web
 ```
 
-API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0006_demo_seed` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Authentication/users, inventory/mappings, sensor credential/heartbeat APIs and initial synthetic seed are implemented; ingestion/detection and real login/resource UI remain pending. Same-origin `/api/v1` forwarding is configured. See [authentication](33-authentication-and-access.md), [inventory](34-inventory-and-static-identity.md), [sensors](35-sensor-credentials-and-heartbeat.md) and [seed evidence](36-demo-seed.md).
+API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0007_baselines` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Authentication/users, inventory/mappings, sensor credential/heartbeat, baseline approval/history APIs and initial synthetic inventory/policy seed are implemented; ingestion/detection and real login/resource UI remain pending. Same-origin `/api/v1` forwarding is configured. See [authentication](33-authentication-and-access.md), [inventory](34-inventory-and-static-identity.md), [sensors](35-sensor-credentials-and-heartbeat.md), [seed](36-demo-seed.md) and [baseline evidence](37-baseline-publication.md).
 
 ## Commands and pending capabilities
 

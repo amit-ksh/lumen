@@ -20,6 +20,8 @@ Sensor evidence: [checkpoint](35-sensor-credentials-and-heartbeat.md), `test_sen
 
 Initial seed evidence: [checkpoint](36-demo-seed.md), `test_demo_files_contracts.py`, `test_demo_seed.py` and prior-schema tests verify FR-001/008/020 stable fictional profiles/mappings; FR-002 generated sensor credential and hash-only persistence; FR-018 atomic provisioning/audit; FR-019 scoped resources/other-tenant preservation; NFR-001 repeat/concurrent/failed-commit bootstrap; NFR-004 private delivery, redaction and local-only target gates. Later baseline/event/alert/incident seed phases, real UI and full scenario/release evidence remain pending.
 
+Baseline evidence: [checkpoint](37-baseline-publication.md), `test_baseline_contracts.py`, `test_baseline_api.py`, `test_baseline_history.py`, `test_baseline_constraints.py` and extended seed/foundation tests cover FR-009 immutable approved configuration/history; FR-018 publish/retire/audit atomicity; FR-019 current endpoint/nested/FK/role scope; FR-020 explicit fictional initial policies; NFR-001 guarded repeatable data phase; NFR-002/004/006 bounded typed snapshots/pages, safe errors and shared limits; NFR-012 preserved prior seed/audit across migration. Historical revision selection is groundwork for FR-014; persisted event/evaluation references, actual rules, observed peers and baseline approval UI remain pending.
+
 | Requirement | Issues / checkpoint | Required verification |
 |---|---|---|
 | FR-001 | MG-022/051/094; CP5/8 | Admin CRUD/archive, validation, RBAC and tenant negatives |

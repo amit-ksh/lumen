@@ -14,6 +14,8 @@
 
 For each demo device: expected peer IP or lab asset, expected destination port/service and transport, optional direction/segment, effective dates, owner/rationale/approval actor and baseline version. Use fixed lab peers; do not rely on public cloud/CDN IP allowlists. Dynamic vendor clouds, DNS/SNI, maintenance schedules and vendor remote sessions are deferred. Admin explicitly approves changes; no automatic learning.
 
+[ADR-0016](adr/ADR-0016-immutable-scoped-baseline-publication.md) and the [baseline checkpoint](37-baseline-publication.md) now implement origin-device policy scoped to a required capture segment. Complete peer/service arrays are approved as immutable snapshots; services optionally scope to an exact peer in that same revision. Choose highest eligible publication version before state/end filtering; no old-policy resurrection after expiry/retirement. An explicit empty active policy and missing configuration remain different states. Missing configuration is a gap, never a blanket alert. Rule predicates and persisted evaluation references still require their own acceptance evidence.
+
 ## MVP rules
 
 ### NET-001 — Unapproved peer observed

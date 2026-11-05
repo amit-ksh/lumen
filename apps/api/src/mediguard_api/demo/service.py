@@ -11,6 +11,10 @@ from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.auth.models import Role, User
 from mediguard_api.auth.passwords import Passwords
 from mediguard_api.auth.service import provision_user
+from mediguard_api.auth.session_service import lock_tenant
+from mediguard_api.baselines.models import Baseline, BaselineRevision
+from mediguard_api.baselines.schemas import BaselinePublish
+from mediguard_api.baselines.service import publish_baseline
 from mediguard_api.db import MIGRATION_HEAD
 from mediguard_api.demo.bundle import (
     CREDENTIAL_ID,
@@ -258,4 +262,137 @@ def seed_with_delivery(
             raise SeedError("existing_demo_conflict")
         bundle = generate_bundle(proofs, database_key)
         write_private_once(path, bundle.delivery_bytes())
-    return provision_demo(session, bundle, proofs, passwords, database_key, now)
+    initial = provision_demo(session, bundle, proofs, passwords, database_key, now)
+    policies_created = provision_baselines(session, bundle, now)
+    return "created" if initial == "created" or policies_created else "already_applied"
+
+
+def provision_baselines(session: Session, bundle: SeedBundle, now: datetime) -> bool:
+    """Data-only phase; never adopt/overwrite an operator baseline or reissue credentials."""
+    scope = TenantScope(TENANT_ID)
+    lock_tenant(session, scope, write=True)
+    marker = session.scalar(
+        select(DemoSeedRun).where(
+            DemoSeedRun.tenant_id == TENANT_ID, DemoSeedRun.seed_version == "baseline-v1"
+        )
+    )
+    if marker is not None:
+        if (
+            marker.bundle_id != bundle.bundle_id
+            or marker.bundle_digest != bundle.digest()
+            or marker.synthetic_epoch != SYNTHETIC_EPOCH
+        ):
+            raise SeedError("baseline_bundle_conflict")
+        for tag, *_ in PROFILES:
+            parent = session.scalar(
+                select(Baseline).where(
+                    Baseline.tenant_id == TENANT_ID,
+                    Baseline.id == resource_id("baseline:" + tag),
+                    Baseline.device_id == resource_id("device:" + tag),
+                    Baseline.capture_segment_id == SEGMENT_ID,
+                )
+            )
+            initial_revision_id = session.scalar(
+                select(BaselineRevision.id).where(
+                    BaselineRevision.tenant_id == TENANT_ID,
+                    BaselineRevision.baseline_id == resource_id("baseline:" + tag),
+                    BaselineRevision.id == resource_id("baseline-revision:" + tag),
+                    BaselineRevision.version == 1,
+                )
+            )
+            if parent is None or initial_revision_id is None:
+                raise SeedError("incomplete_existing_baseline_seed")
+        return False
+    admin_id = resource_id("user:admin")
+    admin = session.scalar(select(User).where(User.tenant_id == TENANT_ID, User.id == admin_id))
+    if admin is None or not admin.active or admin.role is not Role.ADMIN or admin.version != 1:
+        raise SeedError("baseline_inventory_conflict")
+    device_ids = tuple(resource_id("device:" + item[0]) for item in PROFILES)
+    if (
+        session.scalar(
+            select(Baseline.id)
+            .where(Baseline.tenant_id == TENANT_ID, Baseline.device_id.in_(device_ids))
+            .limit(1)
+        )
+        is not None
+    ):
+        raise SeedError("existing_baseline_conflict")
+    # Check all inputs before writing any policy. Tenant lock excludes ordinary concurrent edits.
+    for tag, _, _, address in PROFILES:
+        device = session.scalar(
+            select(Device).where(
+                Device.tenant_id == TENANT_ID, Device.id == resource_id("device:" + tag)
+            )
+        )
+        mapping = session.scalar(
+            select(DeviceMapping).where(
+                DeviceMapping.tenant_id == TENANT_ID,
+                DeviceMapping.id == resource_id("mapping:" + tag),
+            )
+        )
+        revision = session.scalar(
+            select(MappingRevision).where(
+                MappingRevision.tenant_id == TENANT_ID,
+                MappingRevision.id == resource_id("revision:" + tag),
+            )
+        )
+        if (
+            device is None
+            or device.version != 1
+            or device.archived_at is not None
+            or device.created_at != SYNTHETIC_EPOCH
+            or mapping is None
+            or mapping.version != 1
+            or revision is None
+            or revision.version != 1
+            or str(revision.address) != address
+            or revision.effective_from != SYNTHETIC_EPOCH
+            or revision.effective_until is not None
+            or revision.state.value != "active"
+        ):
+            raise SeedError("baseline_inventory_conflict")
+    for tag, *_ in PROFILES:
+        peers = (
+            [("198.51.100.40", "Fictional management", "tcp", 8443)]
+            if tag == "DEV-IP-01"
+            else [
+                ("198.51.100.20", "Fictional collector", "tcp", 443),
+                ("198.51.100.30", "Fictional time source", "udp", 123),
+            ]
+        )
+        policy = BaselinePublish.model_validate(
+            {
+                "expected_version": 0,
+                "rationale": "Explicit fictional initial policy for synthetic fixture scenarios",
+                "effective_from": SYNTHETIC_EPOCH,
+                "peers": [{"address": address, "label": label} for address, label, _, _ in peers],
+                "services": [
+                    {"peer_address": address, "transport": transport, "port": port}
+                    for address, _, transport, port in peers
+                ],
+            }
+        )
+        publish_baseline(
+            session,
+            scope,
+            admin_id,
+            resource_id("device:" + tag),
+            SEGMENT_ID,
+            policy,
+            SYNTHETIC_EPOCH,
+            uuid4(),
+            baseline_id=resource_id("baseline:" + tag),
+            revision_id=resource_id("baseline-revision:" + tag),
+        )
+    session.add(
+        DemoSeedRun(
+            tenant_id=TENANT_ID,
+            seed_version="baseline-v1",
+            bundle_id=bundle.bundle_id,
+            bundle_digest=bundle.digest(),
+            synthetic_epoch=SYNTHETIC_EPOCH,
+            applied_at=now,
+        )
+    )
+    session.flush()
+    return True

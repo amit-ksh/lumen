@@ -10,10 +10,15 @@ from fastapi.testclient import TestClient
 from mediguard_api.audit.service import verify_chain
 from mediguard_api.auth.models import Role, User
 from mediguard_api.auth.passwords import Passwords
+from mediguard_api.baselines.models import Baseline, BaselineRevision
+from mediguard_api.baselines.schemas import BaselinePublish
+from mediguard_api.baselines.service import effective_baseline, publish_baseline
 from mediguard_api.db import transaction
 from mediguard_api.demo.bundle import (
     CREDENTIAL_ID,
+    SEGMENT_ID,
     SENSOR_ID,
+    SYNTHETIC_EPOCH,
     TENANT_ID,
     TENANT_SLUG,
     decode_bundle,
@@ -22,8 +27,8 @@ from mediguard_api.demo.bundle import (
 )
 from mediguard_api.demo.models import DemoSeedRun
 from mediguard_api.demo.private_files import read_private, write_private_once
-from mediguard_api.demo.service import SeedError, seed_with_delivery
-from mediguard_api.inventory.models import Device, MappingRevision
+from mediguard_api.demo.service import PROFILES, SeedError, provision_demo, seed_with_delivery
+from mediguard_api.inventory.models import Device, DeviceMapping, MappingRevision
 from mediguard_api.main import create_app
 from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
 from mediguard_api.sensors.proofs import SensorProofs
@@ -259,7 +264,7 @@ def test_concurrent_seed_has_one_run_and_one_delivery(demo_case: DemoCase) -> No
                 .select_from(DemoSeedRun)
                 .where(DemoSeedRun.tenant_id == TENANT_ID)
             )
-            == 1
+            == 2
         )
         assert (
             session.scalar(
@@ -344,7 +349,7 @@ def test_phase_markers_can_share_initial_delivery_without_reissuing_secrets(
                 .select_from(DemoSeedRun)
                 .where(DemoSeedRun.tenant_id == TENANT_ID)
             )
-            == 2
+            == 3
         )
         assert (
             session.scalar(
@@ -373,3 +378,141 @@ def test_file_delivery_failure_has_no_partial_database_seed(
     with transaction(case.engine) as session:
         assert session.scalar(select(Tenant.id).where(Tenant.id == TENANT_ID)) is None
     assert case.run() == "created"
+
+
+def initial_only(case: DemoCase):
+    bundle = generate_bundle(case.proofs, case.target)
+    write_private_once(case.path, bundle.delivery_bytes())
+    with transaction(case.engine) as session:
+        assert (
+            provision_demo(session, bundle, case.proofs, case.passwords, case.target, case.now)
+            == "created"
+        )
+    return bundle
+
+
+def test_new_baseline_phase_reuses_initial_bundle_and_stable_peer_scoped_policy(demo_case):
+    case = demo_case
+    initial_only(case)
+    original = read_private(case.path)
+    assert case.run() == "created" and read_private(case.path) == original
+    assert case.run() == "already_applied"
+    with transaction(case.engine) as session:
+        for tag, *_ in PROFILES:
+            context = effective_baseline(
+                session,
+                TenantScope(TENANT_ID),
+                resource_id("device:" + tag),
+                SEGMENT_ID,
+                SYNTHETIC_EPOCH,
+            )
+            assert context.status == "active"
+            assert context.baseline_id == resource_id("baseline:" + tag)
+            assert context.selected.id == resource_id("baseline-revision:" + tag)
+            assert context.selected.recorded_at == SYNTHETIC_EPOCH
+            services = context.selected.services
+            assert all(item.peer_address is not None and item.service is None for item in services)
+            assert {item.port for item in services} == (
+                {8443} if tag == "DEV-IP-01" else {443, 123}
+            )
+        assert verify_chain(session, TenantScope(TENANT_ID)).valid
+
+
+@pytest.mark.parametrize("conflict", ["device", "mapping", "admin", "operator_policy"])
+def test_new_phase_refuses_changed_inventory_or_existing_operator_policy(demo_case, conflict):
+    case = demo_case
+    initial_only(case)
+    original = read_private(case.path)
+    with transaction(case.engine) as session:
+        if conflict == "operator_policy":
+            publish_baseline(
+                session,
+                TenantScope(TENANT_ID),
+                resource_id("user:admin"),
+                resource_id("device:DEV-PM-01"),
+                SEGMENT_ID,
+                BaselinePublish(
+                    expected_version=0,
+                    rationale="Reviewed fictional operator policy",
+                    peers=[],
+                    services=[],
+                ),
+                case.now,
+                uuid4(),
+            )
+        else:
+            model, identifier = {
+                "device": (Device, resource_id("device:DEV-PM-01")),
+                "mapping": (DeviceMapping, resource_id("mapping:DEV-PM-01")),
+                "admin": (User, resource_id("user:admin")),
+            }[conflict]
+            session.execute(
+                update(model)
+                .where(model.tenant_id == TENANT_ID, model.id == identifier)
+                .values(version=2)
+            )
+        before = verify_chain(session, TenantScope(TENANT_ID)).checked_count
+    with pytest.raises(SeedError, match="baseline.*conflict"):
+        case.run()
+    assert read_private(case.path) == original
+    with transaction(case.engine) as session:
+        assert verify_chain(session, TenantScope(TENANT_ID)).checked_count == before
+        assert (
+            session.scalar(
+                select(DemoSeedRun.seed_version).where(
+                    DemoSeedRun.tenant_id == TENANT_ID, DemoSeedRun.seed_version == "baseline-v1"
+                )
+            )
+            is None
+        )
+        assert session.scalar(
+            select(func.count()).select_from(Baseline).where(Baseline.tenant_id == TENANT_ID)
+        ) == (1 if conflict == "operator_policy" else 0)
+
+
+def test_repeat_phase_preserves_operator_retirement_and_credentials(demo_case):
+    case = demo_case
+    assert case.run() == "created"
+    original = read_private(case.path)
+    with transaction(case.engine) as session:
+        retired = publish_baseline(
+            session,
+            TenantScope(TENANT_ID),
+            resource_id("user:admin"),
+            resource_id("device:DEV-PM-01"),
+            SEGMENT_ID,
+            BaselinePublish(
+                expected_version=1,
+                state="retired",
+                rationale="Reviewed fictional policy retirement",
+                peers=[],
+                services=[],
+            ),
+            case.now,
+            uuid4(),
+        )
+        count = verify_chain(session, TenantScope(TENANT_ID)).checked_count
+    assert case.run() == "already_applied" and read_private(case.path) == original
+    with transaction(case.engine) as session:
+        context = effective_baseline(
+            session, TenantScope(TENANT_ID), resource_id("device:DEV-PM-01"), SEGMENT_ID, case.now
+        )
+        assert context.reason == "retired" and context.selected.id == retired.id
+        assert verify_chain(session, TenantScope(TENANT_ID)).checked_count == count
+
+
+def test_missing_initial_baseline_identity_is_not_recreated(demo_case):
+    case = demo_case
+    assert case.run() == "created"
+    # A privileged rewrite simulates damage; normal interface exposes no revision deletion.
+    with transaction(case.engine) as session:
+        session.execute(
+            update(BaselineRevision)
+            .where(
+                BaselineRevision.tenant_id == TENANT_ID,
+                BaselineRevision.id == resource_id("baseline-revision:DEV-PM-01"),
+            )
+            .values(version=2)
+        )
+    with pytest.raises(SeedError, match="incomplete_existing_baseline_seed"):
+        case.run()

@@ -87,6 +87,10 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "sensor_credentials",
             "sensor_heartbeats",
             "demo_seed_runs",
+            "baselines",
+            "baseline_revisions",
+            "baseline_peers",
+            "baseline_services",
         }
         command.check(migration_config(connection))
 

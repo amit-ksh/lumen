@@ -23,7 +23,7 @@ Within CP5: tenant/audit schema → sessions → inventory/mappings/sensors → 
 
 ## Implementation contracts and missing surfaces
 
-[ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) fixes replay identity, indexed outcomes, checkpoints, snapshots, windows and durable jobs. Generate frontend types from FastAPI OpenAPI and check drift. Composite tenant FKs cover all nested resources including notes, evidence, credentials and jobs. PostgreSQL integration tests are mandatory for locks/constraints; SQLite is not a substitute.
+[ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) fixes replay identity, indexed outcomes, checkpoints, snapshots, windows and durable jobs. Generate frontend types from FastAPI OpenAPI and check drift (MG-106, the existing Sprint 1 client commitment). Composite tenant FKs cover all nested resources including notes, evidence, credentials and jobs. PostgreSQL integration tests are mandatory for locks/constraints; SQLite is not a substitute.
 
 Schema increments: tenancy/users/sessions/audit → devices/segments/mapping revisions/sensors → source sessions/events/outbox → baseline revisions/evaluations/alerts/evidence/incidents/notes/history → retention/AI/export. Every migration tests empty and prior-schema upgrade. No automatic migration/reset of shared environments.
 

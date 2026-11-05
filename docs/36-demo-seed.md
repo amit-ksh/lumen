@@ -1,5 +1,7 @@
 # Deterministic synthetic seed checkpoint
 
+Subsequent data phase: [baseline publication checkpoint](37-baseline-publication.md) adds `baseline-v1` while retaining this original private credential bundle. Baseline-pending statements below describe the initial checkpoint; ingestion/events/alerts/incidents and real UI remain pending.
+
 MG-014 local bootstrap, with MG-015 and current FR-001/002/008/018/019/020, NFR-001/004 evidence. This initializes the existing authentication/inventory/sensor domain. Baseline/event/alert/incident seed phases and the full app remain pending; all [feature commitments](28-implementation-roadmap.md) are retained.
 
 ## Inspection and design

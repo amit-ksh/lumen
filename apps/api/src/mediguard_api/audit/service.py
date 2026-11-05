@@ -35,6 +35,7 @@ AuditAction = Literal[
     "mapping.created",
     "mapping.published",
     "baseline.published",
+    "baseline.retired",
     "incident.created",
     "incident.note_added",
     "incident.status_changed",
