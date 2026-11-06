@@ -16,6 +16,7 @@ import {
   rotate,
   networkAlert,
   sensorAlert,
+  workflowReceipt,
   session,
 } from "./fixtures.mts";
 
@@ -579,4 +580,66 @@ test("typed detail requires an explicit kind before transport", async () => {
     failure("invalid_request", "not_sent"),
   );
   assert.equal(fake.calls.length, 0);
+});
+
+test("human mutation sends its stable operation UUID and CSRF proof and returns an acknowledgement", async () => {
+  const fake = fakeFetch((_, __, index) =>
+    json(index ? workflowReceipt() : session()),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request(me, {});
+  const result = await api.request("create_incident_api_v1_incidents_post", {
+    body: {
+      operation_id: id,
+      title: "Synthetic case",
+      summary: "Human review of synthetic evidence",
+    },
+  });
+  assert.deepEqual(result, workflowReceipt());
+  assert.equal(JSON.parse(fake.calls[1].init.body as string).operation_id, id);
+  assert.equal(
+    new Headers(fake.calls[1].init.headers).get("x-csrf-token"),
+    session().csrf_token,
+  );
+});
+
+for (const invalid of [
+  { ...workflowReceipt(), kind: "device" },
+  { ...workflowReceipt(), resulting_version: 2 ** 31 },
+  { ...workflowReceipt(), credential_hash: id },
+]) {
+  test("human acknowledgement rejects invalid kinds, versions and unreviewed secrets", async () => {
+    const fake = fakeFetch((_, __, index) => json(index ? invalid : session()));
+    const api = new BrowserApi({ fetch: fake.fetcher });
+    await api.request(me, {});
+    await assert.rejects(
+      api.request("create_incident_api_v1_incidents_post", {
+        body: {
+          operation_id: id,
+          title: "Synthetic case",
+          summary: "Human review of synthetic evidence",
+        },
+      }),
+      failure("invalid_response", "unknown"),
+    );
+  });
+}
+
+test("human creation rejects a tenant override before transport", async () => {
+  const fake = fakeFetch(() => json(session()));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request(me, {});
+  const payload = {
+    body: {
+      operation_id: id,
+      title: "Synthetic case",
+      summary: "Human review of synthetic evidence",
+      tenant_id: id,
+    },
+  };
+  await assert.rejects(
+    api.request("create_incident_api_v1_incidents_post", payload),
+    failure("invalid_request", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 1);
 });

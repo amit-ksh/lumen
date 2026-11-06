@@ -175,3 +175,27 @@ positive snapshots retain original counts and five stored witnesses; SYS-001
 exposes exact server receipt/recovery facts and decimal-string sequences. Human
 disposition remains independent. Closed bounded pages and safe missing-evidence
 responses do not replace full manual workflow/history and UI acceptance.
+
+## Human investigation records
+
+[ADR-0029](adr/ADR-0029-human-investigation-workflow.md) and
+[checkpoint 51](51-human-investigation-workflow.md) add six tables: manual
+incidents, typed FK-backed handles, immutable operation receipts, history, notes
+and explicit manual alert links. `(tenant_id,kind,id)` distinguishes equal UUIDs
+across network/sensor/manual parents, with exactly one real matching parent FK.
+Receipt/history/note/link composite references bind the exact owned parent,
+actor, operation, action and human version; history also binds its exact audit
+entry. New automatic parents register transactionally. Migration 0016 backfills
+labelled initial state only; earlier human actions remain unknown. Nonempty
+workflow downgrade is refused.
+
+Human writes advance a strict expected version and atomically persist all
+effects. Operation UUID plus a domain-separated keyed canonical-intent digest
+supports original acknowledgements after response loss; changed intent conflicts.
+`recorded_at` is server record time, not a physical commit clock or current-state
+claim. Human history/notes paginate by immutable version. History continuity,
+current state and child counts are checked; corruption is unavailable, never
+silently repaired. Manual cases begin empty with unknown severity and use human
+record time; maximum severity derives only from explicitly attached rule alerts.
+Automatic membership and detection/contact clocks retain their original meaning.
+Application immutability does not prevent a privileged full database rewrite.

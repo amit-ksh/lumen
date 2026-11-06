@@ -4,6 +4,7 @@ import json
 import shutil
 import subprocess
 from datetime import timedelta
+from uuid import uuid4
 
 import pytest
 from mediguard_contracts.fixture_catalog import approved_fixtures
@@ -244,6 +245,104 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         path=incident_path,
         query={"kind": "network"},
     )
+    manual = call(
+        "POST",
+        "/api/v1/incidents",
+        body={
+            "operation_id": str(uuid4()),
+            "title": "Synthetic human wire case",
+            "summary": "Human review of bounded synthetic network and sensor evidence.",
+        },
+    )
+    manual_path = {"incident_id": manual["incident_id"]}
+    version = manual["resulting_version"]
+    call(
+        "POST",
+        "/api/v1/incidents/{incident_id}/alerts",
+        path=manual_path,
+        query={"kind": "manual"},
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": version,
+            "alert_kind": "network",
+            "alert_id": alert["id"],
+            "rationale": "Human links synthetic network evidence",
+        },
+    )
+    version += 1
+    call(
+        "POST",
+        "/api/v1/incidents/{incident_id}/notes",
+        path=manual_path,
+        query={"kind": "manual"},
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": version,
+            "body": "Synthetic human note; verify original evidence.",
+        },
+    )
+    version += 1
+    people = call("GET", "/api/v1/investigation-assignees", query={"limit": 100})
+    call(
+        "PATCH",
+        "/api/v1/incidents/{incident_id}/assignment",
+        path=manual_path,
+        query={"kind": "manual"},
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": version,
+            "assigned_user_id": people["items"][0]["id"],
+            "rationale": "Human assigns synthetic review work",
+        },
+    )
+    version += 1
+    call(
+        "PATCH",
+        "/api/v1/incidents/{incident_id}/status",
+        path=manual_path,
+        query={"kind": "manual"},
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": version,
+            "status": "resolved",
+            "rationale": "Human synthetic review is complete",
+        },
+    )
+    version += 1
+    call(
+        "POST",
+        "/api/v1/incidents/{incident_id}/reopen",
+        path=manual_path,
+        query={"kind": "manual"},
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": version,
+            "rationale": "Human explicitly reopens synthetic review",
+        },
+    )
+    call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/notes",
+        path=manual_path,
+        query={"kind": "manual", "limit": 1},
+    )
+    call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/history",
+        path=manual_path,
+        query={"kind": "manual", "limit": 1},
+    )
+    call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/assignment",
+        path=manual_path,
+        query={"kind": "manual"},
+    )
+    call("GET", "/api/v1/incidents/{incident_id}", path=manual_path, query={"kind": "manual"})
+    call("GET", "/api/v1/incidents", query={"kind": "manual", "limit": 100})
+    call(
+        "GET", "/api/v1/incidents/{incident_id}/alerts", path=manual_path, query={"kind": "manual"}
+    )
     call("GET", "/api/v1/sensors", query={"limit": 1})
     call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
     sensor = call(
@@ -277,7 +376,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         for op in entry.values()
         if op["x-mediguard-client"]["browser"]
     }
-    assert seen == expected and len(rows) == 84
+    assert seen == expected and len(rows) == 110
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -290,4 +389,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 84" in result.stdout
+    assert "wire_contracts_validated: 110" in result.stdout

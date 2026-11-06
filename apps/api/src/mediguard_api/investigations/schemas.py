@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.events.schemas import CounterText, Cursor, EventQuery, Time
 from mediguard_api.inventory.schemas import Address
+from mediguard_api.investigations.registry import IncidentKind
 
 Kind = Literal["network", "sensor"]
 Rule = Literal["NET-001", "NET-002", "NET-003", "SYS-001"]
@@ -31,8 +32,8 @@ class TypedPageQuery(PageQuery):
     kind: Kind
 
 
-class InvestigationQuery(PageQuery):
-    kind: Kind | None = None
+class SearchQuery(PageQuery):
+    kind: IncidentKind | None = None
     rule_id: Rule | None = None
     severity: Literal["low", "medium"] | None = None
     device_id: UUID | None = None
@@ -46,13 +47,17 @@ class InvestigationQuery(PageQuery):
         return EventQuery.utc(value)
 
     @model_validator(mode="after")
-    def interval(self) -> "InvestigationQuery":
+    def interval(self) -> "SearchQuery":
         if self.created_from and self.created_until and self.created_from >= self.created_until:
             raise ValueError("Time interval must be nonempty")
         return self
 
 
-class IncidentQuery(InvestigationQuery):
+class InvestigationQuery(SearchQuery):
+    kind: Kind | None = None
+
+
+class IncidentQuery(SearchQuery):
     status: Status | None = None
 
 
@@ -190,7 +195,26 @@ class SensorIncidentView(IncidentBase):
     episode: SensorEpisodeView
 
 
-IncidentView = Annotated[NetworkIncidentView | SensorIncidentView, Field(discriminator="kind")]
+class ManualIncidentView(View):
+    id: UUID
+    kind: Literal["manual"] = "manual"
+    title: str = Field(min_length=3, max_length=120)
+    summary: str = Field(min_length=10, max_length=600)
+    status: Status
+    version: int = Field(ge=1, le=2**31 - 1)
+    assigned_user_id: UUID | None
+    resolved_at: AwareDatetime | None
+    resolution_reason: str | None = Field(min_length=10, max_length=500)
+    severity_max: Literal["low", "medium"] | None
+    alert_count: int = Field(ge=0, le=1000)
+    time_basis: Literal["human_record_time"] = "human_record_time"
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+
+IncidentView = Annotated[
+    NetworkIncidentView | SensorIncidentView | ManualIncidentView, Field(discriminator="kind")
+]
 
 
 class IncidentPage(View):

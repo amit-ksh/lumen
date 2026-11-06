@@ -204,6 +204,13 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  create_incident_api_v1_incidents_post: {
+    path: "/api/v1/incidents",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
   incident_detail_api_v1_incidents__incident_id__get: {
     path: "/api/v1/incidents/{incident_id}",
     method: "GET",
@@ -213,6 +220,69 @@ export const browserOperations = {
   },
   incident_alerts_api_v1_incidents__incident_id__alerts_get: {
     path: "/api/v1/incidents/{incident_id}/alerts",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  attach_alert_api_v1_incidents__incident_id__alerts_post: {
+    path: "/api/v1/incidents/{incident_id}/alerts",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  incident_assignment_api_v1_incidents__incident_id__assignment_get: {
+    path: "/api/v1/incidents/{incident_id}/assignment",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  assign_incident_api_v1_incidents__incident_id__assignment_patch: {
+    path: "/api/v1/incidents/{incident_id}/assignment",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  incident_history_api_v1_incidents__incident_id__history_get: {
+    path: "/api/v1/incidents/{incident_id}/history",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  incident_notes_api_v1_incidents__incident_id__notes_get: {
+    path: "/api/v1/incidents/{incident_id}/notes",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  add_note_api_v1_incidents__incident_id__notes_post: {
+    path: "/api/v1/incidents/{incident_id}/notes",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  reopen_incident_api_v1_incidents__incident_id__reopen_post: {
+    path: "/api/v1/incidents/{incident_id}/reopen",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  change_status_api_v1_incidents__incident_id__status_patch: {
+    path: "/api/v1/incidents/{incident_id}/status",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  investigation_assignees_api_v1_investigation_assignees_get: {
+    path: "/api/v1/investigation-assignees",
     method: "GET",
     csrf: false,
     session: "none",
@@ -464,6 +534,11 @@ export interface Inputs {
       operations["incidents_api_v1_incidents_get"]["parameters"]["query"]
     >;
   };
+  create_incident_api_v1_incidents_post: {
+    body: NonNullable<
+      operations["create_incident_api_v1_incidents_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   incident_detail_api_v1_incidents__incident_id__get: {
     path: NonNullable<
       operations["incident_detail_api_v1_incidents__incident_id__get"]["parameters"]["path"]
@@ -478,6 +553,90 @@ export interface Inputs {
     >;
     query: NonNullable<
       operations["incident_alerts_api_v1_incidents__incident_id__alerts_get"]["parameters"]["query"]
+    >;
+  };
+  attach_alert_api_v1_incidents__incident_id__alerts_post: {
+    path: NonNullable<
+      operations["attach_alert_api_v1_incidents__incident_id__alerts_post"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["attach_alert_api_v1_incidents__incident_id__alerts_post"]["parameters"]["query"]
+    >;
+    body: NonNullable<
+      operations["attach_alert_api_v1_incidents__incident_id__alerts_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  incident_assignment_api_v1_incidents__incident_id__assignment_get: {
+    path: NonNullable<
+      operations["incident_assignment_api_v1_incidents__incident_id__assignment_get"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["incident_assignment_api_v1_incidents__incident_id__assignment_get"]["parameters"]["query"]
+    >;
+  };
+  assign_incident_api_v1_incidents__incident_id__assignment_patch: {
+    path: NonNullable<
+      operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"]["parameters"]["query"]
+    >;
+    body: NonNullable<
+      operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  incident_history_api_v1_incidents__incident_id__history_get: {
+    path: NonNullable<
+      operations["incident_history_api_v1_incidents__incident_id__history_get"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["incident_history_api_v1_incidents__incident_id__history_get"]["parameters"]["query"]
+    >;
+  };
+  incident_notes_api_v1_incidents__incident_id__notes_get: {
+    path: NonNullable<
+      operations["incident_notes_api_v1_incidents__incident_id__notes_get"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["incident_notes_api_v1_incidents__incident_id__notes_get"]["parameters"]["query"]
+    >;
+  };
+  add_note_api_v1_incidents__incident_id__notes_post: {
+    path: NonNullable<
+      operations["add_note_api_v1_incidents__incident_id__notes_post"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["add_note_api_v1_incidents__incident_id__notes_post"]["parameters"]["query"]
+    >;
+    body: NonNullable<
+      operations["add_note_api_v1_incidents__incident_id__notes_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  reopen_incident_api_v1_incidents__incident_id__reopen_post: {
+    path: NonNullable<
+      operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["parameters"]["query"]
+    >;
+    body: NonNullable<
+      operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  change_status_api_v1_incidents__incident_id__status_patch: {
+    path: NonNullable<
+      operations["change_status_api_v1_incidents__incident_id__status_patch"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["change_status_api_v1_incidents__incident_id__status_patch"]["parameters"]["query"]
+    >;
+    body: NonNullable<
+      operations["change_status_api_v1_incidents__incident_id__status_patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  investigation_assignees_api_v1_investigation_assignees_get: {
+    query?: NonNullable<
+      operations["investigation_assignees_api_v1_investigation_assignees_get"]["parameters"]["query"]
     >;
   };
   sensors_api_v1_sensors_get: {
@@ -578,8 +737,18 @@ export interface Outputs {
   events_api_v1_events_get: operations["events_api_v1_events_get"]["responses"][200]["content"]["application/json"];
   event_detail_api_v1_events__event_id__get: operations["event_detail_api_v1_events__event_id__get"]["responses"][200]["content"]["application/json"];
   incidents_api_v1_incidents_get: operations["incidents_api_v1_incidents_get"]["responses"][200]["content"]["application/json"];
+  create_incident_api_v1_incidents_post: operations["create_incident_api_v1_incidents_post"]["responses"][200]["content"]["application/json"];
   incident_detail_api_v1_incidents__incident_id__get: operations["incident_detail_api_v1_incidents__incident_id__get"]["responses"][200]["content"]["application/json"];
   incident_alerts_api_v1_incidents__incident_id__alerts_get: operations["incident_alerts_api_v1_incidents__incident_id__alerts_get"]["responses"][200]["content"]["application/json"];
+  attach_alert_api_v1_incidents__incident_id__alerts_post: operations["attach_alert_api_v1_incidents__incident_id__alerts_post"]["responses"][200]["content"]["application/json"];
+  incident_assignment_api_v1_incidents__incident_id__assignment_get: operations["incident_assignment_api_v1_incidents__incident_id__assignment_get"]["responses"][200]["content"]["application/json"];
+  assign_incident_api_v1_incidents__incident_id__assignment_patch: operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"]["responses"][200]["content"]["application/json"];
+  incident_history_api_v1_incidents__incident_id__history_get: operations["incident_history_api_v1_incidents__incident_id__history_get"]["responses"][200]["content"]["application/json"];
+  incident_notes_api_v1_incidents__incident_id__notes_get: operations["incident_notes_api_v1_incidents__incident_id__notes_get"]["responses"][200]["content"]["application/json"];
+  add_note_api_v1_incidents__incident_id__notes_post: operations["add_note_api_v1_incidents__incident_id__notes_post"]["responses"][200]["content"]["application/json"];
+  reopen_incident_api_v1_incidents__incident_id__reopen_post: operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["responses"][200]["content"]["application/json"];
+  change_status_api_v1_incidents__incident_id__status_patch: operations["change_status_api_v1_incidents__incident_id__status_patch"]["responses"][200]["content"]["application/json"];
+  investigation_assignees_api_v1_investigation_assignees_get: operations["investigation_assignees_api_v1_investigation_assignees_get"]["responses"][200]["content"]["application/json"];
   sensors_api_v1_sensors_get: operations["sensors_api_v1_sensors_get"]["responses"][200]["content"]["application/json"];
   create_sensor_api_v1_sensors_post: operations["create_sensor_api_v1_sensors_post"]["responses"][201]["content"]["application/json"];
   sensor_detail_api_v1_sensors__sensor_id__get: operations["sensor_detail_api_v1_sensors__sensor_id__get"]["responses"][200]["content"]["application/json"];

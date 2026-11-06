@@ -139,3 +139,19 @@ def admin_mutation_budget(request: Request, context: AuthContext) -> None:
         [(f"admin:{context.identity.scope.tenant_id}:{context.identity.user.id}", 30)],
         context.runtime.clock(),
     )
+
+
+def investigation_write_budget(request: Request, context: AuthContext) -> None:
+    assert context.runtime.proofs is not None
+    consume_budgets(
+        cast(Engine, request.app.state.engine),
+        context.runtime.proofs,
+        [
+            (
+                f"investigation-write-user:{context.identity.scope.tenant_id}:{context.identity.user.id}",
+                30,
+            ),
+            (f"investigation-write-tenant:{context.identity.scope.tenant_id}", 300),
+        ],
+        context.runtime.clock(),
+    )

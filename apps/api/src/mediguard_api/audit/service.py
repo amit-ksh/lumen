@@ -48,6 +48,8 @@ AuditAction = Literal[
     "incident.alert_linked",
     "incident.note_added",
     "incident.status_changed",
+    "incident.reopened",
+    "incident.assigned",
     "audit.verified",
 ]
 ResourceType = Literal[
@@ -64,6 +66,9 @@ ResourceType = Literal[
     "mapping",
     "baseline",
     "incident",
+    "network_incident",
+    "sensor_incident",
+    "manual_incident",
     "alert",
     "audit",
 ]

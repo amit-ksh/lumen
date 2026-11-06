@@ -20,6 +20,7 @@ from mediguard_api.detection.gap_models import (
     SensorVisibilityClock,
 )
 from mediguard_api.detection.gap_queue import deadline, overdue
+from mediguard_api.investigations.registry import register as register_investigation
 from mediguard_api.sensors.models import Sensor, SensorHeartbeat
 from mediguard_api.tenancy.repository import TenantScope
 
@@ -146,6 +147,7 @@ def episode(
         )
         session.add(created_incident)
         session.flush()
+        register_investigation(session, "sensor", created_incident, now)
         audit_items: tuple[tuple[AuditAction, ResourceType, UUID], ...] = (
             ("sensor.gap_opened", "sensor_gap_episode", item.id),
             ("alert.created", "alert", created_alert.id),

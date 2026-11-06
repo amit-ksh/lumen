@@ -228,6 +228,13 @@ Existing IDs/priorities remain unchanged. Status/evidence is maintained in [impl
 
 ## Definition of Ready (continued)
 
+MG-054/094: [human investigation backend](51-human-investigation-workflow.md)
+implements manual create/attach, notes/history, assignment, resolution/reopen
+and typed transactional idempotency/audit under ADR-0029. Final gate evidence
+is recorded in the state ledger. These issues remain open for real analyst UI
+and their full lifecycle acceptance; MG-050/053/054/057 are next. No retained
+feature or existing payload/image/provider/release gate is removed.
+
 | ID | Priority | Issue | Dependencies / acceptance |
 |---|---|---|---|
 | MG-107 | P0 | Harden and assess the pinned Zeek runtime image | MG-030/064; triage the recorded 146 high/critical package findings, minimize/patch runtime, produce SBOM/provenance, re-scan and retain explicit release blockers; no self-waiver or hidden findings |

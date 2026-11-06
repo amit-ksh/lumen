@@ -38,6 +38,14 @@ from mediguard_api.ingestion.models import (  # noqa: F401
     NetworkEvent,
 )
 from mediguard_api.inventory.models import CaptureSegment, Device, DeviceMapping, MappingRevision  # noqa: F401
+from mediguard_api.investigations.models import (  # noqa: F401
+    InvestigationHandle,
+    InvestigationHistory,
+    InvestigationNote,
+    InvestigationReceipt,
+    ManualIncident,
+    ManualIncidentAlert,
+)
 from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat  # noqa: F401
 from mediguard_api.settings import get_settings
 from mediguard_api.sources.models import SourceCompletion, SourceSession  # noqa: F401

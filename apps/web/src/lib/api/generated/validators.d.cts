@@ -153,6 +153,12 @@ export function request_incidents_api_v1_incidents_get(value: unknown): boolean;
 export function response_incidents_api_v1_incidents_get(
   value: unknown,
 ): boolean;
+export function request_create_incident_api_v1_incidents_post(
+  value: unknown,
+): boolean;
+export function response_create_incident_api_v1_incidents_post(
+  value: unknown,
+): boolean;
 export function request_incident_detail_api_v1_incidents__incident_id__get(
   value: unknown,
 ): boolean;
@@ -163,6 +169,60 @@ export function request_incident_alerts_api_v1_incidents__incident_id__alerts_ge
   value: unknown,
 ): boolean;
 export function response_incident_alerts_api_v1_incidents__incident_id__alerts_get(
+  value: unknown,
+): boolean;
+export function request_attach_alert_api_v1_incidents__incident_id__alerts_post(
+  value: unknown,
+): boolean;
+export function response_attach_alert_api_v1_incidents__incident_id__alerts_post(
+  value: unknown,
+): boolean;
+export function request_incident_assignment_api_v1_incidents__incident_id__assignment_get(
+  value: unknown,
+): boolean;
+export function response_incident_assignment_api_v1_incidents__incident_id__assignment_get(
+  value: unknown,
+): boolean;
+export function request_assign_incident_api_v1_incidents__incident_id__assignment_patch(
+  value: unknown,
+): boolean;
+export function response_assign_incident_api_v1_incidents__incident_id__assignment_patch(
+  value: unknown,
+): boolean;
+export function request_incident_history_api_v1_incidents__incident_id__history_get(
+  value: unknown,
+): boolean;
+export function response_incident_history_api_v1_incidents__incident_id__history_get(
+  value: unknown,
+): boolean;
+export function request_incident_notes_api_v1_incidents__incident_id__notes_get(
+  value: unknown,
+): boolean;
+export function response_incident_notes_api_v1_incidents__incident_id__notes_get(
+  value: unknown,
+): boolean;
+export function request_add_note_api_v1_incidents__incident_id__notes_post(
+  value: unknown,
+): boolean;
+export function response_add_note_api_v1_incidents__incident_id__notes_post(
+  value: unknown,
+): boolean;
+export function request_reopen_incident_api_v1_incidents__incident_id__reopen_post(
+  value: unknown,
+): boolean;
+export function response_reopen_incident_api_v1_incidents__incident_id__reopen_post(
+  value: unknown,
+): boolean;
+export function request_change_status_api_v1_incidents__incident_id__status_patch(
+  value: unknown,
+): boolean;
+export function response_change_status_api_v1_incidents__incident_id__status_patch(
+  value: unknown,
+): boolean;
+export function request_investigation_assignees_api_v1_investigation_assignees_get(
+  value: unknown,
+): boolean;
+export function response_investigation_assignees_api_v1_investigation_assignees_get(
   value: unknown,
 ): boolean;
 export function request_sensors_api_v1_sensors_get(value: unknown): boolean;

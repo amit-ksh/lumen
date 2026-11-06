@@ -21,7 +21,7 @@ from sqlalchemy import delete, event, func, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from tests.conftest import migration_config
+from tests.conftest import migration_config, revision_step
 from tests.integration.sensor_support import bearer, heartbeat_body
 
 pytestmark = pytest.mark.postgres
@@ -403,7 +403,7 @@ def test_migration_backfills_original_receipts_and_current_timer_without_changin
         pytest.raises(RuntimeError, match="visibility evaluation history"),
         env.auth.engine.begin() as connection,
     ):
-        command.downgrade(migration_config(connection), "0012_failure_windows")
+        revision_step(connection, "0013_sensor_gaps", "downgrade")
 
 
 def test_bounded_batch_continues_unvisited_tenants_and_future_timers_are_not_backlog(sensor_env):

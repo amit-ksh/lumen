@@ -153,10 +153,12 @@ def test_normal_device_edit_archive_and_history_audited(
         assert verify_chain(session, env.auth.scope).valid
         actions = list(
             session.scalars(
-                select(AuditEvent.action).where(
+                select(AuditEvent.action)
+                .where(
                     AuditEvent.tenant_id == env.auth.scope.tenant_id,
                     AuditEvent.resource_id == UUID(env.device["id"]),
                 )
+                .order_by(AuditEvent.sequence)
             )
         )
         assert actions == ["device.created", "device.updated", "device.archived"]

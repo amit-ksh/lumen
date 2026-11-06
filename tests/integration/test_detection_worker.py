@@ -27,7 +27,7 @@ from sqlalchemy import event, func, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from tests.conftest import migration_config
+from tests.conftest import migration_config, revision_step
 from tests.integration.test_event_snapshots import configuration
 from tests.integration.test_ingestion import body, send, source_time
 from tests.integration.test_source_completion import complete as finish_source
@@ -456,7 +456,7 @@ def test_prior_migration_preserves_pending_jobs_and_backfills_schedule(sensor_en
     assert len(drain(env)) == 6
     with pytest.raises(RuntimeError, match="window admission/evaluation history"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0010_source_completion")
+            revision_step(connection, "0012_failure_windows", "downgrade")
 
 
 def test_same_tenant_wrong_event_parent_is_rejected_by_database(sensor_env):

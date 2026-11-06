@@ -4,13 +4,17 @@ import os
 import re
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Literal
 from uuid import uuid4
 
 import pytest
 from alembic import command
 from alembic.config import Config
+from alembic.migration import MigrationContext
+from alembic.operations import Operations
+from alembic.script import ScriptDirectory
 from dotenv import dotenv_values
-from sqlalchemy import create_engine, event
+from sqlalchemy import create_engine, event, text
 from sqlalchemy.engine import Connection, Engine, make_url
 from sqlalchemy.pool import NullPool, QueuePool
 from sqlalchemy.schema import CreateSchema, DropSchema
@@ -28,6 +32,21 @@ def migration_config(connection: Connection) -> Config:
     config = Config(str(ROOT / "apps/api/alembic.ini"))
     config.attributes["connection"] = connection
     return config
+
+
+def revision_step(
+    connection: Connection, revision: str, action: Literal["upgrade", "downgrade"]
+) -> None:
+    """Exercise one historical index/guard without dropping newer workflow data."""
+    assert connection.engine.url.database == "mediguard_test"
+    assert re.fullmatch(
+        r"mg_test_[a-f0-9]{32}",
+        connection.scalar(text("SELECT current_schema()")),
+    )
+    script = ScriptDirectory.from_config(migration_config(connection)).get_revision(revision)
+    assert script is not None
+    with Operations.context(MigrationContext.configure(connection)):
+        getattr(script.module, action)()
 
 
 @pytest.fixture

@@ -1,5 +1,17 @@
 # Developer environment and verification
 
+Current head is `0016_investigation_workflow`, with human/manual APIs under
+[checkpoint 51](51-human-investigation-workflow.md). Stop the old API and
+continuous worker before explicit `db-migrate`; restart both after upgrade,
+since workers now register typed workflow handles transactionally. No automatic
+startup migration or reset occurs. Native 0015→0016 preserves all 438 original
+rows/43 tables and the private bundle, adds eight labelled registrations and
+leaves five human-data tables empty. Subsequent real-role HTTP verification
+intentionally creates one synthetic manual case with eight human actions;
+original domain facts remain unchanged and audit verifies. All 13 service
+checks pass after restoring API/worker/web. Full gate/commit evidence is in the
+state ledger; older paragraphs below are historical checkpoint records.
+
 The [Zeek header checkpoint](41-zeek-header-verification.md) adds `python scripts/mg.py zeek-verify` / `zeek-replay`. First pull the exact reference from `infra/zeek/runtime.json`; normal verification uses `--pull never`. It runs only fixed generated headers in non-root, networkless, capability-free, read-only/bounded containers and retains metadata proof. It has no host capture/input-path CLI. Payload-sentinel authorization and the failed image security scan (MG-107) remain gates; the runtime is not accepted for release or live capture. The scanner ran separately against a public image without application credentials/data or a Docker socket.
 
 Current additive migration is `0008_source_sessions`: [reviewed fixture source evidence](40-reviewed-source-sessions.md). It preserves the existing seed/credentials and adds no dependency. Exact reviewed catalog resources ship in the contracts wheel, rather than depending on a developer checkout path. After verified upgrade the normal loopback API was restarted as launcher 22520; readiness, live schema parity and authenticated catalog/register/retry/detail passed with the existing private synthetic sensor credential. Registration does not ingest events or update contact. Older checkpoint paragraphs below retain their historical evidence.

@@ -39,6 +39,15 @@ class AuditEvent(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_audit_events_tenant_id_id"),
         UniqueConstraint("tenant_id", "sequence", name="uq_audit_events_tenant_sequence"),
+        UniqueConstraint(
+            "tenant_id",
+            "id",
+            "user_actor_id",
+            "resource_type",
+            "resource_id",
+            "action",
+            name="uq_audit_workflow_binding",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "user_actor_id"],
             ["users.tenant_id", "users.id"],

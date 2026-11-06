@@ -19,6 +19,7 @@ from mediguard_api.investigations.schemas import (
     TypedPageQuery,
     TypeQuery,
 )
+from mediguard_api.investigations.workflow_schemas import IncidentPageQuery, IncidentTypeQuery
 
 router = APIRouter(prefix="/api/v1", tags=["investigation evidence"], responses=ERROR_RESPONSES)
 
@@ -81,7 +82,7 @@ def incident_detail(
     incident_id: UUID,
     context: Authenticated,
     request: Request,
-    query: Annotated[TypeQuery, Query()],
+    query: Annotated[IncidentTypeQuery, Query()],
 ) -> IncidentView:
     budget(request, context)
     return service.incident_detail(context, query.kind, incident_id)
@@ -92,7 +93,7 @@ def incident_alerts(
     incident_id: UUID,
     context: Authenticated,
     request: Request,
-    query: Annotated[TypedPageQuery, Query()],
+    query: Annotated[IncidentPageQuery, Query()],
 ) -> AlertPage:
     budget(request, context)
     return service.members(context, incident_id, query)

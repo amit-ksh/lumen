@@ -72,6 +72,12 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
     with pg_engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         assert set(inspect(connection).get_table_names()) == {
+            "manual_incidents",
+            "manual_incident_alerts",
+            "investigation_handles",
+            "investigation_receipts",
+            "investigation_history",
+            "investigation_notes",
             "heartbeat_gap_jobs",
             "sensor_gap_timers",
             "sensor_visibility_clocks",

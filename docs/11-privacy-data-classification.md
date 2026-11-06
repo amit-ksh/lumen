@@ -71,3 +71,15 @@ sensitive operational metadata. Full normalized-event detail stays restricted;
 raw input, counters/history, credential/hash/lease fields and arbitrary rule JSON
 are excluded. No read enables provider egress or changes the repository-specific
 OpenAI credential policy. Retention/pinning/deletion remain MG-066 requirements.
+
+[Human investigations](51-human-investigation-workflow.md) add bounded plain
+notes, titles/summaries/reasons, author-name snapshots, assignee profiles,
+before/after human disposition, typed attachments and keyed intent proofs.
+These are sensitive operational metadata. Keep synthetic-only/no-PHI guidance
+and encode all human strings in the UI. All roles may read owned approved case
+annotations; only analyst/admin write or browse the bounded active assignee
+directory. Viewer sees only the selected assignee's minimal profile. Audit
+metadata excludes note bodies and raw requests. No new external request,
+provider key or AI egress is added; repository-specific credential and enablement
+gates still apply. Immutable human records/receipts require the retained MG-066
+entity-specific retention, evidence pinning and deletion design before release.

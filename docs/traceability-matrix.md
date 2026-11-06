@@ -1,5 +1,19 @@
 # Traceability Matrix
 
+Human investigations: [checkpoint 51](51-human-investigation-workflow.md),
+ADR-0029, migration 0016, `test_investigation_workflow.py`,
+`test_workflow_contracts.py` and expanded actual wire/client tests extend
+FR-014/015/016/018/019 and NFR-003/004/006/012: typed real parent/actor/audit
+FKs, manual create/attach, immutable notes/history, selected assignment,
+reasoned status/explicit reopen, strict versions, identical/changed retries,
+actual post-commit response loss, concurrency and transactional failure
+injection. Equal typed UUIDs, tenant/role/CSRF/foreign references, corrupted
+history/children, Unicode/size/page/rate/clock limits and preserved automatic
+disposition are covered. All 52 browser operations have actual PostgreSQL wire
+samples. Final full regression/browser/security/native evidence is recorded in
+the state ledger; full real analyst screens and all release/retained acceptance
+remain required. No whole-sprint completion is inferred.
+
 Typed investigation reads: [checkpoint 50](50-typed-investigation-read-api.md),
 `test_investigation_reads.py`, `test_investigation_contracts.py`, expanded real
 wire/client cases and migration 0015 extend FR-013/014/015/019 and NFR-003/004/006:

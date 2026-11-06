@@ -58,3 +58,8 @@ class SessionProofs:
         if len(content) > 1024:
             raise ValueError("cursor_bounds")
         return self._mac(b"resource-cursor", content).hex()
+
+    def investigation_intent(self, content: bytes) -> str:
+        if len(content) > 65_536:
+            raise ValueError("intent_bounds")
+        return self._mac(b"investigation-intent-v1", content).hex()

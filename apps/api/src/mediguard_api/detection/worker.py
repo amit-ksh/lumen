@@ -35,6 +35,7 @@ from mediguard_api.detection.rules import (
     spec_digest,
 )
 from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
+from mediguard_api.investigations.registry import register as register_investigation
 from mediguard_api.tenancy.repository import TenantScope
 
 type QueueName = Literal["dispatch", "rule", "sensor_heartbeat", "sensor_timer"]
@@ -312,6 +313,7 @@ def consequence(
         )
         session.add(incident)
         session.flush()
+        register_investigation(session, "network", incident, now)
         append_audit(
             session,
             scope,

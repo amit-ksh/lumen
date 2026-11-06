@@ -150,3 +150,16 @@ Live keyset pages are not a repeatable snapshot; refresh for new earlier-positio
 records. Production saturation/pools/privileges, full field-level evidence APIs,
 UI, deployed proxy and independent review remain required. No zero-error or
 clinical guarantee follows from the small native lab or passing focused cases.
+
+Human investigation update: R-003/R-006/R-014/R-019/R-022/R-023/R-024/R-026/
+R-027/R-028 remain **open**. [Checkpoint 51](51-human-investigation-workflow.md)
+adds real typed parent/actor/operation/audit FKs, strict human versions,
+transactional receipts/history/children, exact retries after post-commit response
+loss, concurrent and rollback tests, Unicode/body/page bounds, explicit reopen
+and fail-closed incomplete history. It preserves automatic membership, evidence
+and human disposition on recovery. Labelled backfill does not invent earlier
+actions. Manual text can contain unauthorized sensitive content; synthetic-only
+guidance and UI escaping remain required. Complete analyst/browser flows,
+measured shared-lock/query capacity, trusted clocks, retention, restricted DB
+roles, independent anchoring/review and release gates remain required. Key
+rotation invalidates old intent proofs; it cannot silently reapply operations.

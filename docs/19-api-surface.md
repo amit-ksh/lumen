@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 51 current operations are classified; the browser transport contains the 42 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 61 current operations are classified; the browser transport contains the 52 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -55,7 +55,8 @@ SYS-001 internal timers/receipt jobs and sensor investigation records are
 implemented in [checkpoint 47](47-durable-sensor-visibility.md), with finite and
 continuous operator worker commands. Typed browser reads are now implemented in
 [checkpoint 50](50-typed-investigation-read-api.md). Complete human lifecycle and
-manual create/attach remain MG-054/094 work.
+manual create/attach are implemented in [checkpoint 51](51-human-investigation-workflow.md);
+the real analyst UI remains MG-050/053/054/057 work.
 
 ## Events, alerts and incidents
 
@@ -67,7 +68,8 @@ is required; viewer and machine bearer cannot read raw metadata. Closed filters,
 HMAC cursors apply. Int64 counters and exact decimal milliseconds are strings;
 source/receive/snapshot times and stored historical identity stay separate.
 Raw input and accepted credential references are excluded. Typed alert/incident
-reads below are implemented; complete human/manual mutations remain required.
+reads and human/manual mutations below are implemented; full analyst UI acceptance
+remains required.
 
 - `GET /api/v1/events`, `GET /api/v1/events/{event_id}`
 - `GET /api/v1/alerts`, `GET /api/v1/alerts/{alert_id}`
@@ -75,10 +77,17 @@ reads below are implemented; complete human/manual mutations remain required.
 - `GET /api/v1/alerts/{alert_id}/failure-snapshots`
 - `GET /api/v1/incidents`, `GET /api/v1/incidents/{incident_id}`
 - `GET /api/v1/incidents/{incident_id}/alerts`
-- Planned: `POST /api/v1/incidents/{incident_id}/notes`
-- Planned: `PATCH /api/v1/incidents/{incident_id}/status`
+- `POST /api/v1/incidents` (create a manual human investigation)
+- `POST /api/v1/incidents/{incident_id}/alerts` (manual-only explicit attachment)
+- `GET/POST /api/v1/incidents/{incident_id}/notes`
+- `PATCH /api/v1/incidents/{incident_id}/status`
+- `POST /api/v1/incidents/{incident_id}/reopen`
+- `GET/PATCH /api/v1/incidents/{incident_id}/assignment`
+- `GET /api/v1/incidents/{incident_id}/history`
+- `GET /api/v1/investigation-assignees` (analyst/admin active directory)
 
-Alert/incident details and nested reads require `kind=network|sensor`. All three
+Alert details and nested reads require `kind=network|sensor`; incident parents
+also support `kind=manual`. All three
 browser roles may read the explicit investigative projections; full normalized
 event metadata remains analyst/admin-only. Lists/parents/cursors/queries/rates/
 SQL are bounded and tenant scoped. Network source clocks and sensor receipt/
@@ -86,6 +95,21 @@ recovery clocks remain distinct. Original NET-003 snapshots retain five stored
 witnesses; inapplicable rules are explicit and missing required evidence fails
 safe unavailable. Required constant-kind union validation remains strict in
 both generated types and runtime validators; see ADR-0028/checkpoint 50.
+
+[ADR-0029](adr/ADR-0029-human-investigation-workflow.md) defines current
+analyst/admin writes, current session/CSRF/Origin, required operation UUIDs and
+strict expected versions. Exact retries return the original acknowledgement;
+changed intent or competing versions conflict. Human state, audit, receipt,
+history and notes/attachments commit together. Resolution requires a reason;
+reopen is explicit. Manual attachment never moves automatic membership. Notes
+are immutable plain text, normalized before the 4000-character/16000-byte limit;
+note pages cap at 50, other workflow pages at 100. Human history orders by
+version and exposes a labelled registration-state anchor and related note/alert
+references. All roles read approved notes/history and the selected assignee's
+minimal profile; viewer cannot browse the directory or mutate. Success reports
+the applied version and server record time; refetch current state after an ack.
+Writes additionally share 30/user and 300/tenant requests per minute. Missing or
+inconsistent workflow evidence fails safely; no prior human history is invented.
 
 ## Dashboard and audit
 

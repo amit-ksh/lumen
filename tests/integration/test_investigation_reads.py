@@ -17,7 +17,7 @@ from mediguard_api.detection.models import (
 from mediguard_api.detection.temporal_models import FailureWindowWitness
 from sqlalchemy import delete, event, inspect, select, text, update
 
-from tests.conftest import migration_config
+from tests.conftest import migration_config, revision_step
 from tests.integration.auth_support import signin
 from tests.integration.sensor_support import bearer
 from tests.integration.test_detection_worker import drain as network_drain
@@ -400,11 +400,11 @@ def test_index_upgrade_preserves_existing_investigation_rows_and_audit(sensor_en
     with transaction(env.auth.engine) as session:
         audit = verify_chain(session, env.auth.scope)
     with env.auth.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0014_event_browse")
+        revision_step(connection, "0015_investigation_reads", "downgrade")
         assert "ix_gap_alerts_tenant_time" not in {
             i["name"] for i in inspect(connection).get_indexes("sensor_gap_alerts")
         }
-        command.upgrade(migration_config(connection), "head")
+        revision_step(connection, "0015_investigation_reads", "upgrade")
         command.check(migration_config(connection))
     assert {path: fetch(env.auth.client, path) for path in before} == before
     with transaction(env.auth.engine) as session:

@@ -21,7 +21,8 @@ class Position(BaseModel):
     binding: str = Field(pattern=r"^[a-f0-9]{64}$")
     at: AwareDatetime
     id: UUID
-    kind: Literal["network", "sensor"] | None = None
+    kind: Literal["network", "sensor", "manual"] | None = None
+    version: int | None = Field(default=None, ge=1, le=2**31 - 1)
 
 
 def binding(proofs: SessionProofs, tenant: UUID, user: UUID, purpose: str, filters: str) -> str:
@@ -36,10 +37,11 @@ def encode(
     at: datetime,
     identifier: UUID,
     *,
-    kind: Literal["network", "sensor"] | None = None,
+    kind: Literal["network", "sensor", "manual"] | None = None,
+    version: int | None = None,
 ) -> str:
     data = (
-        Position(binding=context, at=at, id=identifier, kind=kind)
+        Position(binding=context, at=at, id=identifier, kind=kind, version=version)
         .model_dump_json(exclude_none=True)
         .encode()
     )

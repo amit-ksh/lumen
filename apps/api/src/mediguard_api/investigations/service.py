@@ -1,5 +1,6 @@
 """Tenant-owned investigative projections, bounded independently of event detail."""
 
+import json
 from collections import defaultdict
 from datetime import datetime, timedelta
 from typing import cast
@@ -24,6 +25,8 @@ from mediguard_api.detection.temporal_models import FailureWindowSnapshot, Failu
 from mediguard_api.detection.worker import definition
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import NetworkEvent
+from mediguard_api.investigations.models import ManualIncident
+from mediguard_api.investigations.registry import IncidentKind
 from mediguard_api.investigations.schemas import (
     AlertBase,
     AlertPage,
@@ -38,19 +41,22 @@ from mediguard_api.investigations.schemas import (
     IncidentView,
     InvestigationQuery,
     Kind,
+    ManualIncidentView,
     NetworkAlertView,
     NetworkEvidence,
     NetworkIncidentView,
     PageQuery,
+    SearchQuery,
     SensorAlertView,
     SensorEpisodeView,
     SensorEvidence,
     SensorIncidentView,
     TypedPageQuery,
 )
+from mediguard_api.investigations.workflow_schemas import IncidentPageQuery
 
 Alert = NetworkAlert | SensorGapAlert
-Incident = NetworkIncident | SensorGapIncident
+Incident = NetworkIncident | SensorGapIncident | ManualIncident
 
 
 def unavailable() -> ApiError:
@@ -102,7 +108,11 @@ def alert_view(context: AuthContext, item: Alert) -> NetworkAlertView | SensorAl
     )
 
 
-def incident_view(context: AuthContext, item: Incident) -> NetworkIncidentView | SensorIncidentView:
+def incident_view(
+    context: AuthContext, item: Incident
+) -> NetworkIncidentView | SensorIncidentView | ManualIncidentView:
+    if isinstance(item, ManualIncident):
+        return ManualIncidentView.model_validate(item)
     if isinstance(item, NetworkIncident):
         return NetworkIncidentView.model_validate(item)
     gap = episode(context, item.episode_id)
@@ -121,8 +131,13 @@ def load_alert(context: AuthContext, kind: Kind, identifier: UUID) -> Alert:
     return cast(Alert, result)
 
 
-def load_incident(context: AuthContext, kind: Kind, identifier: UUID) -> Incident:
-    model = NetworkIncident if kind == "network" else SensorGapIncident
+def load_incident(context: AuthContext, kind: IncidentKind, identifier: UUID) -> Incident:
+    models: dict[IncidentKind, type[Incident]] = {
+        "network": NetworkIncident,
+        "sensor": SensorGapIncident,
+        "manual": ManualIncident,
+    }
+    model = models[kind]
     result = context.session.scalar(
         select(model).where(
             model.tenant_id == context.identity.scope.tenant_id, model.id == identifier
@@ -139,6 +154,12 @@ def position(
     proofs = context.runtime.proofs
     assert proofs is not None
     filters = query.model_dump_json(exclude={"limit", "after"})
+    if isinstance(query, SearchQuery):
+        # Preserve the prior kind-first wire context when sharing the new
+        # common filter base between two-kind alerts and three-kind incidents.
+        fields = query.model_dump(mode="json", exclude={"limit", "after"})
+        fields = {"kind": fields.pop("kind"), **fields}
+        filters = json.dumps(fields, separators=(",", ":"), ensure_ascii=False)
     binding = pagination.binding(
         proofs,
         context.identity.scope.tenant_id,
@@ -155,7 +176,7 @@ def position(
 def seek(
     at: InstrumentedAttribute[datetime],
     identifier: InstrumentedAttribute[UUID],
-    kind: Kind,
+    kind: IncidentKind,
     pos: pagination.Position,
 ) -> ColumnElement[bool]:
     assert pos.kind is not None
@@ -166,7 +187,7 @@ def seek(
     return or_(at < pos.at, and_(at == pos.at, identifier < pos.id))
 
 
-def finish[T: AlertBase | IncidentBase](
+def finish[T: AlertBase | IncidentBase | ManualIncidentView](
     context: AuthContext, items: list[T], query: PageQuery, binding: str
 ) -> tuple[tuple[T, ...], str | None]:
     items.sort(key=lambda item: (item.created_at, item.kind, item.id.int), reverse=True)
@@ -204,13 +225,17 @@ def matching_sensor(
 
 
 def search(
-    context: AuthContext, query: InvestigationQuery, *, incidents: bool
+    context: AuthContext, query: InvestigationQuery | IncidentQuery, *, incidents: bool
 ) -> AlertPage | IncidentPage:
     deadline(context)
     binding, pos = position(context, query, "incidents-v1" if incidents else "alerts-v1")
     tenant = context.identity.scope.tenant_id
     alert_items: list[NetworkAlertView | SensorAlertView] = []
-    incident_items: list[NetworkIncidentView | SensorIncidentView] = []
+    incident_items: list[NetworkIncidentView | SensorIncidentView | ManualIncidentView] = []
+    if incidents and isinstance(query, IncidentQuery) and query.kind in {None, "manual"}:
+        from mediguard_api.investigations.manual_reads import page_rows
+
+        incident_items.extend(page_rows(context, query, pos))
     for kind in ("network", "sensor"):
         if query.kind is not None and query.kind != kind:
             continue
@@ -299,7 +324,7 @@ def alert_detail(context: AuthContext, kind: Kind, identifier: UUID) -> AlertVie
     return alert_view(context, load_alert(context, kind, identifier))
 
 
-def incident_detail(context: AuthContext, kind: Kind, identifier: UUID) -> IncidentView:
+def incident_detail(context: AuthContext, kind: IncidentKind, identifier: UUID) -> IncidentView:
     deadline(context)
     return incident_view(context, load_incident(context, kind, identifier))
 
@@ -497,11 +522,17 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
     return FailureSnapshotPage(applicable=True, items=tuple(result), next_cursor=cursor)
 
 
-def members(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> AlertPage:
+def members(
+    context: AuthContext, identifier: UUID, query: TypedPageQuery | IncidentPageQuery
+) -> AlertPage:
     deadline(context)
     item = load_incident(context, query.kind, identifier)
     incident_view(context, item)
     binding, pos = position(context, query, "incident-alerts-v1", (query.kind, str(identifier)))
+    if isinstance(item, ManualIncident):
+        from mediguard_api.investigations.manual_reads import members_page
+
+        return members_page(context, item, query, binding, pos)
     if isinstance(item, SensorGapIncident):
         if pos is not None:
             raise ApiError(422, "invalid_cursor", "Page cursor is invalid for this request")

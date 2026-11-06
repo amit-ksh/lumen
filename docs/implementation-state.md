@@ -1,6 +1,121 @@
 # Implementation state and continuation handoff
 
-Updated: 6 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
+Updated: 6 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
+and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
+statement that the application is complete.
+
+## Current checkpoint: full human investigation backend
+
+MG-054/094 is implemented under
+[ADR-0029](adr/ADR-0029-human-investigation-workflow.md) and
+[checkpoint 51](51-human-investigation-workflow.md): manual create/attach,
+immutable notes/history, assignment, reasoned status/resolution and explicit
+reopen. Six typed FK-backed workflow tables bind real owned parents, exact
+actor/operation/action/version receipts, related children and audit entries.
+Workers register new automatic parents atomically; migration 0016 backfills
+labelled starting state without inventing earlier human actions. Original
+automatic membership, evidence, clocks and human disposition remain separate.
+Current contract: **61 total / 52 browser operations**. Use Git log to identify
+the checkpoint commit; no push or deployment. Full real analyst UI and application
+acceptance remain required.
+
+## Observed acceptance evidence
+
+- Complete mandatory-PG regression: **881 passed in 2409.84s (40:09)**, no
+  failures, skips or warnings. Independent collection confirms **538 PostgreSQL /
+  343 non-PG**. Actual final log: artifacts/workflow-pytest-recovered-final.log.
+- Serial real desktop/mobile application/Axe/keyboard/session gate:
+  **12 passed (1.4m)**; owned API/web/schema/private resources cleaned. Driver
+  59934 is terminal **0**, covering both complete regression and app browser.
+  These protect the existing real inventory flows; they do not claim new
+  investigation screens. Log: artifacts/workflow-app-browser.log.
+- Current generated-client native browser transport: **4 passed in 9.5s**.
+  Client static/runtime gate: **65 passed**. Every **52 browser operations /
+  110 actual request-response pairs** validates, plus extra manual projections.
+  Final expanded focused backend gate: 50 passed in 140.47s; four post-warning
+  history/child cases pass in 19.88s. Focused runs overlap.
+- Full strict workspace mypy passes for **111 sources**; Python lint/format for
+  **188 files**. Frontend lint/types/format, production web build and offline
+  API/contracts sdist/wheel builds pass. Both exact locked dependency audits
+  report no known findings. Build uses exact pinned Hatchling; uv build has no
+  --locked option. Source and both lockfiles remain reviewed.
+- Native 0015→0016 preserves **438 original rows / 43 tables and the private
+  bundle** exactly, adds eight typed registration snapshots and initially leaves
+  five human-data tables empty. Subsequent intentional synthetic HTTP creates
+  one manual case with eight human actions: two attachments, note, assignment,
+  review, resolution and explicit reopen, plus exact retries/role/stale/missing/
+  logout boundaries. Original domain facts/bundle remain unchanged; audit verifies.
+  Post-host-recovery replay of the same operation IDs also passes, creating no
+  extra case. This is local restart evidence, not backup/restore or production DR.
+- Source preflight preserves **48 prior operations / 80 prior schemas** exactly;
+  only three incident GETs and IncidentPage add manual cases. Four exact legacy
+  event cursor encodings/decode and eight prior kind-first filter contexts pass.
+  AGENTS, both locks, all **15 prior migrations** and reviewed fixtures are
+  unchanged. Built API/contracts wheel bytes match **87 / 4 Python modules**.
+  Inventory: **424 entries / 77 existing local Markdown targets**. Final source
+  scan: **418 text files, zero findings**. Preflight/scan driver 15573 is terminal 0.
+  Explicit stage scope is **53 reviewed files**, with normalized-byte/tree proof
+  required before commit; ignored drafts/private/runtime data are excluded.
+
+## Corrections and interrupted evidence
+
+The first full run finished 880 pass/one fail in 2412.70s: an existing inventory
+test asserted chronological audit rows without ORDER BY. A bounded repeat
+reproduced it in 5.24s. Added explicit audit-sequence ordering, retaining the exact
+three-action assertion; corrected inventory suite **17 passes in 57.85s**.
+Production audit listing/verification already orders by sequence.
+
+The first corrected full run lost its handle/process at 98% with an E marker and
+no summary; it is not acceptance evidence. Docker Linux startup was temporarily
+unreachable; the existing dev container recovered and only the observed stopped
+test container was started. No reset, volume deletion or alternate daemon. The
+exact marked source-session case passes separately in 10.27s; all **13 doctor/
+service checks pass** after recovery. Normal hidden launchers remain API 20024,
+continuous worker 28840, web 25700. Inspect actual process identity before any
+service action. Earlier normal-review quota failure did not execute its action;
+after the reported 11:24 AM reset, normal review succeeded without bypass.
+
+Migration smoke/Unicode/test-import/type/JSON-null and diagnostic preflight
+corrections are recorded in checkpoint 51. SQLAlchemy deprecation was corrected,
+not suppressed. CI timeout is 60 minutes because the old 20-minute limit was
+shorter than measured full regression alone; every check/action pin is retained.
+Remote/Linux CI and new-machine execution remain unverified.
+
+## Next ready work and full retained scope
+
+Before integrating the full analyst screens, implement actual read dependencies
+under MG-050/051/053/054/057/094: dashboard tenant totals/contact/identity/time
+summary, historically attributed observed peers, and bounded real reverse
+alert→incident membership. Add exact optional event port filtering for peer
+drilldown while preserving old absent-filter cursor contexts. Current network
+reverse lookup already has a unique alert key; sensor lookup can use its unique
+episode key. Manual reverse links need a reviewed additive index. Do not invent
+counts/relationships or scan arbitrary incident pages. Working plans:
+artifacts/analyst-read-dependency-plan.md and
+artifacts/next-analyst-workspace-plan.md.
+
+Separate ignored implementation drafts: artifacts/analyst-ui-draft. Nine typed
+component/intent modules and their **16 passing focused intent tests** type-check
+against real current contracts; draft source/tests/styles are formatted.
+Drafts cover bounded typed
+lists/filters/navigation, original evidence/NET-003 witnesses, exact analyst-only
+event facts, immutable activity and full manual/human actions. Receipt success
+must match the original operation/action/typed parent/version; uncertain retries
+retain identical intent. Draft CSS is not visually verified, and no draft is
+integrated/staged/shipped. Full real-browser positive/negative/response-loss/
+conflict/session/keyboard/mobile/Axe verification remains required.
+
+All remaining inventory/admin/baseline/audit/settings, complete native/scenario/
+capacity/latency/restore/release and retained P1/P2 features remain in the roadmap.
+Known external gates remain: payload-sentinel authorization was previously
+rejected and not executed; pinned Zeek image's recorded high/critical findings
+need MG-107/064 remediation and release review. Real capture/data, DNS L7,
+production/customer integration and independent/regulatory assessment keep their
+existing approvals. AI remains disabled; use an OpenAI key only when explicitly
+supplied for this repository and its enablement gates pass. No cable/global key
+access, provider request, payload probe, live capture, push or deployment.
+The full application goal remains active; this backend checkpoint is not a
+whole-sprint, zero-defect, clinical, compliance or QNX-support claim.
 
 ## Current typed investigation read increment
 

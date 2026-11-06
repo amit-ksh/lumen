@@ -79,6 +79,16 @@ retained feature ledger below remain required. No whole sprint is closed here.
 
 ## Full retained feature ledger
 
+[Human investigation backend](51-human-investigation-workflow.md) implements
+MG-054/094 manual create/attach, immutable notes/history, assignment, reasoned
+status/resolution and explicit reopen under ADR-0029, with transactional typed
+FK-backed receipts/audit and exact retry/version handling. Additive migration
+0016 registers current/new automatic parents without inventing prior actions.
+It supplies the next real light Hugeicons overview/event/alert/incident/manual
+UI dependency under MG-050/053/054/057. Full UI, scenario/capacity/restore/release,
+remaining lifecycle and every retained P1/P2 feature remain required. Evidence
+and unfinished gates are in the state ledger; no full sprint is closed here.
+
 | Existing commitment | Issues / checkpoint | Preserved gate |
 |---|---|---|
 | Three fictional profiles, inventory/static identity | MG-014/022/023/051; CP5/8 | Synthetic, effective-dated and segment-scoped |

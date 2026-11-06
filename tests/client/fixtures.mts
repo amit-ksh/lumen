@@ -8,6 +8,17 @@ export const rotate = "rotate_route_api_v1_auth_rotate_session_post";
 export const logout = "logout_route_api_v1_auth_logout_post";
 export const devices = "devices_api_v1_devices_get";
 
+export function workflowReceipt(): components["schemas"]["ReceiptView"] {
+  return {
+    operation_id: id,
+    kind: "manual",
+    incident_id: id,
+    action: "created",
+    resulting_version: 1,
+    recorded_at: "2026-11-06T01:00:00.123456Z",
+  };
+}
+
 export function networkAlert(): components["schemas"]["NetworkAlertView"] {
   return {
     id,

@@ -134,6 +134,10 @@ class ApiBoundary:
                 )
                 else 1_048_576
             )
+            if scope["path"] == "/api/v1/incidents" or scope["path"].startswith(
+                "/api/v1/incidents/"
+            ):
+                limit = 65_536 if scope["path"].endswith("/notes") else 4096
             try:
                 length = headers.get("content-length")
                 if length is not None and (not length.isdecimal() or len(length) > 10):
