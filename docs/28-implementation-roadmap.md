@@ -25,6 +25,14 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Monitoring read dependencies](52-monitoring-read-dependencies.md) under ADR-0030
+add actual tenant summary, historically attributed endpoint peers, real reverse
+alert/case membership and exact event ports. Index-only 0017 preserves prior rows.
+Human workflow backend is implemented in checkpoint 51; read contracts are now
+64 total/55 browser operations. Full regression passes 931 cases; actual browser/
+native/source evidence is in state. Integrate and verify the full light analyst
+screens next; backend acceptance alone closes no full sprint or release gate.
+
 [Network evaluation](45-durable-network-evaluation.md) and
 [NET-003 windows](46-net003-event-time-windows.md) add fenced dispatch, three real
 network handlers, original snapshots, acceptance-time eligibility, late promotion,

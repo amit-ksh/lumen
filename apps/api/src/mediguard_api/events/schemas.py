@@ -43,6 +43,19 @@ CounterText = Annotated[str, Field(max_length=19, pattern=r"^(?:0|[1-9][0-9]{0,1
 DecimalText = Annotated[str, Field(max_length=242, pattern=r"^(?:0|[1-9][0-9]*)(?:\.[0-9]+)?$")]
 
 
+def port_input(value: object) -> object:
+    if isinstance(value, str):
+        if not value.isascii() or not value.isdecimal() or not 1 <= len(value) <= 5:
+            raise ValueError("Use a bounded decimal port")
+        return int(value)
+    if type(value) is not int:
+        raise ValueError("Use an integer port")
+    return value
+
+
+Port = Annotated[int, Field(ge=0, le=65535), BeforeValidator(port_input)]
+
+
 class EventQuery(RequestContract):
     limit: int = Field(default=50, ge=1, le=100)
     after: Cursor | None = None
@@ -57,6 +70,15 @@ class EventQuery(RequestContract):
     time_quality: Literal["normal", "skew_suspected"] | None = None
     observed_from: Time | None = None
     observed_until: Time | None = None
+    origin_port: Port | None = None
+    responder_port: Port | None = None
+
+    def canonical_filters(self) -> str:
+        # Preserve the exact previous events-v1 context when new ports are absent.
+        excluded = {"limit", "after"} | {
+            name for name in ("origin_port", "responder_port") if getattr(self, name) is None
+        }
+        return self.model_dump_json(exclude=excluded)
 
     @field_validator("limit", mode="before")
     @classmethod

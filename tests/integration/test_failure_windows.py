@@ -374,6 +374,7 @@ def test_inactive_original_policy_is_a_gap_instead_of_failure_anomalies(sensor_e
         ("new-port", {"NET-002"}),
         ("unknown-origin", set()),
         ("failure-near-misses", {"NET-001", "NET-002"}),
+        ("peer-edges", {"NET-001", "NET-002"}),
     ],
 )
 def test_reviewed_scenarios_keep_other_predicates_and_unresolved_identity_exact(
@@ -391,6 +392,7 @@ def test_reviewed_scenarios_keep_other_predicates_and_unresolved_identity_exact(
             "new-port": [("NET-002", 1, 1)],
             "unknown-origin": [],
             "failure-near-misses": [("NET-001", 1, 1), ("NET-002", 2, 2)],
+            "peer-edges": [("NET-001", 2, 2), ("NET-002", 3, 4)],
         }
         groups = list(
             session.execute(

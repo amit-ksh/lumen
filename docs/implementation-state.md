@@ -4,7 +4,92 @@ Updated: 6 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.m
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: full human investigation backend
+## Current checkpoint: verified monitoring read dependencies
+
+The human investigation checkpoint is committed as `d39938b`. This checkpoint
+implements the MG-050/051/053/054/057/094 read dependencies under
+[ADR-0030](adr/ADR-0030-monitoring-summary-and-observed-reads.md) and
+[checkpoint 52](52-monitoring-read-dependencies.md): real tenant summary,
+historically attributed observed peers, reverse actual alert/case links and exact
+event port filters. Source/generated/native contract is **64 total / 55 browser
+operations**. Index-only migration **0017_monitoring_reads** is applied locally.
+All full roadmap/UI/release/P1/P2 commitments remain required. Local checkpoint
+verification passes; use Git log for the checkpoint commit. No push/deployment.
+
+Observed so far: initial smoke **31 passed in 10.00s**; expanded run corrected
+three test inputs rejected by reviewed-record admission (14 passed/3 failed),
+then corrected an unsupported test-only device profile (68 passed/1 failed).
+No admission/validation gate was relaxed. Added a reviewed hand-authored
+five-record IPv4/IPv6/TCP/UDP/port-boundary fixture, byte-identical in the package,
+with exact deterministic predicate expectations. Existing fixtures stay intact.
+Current monitoring suite **21 passed in 100.55s**, followed by **48 focused
+schema/fixture/new multi-segment/wire checks in 16.60s** (overlapping). The last
+added reverse parent/kind/actor/purpose cursor case passes in **6.26s**. The
+complete mandatory-PG run is **931 passed in 1725.14s (28:45)**, no failures,
+skips or warnings. Driver **31202 is terminal 0**; actual log is
+`artifacts/monitoring-full-regression.log`. Independent collection confirms
+**562 PostgreSQL / 369 non-PG**; the full run includes the added cases above.
+
+Client static/runtime: **74 passed**, including exact int64 text, selected
+projections and port coercion negatives. All **55 browser operations / 118 real
+wire request-response samples** validate. Workspace mypy **117 sources** passes;
+Python lint passes after import ordering correction; format covers **197 files**.
+Frontend lint/types/format, production web build and offline API/contracts
+sdist/wheel builds pass. Both exact locked dependency audits report no known
+vulnerabilities. The client generator initially caught invalid port-schema
+annotation ordering; corrected the schema and retained strict AJV validation.
+A test-only BigInt literal was replaced with exact decimal text for the existing
+TypeScript target; no compiler setting was weakened.
+
+Native index upgrade preserves **495 rows / 49 tables and the private bundle**
+exactly, and migration drift check passes. Current hidden launchers: **API
+12348, worker 10616**, existing web **25700**. The first immediate API liveness
+probe hit cold startup; repeat **all 13 doctor/service checks pass**. Real HTTP
+for admin/analyst/viewer verifies **3 devices / 8 alerts / 9 incidents / 1 peer
+group / 14 retained events**, exact endpoint drilldown, bidirectional actual
+membership, viewer raw-event denial, logout and matching current OpenAPI. Original
+domain facts/bundle remain unchanged and the audit verifies. No external AI,
+OpenAI/cable/global key access, payload probe, capture, push or deployment.
+
+Additional completed gates: actual app desktop/mobile/session/keyboard/Axe
+**12 passed in 44.4s**, owned resources cleaned; current client browser transport
+**4 passed in 4.7s**. Preflight preserves **61 prior operations** except the two
+additive event parameters and all **100 prior schemas**, **16 exact prior cursor
+encodings/decode / three filter contexts**, AGENTS, both locks, all **16 prior
+migrations** and previous fixture/manifest bytes. Built API/contracts wheels
+match **93 / 4 Python modules** and the new packaged fixture bytes. Inventory:
+**439 entries / 79 existing local Markdown targets**. Source scan: **433 text
+files, zero findings**, confirmed again by final driver **36526, terminal 0**.
+Preflight initially hit Windows
+default text decoding of a preserved reference filename; explicit UTF-8 fixes
+the diagnostic without renaming or changing the source file. Final Python lint/
+format passes for 197 files. Independent collection is **931 cases: 562 PG /
+369 non-PG**, matching the completed full run above.
+
+Read-only EXPLAIN ANALYZE captured **12 actual selected SQL statements** over the
+small **14-event** local dataset: observed execution **0.019–0.110 ms**. This is
+representative local query-plan evidence, not production or release capacity.
+Plans are in artifacts/monitoring-query-plans.json. Three further ignored UI
+modules now prepare real overview/related cases/historical peers, light large
+Hugeicons and exact role-guarded peer drilldown. All 12 draft modules type-check;
+16 human-intent tests pass in 0.379s. No draft is integrated, visually verified,
+staged or shipped. Full new-screen browser/flow/accessibility acceptance remains.
+
+Explicit staging covers **44 reviewed files**; normalized staged/source-byte
+proof excludes every ignored runtime/private/UI draft. Final ledger edits are
+restaged and byte-checked before the checkpoint commit. The full run is terminal;
+do not rerun passed gates without a new failure, change or unresolved concern.
+
+Next: integrate and verify the complete analyst screens/overview/device peers
+under MG-050/051/053/054/057/094. Existing typed drafts use the actual read and
+human APIs; preserve all current real inventory flows, add legitimate synthetic
+scenario seeding to the owned app-browser coordinator, and prove positive/
+negative/response-loss/conflict/role/session/cross-tab/mobile/keyboard/Axe paths.
+Then complete remaining administration, native/scenario/capacity/restore/release
+and every retained P1/P2 commitment. Inspect actual services/processes before
+changes; no OpenAI/cable/global key access or external AI enablement.
+
+## Previous completed checkpoint: full human investigation backend
 
 MG-054/094 is implemented under
 [ADR-0029](adr/ADR-0029-human-investigation-workflow.md) and
@@ -83,18 +168,15 @@ Remote/Linux CI and new-machine execution remain unverified.
 
 ## Next ready work and full retained scope
 
-Before integrating the full analyst screens, implement actual read dependencies
-under MG-050/051/053/054/057/094: dashboard tenant totals/contact/identity/time
-summary, historically attributed observed peers, and bounded real reverse
-alert→incident membership. Add exact optional event port filtering for peer
-drilldown while preserving old absent-filter cursor contexts. Current network
-reverse lookup already has a unique alert key; sensor lookup can use its unique
-episode key. Manual reverse links need a reviewed additive index. Do not invent
-counts/relationships or scan arbitrary incident pages. Working plans:
+The actual MG-050/051/053/054/057/094 read dependencies are implemented and
+verified above: dashboard totals/contact/identity/time, historical observed
+peers, real typed reverse membership and exact event port filtering. Use their
+current contracts rather than reimplementing or inventing relationships/counts.
+Integrate the full light analyst UI next. Working plans:
 artifacts/analyst-read-dependency-plan.md and
 artifacts/next-analyst-workspace-plan.md.
 
-Separate ignored implementation drafts: artifacts/analyst-ui-draft. Nine typed
+Separate ignored implementation drafts: artifacts/analyst-ui-draft. Twelve typed
 component/intent modules and their **16 passing focused intent tests** type-check
 against real current contracts; draft source/tests/styles are formatted.
 Drafts cover bounded typed
@@ -119,7 +201,7 @@ whole-sprint, zero-defect, clinical, compliance or QNX-support claim.
 
 ## Current typed investigation read increment
 
-MG-053/054/094 read dependency is implemented under
+MG-053/054/094 read dependency was implemented under
 [ADR-0028](adr/ADR-0028-typed-investigation-evidence.md) and
 [checkpoint 50](50-typed-investigation-read-api.md). Seven all-role authorized
 GETs expose typed network/sensor summaries, original selected evidence,
@@ -608,7 +690,7 @@ Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes.
 | `git init -b main`, baseline add/commit | Passed: `da9548d` |
 | Official registry queries | Next 16.4.5, React 19.3.1, Node 24.22.2, uv 0.13.7; installation verification recorded later |
 
-## Next issues
+## Historical next issues (current priorities are above)
 
 Next independent dependencies: MG-053/054/094 authorized alert/incident evidence
 and human workflow for network and sensor kinds. Normalized event reads are

@@ -29,6 +29,13 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  alert_incidents_api_v1_alerts__alert_id__incidents_get: {
+    path: "/api/v1/alerts/{alert_id}/incidents",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   login_route_api_v1_auth_login_post: {
     path: "/api/v1/auth/login",
     method: "POST",
@@ -87,6 +94,13 @@ export const browserOperations = {
   },
   segment_detail_api_v1_capture_segments__segment_id__get: {
     path: "/api/v1/capture-segments/{segment_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  monitoring_summary_api_v1_dashboard_summary_get: {
+    path: "/api/v1/dashboard/summary",
     method: "GET",
     csrf: false,
     session: "none",
@@ -182,6 +196,13 @@ export const browserOperations = {
     csrf: true,
     session: "none",
     status: 201,
+  },
+  observed_peers_api_v1_devices__device_id__peers_get: {
+    path: "/api/v1/devices/{device_id}/peers",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
   },
   events_api_v1_events_get: {
     path: "/api/v1/events",
@@ -397,6 +418,14 @@ export interface Inputs {
       operations["failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get"]["parameters"]["query"]
     >;
   };
+  alert_incidents_api_v1_alerts__alert_id__incidents_get: {
+    path: NonNullable<
+      operations["alert_incidents_api_v1_alerts__alert_id__incidents_get"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["alert_incidents_api_v1_alerts__alert_id__incidents_get"]["parameters"]["query"]
+    >;
+  };
   login_route_api_v1_auth_login_post: {
     body: NonNullable<
       operations["login_route_api_v1_auth_login_post"]["requestBody"]
@@ -430,6 +459,7 @@ export interface Inputs {
       operations["segment_detail_api_v1_capture_segments__segment_id__get"]["parameters"]["path"]
     >;
   };
+  monitoring_summary_api_v1_dashboard_summary_get: Record<string, never>;
   mappings_api_v1_device_mappings_get: {
     query?: NonNullable<
       operations["mappings_api_v1_device_mappings_get"]["parameters"]["query"]
@@ -518,6 +548,14 @@ export interface Inputs {
     body: NonNullable<
       operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["requestBody"]
     >["content"]["application/json"];
+  };
+  observed_peers_api_v1_devices__device_id__peers_get: {
+    path: NonNullable<
+      operations["observed_peers_api_v1_devices__device_id__peers_get"]["parameters"]["path"]
+    >;
+    query?: NonNullable<
+      operations["observed_peers_api_v1_devices__device_id__peers_get"]["parameters"]["query"]
+    >;
   };
   events_api_v1_events_get: {
     query?: NonNullable<
@@ -712,6 +750,7 @@ export interface Outputs {
   alert_detail_api_v1_alerts__alert_id__get: operations["alert_detail_api_v1_alerts__alert_id__get"]["responses"][200]["content"]["application/json"];
   alert_evidence_api_v1_alerts__alert_id__evidence_get: operations["alert_evidence_api_v1_alerts__alert_id__evidence_get"]["responses"][200]["content"]["application/json"];
   failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get: operations["failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get"]["responses"][200]["content"]["application/json"];
+  alert_incidents_api_v1_alerts__alert_id__incidents_get: operations["alert_incidents_api_v1_alerts__alert_id__incidents_get"]["responses"][200]["content"]["application/json"];
   login_route_api_v1_auth_login_post: operations["login_route_api_v1_auth_login_post"]["responses"][200]["content"]["application/json"];
   logout_route_api_v1_auth_logout_post: operations["logout_route_api_v1_auth_logout_post"]["responses"][200]["content"]["application/json"];
   me_api_v1_auth_me_get: operations["me_api_v1_auth_me_get"]["responses"][200]["content"]["application/json"];
@@ -721,6 +760,7 @@ export interface Outputs {
   segments_api_v1_capture_segments_get: operations["segments_api_v1_capture_segments_get"]["responses"][200]["content"]["application/json"];
   create_segment_api_v1_capture_segments_post: operations["create_segment_api_v1_capture_segments_post"]["responses"][201]["content"]["application/json"];
   segment_detail_api_v1_capture_segments__segment_id__get: operations["segment_detail_api_v1_capture_segments__segment_id__get"]["responses"][200]["content"]["application/json"];
+  monitoring_summary_api_v1_dashboard_summary_get: operations["monitoring_summary_api_v1_dashboard_summary_get"]["responses"][200]["content"]["application/json"];
   mappings_api_v1_device_mappings_get: operations["mappings_api_v1_device_mappings_get"]["responses"][200]["content"]["application/json"];
   create_mapping_api_v1_device_mappings_post: operations["create_mapping_api_v1_device_mappings_post"]["responses"][201]["content"]["application/json"];
   mapping_detail_api_v1_device_mappings__mapping_id__get: operations["mapping_detail_api_v1_device_mappings__mapping_id__get"]["responses"][200]["content"]["application/json"];
@@ -734,6 +774,7 @@ export interface Outputs {
   current_api_v1_devices__device_id__baseline_get: operations["current_api_v1_devices__device_id__baseline_get"]["responses"][200]["content"]["application/json"];
   history_api_v1_devices__device_id__baseline_revisions_get: operations["history_api_v1_devices__device_id__baseline_revisions_get"]["responses"][200]["content"]["application/json"];
   publish_api_v1_devices__device_id__baseline_revisions_post: operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["responses"][201]["content"]["application/json"];
+  observed_peers_api_v1_devices__device_id__peers_get: operations["observed_peers_api_v1_devices__device_id__peers_get"]["responses"][200]["content"]["application/json"];
   events_api_v1_events_get: operations["events_api_v1_events_get"]["responses"][200]["content"]["application/json"];
   event_detail_api_v1_events__event_id__get: operations["event_detail_api_v1_events__event_id__get"]["responses"][200]["content"]["application/json"];
   incidents_api_v1_incidents_get: operations["incidents_api_v1_incidents_get"]["responses"][200]["content"]["application/json"];

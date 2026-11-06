@@ -45,6 +45,12 @@ The [initial seed](36-demo-seed.md) now provides these three profiles/mappings w
 
 ## Demo script
 
+The additive `metadata-v1-peer-edges` read-boundary fixture has five original
+records/four endpoint groups, reserved IPv4/IPv6 responders, TCP/UDP, port 0 and
+65535, and a repeated endpoint. Its explicit configuration/expected predicates
+are in the [reviewed catalogue](../data/fixtures/metadata-v1/README.md). It supports
+SCN-002/003/007/008 and MG-050/051/053; no native traffic or new data class is added.
+
 1. Show synthetic/non-clinical banner and capture scope.
 2. Show three fictional devices and static mappings.
 3. Run normal baseline; show no anomaly.

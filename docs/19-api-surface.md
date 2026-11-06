@@ -75,6 +75,8 @@ remains required.
 - `GET /api/v1/alerts`, `GET /api/v1/alerts/{alert_id}`
 - `GET /api/v1/alerts/{alert_id}/evidence`
 - `GET /api/v1/alerts/{alert_id}/failure-snapshots`
+- `GET /api/v1/alerts/{alert_id}/incidents` (actual typed automatic/manual links)
+- `GET /api/v1/devices/{device_id}/peers` (historical attributed endpoint groups)
 - `GET /api/v1/incidents`, `GET /api/v1/incidents/{incident_id}`
 - `GET /api/v1/incidents/{incident_id}/alerts`
 - `POST /api/v1/incidents` (create a manual human investigation)
@@ -116,6 +118,19 @@ inconsistent workflow evidence fails safely; no prior human history is invented.
 - `GET /api/v1/dashboard/summary`
 - `GET /api/v1/audit-events` (admin)
 - `GET /api/v1/audit/verify` (authenticated/admin or internal; never public)
+
+The selected monitoring reads under ADR-0030/checkpoint 52 are implemented;
+final increment acceptance is recorded in the state ledger. Dashboard summary
+rejects all query parameters and separates retained counts/contact/identity/time
+from unverified coverage. Device peers accept owned optional capture segment and
+half-open source-time filters; selected group pages cap at 100. Reverse alert
+membership requires `kind=network|sensor` and uses real automatic/manual links,
+never an inferred incident search. Both page types bind cursor actor/tenant/
+parent/filter/purpose. All three roles may read these projections; raw events
+remain analyst/admin-only. Event filters additionally accept strict optional
+`origin_port`/`responder_port` in 0..65535. Existing absent-port cursor bindings
+remain unchanged. Selected monitoring shares the 120/user and 600/tenant per
+minute evidence budget and three-second transaction-local SQL deadlines.
 
 ## Optional AI
 

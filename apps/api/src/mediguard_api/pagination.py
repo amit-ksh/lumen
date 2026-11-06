@@ -16,9 +16,12 @@ from mediguard_api.auth.proofs import SessionProofs
 from mediguard_api.errors import ApiError
 
 
-class Position(BaseModel):
+class CursorPosition(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     binding: str = Field(pattern=r"^[a-f0-9]{64}$")
+
+
+class Position(CursorPosition):
     at: AwareDatetime
     id: UUID
     kind: Literal["network", "sensor", "manual"] | None = None
@@ -40,16 +43,24 @@ def encode(
     kind: Literal["network", "sensor", "manual"] | None = None,
     version: int | None = None,
 ) -> str:
-    data = (
-        Position(binding=context, at=at, id=identifier, kind=kind, version=version)
-        .model_dump_json(exclude_none=True)
-        .encode()
+    return encode_payload(
+        proofs, Position(binding=context, at=at, id=identifier, kind=kind, version=version)
     )
+
+
+def encode_payload(proofs: SessionProofs, payload: CursorPosition) -> str:
+    data = payload.model_dump_json(exclude_none=True).encode()
     signature = proofs.cursor_signature(b"position:" + data)
     return base64.urlsafe_b64encode(data).decode().rstrip("=") + "." + signature
 
 
 def decode(proofs: SessionProofs, context: str, token: str) -> Position:
+    return decode_payload(proofs, context, token, Position)
+
+
+def decode_payload[T: CursorPosition](
+    proofs: SessionProofs, context: str, token: str, model: type[T]
+) -> T:
     try:
         if len(token) > 2048 or not re.fullmatch(r"[A-Za-z0-9_-]+\.[a-f0-9]{64}", token):
             raise ValueError("cursor_shape")
@@ -57,7 +68,7 @@ def decode(proofs: SessionProofs, context: str, token: str) -> Position:
         data = base64.b64decode(encoded + "=" * (-len(encoded) % 4), altchars=b"-_", validate=True)
         if not hmac.compare_digest(signature, proofs.cursor_signature(b"position:" + data)):
             raise ValueError("cursor_signature")
-        item = Position.model_validate_json(data)
+        item = model.model_validate_json(data)
         if not hmac.compare_digest(item.binding, context):
             raise ValueError("cursor_binding")
         return item

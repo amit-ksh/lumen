@@ -324,6 +324,7 @@ class ManualIncidentAlert(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "history_id", name="uq_manual_alert_history"),
         UniqueConstraint("tenant_id", "case_id", "kind", "alert_id", name="uq_manual_alert"),
+        Index("ix_manual_alert_reverse", "tenant_id", "kind", "alert_id", "case_id"),
         ForeignKeyConstraint(
             ["tenant_id", "case_id"],
             ["manual_incidents.tenant_id", "manual_incidents.id"],

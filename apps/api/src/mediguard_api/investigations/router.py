@@ -6,7 +6,7 @@ from fastapi import APIRouter, Query, Request
 from mediguard_api.auth.dependencies import Authenticated, investigation_read_budget
 from mediguard_api.auth.router import ERROR_RESPONSES
 from mediguard_api.errors import ApiError
-from mediguard_api.investigations import service
+from mediguard_api.investigations import related, service
 from mediguard_api.investigations.schemas import (
     AlertPage,
     AlertView,
@@ -75,6 +75,17 @@ def incidents(
 ) -> IncidentPage:
     budget(request, context)
     return cast(IncidentPage, service.search(context, query, incidents=True))
+
+
+@router.get("/alerts/{alert_id}/incidents", response_model=IncidentPage)
+def alert_incidents(
+    alert_id: UUID,
+    context: Authenticated,
+    request: Request,
+    query: Annotated[TypedPageQuery, Query()],
+) -> IncidentPage:
+    budget(request, context)
+    return related.page(context, alert_id, query)
 
 
 @router.get("/incidents/{incident_id}", response_model=IncidentView)

@@ -68,6 +68,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/alerts/{alert_id}/incidents": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Alert Incidents */
+    get: operations["alert_incidents_api_v1_alerts__alert_id__incidents_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/login": {
     parameters: {
       query?: never;
@@ -197,6 +214,23 @@ export interface paths {
     };
     /** Segment Detail */
     get: operations["segment_detail_api_v1_capture_segments__segment_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/dashboard/summary": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Monitoring Summary */
+    get: operations["monitoring_summary_api_v1_dashboard_summary_get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -340,6 +374,23 @@ export interface paths {
     put?: never;
     /** Publish */
     post: operations["publish_api_v1_devices__device_id__baseline_revisions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/devices/{device_id}/peers": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Observed Peers */
+    get: operations["observed_peers_api_v1_devices__device_id__peers_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -851,6 +902,21 @@ export interface components {
        * @enum {string}
        */
       kind: "network" | "sensor";
+    };
+    /** AlertTotals */
+    AlertTotals: {
+      /** Latest Created At */
+      latest_created_at: string | null;
+      /** Low */
+      low: string;
+      /** Medium */
+      medium: string;
+      /** Network */
+      network: string;
+      /** Sensor */
+      sensor: string;
+      /** Total */
+      total: string;
     };
     /** ApprovedFixture */
     ApprovedFixture: {
@@ -1582,6 +1648,23 @@ export interface components {
        */
       transport: "tcp" | "udp" | "icmp" | "unknown";
     };
+    /** EventTotals */
+    EventTotals: {
+      /** Ambiguous Identity */
+      ambiguous_identity: string;
+      /** Latest Observed At */
+      latest_observed_at: string | null;
+      /** Latest Received At */
+      latest_received_at: string | null;
+      /** Resolved Identity */
+      resolved_identity: string;
+      /** Retained */
+      retained: string;
+      /** Skew Suspected */
+      skew_suspected: string;
+      /** Unknown Identity */
+      unknown_identity: string;
+    };
     /**
      * EvidenceFact
      * @description Approved investigation facts; deliberately excludes full event-detail fields.
@@ -1917,6 +2000,17 @@ export interface components {
      * @enum {string}
      */
     IdentityConfidence: "high" | "medium" | "low";
+    /** IdentityConfidenceCounts */
+    IdentityConfidenceCounts: {
+      /** High */
+      high: string;
+      /** Low */
+      low: string;
+      /** Medium */
+      medium: string;
+      /** Unknown */
+      unknown: string;
+    };
     /** IncidentPage */
     IncidentPage: {
       /** Items */
@@ -1927,6 +2021,27 @@ export interface components {
       )[];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /** IncidentTotals */
+    IncidentTotals: {
+      /** Latest Created At */
+      latest_created_at: string | null;
+      /** Manual */
+      manual: string;
+      /** Network */
+      network: string;
+      /** Open */
+      open: string;
+      /** Resolved */
+      resolved: string;
+      /** Sensor */
+      sensor: string;
+      /** Total */
+      total: string;
+      /** Unassigned */
+      unassigned: string;
+      /** Under Review */
+      under_review: string;
     };
     /** IngestRequest */
     IngestRequest: {
@@ -1955,6 +2070,15 @@ export interface components {
       stable_record_key: string;
       /** Zeek Json */
       zeek_json: string;
+    };
+    /** InventoryTotals */
+    InventoryTotals: {
+      /** Active */
+      active: string;
+      /** Archived */
+      archived: string;
+      /** Registered */
+      registered: string;
     };
     /** IssuedCredentialView */
     IssuedCredentialView: {
@@ -2117,6 +2241,31 @@ export interface components {
       tenant_id: string;
       /** Version */
       version: number;
+    };
+    /** MonitoringSummary */
+    MonitoringSummary: {
+      alerts: components["schemas"]["AlertTotals"];
+      /**
+       * As Of
+       * Format: date-time
+       */
+      as_of: string;
+      /**
+       * Coverage Status
+       * @default unverified
+       * @constant
+       */
+      coverage_status: "unverified";
+      events: components["schemas"]["EventTotals"];
+      incidents: components["schemas"]["IncidentTotals"];
+      inventory: components["schemas"]["InventoryTotals"];
+      /**
+       * Scope
+       * @default retained_synthetic_metadata
+       * @constant
+       */
+      scope: "retained_synthetic_metadata";
+      sensors: components["schemas"]["SensorTotals"];
     };
     /** NetworkAlertView */
     NetworkAlertView: {
@@ -2354,6 +2503,83 @@ export interface components {
       items: components["schemas"]["NoteView"][];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /** ObservedPeer */
+    ObservedPeer: {
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /**
+       * Clock Basis
+       * @default registered_fixture
+       * @constant
+       */
+      clock_basis: "registered_fixture";
+      /** Event Count */
+      event_count: string;
+      /**
+       * First Observed At
+       * Format: date-time
+       */
+      first_observed_at: string;
+      /**
+       * First Received At
+       * Format: date-time
+       */
+      first_received_at: string;
+      identity_confidence_counts: components["schemas"]["IdentityConfidenceCounts"];
+      /**
+       * Last Observed At
+       * Format: date-time
+       */
+      last_observed_at: string;
+      /**
+       * Last Received At
+       * Format: date-time
+       */
+      last_received_at: string;
+      /**
+       * Responder Ip
+       * Format: ipvanyaddress
+       */
+      responder_ip: string;
+      /** Responder Port */
+      responder_port: number;
+      /** Service */
+      service: null;
+      /** Skew Suspected Count */
+      skew_suspected_count: string;
+      /**
+       * Source Type
+       * @default fixture
+       * @constant
+       */
+      source_type: "fixture";
+      /**
+       * Transport
+       * @enum {string}
+       */
+      transport: "tcp" | "udp" | "icmp" | "unknown";
+    };
+    /** ObservedPeerPage */
+    ObservedPeerPage: {
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /** Items */
+      items: components["schemas"]["ObservedPeer"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+      /**
+       * Scope
+       * @default retained_records
+       * @constant
+       */
+      scope: "retained_records";
     };
     /** OperationResult */
     OperationResult: {
@@ -2823,6 +3049,21 @@ export interface components {
       name: string;
       /** Version */
       version: number;
+    };
+    /** SensorTotals */
+    SensorTotals: {
+      /** Clock Uncertain */
+      clock_uncertain: string;
+      /** Latest Received At */
+      latest_received_at: string | null;
+      /** Recent Contact */
+      recent_contact: string;
+      /** Registered */
+      registered: string;
+      /** Stale Contact */
+      stale_contact: string;
+      /** Unknown Contact */
+      unknown_contact: string;
     };
     /** SensorView */
     SensorView: {
@@ -3581,6 +3822,122 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["FailureSnapshotPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  alert_incidents_api_v1_alerts__alert_id__incidents_get: {
+    parameters: {
+      query: {
+        limit?: number;
+        after?: string | null;
+        kind: "network" | "sensor";
+      };
+      header?: never;
+      path: {
+        alert_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IncidentPage"];
         };
       };
       /** @description Bad Request */
@@ -4592,6 +4949,116 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SegmentView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  monitoring_summary_api_v1_dashboard_summary_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["MonitoringSummary"];
         };
       };
       /** @description Bad Request */
@@ -6178,6 +6645,124 @@ export interface operations {
       };
     };
   };
+  observed_peers_api_v1_devices__device_id__peers_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        after?: string | null;
+        capture_segment_id?: string | null;
+        observed_from?: string | null;
+        observed_until?: string | null;
+      };
+      header?: never;
+      path: {
+        device_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ObservedPeerPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   events_api_v1_events_get: {
     parameters: {
       query?: {
@@ -6194,6 +6779,8 @@ export interface operations {
         time_quality?: ("normal" | "skew_suspected") | null;
         observed_from?: string | null;
         observed_until?: string | null;
+        origin_port?: number | null;
+        responder_port?: number | null;
       };
       header?: never;
       path?: never;

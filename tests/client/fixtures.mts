@@ -8,6 +8,82 @@ export const rotate = "rotate_route_api_v1_auth_rotate_session_post";
 export const logout = "logout_route_api_v1_auth_logout_post";
 export const devices = "devices_api_v1_devices_get";
 
+export function monitoringSummary(): components["schemas"]["MonitoringSummary"] {
+  return {
+    scope: "retained_synthetic_metadata",
+    coverage_status: "unverified",
+    as_of: "2026-11-06T00:00:00.123456Z",
+    inventory: { registered: "0", active: "0", archived: "0" },
+    sensors: {
+      registered: "0",
+      recent_contact: "0",
+      stale_contact: "0",
+      unknown_contact: "0",
+      clock_uncertain: "0",
+      latest_received_at: null,
+    },
+    alerts: {
+      total: "0",
+      network: "0",
+      sensor: "0",
+      low: "0",
+      medium: "0",
+      latest_created_at: null,
+    },
+    incidents: {
+      total: "0",
+      network: "0",
+      sensor: "0",
+      manual: "0",
+      open: "0",
+      under_review: "0",
+      resolved: "0",
+      unassigned: "0",
+      latest_created_at: null,
+    },
+    events: {
+      retained: "9223372036854775807",
+      resolved_identity: "0",
+      unknown_identity: "9223372036854775807",
+      ambiguous_identity: "0",
+      skew_suspected: "0",
+      latest_observed_at: "2026-11-05T00:00:00Z",
+      latest_received_at: "2026-11-05T12:00:00Z",
+    },
+  };
+}
+
+export function observedPeers(): components["schemas"]["ObservedPeerPage"] {
+  return {
+    scope: "retained_records",
+    device_id: id,
+    next_cursor: null,
+    items: [
+      {
+        capture_segment_id: id,
+        responder_ip: "2001:db8::20",
+        responder_port: 0,
+        transport: "udp",
+        service: null,
+        source_type: "fixture",
+        clock_basis: "registered_fixture",
+        event_count: "2",
+        identity_confidence_counts: {
+          high: "1",
+          medium: "1",
+          low: "0",
+          unknown: "0",
+        },
+        skew_suspected_count: "2",
+        first_observed_at: "2026-11-05T00:00:00Z",
+        last_observed_at: "2026-11-05T00:00:00.000001Z",
+        first_received_at: "2026-11-05T12:00:00Z",
+        last_received_at: "2026-11-05T12:00:01Z",
+      },
+    ],
+  };
+}
+
 export function workflowReceipt(): components["schemas"]["ReceiptView"] {
   return {
     operation_id: id,

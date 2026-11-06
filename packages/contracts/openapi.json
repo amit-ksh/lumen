@@ -101,6 +101,63 @@
         "title": "AlertReference",
         "type": "object"
       },
+      "AlertTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "latest_created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Created At"
+          },
+          "low": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Low",
+            "type": "string"
+          },
+          "medium": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Medium",
+            "type": "string"
+          },
+          "network": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Network",
+            "type": "string"
+          },
+          "sensor": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Sensor",
+            "type": "string"
+          },
+          "total": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Total",
+            "type": "string"
+          }
+        },
+        "required": [
+          "total",
+          "network",
+          "sensor",
+          "low",
+          "medium",
+          "latest_created_at"
+        ],
+        "title": "AlertTotals",
+        "type": "object"
+      },
       "ApprovedFixture": {
         "additionalProperties": false,
         "properties": {
@@ -1872,6 +1929,76 @@
         "title": "EventSummary",
         "type": "object"
       },
+      "EventTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "ambiguous_identity": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Ambiguous Identity",
+            "type": "string"
+          },
+          "latest_observed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Observed At"
+          },
+          "latest_received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Received At"
+          },
+          "resolved_identity": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Resolved Identity",
+            "type": "string"
+          },
+          "retained": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Retained",
+            "type": "string"
+          },
+          "skew_suspected": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Skew Suspected",
+            "type": "string"
+          },
+          "unknown_identity": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Unknown Identity",
+            "type": "string"
+          }
+        },
+        "required": [
+          "retained",
+          "resolved_identity",
+          "unknown_identity",
+          "ambiguous_identity",
+          "skew_suspected",
+          "latest_observed_at",
+          "latest_received_at"
+        ],
+        "title": "EventTotals",
+        "type": "object"
+      },
       "EvidenceFact": {
         "additionalProperties": false,
         "description": "Approved investigation facts; deliberately excludes full event-detail fields.",
@@ -2614,6 +2741,43 @@
         "title": "IdentityConfidence",
         "type": "string"
       },
+      "IdentityConfidenceCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "high": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "High",
+            "type": "string"
+          },
+          "low": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Low",
+            "type": "string"
+          },
+          "medium": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Medium",
+            "type": "string"
+          },
+          "unknown": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Unknown",
+            "type": "string"
+          }
+        },
+        "required": [
+          "high",
+          "medium",
+          "low",
+          "unknown"
+        ],
+        "title": "IdentityConfidenceCounts",
+        "type": "object"
+      },
       "IncidentPage": {
         "additionalProperties": false,
         "properties": {
@@ -2663,6 +2827,84 @@
           "next_cursor"
         ],
         "title": "IncidentPage",
+        "type": "object"
+      },
+      "IncidentTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "latest_created_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Created At"
+          },
+          "manual": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Manual",
+            "type": "string"
+          },
+          "network": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Network",
+            "type": "string"
+          },
+          "open": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Open",
+            "type": "string"
+          },
+          "resolved": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Resolved",
+            "type": "string"
+          },
+          "sensor": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Sensor",
+            "type": "string"
+          },
+          "total": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Total",
+            "type": "string"
+          },
+          "unassigned": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Unassigned",
+            "type": "string"
+          },
+          "under_review": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Under Review",
+            "type": "string"
+          }
+        },
+        "required": [
+          "total",
+          "network",
+          "sensor",
+          "manual",
+          "open",
+          "under_review",
+          "resolved",
+          "unassigned",
+          "latest_created_at"
+        ],
+        "title": "IncidentTotals",
         "type": "object"
       },
       "IngestRequest": {
@@ -2724,6 +2966,36 @@
           "zeek_json"
         ],
         "title": "IngestRow",
+        "type": "object"
+      },
+      "InventoryTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "active": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Active",
+            "type": "string"
+          },
+          "archived": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Archived",
+            "type": "string"
+          },
+          "registered": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Registered",
+            "type": "string"
+          }
+        },
+        "required": [
+          "registered",
+          "active",
+          "archived"
+        ],
+        "title": "InventoryTotals",
         "type": "object"
       },
       "IssuedCredentialView": {
@@ -3103,6 +3375,55 @@
           "created_at"
         ],
         "title": "MappingView",
+        "type": "object"
+      },
+      "MonitoringSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "$ref": "#/components/schemas/AlertTotals"
+          },
+          "as_of": {
+            "format": "date-time",
+            "title": "As Of",
+            "type": "string"
+          },
+          "coverage_status": {
+            "const": "unverified",
+            "default": "unverified",
+            "title": "Coverage Status",
+            "type": "string"
+          },
+          "events": {
+            "$ref": "#/components/schemas/EventTotals"
+          },
+          "incidents": {
+            "$ref": "#/components/schemas/IncidentTotals"
+          },
+          "inventory": {
+            "$ref": "#/components/schemas/InventoryTotals"
+          },
+          "scope": {
+            "const": "retained_synthetic_metadata",
+            "default": "retained_synthetic_metadata",
+            "title": "Scope",
+            "type": "string"
+          },
+          "sensors": {
+            "$ref": "#/components/schemas/SensorTotals"
+          }
+        },
+        "required": [
+          "scope",
+          "coverage_status",
+          "as_of",
+          "inventory",
+          "sensors",
+          "alerts",
+          "incidents",
+          "events"
+        ],
+        "title": "MonitoringSummary",
         "type": "object"
       },
       "NetworkAlertView": {
@@ -3547,6 +3868,150 @@
           "next_cursor"
         ],
         "title": "NotesPage",
+        "type": "object"
+      },
+      "ObservedPeer": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "clock_basis": {
+            "const": "registered_fixture",
+            "default": "registered_fixture",
+            "title": "Clock Basis",
+            "type": "string"
+          },
+          "event_count": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Event Count",
+            "type": "string"
+          },
+          "first_observed_at": {
+            "format": "date-time",
+            "title": "First Observed At",
+            "type": "string"
+          },
+          "first_received_at": {
+            "format": "date-time",
+            "title": "First Received At",
+            "type": "string"
+          },
+          "identity_confidence_counts": {
+            "$ref": "#/components/schemas/IdentityConfidenceCounts"
+          },
+          "last_observed_at": {
+            "format": "date-time",
+            "title": "Last Observed At",
+            "type": "string"
+          },
+          "last_received_at": {
+            "format": "date-time",
+            "title": "Last Received At",
+            "type": "string"
+          },
+          "responder_ip": {
+            "format": "ipvanyaddress",
+            "title": "Responder Ip",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "service": {
+            "title": "Service",
+            "type": "null"
+          },
+          "skew_suspected_count": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Skew Suspected Count",
+            "type": "string"
+          },
+          "source_type": {
+            "const": "fixture",
+            "default": "fixture",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp",
+              "icmp",
+              "unknown"
+            ],
+            "title": "Transport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "capture_segment_id",
+          "responder_ip",
+          "responder_port",
+          "transport",
+          "service",
+          "source_type",
+          "clock_basis",
+          "event_count",
+          "identity_confidence_counts",
+          "skew_suspected_count",
+          "first_observed_at",
+          "last_observed_at",
+          "first_received_at",
+          "last_received_at"
+        ],
+        "title": "ObservedPeer",
+        "type": "object"
+      },
+      "ObservedPeerPage": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedPeer"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          },
+          "scope": {
+            "const": "retained_records",
+            "default": "retained_records",
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope",
+          "device_id",
+          "items",
+          "next_cursor"
+        ],
+        "title": "ObservedPeerPage",
         "type": "object"
       },
       "OperationResult": {
@@ -4528,6 +4993,63 @@
           "name"
         ],
         "title": "SensorPatch",
+        "type": "object"
+      },
+      "SensorTotals": {
+        "additionalProperties": false,
+        "properties": {
+          "clock_uncertain": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Clock Uncertain",
+            "type": "string"
+          },
+          "latest_received_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Received At"
+          },
+          "recent_contact": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Recent Contact",
+            "type": "string"
+          },
+          "registered": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Registered",
+            "type": "string"
+          },
+          "stale_contact": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Stale Contact",
+            "type": "string"
+          },
+          "unknown_contact": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Unknown Contact",
+            "type": "string"
+          }
+        },
+        "required": [
+          "registered",
+          "recent_contact",
+          "stale_contact",
+          "unknown_contact",
+          "clock_uncertain",
+          "latest_received_at"
+        ],
+        "title": "SensorTotals",
         "type": "object"
       },
       "SensorView": {
@@ -6239,6 +6761,188 @@
         }
       }
     },
+    "/api/v1/alerts/{alert_id}/incidents": {
+      "get": {
+        "operationId": "alert_incidents_api_v1_alerts__alert_id__incidents_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alert Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "network",
+                "sensor"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IncidentPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Alert Incidents",
+        "tags": [
+          "investigation evidence"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
     "/api/v1/auth/login": {
       "post": {
         "operationId": "login_route_api_v1_auth_login_post",
@@ -7513,6 +8217,132 @@
         "summary": "Segment Detail",
         "tags": [
           "inventory"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/dashboard/summary": {
+      "get": {
+        "operationId": "monitoring_summary_api_v1_dashboard_summary_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonitoringSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Monitoring Summary",
+        "tags": [
+          "selected monitoring"
         ],
         "x-mediguard-client": {
           "browser": true,
@@ -9501,6 +10331,232 @@
         }
       }
     },
+    "/api/v1/devices/{device_id}/peers": {
+      "get": {
+        "operationId": "observed_peers_api_v1_devices__device_id__peers_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "device_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Device Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capture_segment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capture Segment Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObservedPeerPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Observed Peers",
+        "tags": [
+          "selected monitoring"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "events_api_v1_events_get",
@@ -9739,6 +10795,42 @@
                 }
               ],
               "title": "Observed Until"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin_port",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin Port"
+            }
+          },
+          {
+            "in": "query",
+            "name": "responder_port",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 65535,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Responder Port"
             }
           }
         ],

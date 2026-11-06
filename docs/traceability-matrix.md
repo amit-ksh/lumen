@@ -1,5 +1,18 @@
 # Traceability Matrix
 
+Verified monitoring read dependencies:
+[checkpoint 52](52-monitoring-read-dependencies.md), ADR-0030, index-only
+migration 0017, `test_monitoring_reads.py`, `test_monitoring_contracts.py`, exact
+catalogue/predicate tests and real wire/client cases extend FR-001/008/015/017/019
+and NFR-002/003/004/006. Evidence covers selected exact counts and unknown times,
+contact-clock parity, original peer/segment/confidence grouping, port drilldown,
+actual typed reverse membership, current role/tenant/parent/cursor fences,
+concurrent inventory read consistency and safe SQL deadline/rate handling.
+All 55 browser operations have actual wire samples. Current browser/source/
+native evidence is in state; full mandatory-PG regression passes 931 cases
+(562 PG / 369 non-PG). The checkpoint uses an explicit staged-byte proof and
+commit; complete analyst UI and all retained release/features remain required.
+
 Human investigations: [checkpoint 51](51-human-investigation-workflow.md),
 ADR-0029, migration 0016, `test_investigation_workflow.py`,
 `test_workflow_contracts.py` and expanded actual wire/client tests extend

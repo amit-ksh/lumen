@@ -343,6 +343,31 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     call(
         "GET", "/api/v1/incidents/{incident_id}/alerts", path=manual_path, query={"kind": "manual"}
     )
+    summary = call("GET", "/api/v1/dashboard/summary")
+    assert int(summary["events"]["retained"]) >= 6
+    peers = call(
+        "GET",
+        "/api/v1/devices/{device_id}/peers",
+        path={"device_id": alert["device_id"]},
+        query={"limit": 100},
+    )
+    assert peers["items"]
+    related = call(
+        "GET",
+        "/api/v1/alerts/{alert_id}/incidents",
+        path=alert_path,
+        query={"kind": "network", "limit": 100},
+    )
+    assert {item["kind"] for item in related["items"]} == {"network", "manual"}
+    selected = call(
+        "GET",
+        "/api/v1/events",
+        query={
+            "device_id": alert["device_id"],
+            "responder_port": peers["items"][0]["responder_port"],
+        },
+    )
+    assert selected["items"]
     call("GET", "/api/v1/sensors", query={"limit": 1})
     call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
     sensor = call(
@@ -376,7 +401,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         for op in entry.values()
         if op["x-mediguard-client"]["browser"]
     }
-    assert seen == expected and len(rows) == 110
+    assert seen == expected and len(rows) == 118
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -389,4 +414,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 110" in result.stdout
+    assert "wire_contracts_validated: 118" in result.stdout

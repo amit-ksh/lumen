@@ -14,7 +14,7 @@ def page(context: AuthContext, query: EventQuery) -> EventPage:
     scope = context.identity.scope
     proofs = context.runtime.proofs
     assert proofs is not None
-    filters = query.model_dump_json(exclude={"limit", "after"})
+    filters = query.canonical_filters()
     binding = pagination.binding(
         proofs, scope.tenant_id, context.identity.user.id, "events-v1", filters
     )
@@ -29,6 +29,8 @@ def page(context: AuthContext, query: EventQuery) -> EventPage:
         "transport",
         "identity_status",
         "time_quality",
+        "origin_port",
+        "responder_port",
     ):
         value = getattr(query, name)
         if value is not None:

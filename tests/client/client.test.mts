@@ -16,6 +16,8 @@ import {
   rotate,
   networkAlert,
   sensorAlert,
+  monitoringSummary,
+  observedPeers,
   workflowReceipt,
   session,
 } from "./fixtures.mts";
@@ -641,5 +643,110 @@ test("human creation rejects a tenant override before transport", async () => {
     api.request("create_incident_api_v1_incidents_post", payload),
     failure("invalid_request", "not_sent"),
   );
+  assert.equal(fake.calls.length, 1);
+});
+
+test("selected monitoring retains exact counts, null unknowns and IPv6 endpoint keys", async () => {
+  const fake = fakeFetch((_, __, index) =>
+    json(index ? observedPeers() : monitoringSummary()),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const summary = await api.request(
+    "monitoring_summary_api_v1_dashboard_summary_get",
+    {},
+  );
+  assert.equal(summary.events.retained, "9223372036854775807");
+  assert.equal(summary.sensors.latest_received_at, null);
+  assert.equal(summary.coverage_status, "unverified");
+  const peers = await api.request(
+    "observed_peers_api_v1_devices__device_id__peers_get",
+    {
+      path: { device_id: id },
+      query: { capture_segment_id: id, limit: 1 },
+    },
+  );
+  assert.equal(peers.items[0].responder_ip, "2001:db8::20");
+  assert.equal(peers.items[0].responder_port, 0);
+  assert.equal(peers.items[0].service, null);
+  assert.equal(
+    new Headers(fake.calls[1].init.headers).has("X-CSRF-Token"),
+    false,
+  );
+});
+
+for (const invalid of [
+  { ...monitoringSummary(), coverage_status: "verified" },
+  {
+    ...monitoringSummary(),
+    events: {
+      ...monitoringSummary().events,
+      retained: "92233720368547758070",
+    },
+  },
+  {
+    ...monitoringSummary(),
+    sensors: { ...monitoringSummary().sensors, recent_contact: 0 },
+  },
+  {
+    ...monitoringSummary(),
+    inventory: { ...monitoringSummary().inventory, tenant_id: id },
+  },
+]) {
+  test("monitoring responses reject unreviewed fields, rounded counts and invented coverage", async () => {
+    const fake = fakeFetch(() => json(invalid));
+    await assert.rejects(
+      new BrowserApi({ fetch: fake.fetcher }).request(
+        "monitoring_summary_api_v1_dashboard_summary_get",
+        {},
+      ),
+      failure("invalid_response"),
+    );
+  });
+}
+
+for (const extra of [
+  { service: "https" },
+  { origin_bytes: "0" },
+  { accepted_credential_id: id },
+]) {
+  test("observed peers reject inferred service, raw counters and credential fields", async () => {
+    const page = observedPeers();
+    const fake = fakeFetch(() =>
+      json({ ...page, items: [{ ...page.items[0], ...extra }] }),
+    );
+    await assert.rejects(
+      new BrowserApi({ fetch: fake.fetcher }).request(
+        "observed_peers_api_v1_devices__device_id__peers_get",
+        { path: { device_id: id } },
+      ),
+      failure("invalid_response"),
+    );
+  });
+}
+
+test("port filters accept both bounds and reject coercion before any transport", async () => {
+  const fake = fakeFetch(() => json({ items: [], next_cursor: null }));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request("events_api_v1_events_get", {
+    query: { origin_port: 0, responder_port: 65535 },
+  });
+  assert.equal(
+    new URL(
+      fake.calls[0].url,
+      "https://mediguard.example.test",
+    ).searchParams.get("origin_port"),
+    "0",
+  );
+  for (const value of [-1, 65536, 1.5, "1", true]) {
+    const args = { query: { responder_port: value } };
+    await assert.rejects(
+      api.request(
+        "events_api_v1_events_get",
+        // @ts-expect-error Deliberate untrusted values for runtime validation.
+        args,
+      ),
+      failure("invalid_request", "not_sent"),
+    );
+  }
   assert.equal(fake.calls.length, 1);
 });

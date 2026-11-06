@@ -163,3 +163,15 @@ guidance and UI escaping remain required. Complete analyst/browser flows,
 measured shared-lock/query capacity, trusted clocks, retention, restricted DB
 roles, independent anchoring/review and release gates remain required. Key
 rotation invalidates old intent proofs; it cannot silently reapply operations.
+
+Monitoring read update: R-003/R-006/R-022/R-024/R-026/R-027/R-028 remain **open**.
+[Checkpoint 52](52-monitoring-read-dependencies.md) adds explicit retained-record
+scope/unverified coverage, exact count text and unknown times, registry-aligned
+contact guards, original attributed endpoint groups and actual FK-backed reverse
+membership. All selected reads retain tenant/current-authority checks, closed
+queries, shared budgets and SQL deadlines. Concurrent archive testing verifies
+the tenant shared lock preserves a consistent domain read. Neither output/page
+bounds nor small-lab correctness prove aggregate-scan or shared-lock capacity;
+representative plans, production load/pools/trusted clocks, full UI/release and
+independent review remain required. Full application acceptance is still pending;
+no risk closure, clinical assurance or zero-error guarantee is claimed.

@@ -19,6 +19,12 @@ export function request_failure_snapshots_api_v1_alerts__alert_id__failure_snaps
 export function response_failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get(
   value: unknown,
 ): boolean;
+export function request_alert_incidents_api_v1_alerts__alert_id__incidents_get(
+  value: unknown,
+): boolean;
+export function response_alert_incidents_api_v1_alerts__alert_id__incidents_get(
+  value: unknown,
+): boolean;
 export function request_login_route_api_v1_auth_login_post(
   value: unknown,
 ): boolean;
@@ -65,6 +71,12 @@ export function request_segment_detail_api_v1_capture_segments__segment_id__get(
   value: unknown,
 ): boolean;
 export function response_segment_detail_api_v1_capture_segments__segment_id__get(
+  value: unknown,
+): boolean;
+export function request_monitoring_summary_api_v1_dashboard_summary_get(
+  value: unknown,
+): boolean;
+export function response_monitoring_summary_api_v1_dashboard_summary_get(
   value: unknown,
 ): boolean;
 export function request_mappings_api_v1_device_mappings_get(
@@ -139,6 +151,12 @@ export function request_publish_api_v1_devices__device_id__baseline_revisions_po
   value: unknown,
 ): boolean;
 export function response_publish_api_v1_devices__device_id__baseline_revisions_post(
+  value: unknown,
+): boolean;
+export function request_observed_peers_api_v1_devices__device_id__peers_get(
+  value: unknown,
+): boolean;
+export function response_observed_peers_api_v1_devices__device_id__peers_get(
   value: unknown,
 ): boolean;
 export function request_events_api_v1_events_get(value: unknown): boolean;

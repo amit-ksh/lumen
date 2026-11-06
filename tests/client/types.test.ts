@@ -1,6 +1,25 @@
 import { BrowserApi } from "../../apps/web/src/lib/api/client.ts";
 
 export function typeContract(api: BrowserApi) {
+  void api.request("monitoring_summary_api_v1_dashboard_summary_get", {});
+  void api.request("observed_peers_api_v1_devices__device_id__peers_get", {
+    path: { device_id: "id" },
+    query: { observed_from: "2026-11-06T00:00:00Z" },
+  });
+  // @ts-expect-error Observed peers require an explicit owned device parent.
+  void api.request("observed_peers_api_v1_devices__device_id__peers_get", {});
+  void api.request("alert_incidents_api_v1_alerts__alert_id__incidents_get", {
+    path: { alert_id: "id" },
+    query: { kind: "sensor" },
+  });
+  void api.request(
+    "alert_incidents_api_v1_alerts__alert_id__incidents_get",
+    // @ts-expect-error Equal UUIDs require an explicit typed alert namespace.
+    { path: { alert_id: "id" } },
+  );
+  void api.request("events_api_v1_events_get", {
+    query: { origin_port: 0, responder_port: 65535 },
+  });
   void api.request("devices_api_v1_devices_get", { query: { limit: 10 } });
   // @ts-expect-error Machine bearer operations cannot be called by the browser client.
   void api.request("heartbeat_api_v1_sensor_heartbeat_post", {});

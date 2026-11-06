@@ -199,3 +199,24 @@ silently repaired. Manual cases begin empty with unknown severity and use human
 record time; maximum severity derives only from explicitly attached rule alerts.
 Automatic membership and detection/contact clocks retain their original meaning.
 Application immutability does not prevent a privileged full database rewrite.
+
+## Selected monitoring reads
+
+[ADR-0030](adr/ADR-0030-monitoring-summary-and-observed-reads.md) and
+[checkpoint 52](52-monitoring-read-dependencies.md) add selected retained-record
+counts, original attributed peer groups and reverse real alert/case membership.
+Counts are canonical int64 decimal strings, never browser numbers. Null times
+mean unrecorded; coverage is explicitly unverified. Sensor contact follows the
+same receipt/enrollment/current-credential clock guards as registry views.
+Inventory/archive, rule severity, human disposition and original identity/time
+remain separate. Query failure is unavailable rather than an empty summary.
+
+Observed groups use the original device/segment/responder IP/port/transport,
+confidence/skew counts and separate original source/receive ranges; no raw
+counters/history/input or credential fields. Peer cursors contain actual endpoint
+keys and bind tenant/actor/parent/filter/purpose. Reverse cases require actual
+automatic or explicit manual FK links; kind disambiguates equal UUID namespaces.
+Optional event origin/responder port filters include zero and preserve exact
+previous event cursor contexts when absent. All-role approved summaries do not
+grant viewer access to full normalized metadata. Pages are bounded live reads,
+not a repeatable snapshot or proof of measured coverage/capacity.

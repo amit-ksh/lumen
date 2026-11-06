@@ -1,6 +1,6 @@
 # Reviewed synthetic metadata scenarios
 
-These nine inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
+These ten inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
 native Zeek output, medical-device behavior or clinical simulation. They contain
 no packet payload or patient/customer data. The original `normal.jsonl` and its
 manifest are preserved byte-for-byte. Packaged copies have identical bytes and
@@ -24,6 +24,15 @@ new UUID. Table results assume file-order admission and that explicit profile.
 | failure-ties | 5 | NET-003: 1 / 5; equal source time, reverse key order |
 | failure-near-misses | 9 | NET-001: 1 / 1; NET-002: 2 / 2; no NET-003 |
 | bucket-boundary | 7 | NET-003: 2 / 3; rolling count spans two grouping buckets |
+| peer-edges | 5 | NET-001: 2 / 2; NET-002: 3 / 4; no NET-003; four actual endpoint groups |
+
+The peer-edges read-boundary case uses IPv4/IPv6 documentation responders,
+TCP/UDP, both port limits (0 and 65535), and two distinct records for the same
+endpoint. Its five original source times span exactly 400 milliseconds; split
+receipt batches retain their separate server times. It exercises SCN-002/003/007/008
+and MG-050/051/053 reads without expanding collection. With the profile above,
+the two unapproved peers and three disallowed port/transport groups match as
+listed; SF/UDP records never count toward NET-003. This is fixture metadata only.
 
 The near-miss fixture separates four same-tuple failures from an SF connection,
 UDP observation, different peer, different port and unknown origin. A connection
