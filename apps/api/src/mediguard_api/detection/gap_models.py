@@ -151,6 +151,7 @@ class SensorGapAlert(Base):
             name="v1_classification",
         ),
         CheckConstraint("updated_at>=created_at", name="metadata_time"),
+        Index("ix_gap_alerts_tenant_time", "tenant_id", "created_at", "id"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID]
@@ -194,6 +195,7 @@ class SensorGapIncident(Base):
             name="resolution",
         ),
         CheckConstraint("last_seen_at>=first_seen_at AND updated_at>=created_at", name="times"),
+        Index("ix_gap_incidents_tenant_time", "tenant_id", "created_at", "id"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID]

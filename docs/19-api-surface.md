@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 44 current operations are classified; the browser transport contains the 35 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 51 current operations are classified; the browser transport contains the 42 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -53,9 +53,9 @@ Registry/token/heartbeat routes are implemented in the [sensor checkpoint](35-se
 
 SYS-001 internal timers/receipt jobs and sensor investigation records are
 implemented in [checkpoint 47](47-durable-sensor-visibility.md), with finite and
-continuous operator worker commands. They add no browser endpoint. The remaining
-alert/incident routes below are MG-053/054/094 work, including both
-network and sensor kinds, complete human lifecycle and manual create/attach.
+continuous operator worker commands. Typed browser reads are now implemented in
+[checkpoint 50](50-typed-investigation-read-api.md). Complete human lifecycle and
+manual create/attach remain MG-054/094 work.
 
 ## Events, alerts and incidents
 
@@ -66,14 +66,26 @@ is required; viewer and machine bearer cannot read raw metadata. Closed filters,
 100-row maximum, half-open observed-time bounds and user/tenant/filter-bound
 HMAC cursors apply. Int64 counters and exact decimal milliseconds are strings;
 source/receive/snapshot times and stored historical identity stay separate.
-Raw input and accepted credential references are excluded. Alert/incident
-surfaces and complete human/manual workflow below remain required.
+Raw input and accepted credential references are excluded. Typed alert/incident
+reads below are implemented; complete human/manual mutations remain required.
 
 - `GET /api/v1/events`, `GET /api/v1/events/{event_id}`
 - `GET /api/v1/alerts`, `GET /api/v1/alerts/{alert_id}`
+- `GET /api/v1/alerts/{alert_id}/evidence`
+- `GET /api/v1/alerts/{alert_id}/failure-snapshots`
 - `GET /api/v1/incidents`, `GET /api/v1/incidents/{incident_id}`
-- `POST /api/v1/incidents/{incident_id}/notes`
-- `PATCH /api/v1/incidents/{incident_id}/status`
+- `GET /api/v1/incidents/{incident_id}/alerts`
+- Planned: `POST /api/v1/incidents/{incident_id}/notes`
+- Planned: `PATCH /api/v1/incidents/{incident_id}/status`
+
+Alert/incident details and nested reads require `kind=network|sensor`. All three
+browser roles may read the explicit investigative projections; full normalized
+event metadata remains analyst/admin-only. Lists/parents/cursors/queries/rates/
+SQL are bounded and tenant scoped. Network source clocks and sensor receipt/
+recovery clocks remain distinct. Original NET-003 snapshots retain five stored
+witnesses; inapplicable rules are explicit and missing required evidence fails
+safe unavailable. Required constant-kind union validation remains strict in
+both generated types and runtime validators; see ADR-0028/checkpoint 50.
 
 ## Dashboard and audit
 

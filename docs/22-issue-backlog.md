@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+Investigation reads: [checkpoint 50](50-typed-investigation-read-api.md) implements
+the typed network/sensor read portion of MG-053/054/094 with seven authorized
+operations, original selected evidence/snapshots and bounded parent pagination.
+Full manual create/attach, notes/history/status/reopen/assignment remain next,
+followed by real light Hugeicons analyst screens. No whole sprint or retained
+feature is declared complete by these APIs; final gates are in the state ledger.
+
 AI prerequisite: [checkpoint 49](49-ai-credential-boundary.md) makes the current
 unsupported `AI_ENABLED=true` setting fail closed in every environment and
 adds isolated synthetic credential/configuration regression cases. MG-071/075

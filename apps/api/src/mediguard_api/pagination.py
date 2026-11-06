@@ -7,6 +7,7 @@ import hmac
 import json
 import re
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError
@@ -20,6 +21,7 @@ class Position(BaseModel):
     binding: str = Field(pattern=r"^[a-f0-9]{64}$")
     at: AwareDatetime
     id: UUID
+    kind: Literal["network", "sensor"] | None = None
 
 
 def binding(proofs: SessionProofs, tenant: UUID, user: UUID, purpose: str, filters: str) -> str:
@@ -28,8 +30,19 @@ def binding(proofs: SessionProofs, tenant: UUID, user: UUID, purpose: str, filte
     return proofs.cursor_signature(b"binding:" + data)
 
 
-def encode(proofs: SessionProofs, context: str, at: datetime, identifier: UUID) -> str:
-    data = Position(binding=context, at=at, id=identifier).model_dump_json().encode()
+def encode(
+    proofs: SessionProofs,
+    context: str,
+    at: datetime,
+    identifier: UUID,
+    *,
+    kind: Literal["network", "sensor"] | None = None,
+) -> str:
+    data = (
+        Position(binding=context, at=at, id=identifier, kind=kind)
+        .model_dump_json(exclude_none=True)
+        .encode()
+    )
     signature = proofs.cursor_signature(b"position:" + data)
     return base64.urlsafe_b64encode(data).decode().rstrip("=") + "." + signature
 

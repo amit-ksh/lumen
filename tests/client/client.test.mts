@@ -14,6 +14,8 @@ import {
   logout,
   me,
   rotate,
+  networkAlert,
+  sensorAlert,
   session,
 } from "./fixtures.mts";
 
@@ -510,4 +512,71 @@ test("event query encodes exact source times and refuses a tenant override befor
     failure("invalid_request", "not_sent"),
   );
   assert.equal(fake.calls.length, 1);
+});
+
+test("typed investigation responses keep equal IDs separate and preserve receipt precision", async () => {
+  const network = networkAlert(),
+    sensor = sensorAlert();
+  const fake = fakeFetch((_, __, index) => json(index ? sensor : network));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const first = await api.request("alert_detail_api_v1_alerts__alert_id__get", {
+    path: { alert_id: id },
+    query: { kind: "network" },
+  });
+  const second = await api.request(
+    "alert_detail_api_v1_alerts__alert_id__get",
+    {
+      path: { alert_id: id },
+      query: { kind: "sensor" },
+    },
+  );
+  assert.equal(first.id, second.id);
+  assert.equal(first.kind, "network");
+  assert.equal(second.kind, "sensor");
+  assert.ok(second.kind === "sensor");
+  assert.equal(second.episode.recovery_sequence, "9223372036854775807");
+  assert.equal(
+    new Headers(fake.calls[1].init.headers).get("x-csrf-token"),
+    null,
+  );
+});
+
+for (const invalid of [
+  { ...networkAlert(), kind: undefined },
+  { ...networkAlert(), kind: "sensor" },
+  { ...sensorAlert(), device_id: id },
+  {
+    ...sensorAlert(),
+    episode: {
+      ...sensorAlert().episode,
+      recovery_sequence: Number("9223372036854775807"),
+    },
+  },
+  { ...networkAlert(), accepted_credential_id: id },
+]) {
+  test("strict investigation unions reject missing/wrong kinds, mixed records, rounded sequences and secrets", async () => {
+    const fake = fakeFetch(() => json(invalid));
+    await assert.rejects(
+      new BrowserApi({ fetch: fake.fetcher }).request(
+        "alert_detail_api_v1_alerts__alert_id__get",
+        { path: { alert_id: id }, query: { kind: "network" } },
+      ),
+      failure("invalid_response"),
+    );
+  });
+}
+
+test("typed detail requires an explicit kind before transport", async () => {
+  const fake = fakeFetch(() => json(networkAlert()));
+  await assert.rejects(
+    async () => {
+      await new BrowserApi({ fetch: fake.fetcher }).request(
+        "alert_detail_api_v1_alerts__alert_id__get",
+        // @ts-expect-error Kind is required for a typed investigation reference.
+        { path: { alert_id: id } },
+      );
+    },
+    failure("invalid_request", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 0);
 });

@@ -1,0 +1,541 @@
+"""Tenant-owned investigative projections, bounded independently of event detail."""
+
+from collections import defaultdict
+from datetime import datetime, timedelta
+from typing import cast
+from uuid import UUID
+
+from pydantic import BaseModel
+from sqlalchemy import and_, func, or_, select, text
+from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy.sql.elements import ColumnElement
+
+from mediguard_api import pagination
+from mediguard_api.auth.dependencies import AuthContext
+from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
+from mediguard_api.detection.models import (
+    AlertMatch,
+    IncidentAlert,
+    NetworkAlert,
+    NetworkIncident,
+    RuleEvaluation,
+)
+from mediguard_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
+from mediguard_api.detection.worker import definition
+from mediguard_api.errors import ApiError
+from mediguard_api.ingestion.models import NetworkEvent
+from mediguard_api.investigations.schemas import (
+    AlertBase,
+    AlertPage,
+    AlertView,
+    EvidenceFact,
+    EvidencePage,
+    FailureSnapshotPage,
+    FailureSnapshotView,
+    IncidentBase,
+    IncidentPage,
+    IncidentQuery,
+    IncidentView,
+    InvestigationQuery,
+    Kind,
+    NetworkAlertView,
+    NetworkEvidence,
+    NetworkIncidentView,
+    PageQuery,
+    SensorAlertView,
+    SensorEpisodeView,
+    SensorEvidence,
+    SensorIncidentView,
+    TypedPageQuery,
+)
+
+Alert = NetworkAlert | SensorGapAlert
+Incident = NetworkIncident | SensorGapIncident
+
+
+def unavailable() -> ApiError:
+    return ApiError(503, "evidence_unavailable", "Investigation evidence is incomplete")
+
+
+def deadline(context: AuthContext) -> None:
+    context.session.execute(text("SET LOCAL statement_timeout = '3s'"))
+
+
+def values(item: object, schema: type[BaseModel]) -> dict[str, object]:
+    return {name: getattr(item, name) for name in schema.model_fields if hasattr(item, name)}
+
+
+def rule(context: AuthContext, rule_id: str, version: int, digest: str) -> None:
+    # Global rule catalog is intentionally not tenant-owned. Cache only in this
+    # request's Session; every resource row must still bind the same digest.
+    verified = cast(dict[tuple[str, int], str], context.session.info.setdefault("read_specs", {}))
+    key = rule_id, version
+    if key not in verified:
+        try:
+            verified[key] = definition(context.session, rule_id, version).spec_sha256
+        except ValueError:
+            raise unavailable() from None
+    if verified[key] != digest:
+        raise unavailable()
+
+
+def episode(context: AuthContext, identifier: UUID) -> SensorGapEpisode:
+    result = context.session.scalar(
+        select(SensorGapEpisode).where(
+            SensorGapEpisode.tenant_id == context.identity.scope.tenant_id,
+            SensorGapEpisode.id == identifier,
+        )
+    )
+    if result is None:
+        raise unavailable()
+    rule(context, result.rule_id, result.rule_version, result.spec_sha256)
+    return result
+
+
+def alert_view(context: AuthContext, item: Alert) -> NetworkAlertView | SensorAlertView:
+    if isinstance(item, NetworkAlert):
+        rule(context, item.rule_id, item.rule_version, item.spec_sha256)
+        return NetworkAlertView.model_validate(item)
+    gap = episode(context, item.episode_id)
+    return SensorAlertView.model_validate(
+        {**values(item, SensorAlertView), "spec_sha256": gap.spec_sha256, "episode": gap}
+    )
+
+
+def incident_view(context: AuthContext, item: Incident) -> NetworkIncidentView | SensorIncidentView:
+    if isinstance(item, NetworkIncident):
+        return NetworkIncidentView.model_validate(item)
+    gap = episode(context, item.episode_id)
+    return SensorIncidentView.model_validate({**values(item, SensorIncidentView), "episode": gap})
+
+
+def load_alert(context: AuthContext, kind: Kind, identifier: UUID) -> Alert:
+    model = NetworkAlert if kind == "network" else SensorGapAlert
+    result = context.session.scalar(
+        select(model).where(
+            model.tenant_id == context.identity.scope.tenant_id, model.id == identifier
+        )
+    )
+    if result is None:
+        raise ApiError(404, "alert_not_found", "Alert not found")
+    return cast(Alert, result)
+
+
+def load_incident(context: AuthContext, kind: Kind, identifier: UUID) -> Incident:
+    model = NetworkIncident if kind == "network" else SensorGapIncident
+    result = context.session.scalar(
+        select(model).where(
+            model.tenant_id == context.identity.scope.tenant_id, model.id == identifier
+        )
+    )
+    if result is None:
+        raise ApiError(404, "incident_not_found", "Incident not found")
+    return cast(Incident, result)
+
+
+def position(
+    context: AuthContext, query: PageQuery, purpose: str, parent: tuple[str, str] | None = None
+) -> tuple[str, pagination.Position | None]:
+    proofs = context.runtime.proofs
+    assert proofs is not None
+    filters = query.model_dump_json(exclude={"limit", "after"})
+    binding = pagination.binding(
+        proofs,
+        context.identity.scope.tenant_id,
+        context.identity.user.id,
+        purpose,
+        str(parent) + filters,
+    )
+    result = pagination.decode(proofs, binding, query.after) if query.after else None
+    if result is not None and result.kind is None:
+        raise ApiError(422, "invalid_cursor", "Page cursor is invalid for this request")
+    return binding, result
+
+
+def seek(
+    at: InstrumentedAttribute[datetime],
+    identifier: InstrumentedAttribute[UUID],
+    kind: Kind,
+    pos: pagination.Position,
+) -> ColumnElement[bool]:
+    assert pos.kind is not None
+    if kind < pos.kind:
+        return at <= pos.at
+    if kind > pos.kind:
+        return at < pos.at
+    return or_(at < pos.at, and_(at == pos.at, identifier < pos.id))
+
+
+def finish[T: AlertBase | IncidentBase](
+    context: AuthContext, items: list[T], query: PageQuery, binding: str
+) -> tuple[tuple[T, ...], str | None]:
+    items.sort(key=lambda item: (item.created_at, item.kind, item.id.int), reverse=True)
+    cursor = None
+    if len(items) > query.limit:
+        last = items[query.limit - 1]
+        assert context.runtime.proofs is not None
+        cursor = pagination.encode(
+            context.runtime.proofs, binding, last.created_at, last.id, kind=last.kind
+        )
+    return tuple(items[: query.limit]), cursor
+
+
+def matching_sensor(
+    context: AuthContext, alert_id: InstrumentedAttribute[UUID], sensor: UUID
+) -> ColumnElement[bool]:
+    tenant = context.identity.scope.tenant_id
+    return (
+        select(AlertMatch.evaluation_id)
+        .join(
+            RuleEvaluation,
+            and_(RuleEvaluation.tenant_id == tenant, RuleEvaluation.id == AlertMatch.evaluation_id),
+        )
+        .join(
+            NetworkEvent,
+            and_(NetworkEvent.tenant_id == tenant, NetworkEvent.id == RuleEvaluation.event_id),
+        )
+        .where(
+            AlertMatch.tenant_id == tenant,
+            AlertMatch.alert_id == alert_id,
+            NetworkEvent.sensor_id == sensor,
+        )
+        .exists()
+    )
+
+
+def search(
+    context: AuthContext, query: InvestigationQuery, *, incidents: bool
+) -> AlertPage | IncidentPage:
+    deadline(context)
+    binding, pos = position(context, query, "incidents-v1" if incidents else "alerts-v1")
+    tenant = context.identity.scope.tenant_id
+    alert_items: list[NetworkAlertView | SensorAlertView] = []
+    incident_items: list[NetworkIncidentView | SensorIncidentView] = []
+    for kind in ("network", "sensor"):
+        if query.kind is not None and query.kind != kind:
+            continue
+        if kind == "sensor" and (query.device_id or query.rule_id not in {None, "SYS-001"}):
+            continue
+        if kind == "network" and query.rule_id == "SYS-001":
+            continue
+        model: type[NetworkIncident | SensorGapIncident | NetworkAlert | SensorGapAlert]
+        if incidents:
+            model = NetworkIncident if kind == "network" else SensorGapIncident
+        else:
+            model = NetworkAlert if kind == "network" else SensorGapAlert
+        statement = select(model).where(model.tenant_id == tenant)
+        if query.created_from is not None:
+            statement = statement.where(model.created_at >= query.created_from)
+        if query.created_until is not None:
+            statement = statement.where(model.created_at < query.created_until)
+        if query.severity is not None:
+            column = getattr(model, "severity_max" if incidents else "severity")
+            statement = statement.where(column == query.severity)
+        if isinstance(query, IncidentQuery) and query.status is not None:
+            status_column = (
+                NetworkIncident.status if kind == "network" else SensorGapIncident.status
+            )
+            statement = statement.where(status_column == query.status)
+        if kind == "network":
+            if query.device_id is not None:
+                device_column = NetworkIncident.device_id if incidents else NetworkAlert.device_id
+                statement = statement.where(device_column == query.device_id)
+            if incidents and (query.rule_id or query.sensor_id):
+                membership = (
+                    select(IncidentAlert.alert_id)
+                    .join(
+                        NetworkAlert,
+                        and_(
+                            NetworkAlert.tenant_id == tenant,
+                            NetworkAlert.id == IncidentAlert.alert_id,
+                        ),
+                    )
+                    .where(IncidentAlert.tenant_id == tenant, IncidentAlert.incident_id == model.id)
+                )
+                if query.rule_id:
+                    membership = membership.where(NetworkAlert.rule_id == query.rule_id)
+                if query.sensor_id:
+                    membership = membership.where(
+                        matching_sensor(context, NetworkAlert.id, query.sensor_id)
+                    )
+                statement = statement.where(membership.exists())
+            elif not incidents:
+                if query.rule_id:
+                    statement = statement.where(NetworkAlert.rule_id == query.rule_id)
+                if query.sensor_id:
+                    statement = statement.where(
+                        matching_sensor(context, NetworkAlert.id, query.sensor_id)
+                    )
+        elif query.sensor_id:
+            statement = statement.where(
+                select(SensorGapEpisode.id)
+                .where(
+                    SensorGapEpisode.tenant_id == tenant,
+                    SensorGapEpisode.id
+                    == (SensorGapIncident.episode_id if incidents else SensorGapAlert.episode_id),
+                    SensorGapEpisode.sensor_id == query.sensor_id,
+                )
+                .exists()
+            )
+        if pos is not None:
+            statement = statement.where(seek(model.created_at, model.id, kind, pos))
+        rows = context.session.scalars(
+            statement.order_by(model.created_at.desc(), model.id.desc()).limit(query.limit + 1)
+        ).all()
+        for item in rows:
+            if incidents:
+                incident_items.append(incident_view(context, cast(Incident, item)))
+            else:
+                alert_items.append(alert_view(context, cast(Alert, item)))
+    if incidents:
+        items, cursor = finish(context, incident_items, query, binding)
+        return IncidentPage(items=items, next_cursor=cursor)
+    alerts, cursor = finish(context, alert_items, query, binding)
+    return AlertPage(items=alerts, next_cursor=cursor)
+
+
+def alert_detail(context: AuthContext, kind: Kind, identifier: UUID) -> AlertView:
+    deadline(context)
+    return alert_view(context, load_alert(context, kind, identifier))
+
+
+def incident_detail(context: AuthContext, kind: Kind, identifier: UUID) -> IncidentView:
+    deadline(context)
+    return incident_view(context, load_incident(context, kind, identifier))
+
+
+def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> EvidencePage:
+    deadline(context)
+    item = load_alert(context, query.kind, identifier)
+    alert_view(context, item)  # Verify original rule catalog/digest before evidence.
+    binding, pos = position(context, query, "alert-evidence-v1", (query.kind, str(identifier)))
+    tenant = context.identity.scope.tenant_id
+    if isinstance(item, SensorGapAlert):
+        if pos is not None:
+            raise ApiError(422, "invalid_cursor", "Page cursor is invalid for this request")
+        return EvidencePage(
+            items=(
+                SensorEvidence(
+                    episode=SensorEpisodeView.model_validate(episode(context, item.episode_id))
+                ),
+            ),
+            next_cursor=None,
+            total_matches=1,
+        )
+    statement = (
+        select(RuleEvaluation, NetworkEvent)
+        .join(
+            NetworkEvent,
+            and_(NetworkEvent.tenant_id == tenant, NetworkEvent.id == RuleEvaluation.event_id),
+        )
+        .join(
+            AlertMatch,
+            and_(AlertMatch.tenant_id == tenant, AlertMatch.evaluation_id == RuleEvaluation.id),
+        )
+        .where(
+            RuleEvaluation.tenant_id == tenant,
+            AlertMatch.alert_id == item.id,
+            AlertMatch.device_id == item.device_id,
+            RuleEvaluation.outcome == "matched",
+            RuleEvaluation.rule_id == item.rule_id,
+            RuleEvaluation.rule_version == item.rule_version,
+            RuleEvaluation.spec_sha256 == item.spec_sha256,
+            NetworkEvent.device_id == item.device_id,
+            NetworkEvent.responder_ip == item.responder_ip,
+            NetworkEvent.responder_port == item.responder_port,
+            NetworkEvent.transport == item.transport,
+        )
+    )
+    count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
+    if count != item.match_count:
+        raise unavailable()
+    if pos is not None:
+        statement = statement.where(seek(NetworkEvent.observed_at, NetworkEvent.id, "network", pos))
+    rows = context.session.execute(
+        statement.order_by(NetworkEvent.observed_at.desc(), NetworkEvent.id.desc()).limit(
+            query.limit + 1
+        )
+    ).all()
+    cursor = None
+    if len(rows) > query.limit:
+        last = rows[query.limit - 1][1]
+        assert context.runtime.proofs is not None
+        cursor = pagination.encode(
+            context.runtime.proofs, binding, last.observed_at, last.id, kind="network"
+        )
+    return EvidencePage(
+        items=tuple(
+            NetworkEvidence.model_validate(
+                {
+                    "evaluation_id": evaluation.id,
+                    "reason": evaluation.reason,
+                    "event": EvidenceFact.model_validate(event),
+                }
+            )
+            for evaluation, event in rows[: query.limit]
+        ),
+        next_cursor=cursor,
+        total_matches=count,
+    )
+
+
+def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> FailureSnapshotPage:
+    deadline(context)
+    item = load_alert(context, query.kind, identifier)
+    alert_view(context, item)
+    binding, pos = position(context, query, "failure-snapshots-v1", (query.kind, str(identifier)))
+    if not isinstance(item, NetworkAlert) or item.rule_id != "NET-003":
+        if pos is not None:
+            raise ApiError(422, "invalid_cursor", "Page cursor is invalid for this request")
+        return FailureSnapshotPage(applicable=False, items=(), next_cursor=None)
+    tenant = context.identity.scope.tenant_id
+    statement = (
+        select(FailureWindowSnapshot)
+        .join(
+            AlertMatch,
+            and_(
+                AlertMatch.tenant_id == tenant,
+                AlertMatch.evaluation_id == FailureWindowSnapshot.evaluation_id,
+            ),
+        )
+        .where(
+            FailureWindowSnapshot.tenant_id == tenant,
+            AlertMatch.alert_id == item.id,
+            FailureWindowSnapshot.device_id == item.device_id,
+        )
+    )
+    # Every positive match needs at least one original positive snapshot.
+    # Count from the scoped derived table, never the unscoped underlying table.
+    sub = statement.subquery()
+    covered = context.session.scalar(select(func.count(func.distinct(sub.c.evaluation_id))))
+    if covered != item.match_count:
+        raise unavailable()
+    if pos is not None:
+        statement = statement.where(
+            seek(FailureWindowSnapshot.recorded_at, FailureWindowSnapshot.id, "network", pos)
+        )
+    rows = context.session.scalars(
+        statement.order_by(
+            FailureWindowSnapshot.recorded_at.desc(), FailureWindowSnapshot.id.desc()
+        ).limit(query.limit + 1)
+    ).all()
+    cursor = None
+    if len(rows) > query.limit:
+        last = rows[query.limit - 1]
+        assert context.runtime.proofs is not None
+        cursor = pagination.encode(
+            context.runtime.proofs, binding, last.recorded_at, last.id, kind="network"
+        )
+    selected = rows[: query.limit]
+    witnesses: dict[UUID, list[tuple[int, NetworkEvent]]] = defaultdict(list)
+    if selected:
+        entries = context.session.execute(
+            select(FailureWindowWitness, NetworkEvent)
+            .join(
+                NetworkEvent,
+                and_(
+                    NetworkEvent.tenant_id == tenant,
+                    NetworkEvent.id == FailureWindowWitness.event_id,
+                    NetworkEvent.source_session_id == FailureWindowWitness.source_session_id,
+                    NetworkEvent.device_id == FailureWindowWitness.device_id,
+                ),
+            )
+            .where(
+                FailureWindowWitness.tenant_id == tenant,
+                FailureWindowWitness.snapshot_id.in_([row.id for row in selected]),
+            )
+            .order_by(FailureWindowWitness.snapshot_id, FailureWindowWitness.position)
+            .limit(501)
+        ).all()
+        for witness, event in entries:
+            witnesses[witness.snapshot_id].append((witness.position, event))
+    result = []
+    for row in selected:
+        anchor = context.session.scalar(
+            select(NetworkEvent).where(
+                NetworkEvent.tenant_id == tenant,
+                NetworkEvent.id == row.anchor_event_id,
+                NetworkEvent.source_session_id == row.source_session_id,
+                NetworkEvent.device_id == row.device_id,
+            )
+        )
+        sample = witnesses[row.id]
+        if (
+            anchor is None
+            or [n for n, _ in sample] != list(range(5))
+            or len({e.id for _, e in sample}) != 5
+        ):
+            raise unavailable()
+        if (
+            anchor.responder_ip != item.responder_ip
+            or anchor.responder_port != item.responder_port
+            or anchor.transport != item.transport
+            or anchor.connection_state not in {"S0", "REJ"}
+        ):
+            raise unavailable()
+        for _, event in sample:
+            if (
+                event.source_session_id != row.source_session_id
+                or event.device_id != row.device_id
+                or event.responder_ip != anchor.responder_ip
+                or event.transport != "tcp"
+                or event.connection_state not in {"S0", "REJ"}
+                or not anchor.observed_at - timedelta(seconds=60)
+                < event.observed_at
+                <= anchor.observed_at
+            ):
+                raise unavailable()
+        result.append(
+            FailureSnapshotView.model_validate(
+                {
+                    **values(row, FailureSnapshotView),
+                    "anchor": anchor,
+                    "witnesses": tuple(event for _, event in sample),
+                }
+            )
+        )
+    return FailureSnapshotPage(applicable=True, items=tuple(result), next_cursor=cursor)
+
+
+def members(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> AlertPage:
+    deadline(context)
+    item = load_incident(context, query.kind, identifier)
+    incident_view(context, item)
+    binding, pos = position(context, query, "incident-alerts-v1", (query.kind, str(identifier)))
+    if isinstance(item, SensorGapIncident):
+        if pos is not None:
+            raise ApiError(422, "invalid_cursor", "Page cursor is invalid for this request")
+        alert = load_alert(context, "sensor", item.alert_id)
+        if not isinstance(alert, SensorGapAlert) or alert.episode_id != item.episode_id:
+            raise unavailable()
+        return AlertPage(items=(alert_view(context, alert),), next_cursor=None)
+    tenant = context.identity.scope.tenant_id
+    statement = (
+        select(NetworkAlert)
+        .join(
+            IncidentAlert,
+            and_(IncidentAlert.tenant_id == tenant, IncidentAlert.alert_id == NetworkAlert.id),
+        )
+        .where(
+            NetworkAlert.tenant_id == tenant,
+            IncidentAlert.incident_id == item.id,
+            NetworkAlert.device_id == item.device_id,
+            NetworkAlert.responder_ip == item.responder_ip,
+            NetworkAlert.responder_port == item.responder_port,
+            NetworkAlert.transport == item.transport,
+            NetworkAlert.bucket_at == item.bucket_at,
+        )
+    )
+    count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
+    if count != item.alert_count:
+        raise unavailable()
+    if pos is not None:
+        statement = statement.where(seek(NetworkAlert.created_at, NetworkAlert.id, "network", pos))
+    rows = context.session.scalars(
+        statement.order_by(NetworkAlert.created_at.desc(), NetworkAlert.id.desc()).limit(
+            query.limit + 1
+        )
+    ).all()
+    items = [alert_view(context, row) for row in rows]
+    results, cursor = finish(context, items, query, binding)
+    return AlertPage(items=results, next_cursor=cursor)

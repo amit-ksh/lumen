@@ -1,5 +1,14 @@
 # Traceability Matrix
 
+Typed investigation reads: [checkpoint 50](50-typed-investigation-read-api.md),
+`test_investigation_reads.py`, `test_investigation_contracts.py`, expanded real
+wire/client cases and migration 0015 extend FR-013/014/015/019 and NFR-003/004/006:
+all-role selected summaries, current authority/tenant/typed-ID collision tests,
+original network/sensor/NET-003 evidence and safe corruption failures, exact
+sequences, bounded filters/cursors/rates/deadlines and native preservation/HTTP.
+Full human/manual workflow, real analyst screens and retained release acceptance
+remain required; final regression/browser evidence is in the state ledger.
+
 AI credential boundary: [checkpoint 49](49-ai-credential-boundary.md) and
 `test_ai_configuration.py` add prerequisite FR-021 / NFR-003/004 evidence:
 unreviewed enablement rejected through constructor/environment/dotenv in all

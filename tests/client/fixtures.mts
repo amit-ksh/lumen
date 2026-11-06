@@ -8,6 +8,68 @@ export const rotate = "rotate_route_api_v1_auth_rotate_session_post";
 export const logout = "logout_route_api_v1_auth_logout_post";
 export const devices = "devices_api_v1_devices_get";
 
+export function networkAlert(): components["schemas"]["NetworkAlertView"] {
+  return {
+    id,
+    kind: "network",
+    rule_id: "NET-003",
+    rule_version: 1,
+    spec_sha256: "a".repeat(64),
+    title: "Repeated synthetic connection failures",
+    description: "Investigative signal from reviewed synthetic metadata.",
+    severity: "medium",
+    evidence_confidence: "high",
+    identity_confidence: "high",
+    time_basis: "source_event_time",
+    device_id: id,
+    responder_ip: "198.51.100.20",
+    responder_port: 443,
+    transport: "tcp",
+    bucket_at: "2026-11-04T12:00:00Z",
+    match_count: 2,
+    first_seen_at: "2026-11-04T12:00:00Z",
+    last_seen_at: "2026-11-04T12:00:30Z",
+    created_at: "2026-11-05T12:00:00Z",
+    updated_at: "2026-11-05T12:00:01Z",
+  };
+}
+
+export function sensorAlert(): components["schemas"]["SensorAlertView"] {
+  return {
+    id,
+    kind: "sensor",
+    rule_id: "SYS-001",
+    rule_version: 1,
+    spec_sha256: "b".repeat(64),
+    title: "Sensor visibility gap",
+    description: "Heartbeat timing is a visibility gap requiring human review.",
+    severity: "low",
+    evidence_confidence: "high",
+    identity_confidence: "unknown",
+    time_basis: "server_time",
+    created_at: "2026-11-05T12:03:10Z",
+    updated_at: "2026-11-05T12:03:12Z",
+    episode: {
+      id,
+      sensor_id: id,
+      capture_segment_id: id,
+      capture_mode: "fixture",
+      enrolled_at: "2026-11-05T11:00:00Z",
+      basis_heartbeat_id: id,
+      basis_sequence: "9223372036854775806",
+      basis_at: "2026-11-05T12:00:00Z",
+      reason: "heartbeat_overdue",
+      started_at: "2026-11-05T12:03:00.000001Z",
+      detected_at: "2026-11-05T12:03:10Z",
+      recovery_heartbeat_id: id,
+      recovery_sequence: "9223372036854775807",
+      recovery_at: "2026-11-05T12:03:12Z",
+      threshold_seconds: 180,
+      strictly_greater: true,
+    },
+  };
+}
+
 export function session(letter = "a"): components["schemas"]["SessionView"] {
   return {
     user: {

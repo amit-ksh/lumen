@@ -4,7 +4,7 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
 
-## Current evidence-based status (5 November 2026)
+## Current evidence-based status (6 November 2026)
 
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
@@ -13,7 +13,7 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 | 2 — Auth/inventory | Backend plus real login/inventory browser increment verified | Mapping publication, users/sensor credential administration and complete lifecycle UI |
 | 3 — Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and continuous sensor gap/recovery implemented | Payload authorization/image hardening, full native/live lifecycle and measured operations acceptance |
 | 4 — Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots and grouping implemented | Complete native/scenario/capacity and API/UI acceptance |
-| 5 — Dashboard/workflow | Light Hugeicons mockup and live inventory/configuration/contact UI verified | Authorized normalized event APIs implemented; overview, event/alert/incident UI, approval/audit/settings and full workflow acceptance remain |
+| 5 — Dashboard/workflow | Light Hugeicons mockup/live inventory UI plus normalized event and typed network/sensor investigation read APIs implemented ([checkpoint 50](50-typed-investigation-read-api.md)) | Full manual/human workflow, overview/event/alert/incident UI, approval/audit/settings and complete acceptance |
 | 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
 | 7 — AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
 | 8+ — Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |

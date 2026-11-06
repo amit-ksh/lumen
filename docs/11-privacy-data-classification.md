@@ -63,3 +63,11 @@ stored historical identity references, not original input or credentials. Viewer
 alert summaries must not reuse this raw-detail DTO. Cursor signatures are scoped
 pagination proofs, not authorization credentials. Reads do not enable AI egress;
 existing metadata sensitivity, retention and deployment review gates still apply.
+
+[Typed investigation reads](50-typed-investigation-read-api.md) expose approved
+selected evidence to viewer/analyst/admin, including original synthetic endpoint,
+rule, source/identity/policy refs and sensor receipt/recovery facts. These remain
+sensitive operational metadata. Full normalized-event detail stays restricted;
+raw input, counters/history, credential/hash/lease fields and arbitrary rule JSON
+are excluded. No read enables provider egress or changes the repository-specific
+OpenAI credential policy. Retention/pinning/deletion remain MG-066 requirements.

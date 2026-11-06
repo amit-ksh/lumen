@@ -161,3 +161,17 @@ bounds. HMAC cursor positions bind tenant/user/purpose/filters but grant no
 permission. GETs recheck current session/role and use hash-only rate budgets and
 transaction-local SQL deadlines. Viewer alert summaries must not reuse the raw
 metadata DTO. Human/manual workflow contracts remain required before full UI.
+
+## Typed investigation views
+
+[ADR-0028](adr/ADR-0028-typed-investigation-evidence.md) and
+[checkpoint 50](50-typed-investigation-read-api.md) define separate tagged network
+and sensor alert/incident responses. Details/nested queries require kind, and
+unified cursors include kind so equal UUIDs/timestamps remain distinct. Viewer
+evidence is a selected-fact projection, excluding full event detail, counters/
+history, credential/hash/lease fields and original input. Rule/version/digest,
+original identity/policy/source refs and distinct clocks are preserved. NET-003
+positive snapshots retain original counts and five stored witnesses; SYS-001
+exposes exact server receipt/recovery facts and decimal-string sequences. Human
+disposition remains independent. Closed bounded pages and safe missing-evidence
+responses do not replace full manual workflow/history and UI acceptance.

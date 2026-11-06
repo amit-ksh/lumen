@@ -1,6 +1,73 @@
 # Implementation state and continuation handoff
 
-Updated: 5 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
+Updated: 6 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md) and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a statement that the application is complete.
+
+## Current typed investigation read increment
+
+MG-053/054/094 read dependency is implemented under
+[ADR-0028](adr/ADR-0028-typed-investigation-evidence.md) and
+[checkpoint 50](50-typed-investigation-read-api.md). Seven all-role authorized
+GETs expose typed network/sensor summaries, original selected evidence,
+NET-003 snapshots/witnesses and incident membership. Viewer full normalized
+metadata remains denied. Kind is explicit for details/parents/cursors; equal
+UUID/time namespaces, scoped authority, exact sequences, immutable history,
+safe missing evidence and bounded filters/query/rates are covered. Full human/
+manual create/attach/notes/history/status/reopen/assignment and real analyst
+screens remain next; no full workflow, sprint or release completion is claimed.
+
+Focused initial gate: 10 pass/four test-helper query failures in 64.64s;
+preserved the URL's kind when no additional query is passed. Corrected strict
+ORM typing, formatting and explicit generator discriminator translation;
+all checks remain strict. Focused API/wire/schema/cursor gate: **27 passed in
+94.33s**; expanded authority/sequence gate: **29 passed in 91.96s** (overlapping).
+All **42 browser operations/84 real request-response pairs** validate; **60
+client cases pass**. Complete Python lint/format (178 files), strict workspace
+mypy (104 sources), frontend lint/types/format, production build, API/contracts
+sdist/wheel and both exact locked dependency audits pass. One client type-error
+fixture needed its annotation moved to the exact formatted argument; it now
+checks the required kind without suppressing unrelated errors.
+
+First complete regression ended without a final summary at 60%; missing handle
+and actual process inspection confirmed no live pytest before starting the
+fresh mandatory-PostgreSQL run. No complete result is claimed from that log.
+Final complete mandatory-PostgreSQL regression: **837 passed in 1566.52s
+(26:06)**, **507 PostgreSQL / 330 non-PG**, none skipped or failed. Marker
+collection independently confirms that split. Serial actual desktop/mobile
+browser/accessibility gate: **12 passed in 47.2s**, owned API/schema/credential/
+web resources cleaned. These preserve existing real inventory workflows;
+they do not claim new investigation screens, which remain required next.
+
+One process inspection was not executed because automatic approval review hit
+its usage limit. After the reset time normal approval succeeded; no bypass.
+Preservation connection timed out before reading/migrating; both existing
+MediGuard DB containers were observed stopped and restarted without resetting
+the developer volume. Native 0014→0015 migration preserves **426 rows/43 tables**
+and the private bundle exactly. API restored as launcher **16036**, web **2184**,
+continuous worker remains **21176**. Initial web check hit cold startup; all
+**13 doctor/service checks pass** after the first page compiled.
+
+Actual HTTP with all three synthetic roles pages all **eight alerts/eight
+incidents** exactly once, checks typed details/evidence/snapshots/membership,
+no-store, viewer raw-event denial, kind/missing/logout negatives and exact current
+schema. Original domain-table digests/private bundle remain unchanged except
+intended session/audit/rate rows; audit is valid. Current schema has **51 total /
+42 browser** operations. No private artifact belongs in the checkpoint commit.
+
+Final preflight compares all **44 prior operations/68 schemas** exactly unchanged;
+legacy event cursor bytes/decode match the prior implementation; AGENTS, both
+locks, all **14 prior migrations** and reviewed fixture resources are unchanged.
+API wheel bytes match **80 Python modules**. Source secret scan: **406 text
+files, zero findings**; inventory **412 entries**, **73 existing local Markdown
+targets**; whitespace passes. Final staged scope is explicitly bounded to the
+36 reviewed files with normalized-byte/tree verification before commit. No
+ignored/private/generated runtime artifact is included. Check Git log for the
+checkpoint identifier; source implementation and all observed gates are complete
+for these reads, while the full application goal remains active.
+
+Next: MG-054/094 complete human/manual workflow using an additive reviewed model,
+then MG-050/053/054/057 real light Hugeicons analyst screens. All roadmap/P1/P2
+and payload/image/provider/production gates remain required. Goal stays active;
+AI remains disabled, no OpenAI/cable credential, capture, push or deployment.
 
 ## Current AI credential-source guard
 

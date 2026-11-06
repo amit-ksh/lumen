@@ -51,6 +51,43 @@ function validationSchema(value) {
     result.additionalProperties = false; // Browser records fail closed on unreviewed fields.
   }
   if (result.format === "password") delete result.format; // OpenAPI presentation annotation.
+  if (result.discriminator) {
+    // OpenAPI's discriminator is a routing annotation, not a JSON Schema
+    // assertion. Preserve strict oneOf/required/const validation; remove only
+    // this annotation after proving every branch has a unique required tag.
+    const { propertyName, mapping } = value.discriminator;
+    const branches = value.oneOf;
+    if (
+      typeof propertyName !== "string" ||
+      !Array.isArray(branches) ||
+      !branches.length
+    )
+      throw new Error("Unsupported discriminator shape");
+    const tags = new Map();
+    for (const branch of branches) {
+      const reference = branch.$ref;
+      const prefix = "#/components/schemas/";
+      const record =
+        typeof reference === "string" && reference.startsWith(prefix)
+          ? schema.components.schemas[reference.slice(prefix.length)]
+          : null;
+      const tag = record?.properties?.[propertyName]?.const;
+      if (
+        typeof tag !== "string" ||
+        !record.required?.includes(propertyName) ||
+        tags.has(tag)
+      )
+        throw new Error("Discriminator requires unique required constant tags");
+      tags.set(tag, reference);
+    }
+    if (
+      mapping &&
+      (Object.keys(mapping).length !== tags.size ||
+        [...tags].some(([tag, reference]) => mapping[tag] !== reference))
+    )
+      throw new Error("Discriminator mapping differs from structural branches");
+    delete result.discriminator;
+  }
   if (result.format === "ipvanyaddress") {
     delete result.format;
     result.anyOf = [

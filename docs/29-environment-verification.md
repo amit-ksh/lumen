@@ -57,3 +57,11 @@ list/detail, 44 total/35 browser operations and index-only migration 0014.
 Use explicit `db-migrate` before restarting API/worker at the new head; startup
 never changes the schema. Native upgrade preservation and real-role reads are
 recorded in that checkpoint. Full event/alert/incident workflow UI remains open.
+
+[Typed investigation checkpoint](50-typed-investigation-read-api.md) adds
+51 total/42 browser operations and index-only migration 0015. Native upgrade
+preserves 426 rows/43 tables and the private bundle; all three real synthetic
+roles read eight alerts/eight incidents while viewer raw-event access is denied.
+Owned API/web are restored after upgrade/build. Existing stopped MediGuard DB
+containers were restarted without volume reset. Final service/browser/regression
+results, including an incomplete interrupted run, are in the state ledger.

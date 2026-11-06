@@ -115,6 +115,22 @@ def metadata_read_budget(request: Request, context: AuthContext) -> None:
     )
 
 
+def investigation_read_budget(request: Request, context: AuthContext) -> None:
+    assert context.runtime.proofs is not None
+    consume_budgets(
+        cast(Engine, request.app.state.engine),
+        context.runtime.proofs,
+        [
+            (
+                f"investigation-user:{context.identity.scope.tenant_id}:{context.identity.user.id}",
+                120,
+            ),
+            (f"investigation-tenant:{context.identity.scope.tenant_id}", 600),
+        ],
+        context.runtime.clock(),
+    )
+
+
 def admin_mutation_budget(request: Request, context: AuthContext) -> None:
     assert context.runtime.proofs is not None
     consume_budgets(

@@ -10,7 +10,12 @@ from mediguard_contracts.fixture_catalog import approved_fixtures
 
 from tests.conftest import ROOT
 from tests.integration.auth_support import mutation_headers
+from tests.integration.sensor_support import SensorEnvironment
+from tests.integration.test_failure_windows import accept, records
+from tests.integration.test_failure_windows import drain as window_drain
+from tests.integration.test_failure_windows import prepare as window_prepare
 from tests.integration.test_ingestion import body as ingest_body
+from tests.integration.test_sensor_gaps import drain as gap_drain
 
 pytestmark = pytest.mark.postgres
 
@@ -204,6 +209,41 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert ingested.status_code == 200 and ingested.json()["accepted_count"] == 1
     event_page = call("GET", "/api/v1/events", query={"limit": 1})
     call("GET", "/api/v1/events/{event_id}", path={"event_id": event_page["items"][0]["id"]})
+    wire_sensor = SensorEnvironment(env.auth, info, segment, issued["sensor"], issued["token"])
+    failure_source = window_prepare(wire_sensor)
+    accept(wire_sensor, failure_source, records("failures"))
+    window_drain(wire_sensor)
+    env.auth.clock.now += timedelta(seconds=181)
+    gap_drain(wire_sensor)
+    alert_page = call("GET", "/api/v1/alerts", query={"limit": 100})
+    assert {item["kind"] for item in alert_page["items"]} == {"network", "sensor"}
+    alert = next(item for item in alert_page["items"] if item["rule_id"] == "NET-003")
+    alert_path = {"alert_id": alert["id"]}
+    call("GET", "/api/v1/alerts/{alert_id}", path=alert_path, query={"kind": "network"})
+    call(
+        "GET",
+        "/api/v1/alerts/{alert_id}/evidence",
+        path=alert_path,
+        query={"kind": "network", "limit": 1},
+    )
+    snapshots = call(
+        "GET",
+        "/api/v1/alerts/{alert_id}/failure-snapshots",
+        path=alert_path,
+        query={"kind": "network", "limit": 1},
+    )
+    assert snapshots["applicable"] and len(snapshots["items"][0]["witnesses"]) == 5
+    incident_page = call("GET", "/api/v1/incidents", query={"limit": 100})
+    assert {item["kind"] for item in incident_page["items"]} == {"network", "sensor"}
+    incident = next(item for item in incident_page["items"] if item["kind"] == "network")
+    incident_path = {"incident_id": incident["id"]}
+    call("GET", "/api/v1/incidents/{incident_id}", path=incident_path, query={"kind": "network"})
+    call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/alerts",
+        path=incident_path,
+        query={"kind": "network"},
+    )
     call("GET", "/api/v1/sensors", query={"limit": 1})
     call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
     sensor = call(
@@ -237,7 +277,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         for op in entry.values()
         if op["x-mediguard-client"]["browser"]
     }
-    assert seen == expected and len(rows) == 70
+    assert seen == expected and len(rows) == 84
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -250,4 +290,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 70" in result.stdout
+    assert "wire_contracts_validated: 84" in result.stdout

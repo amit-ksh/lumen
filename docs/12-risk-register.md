@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+Investigation read update: [checkpoint 50](50-typed-investigation-read-api.md)
+adds typed namespace/tenant/current-authority boundaries, selected viewer facts,
+original positive/sensor history, checked evidence counts, bounded cursor/query/
+rate/SQL behavior and native preservation. R-002/R-004/R-006/R-015/R-016/R-022/
+R-024 remain open for full human/manual workflow, UI/scenario/native/live and
+capacity/retention/recovery/release/independent integrity acceptance. Stored rule
+evidence does not establish malicious intent or complete visibility. Missing
+evidence returns unavailable; no observation or confidence is invented.
+
 AI configuration update: [checkpoint 49](49-ai-credential-boundary.md) rejects
 unreviewed enablement in all environments and tests ignored dummy provider keys
 using isolated synthetic child environments. No existing OpenAI key is read or

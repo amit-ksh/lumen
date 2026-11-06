@@ -168,6 +168,7 @@ class FailureWindowSnapshot(Base):
             name="positive",
         ),
         CheckConstraint("qualifying_count BETWEEN 5 AND 10000", name="count_bound"),
+        Index("ix_failure_snapshots_evaluation", "tenant_id", "evaluation_id", "recorded_at", "id"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(primary_key=True)

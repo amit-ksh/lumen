@@ -1,6 +1,6 @@
 # Implementation roadmap and retained feature ledger
 
-Updated 5 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
+Updated 6 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
 
 ## Dependency-ordered checkpoints
 
@@ -69,6 +69,13 @@ historical facts, exact numeric text and scoped cursor pagination. This does
 not complete alert/incident evidence or the full manual/human workflow. Typed
 network/sensor refs and all retained create/attach/notes/status/reopen/assignment
 commitments remain required before analyst UI acceptance.
+
+[Typed investigation reads](50-typed-investigation-read-api.md) add the seven
+network/sensor alert/incident evidence APIs, required kind, scoped pagination,
+original positive/sensor facts and selected viewer projections under ADR-0028.
+MG-054/094 full human/manual workflow is next; all create/attach/notes/history/
+status/reopen/assignment commitments, real light Hugeicons screens and the full
+retained feature ledger below remain required. No whole sprint is closed here.
 
 ## Full retained feature ledger
 
