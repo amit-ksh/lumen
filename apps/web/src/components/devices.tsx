@@ -11,6 +11,9 @@ import {
   ArrowLeft01Icon,
 } from "@hugeicons/core-free-icons";
 import type { components } from "../lib/api/generated/schema.d.ts";
+import type { Inputs } from "../lib/api/client.ts";
+import { DevicePeers } from "./device-peers";
+import { AlertTable, type AlertRef } from "./investigation-common";
 import { useSession } from "./session-provider";
 import { DeviceEditor } from "./device-editor";
 import { BaselinePanel, MappingPanel } from "./inventory-detail";
@@ -26,7 +29,14 @@ import {
 } from "./ui";
 
 type Device = components["schemas"]["DeviceView"];
-export function Devices() {
+type DeviceActions = {
+  openEvents?: (
+    filters: NonNullable<Inputs["events_api_v1_events_get"]["query"]>,
+  ) => void;
+  openAlert?: (target: AlertRef) => void;
+  openAlerts?: (deviceId: string) => void;
+};
+export function Devices(actions: DeviceActions = {}) {
   const { state } = useSession();
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const [archived, setArchived] = useState(false);
@@ -37,7 +47,13 @@ export function Devices() {
     query: { limit: 20, after: cursors.at(-1), include_archived: archived },
   });
   if (selected)
-    return <DeviceDetail id={selected} back={() => setSelected(undefined)} />;
+    return (
+      <DeviceDetail
+        id={selected}
+        back={() => setSelected(undefined)}
+        {...actions}
+      />
+    );
   const rows =
     query.data?.items.filter((item) =>
       `${item.name} ${item.asset_tag} ${profileLabels[item.profile]}`
@@ -75,8 +91,8 @@ export function Devices() {
         <div>
           <strong>Inventory is ready for review</strong>
           <p>
-            Network observation data is unavailable. Capture coverage and device
-            availability are unverified.
+            Review recorded observations and investigative signals in a device
+            detail. Capture coverage and device availability remain unverified.
           </p>
         </div>
       </div>
@@ -209,7 +225,13 @@ export function Devices() {
   );
 }
 
-function DeviceDetail({ id, back }: { id: string; back: () => void }) {
+function DeviceDetail({
+  id,
+  back,
+  openEvents,
+  openAlert,
+  openAlerts,
+}: { id: string; back: () => void } & DeviceActions) {
   const { session, state } = useSession();
   const query = useResource("device_detail_api_v1_devices__device_id__get", {
     path: { device_id: id },
@@ -300,14 +322,14 @@ function DeviceDetail({ id, back }: { id: string; back: () => void }) {
               setSegment={setSegment}
             />
           </div>
-          <section className="panel">
-            <h2>Observation visibility</h2>
-            <p>
-              Observed peers, connection history and investigative alerts are
-              unavailable in this view. Approved configuration does not
-              establish observed network behavior.
-            </p>
-          </section>
+          <DevicePeers deviceId={id} openEvents={openEvents} />
+          {openAlert && (
+            <DeviceAlerts
+              deviceId={id}
+              openAlert={openAlert}
+              openAlerts={openAlerts}
+            />
+          )}
           {editor && (
             <DeviceEditor
               device={device as Device}
@@ -318,5 +340,53 @@ function DeviceDetail({ id, back }: { id: string; back: () => void }) {
         </>
       )}
     </>
+  );
+}
+
+function DeviceAlerts({
+  deviceId,
+  openAlert,
+  openAlerts,
+}: {
+  deviceId: string;
+  openAlert: (target: AlertRef) => void;
+  openAlerts?: (deviceId: string) => void;
+}) {
+  const query = useResource("alerts_api_v1_alerts_get", {
+    query: { kind: "network", device_id: deviceId, limit: 5 },
+  });
+  return (
+    <section className="panel" aria-label="Device investigative signals">
+      <header className="panel-heading">
+        <div>
+          <h2>Device investigative signals</h2>
+          <p>
+            Recently recorded network alerts with this original device
+            attribution.
+          </p>
+        </div>
+        {openAlerts && (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => openAlerts(deviceId)}
+          >
+            All device alerts
+          </button>
+        )}
+      </header>
+      {query.isError ? (
+        <ErrorPanel error={query.error} retry={() => void query.refetch()} />
+      ) : query.isPending || query.isFetching ? (
+        <Loading />
+      ) : query.data.items.length ? (
+        <AlertTable items={query.data.items} choose={openAlert} />
+      ) : (
+        <div className="state-panel">
+          No retained network alerts for this original attribution. This does
+          not establish complete visibility.
+        </div>
+      )}
+    </section>
   );
 }

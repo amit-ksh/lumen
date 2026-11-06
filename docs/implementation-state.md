@@ -4,7 +4,66 @@ Updated: 6 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.m
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: verified monitoring read dependencies
+## Current checkpoint: real analyst workspace locally verified
+
+MG-050/051/052/053/054/057/094 increment is implemented under
+[checkpoint 53](53-analyst-workspace.md), based on **782c46c** and
+ADR-0011/0017/0027/0028/0029/0030. See the associated Git checkpoint commit.
+Twelve analyst modules are actual source, with light Hugeicons styling,
+Overview-first navigation, original peers/exact event drilldown, typed original
+alert evidence/related cases and all human/manual actions. Ignored earlier
+drafts are stale. This does not complete CP8, a full sprint or the application.
+
+Final actual application browser run: **34 passed in 2.0m**, retries zero,
+desktop/mobile, all 12 prior inventory cases retained; driver **47399 terminal 0**,
+`artifacts/analyst-app-final.log`. Includes eight human versions/manual create,
+two typed attachments/assignment/note/status/resolution/reopen, safe text,
+post-commit identical retry, competing-version review, current role/deactivation,
+cross-tab draft clearing, failed reads/late replies, port 0/65535 drilldown,
+keyboard/cancel focus/Axe and fixed viewport bounds. Six actual synthetic
+overview/case/dialog screenshots were visually reviewed and preserved with two
+endpoint-count reports in `artifacts/analyst-accepted-visuals`.
+
+Final current gates: **90 client/intent tests**, frontend types/lint/format,
+production build with API drift check, mypy **118 sources**, Python lint/format
+**200 files**, **377 non-PG passed in 107.53s** and **10 targeted cases passed in
+21.15s** (two real PG scenarios plus eight target/environment boundaries).
+Collection is **941 total: 564 PG / 377 non-PG**. This is not a new full 941-case
+run: the 562 existing PG cases retain CP52's full 931-case evidence below.
+Exact preservation verifies **186 backend/contracts/migration/fixture/transport/
+lock/boundary files** against 782c46c; no such source or schema changed here.
+Both locked dependency audits report no known vulnerabilities; the final
+source secret scan reports **453 text files/zero findings**. Source inventory
+has **459 entries / 80 valid local Markdown targets**. All 13 doctor/service checks
+pass. Node project scripts use 24.22.2; the documented global pnpm launcher may
+emit its Node 22 notice. No runtime/global default was changed.
+
+Observed failures were corrected, not hidden: accessible label/hint and pager
+names, stale initial-screen expectations, same-section selected state, a mobile
+grid automatic minimum that widened 390px to 470px, and fixture clock timing.
+The first combined expanded run was 26/8; isolated identities made it 32/2.
+Independent per-journey accounts preserve production login/read/write limits.
+Parent-first refresh removes immediately cancelled/repeated child fetches;
+focused full workflows then passed 2/2 in 26.4s and the final combined suite 34/34.
+No forced clicks, weakened assertions, rate-counter resets or limit increases.
+
+`scripts/app_scenarios.py` permits only owned random test schemas and actual
+machine admission/replay/completion/fenced work: 11 admitted/11 duplicate events,
+two complete sources, 7 network alerts/5 network cases, one SYS gap/case and ten
+NET-003 witnesses. Two private disposable setup accounts provision browser
+identities using the actual user API. Owned schema/private credentials/services
+are cleaned after each run. Normal developer DB stays at 0017 without reseeding.
+Normal service launchers last restored: API12596/worker19372/web4776; recheck live
+state before acting on process IDs. No volume reset or replacement engine.
+
+Next ready: MG-023/024/025/026/040/055/056/094 administration, baseline
+publish/retire, mapping/sensor credentials, users/audit/settings UI with its own
+feature plan and actual gates. Then full native/scenario/capacity/restore/release
+and every retained P1/P2 commitment. Existing payload/image/provider/production
+gates remain; AI stays off. No cable/global/OpenAI credential, provider request,
+payload probe, capture, push or deployment is authorized or used.
+
+## Previous completed checkpoint: verified monitoring read dependencies
 
 The human investigation checkpoint is committed as `d39938b`. This checkpoint
 implements the MG-050/051/053/054/057/094 read dependencies under

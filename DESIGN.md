@@ -21,3 +21,9 @@ The overview uses a clear navigation shell, scoped inventory/incident/sensor sum
 ## Responsive and states
 
 At narrow widths stack regions, preserve reading order and use a bounded horizontal scroll for data tables. Never hide evidence or confidence to make the layout fit. Navigation wraps or scrolls accessibly. Include loading/empty/error/stale/unknown/unauthorized and no-baseline/no-coverage states. Reduced motion disables decorative transitions. Synthetic static values and mock actions are explicitly labelled; active mocks never pretend to call the backend.
+
+The actual narrow workspace uses a zero-minimum grid track and sidebar so long
+navigation or evidence cannot widen the viewport. Verify against the configured
+browser viewport width; an already expanded visual viewport can hide overflow.
+Investigation refreshes read the parent before remounting its evidence panels;
+avoid starting child requests that the parent loading state immediately cancels.

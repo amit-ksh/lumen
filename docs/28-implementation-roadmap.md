@@ -25,6 +25,13 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Analyst workspace](53-analyst-workspace.md) integrates the real overview,
+original peer/event drilldown, alert evidence/related cases and human/manual
+workflow, with desktop/mobile/session/failure accessibility acceptance recorded
+in state. This is one CP8 increment. Administrative baseline approval, mapping,
+sensor credentials, users/audit/settings and complete lifecycle/release/P1/P2
+acceptance remain required. Do not close a full sprint from a partial UI slice.
+
 [Monitoring read dependencies](52-monitoring-read-dependencies.md) under ADR-0030
 add actual tenant summary, historically attributed endpoint peers, real reverse
 alert/case membership and exact event ports. Index-only 0017 preserves prior rows.

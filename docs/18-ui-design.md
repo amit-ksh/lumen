@@ -32,6 +32,16 @@ States: Healthy (recent sensor heartbeat), Stale, Unavailable, Unknown. “Healt
 
 ## Accessibility and content
 
+The actual analyst workspace is implemented and verified incrementally in
+[checkpoint 53](53-analyst-workspace.md). Overview, original observed peers,
+exact event filters, alert evidence/NET-003 witnesses, reverse case membership
+and human investigation actions use authorized contracts. Administrative
+baseline publish/retire, mapping/sensor credential management, users/audit/settings
+screens remain required; their backend implementation does not complete the UI.
+Human actions retain the original operation and version after an uncertain
+response. Only explicit identical retry or current-state review is offered;
+conflicts require human review and current-authority changes clear drafts.
+
 Keyboard navigation, visible focus, semantic labels, accessible table headers, severity not conveyed by colour alone, timezone context, safe rendering of observed strings, clear empty/error/stale states and confirmation for baseline change/incident resolution.
 
 ## Implemented inventory increment

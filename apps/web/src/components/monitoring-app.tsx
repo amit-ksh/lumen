@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
 import {
   Shield01Icon,
   ComputerIcon,
@@ -10,11 +10,26 @@ import {
   Logout01Icon,
   RefreshIcon,
   ArrowRight01Icon,
+  AlertCircleIcon,
+  Search01Icon,
 } from "@hugeicons/core-free-icons";
+import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
 import { Devices } from "./devices";
 import { Visibility } from "./visibility";
 import { Icon, Loading } from "./ui";
+import { Overview } from "./overview";
+import { Investigations } from "./investigations";
+import { RelatedCases } from "./related-cases";
+import { Events } from "./events";
+import type { AlertRef } from "./investigation-common";
+
+type EventFilters = NonNullable<Inputs["events_api_v1_events_get"]["query"]>;
+type Destination =
+  | { view: "overview" | "devices" | "sensors" | "segments" }
+  | { view: "alerts"; alert?: AlertRef; deviceId?: string }
+  | { view: "incidents"; deviceId?: string }
+  | { view: "events"; filters?: EventFilters };
 
 export default function MonitoringApp() {
   return (
@@ -169,13 +184,32 @@ function Login() {
 }
 function Workspace() {
   const { session, state } = useSession();
-  const [view, setView] = useState<"devices" | "sensors" | "segments">(
-    "devices",
-  );
+  const [route, setRoute] = useState<Destination>({ view: "overview" });
+  const [navigation, setNavigation] = useState(0);
+  const view = route.view;
+  const content = useRef<HTMLElement>(null);
+  const mayReadEvents =
+    state.user?.role === "admin" || state.user?.role === "analyst";
+  useEffect(() => {
+    content.current?.focus();
+  }, [route]);
+  function go(destination: Destination) {
+    setRoute(destination);
+    setNavigation((value) => value + 1);
+  }
+  function openAlert(alert: AlertRef) {
+    go({ view: "alerts", alert });
+  }
   const choices = [
+    { id: "overview" as const, label: "Overview", icon: Shield01Icon },
     { id: "devices" as const, label: "Devices", icon: ComputerIcon },
     { id: "sensors" as const, label: "Sensors", icon: Radar01Icon },
     { id: "segments" as const, label: "Capture segments", icon: Layers01Icon },
+    { id: "alerts" as const, label: "Alerts", icon: AlertCircleIcon },
+    { id: "incidents" as const, label: "Incidents", icon: Layers01Icon },
+    ...(mayReadEvents
+      ? [{ id: "events" as const, label: "Network events", icon: Search01Icon }]
+      : []),
   ];
   return (
     <div className="workspace">
@@ -199,7 +233,7 @@ function Workspace() {
             <button
               key={item.id}
               aria-current={view === item.id ? "page" : undefined}
-              onClick={() => setView(item.id)}
+              onClick={() => go({ view: item.id })}
             >
               <Icon icon={item.icon} size={24} />
               {item.label}
@@ -243,12 +277,48 @@ function Workspace() {
             </button>
           </div>
         </header>
-        <main id="main-content" className="main-content" tabIndex={-1}>
-          {view === "devices" ? (
-            <Devices />
-          ) : (
-            <Visibility key={view} segments={view === "segments"} />
-          )}
+        <main
+          ref={content}
+          id="main-content"
+          className="main-content"
+          tabIndex={-1}
+        >
+          <Fragment key={navigation}>
+            {route.view === "overview" ? (
+              <Overview
+                openDevices={() => go({ view: "devices" })}
+                openSensors={() => go({ view: "sensors" })}
+                openAlerts={() => go({ view: "alerts" })}
+                openIncidents={() => go({ view: "incidents" })}
+                openAlert={openAlert}
+              />
+            ) : route.view === "devices" ? (
+              <Devices
+                openAlert={openAlert}
+                openAlerts={(deviceId) => go({ view: "alerts", deviceId })}
+                openEvents={(filters) => go({ view: "events", filters })}
+              />
+            ) : route.view === "alerts" || route.view === "incidents" ? (
+              <Investigations
+                mode={route.view}
+                RelatedCases={RelatedCases}
+                initialSelection={
+                  route.view === "alerts" && route.alert
+                    ? { resource: "alert", target: route.alert }
+                    : undefined
+                }
+                initialFilters={
+                  route.deviceId
+                    ? { kind: "network", device_id: route.deviceId }
+                    : undefined
+                }
+              />
+            ) : route.view === "events" ? (
+              <Events initialFilters={route.filters} />
+            ) : (
+              <Visibility key={view} segments={view === "segments"} />
+            )}
+          </Fragment>
         </main>
         <footer className="workspace-footer">
           MediGuard · Synthetic metadata only{" "}

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./investigations.css";
 
 export const metadata: Metadata = {
   title: "MediGuard — Lab workspace",
-  description: "Synthetic agentless network monitoring and approved inventory",
+  description: "Synthetic agentless network monitoring and human investigation",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

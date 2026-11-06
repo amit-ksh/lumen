@@ -48,6 +48,18 @@
 
 ## Traceability convention
 
+Application browser tests use `python -m scripts.app_e2e` (or
+`pnpm test:app`), an owned random schema in the separate test database, reviewed
+packaged synthetic records, actual authenticated ingestion/replay/completion and
+real fenced workers. Dedicated disposable setup accounts provision independent
+journey identities through the actual user API. Keep production login/read/write
+budgets enabled; do not clear counters, increase limits or seed normal developer
+storage to make tests pass. Private test credentials are removed with the owned
+schema. Child browser processes read only named runtime variables and explicit
+test paths; unrelated provider credentials are never inspected or inherited.
+Traces/video/login screenshots stay off; explicit post-login synthetic screens
+and bounded geometry/read-count diagnostics provide visual evidence.
+
 Use IDs in test names when practical: `test_FR006_duplicate_batch_is_idempotent`, `test_NET001_unapproved_peer_creates_alert`, `test_TH005_cross_tenant_incident_read_denied`. Maintain `docs/traceability-matrix.md`.
 
 ## Release gate

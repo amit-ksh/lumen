@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+Actual analyst workspace: [checkpoint 53](53-analyst-workspace.md),
+`analyst.spec.ts`, retained `inventory.spec.ts`, `workflow.test.mts` and owned
+`test_app_scenarios.py` extend FR-001/008/013/014/015/016/017/019/020 and
+NFR-003/004/005/006/007/012. Evidence covers real overview/peers/exact event ports,
+original rule witnesses and related typed cases, full human/manual workflow,
+safe immutable text, identical post-commit retry, concurrent-version review,
+role/deactivation/cross-tab revocation, failed reads/late replies, light desktop/
+mobile layout and keyboard/Axe checks. Boundary tests reject unowned fixture
+targets and forbid unrelated credential/environment reads. Final gate results
+are recorded in state; remaining administration and release features stay open.
+
 Verified monitoring read dependencies:
 [checkpoint 52](52-monitoring-read-dependencies.md), ADR-0030, index-only
 migration 0017, `test_monitoring_reads.py`, `test_monitoring_contracts.py`, exact

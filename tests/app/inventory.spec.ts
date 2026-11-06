@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, actorFor, type Page } from "./fixture";
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -6,13 +6,19 @@ const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string; passwords: Record<string, string> };
 async function signIn(page: Page, role: string) {
+  const actor = await actorFor(page, role);
   await page.goto("/");
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
-  await page.getByLabel("Username", { exact: true }).fill(role);
-  await page
-    .getByLabel("Password", { exact: true })
-    .fill(accounts.passwords[role]);
+  await page.getByLabel("Username", { exact: true }).fill(actor.username);
+  await page.getByLabel("Password", { exact: true }).fill(actor.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Overview", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Devices", exact: true })
+    .click();
   await expect(
     page.getByRole("heading", { name: "Devices", exact: true }),
   ).toBeVisible();
@@ -46,9 +52,7 @@ test("viewer reviews real inventory, baseline history and sensor visibility", as
   await expect(
     page.getByRole("heading", { name: "Replay Sensor 01" }),
   ).toBeVisible();
-  await expect(
-    page.getByText("Contact unknown", { exact: true }),
-  ).toBeVisible();
+  await expect(page.getByText("Stale contact", { exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Sign in to your workspace" }),
@@ -219,7 +223,7 @@ test("keyboard dialog and cross-tab sign-out hide the old scope", async ({
   const other = await context.newPage();
   await other.goto("/");
   await expect(
-    other.getByRole("heading", { name: "Devices", exact: true }),
+    other.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
   await other.getByRole("button", { name: "Sign out", exact: true }).click();
   for (const tab of [page, other]) {

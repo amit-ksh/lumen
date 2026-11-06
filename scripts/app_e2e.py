@@ -10,7 +10,7 @@ import subprocess
 import sys
 import threading
 import time
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from uuid import uuid4
 
@@ -32,9 +32,52 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.pool import NullPool
 from sqlalchemy.schema import CreateSchema, DropSchema
 
+from scripts.app_scenarios import prepare as prepare_scenarios
 from scripts.export_openapi import SchemaSettings
 
 ROOT = Path(__file__).resolve().parents[1]
+
+RUNTIME_ENVIRONMENT = (
+    "PATH",
+    "SystemRoot",
+    "WINDIR",
+    "ComSpec",
+    "TEMP",
+    "TMP",
+    "APPDATA",
+    "LOCALAPPDATA",
+    "USERPROFILE",
+    "ALLUSERSPROFILE",
+    "ProgramData",
+    "ProgramFiles",
+    "ProgramFiles(x86)",
+    "ProgramW6432",
+    "VOLTA_HOME",
+    "PNPM_HOME",
+    "PLAYWRIGHT_BROWSERS_PATH",
+    "NUMBER_OF_PROCESSORS",
+    "PROCESSOR_ARCHITECTURE",
+    "PROCESSOR_ARCHITEW6432",
+    "OS",
+    "CI",
+    "LANG",
+    "LC_ALL",
+    "NO_COLOR",
+    "FORCE_COLOR",
+)
+
+
+def browser_environment() -> dict[str, str]:
+    """Read named runtime paths/options only; never enumerate unrelated credentials."""
+    return {
+        **{
+            name: value
+            for name in RUNTIME_ENVIRONMENT
+            if (value := os.environ.get(name)) is not None
+        },
+        "NEXT_TELEMETRY_DISABLED": "1",
+        "AI_ENABLED": "false",
+    }
 
 
 def run() -> int:
@@ -101,9 +144,11 @@ def run() -> int:
                 SensorProofs(settings.sensor_token_pepper.get_secret_value()),
                 Passwords(),
                 secrets.token_hex(32),
-                datetime.now(UTC),
+                datetime.now(UTC) - timedelta(seconds=181),
             )
         bundle = decode_bundle(read_private(delivery))
+        app = create_app(settings, engine=engine)
+        scenario = prepare_scenarios(app, engine, bundle)
         write_private_once(
             credentials,
             json.dumps(
@@ -112,10 +157,22 @@ def run() -> int:
                     "passwords": {
                         role.value: bundle.passwords[role].get_secret_value() for role in Role
                     },
+                    "authorities": {
+                        project: {
+                            "username": authority.username,
+                            "password": authority.password.get_secret_value(),
+                        }
+                        for project, authority in scenario.authorities.items()
+                    },
                 }
             ).encode(),
         )
-        app = create_app(settings, engine=engine)
+        print(
+            f"app_e2e: reviewed synthetic scenarios; {scenario.events} admitted, "
+            f"{scenario.replayed} duplicates, {scenario.completed_sources} completed sources, "
+            f"{scenario.worker_actions} fenced worker actions",
+            flush=True,
+        )
         listener = socket.socket()
         listener.bind(("127.0.0.1", 0))
         listener.listen(128)
@@ -138,7 +195,7 @@ def run() -> int:
                 raise RuntimeError("test_api_start_failed")
             time.sleep(0.05)
         env = {
-            **os.environ,
+            **browser_environment(),
             "MEDIGUARD_E2E": "true",
             "MEDIGUARD_E2E_API_PORT": str(port),
             "MEDIGUARD_E2E_CREDENTIALS": str(credentials),

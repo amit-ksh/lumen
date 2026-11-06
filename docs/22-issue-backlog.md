@@ -1,5 +1,23 @@
 # 22 — Implementation Issue Backlog
 
+Current increment: [checkpoint 53](53-analyst-workspace.md) locally verifies the
+real MG-050/051/052/053/054/057/094 analyst workspace, including original rule
+evidence, peers/exact events and human/manual lifecycle. All 34 desktop/mobile
+browser cases pass; full gate evidence and remaining scope are in state. Next
+ready are MG-023/024/025/026/040/055/056/094 administration, baseline approval,
+mapping/sensor credentials and users/audit/settings UI. No complete sprint,
+release or retained P1/P2 feature set is closed. Earlier checkpoint paragraphs
+below are historical dependency records, not the current next-work list.
+
+Current increment: [checkpoint 53](53-analyst-workspace.md) locally verifies the
+real MG-050/051/052/053/054/057/094 analyst workspace, including original rule
+evidence, peers/exact events and human/manual lifecycle. All 34 desktop/mobile
+browser cases pass; full gate evidence and remaining scope are in state. Next
+ready are MG-023/024/025/026/040/055/056/094 administration, baseline approval,
+mapping/sensor credentials and users/audit/settings UI. No complete sprint,
+release or retained P1/P2 feature set is closed. Earlier checkpoint paragraphs
+below are historical dependency records, not the current next-work list.
+
 Investigation reads: [checkpoint 50](50-typed-investigation-read-api.md) implements
 the typed network/sensor read portion of MG-053/054/094 with seven authorized
 operations, original selected evidence/snapshots and bounded parent pagination.

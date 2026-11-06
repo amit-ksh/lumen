@@ -1,0 +1,426 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { AlertCircleIcon } from "@hugeicons/core-free-icons";
+import type { Outputs } from "../lib/api/client.ts";
+import { useSession } from "./session-provider";
+import {
+  ErrorPanel,
+  Icon,
+  Loading,
+  PageHeading,
+  Time,
+  useResource,
+} from "./ui";
+import {
+  BackButton,
+  endpoint,
+  Facts,
+  InvestigationCaveat,
+  kindLabels,
+  RecordPager,
+  Reference,
+  RefreshButton,
+  SensorEpisodeFacts,
+  Severity,
+  usePages,
+  type AlertRef,
+} from "./investigation-common";
+
+type Evidence =
+  Outputs["alert_evidence_api_v1_alerts__alert_id__evidence_get"]["items"][number];
+type EventFact = Extract<Evidence, { kind: "network" }>["event"];
+const reasons = {
+  peer_not_approved: "Responder peer was outside the original approved policy",
+  port_transport_not_approved:
+    "Responder port and transport were outside the original approved policy",
+  failure_threshold: "The stored event-time failure threshold was met",
+};
+export function EventFacts({
+  event,
+  openEvent,
+}: {
+  event: EventFact;
+  openEvent?: (id: string) => void;
+}) {
+  return (
+    <>
+      <Facts
+        values={[
+          [
+            "Source observed time",
+            <Time key="observed" value={event.observed_at} />,
+          ],
+          [
+            "Server receive time",
+            <Time key="received" value={event.received_at} />,
+          ],
+          [
+            "Historical configuration time",
+            <Time key="snapshot" value={event.snapshot_at} />,
+          ],
+          [
+            "Time quality",
+            event.time_quality === "normal" ? "Normal" : "Clock skew suspected",
+          ],
+          ["Origin address", event.origin_ip],
+          [
+            "Responder endpoint",
+            endpoint(event.responder_ip, event.responder_port) +
+              " · " +
+              event.transport,
+          ],
+          ["Recorded connection state", event.connection_state],
+          [
+            "Identity method / confidence",
+            event.identity_method + " · " + event.identity_confidence,
+          ],
+          ["Historical policy context", event.baseline_reason],
+          ["Fixture provenance", event.fixture_id + " · " + event.clock_basis],
+        ]}
+      />
+      <details>
+        <summary>Original source and configuration references</summary>
+        <Facts
+          values={[
+            ["Event reference", <Reference key="event" value={event.id} />],
+            [
+              "Device reference",
+              <Reference key="device" value={event.device_id} />,
+            ],
+            [
+              "Sensor reference",
+              <Reference key="sensor" value={event.sensor_id} />,
+            ],
+            [
+              "Capture segment reference",
+              <Reference key="segment" value={event.capture_segment_id} />,
+            ],
+            [
+              "Source session reference",
+              <Reference key="source" value={event.source_session_id} />,
+            ],
+            [
+              "Mapping reference",
+              <Reference key="mapping" value={event.mapping_id} />,
+            ],
+            [
+              "Original mapping revision",
+              <Reference
+                key="mapping-revision"
+                value={event.mapping_revision_id}
+              />,
+            ],
+            [
+              "Baseline reference",
+              <Reference key="baseline" value={event.baseline_id} />,
+            ],
+            [
+              "Original baseline revision",
+              <Reference
+                key="baseline-revision"
+                value={event.baseline_revision_id}
+              />,
+            ],
+          ]}
+        />
+      </details>
+      {openEvent && (
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => openEvent(event.id)}
+        >
+          Review full normalized event
+        </button>
+      )}
+    </>
+  );
+}
+function EvidencePanel({
+  target,
+  openEvent,
+}: {
+  target: AlertRef;
+  openEvent?: (id: string) => void;
+}) {
+  const pages = usePages();
+  const query = useResource(
+    "alert_evidence_api_v1_alerts__alert_id__evidence_get",
+    {
+      path: { alert_id: target.id },
+      query: { kind: target.kind, limit: 10, after: pages.after },
+    },
+  );
+  return (
+    <section className="panel" aria-labelledby="alert-evidence-title">
+      <div className="panel-heading">
+        <div>
+          <h2 id="alert-evidence-title">Original investigative evidence</h2>
+          <p>
+            Stored facts and configuration references. Human decisions do not
+            rewrite this evidence.
+          </p>
+        </div>
+      </div>
+      {query.isPending || query.isFetching ? (
+        <Loading text="Loading original owned evidence…" />
+      ) : query.isError ? (
+        <ErrorPanel error={query.error} retry={() => void query.refetch()} />
+      ) : (
+        <>
+          <p className="small">
+            Matched evaluations at this read: {query.data.total_matches}.{" "}
+            {query.data.items.length} records on this page.
+          </p>
+          {!query.data.items.length && <p>No evidence on this page.</p>}
+          <ol className="case-activity">
+            {query.data.items.map((entry) => (
+              <li
+                key={
+                  entry.kind === "network"
+                    ? entry.evaluation_id
+                    : entry.episode.id
+                }
+              >
+                {entry.kind === "sensor" ? (
+                  <>
+                    <h3>Server-derived sensor gap</h3>
+                    <SensorEpisodeFacts episode={entry.episode} />
+                  </>
+                ) : (
+                  <>
+                    <h3>{reasons[entry.reason]}</h3>
+                    <EventFacts event={entry.event} openEvent={openEvent} />
+                    <p className="small">
+                      Evaluation reference:{" "}
+                      <Reference value={entry.evaluation_id} />
+                    </p>
+                  </>
+                )}
+              </li>
+            ))}
+          </ol>
+          <RecordPager
+            label="Alert evidence"
+            pages={pages}
+            next={query.data.next_cursor}
+          />
+        </>
+      )}
+    </section>
+  );
+}
+function FailureWindows({
+  target,
+  openEvent,
+}: {
+  target: AlertRef;
+  openEvent?: (id: string) => void;
+}) {
+  const pages = usePages();
+  const query = useResource(
+    "failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get",
+    {
+      path: { alert_id: target.id },
+      query: { kind: target.kind, limit: 5, after: pages.after },
+    },
+  );
+  return (
+    <section className="panel" aria-labelledby="failure-window-title">
+      <div className="panel-heading">
+        <div>
+          <h2 id="failure-window-title">NET-003 event-time windows</h2>
+          <p>
+            Original positive snapshots and their five stored witness events.
+          </p>
+        </div>
+      </div>
+      {query.isPending || query.isFetching ? (
+        <Loading text="Loading original event-time windows…" />
+      ) : query.isError ? (
+        <ErrorPanel error={query.error} retry={() => void query.refetch()} />
+      ) : !query.data.applicable ? (
+        <p>NET-003 window evidence does not apply to this rule.</p>
+      ) : (
+        <>
+          {!query.data.items.length && (
+            <p>No positive window snapshots on this page.</p>
+          )}
+          {query.data.items.map((window) => (
+            <article className="window-snapshot" key={window.id}>
+              <h3>
+                Original qualifying count: {window.qualifying_count} · Threshold{" "}
+                {window.threshold} within {window.window_seconds} seconds
+              </h3>
+              <p className="small">
+                Snapshot recorded <Time value={window.recorded_at} />. Witnesses
+                are selected stored evidence, not a list of every qualifying
+                event.
+              </p>
+              <details>
+                <summary>Original window anchor</summary>
+                <EventFacts event={window.anchor} openEvent={openEvent} />
+              </details>
+              <ol className="window-witnesses">
+                {window.witnesses.map((witness, index) => (
+                  <li key={witness.id}>
+                    <details>
+                      <summary>
+                        Stored witness {index + 1} ·{" "}
+                        <Time value={witness.observed_at} />
+                      </summary>
+                      <EventFacts event={witness} openEvent={openEvent} />
+                    </details>
+                  </li>
+                ))}
+              </ol>
+              <p className="small">
+                Snapshot reference: <Reference value={window.id} />
+              </p>
+            </article>
+          ))}
+          <RecordPager
+            label="Failure windows"
+            pages={pages}
+            next={query.data.next_cursor}
+          />
+        </>
+      )}
+    </section>
+  );
+}
+
+export function AlertRecord({
+  target,
+  back,
+  openEvent,
+  relatedCases,
+}: {
+  target: AlertRef;
+  back: () => void;
+  openEvent?: (id: string) => void;
+  relatedCases: ReactNode;
+}) {
+  const { session, state } = useSession();
+  const query = useResource("alert_detail_api_v1_alerts__alert_id__get", {
+    path: { alert_id: target.id },
+    query: { kind: target.kind },
+  });
+  const mayReadEvents =
+    state.user?.role === "admin" || state.user?.role === "analyst";
+  const item = query.data;
+  function refresh() {
+    void session.queries.invalidateQueries({ refetchType: "none" });
+    void query.refetch();
+  }
+  return (
+    <>
+      <BackButton label="Back to alerts" back={back} />
+      {query.isPending || query.isFetching ? (
+        <Loading text="Loading the current investigative signal…" />
+      ) : query.isError ? (
+        <ErrorPanel error={query.error} retry={refresh} />
+      ) : (
+        item && (
+          <>
+            <PageHeading
+              eyebrow={kindLabels[item.kind] + " signal"}
+              title={item.title}
+              actions={
+                <RefreshButton busy={query.isFetching} refresh={refresh} />
+              }
+            >
+              {item.description}
+            </PageHeading>
+            <InvestigationCaveat />
+            <section className="panel" aria-labelledby="alert-signal-title">
+              <div className="panel-heading">
+                <div>
+                  <h2 id="alert-signal-title">
+                    <Icon icon={AlertCircleIcon} size={36} /> Rule-generated
+                    signal
+                  </h2>
+                  <p>
+                    Severity, evidence confidence and identity confidence
+                    describe different properties.
+                  </p>
+                </div>
+              </div>
+              <div className="record-badges">
+                <Severity value={item.severity} />
+                <span className="pill">
+                  Evidence confidence: {item.evidence_confidence}
+                </span>
+                <span className="pill">
+                  Identity confidence: {item.identity_confidence}
+                </span>
+              </div>
+              <Facts
+                values={[
+                  ["Alert reference", <Reference key="id" value={item.id} />],
+                  [
+                    "Deterministic rule",
+                    item.rule_id + " · version " + item.rule_version,
+                  ],
+                  [
+                    "Rule specification digest",
+                    <Reference key="digest" value={item.spec_sha256} />,
+                  ],
+                  [
+                    "Alert record created",
+                    <Time key="created" value={item.created_at} />,
+                  ],
+                  [
+                    "Alert record updated",
+                    <Time key="updated" value={item.updated_at} />,
+                  ],
+                ]}
+              />
+              {item.kind === "sensor" ? (
+                <SensorEpisodeFacts episode={item.episode} />
+              ) : (
+                <Facts
+                  values={[
+                    [
+                      "Device reference",
+                      <Reference key="device" value={item.device_id} />,
+                    ],
+                    [
+                      "Responder endpoint",
+                      endpoint(item.responder_ip, item.responder_port) +
+                        " · " +
+                        item.transport,
+                    ],
+                    [
+                      "Source grouping window",
+                      <Time key="anchor" value={item.bucket_at} />,
+                    ],
+                    [
+                      "First source event",
+                      <Time key="first" value={item.first_seen_at} />,
+                    ],
+                    [
+                      "Last source event",
+                      <Time key="last" value={item.last_seen_at} />,
+                    ],
+                    ["Recorded matched evaluations", item.match_count],
+                  ]}
+                />
+              )}
+            </section>
+            <EvidencePanel
+              target={target}
+              openEvent={mayReadEvents ? openEvent : undefined}
+            />
+            <FailureWindows
+              target={target}
+              openEvent={mayReadEvents ? openEvent : undefined}
+            />
+            {relatedCases}
+          </>
+        )
+      )}
+    </>
+  );
+}
