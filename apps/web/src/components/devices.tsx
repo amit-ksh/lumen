@@ -320,6 +320,7 @@ function DeviceDetail({
               deviceId={id}
               segment={segment}
               setSegment={setSegment}
+              archived={device.archived_at !== null}
             />
           </div>
           <DevicePeers deviceId={id} openEvents={openEvents} />

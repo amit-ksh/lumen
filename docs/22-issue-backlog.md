@@ -1,22 +1,17 @@
 # 22 — Implementation Issue Backlog
 
-Current increment: [checkpoint 53](53-analyst-workspace.md) locally verifies the
-real MG-050/051/052/053/054/057/094 analyst workspace, including original rule
-evidence, peers/exact events and human/manual lifecycle. All 34 desktop/mobile
-browser cases pass; full gate evidence and remaining scope are in state. Next
-ready are MG-023/024/025/026/040/055/056/094 administration, baseline approval,
-mapping/sensor credentials and users/audit/settings UI. No complete sprint,
-release or retained P1/P2 feature set is closed. Earlier checkpoint paragraphs
-below are historical dependency records, not the current next-work list.
+Latest increment: [checkpoint 54](54-baseline-approval-workspace.md) implements
+MG-040/055/094 baseline approval UI, retaining full snapshot/history/time/scope
+semantics and current-authority gates. Current acceptance evidence is in state.
+Next ready: MG-023/024/025/026/052/056/094 mapping/sensor credentials, user/audit/
+settings administration, followed by complete native/scenario/capacity/restore/
+release and all retained P1/P2 work. Earlier checkpoint next-work lists below
+are historical, not current sprint closure or removal of feature commitments.
 
-Current increment: [checkpoint 53](53-analyst-workspace.md) locally verifies the
-real MG-050/051/052/053/054/057/094 analyst workspace, including original rule
-evidence, peers/exact events and human/manual lifecycle. All 34 desktop/mobile
-browser cases pass; full gate evidence and remaining scope are in state. Next
-ready are MG-023/024/025/026/040/055/056/094 administration, baseline approval,
-mapping/sensor credentials and users/audit/settings UI. No complete sprint,
-release or retained P1/P2 feature set is closed. Earlier checkpoint paragraphs
-below are historical dependency records, not the current next-work list.
+Previous increment: [checkpoint 53](53-analyst-workspace.md) locally verifies
+the real analyst workspace, original evidence/peers/exact events and human/manual
+lifecycle. Its 34 browser cases remain in the expanded suite. The duplicated
+earlier progress paragraph was consolidated here; issue commitments are intact.
 
 Investigation reads: [checkpoint 50](50-typed-investigation-read-api.md) implements
 the typed network/sensor read portion of MG-053/054/094 with seven authorized

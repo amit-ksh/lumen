@@ -4,7 +4,57 @@ Updated: 6 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.m
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: real analyst workspace locally verified
+## Current checkpoint: baseline approval workspace locally verified
+
+MG-040/055/094 is implemented in [checkpoint 54](54-baseline-approval-workspace.md),
+based on **5877808**. The associated Git commit contains this accepted increment.
+A real Baselines screen and device-detail editor support complete peer/service
+snapshots, owner/annotation references, exact UTC scheduling/expiry, explicit
+empty-active/retirement and full human review. Edits load the latest publication,
+including future approvals, while effective policy and original evidence remain
+separate. Fresh device/segment/archive checks and post-publication scope reads
+fence initial acknowledgements. Uncertain/conflicting writes never retry.
+
+Actual combined browser run: **48 passed in 2.8m**, driver38610 terminal0,
+`artifacts/baseline-app-accepted.log`, all prior 34 cases retained. Visual review
+found touching dialog action buttons; a CSS-only flex/gap fix and one additional
+safe scope screenshot were followed by **14 baseline cases passed in 1.3m**,
+driver36572 terminal0, `artifacts/baseline-visual-confirmation.log`. No publication
+logic changed after the 48-case run. Six current synthetic desktop/mobile
+review/scope/history screenshots are preserved in
+`artifacts/baseline-accepted-visuals`; wrapping, clear scope, light Hugeicons,
+viewport bounds, focus, consent and separated controls were visually checked.
+
+Gates: **108 client tests** (18 new draft/receipt cases), **42 actual PG baseline
+API/history/constraint cases in 80.23s**, corrected frontend types/lint/format,
+Python lint/format **200 files**, mypy **118 sources**, final production build
+including unchanged API drift/prototype checks, both locked dependency audits
+with no known vulnerabilities, source secret scan **459 text files/zero findings**
+and all **13 doctor/service checks** pass. Exact preservation verifies **188**
+backend/contract/migration/fixture/transport/lock/boundary/test-producer files
+against 5877808. Source inventory: **465 entries / 81 valid Markdown targets**.
+The full Python suite remains 941 cases; no new Python test or backend change.
+Only the applicable 42 PG regressions were rerun here. Existing CP52 full931 and
+CP53 non-PG377/targeted10 evidence below is retained, not presented as a fresh
+full 941-case run. Native DB/normal credentials stay unchanged at migration0017.
+
+Diagnostics and fixes: initial browser6/6 from lowercase fixture tags, corrected
+to the existing uppercase contract; next10/2 from an incorrect null-selected
+retirement expectation, replaced with exact not-configured/retired revision
+assertions. Two subsequent 46-case combined runs passed. Fresh metadata guards,
+archive-after-selection and real post-commit acknowledgement corruption were
+then added and verified in the 48-case run. Duplicate earlier backlog prose was
+consolidated without removing any issue. No assertion/rate/schema gate weakened.
+
+Next ready: MG-023/024/025/026/052/056/094 mapping and sensor registration/token
+rotation/revocation, then user/audit/settings administration. Full native source/
+scenario/capacity/restore/release and every P1/P2 commitment remain required.
+Existing payload authorization, MG-107/064 image, provider and production gates
+remain. AI stays off; no cable/global/OpenAI credential, provider request,
+payload probe, capture, push or deployment is authorized or used. This is not
+full CP8/sprint/application acceptance or risk closure.
+
+## Previous checkpoint: real analyst workspace locally verified
 
 MG-050/051/052/053/054/057/094 increment is implemented under
 [checkpoint 53](53-analyst-workspace.md), based on **782c46c** and

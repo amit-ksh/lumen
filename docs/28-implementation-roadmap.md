@@ -25,20 +25,27 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Baseline approval workspace](54-baseline-approval-workspace.md) adds the real
+MG-040/055/094 full-snapshot editor, explicit review, owner/peer annotations,
+UTC scheduling/retirement, latest-publication semantics and scoped uncertain-
+response reconciliation. It preserves original alert evidence and the existing
+baseline API. Final local gates are in state. Mapping/sensor credential
+administration, users/audit/settings and full release/retained acceptance remain.
+
 [Analyst workspace](53-analyst-workspace.md) integrates the real overview,
 original peer/event drilldown, alert evidence/related cases and human/manual
 workflow, with desktop/mobile/session/failure accessibility acceptance recorded
-in state. This is one CP8 increment. Administrative baseline approval, mapping,
-sensor credentials, users/audit/settings and complete lifecycle/release/P1/P2
-acceptance remain required. Do not close a full sprint from a partial UI slice.
+in state. This is one CP8 increment. Remaining mapping/sensor credentials,
+users/audit/settings and complete lifecycle/release/P1/P2 acceptance stay required. Do not close a full sprint from a partial UI slice.
 
 [Monitoring read dependencies](52-monitoring-read-dependencies.md) under ADR-0030
 add actual tenant summary, historically attributed endpoint peers, real reverse
 alert/case membership and exact event ports. Index-only 0017 preserves prior rows.
 Human workflow backend is implemented in checkpoint 51; read contracts are now
 64 total/55 browser operations. Full regression passes 931 cases; actual browser/
-native/source evidence is in state. Integrate and verify the full light analyst
-screens next; backend acceptance alone closes no full sprint or release gate.
+native/source evidence is in state. Analyst and baseline screens are integrated in checkpoints 53/54; remaining
+administration and full release gates stay required. Backend acceptance alone
+closes no full sprint or release gate.
 
 [Network evaluation](45-durable-network-evaluation.md) and
 [NET-003 windows](46-net003-event-time-windows.md) add fenced dispatch, three real

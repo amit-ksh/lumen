@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+Baseline approval UI: [checkpoint 54](54-baseline-approval-workspace.md),
+`baseline.test.mts`, `baselines.spec.ts` and the existing 42 PG baseline API/
+history/constraint cases extend FR-009/014/018/019/020 and NFR-003/004/005/006/007/
+012. Checks cover latest-published versus currently-effective policy, full draft
+review, immutable snapshots, empty-active/retirement, exact ports/scope/times,
+original evidence preservation, owner/annotation references, permissions,
+conflict/lost response/no retry, fresh scope/archive reads and scoped initial
+acknowledgement confirmation. Final gate counts belong in state; no full sprint,
+release or remaining administrative feature is closed by this UI increment.
+
 Actual analyst workspace: [checkpoint 53](53-analyst-workspace.md),
 `analyst.spec.ts`, retained `inventory.spec.ts`, `workflow.test.mts` and owned
 `test_app_scenarios.py` extend FR-001/008/013/014/015/016/017/019/020 and

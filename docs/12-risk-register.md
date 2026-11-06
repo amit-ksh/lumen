@@ -188,3 +188,14 @@ coverage, clinical safety or full application acceptance. Remaining admin UI,
 native scenarios, independent review and existing release gates are required.
 External AI remains disabled; cable/global/provider credentials are not read or
 inherited by the browser coordinator.
+
+Baseline UI update: R-003/R-006/R-014/R-019/R-022/R-023/R-024/R-026/R-027/R-028
+remain **open**. [Checkpoint 54](54-baseline-approval-workspace.md) requires
+explicit complete-snapshot review, current administrator authority, unchanged
+server owner/tenant/version/time gates, latest-publication loading, fresh
+inventory/capture scope and acknowledgement-to-scope confirmation. Uncertain
+publications never automatically retry. Retirement/expiry cannot resurrect an
+earlier policy, and removed peer scopes cannot silently become device-wide.
+Finite synthetic UI/API checks do not prove production capacity, trustworthy
+approvals/clocks, privileged-DB integrity or clinical safety. Existing image,
+payload authorization, independent review and release/retained gates persist.

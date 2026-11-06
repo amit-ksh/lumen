@@ -36,8 +36,10 @@ The actual analyst workspace is implemented and verified incrementally in
 [checkpoint 53](53-analyst-workspace.md). Overview, original observed peers,
 exact event filters, alert evidence/NET-003 witnesses, reverse case membership
 and human investigation actions use authorized contracts. Administrative
-baseline publish/retire, mapping/sensor credential management, users/audit/settings
-screens remain required; their backend implementation does not complete the UI.
+mapping/sensor credential management and users/audit/settings screens remain
+required; their backend implementation does not complete the UI. The baseline
+publish/retire screen is implemented under [checkpoint 54](54-baseline-approval-workspace.md);
+its current acceptance evidence is recorded in state.
 Human actions retain the original operation and version after an uncertain
 response. Only explicit identical retry or current-state review is offered;
 conflicts require human review and current-authority changes clear drafts.

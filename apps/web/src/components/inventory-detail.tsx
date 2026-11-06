@@ -3,6 +3,9 @@
 import { useState } from "react";
 import type { Outputs } from "../lib/api/client.ts";
 import { ErrorPanel, Loading, Pagination, Time, useResource } from "./ui";
+import { useSession } from "./session-provider";
+import { BaselineEditor } from "./baseline-editor";
+import type { BaselineSnapshot } from "./baseline-draft";
 
 export function MappingPanel({
   deviceId,
@@ -136,10 +139,12 @@ export function BaselinePanel({
   deviceId,
   segment,
   setSegment,
+  archived = false,
 }: {
   deviceId: string;
   segment: string;
   setSegment: (id: string) => void;
+  archived?: boolean;
 }) {
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const segments = useResource("segments_api_v1_capture_segments_get", {
@@ -192,6 +197,7 @@ export function BaselinePanel({
               key={segment}
               deviceId={deviceId}
               segment={segment}
+              archived={archived}
             />
           ) : (
             <div className="state-panel compact">
@@ -206,10 +212,15 @@ export function BaselinePanel({
 function PolicyContext({
   deviceId,
   segment,
+  archived,
 }: {
   deviceId: string;
   segment: string;
+  archived: boolean;
 }) {
+  const { session, state } = useSession();
+  const [editing, setEditing] = useState(false);
+  const [ack, setAck] = useState<number>();
   const query = useResource("current_api_v1_devices__device_id__baseline_get", {
     path: { device_id: deviceId },
     query: { capture_segment_id: segment },
@@ -230,13 +241,27 @@ function PolicyContext({
       },
     },
   );
+  function refresh() {
+    setEditing(false);
+    void session.queries.invalidateQueries({ refetchType: "none" });
+    void query.refetch();
+    void history.refetch();
+  }
+  function saved(revision: BaselineSnapshot) {
+    setAck(revision.version);
+    setHistorical({ baseline: revision.baseline_id, revision: revision.id });
+    refresh();
+  }
   if (query.isPending || query.isFetching) return <Loading />;
-  if (query.isError)
-    return (
-      <ErrorPanel error={query.error} retry={() => void query.refetch()} />
-    );
+  if (query.isError) return <ErrorPanel error={query.error} retry={refresh} />;
   return (
     <>
+      {ack && (
+        <p role="status" className="form-notice">
+          Publication response received for version {ack}. Review the current
+          policy and retained approval history below.
+        </p>
+      )}
       <div
         className={`policy-state ${query.data.status === "active" ? "soft" : "warning"}`}
       >
@@ -248,9 +273,26 @@ function PolicyContext({
             ` · selected version ${query.data.selected.version}`}
         </p>
       </div>
-      <button className="text-button" onClick={() => void query.refetch()}>
+      <button className="text-button" onClick={refresh}>
         Refresh approved policy
       </button>
+      {state.user?.role === "admin" &&
+        !archived &&
+        query.data.published_version < 2 ** 31 - 1 && (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => setEditing(true)}
+          >
+            Draft baseline approval
+          </button>
+        )}
+      {archived && (
+        <p className="form-notice">
+          This inventory record is archived. Approved history remains available;
+          new publication is unavailable.
+        </p>
+      )}
       {query.data.status === "active" && query.data.selected && (
         <PolicySnapshot snapshot={query.data.selected} />
       )}
@@ -302,6 +344,17 @@ function PolicyContext({
           />
         )}
       </details>
+      {editing && (
+        <BaselineEditor
+          deviceId={deviceId}
+          segment={segment}
+          baseline={query.data.baseline_id}
+          version={query.data.published_version}
+          saved={saved}
+          close={() => setEditing(false)}
+          review={refresh}
+        />
+      )}
     </>
   );
 }
@@ -336,6 +389,10 @@ function PolicySnapshot({ snapshot }: { snapshot: Snapshot }) {
     <div className="policy-snapshot">
       <p>{snapshot.rationale}</p>
       <p className="small">
+        Policy owner <span className="break-id">{snapshot.owner_user_id}</span>.
+        Recorded <Time value={snapshot.recorded_at} />.
+      </p>
+      <p className="small">
         Effective <Time value={snapshot.effective_from} />
         {snapshot.effective_until && (
           <>
@@ -353,6 +410,9 @@ function PolicySnapshot({ snapshot }: { snapshot: Snapshot }) {
             <li key={peer.id}>
               <span className="endpoint">{peer.address}</span>
               <span>{peer.label ?? "No configured label"}</span>
+              <span className="break-id">
+                Inventory annotation: {peer.peer_device_id ?? "None"}
+              </span>
             </li>
           ))}
         </ul>

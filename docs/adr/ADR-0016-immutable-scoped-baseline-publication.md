@@ -2,6 +2,11 @@
 
 - Status: Accepted; local server/data-phase implementation and [evidence](../37-baseline-publication.md); UI/ingestion/detection acceptance pending
 - Date: 2026-11-05
+
+- UI implementation note (2026-11-06): [checkpoint 54](../54-baseline-approval-workspace.md)
+  implements full draft/review/publication/retirement and actual browser gates.
+  The original immutable/version/tenant/time/snapshot decisions below remain;
+  full release, independent review and retained features are still required.
 - Issues: MG-040/055/094; FR-009/014/018/019; extends ADR-0009/0013/0015
 
 One baseline container belongs to tenant + device + capture segment and has a monotonic publication version. Every admin approval publishes a complete immutable snapshot: state, owner, approval actor, rationale, recorded/effective UTC times, approved peers and service tuples. Inputs require both peer and service arrays explicitly, bounded to 100 each. They may be empty by explicit approval; an empty active policy differs from no configuration. Retired snapshots must contain no policy entries. No automatic learning, device action or AI approval exists.
