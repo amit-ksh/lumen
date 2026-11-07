@@ -88,9 +88,12 @@ function DraftLoader(
   },
 ) {
   const { state } = useSession();
-  const device = useResource("device_detail_api_v1_devices__device_id__get", {
-    path: { device_id: props.deviceId },
-  });
+  const device = useResource(
+    "device_detail_api_v1_devices__device_id__get",
+    { path: { device_id: props.deviceId } },
+    true,
+    "configuration-review",
+  );
   const segment = useResource(
     "segment_detail_api_v1_capture_segments__segment_id__get",
     { path: { segment_id: props.segment } },

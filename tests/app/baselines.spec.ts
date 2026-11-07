@@ -48,10 +48,28 @@ async function scope(page: Page, device: Device) {
   }
   await select.selectOption(device.id);
   const segments = await read(page, "/api/v1/capture-segments?limit=100");
-  const segment = segments.items[0].id as string;
-  await page
-    .getByRole("combobox", { name: "Capture segment", exact: true })
-    .selectOption(segment);
+  const mappings = await read(
+    page,
+    `/api/v1/device-mappings?device_id=${device.id}&limit=100`,
+  );
+  const segment = (mappings.items[0]?.capture_segment_id ??
+    segments.items[0].id) as string;
+  const chooser = page.getByRole("combobox", {
+    name: "Capture segment",
+    exact: true,
+  });
+  for (let pages = 0; pages < 12; pages++) {
+    await expect(chooser).toBeVisible();
+    if (await chooser.locator(`option[value="${segment}"]`).count()) break;
+    await page
+      .getByRole("navigation", {
+        name: "Baseline capture choices",
+        exact: true,
+      })
+      .getByRole("button", { name: "Next page", exact: true })
+      .click();
+  }
+  await chooser.selectOption(segment);
   await expect(
     page.getByText("Status at last successful check", { exact: true }),
   ).toBeVisible();
@@ -210,7 +228,9 @@ test("baseline approvals publish, retire and reactivate explicit empty policy wi
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByText(unsafe, { exact: true })).toBeVisible();
+  await expect(
+    page.locator(".historical-policy").getByText(unsafe, { exact: true }),
+  ).toBeVisible();
   const original = await read(
     page,
     `/api/v1/baselines/${first.baseline_id}/revisions/${first.id}`,

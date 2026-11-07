@@ -1,7 +1,13 @@
 from datetime import UTC, datetime
 
 import pytest
-from mediguard_api.inventory.schemas import DeviceCreate, DevicePatch, MappingCreate, SegmentCreate
+from mediguard_api.inventory.schemas import (
+    DeviceCreate,
+    DevicePatch,
+    MappingCreate,
+    MappingPublish,
+    SegmentCreate,
+)
 from pydantic import ValidationError
 
 
@@ -92,3 +98,22 @@ def test_readable_untrusted_names_remain_data_and_timestamps_normalize() -> None
         rationale="Fictional IPv6 mapping",
     )
     assert mapping.effective_from == datetime(2026, 11, 5, 12, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("model", [MappingCreate, MappingPublish])
+@pytest.mark.parametrize("start", [{}, {"effective_from": None}])
+def test_mapping_immediate_start_remains_unresolved_until_domain_server_time(model, start):
+    from uuid import uuid4
+
+    payload = {
+        "address": "2001:db8::10",
+        "identity_confidence": "medium",
+        "rationale": "Reviewed fictional immediate approval",
+        **start,
+    }
+    if model is MappingCreate:
+        payload.update(device_id=uuid4(), capture_segment_id=uuid4())
+    else:
+        payload.update(version=1, state="active")
+    value = model.model_validate(payload)
+    assert value.effective_from is None

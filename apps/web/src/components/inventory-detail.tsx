@@ -7,125 +7,7 @@ import { useSession } from "./session-provider";
 import { BaselineEditor } from "./baseline-editor";
 import type { BaselineSnapshot } from "./baseline-draft";
 
-export function MappingPanel({
-  deviceId,
-  selectSegment,
-}: {
-  deviceId: string;
-  selectSegment: (id: string) => void;
-}) {
-  const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
-  const query = useResource("mappings_api_v1_device_mappings_get", {
-    query: { device_id: deviceId, limit: 10, after: cursors.at(-1) },
-  });
-  return (
-    <section className="panel">
-      <h2>Static identity configuration</h2>
-      <p>
-        Published mapping approvals describe configuration. An IP address alone
-        does not establish hardware identity.
-      </p>
-      {query.isPending || query.isFetching ? (
-        <Loading />
-      ) : query.isError ? (
-        <ErrorPanel error={query.error} retry={() => void query.refetch()} />
-      ) : (
-        <>
-          {!query.data.items.length && (
-            <p>No static mapping has been configured.</p>
-          )}
-          {query.data.items.map((mapping) => (
-            <MappingHistory
-              key={mapping.id}
-              id={mapping.id}
-              version={mapping.version}
-              segment={mapping.capture_segment_id}
-              select={() => selectSegment(mapping.capture_segment_id)}
-            />
-          ))}
-          <Pagination
-            hasNext={!!query.data.next_cursor}
-            hasPrevious={cursors.length > 1}
-            next={() => setCursors([...cursors, query.data.next_cursor!])}
-            previous={() => setCursors(cursors.slice(0, -1))}
-          />
-        </>
-      )}
-    </section>
-  );
-}
-function MappingHistory({
-  id,
-  version,
-  segment,
-  select,
-}: {
-  id: string;
-  version: number;
-  segment: string;
-  select: () => void;
-}) {
-  const [versions, setVersions] = useState([0]);
-  const metadata = useResource(
-    "segment_detail_api_v1_capture_segments__segment_id__get",
-    { path: { segment_id: segment } },
-  );
-  const query = useResource(
-    "mapping_history_api_v1_device_mappings__mapping_id__revisions_get",
-    {
-      path: { mapping_id: id },
-      query: { limit: 5, after_version: versions.at(-1) },
-    },
-  );
-  return (
-    <div className="history-block">
-      <h3>{metadata.data?.name ?? "Capture segment"}</h3>
-      <p className="break-id">Segment {segment}</p>
-      <p className="muted">Latest published version {version}</p>
-      <button className="text-button" onClick={select}>
-        Review baseline in this segment →
-      </button>
-      {query.isPending || query.isFetching ? (
-        <Loading />
-      ) : query.isError ? (
-        <ErrorPanel error={query.error} retry={() => void query.refetch()} />
-      ) : (
-        <>
-          {query.data.items.map((revision) => (
-            <article className="history-item" key={revision.id}>
-              <div className="inline-facts">
-                <strong className="endpoint">{revision.address}</strong>
-                <span className="pill neutral">
-                  v{revision.version} · {revision.state}
-                </span>
-              </div>
-              <p>
-                Configured identity confidence:{" "}
-                <strong>{revision.identity_confidence}</strong>
-              </p>
-              <p className="small">
-                Effective from <Time value={revision.effective_from} />
-                {revision.effective_until && (
-                  <>
-                    {" "}
-                    until <Time value={revision.effective_until} />
-                  </>
-                )}
-              </p>
-              <p>{revision.rationale}</p>
-            </article>
-          ))}
-          <Pagination
-            hasNext={query.data.next_version !== null}
-            hasPrevious={versions.length > 1}
-            next={() => setVersions([...versions, query.data.next_version!])}
-            previous={() => setVersions(versions.slice(0, -1))}
-          />
-        </>
-      )}
-    </div>
-  );
-}
+export { MappingPanel } from "./mapping-panel";
 
 const gapCopy = {
   missing: "No baseline has been approved for this segment.",
@@ -186,6 +68,7 @@ export function BaselinePanel({
           </label>
           {segments.data?.next_cursor || cursors.length > 1 ? (
             <Pagination
+              label="Baseline capture choices"
               hasNext={!!segments.data?.next_cursor}
               hasPrevious={cursors.length > 1}
               next={() => setCursors([...cursors, segments.data!.next_cursor!])}
@@ -328,6 +211,7 @@ function PolicyContext({
               </button>
             ))}
             <Pagination
+              label="Baseline approval history"
               hasNext={history.data.next_version !== null}
               hasPrevious={versions.length > 1}
               next={() =>

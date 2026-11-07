@@ -26144,9 +26144,8 @@ const schema96 = {
     },
     device_id: { format: "uuid", title: "Device Id", type: "string" },
     effective_from: {
-      format: "date-time",
+      anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
       title: "Effective From",
-      type: "string",
     },
     effective_until: {
       anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
@@ -26165,7 +26164,6 @@ const schema96 = {
   required: [
     "address",
     "identity_confidence",
-    "effective_from",
     "rationale",
     "device_id",
     "capture_segment_id",
@@ -26251,7 +26249,6 @@ function validate179(
         (data.address === undefined && (missing0 = "address")) ||
         (data.identity_confidence === undefined &&
           (missing0 = "identity_confidence")) ||
-        (data.effective_from === undefined && (missing0 = "effective_from")) ||
         (data.rationale === undefined && (missing0 = "rationale")) ||
         (data.device_id === undefined && (missing0 = "device_id")) ||
         (data.capture_segment_id === undefined &&
@@ -26482,30 +26479,85 @@ function validate179(
                 if (data.effective_from !== undefined) {
                   let data3 = data.effective_from;
                   const _errs13 = errors;
-                  if (errors === _errs13) {
-                    if (errors === _errs13) {
+                  const _errs14 = errors;
+                  let valid2 = false;
+                  const _errs15 = errors;
+                  if (errors === _errs15) {
+                    if (errors === _errs15) {
                       if (typeof data3 === "string") {
                         if (!formats4.validate(data3)) {
-                          validate179.errors = [
-                            {
-                              instancePath: instancePath + "/effective_from",
-                              schemaPath: "#/properties/effective_from/format",
-                              keyword: "format",
-                              params: { format: "date-time" },
-                            },
-                          ];
-                          return false;
+                          const err5 = {
+                            instancePath: instancePath + "/effective_from",
+                            schemaPath:
+                              "#/properties/effective_from/anyOf/0/format",
+                            keyword: "format",
+                            params: { format: "date-time" },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err5];
+                          } else {
+                            vErrors.push(err5);
+                          }
+                          errors++;
                         }
                       } else {
-                        validate179.errors = [
-                          {
-                            instancePath: instancePath + "/effective_from",
-                            schemaPath: "#/properties/effective_from/type",
-                            keyword: "type",
-                            params: { type: "string" },
-                          },
-                        ];
-                        return false;
+                        const err6 = {
+                          instancePath: instancePath + "/effective_from",
+                          schemaPath:
+                            "#/properties/effective_from/anyOf/0/type",
+                          keyword: "type",
+                          params: { type: "string" },
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err6];
+                        } else {
+                          vErrors.push(err6);
+                        }
+                        errors++;
+                      }
+                    }
+                  }
+                  var _valid1 = _errs15 === errors;
+                  valid2 = valid2 || _valid1;
+                  const _errs17 = errors;
+                  if (data3 !== null) {
+                    const err7 = {
+                      instancePath: instancePath + "/effective_from",
+                      schemaPath: "#/properties/effective_from/anyOf/1/type",
+                      keyword: "type",
+                      params: { type: "null" },
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err7];
+                    } else {
+                      vErrors.push(err7);
+                    }
+                    errors++;
+                  }
+                  var _valid1 = _errs17 === errors;
+                  valid2 = valid2 || _valid1;
+                  if (!valid2) {
+                    const err8 = {
+                      instancePath: instancePath + "/effective_from",
+                      schemaPath: "#/properties/effective_from/anyOf",
+                      keyword: "anyOf",
+                      params: {},
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err8];
+                    } else {
+                      vErrors.push(err8);
+                    }
+                    errors++;
+                    validate179.errors = vErrors;
+                    return false;
+                  } else {
+                    errors = _errs14;
+                    if (vErrors !== null) {
+                      if (_errs14) {
+                        vErrors.length = _errs14;
+                      } else {
+                        vErrors = null;
                       }
                     }
                   }
@@ -26516,15 +26568,15 @@ function validate179(
                 if (valid0) {
                   if (data.effective_until !== undefined) {
                     let data4 = data.effective_until;
-                    const _errs15 = errors;
-                    const _errs16 = errors;
-                    let valid2 = false;
-                    const _errs17 = errors;
-                    if (errors === _errs17) {
-                      if (errors === _errs17) {
+                    const _errs19 = errors;
+                    const _errs20 = errors;
+                    let valid3 = false;
+                    const _errs21 = errors;
+                    if (errors === _errs21) {
+                      if (errors === _errs21) {
                         if (typeof data4 === "string") {
                           if (!formats4.validate(data4)) {
-                            const err5 = {
+                            const err9 = {
                               instancePath: instancePath + "/effective_until",
                               schemaPath:
                                 "#/properties/effective_until/anyOf/0/format",
@@ -26532,14 +26584,14 @@ function validate179(
                               params: { format: "date-time" },
                             };
                             if (vErrors === null) {
-                              vErrors = [err5];
+                              vErrors = [err9];
                             } else {
-                              vErrors.push(err5);
+                              vErrors.push(err9);
                             }
                             errors++;
                           }
                         } else {
-                          const err6 = {
+                          const err10 = {
                             instancePath: instancePath + "/effective_until",
                             schemaPath:
                               "#/properties/effective_until/anyOf/0/type",
@@ -26547,65 +26599,65 @@ function validate179(
                             params: { type: "string" },
                           };
                           if (vErrors === null) {
-                            vErrors = [err6];
+                            vErrors = [err10];
                           } else {
-                            vErrors.push(err6);
+                            vErrors.push(err10);
                           }
                           errors++;
                         }
                       }
                     }
-                    var _valid1 = _errs17 === errors;
-                    valid2 = valid2 || _valid1;
-                    const _errs19 = errors;
+                    var _valid2 = _errs21 === errors;
+                    valid3 = valid3 || _valid2;
+                    const _errs23 = errors;
                     if (data4 !== null) {
-                      const err7 = {
+                      const err11 = {
                         instancePath: instancePath + "/effective_until",
                         schemaPath: "#/properties/effective_until/anyOf/1/type",
                         keyword: "type",
                         params: { type: "null" },
                       };
                       if (vErrors === null) {
-                        vErrors = [err7];
+                        vErrors = [err11];
                       } else {
-                        vErrors.push(err7);
+                        vErrors.push(err11);
                       }
                       errors++;
                     }
-                    var _valid1 = _errs19 === errors;
-                    valid2 = valid2 || _valid1;
-                    if (!valid2) {
-                      const err8 = {
+                    var _valid2 = _errs23 === errors;
+                    valid3 = valid3 || _valid2;
+                    if (!valid3) {
+                      const err12 = {
                         instancePath: instancePath + "/effective_until",
                         schemaPath: "#/properties/effective_until/anyOf",
                         keyword: "anyOf",
                         params: {},
                       };
                       if (vErrors === null) {
-                        vErrors = [err8];
+                        vErrors = [err12];
                       } else {
-                        vErrors.push(err8);
+                        vErrors.push(err12);
                       }
                       errors++;
                       validate179.errors = vErrors;
                       return false;
                     } else {
-                      errors = _errs16;
+                      errors = _errs20;
                       if (vErrors !== null) {
-                        if (_errs16) {
-                          vErrors.length = _errs16;
+                        if (_errs20) {
+                          vErrors.length = _errs20;
                         } else {
                           vErrors = null;
                         }
                       }
                     }
-                    var valid0 = _errs15 === errors;
+                    var valid0 = _errs19 === errors;
                   } else {
                     var valid0 = true;
                   }
                   if (valid0) {
                     if (data.identity_confidence !== undefined) {
-                      const _errs21 = errors;
+                      const _errs25 = errors;
                       if (
                         !validate180(data.identity_confidence, {
                           instancePath: instancePath + "/identity_confidence",
@@ -26621,15 +26673,15 @@ function validate179(
                             : vErrors.concat(validate180.errors);
                         errors = vErrors.length;
                       }
-                      var valid0 = _errs21 === errors;
+                      var valid0 = _errs25 === errors;
                     } else {
                       var valid0 = true;
                     }
                     if (valid0) {
                       if (data.rationale !== undefined) {
                         let data6 = data.rationale;
-                        const _errs22 = errors;
-                        if (errors === _errs22) {
+                        const _errs26 = errors;
+                        if (errors === _errs26) {
                           if (typeof data6 === "string") {
                             if (func2(data6) > 500) {
                               validate179.errors = [
@@ -26668,7 +26720,7 @@ function validate179(
                             return false;
                           }
                         }
-                        var valid0 = _errs22 === errors;
+                        var valid0 = _errs26 === errors;
                       } else {
                         var valid0 = true;
                       }
@@ -29014,9 +29066,8 @@ const schema109 = {
       ],
     },
     effective_from: {
-      format: "date-time",
+      anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
       title: "Effective From",
-      type: "string",
     },
     effective_until: {
       anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
@@ -29039,14 +29090,7 @@ const schema109 = {
       type: "integer",
     },
   },
-  required: [
-    "address",
-    "identity_confidence",
-    "effective_from",
-    "rationale",
-    "version",
-    "state",
-  ],
+  required: ["address", "identity_confidence", "rationale", "version", "state"],
   title: "MappingPublish",
   type: "object",
 };
@@ -29077,7 +29121,6 @@ function validate200(
         (data.address === undefined && (missing0 = "address")) ||
         (data.identity_confidence === undefined &&
           (missing0 = "identity_confidence")) ||
-        (data.effective_from === undefined && (missing0 = "effective_from")) ||
         (data.rationale === undefined && (missing0 = "rationale")) ||
         (data.version === undefined && (missing0 = "version")) ||
         (data.state === undefined && (missing0 = "state"))
@@ -29237,30 +29280,84 @@ function validate200(
             if (data.effective_from !== undefined) {
               let data1 = data.effective_from;
               const _errs9 = errors;
-              if (errors === _errs9) {
-                if (errors === _errs9) {
+              const _errs10 = errors;
+              let valid2 = false;
+              const _errs11 = errors;
+              if (errors === _errs11) {
+                if (errors === _errs11) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate200.errors = [
-                        {
-                          instancePath: instancePath + "/effective_from",
-                          schemaPath: "#/properties/effective_from/format",
-                          keyword: "format",
-                          params: { format: "date-time" },
-                        },
-                      ];
-                      return false;
+                      const err5 = {
+                        instancePath: instancePath + "/effective_from",
+                        schemaPath:
+                          "#/properties/effective_from/anyOf/0/format",
+                        keyword: "format",
+                        params: { format: "date-time" },
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err5];
+                      } else {
+                        vErrors.push(err5);
+                      }
+                      errors++;
                     }
                   } else {
-                    validate200.errors = [
-                      {
-                        instancePath: instancePath + "/effective_from",
-                        schemaPath: "#/properties/effective_from/type",
-                        keyword: "type",
-                        params: { type: "string" },
-                      },
-                    ];
-                    return false;
+                    const err6 = {
+                      instancePath: instancePath + "/effective_from",
+                      schemaPath: "#/properties/effective_from/anyOf/0/type",
+                      keyword: "type",
+                      params: { type: "string" },
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err6];
+                    } else {
+                      vErrors.push(err6);
+                    }
+                    errors++;
+                  }
+                }
+              }
+              var _valid1 = _errs11 === errors;
+              valid2 = valid2 || _valid1;
+              const _errs13 = errors;
+              if (data1 !== null) {
+                const err7 = {
+                  instancePath: instancePath + "/effective_from",
+                  schemaPath: "#/properties/effective_from/anyOf/1/type",
+                  keyword: "type",
+                  params: { type: "null" },
+                };
+                if (vErrors === null) {
+                  vErrors = [err7];
+                } else {
+                  vErrors.push(err7);
+                }
+                errors++;
+              }
+              var _valid1 = _errs13 === errors;
+              valid2 = valid2 || _valid1;
+              if (!valid2) {
+                const err8 = {
+                  instancePath: instancePath + "/effective_from",
+                  schemaPath: "#/properties/effective_from/anyOf",
+                  keyword: "anyOf",
+                  params: {},
+                };
+                if (vErrors === null) {
+                  vErrors = [err8];
+                } else {
+                  vErrors.push(err8);
+                }
+                errors++;
+                validate200.errors = vErrors;
+                return false;
+              } else {
+                errors = _errs10;
+                if (vErrors !== null) {
+                  if (_errs10) {
+                    vErrors.length = _errs10;
+                  } else {
+                    vErrors = null;
                   }
                 }
               }
@@ -29271,15 +29368,15 @@ function validate200(
             if (valid0) {
               if (data.effective_until !== undefined) {
                 let data2 = data.effective_until;
-                const _errs11 = errors;
-                const _errs12 = errors;
-                let valid2 = false;
-                const _errs13 = errors;
-                if (errors === _errs13) {
-                  if (errors === _errs13) {
+                const _errs15 = errors;
+                const _errs16 = errors;
+                let valid3 = false;
+                const _errs17 = errors;
+                if (errors === _errs17) {
+                  if (errors === _errs17) {
                     if (typeof data2 === "string") {
                       if (!formats4.validate(data2)) {
-                        const err5 = {
+                        const err9 = {
                           instancePath: instancePath + "/effective_until",
                           schemaPath:
                             "#/properties/effective_until/anyOf/0/format",
@@ -29287,79 +29384,79 @@ function validate200(
                           params: { format: "date-time" },
                         };
                         if (vErrors === null) {
-                          vErrors = [err5];
+                          vErrors = [err9];
                         } else {
-                          vErrors.push(err5);
+                          vErrors.push(err9);
                         }
                         errors++;
                       }
                     } else {
-                      const err6 = {
+                      const err10 = {
                         instancePath: instancePath + "/effective_until",
                         schemaPath: "#/properties/effective_until/anyOf/0/type",
                         keyword: "type",
                         params: { type: "string" },
                       };
                       if (vErrors === null) {
-                        vErrors = [err6];
+                        vErrors = [err10];
                       } else {
-                        vErrors.push(err6);
+                        vErrors.push(err10);
                       }
                       errors++;
                     }
                   }
                 }
-                var _valid1 = _errs13 === errors;
-                valid2 = valid2 || _valid1;
-                const _errs15 = errors;
+                var _valid2 = _errs17 === errors;
+                valid3 = valid3 || _valid2;
+                const _errs19 = errors;
                 if (data2 !== null) {
-                  const err7 = {
+                  const err11 = {
                     instancePath: instancePath + "/effective_until",
                     schemaPath: "#/properties/effective_until/anyOf/1/type",
                     keyword: "type",
                     params: { type: "null" },
                   };
                   if (vErrors === null) {
-                    vErrors = [err7];
+                    vErrors = [err11];
                   } else {
-                    vErrors.push(err7);
+                    vErrors.push(err11);
                   }
                   errors++;
                 }
-                var _valid1 = _errs15 === errors;
-                valid2 = valid2 || _valid1;
-                if (!valid2) {
-                  const err8 = {
+                var _valid2 = _errs19 === errors;
+                valid3 = valid3 || _valid2;
+                if (!valid3) {
+                  const err12 = {
                     instancePath: instancePath + "/effective_until",
                     schemaPath: "#/properties/effective_until/anyOf",
                     keyword: "anyOf",
                     params: {},
                   };
                   if (vErrors === null) {
-                    vErrors = [err8];
+                    vErrors = [err12];
                   } else {
-                    vErrors.push(err8);
+                    vErrors.push(err12);
                   }
                   errors++;
                   validate200.errors = vErrors;
                   return false;
                 } else {
-                  errors = _errs12;
+                  errors = _errs16;
                   if (vErrors !== null) {
-                    if (_errs12) {
-                      vErrors.length = _errs12;
+                    if (_errs16) {
+                      vErrors.length = _errs16;
                     } else {
                       vErrors = null;
                     }
                   }
                 }
-                var valid0 = _errs11 === errors;
+                var valid0 = _errs15 === errors;
               } else {
                 var valid0 = true;
               }
               if (valid0) {
                 if (data.identity_confidence !== undefined) {
-                  const _errs17 = errors;
+                  const _errs21 = errors;
                   if (
                     !validate180(data.identity_confidence, {
                       instancePath: instancePath + "/identity_confidence",
@@ -29375,15 +29472,15 @@ function validate200(
                         : vErrors.concat(validate180.errors);
                     errors = vErrors.length;
                   }
-                  var valid0 = _errs17 === errors;
+                  var valid0 = _errs21 === errors;
                 } else {
                   var valid0 = true;
                 }
                 if (valid0) {
                   if (data.rationale !== undefined) {
                     let data4 = data.rationale;
-                    const _errs18 = errors;
-                    if (errors === _errs18) {
+                    const _errs22 = errors;
+                    if (errors === _errs22) {
                       if (typeof data4 === "string") {
                         if (func2(data4) > 500) {
                           validate200.errors = [
@@ -29420,13 +29517,13 @@ function validate200(
                         return false;
                       }
                     }
-                    var valid0 = _errs18 === errors;
+                    var valid0 = _errs22 === errors;
                   } else {
                     var valid0 = true;
                   }
                   if (valid0) {
                     if (data.state !== undefined) {
-                      const _errs20 = errors;
+                      const _errs24 = errors;
                       if (
                         !validate195(data.state, {
                           instancePath: instancePath + "/state",
@@ -29442,14 +29539,14 @@ function validate200(
                             : vErrors.concat(validate195.errors);
                         errors = vErrors.length;
                       }
-                      var valid0 = _errs20 === errors;
+                      var valid0 = _errs24 === errors;
                     } else {
                       var valid0 = true;
                     }
                     if (valid0) {
                       if (data.version !== undefined) {
                         let data6 = data.version;
-                        const _errs21 = errors;
+                        const _errs25 = errors;
                         if (!(
                           typeof data6 == "number" &&
                           !(data6 % 1) &&
@@ -29466,7 +29563,7 @@ function validate200(
                           ];
                           return false;
                         }
-                        if (errors === _errs21) {
+                        if (errors === _errs25) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 2147483646 || isNaN(data6)) {
                               validate200.errors = [
@@ -29496,7 +29593,7 @@ function validate200(
                             }
                           }
                         }
-                        var valid0 = _errs21 === errors;
+                        var valid0 = _errs25 === errors;
                       } else {
                         var valid0 = true;
                       }

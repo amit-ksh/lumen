@@ -1,6 +1,12 @@
 # 22 — Implementation Issue Backlog
 
-Latest increment: [checkpoint 54](54-baseline-approval-workspace.md) implements
+Current increment: [checkpoint 55](55-static-identity-administration.md) adds
+MG-023/052/094 static identity/capture administration and ADR-0031 immediate
+server-record-time approvals. Current verification is recorded in state; full
+application acceptance remains open. Next ready: MG-024/025/026/056 sensor
+credentials, users/audit/settings, then retained native/scenario/release work.
+
+Previous increment: [checkpoint 54](54-baseline-approval-workspace.md) implements
 MG-040/055/094 baseline approval UI, retaining full snapshot/history/time/scope
 semantics and current-authority gates. Current acceptance evidence is in state.
 Next ready: MG-023/024/025/026/052/056/094 mapping/sensor credentials, user/audit/

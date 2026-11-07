@@ -17,6 +17,7 @@ export function useResource<K extends ReadOperation>(
   operation: K,
   args: Inputs[NoInfer<K>],
   enabled = true,
+  readScope = "shared",
 ) {
   const { session, state } = useSession();
   return useQuery<Outputs[K], ApiFailure>({
@@ -26,6 +27,7 @@ export function useResource<K extends ReadOperation>(
       state.user?.id,
       operation,
       args,
+      readScope,
     ],
     queryFn: ({ signal }) => session.request(operation, args, signal),
     enabled: enabled && state.status === "ready",
@@ -135,18 +137,20 @@ export function PageHeading({
   );
 }
 export function Pagination({
+  label = "Result pages",
   hasNext,
   hasPrevious,
   next,
   previous,
 }: {
+  label?: string;
   hasNext: boolean;
   hasPrevious: boolean;
   next: () => void;
   previous: () => void;
 }) {
   return (
-    <nav className="pagination" aria-label="Result pages">
+    <nav className="pagination" aria-label={label}>
       <button
         className="button secondary"
         disabled={!hasPrevious}

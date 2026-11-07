@@ -1,10 +1,74 @@
 # Implementation state and continuation handoff
 
-Updated: 6 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
+Updated: 7 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: baseline approval workspace locally verified
+## Current checkpoint: static identity administration locally verified
+
+MG-023/052/094 is implemented under [checkpoint55](55-static-identity-administration.md)
+and ADR-0031, based on **c1c96c7**. The associated Git checkpoint contains this
+accepted increment. Administrators create immutable capture-scope documentation
+and review initial/static mapping revisions, explicit confidence, immediate or
+scheduled UTC starts, expiry and retirement. All roles retain bounded original
+history. Stable binding, current authority and original attribution remain;
+unknown/mismatched acknowledgements cannot automatically retry. Fresh editor
+validation reads have their own query scope so the parent cannot unmount its
+own editor; the same correction applies to baseline device-detail validation.
+
+Actual final gates: **960 backend cases passed in2304.67s (38m24s)**,
+driver81219 terminal0, `artifacts/mapping-full-regression.log`; collection confirms
+**579 PG /381 non-PG**, no skips. Includes15 new PG record-time/interval/clock/
+rollback cases, four new contract cases and all126 actual wire samples. Only
+MappingCreate/MappingPublish start optionality changed; all64 operations /
+55 browser operations and all existing response schemas remain. Migration0017,
+resolver/rules, fixtures, transport, source producer and locks are preserved.
+
+Actual full browser confirmation: **76 passed in5.9m**, zero retries,
+driver92550 terminal0, `artifacts/mapping-app-final.log`; all prior48 cases
+retained,28 new. Covers scope paging, immutable create/schedule/retire/history,
+original evidence, safe text, archive-after-selection, current role/deactivation,
+viewer/analyst denial, cross-tab clearing, required-read errors, conflicts,
+post-commit loss/read failure/schema-valid corruption, no automatic retry,
+focus/keyboard/Axe and viewport bounds. Eight reviewed synthetic desktop/mobile
+screenshots are preserved in `artifacts/mapping-accepted-visuals`, including
+mobile review controls. Existing prototype/browser transport: **8 passed in12.7s**,
+`artifacts/mapping-browser-transport.log`, separate output/runtime allowlist.
+
+Other gates: **130 client tests**, frontend types/lint/format and production
+build with API drift/prototype checks; Python lint/format201 files and strict
+mypy118 sources; API wheel/sdist with93 exact module bytes; locked Python/pnpm
+audits with no known vulnerabilities; source secret scan470 text files/zero
+findings;183 protected files unchanged,476 inventory entries/83 valid local
+Markdown targets. All465 previous inventory entries remain. All13 doctor/service
+checks pass. Final staged/tree proof belongs to the associated commit evidence.
+
+Diagnostics are retained: targeted backend71 pass/1 fail from miscounting126
+wire samples as122, corrected wire1 pass in8.64s; initial browser1 pass/17 fail
+from parent-query editor unmounting, late test body capture and subsequent
+unchanged login throttles; corrected identity18 pass in2.0m. Expanded combined
+run75 pass/1 fail in6.8m from duplicate safe-string fixture labels. Scoped the
+baseline assertion to actual historical policy, added explicit10px action gaps
+after visual review, then final76 passed. React-ref lint errors were corrected
+with context/local refs, without suppressions. The ignored diagnostic that
+represented owned disposable test credentials was sanitized; no user/provider
+credential was accessed. No limits, retries, schema or authority gate was weakened.
+
+The existing DB containers were restarted after the session gap without reset
+or reseed. Owned hidden normal launchers: API28796, worker24244, web6576,
+`artifacts/mapping-native-pids.json`; recheck liveness before using IDs. The
+initial web compilation timeout resolved and all13 doctor checks pass. Existing
+normal data and credentials remain at0017. Earlier service IDs below are history.
+
+Next ready: **MG-024/025/026/052/056/094** sensor registration/rename, one-time
+credential issuance/rotation/revocation, then user/audit/settings administration.
+All native source/scenario/capacity/restore/release and retained P1/P2 commitments
+remain required. Existing MG-107 image, payload authorization, provider/key and
+production gates remain; AI stays off. No cable/global/OpenAI credential,
+provider request, real traffic, packet payload, clinical action, push or deployment
+was used. This is not full sprint, CP8/9 or application acceptance.
+
+## Previous checkpoint: baseline approval workspace locally verified
 
 MG-040/055/094 is implemented in [checkpoint 54](54-baseline-approval-workspace.md),
 based on **5877808**. The associated Git commit contains this accepted increment.

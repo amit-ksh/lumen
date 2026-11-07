@@ -16,7 +16,7 @@
     "prebuild": "pnpm api:check && pnpm prototype:sync",
     "api:generate": "python scripts/mg.py api-generate",
     "api:check": "python scripts/mg.py api-check",
-    "test:client": "pnpm --filter @mediguard/web exec tsc -p ../../tsconfig.client-tests.json && node --test tests/client/client.test.mts tests/client/session.test.mts tests/client/workflow.test.mts tests/client/baseline.test.mts",
+    "test:client": "pnpm --filter @mediguard/web exec tsc -p ../../tsconfig.client-tests.json && node --test tests/client/client.test.mts tests/client/session.test.mts tests/client/workflow.test.mts tests/client/baseline.test.mts tests/client/identity.test.mts",
     "dev": "pnpm --filter @mediguard/web dev",
     "build": "pnpm --filter @mediguard/web build",
     "lint": "pnpm --filter @mediguard/web lint",

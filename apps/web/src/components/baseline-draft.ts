@@ -1,4 +1,13 @@
 import type { Inputs, Outputs } from "../lib/api/client.ts";
+import {
+  ConfigurationValidation as PolicyValidation,
+  readable,
+  utc,
+  timeKey,
+  canonicalAddress,
+} from "./configuration-values.ts";
+export { PolicyValidation };
+
 import { request_publish_api_v1_devices__device_id__baseline_revisions_post as validPublication } from "../lib/api/generated/validators.cjs";
 
 export type Publication =
@@ -27,7 +36,6 @@ export type BaselineDraft = {
   peers: PeerDraft[];
   services: ServiceDraft[];
 };
-export class PolicyValidation extends Error {}
 
 export function initialDraft(
   owner: string,
@@ -55,33 +63,6 @@ export function initialDraft(
         service: service.service ?? "",
       })) ?? [],
   };
-}
-
-function readable(raw: string, minimum: number, maximum: number, name: string) {
-  const value = raw.trim();
-  if (
-    !value.isWellFormed() ||
-    /[\u0000-\u001F\u007F]/.test(value) ||
-    [...value].length < minimum ||
-    [...value].length > maximum
-  )
-    throw new PolicyValidation(
-      `${name}: use ${minimum}–${maximum} readable characters.`,
-    );
-  return value;
-}
-function utc(raw: string, name: string) {
-  const value = raw.trim();
-  if (!value) return null;
-  if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z$/.test(value))
-    throw new PolicyValidation(
-      `${name}: use a UTC timestamp, for example 2026-12-01T12:00:00Z.`,
-    );
-  return value;
-}
-function timeKey(value: string) {
-  const [seconds, fraction = ""] = value.slice(0, -1).split(".");
-  return seconds + "." + fraction.padEnd(6, "0");
 }
 
 export function buildPublication(
@@ -179,16 +160,11 @@ export function checkPublicationReceipt(
   baseline: string | null,
   actor: string,
 ) {
-  function address(value: string | null | undefined) {
-    if (!value) return null;
-    return new URL("http://" + (value.includes(":") ? `[${value}]` : value))
-      .hostname;
-  }
   function peers(values: Publication["body"]["peers"]) {
     return values
       .map((peer) =>
         JSON.stringify([
-          address(peer.address),
+          canonicalAddress(peer.address),
           peer.label ?? null,
           peer.peer_device_id ?? null,
         ]),
@@ -200,7 +176,7 @@ export function checkPublicationReceipt(
     return values
       .map((item) =>
         JSON.stringify([
-          address(item.peer_address),
+          canonicalAddress(item.peer_address),
           item.transport,
           item.port ?? null,
           item.service ?? null,

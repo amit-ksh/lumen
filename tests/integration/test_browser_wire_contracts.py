@@ -9,6 +9,7 @@ from uuid import uuid4
 import pytest
 from mediguard_contracts.fixture_catalog import approved_fixtures
 
+from scripts.app_e2e import browser_environment
 from tests.conftest import ROOT
 from tests.integration.auth_support import mutation_headers
 from tests.integration.sensor_support import SensorEnvironment
@@ -144,6 +145,33 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "rationale": "Reviewed fictional wire revision",
         },
     )
+    for octet, timing in [(97, {}), (98, {"effective_from": None})]:
+        immediate = call(
+            "POST",
+            "/api/v1/device-mappings",
+            body={
+                "device_id": device["id"],
+                "capture_segment_id": segment["id"],
+                "address": f"192.0.2.{octet}",
+                "identity_confidence": "medium",
+                "rationale": "Reviewed immediate wire mapping",
+                **timing,
+            },
+        )
+        immediate_revision = call(
+            "POST",
+            "/api/v1/device-mappings/{mapping_id}/revisions",
+            path={"mapping_id": immediate["id"]},
+            body={
+                "version": 1,
+                "state": "active",
+                "address": f"192.0.2.{octet}",
+                "identity_confidence": "low",
+                "rationale": "Reviewed immediate wire revision",
+                **timing,
+            },
+        )
+        assert immediate_revision["effective_from"] == immediate_revision["recorded_at"]
     revision = call(
         "POST",
         "/api/v1/devices/{device_id}/baseline/revisions",
@@ -401,7 +429,10 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         for op in entry.values()
         if op["x-mediguard-client"]["browser"]
     }
-    assert seen == expected and len(rows) == 118
+    assert seen == expected
+    sample_count = len(rows)
+    if sample_count != 126:
+        raise AssertionError(f"Expected 126 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -412,6 +443,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         capture_output=True,
         check=False,
         timeout=30,
+        env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 118" in result.stdout
+    assert "wire_contracts_validated: 126" in result.stdout

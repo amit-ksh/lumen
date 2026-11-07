@@ -1,6 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useSession } from "./session-provider";
+import { SegmentEditor } from "./segment-editor";
+import type { Segment } from "./identity-draft.ts";
 import {
   Radar01Icon,
   RefreshIcon,
@@ -108,6 +111,7 @@ function Sensors({ cursors, setCursors }: CursorProps) {
               ))}
             </div>
             <Pagination
+              label="Registered sensor pages"
               hasNext={!!query.data.next_cursor}
               hasPrevious={cursors.length > 1}
               next={() => setCursors([...cursors, query.data.next_cursor!])}
@@ -120,15 +124,49 @@ function Sensors({ cursors, setCursors }: CursorProps) {
   );
 }
 function Segments({ cursors, setCursors }: CursorProps) {
+  const { session, state } = useSession();
+  const [editing, setEditing] = useState(false);
+  const [ack, setAck] = useState<Segment>();
   const query = useResource("segments_api_v1_capture_segments_get", {
     query: { limit: 20, after: cursors.at(-1) },
   });
+  function refresh() {
+    setEditing(false);
+    void session.queries.invalidateQueries({ refetchType: "none" });
+    if (cursors.length === 1) void query.refetch();
+    setCursors([undefined]);
+  }
+  function saved(segment: Segment) {
+    setAck(segment);
+    refresh();
+  }
   return (
     <>
-      <PageHeading eyebrow="Capture context" title="Capture segments">
+      <PageHeading
+        eyebrow="Capture context"
+        title="Capture segments"
+        actions={
+          <div className="record-tags">
+            <button className="button secondary" onClick={refresh}>
+              Refresh capture segments
+            </button>
+            {state.user?.role === "admin" && (
+              <button className="button" onClick={() => setEditing(true)}>
+                Create capture segment
+              </button>
+            )}
+          </div>
+        }
+      >
         Approved lab scopes used by static mappings, sensors and baseline
         policies.
       </PageHeading>
+      {ack && (
+        <p className="form-notice" role="status">
+          Capture segment verified: {ack.name} · {ack.slug}. This is
+          documentation; capture coverage remains unverified.
+        </p>
+      )}
       <section className="panel">
         <h2>Configured capture scopes</h2>
         {query.isPending || query.isFetching ? (
@@ -153,6 +191,7 @@ function Segments({ cursors, setCursors }: CursorProps) {
               </article>
             ))}
             <Pagination
+              label="Capture segment pages"
               hasNext={!!query.data.next_cursor}
               hasPrevious={cursors.length > 1}
               next={() => setCursors([...cursors, query.data.next_cursor!])}
@@ -161,6 +200,13 @@ function Segments({ cursors, setCursors }: CursorProps) {
           </>
         )}
       </section>
+      {editing && (
+        <SegmentEditor
+          saved={saved}
+          close={() => setEditing(false)}
+          reconcile={refresh}
+        />
+      )}
     </>
   );
 }

@@ -199,3 +199,16 @@ earlier policy, and removed peer scopes cannot silently become device-wide.
 Finite synthetic UI/API checks do not prove production capacity, trustworthy
 approvals/clocks, privileged-DB integrity or clinical safety. Existing image,
 payload authorization, independent review and release/retained gates persist.
+
+Static identity administration update: R-002/R-003/R-006/R-014/R-019/R-022/R-023/
+R-024/R-026/R-027/R-028 remain **open**. [Checkpoint 55](55-static-identity-administration.md)
+and ADR-0031 remove client-clock transport races for immediate approvals, reject
+resolved-invalid intervals and domain clock regression transactionally, and
+require explicit scope/confidence/time/rationale review. Fresh editor reads are
+isolated from parent-screen query lifecycles so validation cannot unmount its
+own draft. Original event identity is retained. Unknown/mismatched write outcomes
+need current record review without automatic retry. Configured high confidence
+is not measured identity; scope documentation is not verified traffic coverage.
+Finite synthetic tests do not prove clock trust, approval correctness, privileged
+DB integrity, production capacity, clinical safety or independent assurance.
+All image/payload/provider/production and remaining release gates persist.

@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+Static identity administration: [checkpoint 55](55-static-identity-administration.md),
+ADR-0031, `test_mapping_record_time.py`, expanded inventory/wire contracts,
+`identity.test.mts` and `identity.spec.ts` extend FR-001/008/014/017/018/019/020
+and NFR-002/003/004/005/006/007/012. Immediate approvals use exact server record
+time; explicit scheduling, rollback, current authority, stable binding and
+historical attribution remain. Typed drafts require confidence and full human
+review; failed reads, concurrent approval, lost/mismatched acknowledgement and
+session changes cannot silently create/retry replacement configuration. Capture
+documentation establishes no measured coverage. Actual gate results are in state;
+sensor credentials, remaining administration and complete release remain open.
+
 Baseline approval UI: [checkpoint 54](54-baseline-approval-workspace.md),
 `baseline.test.mts`, `baselines.spec.ts` and the existing 42 PG baseline API/
 history/constraint cases extend FR-009/014/018/019/020 and NFR-003/004/005/006/007/

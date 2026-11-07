@@ -1,6 +1,6 @@
 # Implementation roadmap and retained feature ledger
 
-Updated 6 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
+Updated 7 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
 
 ## Dependency-ordered checkpoints
 
@@ -24,6 +24,14 @@ Within CP5: tenant/audit schema → sessions → inventory/mappings/sensors → 
 The current auth/inventory/baseline backend and MG-106 client permit the existing Sprint 2 browser login/inventory slice. It can precede the broader CP8 analyst workflow; it cannot satisfy alert/incident/detection acceptance. Remaining event/outbox and alert/incident schemas land with their dependent pipeline/evaluation increments. Sprint 1 remains open until its complete domain-model commitment is verified.
 
 ## Implementation contracts and missing surfaces
+
+[Static identity administration](55-static-identity-administration.md) adds the
+MG-023/052/094 real capture documentation and mapping create/review/publish/
+retire UI, full immutable history and explicit confidence/time/scope. ADR-0031
+adds server-record-time immediate approvals without changing stored responses,
+source-time resolution or migration0017. Actual full backend and browser gates
+are recorded in state. Sensor credentials, users/audit/settings and all retained
+release/P1/P2 commitments remain required.
 
 [Baseline approval workspace](54-baseline-approval-workspace.md) adds the real
 MG-040/055/094 full-snapshot editor, explicit review, owner/peer annotations,

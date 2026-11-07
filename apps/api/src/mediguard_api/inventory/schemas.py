@@ -106,13 +106,17 @@ class DeviceArchive(RequestContract):
 class MappingFields(RequestContract):
     address: Address
     identity_confidence: IdentityConfidence
-    effective_from: Timestamp
+    effective_from: Timestamp | None = None
     effective_until: Timestamp | None = None
     rationale: Rationale
 
     @model_validator(mode="after")
     def interval(self) -> "MappingFields":
-        if self.effective_until is not None and self.effective_until <= self.effective_from:
+        if (
+            self.effective_until is not None
+            and self.effective_from is not None
+            and self.effective_until <= self.effective_from
+        ):
             raise ValueError("Effective end must follow its start")
         return self
 

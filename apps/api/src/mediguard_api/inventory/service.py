@@ -195,8 +195,11 @@ def append_revision(
     *,
     revision_id: UUID | None = None,
 ) -> MappingRevision:
-    if fields.effective_from < now:
+    start = fields.effective_from or now
+    if start < now:
         raise ApiError(422, "backdated_mapping", "Mapping start cannot precede server time")
+    if fields.effective_until is not None and fields.effective_until <= start:
+        raise ApiError(422, "invalid_mapping_interval", "Mapping end must follow its start")
     row = MappingRevision(
         id=revision_id or uuid4(),
         tenant_id=scope.tenant_id,
@@ -207,13 +210,13 @@ def append_revision(
             include={
                 "address",
                 "identity_confidence",
-                "effective_from",
                 "effective_until",
                 "rationale",
             }
         ),
         actor_user_id=actor_id,
         recorded_at=now,
+        effective_from=start,
     )
     session.add(row)
     session.flush()
@@ -232,7 +235,10 @@ def create_mapping(
     revision_id: UUID | None = None,
 ) -> DeviceMapping:
     lock_tenant(session, scope, write=True)
-    editable(find_device(session, scope, payload.device_id))
+    device = find_device(session, scope, payload.device_id)
+    editable(device)
+    if now < device.created_at:
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     find_segment(session, scope, payload.capture_segment_id)
     row = DeviceMapping(
         id=mapping_id or uuid4(),
@@ -262,7 +268,8 @@ def publish_mapping(
     lock_tenant(session, scope, write=True)
     mapping = find_mapping(session, scope, mapping_id)
     current_version(mapping.version, payload.version)
-    editable(find_device(session, scope, mapping.device_id))
+    device = find_device(session, scope, mapping.device_id)
+    editable(device)
     previous = session.scalar(
         select(MappingRevision).where(
             MappingRevision.tenant_id == scope.tenant_id,
@@ -272,6 +279,8 @@ def publish_mapping(
     )
     if previous is None:
         raise ApiError(503, "unavailable", "Mapping history is unavailable")
+    if now < max(device.created_at, mapping.created_at, previous.recorded_at):
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     mapping.version += 1
     revision = append_revision(session, scope, actor_id, mapping, payload, payload.state, now)
     record_change(session, scope, actor_id, request_id, "mapping.published", "mapping", mapping.id)

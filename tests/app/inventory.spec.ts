@@ -34,7 +34,12 @@ test("viewer reviews real inventory, baseline history and sensor visibility", as
     page.getByRole("button", { name: "Register device" }),
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Review DEV-PM-01" }).click();
-  await expect(page.getByText("Configured identity confidence:")).toBeVisible();
+  await expect(
+    page
+      .locator(".history-item")
+      .filter({ hasText: "v1 · active" })
+      .getByText("Configured identity confidence:"),
+  ).toContainText("high");
   await page
     .getByRole("button", { name: "Review baseline in this segment" })
     .click();

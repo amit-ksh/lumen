@@ -6,11 +6,15 @@ import {
   type Page,
 } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
 
 type Role = "admin" | "analyst" | "viewer";
 type Actor = { username: string; password: string };
 type Authority = { client: APIRequestContext; csrf: string };
-type WorkerFixtures = { authority: Authority };
+type WorkerFixtures = {
+  authority: Authority;
+  mappingDevice: Outputs["device_detail_api_v1_devices__device_id__get"];
+};
 type CaseFixtures = { isolatedActors: void };
 const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
@@ -19,6 +23,22 @@ const origin = "http://127.0.0.1:3100";
 const providers = new WeakMap<Page, (role: Role) => Promise<Actor>>();
 
 export const test = base.extend<CaseFixtures, WorkerFixtures>({
+  mappingDevice: [
+    async ({ authority }, use) => {
+      const created = await authority.client.post("/api/v1/devices", {
+        headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
+        data: {
+          asset_tag: "IDENTITY-" + crypto.randomUUID().toUpperCase(),
+          name: "Fictional static identity lab",
+          profile: "other",
+          description: "Owned synthetic browser identity fixture",
+        },
+      });
+      expect(created.status()).toBe(201);
+      await use(await created.json());
+    },
+    { scope: "worker" },
+  ],
   authority: [
     async ({}, use, info) => {
       const actor = accounts.authorities[info.project.name];

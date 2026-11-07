@@ -2168,11 +2168,8 @@ export interface components {
        * Format: uuid
        */
       device_id: string;
-      /**
-       * Effective From
-       * Format: date-time
-       */
-      effective_from: string;
+      /** Effective From */
+      effective_from?: string | null;
       /** Effective Until */
       effective_until?: string | null;
       identity_confidence: components["schemas"]["IdentityConfidence"];
@@ -2193,11 +2190,8 @@ export interface components {
        * Format: ipvanyaddress
        */
       address: string;
-      /**
-       * Effective From
-       * Format: date-time
-       */
-      effective_from: string;
+      /** Effective From */
+      effective_from?: string | null;
       /** Effective Until */
       effective_until?: string | null;
       identity_confidence: components["schemas"]["IdentityConfidence"];

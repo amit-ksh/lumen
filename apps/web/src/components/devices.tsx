@@ -315,7 +315,11 @@ function DeviceDetail({
             )}
           </section>
           <div className="detail-grid">
-            <MappingPanel deviceId={id} selectSegment={setSegment} />
+            <MappingPanel
+              deviceId={id}
+              selectSegment={setSegment}
+              archived={device.archived_at !== null}
+            />
             <BaselinePanel
               deviceId={id}
               segment={segment}

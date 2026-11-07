@@ -23,16 +23,28 @@ Role or active-state changes revoke sessions atomically with the audit event; th
 
 ## Devices and baselines
 
-Inventory server routes are implemented and verified in the [inventory checkpoint](34-inventory-and-static-identity.md). Baseline revision routes are implemented in the [baseline checkpoint](37-baseline-publication.md). Read-only observed peers remain planned and will come from ingestion; configured peers are not observations. Additional implemented inventory surfaces:
+Inventory server routes are implemented and verified in the [inventory checkpoint](34-inventory-and-static-identity.md). Baseline revision routes are implemented in the [baseline checkpoint](37-baseline-publication.md). Historically attributed observed peers are implemented under checkpoint52; configured peers remain separate from observations. Additional implemented inventory surfaces:
 
 - `GET/POST /api/v1/capture-segments`, `GET /api/v1/capture-segments/{id}`
 - `POST /api/v1/devices/{id}/archive` (inventory archive, never a device action)
 - `GET/POST /api/v1/device-mappings`, `GET /api/v1/device-mappings/{id}`
 - `GET/POST /api/v1/device-mappings/{id}/revisions` (immutable history; publication requires current version)
 
+[Checkpoint 55](55-static-identity-administration.md) and
+[ADR-0031](adr/ADR-0031-server-record-time-for-static-mappings.md) add omitted or
+null `effective_from` to mapping create/publication requests: resolve it to the
+same authoritative server record time persisted in the immutable revision.
+Responses remain concrete and unchanged. Explicit aware scheduling, no backdate,
+exclusive expiry, current version, stable binding, tenant/role/CSRF and atomic
+audit gates remain. Resolved invalid intervals return 422; regressed domain
+record clocks return 503 without a partial write. No new endpoint or migration.
+The browser reviews full mapping and immutable capture documentation, checks
+fresh scope and verifies acknowledgements against owned metadata/history. These
+write APIs have no operation receipts and uncertain outcomes never auto-retry.
+
 - `GET/POST /api/v1/devices`
 - `GET/PATCH /api/v1/devices/{device_id}`
-- `GET /api/v1/devices/{device_id}/peers` (planned observed metadata)
+- `GET /api/v1/devices/{device_id}/peers` (original retained observed metadata; checkpoint52)
 - `GET /api/v1/baselines` (bounded UUID cursor; optional device/segment filters)
 - `GET /api/v1/devices/{device_id}/baseline?capture_segment_id=UUID` (current effective context)
 - `GET /api/v1/devices/{device_id}/baseline/revisions?capture_segment_id=UUID` (bounded version cursor)
@@ -146,6 +158,6 @@ before displaying acknowledgement history. It does not add an idempotency
 receipt to baseline publication or retry uncertain requests. Current contract
 spelling, role/tenant/time/owner semantics and migration 0017 remain unchanged.
 
-Missing P0 surfaces are tracked by MG-090/MG-094: sensor-auth source-session registration, admin user lifecycle/session revocation, settings allowlist, mapping revisions/inventory archive, incident create/attach/reopen/assignment and baseline revision publish/retire. Use optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification GET is read-only; requesting a verification job uses POST. Ingestion implements indexed transactional outcomes from ADR-0009. Freeze exact spelling in generated OpenAPI during implementation.
+The original MG-090/MG-094 backend gaps are now implemented incrementally: reviewed source registration, user/session lifecycle, settings allowlist, mappings/archive, human incident lifecycle and baseline publication. Backend availability alone does not close their UI and full lifecycle acceptance. Remaining sensor credential/registry, user/audit/settings browser administration and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
 
 Every endpoint declares role and tenant scope. IDs are opaque; user-supplied IDs never confer access. Lists are paginated/capped. Mutations validate state transitions and write audit in same transaction where feasible. Ingestion response reports accepted/duplicate/rejected counts without echoing secrets/raw sensitive request. Use request IDs and safe error codes.

@@ -24,6 +24,7 @@
   font-size: 12px;
   overflow-wrap: anywhere;
 }
+.record-tags,
 .record-badges,
 .case-actions {
   display: flex;

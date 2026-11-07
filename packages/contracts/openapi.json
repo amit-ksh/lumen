@@ -3205,9 +3205,16 @@
             "type": "string"
           },
           "effective_from": {
-            "format": "date-time",
-            "title": "Effective From",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
           },
           "effective_until": {
             "anyOf": [
@@ -3234,7 +3241,6 @@
         "required": [
           "address",
           "identity_confidence",
-          "effective_from",
           "rationale",
           "device_id",
           "capture_segment_id"
@@ -3280,9 +3286,16 @@
             "type": "string"
           },
           "effective_from": {
-            "format": "date-time",
-            "title": "Effective From",
-            "type": "string"
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
           },
           "effective_until": {
             "anyOf": [
@@ -3318,7 +3331,6 @@
         "required": [
           "address",
           "identity_confidence",
-          "effective_from",
           "rationale",
           "version",
           "state"
