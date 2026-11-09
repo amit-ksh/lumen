@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+Sensor administration: [checkpoint56](56-sensor-administration-workspace.md),
+ADR-0032, `sensor.test.mts`, `sensors.spec.ts` and retained sensor API/constraint/
+proof regressions cover FR-002/003/004/017/018/019/020 and NFR-002/003/004/005/006/
+007/012. Scope/mode/interface remain immutable declarations; reviewed names and
+credential changes use current versions. One-time delivery stays out of caches,
+storage, URLs and logs; exact current owned metadata and session authority fence
+its display. Unknown writes require review without retry; old credentials fail
+actual machine requests after rotation/revoke. Contact lineage and original
+identity remain separate from coverage. Finite actual gate evidence belongs in
+state; remaining user/audit/settings and full release acceptance remain open.
+
 Static identity administration: [checkpoint 55](55-static-identity-administration.md),
 ADR-0031, `test_mapping_record_time.py`, expanded inventory/wire contracts,
 `identity.test.mts` and `identity.spec.ts` extend FR-001/008/014/017/018/019/020

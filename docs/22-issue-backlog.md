@@ -1,6 +1,12 @@
 # 22 — Implementation Issue Backlog
 
-Current increment: [checkpoint 55](55-static-identity-administration.md) adds
+Current increment: [checkpoint56](56-sensor-administration-workspace.md) adds
+MG-024/025/026/052/094 sensor registry/detail and reviewed registration/name/token
+lifecycle. Current evidence is in state; next is user/audit/settings administration
+(MG-020/021/052/056/094), then retained native/scenario/release work. Earlier
+checkpoint next-work lists remain historical; no feature or sprint is closed here.
+
+Previous increment: [checkpoint 55](55-static-identity-administration.md) adds
 MG-023/052/094 static identity/capture administration and ADR-0031 immediate
 server-record-time approvals. Current verification is recorded in state; full
 application acceptance remains open. Next ready: MG-024/025/026/056 sensor

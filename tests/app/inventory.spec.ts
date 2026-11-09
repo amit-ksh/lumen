@@ -57,7 +57,17 @@ test("viewer reviews real inventory, baseline history and sensor visibility", as
   await expect(
     page.getByRole("heading", { name: "Replay Sensor 01" }),
   ).toBeVisible();
-  await expect(page.getByText("Stale contact", { exact: true })).toBeVisible();
+  await expect(
+    page
+      .getByRole("article")
+      .filter({
+        has: page.getByRole("heading", {
+          name: "Replay Sensor 01",
+          exact: true,
+        }),
+      })
+      .getByText("Stale contact", { exact: true }),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Sign in to your workspace" }),

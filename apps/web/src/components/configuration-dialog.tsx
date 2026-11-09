@@ -32,11 +32,13 @@ export function ConfigurationDialog({
   close,
   reconcile,
   children,
+  description = "Synthetic lab metadata only. Scope documentation and static approvals do not establish capture coverage or hardware identity.",
 }: {
   title: string;
   close: () => void;
   reconcile: () => void;
   children: ReactNode;
+  description?: string;
 }) {
   const element = useRef<HTMLDialogElement>(null);
   const locked = useRef(false),
@@ -82,10 +84,7 @@ export function ConfigurationDialog({
     >
       <p className="eyebrow">Administrator configuration</p>
       <h2 id={heading}>{title}</h2>
-      <p>
-        Synthetic lab metadata only. Scope documentation and static approvals do
-        not establish capture coverage or hardware identity.
-      </p>
+      <p>{description}</p>
       <ConfigurationContext.Provider value={gate}>
         {children}
       </ConfigurationContext.Provider>
@@ -162,19 +161,21 @@ export function ConfigurationConsent({
   label,
   edit,
   gate,
+  approvalLabel = "I approve this scope, configuration and timing.",
 }: {
   pending: boolean;
   error: unknown;
   label: string;
   edit: () => void;
   gate: ConfigurationGate;
+  approvalLabel?: string;
 }) {
   return (
     <>
       {!!error && <ActionError error={error} />}
       <label className="radio-choice">
-        <input type="checkbox" required disabled={pending || !!error} />I
-        approve this scope, configuration and timing.
+        <input type="checkbox" required disabled={pending || !!error} />
+        {approvalLabel}
       </label>
       <div className="dialog-actions">
         <button

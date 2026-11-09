@@ -1,6 +1,16 @@
 # Developer environment and verification
 
-Current head is `0016_investigation_workflow`, with human/manual APIs under
+Current developer schema is **0017_monitoring_reads**, from
+[checkpoint52](52-monitoring-read-dependencies.md); the later UI checkpoints
+require no migration. Sensor administration is under
+[checkpoint56](56-sensor-administration-workspace.md). The 9 November continuation
+started the two existing MediGuard DB containers and restored owned hidden API/
+worker/web processes without resetting, reseeding or changing normal credentials.
+All 13 doctor/service checks pass. Consult state and actual process liveness
+before acting on recorded IDs. Earlier schema and service paragraphs below are
+historical evidence, not instructions to downgrade or run an obsolete migration.
+
+Checkpoint51 head was `0016_investigation_workflow`, with human/manual APIs under
 [checkpoint 51](51-human-investigation-workflow.md). Stop the old API and
 continuous worker before explicit `db-migrate`; restart both after upgrade,
 since workers now register typed workflow handles transactionally. No automatic

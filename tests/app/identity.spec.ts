@@ -19,7 +19,12 @@ async function headers(page: Page) {
 }
 async function signIn(page: Page, role: string) {
   const actor = await actorFor(page, role);
+  // Model a user opening the tab. Hidden tabs intentionally defer session restore.
+  await page.bringToFront();
   await page.goto("/");
+  await expect
+    .poll(() => page.evaluate(() => document.visibilityState))
+    .toBe("visible");
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);

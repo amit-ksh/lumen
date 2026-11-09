@@ -58,3 +58,13 @@ coverage or hardware identity. Fresh validation reads are isolated from the
 parent resource cache so opening an editor cannot unmount it. Unknown writes
 require current record review; there is no automatic retry. Existing light
 Hugeicons surfaces/tokens and original references remain.
+
+Sensor registry/detail and administration are implemented under
+[checkpoint56](56-sensor-administration-workspace.md). Contact reason, receipt
+sequence, credential status, declared immutable scope/mode/interface and reported
+diagnostics have separate labels. Registration/name/credential changes require
+full review and consent. One-time delivery is initially masked, explicitly
+revealed/copied/discarded, and cleared on session transitions. Displaying it
+requires exact current registry confirmation; uncertain writes never replay.
+The browser sends no heartbeat to validate delivery. Light Hugeicons styling,
+viewport bounds, keyboard focus and safe text remain required acceptance gates.

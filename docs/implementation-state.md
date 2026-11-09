@@ -1,10 +1,79 @@
 # Implementation state and continuation handoff
 
-Updated: 7 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
+Updated: 9 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: static identity administration locally verified
+## Current checkpoint: sensor administration locally verified
+
+MG-024/025/026/052/094 is implemented under
+[checkpoint 56](56-sensor-administration-workspace.md) and ADR-0032, based on
+**9783dd6**. The associated checkpoint commit contains this increment. Actual
+sensor registry/detail and reviewed registration/name/rotation/revoke forms use
+existing APIs. Raw one-time delivery stays only in its owning modal, outside
+caches/storage/URLs/logs; current tenant/session and exact owned registry version/
+binding fence display. Explicit reveal/copy/discard and session clearing retain
+no retrieval path. Unknown writes require review without automatic retry.
+Declared scope/modes/diagnostics and contact remain separate from coverage.
+
+Actual final full application run: **104 passed in 6.9m**, zero retries,
+`artifacts/sensor-ui-app-final.log`, driver7146 completed and owned resources
+cleaned. All prior 76 cases remain, 28 sensor cases added. Includes actual machine
+authentication/old-token rejection and original duplicate receipt preservation,
+no-op rename/revoke, scope paging, declared replay/live with zero contact, read/
+acknowledgement/conflict/lost-response failures, recovery rotation, authority/
+cross-tab delivery clearing, absent browser storage, clipboard success/failure,
+safe text, exact discard focus, keyboard/Axe/viewport checks. Six visually reviewed
+masked/synthetic screenshots are in `artifacts/sensor-ui-accepted-visuals`.
+No raw token appears in explicit screenshots; clipboard tests use a page-local
+delegate. Existing independent prototype/native transport: **8 passed in 12.0s**,
+driver35531 terminal0, `artifacts/sensor-ui-browser-transport.log`.
+
+Current gates: **161 client tests** (31 new), final lint and application test types;
+**62 sensor API/constraint/proof cases passed in 85.42s**, including real PostgreSQL
+authority/token/contact/rollback evidence, driver29672 terminal0,
+`artifacts/sensor-ui-backend-resumed.log`. Python lint/format **201 files** and
+strict mypy **118 sources** pass. Both locked dependency audits report no known
+vulnerabilities. Final production build and API drift/prototype checks pass (driver73295
+terminal0, `artifacts/sensor-ui-web-build-final.log`); accepted formatting passes
+and all 13 doctor checks pass (`artifacts/sensor-ui-doctor-accepted.log`). The
+accepted-source secret scan passed: **477 text files / zero findings**
+(`artifacts/sensor-ui-secrets-accepted.log`, driver33762 terminal0). Git diff confirms 188 protected backend/
+contract/migration/fixture/lock/transport/test-producer files unchanged. All 476
+prior source entries remain in the 483-entry inventory. API stays 64 operations /
+55 browser operations, schema0017 unchanged. Full960 backend evidence below is
+CP55's result, not a fresh full run for this UI-only increment.
+
+Observed diagnostics are retained in checkpoint56: initial sensor18 pass/6 fail
+from a wrapping textarea label; explicit label/id fixes exact naming. Automatic
+failure contexts contained owned disposable tokens; six were sanitized and the
+real discard/readonly teardown prevents future retained delivery. No user or
+provider credential was read. Corrected run22 pass/2 fail was a synthetic component
+version violating the existing leading-digit contract; typed fixture corrected.
+An expanded run stopped at38 cases during the gap. Resumed run103 pass/1 fail in
+8.7m had one retained identity role-transition timeout on session checking. The
+helper now explicitly foregrounds/checks visibility; **6 repeated role journeys
+pass in45.3s**, driver91780 terminal0, preserving production auth behavior. This
+is not a claim of a production auth fix. A separate E2E discard-focus reproduction
+failed2/2; focusing the result heading on token removal fixes it and final104
+verifies it. No schema, production limits, retries or authority assertion weakened.
+
+On 9 November, existing MediGuard DB containers and owned normal API/worker/web
+were restored without reset/reseed. After the review-service interruption the
+old normal process IDs were absent; restored only the stopped services. Current
+launchers: API30500, worker1248, web24700
+(`artifacts/sensor-ui-final-native-pids.json`); recheck actual liveness before
+acting. All 13 doctor checks pass. Earlier IDs below are historical. Two approval-review quota errors delayed operations; rejected commands
+were not executed/bypassed, and normal review later resumed.
+
+Next ready: **MG-020/021/052/056/094** user/audit/settings administration.
+All native lifecycle/scenario/capacity/restore/release and retained P1/P2 work
+remain required. Existing MG-107 image, payload authorization, provider/key and
+production gates persist; AI stays off. No cable/global/OpenAI credential,
+provider request, real traffic, packet payload, clinical action, push or deployment
+was used. This is not full sprint, CP8/9 or application acceptance.
+
+## Previous checkpoint: static identity administration locally verified
 
 MG-023/052/094 is implemented under [checkpoint55](55-static-identity-administration.md)
 and ADR-0031, based on **c1c96c7**. The associated Git checkpoint contains this

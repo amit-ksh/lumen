@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 61 current operations are classified; the browser transport contains the 52 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 64 current operations are classified; the browser transport contains the 55 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -54,6 +54,14 @@ write APIs have no operation receipts and uncertain outcomes never auto-retry.
 Baseline publication replaces conceptual direct peer PATCH/DELETE with immutable complete snapshots under ADR-0016. `expected_version` is zero initially, then the current publication version; owner/rationale/effective times, explicit peer/service arrays (maximum 100 each) and state are validated. Body size is capped at 256 KiB; header/history/list pages at 100. Active empty policy is explicit, while missing/retired/expired context is a gap. All roles read approved configuration, only admin publishes with Origin/CSRF and the shared mutation budget. No HTTP backdating, approval-actor/tenant override or historical mutation is offered. UI draft editing still needs implementation.
 
 ## Sensors and ingestion
+
+The existing registry/token routes power the actual
+[sensor administration workspace](56-sensor-administration-workspace.md) under
+ADR-0032. Full scope/name/version review precedes mutations. Exact current owned
+metadata is read before one-time delivery; raw tokens never enter list/detail
+caches or browser storage. Lost responses require metadata review and explicit
+new rotation. These routes have no operation receipt and are never auto-retried.
+No endpoint, generated schema, heartbeat predicate or migration changed here.
 
 Registry/token/heartbeat routes are implemented in the [sensor checkpoint](35-sensor-credentials-and-heartbeat.md). Reviewed source/ingestion/completion routes are implemented in checkpoints [40](40-reviewed-source-sessions.md), [42](42-durable-metadata-ingestion.md) and [43](43-source-completion-watermarks.md); native/live registration remains gated. Added `GET/PATCH /api/v1/sensors/{sensor_id}`. Registry mutations require admin session/Origin/CSRF; rotate/revoke require current version and rationale. Heartbeat requires the separate sensor bearer and per-sensor UUID nonce, returning only a post-commit accepted/duplicate receipt. Contact summaries do not establish capture coverage.
 

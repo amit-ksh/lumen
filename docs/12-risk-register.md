@@ -212,3 +212,17 @@ is not measured identity; scope documentation is not verified traffic coverage.
 Finite synthetic tests do not prove clock trust, approval correctness, privileged
 DB integrity, production capacity, clinical safety or independent assurance.
 All image/payload/provider/production and remaining release gates persist.
+
+Sensor workspace update: R-003/R-005/R-006/R-014/R-016/R-019/R-022/R-024/R-026/
+R-027 remain **open**. [Checkpoint56](56-sensor-administration-workspace.md) and
+ADR-0032 require reviewed current-version admin mutations, exact owned metadata
+acknowledgements and ephemeral one-time token delivery. Raw tokens do not enter
+application query caches, storage, URLs or logs. Reveal/copy is explicit; closing,
+discard and session transitions remove the app view. Clipboard is outside app
+state and is not automatically erased. Lost/corrupt/concurrent responses require
+current record review, never automatic replay. Tokens are opaque to the browser;
+shape/registry checks do not validate their signature or fabricate contact.
+Declared modes/diagnostics are not measured coverage or medical-device health.
+Finite synthetic tests do not prove browser-memory erasure, deployed TLS, managed
+key operations, clinical safety or independent assurance. Existing image/payload/
+provider/production and all retained release gates remain required.
