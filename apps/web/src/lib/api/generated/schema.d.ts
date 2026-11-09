@@ -85,6 +85,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/audit-events": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Events */
+    get: operations["audit_events_api_v1_audit_events_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/audit-events/{event_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Event Detail */
+    get: operations["audit_event_detail_api_v1_audit_events__event_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/audit/verify": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Verification */
+    get: operations["audit_verification_api_v1_audit_verify_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/auth/login": {
     parameters: {
       query?: never;
@@ -1029,6 +1080,152 @@ export interface components {
       operation_id: string;
       /** Rationale */
       rationale: string;
+    };
+    /** AuditEventView */
+    AuditEventView: {
+      /**
+       * Action
+       * @enum {string}
+       */
+      action:
+        | "tenant.created"
+        | "user.created"
+        | "user.updated"
+        | "user.deactivated"
+        | "auth.login"
+        | "auth.logout"
+        | "session.revoked"
+        | "session.rotated"
+        | "sensor.created"
+        | "sensor.updated"
+        | "sensor.gap_opened"
+        | "sensor.gap_recovered"
+        | "sensor.token_rotated"
+        | "sensor.token_revoked"
+        | "source.registered"
+        | "source.completed"
+        | "source.windows_finalized"
+        | "ingest.recorded"
+        | "device.created"
+        | "device.updated"
+        | "device.archived"
+        | "segment.created"
+        | "mapping.created"
+        | "mapping.published"
+        | "baseline.published"
+        | "baseline.retired"
+        | "incident.created"
+        | "alert.created"
+        | "alert.evidence_added"
+        | "incident.alert_linked"
+        | "incident.note_added"
+        | "incident.status_changed"
+        | "incident.reopened"
+        | "incident.assigned"
+        | "audit.verified";
+      /** Actor Id */
+      actor_id: string | null;
+      /**
+       * Actor Type
+       * @enum {string}
+       */
+      actor_type: "user" | "system";
+      /**
+       * Encoding Version
+       * @constant
+       */
+      encoding_version: 1;
+      /** Entry Hash */
+      entry_hash: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      metadata: components["schemas"]["AuditMetadataView"];
+      /**
+       * Occurred At
+       * Format: date-time
+       */
+      occurred_at: string;
+      /** Previous Hash */
+      previous_hash: string;
+      /**
+       * Request Id
+       * Format: uuid
+       */
+      request_id: string;
+      /**
+       * Resource Id
+       * Format: uuid
+       */
+      resource_id: string;
+      /**
+       * Resource Type
+       * @enum {string}
+       */
+      resource_type:
+        | "tenant"
+        | "user"
+        | "session"
+        | "sensor"
+        | "sensor_gap_episode"
+        | "source_session"
+        | "source_completion"
+        | "ingest_batch"
+        | "device"
+        | "segment"
+        | "mapping"
+        | "baseline"
+        | "incident"
+        | "network_incident"
+        | "sensor_incident"
+        | "manual_incident"
+        | "alert"
+        | "audit";
+      /** Sequence */
+      sequence: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** AuditMetadataView */
+    AuditMetadataView: {
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule";
+    };
+    /** AuditPage */
+    AuditPage: {
+      /** Items */
+      items: components["schemas"]["AuditEventView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
     };
     /** BaselineContext */
     BaselineContext: {
@@ -2043,6 +2240,44 @@ export interface components {
       /** Under Review */
       under_review: string;
     };
+    /** IncompleteAudit */
+    IncompleteAudit: {
+      /**
+       * Assurance
+       * @default local_chain_only
+       * @constant
+       */
+      assurance: "local_chain_only";
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      /** Checked Count */
+      checked_count: number;
+      /**
+       * Failure Code
+       * @default verification_limit
+       * @constant
+       */
+      failure_code: "verification_limit";
+      /** Head Hash */
+      head_hash: string;
+      /** Head Sequence */
+      head_sequence: string;
+      /** Max Entries */
+      max_entries: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      status: "incomplete";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
     /** IngestRequest */
     IngestRequest: {
       /**
@@ -2070,6 +2305,43 @@ export interface components {
       stable_record_key: string;
       /** Zeek Json */
       zeek_json: string;
+    };
+    /** InvalidAudit */
+    InvalidAudit: {
+      /**
+       * Assurance
+       * @default local_chain_only
+       * @constant
+       */
+      assurance: "local_chain_only";
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      /** Checked Count */
+      checked_count: number;
+      /**
+       * Failure Code
+       * @enum {string}
+       */
+      failure_code: "sequence_gap" | "hash_mismatch" | "head_mismatch";
+      /** Head Hash */
+      head_hash: string;
+      /** Head Sequence */
+      head_sequence: string;
+      /** Max Entries */
+      max_entries: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      status: "invalid";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** InventoryTotals */
     InventoryTotals: {
@@ -3320,6 +3592,40 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** VerifiedAudit */
+    VerifiedAudit: {
+      /**
+       * Assurance
+       * @default local_chain_only
+       * @constant
+       */
+      assurance: "local_chain_only";
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      /** Checked Count */
+      checked_count: number;
+      /** Failure Code */
+      failure_code: null;
+      /** Head Hash */
+      head_hash: string;
+      /** Head Sequence */
+      head_sequence: string;
+      /** Max Entries */
+      max_entries: number;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      status: "verified";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
     /** RevisionPage */
     mediguard_api__baselines__schemas__RevisionPage: {
       /** Items */
@@ -3932,6 +4238,409 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["IncidentPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_events_api_v1_audit_events_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        after?: string | null;
+        action?:
+          | (
+              | "tenant.created"
+              | "user.created"
+              | "user.updated"
+              | "user.deactivated"
+              | "auth.login"
+              | "auth.logout"
+              | "session.revoked"
+              | "session.rotated"
+              | "sensor.created"
+              | "sensor.updated"
+              | "sensor.gap_opened"
+              | "sensor.gap_recovered"
+              | "sensor.token_rotated"
+              | "sensor.token_revoked"
+              | "source.registered"
+              | "source.completed"
+              | "source.windows_finalized"
+              | "ingest.recorded"
+              | "device.created"
+              | "device.updated"
+              | "device.archived"
+              | "segment.created"
+              | "mapping.created"
+              | "mapping.published"
+              | "baseline.published"
+              | "baseline.retired"
+              | "incident.created"
+              | "alert.created"
+              | "alert.evidence_added"
+              | "incident.alert_linked"
+              | "incident.note_added"
+              | "incident.status_changed"
+              | "incident.reopened"
+              | "incident.assigned"
+              | "audit.verified"
+            )
+          | null;
+        resource_type?:
+          | (
+              | "tenant"
+              | "user"
+              | "session"
+              | "sensor"
+              | "sensor_gap_episode"
+              | "source_session"
+              | "source_completion"
+              | "ingest_batch"
+              | "device"
+              | "segment"
+              | "mapping"
+              | "baseline"
+              | "incident"
+              | "network_incident"
+              | "sensor_incident"
+              | "manual_incident"
+              | "alert"
+              | "audit"
+            )
+          | null;
+        resource_id?: string | null;
+        actor_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_event_detail_api_v1_audit_events__event_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        event_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEventView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_verification_api_v1_audit_verify_get: {
+    parameters: {
+      query?: {
+        max_entries?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["VerifiedAudit"]
+            | components["schemas"]["InvalidAudit"]
+            | components["schemas"]["IncompleteAudit"];
         };
       };
       /** @description Bad Request */

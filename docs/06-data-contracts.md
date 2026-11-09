@@ -111,6 +111,15 @@ Statuses: `open`, `under_review`, `resolved`. Notes are separate immutable recor
 
 ## Audit event contract
 
+The selected admin HTTP projection and read-only verification are defined in
+[checkpoint 58](58-audit-read-and-verification-api.md) / ADR-0034. Sequences and
+heads are exact decimal strings; minimized metadata fields are explicitly
+required. Signed pages descend by tenant sequence. Verification variants
+distinguish verified, invalid and incomplete at the observed locked head; a
+limit cannot become success or a tampering claim. Missing head preserves
+unavailable authentication. Existing canonical encoding and append transactions
+are unchanged; consistent privileged rewrites require independent anchoring.
+
 `id`, `tenant_id`, `sequence`, `actor_type`, optional `actor_id`, `action`, `resource_type`, `resource_id`, `occurred_at`, `request_id`, redacted metadata, `previous_hash`, `entry_hash`.
 
 Canonicalize hash input (stable JSON order, UTF-8 and documented timestamp serialization). A chain is tamper-evident for application-level modification, not tamper-proof against a privileged database rewrite. External/WORM anchoring is later work.

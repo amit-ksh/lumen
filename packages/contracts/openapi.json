@@ -423,6 +423,250 @@
         "title": "Attach",
         "type": "object"
       },
+      "AuditEventView": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "tenant.created",
+              "user.created",
+              "user.updated",
+              "user.deactivated",
+              "auth.login",
+              "auth.logout",
+              "session.revoked",
+              "session.rotated",
+              "sensor.created",
+              "sensor.updated",
+              "sensor.gap_opened",
+              "sensor.gap_recovered",
+              "sensor.token_rotated",
+              "sensor.token_revoked",
+              "source.registered",
+              "source.completed",
+              "source.windows_finalized",
+              "ingest.recorded",
+              "device.created",
+              "device.updated",
+              "device.archived",
+              "segment.created",
+              "mapping.created",
+              "mapping.published",
+              "baseline.published",
+              "baseline.retired",
+              "incident.created",
+              "alert.created",
+              "alert.evidence_added",
+              "incident.alert_linked",
+              "incident.note_added",
+              "incident.status_changed",
+              "incident.reopened",
+              "incident.assigned",
+              "audit.verified"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "actor_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actor Id"
+          },
+          "actor_type": {
+            "enum": [
+              "user",
+              "system"
+            ],
+            "title": "Actor Type",
+            "type": "string"
+          },
+          "encoding_version": {
+            "const": 1,
+            "title": "Encoding Version",
+            "type": "integer"
+          },
+          "entry_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Entry Hash",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/AuditMetadataView"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "title": "Occurred At",
+            "type": "string"
+          },
+          "previous_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Previous Hash",
+            "type": "string"
+          },
+          "request_id": {
+            "format": "uuid",
+            "title": "Request Id",
+            "type": "string"
+          },
+          "resource_id": {
+            "format": "uuid",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_type": {
+            "enum": [
+              "tenant",
+              "user",
+              "session",
+              "sensor",
+              "sensor_gap_episode",
+              "source_session",
+              "source_completion",
+              "ingest_batch",
+              "device",
+              "segment",
+              "mapping",
+              "baseline",
+              "incident",
+              "network_incident",
+              "sensor_incident",
+              "manual_incident",
+              "alert",
+              "audit"
+            ],
+            "title": "Resource Type",
+            "type": "string"
+          },
+          "sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Sequence",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "sequence",
+          "encoding_version",
+          "actor_type",
+          "actor_id",
+          "action",
+          "resource_type",
+          "resource_id",
+          "occurred_at",
+          "request_id",
+          "metadata",
+          "previous_hash",
+          "entry_hash"
+        ],
+        "title": "AuditEventView",
+        "type": "object"
+      },
+      "AuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code"
+        ],
+        "title": "AuditMetadataView",
+        "type": "object"
+      },
+      "AuditPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AuditEventView"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "AuditPage",
+        "type": "object"
+      },
       "BaselineContext": {
         "properties": {
           "baseline_id": {
@@ -2907,6 +3151,78 @@
         "title": "IncidentTotals",
         "type": "object"
       },
+      "IncompleteAudit": {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "local_chain_only",
+            "default": "local_chain_only",
+            "title": "Assurance",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "checked_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Checked Count",
+            "type": "integer"
+          },
+          "failure_code": {
+            "const": "verification_limit",
+            "default": "verification_limit",
+            "title": "Failure Code",
+            "type": "string"
+          },
+          "head_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Head Hash",
+            "type": "string"
+          },
+          "head_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Head Sequence",
+            "type": "string"
+          },
+          "max_entries": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "status": {
+            "const": "incomplete",
+            "default": "incomplete",
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "checked_at",
+          "checked_count",
+          "max_entries",
+          "head_sequence",
+          "head_hash",
+          "assurance",
+          "status",
+          "failure_code"
+        ],
+        "title": "IncompleteAudit",
+        "type": "object"
+      },
       "IngestRequest": {
         "additionalProperties": false,
         "properties": {
@@ -2966,6 +3282,81 @@
           "zeek_json"
         ],
         "title": "IngestRow",
+        "type": "object"
+      },
+      "InvalidAudit": {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "local_chain_only",
+            "default": "local_chain_only",
+            "title": "Assurance",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "checked_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Checked Count",
+            "type": "integer"
+          },
+          "failure_code": {
+            "enum": [
+              "sequence_gap",
+              "hash_mismatch",
+              "head_mismatch"
+            ],
+            "title": "Failure Code",
+            "type": "string"
+          },
+          "head_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Head Hash",
+            "type": "string"
+          },
+          "head_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Head Sequence",
+            "type": "string"
+          },
+          "max_entries": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "status": {
+            "const": "invalid",
+            "default": "invalid",
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "checked_at",
+          "checked_count",
+          "max_entries",
+          "head_sequence",
+          "head_hash",
+          "assurance",
+          "status",
+          "failure_code"
+        ],
+        "title": "InvalidAudit",
         "type": "object"
       },
       "InventoryTotals": {
@@ -5700,6 +6091,76 @@
         "title": "UserView",
         "type": "object"
       },
+      "VerifiedAudit": {
+        "additionalProperties": false,
+        "properties": {
+          "assurance": {
+            "const": "local_chain_only",
+            "default": "local_chain_only",
+            "title": "Assurance",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "checked_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Checked Count",
+            "type": "integer"
+          },
+          "failure_code": {
+            "title": "Failure Code",
+            "type": "null"
+          },
+          "head_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Head Hash",
+            "type": "string"
+          },
+          "head_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Head Sequence",
+            "type": "string"
+          },
+          "max_entries": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "status": {
+            "const": "verified",
+            "default": "verified",
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "checked_at",
+          "checked_count",
+          "max_entries",
+          "head_sequence",
+          "head_hash",
+          "assurance",
+          "status",
+          "failure_code"
+        ],
+        "title": "VerifiedAudit",
+        "type": "object"
+      },
       "mediguard_api__baselines__schemas__RevisionPage": {
         "properties": {
           "items": {
@@ -6947,6 +7408,585 @@
         "summary": "Alert Incidents",
         "tags": [
           "investigation evidence"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit-events": {
+      "get": {
+        "operationId": "audit_events_api_v1_audit_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "action",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tenant.created",
+                    "user.created",
+                    "user.updated",
+                    "user.deactivated",
+                    "auth.login",
+                    "auth.logout",
+                    "session.revoked",
+                    "session.rotated",
+                    "sensor.created",
+                    "sensor.updated",
+                    "sensor.gap_opened",
+                    "sensor.gap_recovered",
+                    "sensor.token_rotated",
+                    "sensor.token_revoked",
+                    "source.registered",
+                    "source.completed",
+                    "source.windows_finalized",
+                    "ingest.recorded",
+                    "device.created",
+                    "device.updated",
+                    "device.archived",
+                    "segment.created",
+                    "mapping.created",
+                    "mapping.published",
+                    "baseline.published",
+                    "baseline.retired",
+                    "incident.created",
+                    "alert.created",
+                    "alert.evidence_added",
+                    "incident.alert_linked",
+                    "incident.note_added",
+                    "incident.status_changed",
+                    "incident.reopened",
+                    "incident.assigned",
+                    "audit.verified"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Action"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "tenant",
+                    "user",
+                    "session",
+                    "sensor",
+                    "sensor_gap_episode",
+                    "source_session",
+                    "source_completion",
+                    "ingest_batch",
+                    "device",
+                    "segment",
+                    "mapping",
+                    "baseline",
+                    "incident",
+                    "network_incident",
+                    "sensor_incident",
+                    "manual_incident",
+                    "alert",
+                    "audit"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Type"
+            }
+          },
+          {
+            "in": "query",
+            "name": "resource_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Resource Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "actor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Actor Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Events",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit-events/{event_id}": {
+      "get": {
+        "operationId": "audit_event_detail_api_v1_audit_events__event_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEventView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Event Detail",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/verify": {
+      "get": {
+        "operationId": "audit_verification_api_v1_audit_verify_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "max_entries",
+            "required": false,
+            "schema": {
+              "default": 10000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Max Entries",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "incomplete": "#/components/schemas/IncompleteAudit",
+                      "invalid": "#/components/schemas/InvalidAudit",
+                      "verified": "#/components/schemas/VerifiedAudit"
+                    },
+                    "propertyName": "status"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/VerifiedAudit"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InvalidAudit"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IncompleteAudit"
+                    }
+                  ],
+                  "title": "Response Audit Verification Api V1 Audit Verify Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Verification",
+        "tags": [
+          "audit"
         ],
         "x-mediguard-client": {
           "browser": true,

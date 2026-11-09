@@ -1,5 +1,17 @@
 # Traceability Matrix
 
+Audit HTTP dependencies: [checkpoint 58](58-audit-read-and-verification-api.md),
+ADR-0034, `test_audit_api.py`, `test_audit_boundaries.py`, `test_audit_contracts.py`,
+`test_browser_wire_contracts.py` and client transport cases extend FR-018/019/020
+and NFR-003/004/005/006/010/012. Real HTTP/PostgreSQL checks cover admin/current
+session, foreign IDs/filters/cursors, exact sequence text, paging under appends,
+redacted projections, modified/gapped/mismatched history, incomplete limits,
+read-only behavior, shared/rate/deadline boundaries and concurrent head locks.
+Consistent privileged rewrite is explicitly only local assurance. A missing
+head retains unavailable authentication. Read deadlines precede authorization
+locks; complete existing auth/browser regression is required. Final actual
+results are in state; real audit UI and all retained work remain.
+
 User administration: [checkpoint57](57-user-administration-workspace.md),
 ADR-0033, `user.test.mts`, `users.spec.ts` and retained auth API/boundary cases
 extend FR-017/018/019/020 and NFR-002/003/004/005/006/007/012. Typed one-submit

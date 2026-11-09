@@ -750,3 +750,168 @@ test("port filters accept both bounds and reject coercion before any transport",
   }
   assert.equal(fake.calls.length, 1);
 });
+
+function auditEvent() {
+  return {
+    id,
+    tenant_id: id,
+    sequence: "9007199254741009",
+    encoding_version: 1,
+    actor_type: "system",
+    actor_id: null,
+    action: "tenant.created",
+    resource_type: "tenant",
+    resource_id: id,
+    occurred_at: "2026-11-09T00:00:00.123456Z",
+    request_id: id,
+    metadata: {
+      outcome: "success",
+      fields_changed: [],
+      reason_code: "synthetic_test",
+    },
+    previous_hash: "0".repeat(64),
+    entry_hash: "a".repeat(64),
+  };
+}
+function auditVerification() {
+  return {
+    status: "verified",
+    failure_code: null,
+    tenant_id: id,
+    checked_at: "2026-11-09T00:00:00.123456Z",
+    checked_count: 1,
+    max_entries: 10000,
+    head_sequence: "1",
+    head_hash: "a".repeat(64),
+    assurance: "local_chain_only",
+  };
+}
+
+test("audit reads retain exact sequence text, minimized metadata and scoped query encoding", async () => {
+  const row = auditEvent();
+  const fake = fakeFetch((_, __, index) =>
+    json(index ? row : { items: [row], next_cursor: null }),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  const page = await api.request("audit_events_api_v1_audit_events_get", {
+    query: {
+      limit: 1,
+      action: "tenant.created",
+      resource_type: "tenant",
+      resource_id: id,
+      actor_id: id,
+    },
+  });
+  const detail = await api.request(
+    "audit_event_detail_api_v1_audit_events__event_id__get",
+    {
+      path: { event_id: id },
+    },
+  );
+  assert.equal(page.items[0].sequence, "9007199254741009");
+  assert.equal(detail.sequence, row.sequence);
+  assert.equal(detail.occurred_at, row.occurred_at);
+  assert.deepEqual(detail.metadata, row.metadata);
+  assert.equal(
+    new URL(
+      fake.calls[0].url,
+      "https://mediguard.example.test",
+    ).searchParams.get("actor_id"),
+    id,
+  );
+  assert.equal(
+    new Headers(fake.calls[0].init.headers).has("X-CSRF-Token"),
+    false,
+  );
+});
+
+for (const response of [
+  auditVerification(),
+  {
+    ...auditVerification(),
+    status: "invalid",
+    failure_code: "hash_mismatch",
+    checked_count: 0,
+  },
+  {
+    ...auditVerification(),
+    status: "incomplete",
+    failure_code: "verification_limit",
+    checked_count: 0,
+    head_sequence: "9223372036854775807",
+  },
+]) {
+  test("audit verification keeps verified, invalid and incomplete results distinct", async () => {
+    const api = new BrowserApi({
+      fetch: fakeFetch(() => json(response)).fetcher,
+    });
+    const result = await api.request(
+      "audit_verification_api_v1_audit_verify_get",
+      {},
+    );
+    assert.equal(result.status, response.status);
+    assert.equal(result.head_sequence, response.head_sequence);
+    assert.equal(result.failure_code, response.failure_code);
+    assert.equal(result.assurance, "local_chain_only");
+  });
+}
+
+for (const metadata of [
+  { fields_changed: [], reason_code: "synthetic_test" },
+  { outcome: "success", reason_code: "synthetic_test" },
+  { outcome: "success", fields_changed: [] },
+  { ...auditEvent().metadata, raw_request: "untrusted-private-metadata" },
+]) {
+  test("audit records reject missing minimized facts and raw request metadata", async () => {
+    const fake = fakeFetch(() => json({ ...auditEvent(), metadata }));
+    await assert.rejects(
+      new BrowserApi({ fetch: fake.fetcher }).request(
+        "audit_event_detail_api_v1_audit_events__event_id__get",
+        { path: { event_id: id } },
+      ),
+      failure("invalid_response"),
+    );
+  });
+}
+
+for (const changes of [
+  { status: "verified", failure_code: "hash_mismatch" },
+  { status: "invalid", failure_code: "verification_limit" },
+  { status: "incomplete", failure_code: null },
+  { status: "tamper_proof" },
+  { head_sequence: 9007199254741009 },
+  { head_hash: null },
+  { assurance: "independently_anchored" },
+  { raw_request: "untrusted-private-metadata" },
+]) {
+  test("audit verification rejects contradictory variants, rounded positions and stronger assurance", async () => {
+    const fake = fakeFetch(() => json({ ...auditVerification(), ...changes }));
+    await assert.rejects(
+      new BrowserApi({ fetch: fake.fetcher }).request(
+        "audit_verification_api_v1_audit_verify_get",
+        {},
+      ),
+      failure("invalid_response"),
+    );
+  });
+}
+
+test("audit request bounds and closed scope reject before transport", async () => {
+  const fake = fakeFetch(() => json(auditVerification()));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  for (const value of [0, 10001, 1.5, true, "1"]) {
+    await assert.rejects(
+      api.request("audit_verification_api_v1_audit_verify_get", {
+        // @ts-expect-error Deliberate untrusted verification bound.
+        query: { max_entries: value },
+      }),
+      failure("invalid_request", "not_sent"),
+    );
+  }
+  const args = { query: { limit: 1, tenant_id: id } };
+  await assert.rejects(
+    api.request("audit_events_api_v1_audit_events_get", args),
+    failure("invalid_request", "not_sent"),
+  );
+  assert.equal(fake.calls.length, 0);
+});

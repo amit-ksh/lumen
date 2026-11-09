@@ -4,7 +4,60 @@ Updated: 9 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.m
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: user administration locally verified
+## Current checkpoint: audit read/verification API locally verified
+
+Checkpoint 58 is based on **b2488c3**, the committed user administration slice.
+See [the plan](58-audit-read-and-verification-api.md) and ADR-0034 for MG-056/062/
+094. Three admin-only read operations add scoped event pages/detail and bounded
+local verification. Pages use signed actor/tenant/purpose/filter cursors and
+exact decimal sequence text. Typed minimized metadata and separate verified/
+invalid/incomplete results avoid invented assurance. Missing head preserves
+authentication-unavailable behavior. No migration or audit hash encoding change.
+
+First route test reproduced HTTP404. Initial expanded run passed 38 / failed 1
+because missing head already fails authorization. A real HTTP lock reproduction
+failed the three-second bound: route deadlines were applied too late. Read-only
+authenticated transactions now set three-second SQL / one-second lock deadlines
+before resolving identity. Mutation locks and authority remain unchanged; full
+auth/browser regression is required. Corrected targeted run passed 41 in 75.84s,
+including real PG boundaries and then-current wire generation. Initial full
+driver90434 is diagnostic: an unchanged invalid-cookie test caught SQL timeout
+setup preceding locator validation. Focused HTTP reproduction confirms it. The
+setup now follows cryptographic locator validation but precedes tenant/head/
+session/user SQL, preserving rejection before any query. Corrected auth/audit/
+all-operation wire regression: **88 passed in 159.10s**, driver2750 terminal0,
+`artifacts/audit-api-auth-corrected.log`; all 58 browser operations and 136 real
+wire samples include verified/invalid/incomplete responses. Client tests:
+**202 passed** (17 new). Python lint/format covers 207 files; strict mypy 121
+sources. Frontend lint/types/format/build and API drift/generation pass. Both
+locked dependency audits report no known vulnerabilities; source scan covers
+**492 text files / zero findings**. Generated inventory has 498 entries.
+
+Final full backend: **1038 passed in 1641.97s (27m21s)**, driver59963 terminal0,
+`artifacts/audit-api-backend-accepted.log`; 623 PostgreSQL / 415 other cases, no skips. Initial full diagnostic:
+1037 passed / 1 failed in 1690.49s, driver90434 terminal1,
+`artifacts/audit-api-full-backend.log`. Its unchanged invalid-locator boundary
+passes in the accepted complete run; no test was weakened.
+Actual retained full browser regression: **124 passed in 7.5m**, driver28305
+terminal0, `artifacts/audit-api-app-regression.log`, zero retries and owned
+resources cleaned. Native browser/prototype regression: **8 passed in 12.9s**,
+`artifacts/audit-api-browser-transport.log`. Static and read-only drift checks
+pass on corrected source. All 13 doctor/service checks pass in
+`artifacts/audit-api-doctor-accepted.log`. The existing owned API server was
+restarted using the runtime allowlist; current launchers are API24920, worker1248,
+web24700. Native OpenAPI reports 67 total / 58 browser operations and all three
+audit reads reject unauthenticated access with HTTP401
+(`artifacts/audit-api-native-contract.log`). Schema0017 and normal database
+volumes/data are preserved. The associated checkpoint commit contains this API
+increment. Dependent audit UI is being prepared separately; its work does not
+constitute accepted UI evidence for this backend checkpoint.
+
+Next: real audit UI, persistent allowlisted settings APIs/UI, then full retained
+native/scenario/capacity/restore/release/P1/P2 work. No feature or sprint is closed
+by this backend increment. AI stays off; no other-repository/global credentials,
+capture, push or deployment. Continue development, not status-only checking.
+
+## Previous checkpoint: user administration locally verified
 
 Checkpoint 57 is based on **6e62f49**. Scope and accepted review
 semantics are in [the plan](57-user-administration-workspace.md) and ADR-0033.

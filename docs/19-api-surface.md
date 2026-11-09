@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 64 current operations are classified; the browser transport contains the 55 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 67 current operations are classified; the browser transport contains the 58 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -143,8 +143,29 @@ inconsistent workflow evidence fails safely; no prior human history is invented.
 ## Dashboard and audit
 
 - `GET /api/v1/dashboard/summary`
-- `GET /api/v1/audit-events` (planned admin dependency; not implemented)
-- `GET /api/v1/audit/verify` (planned bounded admin dependency; not implemented or public)
+- `GET /api/v1/audit-events` (admin; maximum 100; descending sequence; signed cursor)
+- `GET /api/v1/audit-events/{event_id}` (admin; current tenant only)
+- `GET /api/v1/audit/verify` (admin; bounded read-only local verification)
+
+[Checkpoint 58](58-audit-read-and-verification-api.md) / ADR-0034 implements these
+audit dependencies. Pages optionally filter exact action, resource type/UUID and
+actor UUID. Cursors bind tenant, current actor, purpose and filters. Sequence and
+head values are decimal strings. Explicit minimized metadata fields are required
+on the wire; malformed rows return safe unavailable, never raw stored contents.
+Lists/details alone make no integrity claim.
+
+Verification accepts only `max_entries` in 1..10,000 (default 10,000), holds the
+shared head lock and returns a distinct verified, invalid or incomplete variant,
+with checked count, bound, head/hash and check time. Exceeding the limit is
+incomplete, not tampering or success. Missing head prevents authentication and
+remains unavailable; sequence gaps, changed hashes or head mismatch are invalid.
+No GET appends, rewrites, repairs history or creates a verification job. Results
+are local-chain-only and cannot exclude privileged consistent rewrites without
+an independent anchor. Larger asynchronous verification remains retained work.
+Audit reads share the 120/user / 600/tenant evidence budget; verification also
+caps at 6/user / 30/tenant per minute. Protected read transactions set three-
+second SQL / one-second lock deadlines before authorization locks. Mutation
+authority and lock order are unchanged. SQL/lock failure is safe HTTP503.
 
 The selected monitoring reads under ADR-0030/checkpoint 52 are implemented;
 final increment acceptance is recorded in the state ledger. Dashboard summary
@@ -173,6 +194,6 @@ before displaying acknowledgement history. It does not add an idempotency
 receipt to baseline publication or retry uncertain requests. Current contract
 spelling, role/tenant/time/owner semantics and migration 0017 remain unchanged.
 
-The original MG-090/MG-094 backend gaps are implemented incrementally: reviewed source registration, user/session lifecycle, mappings/archive, human incident lifecycle and baseline publication exist. The audit HTTP read/verification and persistent closed workspace-settings APIs remain unimplemented dependencies; earlier settings-availability prose was incorrect. Sensor administration is implemented under checkpoint56; user UI is locally verified under checkpoint57. Remaining audit/settings UI and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
+The original MG-090/MG-094 backend gaps are implemented incrementally: reviewed source registration, user/session lifecycle, mappings/archive, human incident lifecycle, baseline publication and selected audit reads exist. Persistent closed workspace-settings APIs remain an unimplemented dependency; earlier settings-availability prose was incorrect. Sensor administration is implemented under checkpoint56; user UI is locally verified under checkpoint57. Remaining audit/settings UI and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
 
 Every endpoint declares role and tenant scope. IDs are opaque; user-supplied IDs never confer access. Lists are paginated/capped. Mutations validate state transitions and write audit in same transaction where feasible. Ingestion response reports accepted/duplicate/rejected counts without echoing secrets/raw sensitive request. Use request IDs and safe error codes.

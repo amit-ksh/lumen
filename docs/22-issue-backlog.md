@@ -1,6 +1,12 @@
 # 22 — Implementation Issue Backlog
 
-Current increment: [checkpoint57](57-user-administration-workspace.md) implements
+Current increment: [checkpoint 58](58-audit-read-and-verification-api.md) adds
+MG-056/062/094 admin audit pages/detail and bounded local verification. Actual
+gates are in state. Real audit UI, persistent allowlisted settings APIs/UI,
+larger asynchronous verification and all retained native/release/P1/P2 work
+remain required. A backend dependency does not close a whole sprint.
+
+Previous increment: [checkpoint57](57-user-administration-workspace.md) implements
 MG-020/021/057/094 user administration using existing APIs. Actual gates are in
 state. MG-056/094 audit read/verification and persistent allowlisted settings
 APIs/UI remain required, followed by all retained native/release/P1/P2 work.

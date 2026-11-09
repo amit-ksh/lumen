@@ -25,6 +25,24 @@ export function request_alert_incidents_api_v1_alerts__alert_id__incidents_get(
 export function response_alert_incidents_api_v1_alerts__alert_id__incidents_get(
   value: unknown,
 ): boolean;
+export function request_audit_events_api_v1_audit_events_get(
+  value: unknown,
+): boolean;
+export function response_audit_events_api_v1_audit_events_get(
+  value: unknown,
+): boolean;
+export function request_audit_event_detail_api_v1_audit_events__event_id__get(
+  value: unknown,
+): boolean;
+export function response_audit_event_detail_api_v1_audit_events__event_id__get(
+  value: unknown,
+): boolean;
+export function request_audit_verification_api_v1_audit_verify_get(
+  value: unknown,
+): boolean;
+export function response_audit_verification_api_v1_audit_verify_get(
+  value: unknown,
+): boolean;
 export function request_login_route_api_v1_auth_login_post(
   value: unknown,
 ): boolean;

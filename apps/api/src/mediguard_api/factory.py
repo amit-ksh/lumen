@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
+from mediguard_api.audit.router import router as audit_router
 from mediguard_api.auth.dependencies import AuthRuntime
 from mediguard_api.auth.passwords import Passwords
 from mediguard_api.auth.proofs import SessionProofs
@@ -149,6 +150,7 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         investigations_router,
         workflow_router,
         monitoring_router,
+        audit_router,
     ):
         mark_client_operations(router)
         api.include_router(router)

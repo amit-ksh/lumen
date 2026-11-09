@@ -1,5 +1,15 @@
 # 12 — Risk Register
 
+Audit HTTP increment (checkpoint 58 / ADR-0034): TH-005/006/011/015 remain open
+release risks. Admin-only tenant projections minimize metadata; signed cursors
+bind actor/purpose/filter and bigint sequences remain exact text. A result is
+point-in-time local-chain-only, never independent anchoring or tamper-proof
+assurance. The 10,000-entry ceiling reports incomplete; missing head or SQL/lock
+failure remains unavailable. Larger asynchronous verification and independent
+anchoring are retained. Real HTTP reproduction found authorization could wait
+before route deadlines; read SQL/lock deadlines now precede authorization locks,
+with full auth/browser regression required. This is no compliance claim.
+
 Investigation read update: [checkpoint 50](50-typed-investigation-read-api.md)
 adds typed namespace/tenant/current-authority boundaries, selected viewer facts,
 original positive/sensor history, checked evidence counts, bounded cursor/query/

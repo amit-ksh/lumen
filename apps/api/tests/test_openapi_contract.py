@@ -11,8 +11,8 @@ def test_checked_schema_matches_current_factory_and_all_operations_classified() 
     schema = json.loads(export_openapi.schema_bytes())
     assert export_openapi.TARGET.read_bytes() == export_openapi.schema_bytes()
     operations = [op for entry in schema["paths"].values() for op in entry.values()]
-    assert len(operations) == 64
-    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 55
+    assert len(operations) == 67
+    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 58
     for path, entries in schema["paths"].items():
         for method, operation in entries.items():
             policy = operation["x-mediguard-client"]

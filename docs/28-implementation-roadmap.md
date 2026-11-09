@@ -25,13 +25,23 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Audit read dependencies](58-audit-read-and-verification-api.md) add MG-056/062/
+094 admin pages/detail and bounded local verification under ADR-0034. Exact
+sequence text, signed scoped cursors, redacted metadata and separate verified/
+invalid/incomplete results retain existing hash encoding and authorization.
+Actual acceptance belongs in state. Read deadlines now precede authorization
+locks. Real audit UI and persistent allowlisted settings APIs/UI are next;
+larger asynchronous verification, independent anchoring and all retained
+native/release/P1/P2 work remain required.
+
 [User administration](57-user-administration-workspace.md) adds MG-020/021/057/094
 real account list/detail, reviewed creation/access changes and session revocation
 using the existing current-version APIs. ADR-0033 defines ephemeral initial
-password and self-authority handling. Audit HTTP list/verification and persistent
-closed settings APIs do not yet exist; earlier settings-availability prose was
-incorrect and is corrected in the API record. These are required next dependencies,
-followed by their actual UI and all retained lifecycle/release/P1/P2 work.
+password and self-authority handling. Audit HTTP list/verification did not exist
+at checkpoint 57 and is added in checkpoint 58. Persistent closed settings APIs
+remain missing; earlier settings-availability prose was incorrect and is
+corrected in the API record. Required actual UI and all retained lifecycle/
+release/P1/P2 work remain.
 
 [Sensor administration](56-sensor-administration-workspace.md) adds the real
 MG-024/025/026/052/094 registry/detail, reviewed registration/name/rotation/revoke

@@ -7,6 +7,8 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
+from mediguard_api.audit.models import AuditHead
+from mediguard_api.db import transaction
 from mediguard_contracts.fixture_catalog import approved_fixtures
 
 from scripts.app_e2e import browser_environment
@@ -66,6 +68,10 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
     call("GET", "/api/v1/auth/me")
     info = call("POST", "/api/v1/auth/rotate-session")
+    audit = call("GET", "/api/v1/audit-events", query={"limit": 1})
+    call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": audit["items"][0]["id"]})
+    call("GET", "/api/v1/audit/verify")
+    call("GET", "/api/v1/audit/verify", query={"max_entries": 1})
     user = call(
         "POST",
         "/api/v1/users",
@@ -422,6 +428,12 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         path=device_path,
         body={"version": device["version"], "rationale": "Fictional wire inventory archive"},
     )
+    # Real owned-schema corruption also exercises the third strict response variant.
+    with transaction(env.auth.engine) as db_session:
+        head = db_session.get(AuditHead, env.auth.scope.tenant_id)
+        head.last_hash = "f" * 64
+    invalid = call("GET", "/api/v1/audit/verify")
+    assert invalid["status"] == "invalid" and invalid["failure_code"] == "head_mismatch"
     call("POST", "/api/v1/auth/logout")
     expected = {
         op["operationId"]
@@ -431,8 +443,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     }
     assert seen == expected
     sample_count = len(rows)
-    if sample_count != 126:
-        raise AssertionError(f"Expected 126 wire samples, received {sample_count}")
+    if sample_count != 136:
+        raise AssertionError(f"Expected 136 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -446,4 +458,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 126" in result.stdout
+    assert "wire_contracts_validated: 136" in result.stdout

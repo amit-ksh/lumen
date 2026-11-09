@@ -6,6 +6,16 @@
 
 ## Scope and assets
 
+[Audit HTTP evidence](58-audit-read-and-verification-api.md) / ADR-0034 extends
+TH-005/006/011/015 with current-admin/tenant reads, minimized projections, signed
+actor/filter/purpose positions, exact sequence text, read-only locked-head
+verification and bounded rates/SQL/locks. Read deadlines precede authorization
+locks, which a real HTTP contention test found could otherwise wait first.
+Incomplete and unavailable results are separate from invalid chains; missing
+head cannot bypass authentication. Local verification cannot rule out privileged
+consistent rewrite. No external anchor, production assurance or compliance is
+claimed. Audit UI, independent review and retained release gates remain.
+
 Covers dashboard, API, DB, Zeek sensor/forwarder, ingestion, identity mapping, rules, audit and optional AI. It does not claim a complete QNX-device threat model because no agent/device internals are in scope.
 
 Assets: sensor credentials, user sessions, tenant boundaries, inventory, network metadata, baselines, alerts/incidents, audit integrity, AI provider keys/egress settings, build pipeline and deployment secrets.

@@ -1,0 +1,136 @@
+"""Bounded audit projections; bigint positions never become browser numbers."""
+
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
+
+from mediguard_api.audit.service import AuditAction, AuditMetadata, ResourceType
+from mediguard_api.auth.schemas import RequestContract
+from mediguard_api.events.schemas import Cursor, EventQuery
+
+Sequence = Annotated[str, Field(min_length=1, max_length=19, pattern=r"^(?:0|[1-9][0-9]{0,18})$")]
+Hash = Annotated[str, Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]{64}$")]
+
+
+class AuditQuery(RequestContract):
+    limit: int = Field(default=50, ge=1, le=100)
+    after: Cursor | None = None
+    action: AuditAction | None = None
+    resource_type: ResourceType | None = None
+    resource_id: UUID | None = None
+    actor_id: UUID | None = None
+
+    @field_validator("limit", mode="before")
+    @classmethod
+    def bounded_limit(cls, value: object) -> object:
+        return EventQuery.page_limit(value)
+
+    def canonical_filters(self) -> str:
+        return self.model_dump_json(exclude={"limit", "after"})
+
+
+class VerificationQuery(RequestContract):
+    max_entries: int = Field(default=10_000, ge=1, le=10_000)
+
+    @field_validator("max_entries", mode="before")
+    @classmethod
+    def bounded_limit(cls, value: object) -> object:
+        if isinstance(value, str):
+            if not value.isascii() or not value.isdecimal() or len(value) > 5:
+                raise ValueError("Invalid verification limit")
+            return int(value)
+        if type(value) is not int:
+            raise ValueError("Invalid verification limit")
+        return value
+
+
+class AuditView(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, json_schema_serialization_defaults_required=True
+    )
+
+
+class AuditMetadataView(AuditMetadata):
+    # Responses carry every minimized fact; defaults cannot make wire fields optional.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+
+class AuditEventView(AuditView):
+    id: UUID
+    tenant_id: UUID
+    sequence: Sequence
+    encoding_version: Literal[1]
+    actor_type: Literal["user", "system"]
+    actor_id: UUID | None
+    action: AuditAction
+    resource_type: ResourceType
+    resource_id: UUID
+    occurred_at: AwareDatetime
+    request_id: UUID
+    metadata: AuditMetadataView
+    previous_hash: Hash
+    entry_hash: Hash
+
+    @model_validator(mode="after")
+    def identity_and_sequence(self) -> "AuditEventView":
+        if not 1 <= int(self.sequence) <= 2**63 - 1:
+            raise ValueError("Invalid event sequence")
+        if (self.actor_type == "user") != (self.actor_id is not None):
+            raise ValueError("Invalid actor identity")
+        return self
+
+
+class AuditPage(AuditView):
+    items: tuple[AuditEventView, ...] = Field(max_length=100)
+    next_cursor: Cursor | None
+
+
+class VerificationView(AuditView):
+    tenant_id: UUID
+    checked_at: AwareDatetime
+    checked_count: int = Field(ge=0, le=10_000)
+    max_entries: int = Field(ge=1, le=10_000)
+    head_sequence: Sequence
+    head_hash: Hash
+    assurance: Literal["local_chain_only"] = "local_chain_only"
+
+    @model_validator(mode="after")
+    def bounds(self) -> "VerificationView":
+        if self.checked_count > self.max_entries:
+            raise ValueError("Check exceeded its bound")
+        if int(self.head_sequence) > 2**63 - 1:
+            raise ValueError("Invalid head sequence")
+        return self
+
+
+class VerifiedAudit(VerificationView):
+    status: Literal["verified"] = "verified"
+    failure_code: None = None
+
+    @model_validator(mode="after")
+    def complete(self) -> "VerifiedAudit":
+        if int(self.head_sequence) != self.checked_count:
+            raise ValueError("Verification did not reach its head")
+        return self
+
+
+class InvalidAudit(VerificationView):
+    status: Literal["invalid"] = "invalid"
+    failure_code: Literal["sequence_gap", "hash_mismatch", "head_mismatch"]
+
+
+class IncompleteAudit(VerificationView):
+    status: Literal["incomplete"] = "incomplete"
+    failure_code: Literal["verification_limit"] = "verification_limit"
+
+    @model_validator(mode="after")
+    def limited(self) -> "IncompleteAudit":
+        if int(self.head_sequence) <= self.max_entries:
+            raise ValueError("Incomplete check must exceed its bound")
+        return self
+
+
+AuditVerification = Annotated[
+    VerifiedAudit | InvalidAudit | IncompleteAudit, Field(discriminator="status")
+]

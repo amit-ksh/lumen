@@ -1,26 +1,26 @@
-# 21 — Sprint Plan (No Calendar Dates)
+# 21 - Sprint Plan (No Calendar Dates)
 
 These are ordered engineering phases, not date-based commitments. Extend/split as needed. Do not compress quality gates to meet arbitrary time limits.
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
 
-## Current evidence-based status (6 November 2026)
+## Current evidence-based status (9 November 2026)
 
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
-| 0 — Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
-| 1 — Domain/persistence | Network/sensor evidence plus typed manual cases, notes/history/receipts/attachments implemented alongside baseline/client phases | Remaining retained domains, seed and full-domain acceptance |
-| 2 — Auth/inventory | Backend plus real login/inventory browser increment verified | Mapping publication, users/sensor credential administration and complete lifecycle UI |
-| 3 — Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and continuous sensor gap/recovery implemented | Payload authorization/image hardening, full native/live lifecycle and measured operations acceptance |
-| 4 — Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots and grouping implemented | Complete native/scenario/capacity and API/UI acceptance |
-| 5 — Dashboard/workflow | Light Hugeicons mockup/live inventory UI, typed evidence APIs and full human investigation backend implemented ([checkpoint 51](51-human-investigation-workflow.md)); final checkpoint gates in the state ledger | Real overview/event/alert/incident/manual workflow UI, approval/audit/settings and complete acceptance |
-| 6 — Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
-| 7 — AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
-| 8+ — Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
+| 0 - Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
+| 1 - Domain/persistence | Schema0017, deterministic seed, generated browser contracts and network/sensor/manual investigation domains implemented; migration/tenant evidence in state | Persistent settings domain and complete combined acceptance; retained P1/P2 domains remain later |
+| 2 - Auth/inventory | Real login/inventory/static mappings/capture/sensor credential/user administration locally verified through committed checkpoint 57; 124 real browser journeys | Complete combined lifecycle/release acceptance; later resource additions retain their own authorization gates |
+| 3 - Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and continuous sensor gap/recovery implemented | Payload authorization/image hardening, full native/live lifecycle and measured operations acceptance |
+| 4 - Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots/grouping and actual baseline approval UI implemented | Complete native/scenario/capacity and combined acceptance |
+| 5 - Dashboard/workflow | Light Hugeicons overview/events/alerts/incidents/manual investigations, baseline/identity/sensor/user administration UI verified through checkpoint 57; audit API checkpoint 58 locally verified | Actual audit UI, persistent allowlisted settings API/UI and complete acceptance |
+| 6 - Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
+| 7 - AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
+| 8+ - Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
 
-These phases overlap by dependency; Sprints 1–2 remain open while the fixture source foundation begins Sprint 3. A backend checkpoint or mockup does not complete a whole sprint. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.
+These phases overlap by dependency. The table distinguishes implemented local increments from complete combined acceptance; it does not close a whole sprint from a backend checkpoint or mockup. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.
 
-## Sprint 0 — Discovery, repository audit and environment
+## Sprint 0 - Discovery, repository audit and environment
 
 **Goal:** establish baseline and reproducible developer environment.
 
@@ -28,7 +28,7 @@ Tasks: inspect repository/git status/stack/tests; identify existing work and gap
 
 **Exit:** clean developer setup starts infrastructure and runs health-checked web/API skeleton. Existing work is preserved.
 
-## Sprint 1 — Domain model, contracts and persistence
+## Sprint 1 - Domain model, contracts and persistence
 
 **Goal:** stable schema and tenancy foundation.
 
@@ -36,7 +36,7 @@ Tasks: canonical Pydantic contracts; tenant/user/sensor/device/mapping/baseline/
 
 **Exit:** migrations work from empty DB; demo inventory fetches; tenant-isolation tests pass.
 
-## Sprint 2 — Authentication, authorization and inventory
+## Sprint 2 - Authentication, authorization and inventory
 
 **Goal:** secure analyst/admin access and usable inventory.
 
@@ -44,7 +44,7 @@ Tasks: login/logout/session; password hash/cookie/CSRF; admin/analyst/viewer rol
 
 **Exit:** unauthorized requests denied; role/tenant tests pass; demo devices visible.
 
-## Sprint 3 — Zeek integration and idempotent ingestion
+## Sprint 3 - Zeek integration and idempotent ingestion
 
 **Goal:** accept Zeek metadata through replay fixtures.
 
@@ -52,7 +52,7 @@ Tasks: pin Zeek release and JSON `conn.log`; add version-specific fixtures; impl
 
 **Exit:** fixture → Zeek or clearly labelled fixture input → forwarder → API → DB works; duplicate replay does not duplicate events; malformed event does not crash worker.
 
-## Sprint 4 — Baselines and deterministic detections
+## Sprint 4 - Baselines and deterministic detections
 
 **Goal:** convert events into explainable alerts.
 
@@ -60,7 +60,7 @@ Tasks: versioned peer/service baseline; NET-001, NET-002, NET-003; SYS-001 stale
 
 **Exit:** SCN-001 through SCN-008 pass; every alert traces to source facts; no “device compromised” overclaim.
 
-## Sprint 5 — Analyst workflow and dashboard
+## Sprint 5 - Analyst workflow and dashboard
 
 **Goal:** full investigation loop.
 
@@ -68,7 +68,7 @@ Tasks: overview/visibility panel; device detail/observed peers/baseline; sensor 
 
 **Exit:** analyst reviews, annotates and resolves an incident with audit history; dashboard never implies complete visibility.
 
-## Sprint 6 — Hardening, operations and release candidate
+## Sprint 6 - Hardening, operations and release candidate
 
 **Goal:** repeatable and safe local demo.
 
@@ -76,7 +76,7 @@ Tasks: input/rate limits and safe errors; dependency/secret/container scans and 
 
 **Exit:** P0 requirements pass; no unresolved P0 risk; end-to-end demo reproducible twice.
 
-## Sprint 7 — Optional AI investigation assistant (P1)
+## Sprint 7 - Optional AI investigation assistant (P1)
 
 **Goal:** evidence-grounded assistance without weakening deterministic detection.
 
@@ -84,7 +84,7 @@ Tasks: evidence bundle/provider abstraction; disabled-by-default feature flag; p
 
 **Exit:** AI cannot change severity/status/configuration; unsupported facts rejected; core workflow functions with AI off.
 
-## Sprint 8 — Optional enrichments (P1/P2)
+## Sprint 8 - Optional enrichments (P1/P2)
 
 Consider DNS after privacy review, DHCP/ARP identity, CSV export, OCSF/ECS adapter, SIEM, observability/retention and customer packaging. Each needs an ADR, requirements, privacy/security review, tests and limitations.
 
