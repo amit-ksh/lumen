@@ -15,6 +15,13 @@ Implemented authentication and user routes are recorded in [authentication evide
 
 ## Users (admin)
 
+These existing routes power the actual
+[user administration workspace](57-user-administration-workspace.md), under
+ADR-0033. Create/access replies are checked against exact current owned account
+metadata. A self-access change or self-revocation revalidates rather than reading
+with revoked authority. Revoke returns only `status: ok`; there is no session
+count or per-operation receipt and no automatic retry. No schema/migration change.
+
 - `GET/POST /api/v1/users` (UUID keyset cursor, maximum 100)
 - `GET/PATCH /api/v1/users/{user_id}` (PATCH requires current `version`)
 - `POST /api/v1/users/{user_id}/revoke-sessions`
@@ -136,8 +143,8 @@ inconsistent workflow evidence fails safely; no prior human history is invented.
 ## Dashboard and audit
 
 - `GET /api/v1/dashboard/summary`
-- `GET /api/v1/audit-events` (admin)
-- `GET /api/v1/audit/verify` (authenticated/admin or internal; never public)
+- `GET /api/v1/audit-events` (planned admin dependency; not implemented)
+- `GET /api/v1/audit/verify` (planned bounded admin dependency; not implemented or public)
 
 The selected monitoring reads under ADR-0030/checkpoint 52 are implemented;
 final increment acceptance is recorded in the state ledger. Dashboard summary
@@ -166,6 +173,6 @@ before displaying acknowledgement history. It does not add an idempotency
 receipt to baseline publication or retry uncertain requests. Current contract
 spelling, role/tenant/time/owner semantics and migration 0017 remain unchanged.
 
-The original MG-090/MG-094 backend gaps are now implemented incrementally: reviewed source registration, user/session lifecycle, settings allowlist, mappings/archive, human incident lifecycle and baseline publication. Backend availability alone does not close their UI and full lifecycle acceptance. Remaining sensor credential/registry, user/audit/settings browser administration and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
+The original MG-090/MG-094 backend gaps are implemented incrementally: reviewed source registration, user/session lifecycle, mappings/archive, human incident lifecycle and baseline publication exist. The audit HTTP read/verification and persistent closed workspace-settings APIs remain unimplemented dependencies; earlier settings-availability prose was incorrect. Sensor administration is implemented under checkpoint56; user UI is locally verified under checkpoint57. Remaining audit/settings UI and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
 
 Every endpoint declares role and tenant scope. IDs are opaque; user-supplied IDs never confer access. Lists are paginated/capped. Mutations validate state transitions and write audit in same transaction where feasible. Ingestion response reports accepted/duplicate/rejected counts without echoing secrets/raw sensitive request. Use request IDs and safe error codes.

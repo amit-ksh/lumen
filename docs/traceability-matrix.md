@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+User administration: [checkpoint57](57-user-administration-workspace.md),
+ADR-0033, `user.test.mts`, `users.spec.ts` and retained auth API/boundary cases
+extend FR-017/018/019/020 and NFR-002/003/004/005/006/007/012. Typed one-submit
+intents, explicit roles, full access review, exact owned acknowledgements, self-
+authority revalidation, no-op versions and scoped revocation responses preserve
+current backend rules. Passwords never appear in review/readback/storage/logs.
+Meaningful negative coverage includes permissions, wrong account, lost response,
+competing version, failed read and session clearing. Actual final results belong
+in state. Audit list/verification and persistent settings APIs/UI remain required;
+there is no claim that the core audit verifier supplies an HTTP endpoint.
+
 Sensor administration: [checkpoint56](56-sensor-administration-workspace.md),
 ADR-0032, `sensor.test.mts`, `sensors.spec.ts` and retained sensor API/constraint/
 proof regressions cover FR-002/003/004/017/018/019/020 and NFR-002/003/004/005/006/

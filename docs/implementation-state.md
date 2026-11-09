@@ -4,7 +4,60 @@ Updated: 9 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.m
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: sensor administration locally verified
+## Current checkpoint: user administration locally verified
+
+Checkpoint 57 is based on **6e62f49**. Scope and accepted review
+semantics are in [the plan](57-user-administration-workspace.md) and ADR-0033.
+Previous goal turn made verified progress: checkpoint56 committed,104 real
+browser journeys pass. All13 doctor checks and launchers API30500/worker1248/
+web24700 were live at preflight; no normal reset/reseed or migration is needed.
+
+Discovery: audit HTTP and persistent closed workspace-settings APIs do not
+exist. Earlier API prose overstated settings availability and has been corrected.
+Those full commitments remain next dependencies. This increment implements the
+ready user UI: admin list/detail, explicit-role creation with ephemeral password,
+reviewed current-version role/active changes and existing-session revocation.
+Exact owned acknowledgements/current session authority fence reads; self changes
+revalidate rather than reading with deliberately revoked credentials. Unknown
+writes never retry. Initial frontend types pass; tests caught a too-wide create
+return type, a maximum-version revoke restriction and two JSX apostrophe lint
+errors. Corrected without weakening constraints or lint. All **185 client tests pass** (24 new); frontend type/lint/format gates pass.
+Existing auth API/boundary regressions: **43 passed in56.40s**, driver20939
+terminal0, `artifacts/user-ui-backend.log`. No backend/contract/schema/fixture/
+lock/provider change was needed. Initial focused user browser run: **19 passed /
+1 failed in1.3m**, driver64912 terminal1, `artifacts/user-ui-app-initial.log`.
+The one failure was a login ending at session unavailable near the end of the
+fast dual-project run. Several intentional re-logins plus independent case
+accounts may reach the unchanged30/direct-peer/minute login budget. The safe-status diagnostic confirmed **HTTP429** (18 pass/2 fail in1.0m,
+driver10927 terminal1, `artifacts/user-ui-app-login-diagnostic.log`). The fast
+focused dual-project run hits the unchanged peer login ceiling, including its
+intentional re-login/security checks. Do not treat that as product acceptance
+or weaken the limit. Final full application acceptance: **124 passed in 6.7m**,
+zero retries, driver97945 terminal0, `artifacts/user-ui-app-expanded.log`.
+All prior 104 cases remain, with 20 new user cases. The owned application lab
+cleaned its resources. Four reviewed synthetic desktop/mobile images are in
+`artifacts/user-ui-accepted-visuals`; passwords are absent from the review and
+screenshots. Tests verify actual old-session rejection, new sign-in after
+revocation, no-op versions, inactive/active transitions, self-authority clearing,
+response loss/conflicts/corrupt acknowledgements, role denials, failed reads,
+cross-tab clearing, safe text, keyboard, Axe and viewport behavior.
+Production build (including API drift/prototype sync), final formatting, lint
+and application/client types pass. Python formatting/lint checks cover 201
+files; strict mypy covers 118 sources. Both locked dependency audits report no
+known vulnerabilities. Final inventory, secret scan and environment evidence
+are recorded in the checkpoint plan: 490 inventory entries, 484 scanned text
+files / zero findings, all 13 pinned doctor/service checks pass. Backend/API/schema remain
+unchanged at 64 operations / 55 browser operations / migration0017.
+Independent native browser transport: **4 passed in 2.6s**,
+`artifacts/user-ui-browser-transport.log`; retained prototype cases were not
+rerun in this targeted check.
+
+Next: MG-056/094 audit APIs/UI and persistent allowlisted
+settings. All native/scenario/capacity/restore/release/P1/P2 and external gates
+remain. AI stays off; no other-repository/global/OpenAI key, capture, push or
+deployment. This is not full application or sprint completion.
+
+## Previous checkpoint: sensor administration locally verified
 
 MG-024/025/026/052/094 is implemented under
 [checkpoint 56](56-sensor-administration-workspace.md) and ADR-0032, based on

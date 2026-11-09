@@ -23,11 +23,15 @@ import { Investigations } from "./investigations";
 import { RelatedCases } from "./related-cases";
 import { Events } from "./events";
 import { Baselines } from "./baselines";
+import { Users } from "./users";
 import type { AlertRef } from "./investigation-common";
 
 type EventFilters = NonNullable<Inputs["events_api_v1_events_get"]["query"]>;
 type Destination =
-  | { view: "overview" | "devices" | "sensors" | "segments" | "baselines" }
+  | {
+      view:
+        "overview" | "devices" | "sensors" | "segments" | "baselines" | "users";
+    }
   | { view: "alerts"; alert?: AlertRef; deviceId?: string }
   | { view: "incidents"; deviceId?: string }
   | { view: "events"; filters?: EventFilters };
@@ -209,6 +213,9 @@ function Workspace() {
     { id: "alerts" as const, label: "Alerts", icon: AlertCircleIcon },
     { id: "incidents" as const, label: "Incidents", icon: Layers01Icon },
     { id: "baselines" as const, label: "Baselines", icon: Layers01Icon },
+    ...(state.user?.role === "admin"
+      ? [{ id: "users" as const, label: "Users", icon: Shield01Icon }]
+      : []),
     ...(mayReadEvents
       ? [{ id: "events" as const, label: "Network events", icon: Search01Icon }]
       : []),
@@ -317,6 +324,8 @@ function Workspace() {
               />
             ) : route.view === "baselines" ? (
               <Baselines />
+            ) : route.view === "users" ? (
+              <Users />
             ) : route.view === "events" ? (
               <Events initialFilters={route.filters} />
             ) : (

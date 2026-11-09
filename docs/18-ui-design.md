@@ -68,3 +68,12 @@ revealed/copied/discarded, and cleared on session transitions. Displaying it
 requires exact current registry confirmation; uncertain writes never replay.
 The browser sends no heartbeat to validate delivery. Light Hugeicons styling,
 viewport bounds, keyboard focus and safe text remain required acceptance gates.
+
+Administrator-only Users navigation and real account list/detail/review controls
+are implemented under [checkpoint57](57-user-administration-workspace.md).
+Create requires explicit role/password confirmation; review excludes the password
+and identifies the workspace/account. Current-version access changes, no-op
+permissions and revocation retain server semantics. Self changes hide the old
+workspace and revalidate. Other-user revocation reports the limited operation
+acknowledgement, not a session count or permanent ban. Audit/settings controls
+are not fabricated: their missing APIs and UI remain next dependencies.

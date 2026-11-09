@@ -25,6 +25,14 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[User administration](57-user-administration-workspace.md) adds MG-020/021/057/094
+real account list/detail, reviewed creation/access changes and session revocation
+using the existing current-version APIs. ADR-0033 defines ephemeral initial
+password and self-authority handling. Audit HTTP list/verification and persistent
+closed settings APIs do not yet exist; earlier settings-availability prose was
+incorrect and is corrected in the API record. These are required next dependencies,
+followed by their actual UI and all retained lifecycle/release/P1/P2 work.
+
 [Sensor administration](56-sensor-administration-workspace.md) adds the real
 MG-024/025/026/052/094 registry/detail, reviewed registration/name/rotation/revoke
 and ADR-0032 ephemeral one-time delivery. Declared modes and contact are not

@@ -226,3 +226,17 @@ Declared modes/diagnostics are not measured coverage or medical-device health.
 Finite synthetic tests do not prove browser-memory erasure, deployed TLS, managed
 key operations, clinical safety or independent assurance. Existing image/payload/
 provider/production and all retained release gates remain required.
+
+User workspace update: R-003/R-006/R-014/R-016/R-019/R-022/R-024/R-026/R-027
+remain **open**. [Checkpoint57](57-user-administration-workspace.md) and ADR-0033
+bind reviewed account scope/role/active state to exact current versions. Initial
+passwords are ephemeral and absent from review/readback/storage/logs. Self-access
+changes and revocation immediately revalidate and hide the old workspace; no
+readback with intentionally revoked authority is required. Other-user session
+revocation is acknowledged without inventing a count or permanent sign-in ban.
+Unknown/conflicting writes require review without automatic retries. Last-active-
+admin protection remains authoritative on the server. Focused diagnostics proved
+the unchanged peer login budget can reject an excessively fast test burst; limits
+and counters were not weakened/reset. Finite lab tests do not establish deployed
+TLS, account recovery, managed identity, independent assurance or clinical safety.
+Missing audit/settings APIs and all retained release/external gates remain open.

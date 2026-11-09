@@ -1,6 +1,11 @@
 # 22 — Implementation Issue Backlog
 
-Current increment: [checkpoint56](56-sensor-administration-workspace.md) adds
+Current increment: [checkpoint57](57-user-administration-workspace.md) implements
+MG-020/021/057/094 user administration using existing APIs. Actual gates are in
+state. MG-056/094 audit read/verification and persistent allowlisted settings
+APIs/UI remain required, followed by all retained native/release/P1/P2 work.
+
+Previous increment: [checkpoint56](56-sensor-administration-workspace.md) adds
 MG-024/025/026/052/094 sensor registry/detail and reviewed registration/name/token
 lifecycle. Current evidence is in state; next is user/audit/settings administration
 (MG-020/021/052/056/094), then retained native/scenario/release work. Earlier
