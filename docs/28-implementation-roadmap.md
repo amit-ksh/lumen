@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+Image assessment: [checkpoint67](67-zeek-security-update-candidate.md) records
+a separate exact-five-package candidate, preserved native header/replay behavior
+and CycloneDX1.7 evidence. Same-DB original193 versus candidate160 HIGH/CRITICAL;
+33 removed/zero new, both gates failed. Five critical Undici findings still block
+the unactivated candidate. Runtime pins/full retained scope stay unchanged.
+
 Loopback transport evidence: [checkpoint66](66-loopback-forwarder-scenarios.md)
 adds five reviewed TCP/Forwarder/API/PostgreSQL/continuous-worker scenarios,
 plus57 existing regressions. Exact durable-instance restart/fresh-UID replay,

@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+Current scoped image increment: [checkpoint67](67-zeek-security-update-candidate.md)
+builds a five-version-pinned candidate with native header/replay/startup parity
+and CycloneDX evidence. Current same-DB scans: original193 versus candidate160
+HIGH/CRITICAL;33 removed/zero introduced. Both gates fail;5 critical Undici
+findings remain in the unactivated candidate. MG-107/064 and release stay open.
+
 Current accepted transport increment: [checkpoint66](66-loopback-forwarder-scenarios.md)
 adds five actual loopback TCP fixture/Forwarder/continuous-worker scenarios,
 with exact restart/replay/finalization/evidence/tenant checks and57 existing

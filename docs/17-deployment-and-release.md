@@ -1,5 +1,12 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint67](67-zeek-security-update-candidate.md) supplies a separate patched
+Zeek candidate, strict header parity and159-component CycloneDX1.7 SBOM.
+Same-DB image gates still fail: original193 and candidate160 HIGH/CRITICAL
+(8/5 critical). Candidate activation/release is not accepted. Checked review
+binds report/DB/image/archive/Dockerfile/native-proof/SBOM digests. All existing
+payload/live/independent/production/full-application gates remain required.
+
 ## Environments
 
 - `local`: workstation, synthetic fixtures, local-only cookie/TLS allowances.

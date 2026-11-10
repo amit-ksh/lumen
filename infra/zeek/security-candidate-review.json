@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "scope": "Separate security-update candidate; current runtime image and reviewed fixtures unchanged",
+  "issue": "MG-060/064/065/107 / R-029",
+  "base_image": "zeek/zeek:9.0.1@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0",
+  "candidate_image": "sha256:42f0e49ad330315d1d05ce37450a2c78d4f21bc961bbc2ceb63f3a28337f5c08",
+  "candidate_config_digest": "sha256:c1481039ffeac094ba9844cb292e7f6ffbe764a6953e21884a64d38b55fe19d3",
+  "platform": "linux/amd64",
+  "dockerfile_sha256": "sha256:3dc4b2d41c0c0fbc1dea889763e60e27b377972c5bd48bdc56e038b12572e040",
+  "updated_packages": {
+    "apt": "3.0.4",
+    "libapt-pkg7.0": "3.0.4",
+    "python3-git": "3.1.44-1+deb13u1",
+    "tzdata": "2026f-0+deb13u1",
+    "zlib1g": "1:1.3.dfsg+really1.3.1-1+deb13u1"
+  },
+  "package_count": 158,
+  "scanner_image": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "scanner_version": "0.76.1",
+  "scan_scope": "OS and detected language HIGH/CRITICAL; no ignored or unfixed exclusions",
+  "database": {
+    "Version": 2,
+    "NextUpdate": "2026-11-11T13:03:09.93195222Z",
+    "UpdatedAt": "2026-11-10T13:03:09.93195248Z",
+    "DownloadedAt": "2026-11-10T15:58:34.856006431Z"
+  },
+  "database_sha256": "sha256:c6512d0a28df88bc2d796b48792987f54a3e9a28704b35bb976bfab5460ee706",
+  "reports": {
+    "base": {
+      "created_at": "2026-11-10T15:59:07.658969893Z",
+      "gate": "failed",
+      "exit_code": 1,
+      "package_findings": {
+        "HIGH": 185,
+        "CRITICAL": 8
+      },
+      "unique_cve_ids": 101,
+      "sha256": "sha256:99e12eafa1117b2d16d7d0f5a7f9e286b86a019b03d116f9637ba16476cb26f6",
+      "image_archive_sha256": "sha256:846354a12bab349c100abaaf1d32f2c8fc17da591e54e3cc9be4360fcd851358"
+    },
+    "candidate": {
+      "created_at": "2026-11-10T15:59:47.244875489Z",
+      "gate": "failed",
+      "exit_code": 1,
+      "package_findings": {
+        "HIGH": 155,
+        "CRITICAL": 5
+      },
+      "unique_cve_ids": 69,
+      "sha256": "sha256:070890f9cd449b2da0fc4121b9544cdcec31cfb56cb75b7ee2dfa85926aecadc",
+      "image_archive_sha256": "sha256:c6be73be0438de88c729fdc63e8b18475d51e1e391787b22e0e53636cc18edbb"
+    }
+  },
+  "removed_logical_findings": 33,
+  "removed_by_package": {
+    "apt": 1,
+    "libapt-pkg7.0": 1,
+    "python3-git": 29,
+    "zlib1g": 2
+  },
+  "new_logical_findings": 0,
+  "remaining_critical_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-109383",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-109829",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-13697",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-1525",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    },
+    {
+      "VulnerabilityID": "CVE-2026-84961",
+      "PkgName": "node-undici",
+      "InstalledVersion": "7.3.0+dfsg1+~cs24.12.11-1",
+      "FixedVersion": null
+    }
+  ],
+  "native_header_parity": {
+    "status": "passed",
+    "replays": 4,
+    "negative_startup_controls": 3,
+    "fresh_uid_fingerprints": "equal_to_committed",
+    "application_bytes": 0,
+    "proof_sha256": "sha256:d3d34fcb64fa51d283d50c15b15a571c685d1f0be7294a32626e2c8c7fac53c6"
+  },
+  "sbom": {
+    "format": "CycloneDX",
+    "spec_version": "1.7",
+    "components": 159,
+    "all_severity_vulnerability_records": 284,
+    "sha256": "sha256:782c6416323f74d8139bcbaa55f4567dd33c8b6daed81bd65cc33affad88ec6d"
+  },
+  "runtime_activated": false,
+  "release_accepted": false,
+  "limitations": "Fresh scanner snapshot, not exploitability or independent assurance. Five critical Undici findings remain. No payload sentinel, source archive, live capture, publication or deployment. Exact Debian versions require continued repository availability; build is not hermetic or byte-reproducible.",
+  "dockerfile_git_blob_sha256": "sha256:8d4d9f1eba7762bd82cdce3f39c8be46c5f4a40858db0cbe1092cb6d3d46a412",
+  "dockerfile_digest_note": "dockerfile_sha256 binds exact as-built Windows input bytes; dockerfile_git_blob_sha256 binds the Git-normalized LF source. Instructions and pinned versions are identical."
+}

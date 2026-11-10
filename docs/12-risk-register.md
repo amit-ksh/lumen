@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+Zeek assessment: [checkpoint67](67-zeek-security-update-candidate.md) verifies
+a five-package update candidate and strict native header/replay/startup parity.
+Fresh same-DB scans: original185 HIGH/8 CRITICAL, candidate155 HIGH/5 CRITICAL;
+33 removed/zero new. Both gates fail, candidate stays unactivated, R-029 open.
+CycloneDX1.7/159 components and checked artifact hashes are available. The older
+146-finding snapshot remains historical, not a current release result.
+
 Worker capacity/lock update: [checkpoint65](65-synthetic-pipeline-capacity.md)
 and accepted ADR-0036 verify1122 functional/172 browser cases, native preservation
 and four finite1000-record runs meeting unchanged rate/latency targets. Canonical
@@ -142,7 +149,7 @@ Foundation evidence update: R-006/R-023 now have PostgreSQL tenant-read/composit
 
 | ID | Risk | Likelihood / impact | Mitigation / proof | Priority / owner |
 |---|---|---|---|---|
-| R-029 | Vendor Zeek runtime ships vulnerable tooling/userspace | Observed / High | Trivy snapshot: 146 high/critical package findings, 84 unique IDs; MG-107/064 hardening/triage/SBOM/re-scan; release not accepted | P0 / Security+Ops |
+| R-029 | Vendor Zeek runtime ships vulnerable tooling/userspace | Observed / High | November10 paired scan: original193 high/critical (8 critical); separate candidate160 (5 critical), both failed; MG-107/064 hardening/triage/re-scan; release not accepted | P0 / Security+Ops |
 
 R-020 remains **open**: [header-only runtime evidence](41-zeek-header-verification.md) verifies explicit analyzer/content controls, native metadata and replay/startup negatives, but payload-sentinel authorization and live proof are missing. Automatic approval review rejected the payload probe; do not bypass it. R-029 is an actual failed scan, not a theoretical warning; disabled tooling and isolation do not automatically close any CVE finding.
 

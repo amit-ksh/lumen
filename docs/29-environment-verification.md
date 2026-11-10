@@ -40,34 +40,156 @@ ESLint 9.39.5 is temporarily retained because the current Next React/accessibili
 
 Secret scanning uses detect-secrets 1.5.0 on Git-tracked and nonignored source. It skips binary media/font/icon assets and narrowly filters pnpm's exact parsed SHA-512 integrity field plus four named SHA-256 field types in the exact reviewed `data/fixtures/zeek-9.0.1/manifest.json`. Negative tests reject unrelated paths, token keys, malformed digests and additional same-line content. Nonfunctional documentation placeholders and intentionally invalid test literals carry local comments. No entire source/lockfile or detector is disabled.
 
-## First run
+## Current local setup and validation
 
-Install the exact toolchain using official distributions. This workstation uses project-local uv at `.tools/uv/bin/uv.exe`, installed with `python -m pip install --target .tools/uv uv==0.13.7`; other systems may put the same uv version on PATH. Volta users can `volta fetch node@24.22.2` without changing their global default.
+This is the current runbook; older checkpoint paragraphs elsewhere record
+history. Supported host: native Windows/PowerShell and Docker Desktop Linux
+engine. WSL is optional for this app route. Current schema is0018_workspace_settings.
+No medical hardware, QNX image, cloud service or OpenAI API key is required.
+
+| Prerequisite | Repository pin / use |
+|---|---|
+| Node.js |24.22.2, selected by project Volta/pnpm configuration|
+| pnpm |10.33.4; frozen pnpm-lock.yaml|
+| Python |3.13.18; .python-version and uv-managed runtime|
+| uv |0.13.7; frozen uv.lock for all workspace packages|
+| Docker Desktop |Linux engine/Compose; PostgreSQL18.6 pinned by digest|
+| Git |Repository/checkpoint and source-secret inventory|
+| Chromium |Install through the pinned Playwright CLI for browser tests|
+
+On this workstation the current API/web/worker already run; open
+http://127.0.0.1:3000 and run the doctor before starting duplicate processes.
+For a fresh checkout/install, first install Git, Docker Desktop, the pinned Node/
+pnpm and a Python bootstrap interpreter from official distributions. Project-local
+uv can be installed without replacing global tools:
 
 ```powershell
+Set-Location D:\personal\apps\mediguard
+python -m pip install --target .tools/uv uv==0.13.7
 pnpm install --frozen-lockfile
 .tools/uv/bin/uv.exe sync --locked --all-packages
-python scripts/bootstrap_env.py
-python scripts/mg.py doctor
-python scripts/mg.py infra-up
+.venv/Scripts/python.exe scripts/bootstrap_env.py
+.venv/Scripts/python.exe scripts/mg.py infra-up
+.venv/Scripts/python.exe scripts/mg.py db-migrate
+.venv/Scripts/python.exe scripts/mg.py seed-demo
 ```
 
-The bootstrap creates local random secrets without printing them; an existing `.env` is preserved. Do not paste generated values into issues or commits. Start API and web in separate terminals:
+Skip reinstalling project uv when it already exists. uv sync installs the pinned
+Python runtime when required and all Python packages/dev checks; frozen pnpm
+install supplies the web/client/browser tooling. Do not hand-install individual
+FastAPI/React dependencies or regenerate lockfiles to get started. No virtualenv
+activation or execution-policy change is necessary with these explicit paths.
+
+Bootstrap preserves an existing ignored .env and creates random local secrets
+only when absent. Seed is explicit/idempotent, preserves operator changes and
+privately delivers accounts to data/generated/local-demo/credentials.json.
+Tenant: synthetic-lab. Users: admin, analyst, viewer, each with its own password.
+Read that file privately in your editor; do not paste its contents into chat/logs
+or commit it. The seed adds fictional inventory/configuration, not fake alerts.
+Keep AI_ENABLED=false. Migrate an existing running checkout only after stopping
+its API/worker; restart both after upgrade. Never reset a volume for setup.
+
+Run each of these in a separate terminal at the repository root:
 
 ```powershell
-python scripts/mg.py api
-python scripts/mg.py web
+# Terminal1: API
+.venv/Scripts/python.exe scripts/mg.py api
+# Terminal2: continuous durable worker
+.venv/Scripts/python.exe scripts/mg.py worker-follow
+# Terminal3: web
+.venv/Scripts/python.exe scripts/mg.py web
 ```
 
-API listens on loopback port 8000, web on loopback 3000, local PostgreSQL on loopback 5432. `python scripts/doctor.py --services` checks running services. `/health/ready` requires migration `0014_event_browse` and responds with `stage: schema`; missing/wrong schema returns 503. Run `python scripts/mg.py db-migrate` explicitly before starting a new checkout. Current authentication/inventory/sensor/baseline APIs, seed, login/inventory UI, reviewed source/ingestion/completion, fixture forwarder and NET-001/002/003 worker are implemented. SYS-001 durable gap/recovery and continuous worker are implemented under [checkpoint 47](47-durable-sensor-visibility.md); full workflows remain pending. Same-origin `/api/v1` forwarding is configured. See [state](implementation-state.md), [live workspace](39-live-inventory-workspace.md) and [NET-003 windows](46-net003-event-time-windows.md).
+Web http://127.0.0.1:3000; API http://127.0.0.1:8000; developer DB loopback5432.
+Check actual health/schema/toolchain with:
 
-## Commands and pending capabilities
+```powershell
+.venv/Scripts/python.exe scripts/doctor.py --services
+pnpm exec node --version
+```
 
-`python scripts/mg.py --help` and `make help` list local tasks. `infra-down` stops services and preserves the named database volume. `test`, `lint`, `build`, and `test-e2e` run installed checks. `db-migrate` applies additive Alembic revisions. `seed-demo` explicitly provisions only the named loopback developer lab under local-demo gates; random credentials are delivered privately to ignored `data/generated/local-demo/credentials.json`, never stdout. Repeats preserve operator changes. There is no reset/drop-volume/force command. `zeek-replay` runs the gated header-only exercise; `forwarder` replays the fixed reviewed metadata fixture; `worker` drains supported versioned tasks and reports unsupported/outstanding/failed work. It is finite. `python scripts/mg.py worker-follow` explicitly processes bounded tenant pages continuously, fairly rotates queues, reports scheduled future timers separately and backs off on unavailable infrastructure. Stop with Ctrl+C; no queue history is deleted. Full scenario/capacity/production operational acceptance remains pending. Make `dev` explains the two-terminal workflow.
+Current health/ready requires schema0018 and returns503 for missing/wrong schema.
+The web proxies /api/v1 to the API. Continuous worker is required for queued
+results and sensor timers; the finite worker task only drains currently due work.
+To exercise the reviewed synthetic path while API/worker run:
 
-Run `python scripts/mg.py infra-test-up` to generate separate ignored `.env.test` credentials and start the disposable PostgreSQL test DB on loopback 55432. Run `python scripts/mg.py test-db` for the mandatory real-DB gate, then `infra-test-down` to stop it. Test schemas are owned random names and cleaned after each test; tests reject the dev DB/user. A missing test DB fails `--require-postgres`; ordinary `test` can run units without it and reports skipped PostgreSQL tests explicitly. Neither command resets development storage.
+```powershell
+.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-normal
+.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-new-peer
+.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-failures
+```
 
-Existing [setup document](05-environment-setup.md) remains the broader target. This record takes precedence for the currently verified host route and executable command interface. No Zeek/live-capture compatibility, QNX support, auth/tenant guarantee or production readiness is established by successful boot. Exact PostgreSQL digest is recorded after the pull and verified by Compose readiness.
+These are hand-authored metadata fixtures, not capture/device traffic. Normal
+seed baseline and active human configuration determine signals; no clinical
+interpretation follows. Retrying the same reviewed source preserves identities.
+The UI provides inventory/mappings/sensors/baselines, events, alerts/evidence,
+human incidents/notes/status, users/audit/settings with role restrictions.
+
+## Tests you can run
+
+Start the separate disposable test DB; tests reject the developer DB/user and
+create/remove owned random schemas. Existing developer storage is preserved.
+
+```powershell
+.venv/Scripts/python.exe scripts/mg.py infra-test-up
+pnpm exec playwright install chromium
+.venv/Scripts/python.exe scripts/mg.py test-db
+pnpm test:client
+pnpm test:ui
+pnpm test:app
+.venv/Scripts/python.exe scripts/mg.py lint
+pnpm format:check
+pnpm api:check
+pnpm build
+```
+
+The functional backend currently collects1127 cases; the two capacity cases run
+in a separate required pinned Linux profile. Ordinary test may skip PostgreSQL
+without test configuration; test-db requires it. The complete previous1122-case
+gate passed, followed by five added real TCP and57 existing forwarder/scenario
+regressions separately. Do not call that a combined1127-case execution.
+The172-journey application browser gate has prior passing local evidence.
+Application browser tests own a separate API/schema/web port3100 and preserve
+the developer app. Full backend/browser checks take minutes to tens of minutes;
+these are separate gates, not unit-only smoke tests.
+
+For a quicker real TCP/replay check:
+
+```powershell
+.tools/uv/bin/uv.exe run --locked --all-packages pytest tests/integration/test_forwarder_tcp.py --require-postgres -q
+```
+
+Run the capacity image/owned-DB recipe in
+[checkpoint65](65-synthetic-pipeline-capacity.md) separately without concurrent
+heavy tests. Both repeated1000-record cases must meet the original>=20 records/s
+and<=5s conservative post-commit bounds. This qualifies only the documented ready
+Linux ASGI/PostgreSQL/four-worker profile, not native/live/production capacity.
+infra-test-down stops the test service; infra-down stops developer PostgreSQL.
+Both preserve developer volumes. Ctrl+C stops foreground API/worker/web tasks.
+
+## Dependencies and security checks
+
+Python workspace dependencies: FastAPI/Pydantic, SQLAlchemy/Alembic, psycopg,
+Argon2 and Uvicorn; Forwarder uses HTTPX. Web: Next.js/React/TypeScript,
+TanStack Query and Hugeicons. Test tooling: pytest, Ruff/mypy, Node's built-in
+client tests, Playwright/Axe and detect-secrets. Exact transitive versions/hashes
+come from the committed lockfiles, not manually selected installations.
+
+```powershell
+New-Item -ItemType Directory -Force artifacts | Out-Null
+.tools/uv/bin/uv.exe run --locked python scripts/check_secrets.py
+.tools/uv/bin/uv.exe export --locked --all-packages --no-emit-workspace --format requirements-txt --output-file artifacts/python-requirements.txt
+.tools/uv/bin/uv.exe run --locked pip-audit --no-deps --disable-pip --require-hashes -r artifacts/python-requirements.txt
+pnpm audit --audit-level=high
+```
+
+These are source/dependency gates; image scanning is separate. Zeek is optional
+for the reviewed fixture app workflow. Its pinned header-only verification uses
+fixed constructed headers, not an interface/external-capture CLI. The current
+[image assessment](67-zeek-security-update-candidate.md) still fails: original
+193 HIGH/CRITICAL, separate patched candidate160 with5 criticals. Candidate is
+unactivated and no runtime release/payload/live acceptance is implied. Remote
+CI/fresh-machine/independent/managed recovery and retained P1/P2 work remain.
 
 ## Testing and release limits
 

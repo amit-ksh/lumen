@@ -1,5 +1,13 @@
 # Traceability Matrix
 
+Zeek security candidate: [checkpoint67](67-zeek-security-update-candidate.md),
+zeek-security.Dockerfile and generated security-candidate-review.json extend
+MG-060/064/065/107, TH-013 and R-029. Exact five updates preserve native9.0.1/
+158 packages and strict header/analyzer/startup/replay behavior. Same-DB paired
+193 versus160 HIGH/CRITICAL findings,33 removed/zero new, and CycloneDX1.7/159
+components have actual digest-bound evidence. Both gates remain failed (8/5
+critical); no activation, waiver, payload probe, publication or release.
+
 Loopback fixture forwarding: [checkpoint66](66-loopback-forwarder-scenarios.md)
 and test_forwarder_tcp.py extend MG-031/033/035/037/091/093 and SCN-001/002/003/
 004/006/007. Real TCP registration/heartbeat/ingest/completion and continuous

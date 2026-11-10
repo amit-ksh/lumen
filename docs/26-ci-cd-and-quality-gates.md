@@ -1,5 +1,10 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint67](67-zeek-security-update-candidate.md) adds a local five-package
+candidate and paired fresh-DB/CycloneDX assessment. Both vulnerability gates
+fail; candidate is unactivated/unpublished and does not replace CI runtime pins.
+Header parity cannot override critical findings. Remote CI remains unverified.
+
 Current CI additionally configures the pinned public Zeek pull and header-only verification command. Its result proves that bounded replay/profile check only. MG-030 payload/live acceptance and MG-107/MG-064 failed-image-scan remediation remain required; the scanner snapshot is not waived by a passing header job. Remote CI and branch protection remain unverified.
 
 Current local browser gate: `pnpm test:app` provisions and cleans an owned synthetic PostgreSQL/API/browser lab, testing real session/inventory flows on desktop/mobile. `pnpm test:client` now type-checks its test/config sources as well as client negatives. It supplements `pnpm test:ui` (prototype/native transport); neither replaces detection/full analyst/release acceptance. [Checkpoint evidence](39-live-inventory-workspace.md) records the distinction. The workflow includes all three commands; remote execution and branch protection remain unverified.

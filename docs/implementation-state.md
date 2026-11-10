@@ -4,10 +4,55 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: real loopback fixture forwarding verified
+## Current checkpoint: assessed Zeek security-update candidate
 
-Checkpoint66 is recorded by the commit containing this entry, based on
-**37c8d12**. [Scope and evidence](66-loopback-forwarder-scenarios.md) covers
+Checkpoint67 is recorded by the commit containing this entry, based on82f95d2. [Scope/evidence](67-zeek-security-update-candidate.md)
+and generated infra/zeek/security-candidate-review.json bind actual results.
+Separate Dockerfile applies five exact signed Debian package updates;5 upgrades,
+0 installs/removals, clean dpkg audit, native9.0.1 and158 packages retained.
+Candidate OCI index42f0e49ad330315d1d05ce37450a2c78d4f21bc961bbc2ceb63f3a28337f5c08.
+Runtime/fixture/CI pins and app/schema/rules/dependencies remain unchanged.
+
+Build65912 and native parity27250 terminal0: four header/matrix replays equal
+committed metadata/fingerprints, fresh UIDs differ, strict analyzer/log inventory
+and all3 no-input startup negatives pass. Package/SBOM versions match. Fixed
+header inputs removed after owned cleanup. Native proof directory:
+zeek-security-parity-dd77102863344fb2a488bb68f39d9110.26 profile/catalogue/filter
+checks pass0.46s; Python lint/format220 pass. No payload/source-archive probe.
+
+Paired scanner21701 terminal0 is successful execution, **not a passed gate**.
+Same exact DB updated2026-11-10T13:03:09.93195248Z:
+original185 HIGH/8 CRITICAL (193 total,101 unique CVEs);
+candidate155 HIGH/5 CRITICAL (160 total,69 unique CVEs). Both image gates exit1.
+33 logical findings removed,0 introduced;5 critical Undici findings remain.
+CycloneDX1.7/159 components and284 all-severity records generated. Reports/DB/
+archive/Dockerfile/native-proof/SBOM hashes checked. Ignored artifact directory:
+zeek-security-scan-4f883cec96014855b7a5224974df5c8e. Original November5 report146
+is historical; compare fresh reports using the same DB, not different dates.
+Initial scanner93144 failed128MiB temporary space before any report; retry uses
+bounded1GiB /tmp/2GiB memory. Preserve failure, no suppression or threshold change.
+
+All owned scan/native containers exit; normal services remain. Current doctor
+implementation-status-doctor.log passes all13 checks, including API/schema/web.
+Review quota rejected documentation once until11:01PM IST; normal retry after
+that time succeeds. No bypass, runtime activation, push/deployment, capture or
+provider request. Final standard secret scan88287 terminal0:533 text files,
+zero findings; zeek-security-final-source-secrets.log. Both fresh locked Python
+and JavaScript dependency audits report no known vulnerabilities. Current setup/
+test/dependency runbook is refreshed in docs29; all7 PowerShell blocks parse.
+Make dev includes the worker, README names actual test tooling.539 indexed paths
+generate CONTENTS.txt; staged whitespace/private-ignore/source review passes.
+Full application/backend/browser/build are not rerun for unchanged app source.
+
+Goal stays active. Next: MG-031/033/037 combined scenarios/process lifecycle,
+MG-107/064 compatible image remediation, all retained release/P1/P2 work. Payload
+sentinel, remote CI/fresh-machine, independent assurance and managed/off-host/
+key-loss recovery gates remain explicit. External AI stays hard-off; no cable/
+other-repository/global OpenAI credential is read or used.
+
+## Previous checkpoint: real loopback fixture forwarding verified
+
+Checkpoint66 is committed as **82f95d2**, based on **37c8d12**. [Scope and evidence](66-loopback-forwarder-scenarios.md) covers
 MG-031/033/035/037/091/093 and SCN-001/002/003/004/006/007. Five reviewed normal/
 peer/port/failure/unknown fixtures use real loopback TCP, Uvicorn, PostgreSQL and
 the existing continuous worker. No production/config/fixture/dependency change.

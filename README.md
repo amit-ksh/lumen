@@ -40,7 +40,7 @@ Verification uses `python scripts/mg.py test-db` for the complete functional bac
 - Forwarder: small Python process that tails Zeek JSONL and sends idempotent batches.
 - Simulator: Python scenario runner for isolated lab traffic and deterministic fixtures.
 - Runtime: Docker Compose for local dependencies; Linux host/VM for live capture; PCAP replay for portable demos and CI.
-- Tests: pytest, Vitest/Testing Library, Playwright, API integration and detection scenario tests.
+- Tests: pytest, Node client tests, Playwright/Axe, API integration and detection scenarios.
 
 If a repository already exists, Codex must inspect it before changing stack choices. Preserve working conventions unless an ADR approves a change.
 
