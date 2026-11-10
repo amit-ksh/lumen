@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+Settings UI/shared context: [checkpoint61](61-workspace-settings-ui.md), ADR-0035,
+`workspace-settings-intent.ts`, `workspace-settings.tsx`,
+`workspace-settings.test.mts` and `settings.spec.ts` extend FR-017/018/019/020
+and NFR-003/004/005/006/007/012. Closed immutable intents, current tenant/actor/
+epoch, exact inherited/configured/no-op/max semantics and independent full/
+minimal readbacks fence success. Real role denial, concurrent edits, committed
+response loss, corrupt acknowledgement/readback, failed fresh reads/context,
+foreign settings and late cross-tab clearing exercise the application. Plain
+isolated labels, keyboard consent/focus, Axe and viewport checks follow the light
+reference. Actual gate results belong in state; all retained release gates remain.
+
 Workspace settings dependency: [checkpoint60](60-workspace-settings-contract.md),
 ADR-0035, `test_workspace_settings.py`, `test_workspace_constraints.py`,
 `test_workspace_contracts.py` and all-operation wire validation extend

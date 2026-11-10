@@ -25,6 +25,14 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Settings/header workspace](61-workspace-settings-ui.md) adds MG-094/057 real
+administrator preference review and all-role minimal tenant label context using
+the checkpoint60 contract. Read-only readiness, actual inherited/configured
+provenance, exact acknowledgement and full/minimal readbacks preserve authority
+and unknown-write handling. Current acceptance belongs in state. MG-061 shared
+mutation wait hardening, complete native/scenario/capacity/restore/release and
+all retained P1/P2 commitments remain required.
+
 [Workspace settings dependency](60-workspace-settings-contract.md) under
 ADR-0035 implements a closed cosmetic label override, inherited registration
 provenance and fixed read-only boundary facts. All-role minimal context omits

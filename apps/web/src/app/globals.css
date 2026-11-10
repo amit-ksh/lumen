@@ -373,8 +373,8 @@ input::placeholder {
   flex-direction: column;
 }
 .topbar {
-  height: 94px;
-  padding: 0 36px;
+  min-height: 94px;
+  padding: 20px 36px;
   border-bottom: 1px solid var(--line);
   display: flex;
   align-items: center;
@@ -383,9 +383,26 @@ input::placeholder {
   background: #ffffffb3;
   font-size: 12px;
 }
-.topbar > span {
+.workspace-heading {
   display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
   gap: 10px;
+}
+.workspace-context {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  max-width: 400px;
+  overflow-wrap: anywhere;
+}
+.workspace-context [role="status"] {
+  min-width: 0;
+}
+.workspace-location {
+  flex-shrink: 0;
 }
 .account-controls {
   display: flex;
@@ -957,9 +974,14 @@ dd {
     height: auto;
     min-height: 80px;
     padding: 14px 20px;
+    flex-wrap: wrap;
+    gap: 12px;
   }
-  .topbar > span {
-    display: none;
+  .workspace-heading {
+    width: 100%;
+  }
+  .workspace-context {
+    max-width: 100%;
   }
   .account-controls {
     width: 100%;

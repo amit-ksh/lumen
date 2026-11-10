@@ -49,6 +49,18 @@ Keyboard navigation, visible focus, semantic labels, accessible table headers, s
 
 ## Implemented inventory increment
 
+Workspace Settings and minimal shared context are implemented under
+[checkpoint61](61-workspace-settings-ui.md), with actual acceptance in state.
+The light Hugeicons screen separates editable presentation from read-only data/
+provider/source/retention readiness. All roles read a tenant-owned isolated label;
+only administrators see full provenance or approve changes. Current inherited
+version0 has no invented actor/time. A fresh review binds tenant/version and
+before/after text, requires consent and confirms exact acknowledgement plus full/
+minimal readback under current authority. Lost/conflicting/unconfirmed responses
+require fresh review without another mutation. Context failure hides old text
+and shows unavailable instead of a fabricated workspace label. Keyboard focus,
+wrapping, responsive layout and original synthetic markers remain required.
+
 [Live workspace evidence](39-live-inventory-workspace.md) covers login/session, paginated device inventory/detail, admin register/edit/archive, approved mapping and baseline history, and contact/capture declarations. Its navigation exposes these implemented surfaces only; the complete navigation and investigation workflow above remain required. The preserved HTML design preview remains explicitly illustrative. Real browser tests verify mobile scrolling, wrapped untrusted names, keyboard dialog focus, safe text, role/session transitions, conflict/response-loss reconciliation and tested Axe states. Those checks do not establish full-app accessibility or clinical/device-health visibility.
 
 Static mapping and capture-scope administration is implemented under

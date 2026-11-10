@@ -270,3 +270,14 @@ invent an earlier approval/time, no-op cannot inflate versions, and mutation/
 audit failure cannot return success. Fixed readiness facts do not enable gated
 features or establish coverage, retention, clinical safety or independent assurance.
 Provider/capture/production and full retained release commitments remain required.
+
+Settings workspace update: the same risks remain open under
+[checkpoint61](61-workspace-settings-ui.md). All-role labels use minimal owned
+context and isolated plain text; administrator provenance remains in protected
+settings reads. Fresh expected-version review, consent, exact acknowledgement
+and full/minimal readback prevent a wrong or uncertain reply from claiming
+approval. Failed refresh hides previous context and no mutation retries. Native
+disclosures/dialogs, keyboard consent and mobile action visibility are checked;
+finite synthetic tests do not establish clinical safety or independent assurance.
+MG-061's separately reproduced pre-route mutation wait remains a release gate
+until its correction and full affected regression are accepted.

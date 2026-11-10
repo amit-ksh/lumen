@@ -4,7 +4,48 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: workspace settings API locally verified
+## Current checkpoint: reviewed Settings UI locally verified
+
+Checkpoint 61 is based on **01bd1f2**, the committed settings API dependency.
+See [the UI plan](61-workspace-settings-ui.md). All-role minimal context now
+powers an isolated, wrapping shared header label, separate from synthetic-lab
+markers. Administrator-only Settings shows actual inherited/configured
+provenance, typed read-only boundaries and a fresh current-version label editor.
+Existing dialogs provide consent, one-submit locking and focus/session fences.
+Exact owned acknowledgement, full settings and minimal context must agree before
+success. Unknown writes require fresh review without automatic retry.
+
+Missing UI was reproduced as one failed desktop journey at absent navigation;
+the API checkpoint's earlier 144 journeys remain separate accepted evidence.
+Initial Facts-component type errors are corrected. All **245 client cases**
+pass, including 21 new intent/scope/provenance/no-op/max/readback/authority cases.
+Focused desktop/mobile: **20 passed in 1.1m**, driver85092 terminal0.
+After screenshot review, improved desktop before/after alignment and user copy;
+keyboard consent/Tab/focus tests now capture mobile controls after scrolling.
+Final full application: **164 passed in 9.2m**, zero retries, driver19829
+terminal0, `artifacts/settings-ui-app-accepted.log`; all prior144 retained,
+20 added, owned resources cleaned. Six final synthetic screenshots reviewed in
+`artifacts/settings-ui-visuals`. Axe/viewport/keyboard and production build,
+lint/format/drift/prototype sync and final245 client cases pass. Native browser/
+prototype: **8 passed in 7.7s**. All13 doctor/service checks pass with native
+API12244/worker27900/web24700 unchanged. Source scan515 text files/zero findings;
+checkpoint inventory520 retains all prior515, and staged source/whitespace/
+inventory checks pass. The associated18-file UI commit contains this increment.
+Backend,
+generated contracts, migration0018, fixtures and runtime are unchanged in this
+UI increment. Separate uncommitted MG-061 authorization/test work is excluded
+from the UI commit and its previously loaded API. It reproduced six delayed
+writes; corrected132 targeted cases pass in258.49s, driver37471 terminal0,
+`artifacts/mutation-authorization-targeted.log`. Full1109 backend is running
+under [checkpoint62](62-mutation-authorization-deadlines.md), driver81084.
+Full1103 backend evidence belongs to checkpoint60, not a new rerun here.
+
+Next issue IDs: commit MG-094/057 Settings/header, finish MG-061 pre-route
+write-lock hardening and all retained native/
+scenario/capacity/restore/release/P1/P2 work. External AI remains off; no foreign
+or global OpenAI credential, capture/payload, device control, push or deploy.
+
+## Previous checkpoint: workspace settings API locally verified
 
 Checkpoint 60 is based on **56f537a**, the committed audit workspace below.
 See [the settings plan](60-workspace-settings-contract.md) and ADR-0035 for

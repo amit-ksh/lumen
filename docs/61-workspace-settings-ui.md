@@ -1,15 +1,12 @@
 # Reviewed workspace settings and shared context
 
-Status: implementation preparation while checkpoint60 regression runs; not
-accepted UI evidence. Unconnected components, 21 pure client cases and 20
-desktop/mobile browser cases are prepared. Initial types caught misuse of the
-existing Facts component; corrected types/lint and all 21 client cases pass. The
-existing 144 application journeys passed before this unconnected preparation.
-The new real-browser journey reproduces absent Settings navigation as a 15-second
-locator timeout, one failed desktop case, `artifacts/settings-ui-missing-surface.log`,
-driver65955 terminal1. Owned test resources were cleaned. UI preparation remains
-uncommitted and outside checkpoint60 source/acceptance; it must be integrated,
-visually reviewed and verified as its own checkpoint after the API dependency.
+Status: locally verified UI increment, based on **01bd1f2**, the committed
+checkpoint60 API dependency. Initial types caught misuse of the existing Facts
+component; corrected types/lint and all 21 new client cases pass. The first real
+browser journey reproduced absent Settings navigation as a 15-second locator
+timeout, one failed desktop case, `artifacts/settings-ui-missing-surface.log`,
+driver65955 terminal1. Owned test resources were cleaned. Navigation/shared
+header are now integrated and verified separately from that earlier API commit.
 Dependency: checkpoint60 API/ADR-0035. Issues MG-094/057; FR-017/018/019/020,
 NFR-003/004/005/006/007/012. Every retained feature and review gate remains.
 
@@ -71,3 +68,34 @@ source/dependency scans. Record actual results and commit this UI separately.
 
 Next: all retained native/scenario/capacity/restore/release/P1/P2 work. This
 increment enables no external AI, payload/real capture, control, push or deploy.
+
+## Accepted local evidence
+
+All **245 client/application test types pass**, including 21 new closed intent,
+provenance, no-op/max, wrong tenant/actor/version/readback, no-retry and session
+cases. Focused real browser: **20 passed in 1.1m**,
+`artifacts/settings-ui-focused.log`, driver85092 terminal0. Reviewed desktop/
+mobile page/dialog images, improved before/after alignment to two columns on
+desktop and one on mobile, and replaced internal project wording in the panel.
+Keyboard consent/Tab/focus/viewport checks now capture the mobile action area.
+
+Final complete application: **164 passed in 9.2m**, zero retries,
+`artifacts/settings-ui-app-accepted.log`, driver19829 terminal0, owned resources
+cleaned. All prior 144 journeys retained; 20 new settings cases. Lifecycle/Axe/
+viewport and six visually reviewed synthetic captures use the final source in
+`artifacts/settings-ui-visuals`. No accessibility exception or rate limit change.
+Production build, lint/format, API drift/prototype sync and final 245 client
+cases pass. Separate native transport/prototype: **8 passed in 7.7s**,
+`artifacts/settings-ui-native-browser.log`. All 13 doctor/service checks pass;
+API12244/worker27900/web24700 and schema0018/data/private bundle are preserved.
+
+Source scan covers 515 text files, zero findings, including the separate pending
+MG-061 test/plan. Generated checkpoint inventory contains 520 entries, retaining
+all prior515. Staged source/inventory/whitespace checks pass; the associated
+18-file UI commit excludes the MG-061 Python correction/test.
+API/contracts/migrations/locks/fixtures/runtime are unchanged in this UI commit.
+Full 1103 backend and both locked dependency audits belong to checkpoint60 and
+are not fresh UI reruns. Separate MG-061 uncommitted correction passed132 targeted
+cases and is undergoing its own complete regression under
+[checkpoint62](62-mutation-authorization-deadlines.md); it is excluded from this
+UI commit and the previously loaded API used by this 164-case run.

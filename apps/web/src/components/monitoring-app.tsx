@@ -13,6 +13,7 @@ import {
   AlertCircleIcon,
   Search01Icon,
   Clock01Icon,
+  Settings01Icon,
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
@@ -26,6 +27,7 @@ import { Events } from "./events";
 import { Baselines } from "./baselines";
 import { Users } from "./users";
 import { Audit } from "./audit";
+import { WorkspaceLabel, WorkspaceSettingsScreen } from "./workspace-settings";
 import type { AlertRef } from "./investigation-common";
 
 type EventFilters = NonNullable<Inputs["events_api_v1_events_get"]["query"]>;
@@ -38,7 +40,8 @@ type Destination =
         | "segments"
         | "baselines"
         | "users"
-        | "audit";
+        | "audit"
+        | "settings";
     }
   | { view: "alerts"; alert?: AlertRef; deviceId?: string }
   | { view: "incidents"; deviceId?: string }
@@ -225,6 +228,7 @@ function Workspace() {
       ? [
           { id: "users" as const, label: "Users", icon: Shield01Icon },
           { id: "audit" as const, label: "Audit", icon: Clock01Icon },
+          { id: "settings" as const, label: "Settings", icon: Settings01Icon },
         ]
       : []),
     ...(mayReadEvents
@@ -271,10 +275,13 @@ function Workspace() {
       </aside>
       <div className="workspace-body">
         <header className="topbar">
-          <span>
-            Workspace <span className="muted">/</span>{" "}
-            <strong>{choices.find((item) => item.id === view)?.label}</strong>
-          </span>
+          <div className="workspace-heading">
+            <WorkspaceLabel />
+            <span className="workspace-location">
+              <span className="muted">/</span>{" "}
+              <strong>{choices.find((item) => item.id === view)?.label}</strong>
+            </span>
+          </div>
           <div className="account-controls">
             <div className="account-name">
               <strong>{state.user?.display_name}</strong>
@@ -339,6 +346,8 @@ function Workspace() {
               <Users />
             ) : route.view === "audit" ? (
               <Audit />
+            ) : route.view === "settings" ? (
+              <WorkspaceSettingsScreen />
             ) : route.view === "events" ? (
               <Events initialFilters={route.filters} />
             ) : (

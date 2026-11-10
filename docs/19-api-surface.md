@@ -206,6 +206,12 @@ boundary facts report current readiness; no endpoint edits secrets, runtime
 configuration, external AI enablement, sources, retention or feature switches.
 Their retained implementations and original review gates remain required.
 
+[Settings UI/shared header](61-workspace-settings-ui.md) consumes these contracts
+without changing the API. Tenant/scope/provenance validation precedes caching;
+approval binds a fresh version and exact acknowledgement plus both readbacks.
+Unconfirmed writes never retry. All-role header caches contain minimal context
+only, with no administrator approval metadata. Actual acceptance is in state.
+
 ## Optional AI
 
 - `POST /api/v1/incidents/{incident_id}/investigation-summary` (feature-flagged; analyst role)
