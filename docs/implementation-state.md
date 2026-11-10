@@ -4,7 +4,54 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: local encrypted restore locally verified
+## Current checkpoint: worker queue polling locally verified
+
+Checkpoint64 is based on **c09803b**. [Polling evidence and plan](64-worker-queue-polling.md)
+records profiled repeated empty-queue transactions and SQL predicate construction.
+Real empty-poll reproduction:1 failed/1 passed in5.21s. The one claim core is now
+shared by public single-queue claims and one-transaction rotated scans; the lease
+still commits before separate fenced consequences. Only SQL structure is cached,
+never tenant values/results. Corrected window/sensor/concurrency/lease/profile
+target:103 passed in264.21s, driver30350 terminal0. A safe diagnostic test reproduces password/hash repr
+exposure without printing values; field redaction gives1 passed in1.76s.
+Complete backend: **1112 passed in1885.91s (31m25s)**, no skips, driver15359
+terminal0;682 PostgreSQL/430 other cases. Complete browser regression passes
+**172 in9.8m**, zero retries, owned resources cleaned, driver93120,
+`artifacts/worker-polling-app.log`. Final lint/format218, strict mypy126,
+API wheel/build and70/61 contract drift pass. Secret scan519 text files/zero
+findings. Pinned project node24.22.2 is verified; the documented pnpm shim's
+Node22 notice is not the script runtime. Native proof passes: one-transaction
+idle scan; exact51-table/514-row digests
+and private bundle preserved, schema0018. Only verified owned worker replaced:
+new launcher24344; API7656/web24700 preserved. Driver7923 terminal0 and proof
+JSON/log in artifacts/worker-polling-native*. All13 doctor checks pass. Actual
+evidence/docs are complete; tracked inventory/staged review and commit follow.
+
+Next checkpoint65 retains the unaccepted reviewed1000-record workload and two-run
+latency/rate/replay acceptance. Its initial two cases each admitted1000 and
+completed/replayed without new events, then failed an incorrect one-incident
+expectation (actual two tuple-scoped incidents);16 catalogue cases pass,
+677.21s, driver85470 terminal1. Harness expectation is corrected to the existing
+ADR-0009 grouping; no product predicate is changed. Original performance targets
+are unchanged and not yet established. Pending workload files are preserved
+separately in owned stash
+b028c7e8638ff20f31f87d51c31b10e93ebe0857 (path/OID record in
+artifacts/capacity-pending-stash.json). Restore after checkpoint64 commits.
+No feature or external gate is removed.
+
+Independent read-only MG-107 triage verifies the old report digest and identifies
+38 affected packages; all7 critical findings concern node-undici/python3-git.
+Actual pinned binary dynamically requires libnode.so.115, so blind package
+removal is unsafe. Notes/primary configure link are in
+`artifacts/zeek-image-triage-notes.md`; no candidate image, capture/payload probe,
+new scan or acceptance was performed. All image and original boundary gates stay
+open. Do not retrieve upstream real packet fixtures during future source builds.
+
+Checkpoint63 is committed as **c09803b**; checkpoint62 as **308caef**. Source
+inventory at63 is523 paths; restore documentation secret scan517 text files/zero
+findings. Full retained scope and all original external gates remain.
+
+## Previous checkpoint: local encrypted restore locally verified
 
 Checkpoint63 is based on **308caef**. [The local runbook and evidence](63-local-backup-and-restore.md)
 record MG-067/NFR-009 minimum local recovery: source read-only snapshot, encrypted

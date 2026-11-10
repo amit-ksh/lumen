@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+Current polling increment: [checkpoint64](64-worker-queue-polling.md) addresses
+measured MG-091/093/099 queue overhead and safe test diagnostics. Targeted103,
+complete1112 backend/172 browser and native preservation gates pass. The
+unfinished checkpoint65 synthetic capacity workload is preserved separately,
+with targets
+and all existing feature/external commitments unchanged.
+
 Current recovery increment: [checkpoint63](63-local-backup-and-restore.md)
 verifies the minimum local MG-067/NFR-009 encrypted restore gate. Broader managed/
 off-host recovery remains open. Next ready: MG-031/093/099 repeated1000-record

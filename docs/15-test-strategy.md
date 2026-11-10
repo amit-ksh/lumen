@@ -82,3 +82,11 @@ assertions and original production budgets.
 - Demo limitations visible.
 - Dependency, secret and container scans reviewed; SBOM generated.
 - Known issues and capture limits documented.
+
+Worker changes retain real lease expiry, current-token visibility, concurrent
+claims, tenant fences, rollback, sensor fairness and source-finalization checks.
+Idle-poll transaction count is a measured resource regression; a separate reader
+must see the committed claim before consequence execution. SQL-expression caching
+must never cache rows or tenant/time decisions. Test-environment representations
+must omit ephemeral passwords/hashes; safe regression failures print no values.
+Capacity characterization and post-commit targets remain distinct release gates.

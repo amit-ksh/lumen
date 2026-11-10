@@ -70,39 +70,45 @@ class Lease:
 def claim(
     engine: Engine, scope: TenantScope, queue: QueueName, now: datetime
 ) -> Lease | Literal["attempts_exhausted"] | None:
-    model = queue_model(queue)
     with transaction(engine) as session:
-        statement = select(model).where(
-            model.tenant_id == scope.tenant_id,
-            or_(
-                and_(model.state == "pending", model.available_at <= now),
-                and_(model.state == "leased", model.lease_until <= now),
-            ),
+        return _claim(session, scope, queue, now)
+
+
+def _claim(
+    session: Session, scope: TenantScope, queue: QueueName, now: datetime
+) -> Lease | Literal["attempts_exhausted"] | None:
+    model = queue_model(queue)
+    statement = select(model).where(
+        model.tenant_id == scope.tenant_id,
+        or_(
+            and_(model.state == "pending", model.available_at <= now),
+            and_(model.state == "leased", model.lease_until <= now),
+        ),
+    )
+    if model is RuleTask:
+        statement = statement.where(
+            windows.claimable_rules(),
+            RuleTask.rule_id.in_(SUPPORTED),
+            RuleTask.rule_version == 1,
         )
-        if model is RuleTask:
-            statement = statement.where(
-                windows.claimable_rules(),
-                RuleTask.rule_id.in_(SUPPORTED),
-                RuleTask.rule_version == 1,
-            )
-        row = cast(
-            QueueRow | None,
-            session.scalar(
-                statement.order_by(model.available_at, model.created_at, model.id)
-                .limit(1)
-                .with_for_update(skip_locked=True)
-            ),
-        )
-        if row is None:
-            return None
-        if row.attempts >= 10:
-            row.state, row.error_code = "failed", "lease_attempts_exhausted"
-            row.lease_token = row.lease_until = None
-            return "attempts_exhausted"
-        token = uuid4()
-        row.state, row.lease_token = "leased", token
-        row.lease_until, row.attempts = now + timedelta(seconds=30), row.attempts + 1
-        return Lease(scope, row.id, token, queue)
+    row = cast(
+        QueueRow | None,
+        session.scalar(
+            statement.order_by(model.available_at, model.created_at, model.id)
+            .limit(1)
+            .with_for_update(skip_locked=True)
+        ),
+    )
+    if row is None:
+        return None
+    if row.attempts >= 10:
+        row.state, row.error_code = "failed", "lease_attempts_exhausted"
+        row.lease_token = row.lease_until = None
+        return "attempts_exhausted"
+    token = uuid4()
+    row.state, row.lease_token = "leased", token
+    row.lease_until, row.attempts = now + timedelta(seconds=30), row.attempts + 1
+    return Lease(scope, row.id, token, queue)
 
 
 def leased(session: Session, lease: Lease, now: datetime) -> QueueRow:
@@ -523,10 +529,12 @@ def run_one(
     if not 0 <= queue_offset < len(queues):
         raise ValueError("queue_offset")
     lease = None
-    for queue in queues[queue_offset:] + queues[:queue_offset]:
-        lease = claim(engine, scope, queue, clock())
-        if lease is not None:
-            break
+    # Commit the rotated scan's lease before the separate fenced consequence transaction.
+    with transaction(engine) as session:
+        for queue in queues[queue_offset:] + queues[:queue_offset]:
+            lease = _claim(session, scope, queue, clock())
+            if lease is not None:
+                break
     if lease is None:
         return "idle"
     if lease == "attempts_exhausted":

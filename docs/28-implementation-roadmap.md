@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+Polling refinement: [checkpoint64](64-worker-queue-polling.md) retains public
+single-queue claims, one committed lease per rotated scan and separate fenced
+consequences while removing repeated empty-check transactions and SQL expression
+construction. Full evidence belongs in state; this does not establish capacity.
+The separate checkpoint65 workload and all retained release/P1/P2 work remain.
+
 Updated 9 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
 
 ## Dependency-ordered checkpoints

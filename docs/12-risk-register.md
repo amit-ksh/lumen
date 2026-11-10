@@ -1,5 +1,13 @@
 # 12 — Risk Register
 
+Worker queue polling update: [checkpoint64](64-worker-queue-polling.md) bounds
+empty-queue transaction overhead while retaining committed leases, tenant locks,
+expiry and separate atomic consequences. It caches SQL structure only, never
+rows/authority. The103-case target,1112 backend/172 browser and native preservation
+checks pass. Observed profile wall time did not improve, so no capacity target is
+claimed. MG-093/099 saturation/replay/resilience and all release risks stay open.
+Ephemeral test passwords/hashes are excluded from diagnostic representations.
+
 Local restore update: [checkpoint63](63-local-backup-and-restore.md) verifies
 all51 tables/514 rows, encrypted archive roundtrip/corruption handling, atomic
 failed restore and role/API/audit behavior. Existing databases and secrets are

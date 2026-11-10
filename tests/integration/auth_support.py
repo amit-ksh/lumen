@@ -1,5 +1,5 @@
 import secrets
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -36,8 +36,8 @@ class AuthEnvironment:
     scope: TenantScope
     foreign_scope: TenantScope
     ids: dict[str, UUID]
-    passphrase: str
-    encoded: str
+    passphrase: str = field(repr=False)
+    encoded: str = field(repr=False)
     settings: Settings
     clock: Clock
 

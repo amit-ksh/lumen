@@ -48,3 +48,14 @@ No rule/LLM can close/suppress incidents, change policy or infer device processe
 NET-003 rolling/late/finalization logic, SYS-001 durable timer episodes, raw/alert/
 incident API/UI, scenarios and release gates remain required. This increment may
 drain only implemented rules and reports remaining unsupported work explicitly.
+
+## Queue polling refinement, 10 November2026
+
+Checkpoint64 reuses one session-local claim implementation for public one-queue
+claims and the rotated four-queue run_one scan. Empty checks share one short
+transaction; the first claimed lease still commits before separate tenant-
+serialized fenced consequence work. No row from an empty queue is retained.
+Queue rotation, current clock, skip-locked claims, retry/expiry and every atomic
+consequence/audit condition remain. Only the parameterless claimable SQL
+expression structure is cached, never query results, tenant/clock values or
+current authority. Full capacity and release acceptance remain required.

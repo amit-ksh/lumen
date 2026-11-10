@@ -1,5 +1,13 @@
 # Traceability Matrix
 
+Worker polling: [checkpoint64](64-worker-queue-polling.md), ADR-0024,
+`test_detection_worker.py` and `test_safe_test_diagnostics.py` extend
+MG-091/093/099 and NFR-002/004/005/006/008. Real PostgreSQL checks reproduce the
+empty-poll transaction count and prove the rotated scan's committed lease is
+visible before consequences, with existing expiry/concurrency/window/sensor
+coverage retained. Safe repr regression hides ephemeral password/hash fields.
+Actual complete gates belong in state;1000-record and capacity acceptance remain.
+
 Local recovery: [checkpoint63](63-local-backup-and-restore.md), MG-067/NFR-009,
 records actual read-only exported snapshot, private DPAPI archive, all-table
 counts/digests, malformed restore rollback, model/audit/three-role API checks

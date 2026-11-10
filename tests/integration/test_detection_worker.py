@@ -519,3 +519,42 @@ def test_nonmatched_evaluation_cannot_be_linked_as_alert_evidence(sensor_env):
                     evaluation_outcome="matched",
                 )
             )
+
+
+def test_empty_worker_poll_uses_one_transaction_without_changing_any_queue(sensor_env):
+    env = sensor_env
+    begins = []
+
+    def started(connection):
+        begins.append(1)
+
+    event.listen(env.auth.engine, "begin", started)
+    try:
+        assert run_one(env.auth.engine, env.auth.foreign_scope, env.auth.clock) == "idle"
+    finally:
+        event.remove(env.auth.engine, "begin", started)
+    assert len(begins) == 1, "An empty poll must not open one transaction per queue"
+
+
+def test_rotated_queue_scan_commits_its_fenced_claim_before_consequences(sensor_env, monkeypatch):
+    env = sensor_env
+    prepare(env)
+    original = worker.complete
+    visible = []
+
+    def complete_after_claim(engine, lease, clock):
+        with transaction(engine) as session:
+            model = worker.queue_model(lease.queue)
+            row = session.scalar(
+                select(model).where(model.tenant_id == lease.scope.tenant_id, model.id == lease.id)
+            )
+            assert row is not None and row.state == "leased" and row.lease_token == lease.token
+            visible.append(lease.queue)
+        return original(engine, lease, clock)
+
+    monkeypatch.setattr(worker, "complete", complete_after_claim)
+    assert run_one(env.auth.engine, env.auth.scope, env.auth.clock, queue_offset=2) == "dispatched"
+    assert visible == ["dispatch"]
+    assert sorted(drain(env)) == ["evaluated", "evaluated", "evaluated"]
+    with transaction(env.auth.engine) as session:
+        assert verify_chain(session, env.auth.scope).valid

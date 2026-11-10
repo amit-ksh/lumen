@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from datetime import datetime, timedelta
+from functools import lru_cache
 
 from sqlalchemy import Select, and_, exists, func, literal, or_, select, update
 from sqlalchemy.orm import Session, aliased
@@ -50,6 +51,8 @@ def completion_ready_predicate() -> ColumnElement[bool]:
     )
 
 
+# Cache SQL structure only; tenant/time values are bound on each claim.
+@lru_cache(maxsize=1)
 def claimable_rules() -> ColumnElement[bool]:
     return or_(
         RuleTask.kind == "event",
