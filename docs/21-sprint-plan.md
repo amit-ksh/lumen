@@ -14,7 +14,7 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 | 3 - Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and continuous sensor gap/recovery implemented | Payload authorization/image hardening, full native/live lifecycle and measured operations acceptance |
 | 4 - Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots/grouping and actual baseline approval UI implemented | Complete native/scenario/capacity and combined acceptance |
 | 5 - Dashboard/workflow | Light Hugeicons overview/events/alerts/incidents/manual investigations, baseline/identity/sensor/user/audit/settings administration and shared header locally verified; checkpoint62 passes172 real browser journeys with session lifecycle guards | Complete combined scenario/release acceptance |
-| 6 - Hardening/release | Current boundary controls/scans and MG-061 reproduced pre-route waits/session availability verified in checkpoint62 | Performance/repeated replay, restore report, container/SBOM and release acceptance |
+| 6 - Hardening/release | Current boundary controls/scans and MG-061 reproduced pre-route waits/session availability verified in checkpoint62; local encrypted restore verified in checkpoint63 | Performance/repeated replay, managed/off-host recovery, container/SBOM and release acceptance |
 | 7 - AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
 | 8+ - Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
 

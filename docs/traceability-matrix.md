@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+Local recovery: [checkpoint63](63-local-backup-and-restore.md), MG-067/NFR-009,
+records actual read-only exported snapshot, private DPAPI archive, all-table
+counts/digests, malformed restore rollback, model/audit/three-role API checks
+and exact owned-clone cleanup. The local P0 rehearsal has evidence; managed/
+off-host backup, key recovery and agreed MG-067/103 RPO/RTO remain required.
+
 Session availability: [checkpoint62](62-mutation-authorization-deadlines.md),
 ADR-0012/0034, `test_mutation_authorization_deadlines.py`, `session.test.mts`
 and `session-visibility.spec.ts` extend FR-017/018/019 and

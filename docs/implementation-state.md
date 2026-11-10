@@ -4,7 +4,27 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: session availability hardening locally verified
+## Current checkpoint: local encrypted restore locally verified
+
+Checkpoint63 is based on **308caef**. [The local runbook and evidence](63-local-backup-and-restore.md)
+record MG-067/NFR-009 minimum local recovery: source read-only snapshot, encrypted
+private archive, exact51-table/514-row clone equality, corrupted ciphertext
+rejection, truncated archive atomic rollback, schema/audit and three-role API
+checks. The exact created clone is removed; existing source/test databases,
+services, volumes and private seed bundle are preserved. Driver65885 terminal0;
+`artifacts/restore-rehearsal-report.json` records actual measurements. This is
+same-user Windows recovery, not production/off-host DR or an agreed RPO/RTO.
+
+No application/dependency/schema change. Checkpoint62's complete1109 backend,
+172 desktop/mobile,246 client, build/drift/static/13 readiness and secret scan
+results remain applicable and are not repeated for documentation. Evidence,
+operations/release/risk/traceability/sprint/roadmap and generated inventory are
+updated for this separate checkpoint. MG-067/103 broader recovery stays open.
+Next ready increment: MG-031/093/099 reviewed1000-record repeated synthetic
+workload and conservative commit-to-alert/capacity measurements. Full retained
+P0/P1/P2 and original image/payload/provider/customer/production gates remain.
+
+## Previous checkpoint: session availability hardening locally verified
 
 Checkpoint62 is based on **c391f90**, the committed Settings/header increment.
 See [the hardening record](62-mutation-authorization-deadlines.md), MG-061/021.
@@ -53,17 +73,17 @@ Driver5685 was already closed on continuation; its terminal log records success.
 No assertion, timeout or rate limit was weakened. Final formatting passes;
 secret scan517 text files/zero findings;13 doctor checks pass. Collection confirms
 679 PostgreSQL/430 other backend cases. Unchanged dependency audits remain the
-checkpoint60 evidence. Checkpoint62 is ready for its separate commit.
+checkpoint60 evidence. Checkpoint62 is committed as **308caef**.
 
-Independent local restore (checkpoint63 report pending)
+Independent local restore in [checkpoint63](63-local-backup-and-restore.md)
 passed: source read-only exported snapshot,51 tables/514 rows, exact all-table
 counts/digests, encrypted private archive/decrypt/corruption checks, truncated
 restore atomic rollback, schema drift/audit and all-role real API checks. The
 sole created clone was removed; private bundle/source/test databases preserved.
 Actual logs/report are `artifacts/restore-rehearsal.log` and
 `artifacts/restore-rehearsal-report.json`, driver65885 terminal0. This is local
-same-user DPAPI recovery, not off-host/production DR. Its own report/commit follow.
-Next: commit MG-061/021 acceptance, record MG-067 local restore and all retained
+same-user DPAPI recovery, not off-host/production DR. Its own report is ready for the separate checkpoint63 commit.
+Next: measure MG-031/093/099 repeated synthetic workloads and all retained
 native/scenario/capacity/release/P1/P2 work. External AI stays off; no foreign or
 global OpenAI credential, payload/capture/control, push or deployment.
 

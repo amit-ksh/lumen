@@ -25,6 +25,12 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Local encrypted restore](63-local-backup-and-restore.md) supplies actual
+MG-067/NFR-009 minimum P0 rehearsal evidence: exact all-table recovery, corruption
+and atomic-failure checks, model/audit/API roles and owned cleanup. Same-user
+local protection does not satisfy the retained managed/off-host/secret recovery
+or MG-103 RPO/RTO work. Repeated measured workload and release gates remain.
+
 [Session availability](62-mutation-authorization-deadlines.md) verifies the
 reproduced shared protected-write authorization waits and browser restore paths
 under MG-061/021. Actual full backend/browser/native evidence is in state. This

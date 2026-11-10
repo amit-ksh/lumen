@@ -33,6 +33,12 @@ A critical known vulnerability blocks release unless a reviewed, time-bounded ri
 
 ## Database migrations
 
+The minimum local recovery gate has actual evidence in
+[checkpoint63](63-local-backup-and-restore.md). Its same-user encrypted synthetic
+restore does not establish managed/off-site DR or pilot readiness. Image scan,
+repeated performance/scenario, independent review and all retained gates stay
+open; no release/deployment is authorized by this rehearsal.
+
 Every schema change is an Alembic migration. Test from empty DB and previous release schema. Destructive migration needs backup/rollback plan. Never edit an already-applied migration; create a forward migration.
 
 ## Release artifact

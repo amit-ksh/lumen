@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+Local restore update: [checkpoint63](63-local-backup-and-restore.md) verifies
+all51 tables/514 rows, encrypted archive roundtrip/corruption handling, atomic
+failed restore and role/API/audit behavior. Existing databases and secrets are
+preserved. Same-user DPAPI excludes off-host/key-loss recovery; restored authority
+is as of capture. Managed secret recovery, access revalidation, retention,
+RPO/RTO, independent security and release risks remain open under MG-067/103.
+
 Session availability update: [checkpoint62](62-mutation-authorization-deadlines.md)
 extends the existing read SQL/lock policy to protected-write authorization after
 cryptographic proof validation. Six real HTTP/PostgreSQL contention paths return

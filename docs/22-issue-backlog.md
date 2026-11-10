@@ -1,5 +1,10 @@
 # 22 — Implementation Issue Backlog
 
+Current recovery increment: [checkpoint63](63-local-backup-and-restore.md)
+verifies the minimum local MG-067/NFR-009 encrypted restore gate. Broader managed/
+off-host recovery remains open. Next ready: MG-031/093/099 repeated1000-record
+workload and measured latency/capacity, then the retained release/P1/P2 ledger.
+
 Current accepted increment: [checkpoint62](62-mutation-authorization-deadlines.md)
 verifies MG-061/021 protected authorization deadlines and browser session
 availability, with1109 backend/172 application regressions and native rollback

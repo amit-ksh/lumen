@@ -337,6 +337,7 @@ docs/59-audit-workspace.md
 docs/60-workspace-settings-contract.md
 docs/61-workspace-settings-ui.md
 docs/62-mutation-authorization-deadlines.md
+docs/63-local-backup-and-restore.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md

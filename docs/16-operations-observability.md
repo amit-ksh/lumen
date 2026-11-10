@@ -33,6 +33,12 @@ Operations alerts concern MediGuard service health (API/DB/forwarder/audit). Sec
 
 ## Backup and recovery
 
+[Checkpoint63](63-local-backup-and-restore.md) is the verified local encrypted
+snapshot/clone runbook. It records exact all-table recovery, atomic failed
+restore, corruption rejection, actual role/API/audit checks and owned cleanup.
+DPAPI CurrentUser requires the same Windows account; managed/off-host recovery,
+secret recovery, retention, owners and agreed RPO/RTO remain required.
+
 Document encrypted PostgreSQL backup and credential storage. Define RPO/RTO before pilot, not as invented MVP targets. Test restore. Document included/excluded DB entities and treat Zeek temporary logs/fixtures under separate retention rules.
 
 A healthy MediGuard API does not prove the sensor sees every relevant segment. Product health and network observation coverage are separate states.

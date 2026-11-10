@@ -1,0 +1,110 @@
+# Local encrypted backup and restore rehearsal
+
+Status: locally verified checkpoint63, based on **308caef**. MG-067/NFR-009 and the
+minimum local P0 release gate.
+This does not complete managed/off-site backup, secret recovery, pilot DR or
+agreed RPO/RTO. Preserve all retained features and existing release gates.
+
+Use the release-review/environment skills. Read AGENTS, threat/privacy/risk,
+test/operations/release/quality-gate docs and current code/reports first. The
+confirmed MG-061 mutation-wait defect is separately corrected under checkpoint62;
+the pinned Zeek image findings and rejected payload probe remain open gates.
+
+## Direct rehearsal
+
+1. Verify the existing source is the explicitly enabled synthetic developer lab,
+   loopback5432 `mediguard_dev`, current schema0018 and valid seed marker. Verify
+   the separate disposable test server on55432 and its own credentials from this
+   repository. Preserve both existing databases, services and volumes.
+2. Open a read-only repeatable-read source transaction, export its snapshot, and
+   record table counts plus canonical row digests. Use PostgreSQL18 `pg_dump -Fc`
+   against that snapshot. Keep the archive in memory; no plaintext dump file.
+3. Protect the archive using Windows DPAPI CurrentUser and the existing bounded
+   private-file/ACL utilities. Store only the encrypted archive under a new
+   ignored private artifact directory. Verify decrypt/hash roundtrip and reject
+   corrupted ciphertext. This is same-user local protection, not off-host DR.
+4. Create a fresh UUID-named database on the existing test server, from template0.
+   Restore without source owners/ACLs using `pg_restore --single-transaction`
+   and explicit error handling. Never use clean/create/force against an existing
+   database. Restore original schema/data/constraints/indexes, not cluster roles.
+5. Before any validation writes, compare every table/count/digest to the exported
+   snapshot, verify revision/model drift and each tenant audit chain. Then use
+   the real application against only that new database for all-role login,
+   approved inventory/summary/investigation/settings reads and raw-event denial.
+   Repository-local synthetic secrets stay out of logs, reports and URLs.
+6. Close the clone app/connections, drop only the exact database created by this
+   run, and verify absence. Preserve existing source/test databases and private
+   delivery bundle. Keep the encrypted archive privately for local rehearsal;
+   report aggregate facts, versions, hashes, elapsed times and cleanup only.
+
+The logical archive includes application schema, records, credential hashes,
+sessions, evidence, workflow and audit data. It excludes PostgreSQL cluster
+roles/tablespaces, `.env`, the private seed delivery, external files and managed
+key material. Restored owners/ACLs are deliberately local test equivalents.
+Actual secret-manager recovery, encrypted off-site storage/rotation, retention,
+named operators, platform failure and RPO/RTO remain required before a pilot.
+
+## Primary references checked
+
+[PostgreSQL18 pg_dump](https://www.postgresql.org/docs/18/app-pgdump.html)
+documents consistent logical archives and exported snapshots. It covers one
+database, not cluster globals or a production recovery strategy.
+[pg_restore](https://www.postgresql.org/docs/18/app-pgrestore.html) documents
+atomic restoration/error exit and owner/privilege handling. A trusted local
+source is required because restore executes source-defined SQL.
+[createdb](https://www.postgresql.org/docs/18/app-createdb.html) documents fresh
+database/template selection. [Windows ProtectedData](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.protecteddata.protect?view=windowsdesktop-9.0)
+and [CurrentUser scope](https://learn.microsoft.com/en-us/dotnet/api/system.security.cryptography.dataprotectionscope?view=windowsdesktop-9.0)
+define the OS protection API and same-user decryption constraint. No new crypto
+library, backup framework or provider credential is needed for this local check.
+
+## Actual local evidence, 10 November 2026
+
+The direct binary-pipe rehearsal passed, driver65885 terminal0,
+`artifacts/restore-rehearsal.log` and `artifacts/restore-rehearsal-report.json`.
+PostgreSQL client/server18.6, schema0018. The source connection was verified
+read-only repeatable-read and shared its exported snapshot with pg_dump.
+All **51 tables/514 rows**, including version, accounts/session/credential hashes,
+source/event/rule/evidence/workflow/audit and workspace settings, match exact
+canonical row digests before clone validation writes. Alembic reports no drift;
+the restored tenant chain verifies, including after the clone's new auth actions.
+
+Custom archive273755 bytes, DPAPI ciphertext273974 bytes. Only ciphertext was
+written, to a new ignored directory with verified private ACLs. Decryption/hash
+roundtrip passes; modified ciphertext is rejected. A half-truncated decrypted
+archive returns an error under single-transaction restore and leaves zero
+application tables. The valid archive then restores successfully into that same
+fresh empty owned database. No clean/force/disable-triggers option was used.
+
+Real application against the clone proves admin/analyst/viewer password login,
+ready schema, inventory/summary/alerts/incidents/context reads, admin settings/
+local audit verification and viewer raw-event denial. The source private delivery
+bundle's digest is unchanged. The exact UUID-created clone is removed only after
+ownership verification and closing connections; absence is checked. Existing
+source/test databases, containers, volumes and source API/worker were preserved.
+
+Observed dump0.553s/restore0.554s concern this tiny local snapshot under concurrent
+browser regression, not an agreed RTO, full recovery time or production SLA.
+DPAPI requires the same Windows user context; off-host/key-loss recovery is not
+proved. A logical snapshot restores authority as of capture, so operational
+recovery still needs current access review, session invalidation/credential
+rotation and managed-key recovery before exposure. Those production decisions,
+scheduled/off-site backups, retention and all broader MG-067/103 commitments stay
+open. No application-control or data-collection boundary was expanded.
+
+## Checkpoint scope and verification
+
+Inspected the existing private-file helpers, repository-local environment and
+source guards, current migration/models, API/test entry points, restore report,
+operations/release requirements and threat/privacy/risk/traceability documents.
+No application source, dependency, schema or generated contract changes here.
+The direct rehearsal command and actual native tools produced the evidence
+above; no new backup control plane or permanent operational script was added.
+Checkpoint62's1109 backend/172 browser/246 client results, production build,
+13 readiness checks and zero-finding secret scan remain applicable. They are
+not rerun for these documentation-only changes. Source inventory is regenerated
+from tracked paths and staged bytes checked before this checkpoint's commit.
+
+Next: MG-031/093/099 repeated1000-record synthetic ingestion, deduplication and
+measured pipeline latency/capacity, then the complete retained release/P1/P2
+ledger. MG-067/103 managed recovery and all external gates remain open.
