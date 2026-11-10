@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+Session availability: [checkpoint62](62-mutation-authorization-deadlines.md),
+ADR-0012/0034, `test_mutation_authorization_deadlines.py`, `session.test.mts`
+and `session-visibility.spec.ts` extend FR-017/018/019 and
+NFR-002/004/005/006/007/012. Two real mutations across three held authorization
+rows preserve session/domain/audit on deadline failure. Client and desktop/mobile
+cases cover queued restoration, missing resume signals and pending remote auth;
+no automatic mutation retry is introduced. Full1109 backend/172 application
+journeys and native evidence are recorded in state. Remaining release and full
+retained scope stay open.
+
 Settings UI/shared context: [checkpoint61](61-workspace-settings-ui.md), ADR-0035,
 `workspace-settings-intent.ts`, `workspace-settings.tsx`,
 `workspace-settings.test.mts` and `settings.spec.ts` extend FR-017/018/019/020

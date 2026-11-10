@@ -51,11 +51,11 @@ def resolve_session(
     locator = proofs.locate(raw or "")
     if locator is None:
         raise ApiError(401, "unauthenticated", "Authentication required")
-    if not write:
-        # Reject invalid proofs before any SQL, then bound authorization's own
-        # head/session/user locks before attempting the first tenant query.
-        session.execute(text("SET LOCAL statement_timeout = '3s'"))
-        session.execute(text("SET LOCAL lock_timeout = '1s'"))
+    # Reject invalid proofs before any SQL, then bound authorization's own
+    # head/session/user locks before attempting the first tenant query.
+    # A domain deadline cannot bound an earlier authorization lock wait.
+    session.execute(text("SET LOCAL statement_timeout = '3s'"))
+    session.execute(text("SET LOCAL lock_timeout = '1s'"))
     scope = TenantScope(locator.tenant_id)
     lock_tenant(session, scope, write=write)
     record = session.scalar(

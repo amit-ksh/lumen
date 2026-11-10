@@ -31,3 +31,14 @@ privileged full rewrite or a consistent tail/head rewrite. Asynchronous larger
 verification and independent anchoring remain retained dependencies. This does
 not add evidence classes, external destinations, clinical advice or device
 control. No migration or existing audit encoding change is needed.
+
+## 10 November extension: protected writes
+
+[Checkpoint62](../62-mutation-authorization-deadlines.md) reproduces the same
+pre-route wait for protected mutations. Apply the existing three-second SQL/
+one-second lock policy to read and write authorization after locator validation,
+before the first tenant/head/session/user query. Lock modes/order, current role,
+expiry/version/revocation, transaction and audit rules remain unchanged. A failed
+lock returns safe unavailable and rolls back before any domain consequence.
+Invalid locators still execute no SQL. This is bounded failure, not a promise of
+capacity or freedom from contention; measured load acceptance remains required.

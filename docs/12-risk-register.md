@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+Session availability update: [checkpoint62](62-mutation-authorization-deadlines.md)
+extends the existing read SQL/lock policy to protected-write authorization after
+cryptographic proof validation. Six real HTTP/PostgreSQL contention paths return
+safe unavailable without a mutation; native preservation is separately verified.
+Visible session restoration settles without bypassing hidden or remote-auth
+barriers. Full1109 backend/172 browser regressions pass. This bounds reproduced
+waits; it does not establish saturated capacity, production recovery, independent
+security assurance or zero defects. Existing release risks remain open.
+
 Audit UI increment (checkpoint 59 / ADR-0034): FR-018/019 and NFR-004/006/007/012
 retain current-role/tenant/session boundaries and local-assurance limitations.
 Scope/order/filter/result checks precede caching; unavailable reads hide prior

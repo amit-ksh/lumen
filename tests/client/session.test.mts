@@ -119,3 +119,27 @@ test("suspended restore cannot expose its late identity", async () => {
   assert.equal(controller.getSnapshot().status, "checking");
   assert.equal(controller.getSnapshot().user, undefined);
 });
+
+test("queued restoration rechecks foreground/transition permission after pending auth settles", async () => {
+  const pending = deferred<Response>();
+  let requests = 0,
+    allowed = true;
+  const { controller } = create(() => {
+    requests++;
+    return requests === 1 ? pending.promise : json(ready());
+  });
+  controller.setRestoreGuard(() => allowed);
+  const first = controller.refresh();
+  controller.suspend();
+  const queued = controller.refresh();
+  allowed = false;
+  pending.resolve(json(ready()));
+  await Promise.all([first, queued]);
+  assert.equal(requests, 1);
+  assert.equal(controller.getSnapshot().status, "checking");
+  assert.equal(controller.getSnapshot().user, undefined);
+  allowed = true;
+  await controller.refresh();
+  assert.equal(requests, 2);
+  assert.equal(controller.getSnapshot().status, "ready");
+});

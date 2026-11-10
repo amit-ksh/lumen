@@ -21,15 +21,21 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       typeof BroadcastChannel === "undefined"
         ? undefined
         : new BroadcastChannel("mediguard-session");
+    const mayRestore = () => active && !document.hidden && !remote.size;
+    session.setRestoreGuard(mayRestore);
     const refresh = () => {
-      if (active && !document.hidden && !remote.size)
-        void session.refresh().catch(() => undefined);
+      if (mayRestore()) void session.refresh().catch(() => undefined);
     };
     const hide = () => session.suspend();
     const visibility = () => {
       if (document.hidden) hide();
       else refresh();
     };
+    // A cleared visible session must settle even if a lifecycle resume signal
+    // was missed. The controller coalesces checks and failures are terminal.
+    const unsubscribe = session.subscribe(() => {
+      if (session.getSnapshot().status === "checking") queueMicrotask(refresh);
+    });
     session.setNotifier((phase, id) => {
       try {
         channel?.postMessage({ phase, id });
@@ -73,6 +79,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     document.addEventListener("visibilitychange", visibility);
     return () => {
       active = false;
+      unsubscribe();
       channel?.close();
       for (const timer of remote.values()) clearTimeout(timer);
       window.removeEventListener("focus", refresh);
@@ -80,7 +87,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       window.removeEventListener("pageshow", refresh);
       window.removeEventListener("pagehide", hide);
       document.removeEventListener("visibilitychange", visibility);
-      // Do not cancel an auth request during React Strict Mode's effect rehearsal.
+      // Hide stale state; a visible remount verifies current authority again.
       session.suspend();
     };
   }, [session]);

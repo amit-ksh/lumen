@@ -4,7 +4,70 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: reviewed Settings UI locally verified
+## Current checkpoint: session availability hardening locally verified
+
+Checkpoint62 is based on **c391f90**, the committed Settings/header increment.
+See [the hardening record](62-mutation-authorization-deadlines.md), MG-061/021.
+Six HTTP/PostgreSQL cases reproduce protected writes waiting beyond the existing
+one-second lock policy before reaching route deadlines. The same three-second
+SQL/one-second lock policy now precedes read/write authorization SQL, after
+cryptographic locator validation. Role/session/version/lock order are preserved.
+Corrected target: **132 passed in258.49s**, driver37471 terminal0. Complete
+backend: **1109 passed in1872.25s (31m12s)**, driver81084 terminal0,
+`artifacts/mutation-authorization-full-backend.log`; no skips. Lint/format217
+files, strict mypy126 sources, unchanged70/61 generated contract and API wheel
+build pass. No migration or domain/hash/fixture/lockfile change.
+
+Fresh browser against the corrected API: **163 passed/1 failed in9.3m**,
+driver86304 terminal1, `artifacts/mutation-authorization-app.log`. The mobile
+mapping-deactivation journey timed out before entering credentials; actual
+snapshot showed Checking your session. Original mutation/clearing assertions
+remain unchanged. Safe visibility/resource metadata is captured only on failure.
+
+New lifecycle probes first passed20 real anonymous tab openings per viewport;
+headless Chromium does not hide background targets. Corrected modeled visibility
+suite passed4 in35.1s. A visible suspended in-flight restore without a later
+resume event reproduced the stuck loader on both viewports:2 failures, exactly
+one auth read, visible/focused. A provider subscriber now queues coalesced
+read-only verification for visible cleared state. Additional cross-tab probe
+caught a queued check escaping a pending remote transition:2 failures with2
+reads instead of1. A dynamic restore condition is now rechecked after pending
+authentication settles, preserving hidden/remote barriers. No automatic login,
+logout or domain-write retry. **246 client cases pass**; corrected lifecycle
+**8 passed in39.0s**, driver56641 terminal0,
+`artifacts/session-resume-guard-browser.log`; all owned resources cleaned.
+
+Production build and final246 client types/cases pass. Native API restarted as
+launcher7656, preserving worker27900/web24700. Real held-head HTTP write returns
+503 in1.020s, preserving the current session, settings and audit. Initial full
+172 browser run: **171 passed/1 failed in9.6m**, driver11866 terminal1,
+`artifacts/session-availability-app-final.log`. The original mobile sign-in and
+all lifecycle probes pass. The remaining failure is an unused Playwright CDP
+body reread after a schema-valid corrupt audit response; actual page remained
+on Audit. Negative tests now await HTTP200 and assert the unchanged UI rejection,
+corruption/schema and one-request conditions without rereading discarded body.
+Corrected audit regression: **20 passed in59.5s**, driver4600 terminal0. Final
+complete application: **172 passed in9.4m**, zero retries,
+`artifacts/session-availability-app-confirmed.log`, owned resources cleaned.
+Driver5685 was already closed on continuation; its terminal log records success.
+No assertion, timeout or rate limit was weakened. Final formatting passes;
+secret scan517 text files/zero findings;13 doctor checks pass. Collection confirms
+679 PostgreSQL/430 other backend cases. Unchanged dependency audits remain the
+checkpoint60 evidence. Checkpoint62 is ready for its separate commit.
+
+Independent local restore (checkpoint63 report pending)
+passed: source read-only exported snapshot,51 tables/514 rows, exact all-table
+counts/digests, encrypted private archive/decrypt/corruption checks, truncated
+restore atomic rollback, schema drift/audit and all-role real API checks. The
+sole created clone was removed; private bundle/source/test databases preserved.
+Actual logs/report are `artifacts/restore-rehearsal.log` and
+`artifacts/restore-rehearsal-report.json`, driver65885 terminal0. This is local
+same-user DPAPI recovery, not off-host/production DR. Its own report/commit follow.
+Next: commit MG-061/021 acceptance, record MG-067 local restore and all retained
+native/scenario/capacity/release/P1/P2 work. External AI stays off; no foreign or
+global OpenAI credential, payload/capture/control, push or deployment.
+
+## Previous checkpoint: reviewed Settings UI locally verified
 
 Checkpoint 61 is based on **01bd1f2**, the committed settings API dependency.
 See [the UI plan](61-workspace-settings-ui.md). All-role minimal context now

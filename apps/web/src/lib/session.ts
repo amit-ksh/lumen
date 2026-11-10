@@ -35,6 +35,7 @@ export class SessionController {
   #expiry: ReturnType<typeof setTimeout> | undefined;
   #notify: (phase: "begin" | "settled", id: string) => void = () => undefined;
   #closed = false;
+  #mayRestore: () => boolean = () => true;
 
   constructor(api = new BrowserApi()) {
     this.#api = api;
@@ -49,6 +50,9 @@ export class SessionController {
   };
   setNotifier(notify: (phase: "begin" | "settled", id: string) => void) {
     this.#notify = notify;
+  }
+  setRestoreGuard(allowed: () => boolean) {
+    this.#mayRestore = allowed;
   }
 
   #set(state: SessionState) {
@@ -151,11 +155,13 @@ export class SessionController {
   }
 
   refresh = async (): Promise<void> => {
-    if (this.#closed) return;
+    if (this.#closed || !this.#mayRestore()) return;
     if (this.#auth) {
       await this.#auth;
       if (this.#state.status !== "checking") return;
     }
+    // Visibility or a remote transition can change while a prior check settles.
+    if (this.#closed || !this.#mayRestore()) return;
     return this.#authenticate("me_api_v1_auth_me_get", {}, false);
   };
   login = (body: Inputs["login_route_api_v1_auth_login_post"]["body"]) =>

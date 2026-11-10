@@ -457,6 +457,7 @@ tests/app/fixture.ts
 tests/app/identity.spec.ts
 tests/app/inventory.spec.ts
 tests/app/sensors.spec.ts
+tests/app/session-visibility.spec.ts
 tests/app/settings.spec.ts
 tests/app/users.spec.ts
 tests/browser/api-client.spec.ts
@@ -503,6 +504,7 @@ tests/integration/test_investigation_reads.py
 tests/integration/test_investigation_workflow.py
 tests/integration/test_mapping_record_time.py
 tests/integration/test_monitoring_reads.py
+tests/integration/test_mutation_authorization_deadlines.py
 tests/integration/test_schema_health.py
 tests/integration/test_sensor_api.py
 tests/integration/test_sensor_constraints.py

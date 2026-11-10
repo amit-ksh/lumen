@@ -25,6 +25,12 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Session availability](62-mutation-authorization-deadlines.md) verifies the
+reproduced shared protected-write authorization waits and browser restore paths
+under MG-061/021. Actual full backend/browser/native evidence is in state. This
+does not close saturated capacity, repeated scenario, restore, release or any
+retained P1/P2 commitment.
+
 [Settings/header workspace](61-workspace-settings-ui.md) adds MG-094/057 real
 administrator preference review and all-role minimal tenant label context using
 the checkpoint60 contract. Read-only readiness, actual inherited/configured

@@ -27,6 +27,16 @@ API boundaries enforce byte/header limits, duplicate-sensitive-header/duplicate-
 
 ## Required evidence and limitations
 
+[Checkpoint62](../62-mutation-authorization-deadlines.md) adds bounded protected
+write authorization before SQL locks and visible-session resumption. A cleared,
+visible browser state schedules coalesced read-only verification so a missed
+lifecycle resume event cannot leave it checking indefinitely. Visibility and
+pending remote authentication transitions are checked again after an in-flight
+operation settles. Hidden/unmounted views and remote transitions remain blocked;
+failed verification is terminal until explicit recovery. Login, logout and
+domain writes are never retried automatically. Client scheduling confers no
+authority; fresh server session/role/tenant verification remains mandatory.
+
 Real PostgreSQL/API tests cover login/logout/rotation, expiry/revocation/version changes, last-admin protection, each role, foreign user IDs, forged locators, body spoofing, cookie flags, missing/wrong Origin/CSRF, malformed/oversized input, duplicate keys/headers, throttling across app instances, concurrent updates and commit/audit rollback. Unit tests cover password/proof behavior and safe errors. Extend migration/traceability/risks/runbook together.
 
 This implements local credential authentication, not SSO/MFA, account recovery or production identity operations. Those existing later commitments remain. Global throttling is an availability tradeoff; distributed abuse, proxy attribution and capacity require later deployment hardening. Shared head locks intentionally favor correctness at MVP load; benchmark before changing the locking model.

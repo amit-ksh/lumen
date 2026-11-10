@@ -25,7 +25,39 @@ async function signIn(page: Page, role: string) {
   await expect
     .poll(() => page.evaluate(() => document.visibilityState))
     .toBe("visible");
-  await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
+  try {
+    await page
+      .getByLabel("Workspace", { exact: true })
+      .fill(accounts.workspace);
+  } catch (error) {
+    // No input values, cookies, headers or response bodies enter diagnostics.
+    console.log(
+      "sign_in_restore_state",
+      JSON.stringify(
+        await page.evaluate(() => ({
+          hidden: document.hidden,
+          visibility: document.visibilityState,
+          focus: document.hasFocus(),
+          document: document.readyState,
+          resources: performance
+            .getEntriesByType("resource")
+            .filter(
+              (entry) =>
+                entry.name.includes("/_next/") ||
+                new URL(entry.name).pathname === "/api/v1/auth/me",
+            )
+            .map((entry) => ({
+              path: new URL(entry.name).pathname,
+              duration: entry.duration,
+              status: (
+                entry as PerformanceResourceTiming & { responseStatus?: number }
+              ).responseStatus,
+            })),
+        })),
+      ),
+    );
+    throw error;
+  }
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();

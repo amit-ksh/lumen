@@ -64,6 +64,16 @@ Use IDs in test names when practical: `test_FR006_duplicate_batch_is_idempotent`
 
 ## Release gate
 
+Session hardening adds real PostgreSQL held-head/session/user contention tests
+for protected writes and real browser lifecycle/cross-tab checks. Headless
+Chromium keeps background targets visible, so distinguish actual tab navigation
+from explicitly modeled visibility signals. Capture only safe failure metadata,
+never input values, cookies, headers or private response bodies. Negative
+intercepted-response cases assert the HTTP status, supplied schema corruption,
+one-request bound and resulting UI; reread JSON only when a value is actually
+asserted, avoiding unnecessary CDP body-cache races. Preserve all business
+assertions and original production budgets.
+
 - All P0 requirements pass.
 - No open Critical/High security defect affecting demo data or tenant boundaries.
 - No accepted P0 risk without owner and rationale.

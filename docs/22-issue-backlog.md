@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+Current accepted increment: [checkpoint62](62-mutation-authorization-deadlines.md)
+verifies MG-061/021 protected authorization deadlines and browser session
+availability, with1109 backend/172 application regressions and native rollback
+evidence. Checkpoints60/61 implement closed workspace settings/shared context.
+Next: record the completed local MG-067 restore, then MG-031/093/099 measured
+repeated synthetic workload and retained release/P1/P2 work. Earlier next-work
+entries below are historical; they do not remove features or close sprints.
+
 Current increment: [checkpoint 59](59-audit-workspace.md) implements MG-056/057/
 062/094 actual audit review and explicit bounded local checks. Actual results
 are in state. Next: persistent allowlisted settings APIs/UI, then all retained
@@ -208,7 +216,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 | ID | Priority | Issue | Acceptance |
 |---|---|---|---|
 | MG-060 | P0 | Complete threat-control mapping | Threats linked to code/tests |
-| MG-061 | P0 | Enforce input/body/batch/page limits | Boundary tests; reproduce and bound shared mutation authorization waits before route-local SQL deadlines, then recheck complete auth/transaction/browser behavior |
+| MG-061 | P0 | Enforce input/body/batch/page limits | Current boundary controls and reproduced shared authorization waits verified in checkpoint62; complete saturation/release acceptance remains |
 | MG-062 | P0 | Implement audit hash chain | Verification detects altered entry |
 | MG-063 | P0 | Secure logging/redaction | No secrets/raw payload in logs |
 | MG-064 | P0 | Add dependency/secret/container scans | Reports reviewed/stored |

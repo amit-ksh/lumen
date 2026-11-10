@@ -56,16 +56,19 @@ async function navigate(page: Page): Promise<AuditPage> {
   return rows;
 }
 async function run(page: Page): Promise<AuditVerification> {
+  return (await requestCheck(page)).json();
+}
+async function requestCheck(page: Page) {
   await openCheck(page);
-  const response = page
-    .waitForResponse(
-      (response) => new URL(response.url()).pathname === "/api/v1/audit/verify",
-    )
-    .then((response) => response.json());
+  const response = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/v1/audit/verify",
+  );
   await page
     .getByRole("button", { name: "Run local chain check", exact: true })
     .click();
-  return response;
+  const checked = await response;
+  expect(checked.status()).toBe(200);
+  return checked;
 }
 const result = (page: Page) =>
   page.getByRole("status", { name: "Last requested local check", exact: true });
@@ -400,7 +403,7 @@ for (const corrupt of ["tenant", "head"] as const) {
       ).toBe(true);
       await fulfillJson(route, response, body);
     });
-    await run(page);
+    await requestCheck(page);
     const verify = page.getByRole("region", {
       name: "Local audit verification",
       exact: true,
@@ -439,7 +442,7 @@ test("invalid response variants describe application audit inconsistency without
     ).toBe(true);
     await fulfillJson(route, response, invalid);
   });
-  await run(page);
+  await requestCheck(page);
   await expect(
     result(page).getByRole("heading", {
       name: "Local chain check found an inconsistency",
@@ -459,7 +462,7 @@ test("a failed requested check hides the previous result and never retries autom
 }) => {
   await signIn(page);
   await navigate(page);
-  await run(page);
+  await requestCheck(page);
   await expect(result(page)).toBeVisible();
   let attempts = 0;
   await page.route("**/api/v1/audit/verify?*", async (route) => {
