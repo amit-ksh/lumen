@@ -27,6 +27,19 @@ Simulator creates benign, fictional network behaviour to exercise ingestion/dete
 | SCN-009 Baseline change | Admin approves previously unapproved peer | Future match no longer triggers NET-001; audit change |
 | SCN-010 Invalid input | Malformed/oversized Zeek JSON | Safe rejection/dead-letter; worker continues |
 
+## Loopback transport acceptance
+
+[Checkpoint66](66-loopback-forwarder-scenarios.md) adds actual reserved-loopback
+TCP through the installed Uvicorn/API, PostgreSQL and ordinary continuous worker
+for SCN-001/002/003/004/006/007. Five reviewed fixtures retain exact positive/
+negative expectations, receipt finalization, durable Forwarder instance restart,
+fresh-UID file rotation, authenticated metadata/evidence and foreign-tenant
+checks. Actual command/results are in the checkpoint/state ledger. API/worker
+run as owned test threads, not separate deployment processes. This is reviewed
+fixture HTTP transport, not native Zeek, captured packets or clinical behavior.
+SYS-001 transitions, SCN-009 approval/SCN-010 invalid input across a combined
+runner and all native/capture/release/full-scope gates remain required.
+
 ## Reproducibility
 
 Each scenario needs stable ID, input fixture, expected event count, expected alerts/non-alerts and cleanup. No external networks or real captures. Review generated fixtures before committing.

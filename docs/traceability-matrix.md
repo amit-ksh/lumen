@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+Loopback fixture forwarding: [checkpoint66](66-loopback-forwarder-scenarios.md)
+and test_forwarder_tcp.py extend MG-031/033/035/037/091/093 and SCN-001/002/003/
+004/006/007. Real TCP registration/heartbeat/ingest/completion and continuous
+worker flow retain exact event/evaluation/match/group/completion identities,
+fingerprints, finalization receipts and tenant audit chains through durable
+instance restart and fresh-UID rotation. Authenticated TCP reads expose only
+approved metadata/evidence; foreign tenant remains empty. Actual verification
+is recorded in state. No native packet/capture, process-crash, capacity or release
+claim follows; retained full-scope/external gates remain required.
+
 Worker capacity/locking: [checkpoint65](65-synthetic-pipeline-capacity.md),
 ADR-0036 and real PostgreSQL/auth/audit/monitoring tests extend MG-031/091/093/099,
 FR-018/019 and NFR-002/004/005/006/008/012. Exact1000-record keys/evidence,

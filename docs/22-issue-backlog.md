@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+Current accepted transport increment: [checkpoint66](66-loopback-forwarder-scenarios.md)
+adds five actual loopback TCP fixture/Forwarder/continuous-worker scenarios,
+with exact restart/replay/finalization/evidence/tenant checks and57 existing
+regressions. No production/dependency/fixture change. Separate-process/CLI,
+combined SYS-001/approval/invalid runner and all native/release/P1/P2 gates remain.
+
 Current accepted increment: [checkpoint65](65-synthetic-pipeline-capacity.md)
 verifies MG-031/091/093/099 atomic claims/dispatch/independent locks,1122 functional
 and172 browser cases, native preservation and four repeated1000-record ready

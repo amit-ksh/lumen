@@ -109,3 +109,15 @@ Direct functional command: uv run --locked --all-packages pytest --require-postg
 -m "not capacity". Capacity command/image ownership and exact environment profile
 are in [checkpoint65](65-synthetic-pipeline-capacity.md). Plain pytest still
 collects both profiles; the marker does not silently skip tests.
+
+## Real loopback fixture forwarding
+
+The ordinary functional profile also includes test_forwarder_tcp.py: five
+reviewed synthetic fixtures through an OS-assigned127.0.0.1 Uvicorn socket,
+production Forwarder HTTP transport, isolated PostgreSQL and continuous worker.
+It checks heartbeat, receipt finalization, exact persisted logical identities,
+fresh-UID rotation and authenticated event/evidence reads, with tenant fences.
+Owned server/worker threads stop before schema cleanup. Durable instance restart
+is not an OS process-crash proof. No mock bridge, packet/capture input, runtime
+flag or new dependency is introduced. This correctness gate supplements the
+existing loss/retry/quarantine tests and separate required capacity profile.

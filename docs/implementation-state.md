@@ -4,9 +4,50 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: worker/capacity acceptance verified
+## Current checkpoint: real loopback fixture forwarding verified
 
-Checkpoint65 is recorded by the commit containing this entry, based on **bacf272**. Full P0/P1/P2 scope remains in the
+Checkpoint66 is recorded by the commit containing this entry, based on
+**37c8d12**. [Scope and evidence](66-loopback-forwarder-scenarios.md) covers
+MG-031/033/035/037/091/093 and SCN-001/002/003/004/006/007. Five reviewed normal/
+peer/port/failure/unknown fixtures use real loopback TCP, Uvicorn, PostgreSQL and
+the existing continuous worker. No production/config/fixture/dependency change.
+
+Complete TCP gate73292 terminal0: **5 passed229.08s (3m49s)**, no skips/failures;
+forwarder-tcp-identity-corrected.log. Original event/evaluation/match/group/
+completion identities and fingerprints survive a new Forwarder instance reading
+its durable checkpoint and fresh-UID file rotation. Receipt finalization, exact
+positive/negative expectations, both audit chains, empty foreign tenant, actual
+analyst metadata/evidence reads and anonymous denial pass. Owned server/worker
+threads stop before random-schema cleanup. This is not an OS-process restart,
+native packet/capture, saturation or production proof.
+
+Existing Forwarder unit/integration and app-scenario regression driver69715
+terminal0: **57 passed292.59s (4m52s)**; forwarder-tcp-existing-regressions.log.
+Full Python lint/format220 and strict mypy126 pass, driver13871 terminal0;
+collection1127 functional plus2 required capacity cases out of1129. Final
+standard secret scan86450 terminal0:530 text files/zero findings.536 indexed
+paths generate CONTENTS.txt; staged diff/whitespace/private-ignore review passes.
+Initial13587 failed a harness list/detail assumption(47.02s);94292 had1 pass/
+1 composite-key harness failure(71.41s). Both are retained, not relabelled green.
+
+Prior1122 full functional/172 browser/build/capacity evidence remains applicable
+to unchanged checkpoint65 production code. Full browser/build/dependency gates
+are not repeated for this test/docs increment; no combined1127-case execution
+is claimed. All source/runtime/data boundaries remain. Native API17324,
+worker8104 and web24700 are preserved. No reset/reseed, push/deployment or new
+provider/capture authorization. Owned stash backup remains preserved.
+
+Goal stays active. Next ready: MG-031/033/037 combined SYS-001/approval/invalid-
+input scenarios and separate-process/CLI lifecycle; MG-060/064/065/107 image/
+SBOM/release within metadata-only authorization. The146 HIGH/CRITICAL pinned
+Zeek findings, payload-sentinel authorization, remote CI/fresh-machine and
+independent assurance remain open. Managed/off-host/key-loss recovery MG-067/103
+and every retained P1/P2 commitment remain required. External AI stays hard-off;
+no cable/other-repository/global OpenAI credential is read or used.
+
+## Previous checkpoint: worker/capacity acceptance verified
+
+Checkpoint65 is committed as **37c8d12**, based on **bacf272**. Full P0/P1/P2 scope remains in the
 roadmap. [Implementation/evidence](65-synthetic-pipeline-capacity.md) and
 [ADR-0036](adr/ADR-0036-independent-worker-head-locks.md) describe atomic
 claims, bounded dispatch reads and key-preserving head locks. No new migration,
@@ -1474,3 +1515,5 @@ Clean-checkout verification: cloned committed `f7f5627` to ignored `artifacts/cl
 - Initial secret scan found generated integrity hashes and explicit example credentials. The scanner's YAML transformer changes line shape; the final file-scoped checksum filter handles that shape, with a negative test. Values are never printed by the wrapper.
 - Initial JS audit reported one moderate minimatch issue (GHSA-g3hv-75wg-m249). Patched with a targeted transitive override; subsequent moderate-level audit reports no known vulnerabilities.
 - Initial API readiness verified connectivity only; the database foundation now verifies current migration revision and safe mismatch failure. Foundation migrations and isolated PostgreSQL tests have run. Full tenant/auth endpoint coverage, detection regression, image build/scan/SBOM, backup/restore and release/E2E demo remain CP5–9 work; this is no release-ready application.
+
+Post-test native doctor: all13 checks pass; forwarder-tcp-final-doctor.log.

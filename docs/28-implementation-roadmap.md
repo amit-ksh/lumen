@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+Loopback transport evidence: [checkpoint66](66-loopback-forwarder-scenarios.md)
+adds five reviewed TCP/Forwarder/API/PostgreSQL/continuous-worker scenarios,
+plus57 existing regressions. Exact durable-instance restart/fresh-UID replay,
+finalization and authenticated readback pass. No runtime/dependency change.
+Separate-process/CLI, complete combined scenarios and all gates below remain.
+
 Current evidence: [checkpoint65](65-synthetic-pipeline-capacity.md) verifies
 1122 functional/172 browser cases, four repeated1000-record ready Linux runs
 meeting unchanged rate/latency targets and exact native preservation. Accepted
