@@ -27,6 +27,19 @@ Simulator creates benign, fictional network behaviour to exercise ingestion/dete
 | SCN-009 Baseline change | Admin approves previously unapproved peer | Future match no longer triggers NET-001; audit change |
 | SCN-010 Invalid input | Malformed/oversized Zeek JSON | Safe rejection/dead-letter; worker continues |
 
+## Combined approval, invalid-input and visibility journey
+
+[Checkpoint68](68-combined-tcp-scenarios.md) adds a reviewed two-observation
+baseline-change input and actual combined TCP cases for SCN-005/007/009/010.
+Both malformed/oversized focused journeys pass: ordinary admin approval selects
+a new revision only for the later event; rejected metadata cannot complete a
+source, repaired/fresh-UID rotation preserves old evidence; exact180s/+1us gap
+and heartbeat recovery preserve authenticated human under-review disposition.
+Source/package/wheel bytes match. Complete functional1130 cases, separate19-case
+capacity and owned native reload/preservation pass in the checkpoint/state.
+OS-process/CLI/crash lifecycle and release remain open. No deployed/live capture
+or new payload class is exercised.
+
 ## Loopback transport acceptance
 
 [Checkpoint66](66-loopback-forwarder-scenarios.md) adds actual reserved-loopback
@@ -37,8 +50,8 @@ fresh-UID file rotation, authenticated metadata/evidence and foreign-tenant
 checks. Actual command/results are in the checkpoint/state ledger. API/worker
 run as owned test threads, not separate deployment processes. This is reviewed
 fixture HTTP transport, not native Zeek, captured packets or clinical behavior.
-SYS-001 transitions, SCN-009 approval/SCN-010 invalid input across a combined
-runner and all native/capture/release/full-scope gates remain required.
+Checkpoint68 adds combined SYS-001/approval/invalid-input journeys above. Native
+capture, OS-process/CLI/crash lifecycle, release and full-scope gates remain.
 
 ## Reproducibility
 

@@ -1,0 +1,13 @@
+{
+  "fixture_id": "metadata-v1-baseline-change",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional L3/L4 metadata for before/after explicit baseline approval; not captured traffic or clinical behavior.",
+  "zeek_version": null,
+  "input": "baseline-change.jsonl",
+  "stable_record_keys": [
+    "baseline-before",
+    "baseline-after"
+  ],
+  "expected_events": 2,
+  "contains_payload": false
+}

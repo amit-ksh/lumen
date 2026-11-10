@@ -1,6 +1,6 @@
 # Reviewed synthetic metadata scenarios
 
-These eleven inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
+These twelve inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
 native Zeek output, medical-device behavior or clinical simulation. They contain
 no packet payload or patient/customer data. The original `normal.jsonl` and its
 manifest are preserved byte-for-byte. Packaged copies have identical bytes and
@@ -26,6 +26,7 @@ new UUID. Table results assume file-order admission and that explicit profile.
 | bucket-boundary | 7 | NET-003: 2 / 3; rolling count spans two grouping buckets |
 | peer-edges | 5 | NET-001: 2 / 2; NET-002: 3 / 4; no NET-003; four actual endpoint groups |
 | capacity-1000 | 1000 | NET-001: 1 / 100; NET-002: 1 / 100; no NET-003; 800 normal observations |
+| baseline-change | 2 | First NET-001:1 /1, second no match after explicit approval at12:00:00.500000Z |
 
 The peer-edges read-boundary case uses IPv4/IPv6 documentation responders,
 TCP/UDP, both port limits (0 and 65535), and two distinct records for the same
@@ -65,3 +66,12 @@ zero and no application service is claimed. Under the global TCP443 profile,
 two independent positive groups retain two tuple-scoped incidents; all1000 records receive
 three rule evaluations. This is a reviewed synthetic benchmark, not native Zeek
 output, representative medical traffic, saturation evidence or a production SLA.
+
+The baseline-change fixture is hand-authored metadata at2026-11-05T12:00:00Z
+and12:00:01Z, with stable keys baseline-before/after. Both contact reserved peer
+198.51.100.21/TCP443. Its combined TCP regression first approves only peer20
+and global TCP443, admits the first record, then publishes an ordinary complete
+peer20/21 snapshot at12:00:00.500000Z. The second selects the new revision; old
+facts/evidence retain their original references. Malformed/oversized local line
+quarantine, repaired rotation, duplicate replay and server-time sensor gap/
+recovery use this same reviewed source. It is not native Zeek or device behavior.

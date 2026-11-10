@@ -527,8 +527,8 @@ subprocess.run([
 ```
 
 Both repeated workload cases must run and meet all original assertions. The image
-also checks the16 catalogue cases. Functional verification remains
-`python scripts/mg.py test-db` (all1122 non-capacity cases at this revision), plus
+also checks the17 current catalogue cases. Functional verification remains
+`python scripts/mg.py test-db` (all1130 non-capacity cases at checkpoint68), plus
 real browser/build/security gates. CI requires both profiles; its service ID is
 provided by [GitHub's job context](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context).
 Remote runner execution and hardware qualification are not established by this

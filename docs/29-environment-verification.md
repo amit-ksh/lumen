@@ -143,11 +143,12 @@ pnpm api:check
 pnpm build
 ```
 
-The functional backend currently collects1127 cases; the two capacity cases run
-in a separate required pinned Linux profile. Ordinary test may skip PostgreSQL
-without test configuration; test-db requires it. The complete previous1122-case
-gate passed, followed by five added real TCP and57 existing forwarder/scenario
-regressions separately. Do not call that a combined1127-case execution.
+The current complete functional backend gate passes1130 cases in39m13s, including
+all seven real TCP scenarios ([checkpoint68](68-combined-tcp-scenarios.md)). Two
+additional capacity cases run in a separate required pinned Linux profile; that
+profile passes19 catalogue/capacity cases in1m47s with unchanged rate/latency
+targets. Ordinary test may skip PostgreSQL without test configuration; test-db
+requires it. Do not interpret a skipped database run as full acceptance.
 The172-journey application browser gate has prior passing local evidence.
 Application browser tests own a separate API/schema/web port3100 and preserve
 the developer app. Full backend/browser checks take minutes to tens of minutes;

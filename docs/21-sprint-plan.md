@@ -4,17 +4,17 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
 
-## Current evidence-based status (10 November 2026)
+## Current evidence-based status (11 November 2026)
 
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
 | 0 - Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
-| 1 - Domain/persistence | Schema0018, deterministic seed, generated browser contracts, network/sensor/manual investigation and closed workspace preference domains implemented; checkpoint65 passes1122 functional backend cases, plus the separate required capacity profile | Complete combined acceptance; retained P1/P2 domains remain later |
+| 1 - Domain/persistence | Schema0018, deterministic seed, generated browser contracts, network/sensor/manual investigation and workspace preference domains implemented; checkpoint68 passes1130 functional cases plus19 separate catalogue/capacity cases | Complete lifecycle/release acceptance; retained P1/P2 domains remain later |
 | 2 - Auth/inventory | Real login/inventory/static mappings/capture/sensor credential/user administration locally verified; checkpoint65 retains the full172-journey application regression | Complete combined lifecycle/release acceptance; later resource additions retain their own authorization gates |
-| 3 - Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and continuous sensor gap/recovery implemented; checkpoint66 verifies five real loopback TCP fixture/restart/replay cases | Payload authorization/image hardening, full native/live lifecycle and measured operations acceptance |
-| 4 - Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots/grouping and actual baseline approval UI implemented | Complete native/scenario and combined acceptance; finite ready Linux capacity verified in checkpoint65 |
+| 3 - Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and sensor gap/recovery implemented; checkpoint68 verifies seven real loopback TCP scenarios including approval/quarantine/repair/recovery | Payload authorization/image hardening, OS-process/CLI/crash and full native/live lifecycle acceptance |
+| 4 - Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots/grouping and baseline approval UI implemented; combined TCP approval/gap/human-recovery cases pass in checkpoint68 | Remaining native/scenario/lifecycle acceptance; finite ready Linux capacity repeated in checkpoint68 |
 | 5 - Dashboard/workflow | Light Hugeicons overview/events/alerts/incidents/manual investigations, baseline/identity/sensor/user/audit/settings administration and shared header locally verified; checkpoint65 passes172 real browser journeys with session lifecycle guards | Complete combined scenario/release acceptance |
-| 6 - Hardening/release | Current boundary controls/scans and MG-061 reproduced pre-route waits/session availability verified in checkpoint62; local encrypted restore verified in checkpoint63, bounded polling in checkpoint64 and separate Zeek/SBOM assessment in checkpoint67 (scan remains failed) | Native TCP/full scenarios, managed/off-host recovery, container/SBOM and release acceptance; finite ready Linux capacity/replay verified in checkpoint65 |
+| 6 - Hardening/release | Boundary controls/scans, session availability, local encrypted restore and bounded polling verified; checkpoint68 repeats full backend/capacity and native storage preservation; checkpoint67 Zeek scan remains failed | Remaining OS-process/native lifecycle, managed/off-host recovery, image remediation and release acceptance |
 | 7 - AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
 | 8+ - Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
 

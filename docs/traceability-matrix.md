@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+Combined TCP scenario work: [checkpoint68](68-combined-tcp-scenarios.md),
+metadata-v1-baseline-change and test_forwarder_tcp.py extend SCN-005/007/009/010,
+MG-031/033/035/037/040/044/055/091/093, TH-003/005/006 and ADRs0016/0026/0029.
+Focused malformed/oversized journeys prove original/new policy references,
+quarantine without false event/completion, repaired/replayed identity/fingerprint
+preservation, receipt finalization, exact visibility threshold and human-status
+preservation on recovery. Full1130 functional and separate19 catalogue/capacity
+cases pass, plus native51-table/514-row/private-bundle startup preservation and
+authenticated12-input catalogue read. OS-process/CLI/native-capture/release and
+retained feature gates remain. No app/schema/provider/capture boundary changes.
+
 Zeek security candidate: [checkpoint67](67-zeek-security-update-candidate.md),
 zeek-security.Dockerfile and generated security-candidate-review.json extend
 MG-060/064/065/107, TH-013 and R-029. Exact five updates preserve native9.0.1/

@@ -1,5 +1,13 @@
 # Implementation roadmap and retained feature ledger
 
+Combined TCP scenario acceptance: [checkpoint68](68-combined-tcp-scenarios.md)
+adds reviewed baseline-change metadata and combined approval/quarantine/repair/
+replay/visibility/human-recovery cases. Complete1130 functional and separate19
+catalogue/capacity cases pass; original workload/targets unchanged. Owned native
+reload preserves51 tables/514 rows/private bundle before authenticated12-input
+catalogue verification. Separate OS-process/CLI/crash/native-capture lifecycle,
+image remediation and all retained release/P1/P2 gates remain required.
+
 Image assessment: [checkpoint67](67-zeek-security-update-candidate.md) records
 a separate exact-five-package candidate, preserved native header/replay behavior
 and CycloneDX1.7 evidence. Same-DB original193 versus candidate160 HIGH/CRITICAL;
@@ -20,7 +28,7 @@ independent negative hints. This finite profile excludes native TCP/capture,
 cold start, saturation and production SLA. All release/P1/P2 and external gates
 below remain required.
 
-Updated 10 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
+Updated 11 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
 
 ## Dependency-ordered checkpoints
 

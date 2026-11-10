@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+Combined TCP scenario acceptance: [checkpoint68](68-combined-tcp-scenarios.md)
+adds reviewed baseline-change metadata and combined approval/quarantine/repair/
+replay/visibility/human-recovery cases. Complete1130 functional and separate19
+catalogue/capacity cases pass; original workload/targets unchanged. Owned native
+reload preserves51 tables/514 rows/private bundle before authenticated12-input
+catalogue verification. Separate OS-process/CLI/crash/native-capture lifecycle,
+image remediation and all retained release/P1/P2 gates remain required.
+
 Current scoped image increment: [checkpoint67](67-zeek-security-update-candidate.md)
 builds a five-version-pinned candidate with native header/replay/startup parity
 and CycloneDX evidence. Current same-DB scans: original193 versus candidate160

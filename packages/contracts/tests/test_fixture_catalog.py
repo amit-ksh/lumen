@@ -8,6 +8,7 @@ from mediguard_contracts.fixture_catalog import (
     approved_fixtures,
     checked_fixture,
     parse_manifest,
+    reviewed_input,
 )
 from mediguard_contracts.network import MetadataDecodeError
 from pydantic import ValidationError
@@ -53,6 +54,7 @@ def test_reviewed_catalog_pins_exact_preserved_input_and_clock() -> None:
         "metadata-v1-bucket-boundary",
         "metadata-v1-peer-edges",
         "metadata-v1-capacity-1000",
+        "metadata-v1-baseline-change",
     }
     assert descriptor.record_count == 1 and descriptor.provenance == "hand_authored_synthetic"
     assert descriptor.content_sha256 == hashlib.sha256(original).hexdigest()
@@ -119,3 +121,15 @@ def test_invalid_packaged_metadata_is_rejected(change: str) -> None:
         )
     with pytest.raises((ValueError, MetadataDecodeError)):
         checked_fixture((FIXTURE / "manifest.json").read_bytes(), content)
+
+
+def test_baseline_change_fixture_pins_both_sides_of_an_ordinary_approval():
+    descriptor, rows = reviewed_input("metadata-v1-baseline-change")
+    assert descriptor.record_count == 2 and descriptor.source_type == "fixture"
+    assert descriptor.synthetic_start_at.isoformat() == "2026-11-05T12:00:00+00:00"
+    assert descriptor.synthetic_end_at.isoformat() == "2026-11-05T12:00:01+00:00"
+    assert [key for key, _ in rows] == ["baseline-before", "baseline-after"]
+    assert all(str(row.origin_ip) == "192.0.2.11" for _, row in rows)
+    assert all(str(row.responder_ip) == "198.51.100.21" for _, row in rows)
+    assert all(row.responder_port == 443 and row.conn_state == "SF" for _, row in rows)
+    assert all(row.service is None and row.orig_bytes == row.resp_bytes == 0 for _, row in rows)

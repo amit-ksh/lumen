@@ -1,12 +1,65 @@
 # Implementation state and continuation handoff
 
-Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
+Updated: 11 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: assessed Zeek security-update candidate
+## Current checkpoint: combined baseline/quarantine/sensor TCP journey
 
-Checkpoint67 is recorded by the commit containing this entry, based on82f95d2. [Scope/evidence](67-zeek-security-update-candidate.md)
+[Checkpoint68](68-combined-tcp-scenarios.md) is accepted on checkpoint67 commit
+908e25f; recorded by the commit containing this entry. One reviewed two-row baseline-change
+metadata input and identical packaged copy extend the closed catalogue to12.
+All original inputs/hashes remain. No endpoint/schema/migration/dependency/rule/
+provider/capture change. Exact ordinary approval clock separates old/new immutable
+policy; malformed/oversized quarantine, repair, durable-instance restart/fresh-UID
+replay, finalization,180s/+1us sensor gap and human recovery preserve identities,
+original evidence, audit and tenant boundaries. All seven TCP cases pass.
+
+Actual gates, sources frozen after full-suite launch:
+
+- Functional83603 terminal0:1130 passed,2 required capacity deselected in2353.28s
+  (39m13s), no skips/failures; combined-tcp-full-functional.log.
+- Catalogue17 passed0.55s; static/build21843 terminal0:lint/format220,mypy126,
+  OpenAPI/browser61 current, contracts sdist/wheel and exact ZIP bytes pass.
+  combined-tcp-wheel-proof.json:12 descriptors,2 new records,no private files.
+- Capacity12926 terminal0:19 passed106.67s. Source-only image
+  sha256:7b39cf84a3df0439b1c52499d6a4a3eac43bd5e774a02015d4e21e952159c38d;
+  original1000-record dataset/test/actors/thresholds unchanged. Pipeline23.563/
+  22.432 records/s, conservative max3.705/3.402s; exact replay/completion/audit
+  passes twice. Owned container exits0/removed, existing test DB preserved.
+  This is ready four-process Linux ASGI/PG proof, not TCP/capture/cold-start/
+  saturation/production SLA; combined-tcp-capacity.log/container.json.
+- Native31156 terminal0:only exact owned API/worker reloaded, new launchers
+  4160/27192; web24700 preserved. Schema0018,all51 table digests/514 actual rows
+  and private bundle preserved across startup/idle. One-transaction empty poll,
+  both health endpoints/worker idle pass. AFTER preservation snapshot, authenticated
+  sensor read verifies12 inputs/new fixture2 records; web200. That read can consume
+  rate budget; later all-table equality is not claimed. No reset/reseed/volume
+  removal/credential change. combined-tcp-native-db1b4b7cdc5c4f039d56688d935bbd16.json.
+- Final source scan77484 terminal0:538 text files,zero findings;
+  combined-tcp-final-source-secrets.log. Staged whitespace/private-ignore and
+  generated544-path index inventory checks pass. Eight documented PowerShell
+  blocks parse. Final native doctor passes all13 toolchain/service checks in
+  combined-tcp-final-doctor.log. Prior172-browser/build/locked dependency audit
+  evidence is retained, not rerun for unchanged UI/dependencies.
+
+Initial15743 focused2-case pass150.99s precedes two lint corrections (exact source
+binding assertion/shorter rationale), both included in the complete gate. Native
+read-only guard initially reproduces CIM microsecond versus kernel100ns precision
+and scratch regex escaping; compare exact like APIs/use literal web checks. Final
+reload revalidates identities/open handles; no guard waived/console helper stopped.
+Ignored one-off scripts require actual passing full/capacity logs; no observation
+timeout triggers a duplicate job. Historical live-run notes are superseded here.
+
+Goal stays active. Next MG-031/033/037 OS-process/CLI/native lifecycle and
+MG-107/064 compatible image remediation; all release/retained P1/P2 commitments
+remain. Packet/payload, remote CI/fresh-machine, independent assurance and managed/
+off-host/key-loss recovery gates remain explicit. External AI stays hard-off;
+no cable/other-repository/global OpenAI credential is read or used.
+
+## Previous checkpoint: assessed Zeek security-update candidate
+
+Checkpoint67 is committed as **908e25f**, based on82f95d2. [Scope/evidence](67-zeek-security-update-candidate.md)
 and generated infra/zeek/security-candidate-review.json bind actual results.
 Separate Dockerfile applies five exact signed Debian package updates;5 upgrades,
 0 installs/removals, clean dpkg audit, native9.0.1 and158 packages retained.
