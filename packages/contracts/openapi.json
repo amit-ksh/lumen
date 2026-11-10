@@ -462,7 +462,8 @@
               "incident.status_changed",
               "incident.reopened",
               "incident.assigned",
-              "audit.verified"
+              "audit.verified",
+              "settings.updated"
             ],
             "title": "Action",
             "type": "string"
@@ -548,7 +549,8 @@
               "sensor_incident",
               "manual_incident",
               "alert",
-              "audit"
+              "audit",
+              "workspace_settings"
             ],
             "title": "Resource Type",
             "type": "string"
@@ -957,6 +959,57 @@
         "title": "BatchReceipt",
         "type": "object"
       },
+      "BoundaryFacts": {
+        "additionalProperties": false,
+        "properties": {
+          "data_mode": {
+            "const": "synthetic_metadata_only",
+            "default": "synthetic_metadata_only",
+            "title": "Data Mode",
+            "type": "string"
+          },
+          "dns_sni": {
+            "const": "unavailable_pending_boundary_review",
+            "default": "unavailable_pending_boundary_review",
+            "title": "Dns Sni",
+            "type": "string"
+          },
+          "external_ai": {
+            "const": "disabled_pending_review",
+            "default": "disabled_pending_review",
+            "title": "External Ai",
+            "type": "string"
+          },
+          "retention": {
+            "const": "not_configured",
+            "default": "not_configured",
+            "title": "Retention",
+            "type": "string"
+          },
+          "source_registration": {
+            "const": "reviewed_fixtures_only",
+            "default": "reviewed_fixtures_only",
+            "title": "Source Registration",
+            "type": "string"
+          },
+          "theme": {
+            "const": "light",
+            "default": "light",
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "data_mode",
+          "external_ai",
+          "source_registration",
+          "dns_sni",
+          "theme",
+          "retention"
+        ],
+        "title": "BoundaryFacts",
+        "type": "object"
+      },
       "Candidate": {
         "additionalProperties": false,
         "properties": {
@@ -1073,6 +1126,58 @@
           "completed_at"
         ],
         "title": "CompletionView",
+        "type": "object"
+      },
+      "ConfiguredWorkspace": {
+        "additionalProperties": false,
+        "properties": {
+          "boundaries": {
+            "$ref": "#/components/schemas/BoundaryFacts"
+          },
+          "display_label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Display Label",
+            "type": "string"
+          },
+          "origin": {
+            "const": "administrator_override",
+            "default": "administrator_override",
+            "title": "Origin",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "updated_by": {
+            "format": "uuid",
+            "title": "Updated By",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "display_label",
+          "boundaries",
+          "origin",
+          "version",
+          "updated_by",
+          "updated_at"
+        ],
+        "title": "ConfiguredWorkspace",
         "type": "object"
       },
       "ContactHealth": {
@@ -3282,6 +3387,56 @@
           "zeek_json"
         ],
         "title": "IngestRow",
+        "type": "object"
+      },
+      "InheritedWorkspace": {
+        "additionalProperties": false,
+        "properties": {
+          "boundaries": {
+            "$ref": "#/components/schemas/BoundaryFacts"
+          },
+          "display_label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Display Label",
+            "type": "string"
+          },
+          "origin": {
+            "const": "tenant_registration",
+            "default": "tenant_registration",
+            "title": "Origin",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "title": "Updated At",
+            "type": "null"
+          },
+          "updated_by": {
+            "title": "Updated By",
+            "type": "null"
+          },
+          "version": {
+            "const": 0,
+            "default": 0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "display_label",
+          "boundaries",
+          "origin",
+          "version",
+          "updated_by",
+          "updated_at"
+        ],
+        "title": "InheritedWorkspace",
         "type": "object"
       },
       "InvalidAudit": {
@@ -6161,6 +6316,55 @@
         "title": "VerifiedAudit",
         "type": "object"
       },
+      "WorkspaceContext": {
+        "additionalProperties": false,
+        "properties": {
+          "boundaries": {
+            "$ref": "#/components/schemas/BoundaryFacts"
+          },
+          "display_label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Display Label",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "display_label",
+          "boundaries"
+        ],
+        "title": "WorkspaceContext",
+        "type": "object"
+      },
+      "WorkspacePatch": {
+        "additionalProperties": false,
+        "properties": {
+          "display_label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Display Label",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "display_label"
+        ],
+        "title": "WorkspacePatch",
+        "type": "object"
+      },
       "mediguard_api__baselines__schemas__RevisionPage": {
         "properties": {
           "items": {
@@ -7493,7 +7697,8 @@
                     "incident.status_changed",
                     "incident.reopened",
                     "incident.assigned",
-                    "audit.verified"
+                    "audit.verified",
+                    "settings.updated"
                   ],
                   "type": "string"
                 },
@@ -7529,7 +7734,8 @@
                     "sensor_incident",
                     "manual_incident",
                     "alert",
-                    "audit"
+                    "audit",
+                    "workspace_settings"
                   ],
                   "type": "string"
                 },
@@ -16262,6 +16468,296 @@
         }
       }
     },
+    "/api/v1/settings": {
+      "get": {
+        "operationId": "workspace_settings_api_v1_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "administrator_override": "#/components/schemas/ConfiguredWorkspace",
+                      "tenant_registration": "#/components/schemas/InheritedWorkspace"
+                    },
+                    "propertyName": "origin"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InheritedWorkspace"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConfiguredWorkspace"
+                    }
+                  ],
+                  "title": "Response Workspace Settings Api V1 Settings Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Workspace Settings",
+        "tags": [
+          "workspace context"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "patch": {
+        "operationId": "update_workspace_settings_api_v1_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WorkspacePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "discriminator": {
+                    "mapping": {
+                      "administrator_override": "#/components/schemas/ConfiguredWorkspace",
+                      "tenant_registration": "#/components/schemas/InheritedWorkspace"
+                    },
+                    "propertyName": "origin"
+                  },
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/InheritedWorkspace"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ConfiguredWorkspace"
+                    }
+                  ],
+                  "title": "Response Update Workspace Settings Api V1 Settings Patch"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Update Workspace Settings",
+        "tags": [
+          "workspace context"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
     "/api/v1/users": {
       "get": {
         "operationId": "users_api_v1_users_get",
@@ -16971,6 +17467,132 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/workspace/context": {
+      "get": {
+        "operationId": "workspace_context_api_v1_workspace_context_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceContext"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Workspace Context",
+        "tags": [
+          "workspace context"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
           "session": "none"
         }
       }

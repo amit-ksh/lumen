@@ -208,7 +208,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 | ID | Priority | Issue | Acceptance |
 |---|---|---|---|
 | MG-060 | P0 | Complete threat-control mapping | Threats linked to code/tests |
-| MG-061 | P0 | Enforce input/body/batch/page limits | Boundary tests |
+| MG-061 | P0 | Enforce input/body/batch/page limits | Boundary tests; reproduce and bound shared mutation authorization waits before route-local SQL deadlines, then recheck complete auth/transaction/browser behavior |
 | MG-062 | P0 | Implement audit hash chain | Verification detects altered entry |
 | MG-063 | P0 | Secure logging/redaction | No secrets/raw payload in logs |
 | MG-064 | P0 | Add dependency/secret/container scans | Reports reviewed/stored |

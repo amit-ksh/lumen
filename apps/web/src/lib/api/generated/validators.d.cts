@@ -293,6 +293,18 @@ export function request_rotate_token_api_v1_sensors__sensor_id__rotate_token_pos
 export function response_rotate_token_api_v1_sensors__sensor_id__rotate_token_post(
   value: unknown,
 ): boolean;
+export function request_workspace_settings_api_v1_settings_get(
+  value: unknown,
+): boolean;
+export function response_workspace_settings_api_v1_settings_get(
+  value: unknown,
+): boolean;
+export function request_update_workspace_settings_api_v1_settings_patch(
+  value: unknown,
+): boolean;
+export function response_update_workspace_settings_api_v1_settings_patch(
+  value: unknown,
+): boolean;
 export function request_users_api_v1_users_get(value: unknown): boolean;
 export function response_users_api_v1_users_get(value: unknown): boolean;
 export function request_create_user_api_v1_users_post(value: unknown): boolean;
@@ -313,5 +325,11 @@ export function request_revoke_sessions_api_v1_users__user_id__revoke_sessions_p
   value: unknown,
 ): boolean;
 export function response_revoke_sessions_api_v1_users__user_id__revoke_sessions_post(
+  value: unknown,
+): boolean;
+export function request_workspace_context_api_v1_workspace_context_get(
+  value: unknown,
+): boolean;
+export function response_workspace_context_api_v1_workspace_context_get(
   value: unknown,
 ): boolean;

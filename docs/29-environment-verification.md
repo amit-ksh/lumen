@@ -1,8 +1,12 @@
 # Developer environment and verification
 
-Current developer schema is **0017_monitoring_reads**, from
-[checkpoint52](52-monitoring-read-dependencies.md); the later UI checkpoints
-require no migration. Sensor administration is under
+Current developer schema is **0018_workspace_settings**, from
+[checkpoint60](60-workspace-settings-contract.md). Its additive owned upgrade
+retains all 50 prior tables and preserves 509 non-revision rows by counts,
+45 non-secret fact-table digests, the private bundle and audit validity. Native
+OpenAPI reports 70 total/61 browser operations; all three real roles and
+inherited no-op/denials pass. New API12244/worker27900 launchers retain web24700;
+all 13 doctor/service checks pass. Sensor administration is under
 [checkpoint56](56-sensor-administration-workspace.md). The 9 November continuation
 started the two existing MediGuard DB containers and restored owned hidden API/
 worker/web processes without resetting, reseeding or changing normal credentials.

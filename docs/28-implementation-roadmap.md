@@ -25,6 +25,14 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Workspace settings dependency](60-workspace-settings-contract.md) under
+ADR-0035 implements a closed cosmetic label override, inherited registration
+provenance and fixed read-only boundary facts. All-role minimal context omits
+approval metadata; full settings reads/writes require administrators. Actual
+acceptance belongs in state. Dependent Settings UI and shared header consumer
+follow the API checkpoint. Retained configuration features need their actual
+typed consumers and existing review gates; none is removed.
+
 [Audit workspace](59-audit-workspace.md) implements MG-056/057/062/094 real
 admin pages/detail, exact filters and explicitly requested bounded local checks.
 Typed scope/order/result validation precedes cache/display. Native disclosures,

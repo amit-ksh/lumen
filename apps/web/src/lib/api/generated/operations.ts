@@ -372,6 +372,20 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  workspace_settings_api_v1_settings_get: {
+    path: "/api/v1/settings",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_workspace_settings_api_v1_settings_patch: {
+    path: "/api/v1/settings",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
   users_api_v1_users_get: {
     path: "/api/v1/users",
     method: "GET",
@@ -404,6 +418,13 @@ export const browserOperations = {
     path: "/api/v1/users/{user_id}/revoke-sessions",
     method: "POST",
     csrf: true,
+    session: "none",
+    status: 200,
+  },
+  workspace_context_api_v1_workspace_context_get: {
+    path: "/api/v1/workspace/context",
+    method: "GET",
+    csrf: false,
     session: "none",
     status: 200,
   },
@@ -752,6 +773,12 @@ export interface Inputs {
       operations["rotate_token_api_v1_sensors__sensor_id__rotate_token_post"]["requestBody"]
     >["content"]["application/json"];
   };
+  workspace_settings_api_v1_settings_get: Record<string, never>;
+  update_workspace_settings_api_v1_settings_patch: {
+    body: NonNullable<
+      operations["update_workspace_settings_api_v1_settings_patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
   users_api_v1_users_get: {
     query?: NonNullable<
       operations["users_api_v1_users_get"]["parameters"]["query"]
@@ -780,6 +807,7 @@ export interface Inputs {
       operations["revoke_sessions_api_v1_users__user_id__revoke_sessions_post"]["parameters"]["path"]
     >;
   };
+  workspace_context_api_v1_workspace_context_get: Record<string, never>;
 }
 export interface Outputs {
   alerts_api_v1_alerts_get: operations["alerts_api_v1_alerts_get"]["responses"][200]["content"]["application/json"];
@@ -835,9 +863,12 @@ export interface Outputs {
   rename_sensor_api_v1_sensors__sensor_id__patch: operations["rename_sensor_api_v1_sensors__sensor_id__patch"]["responses"][200]["content"]["application/json"];
   revoke_token_api_v1_sensors__sensor_id__revoke_token_post: operations["revoke_token_api_v1_sensors__sensor_id__revoke_token_post"]["responses"][200]["content"]["application/json"];
   rotate_token_api_v1_sensors__sensor_id__rotate_token_post: operations["rotate_token_api_v1_sensors__sensor_id__rotate_token_post"]["responses"][200]["content"]["application/json"];
+  workspace_settings_api_v1_settings_get: operations["workspace_settings_api_v1_settings_get"]["responses"][200]["content"]["application/json"];
+  update_workspace_settings_api_v1_settings_patch: operations["update_workspace_settings_api_v1_settings_patch"]["responses"][200]["content"]["application/json"];
   users_api_v1_users_get: operations["users_api_v1_users_get"]["responses"][200]["content"]["application/json"];
   create_user_api_v1_users_post: operations["create_user_api_v1_users_post"]["responses"][201]["content"]["application/json"];
   user_detail_api_v1_users__user_id__get: operations["user_detail_api_v1_users__user_id__get"]["responses"][200]["content"]["application/json"];
   update_user_api_v1_users__user_id__patch: operations["update_user_api_v1_users__user_id__patch"]["responses"][200]["content"]["application/json"];
   revoke_sessions_api_v1_users__user_id__revoke_sessions_post: operations["revoke_sessions_api_v1_users__user_id__revoke_sessions_post"]["responses"][200]["content"]["application/json"];
+  workspace_context_api_v1_workspace_context_get: operations["workspace_context_api_v1_workspace_context_get"]["responses"][200]["content"]["application/json"];
 }

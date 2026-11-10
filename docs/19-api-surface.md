@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 67 current operations are classified; the browser transport contains the 58 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 70 current operations are classified; the browser transport contains the 61 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -187,6 +187,25 @@ remain analyst/admin-only. Event filters additionally accept strict optional
 remain unchanged. Selected monitoring shares the 120/user and 600/tenant per
 minute evidence budget and three-second transaction-local SQL deadlines.
 
+## Workspace presentation and settings
+
+- `GET /api/v1/workspace/context` (all current tenant roles; minimal label/context)
+- `GET /api/v1/settings` (admin; label with inherited/configured provenance)
+- `PATCH /api/v1/settings` (admin; closed expected-version label approval)
+
+[Checkpoint60](60-workspace-settings-contract.md) and ADR-0035 separate cosmetic
+preferences from registration identity and runtime settings. All query parameters
+are rejected; PATCH accepts only version0..2147483647 and normalized label1..100,
+with a4096-byte body cap. Minimal context omits approval actor/time, origin and
+version. Admin reads distinguish inherited version0/null actor/time from a real
+override. No-op preserves version and provenance; stale/concurrent changes return
+409. Mutation and minimized `settings.updated` audit commit together. Responses
+are no-store; reads share the120/user,600/tenant budget and writes30/admin/minute.
+SQL/lock deadlines and authorization use existing tenant/session rules. Immutable
+boundary facts report current readiness; no endpoint edits secrets, runtime
+configuration, external AI enablement, sources, retention or feature switches.
+Their retained implementations and original review gates remain required.
+
 ## Optional AI
 
 - `POST /api/v1/incidents/{incident_id}/investigation-summary` (feature-flagged; analyst role)
@@ -201,6 +220,6 @@ before displaying acknowledgement history. It does not add an idempotency
 receipt to baseline publication or retry uncertain requests. Current contract
 spelling, role/tenant/time/owner semantics and migration 0017 remain unchanged.
 
-The original MG-090/MG-094 backend gaps are implemented incrementally: reviewed source registration, user/session lifecycle, mappings/archive, human incident lifecycle, baseline publication and selected audit reads exist. Persistent closed workspace-settings APIs remain an unimplemented dependency; earlier settings-availability prose was incorrect. Sensor administration is implemented under checkpoint56; user UI is locally verified under checkpoint57. Remaining audit/settings UI and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
+The original MG-090/MG-094 backend gaps are implemented incrementally: reviewed source registration, user/session lifecycle, mappings/archive, human incident lifecycle, baseline publication and selected audit reads exist. Closed workspace-settings APIs are added in checkpoint60, with actual acceptance recorded in state. Sensor, user and audit workspaces are locally verified under checkpoints56/57/59. Remaining Settings UI and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
 
 Every endpoint declares role and tenant scope. IDs are opaque; user-supplied IDs never confer access. Lists are paginated/capped. Mutations validate state transitions and write audit in same transaction where feasible. Ingestion response reports accepted/duplicate/rejected counts without echoing secrets/raw sensitive request. Use request IDs and safe error codes.

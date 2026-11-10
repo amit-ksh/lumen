@@ -258,4 +258,15 @@ admin protection remains authoritative on the server. Focused diagnostics proved
 the unchanged peer login budget can reject an excessively fast test burst; limits
 and counters were not weakened/reset. Finite lab tests do not establish deployed
 TLS, account recovery, managed identity, independent assurance or clinical safety.
-Missing audit/settings APIs and all retained release/external gates remain open.
+Audit API/UI are implemented in checkpoints58/59; retained settings and all
+release/external gates remain open until their actual acceptance is recorded.
+
+Workspace preference update: R-003/R-006/R-014/R-016/R-019/R-022/R-024/R-026/R-027
+remain open. [Checkpoint60](60-workspace-settings-contract.md) and ADR-0035 limit
+editing to a typed cosmetic label with current-version review. Tenant registration
+and deterministic seed identity are preserved. All-role context excludes approval
+metadata; full provenance requires administrators. First configuration cannot
+invent an earlier approval/time, no-op cannot inflate versions, and mutation/
+audit failure cannot return success. Fixed readiness facts do not enable gated
+features or establish coverage, retention, clinical safety or independent assurance.
+Provider/capture/production and full retained release commitments remain required.

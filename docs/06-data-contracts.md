@@ -2,6 +2,15 @@
 
 These are conceptual contracts to implement as Pydantic schemas, SQL constraints, OpenAPI schemas and frontend types. Keep field names/enums synchronized; do not expose ORM objects directly.
 
+Workspace preferences under [ADR-0035](adr/ADR-0035-workspace-label-settings-and-boundaries.md)
+are a closed display-label override, separate from provisioning identity and
+runtime configuration. Minimal tenant context excludes approval metadata. Admin
+settings distinguish inherited version0/null actor/time from configured versions
+1..2147483647 with real update provenance. Expected-version writes serialize
+first creation, preserve no-ops and commit minimized audit with the override.
+Read-only boundary facts expose no secret, feature switch or enablement authority.
+Migration0018 adds only the tenant-owned override and composite updater FK.
+
 [ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) is authoritative for replay identity, timestamp precision, indexed batch outcomes, checkpoints, immutable historical references and durable evaluation. Executable schemas add `source_session_id`, `fingerprint_version`, `stable_record_key`, `capture_segment_id`, `mapping_revision_id`, `baseline_revision_id` and evaluation time quality where applicable. Referenced tenant resources require composite tenant foreign keys. Zeek UID alone is not stable replay identity.
 
 The first executable network contract is in `packages/contracts/src/mediguard_contracts/network.py`, with synthetic fixtures and validation tests. [Foundation record](32-contracts-and-database-foundation.md) defines current limits and verification scope. Unrepresentable/malformed source times are rejected rather than normalized into an event with an invented time; `invalid_source_time` is a row rejection, while stored valid events carry `normal` or `skew_suspected`.

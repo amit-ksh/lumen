@@ -68,6 +68,13 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
     call("GET", "/api/v1/auth/me")
     info = call("POST", "/api/v1/auth/rotate-session")
+    call("GET", "/api/v1/workspace/context")
+    call("GET", "/api/v1/settings")
+    call(
+        "PATCH",
+        "/api/v1/settings",
+        body={"version": 0, "display_label": "Fictional reviewed wire workspace"},
+    )
     audit = call("GET", "/api/v1/audit-events", query={"limit": 1})
     call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": audit["items"][0]["id"]})
     call("GET", "/api/v1/audit/verify")
@@ -443,8 +450,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     }
     assert seen == expected
     sample_count = len(rows)
-    if sample_count != 136:
-        raise AssertionError(f"Expected 136 wire samples, received {sample_count}")
+    if sample_count != 142:
+        raise AssertionError(f"Expected 142 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -458,4 +465,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 136" in result.stdout
+    assert "wire_contracts_validated: 142" in result.stdout

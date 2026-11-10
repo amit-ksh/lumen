@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+Workspace settings dependency: [checkpoint60](60-workspace-settings-contract.md),
+ADR-0035, `test_workspace_settings.py`, `test_workspace_constraints.py`,
+`test_workspace_contracts.py` and all-operation wire validation extend
+FR-018/019/020 and NFR-002/003/004/005/006/010/012. Real PostgreSQL exercises
+current authority, minimal versus admin projection, cross-tenant scope, strict
+closed inputs/body bounds, shared budgets, concurrent first creation/updates,
+no-op/stale/max versions and audit/commit rollback. Prior-schema upgrade preserves
+actual synthetic seed/source/rule/evidence/audit snapshots without invented
+approval backfill. Actual results are recorded in state; dependent Settings UI,
+retained runtime configuration and all existing external/release gates remain.
+
 Audit review UI: [checkpoint 59](59-audit-workspace.md), ADR-0034,
 `audit-read.ts`, `audit.tsx`, `audit.test.mts` and `audit.spec.ts` extend
 FR-018/019/020 and NFR-003/004/005/006/007/012. Scope/selection/order/filter and

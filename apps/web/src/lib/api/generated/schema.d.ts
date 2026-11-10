@@ -828,6 +828,24 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Workspace Settings */
+    get: operations["workspace_settings_api_v1_settings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Workspace Settings */
+    patch: operations["update_workspace_settings_api_v1_settings_patch"];
+    trace?: never;
+  };
   "/api/v1/users": {
     parameters: {
       query?: never;
@@ -875,6 +893,23 @@ export interface paths {
     put?: never;
     /** Revoke Sessions */
     post: operations["revoke_sessions_api_v1_users__user_id__revoke_sessions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/workspace/context": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Workspace Context */
+    get: operations["workspace_context_api_v1_workspace_context_get"];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -1122,7 +1157,8 @@ export interface components {
         | "incident.status_changed"
         | "incident.reopened"
         | "incident.assigned"
-        | "audit.verified";
+        | "audit.verified"
+        | "settings.updated";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1182,7 +1218,8 @@ export interface components {
         | "sensor_incident"
         | "manual_incident"
         | "alert"
-        | "audit";
+        | "audit"
+        | "workspace_settings";
       /** Sequence */
       sequence: string;
       /**
@@ -1348,6 +1385,45 @@ export interface components {
        */
       source_session_id: string;
     };
+    /** BoundaryFacts */
+    BoundaryFacts: {
+      /**
+       * Data Mode
+       * @default synthetic_metadata_only
+       * @constant
+       */
+      data_mode: "synthetic_metadata_only";
+      /**
+       * Dns Sni
+       * @default unavailable_pending_boundary_review
+       * @constant
+       */
+      dns_sni: "unavailable_pending_boundary_review";
+      /**
+       * External Ai
+       * @default disabled_pending_review
+       * @constant
+       */
+      external_ai: "disabled_pending_review";
+      /**
+       * Retention
+       * @default not_configured
+       * @constant
+       */
+      retention: "not_configured";
+      /**
+       * Source Registration
+       * @default reviewed_fixtures_only
+       * @constant
+       */
+      source_registration: "reviewed_fixtures_only";
+      /**
+       * Theme
+       * @default light
+       * @constant
+       */
+      theme: "light";
+    };
     /** Candidate */
     Candidate: {
       /**
@@ -1427,6 +1503,34 @@ export interface components {
        * Format: date-time
        */
       watermark_at: string;
+    };
+    /** ConfiguredWorkspace */
+    ConfiguredWorkspace: {
+      boundaries: components["schemas"]["BoundaryFacts"];
+      /** Display Label */
+      display_label: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      origin: "administrator_override";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /**
+       * Updated By
+       * Format: uuid
+       */
+      updated_by: string;
+      /** Version */
+      version: number;
     };
     /** ContactHealth */
     ContactHealth: {
@@ -2305,6 +2409,32 @@ export interface components {
       stable_record_key: string;
       /** Zeek Json */
       zeek_json: string;
+    };
+    /** InheritedWorkspace */
+    InheritedWorkspace: {
+      boundaries: components["schemas"]["BoundaryFacts"];
+      /** Display Label */
+      display_label: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      origin: "tenant_registration";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Updated At */
+      updated_at: null;
+      /** Updated By */
+      updated_by: null;
+      /**
+       * Version
+       * @default 0
+       * @constant
+       */
+      version: 0;
     };
     /** InvalidAudit */
     InvalidAudit: {
@@ -3626,6 +3756,24 @@ export interface components {
        */
       tenant_id: string;
     };
+    /** WorkspaceContext */
+    WorkspaceContext: {
+      boundaries: components["schemas"]["BoundaryFacts"];
+      /** Display Label */
+      display_label: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** WorkspacePatch */
+    WorkspacePatch: {
+      /** Display Label */
+      display_label: string;
+      /** Version */
+      version: number;
+    };
     /** RevisionPage */
     mediguard_api__baselines__schemas__RevisionPage: {
       /** Items */
@@ -4374,6 +4522,7 @@ export interface operations {
               | "incident.reopened"
               | "incident.assigned"
               | "audit.verified"
+              | "settings.updated"
             )
           | null;
         resource_type?:
@@ -4396,6 +4545,7 @@ export interface operations {
               | "manual_incident"
               | "alert"
               | "audit"
+              | "workspace_settings"
             )
           | null;
         resource_id?: string | null;
@@ -10700,6 +10850,234 @@ export interface operations {
       };
     };
   };
+  workspace_settings_api_v1_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["InheritedWorkspace"]
+            | components["schemas"]["ConfiguredWorkspace"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_workspace_settings_api_v1_settings_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["WorkspacePatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["InheritedWorkspace"]
+            | components["schemas"]["ConfiguredWorkspace"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   users_api_v1_users_get: {
     parameters: {
       query?: {
@@ -11173,6 +11551,116 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["OperationResult"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  workspace_context_api_v1_workspace_context_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["WorkspaceContext"];
         };
       };
       /** @description Bad Request */

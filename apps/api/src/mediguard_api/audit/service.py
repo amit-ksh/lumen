@@ -51,6 +51,7 @@ AuditAction = Literal[
     "incident.reopened",
     "incident.assigned",
     "audit.verified",
+    "settings.updated",
 ]
 ResourceType = Literal[
     "tenant",
@@ -71,6 +72,7 @@ ResourceType = Literal[
     "manual_incident",
     "alert",
     "audit",
+    "workspace_settings",
 ]
 
 

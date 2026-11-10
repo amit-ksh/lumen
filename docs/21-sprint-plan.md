@@ -4,17 +4,17 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
 
-## Current evidence-based status (9 November 2026)
+## Current evidence-based status (10 November 2026)
 
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
 | 0 - Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
-| 1 - Domain/persistence | Schema0017, deterministic seed, generated browser contracts and network/sensor/manual investigation domains implemented; migration/tenant evidence in state | Persistent settings domain and complete combined acceptance; retained P1/P2 domains remain later |
+| 1 - Domain/persistence | Schema0018, deterministic seed, generated browser contracts, network/sensor/manual investigation and closed workspace preference domains implemented; checkpoint60 passes1103 backend cases | Complete combined acceptance; retained P1/P2 domains remain later |
 | 2 - Auth/inventory | Real login/inventory/static mappings/capture/sensor credential/user administration locally verified through committed checkpoint 57; 124 real browser journeys | Complete combined lifecycle/release acceptance; later resource additions retain their own authorization gates |
 | 3 - Zeek/ingestion | Reviewed ingestion/completion/forwarder, header replay, fenced network worker/finalization and continuous sensor gap/recovery implemented | Payload authorization/image hardening, full native/live lifecycle and measured operations acceptance |
 | 4 - Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots/grouping and actual baseline approval UI implemented | Complete native/scenario/capacity and combined acceptance |
-| 5 - Dashboard/workflow | Light Hugeicons overview/events/alerts/incidents/manual investigations, baseline/identity/sensor/user/audit administration locally verified through checkpoint 59; audit API checkpoint 58 verified | Persistent allowlisted settings API/UI and complete combined acceptance |
-| 6 - Hardening/release | Initial controls/scans implemented | Performance/replay, restore, container/SBOM and release acceptance |
+| 5 - Dashboard/workflow | Light Hugeicons overview/events/alerts/incidents/manual investigations, baseline/identity/sensor/user/audit administration locally verified through checkpoint59; settings API checkpoint60 verified with144 existing browser journeys | Real Settings UI/shared header and complete combined acceptance |
+| 6 - Hardening/release | Initial controls/scans implemented | MG-061 pre-route mutation wait hardening, performance/replay, restore, container/SBOM and release acceptance |
 | 7 - AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
 | 8+ - Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
 

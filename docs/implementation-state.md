@@ -4,7 +4,72 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: audit workspace locally verified
+## Current checkpoint: workspace settings API locally verified
+
+Checkpoint 60 is based on **56f537a**, the committed audit workspace below.
+See [the settings plan](60-workspace-settings-contract.md) and ADR-0035 for
+MG-094. Separate tenant-owned label overrides preserve registration/seed
+identity; inherited version 0 has no invented approval actor/time. Minimal
+all-role workspace context excludes approval metadata. Full settings read and
+reviewed expected-version writes require administrators. Fixed boundary facts
+are read-only and external AI stays disabled. Additive migration 0018 creates
+only the new table and is applied to the owned native developer database.
+
+Missing-route reproduction: **1 failed in 2.71s**, HTTP404 instead of 200,
+`artifacts/workspace-settings-missing-route.log`. Initial basic/foundation
+selection: **3 passed, 15 deselected in 5.12s**. Expanded HTTP/PostgreSQL:
+**33 passed in 56.51s**, then minimal-context/admin-read refinement
+**33 passed in 50.47s**, `artifacts/workspace-settings-refined.log`.
+Constraint/preserved prior-schema migration gate: **10 passed in 19.67s**,
+`artifacts/workspace-settings-constraints.log`, driver41571 terminal0.
+This preserves real seed/source/completion/event/evaluation/window/network/
+sensor evidence and audit snapshots through 0017-to-0018, without a reset.
+Expanded rate-limit/corrupt-record/provenance/foundation/all-operation wire
+gate: **87 passed in 122.76s**, `artifacts/workspace-settings-targeted.log`,
+driver57433 terminal0. All 61 browser operations validate 142 real request/response
+samples, including inherited/configured settings and all audit-check variants.
+Generated contract has 70 total/61 browser operations. Python lint/format 216 files
+and strict mypy 126 sources pass. All 224 client tests, web lint/format, drift/
+prototype sync and production build pass. Native transport/prototype browser:
+**8 passed in 13.2s**, `artifacts/workspace-settings-native-browser.log`.
+Both locked dependency audits report no known vulnerabilities. API wheel builds
+and contains all 5 workspace modules. Full application regression: **144 passed
+in 8.8m**, zero retries, owned resources cleaned, driver96785 terminal0,
+`artifacts/workspace-settings-app-regression.log`. Full backend: **1103 passed
+in 1944.81s (32m24s)**, driver37826 terminal0,
+`artifacts/workspace-settings-full-backend.log`; 673 PostgreSQL / 430 other
+cases, no skips. Collection independently confirms this split.
+Initial source scan found one literal dummy-key negative fixture; replaced its
+value with a fresh UUID without weakening the rejection or scanner. Final
+contract 15 cases pass in 1.50s. Initial final-source scan covers 509 text files
+with zero findings; the last scan covers 513 including four uncommitted UI
+preparation files, also zero findings. Checkpoint inventory 515 retains prior503.
+The associated API checkpoint commit contains 35 reviewed files; UI preparation
+is explicitly excluded. Staged whitespace/inventory/content checks pass.
+
+Native identity precondition first rejected an assumed `mediguard` DB name
+before schema writes; corrected command targets the verified `mediguard_dev`
+loopback5432. Upgrade retains all 50 prior tables, preserves 509 non-revision rows
+by counts and exact
+digests of 45 non-secret fact tables, the private bundle and valid audit chain.
+Only `workspace_settings` is added, initially empty. Alembic drift check passes.
+All-role native HTTP proves the 70/61 checked contract, missing-auth denials,
+admin-only full settings/write, minimal projections and inherited no-op without
+creating an override. Existing auth login/logout audit is retained. API/worker
+launchers are now12244/27900; web24700 is preserved. All 13 doctor/service checks
+pass in `artifacts/workspace-settings-doctor-accepted.log`. No reset/reseed.
+
+Unconnected Settings UI/intent/browser preparation is separate checkpoint61
+work: 21 client cases, corrected types/lint and 20 prepared browser cases. Its
+missing-navigation journey fails as expected before integration. This is outside
+the accepted 144-journey source and this API checkpoint commit.
+
+Next: MG-094 real Settings UI and shared header consumer, then MG-061 pre-route
+mutation-authorization wait reproduction/hardening and all retained
+native/scenario/capacity/restore/release/P1/P2 and external gates remain required.
+No cable/global/provider credential, payload, capture, push or deploy occurred.
+
+## Previous checkpoint: audit workspace locally verified
 
 Checkpoint 59 is based on **59057c8** (accepted audit API checkpoint
 58). See [the UI plan](59-audit-workspace.md). Backend/contracts/locks/fixtures

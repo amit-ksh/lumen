@@ -53,6 +53,7 @@ apps/api/alembic/versions/0014_event_browse.py
 apps/api/alembic/versions/0015_investigation_reads.py
 apps/api/alembic/versions/0016_investigation_workflow_human_investigation_workflow.py
 apps/api/alembic/versions/0017_monitoring_reads.py
+apps/api/alembic/versions/0018_workspace_settings.py
 apps/api/pyproject.toml
 apps/api/src/mediguard_api/__init__.py
 apps/api/src/mediguard_api/audit/__init__.py
@@ -150,6 +151,11 @@ apps/api/src/mediguard_api/sources/service.py
 apps/api/src/mediguard_api/tenancy/__init__.py
 apps/api/src/mediguard_api/tenancy/models.py
 apps/api/src/mediguard_api/tenancy/repository.py
+apps/api/src/mediguard_api/workspace/__init__.py
+apps/api/src/mediguard_api/workspace/models.py
+apps/api/src/mediguard_api/workspace/router.py
+apps/api/src/mediguard_api/workspace/schemas.py
+apps/api/src/mediguard_api/workspace/service.py
 apps/api/tests/test_ai_configuration.py
 apps/api/tests/test_app_scenario_boundary.py
 apps/api/tests/test_audit_contracts.py
@@ -170,6 +176,7 @@ apps/api/tests/test_source_contract.py
 apps/api/tests/test_window_clock.py
 apps/api/tests/test_worker_cli.py
 apps/api/tests/test_workflow_contracts.py
+apps/api/tests/test_workspace_contracts.py
 apps/forwarder/pyproject.toml
 apps/forwarder/src/mediguard_forwarder/__init__.py
 apps/forwarder/src/mediguard_forwarder/__main__.py
@@ -325,6 +332,8 @@ docs/56-sensor-administration-workspace.md
 docs/57-user-administration-workspace.md
 docs/58-audit-read-and-verification-api.md
 docs/59-audit-workspace.md
+docs/60-workspace-settings-contract.md
+docs/61-workspace-settings-ui.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -359,6 +368,7 @@ docs/adr/ADR-0031-server-record-time-for-static-mappings.md
 docs/adr/ADR-0032-browser-one-time-sensor-credentials.md
 docs/adr/ADR-0033-user-administration-review-and-self-access.md
 docs/adr/ADR-0034-bounded-local-audit-verification.md
+docs/adr/ADR-0035-workspace-label-settings-and-boundaries.md
 docs/implementation-state.md
 docs/traceability-matrix.md
 infra/compose/compose.yaml
@@ -496,6 +506,8 @@ tests/integration/test_source_completion.py
 tests/integration/test_source_constraints.py
 tests/integration/test_source_sessions.py
 tests/integration/test_static_identity.py
+tests/integration/test_workspace_constraints.py
+tests/integration/test_workspace_settings.py
 tests/integration/window_support.py
 tests/test_secret_filter.py
 tests/test_zeek_profile.py

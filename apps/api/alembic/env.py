@@ -50,6 +50,7 @@ from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbe
 from mediguard_api.settings import get_settings
 from mediguard_api.sources.models import SourceCompletion, SourceSession  # noqa: F401
 from mediguard_api.tenancy.models import Tenant  # noqa: F401
+from mediguard_api.workspace.models import WorkspaceSettings  # noqa: F401
 from sqlalchemy.engine import Connection
 
 config = context.config
