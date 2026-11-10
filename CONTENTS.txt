@@ -348,6 +348,7 @@ docs/65-synthetic-pipeline-capacity.md
 docs/66-loopback-forwarder-scenarios.md
 docs/67-zeek-security-update-candidate.md
 docs/68-combined-tcp-scenarios.md
+docs/69-forwarder-cli-process-recovery.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md

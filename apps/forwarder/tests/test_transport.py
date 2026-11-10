@@ -174,3 +174,23 @@ def test_cli_argument_failure_does_not_echo_submitted_values(capsys):
     output = capsys.readouterr()
     assert "private-argument-sentinel" not in output.err + output.out
     assert "invalid_arguments" in output.err
+
+
+@pytest.mark.parametrize("port", ["0", "-1", "65536", "private-port-sentinel"])
+def test_cli_rejects_invalid_local_port_before_reading_credentials(monkeypatch, capsys, port):
+    from mediguard_forwarder.__main__ import main
+
+    def unexpected_read(*args, **kwargs):
+        raise AssertionError("invalid_port_must_not_read_credentials")
+
+    monkeypatch.setattr("sys.argv", ["mediguard-forwarder", "--api-port", port])
+    monkeypatch.setattr("mediguard_forwarder.__main__.read_private", unexpected_read)
+    if port == "private-port-sentinel":
+        with pytest.raises(SystemExit) as result:
+            main()
+        assert result.value.code == 2
+    else:
+        assert main() == 1
+    output = capsys.readouterr()
+    assert "private-port-sentinel" not in output.err + output.out
+    assert "invalid_arguments" in output.err or "invalid_api_port" in output.out

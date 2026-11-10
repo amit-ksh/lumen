@@ -1,10 +1,17 @@
 """Real loopback TCP for reviewed fixture forwarding; no packet/capture input."""
 
+import asyncio
 import json
+import os
+import shutil
 import socket
+import subprocess
+import sys
 import threading
 from datetime import timedelta
+from pathlib import Path
 from time import monotonic, sleep
+from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 import httpx
@@ -29,15 +36,17 @@ from mediguard_api.detection.models import (
 )
 from mediguard_api.detection.temporal_models import SourceWindowClock
 from mediguard_api.factory import create_app
-from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
+from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.sources.models import SourceCompletion
 from mediguard_contracts.network import MAX_LINE_BYTES
 from mediguard_forwarder.engine import Forwarder
 from mediguard_forwarder.state import Store
 from mediguard_forwarder.transport import Transport
+from mediguard_runtime.private_files import ensure_private_directory, write_private_once
 from pydantic import SecretStr
 from sqlalchemy import and_, func, inspect, or_, select
 
+from scripts.app_e2e import browser_environment
 from tests.integration.auth_support import ORIGIN
 from tests.integration.test_failure_windows import FIXTURES, prepare
 
@@ -49,12 +58,29 @@ class WorkerStopped(Exception):
 
 
 @pytest.fixture
-def tcp_pipeline(sensor_env):
+def tcp_ingestion_ack():
+    committed, release = threading.Event(), threading.Event()
+    release.set()
+    return committed, release
+
+
+@pytest.fixture
+def tcp_pipeline(sensor_env, tcp_ingestion_ack):
     env = sensor_env
     settings = env.auth.settings.model_copy(update={"api_allowed_hosts": ["127.0.0.1"]})
     assert settings.app_env == "test" and not settings.ai_enabled
     app = create_app(settings, engine=env.auth.engine)
     app.state.auth.clock = env.auth.clock
+    committed, release = tcp_ingestion_ack
+
+    @app.middleware("http")
+    async def hold_ingestion_ack(request, call_next):
+        response = await call_next(request)
+        if request.url.path == "/api/v1/ingest/zeek/connections" and not release.is_set():
+            committed.set()
+            assert await asyncio.to_thread(release.wait, 30), "owned_ack_gate_not_released"
+        return response
+
     listener = socket.socket()
     listener.bind(("127.0.0.1", 0))
     listener.listen(128)
@@ -101,6 +127,7 @@ def tcp_pipeline(sensor_env):
         worker.start()
         yield f"http://127.0.0.1:{port}"
     finally:
+        release.set()
         stop.set()
         if worker.ident is not None:
             worker.join(40)
@@ -538,3 +565,251 @@ def test_combined_tcp_approval_quarantine_repair_and_human_gap_recovery(
                 )
     finally:
         transport.close()
+
+
+@pytest.mark.parametrize(
+    ("fixture", "expected_records", "matches"),
+    [("normal", 1, {}), ("failures", 6, {"NET-003": 2})],
+)
+def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
+    sensor_env, tcp_pipeline, tcp_ingestion_ack, tmp_path, fixture, expected_records, matches
+):
+    env = sensor_env
+    source = prepare(env, fixture)
+    root = Path.cwd()
+    (tmp_path / "AGENTS.md").write_bytes((root / "AGENTS.md").read_bytes())
+    manifest = tmp_path / "apps/forwarder/pyproject.toml"
+    manifest.parent.mkdir(parents=True)
+    manifest.write_bytes((root / "apps/forwarder/pyproject.toml").read_bytes())
+    private = tmp_path
+    for name in ("data", "generated", "local-demo"):
+        private = private / name
+        ensure_private_directory(private)
+    write_private_once(
+        private / "credentials.json",
+        json.dumps({"schema_version": 1, "sensor_token": env.token}).encode(),
+    )
+    child_env = {**browser_environment(), "APP_ENV": "test", "PYTHONUNBUFFERED": "1"}
+    command = [
+        sys.executable,
+        "-m",
+        "mediguard_forwarder",
+        "--fixture",
+        "metadata-v1-" + fixture,
+        "--api-port",
+        str(urlsplit(tcp_pipeline).port),
+    ]
+    processes, outputs = [], []
+    committed, release = tcp_ingestion_ack
+
+    def start(*, port=None):
+        log = tmp_path / f"cli-{len(processes)}.log"
+        with log.open("wb") as output:
+            process = subprocess.Popen(
+                command if port is None else [*command[:-1], str(port)],
+                cwd=tmp_path,
+                env=child_env,
+                stdin=subprocess.DEVNULL,
+                stdout=output,
+                stderr=output,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+        processes.append(process)
+        outputs.append(log)
+        return process
+
+    def stop(process):
+        if process.poll() is None:
+            if os.name == "nt":
+                # Windows venv launchers have a managed Python child; own the entire CLI tree.
+                taskkill = shutil.which("taskkill", path=child_env["PATH"])
+                assert taskkill is not None
+                result = subprocess.run(
+                    [taskkill, "/PID", str(process.pid), "/T", "/F"],
+                    env=child_env,
+                    stdin=subprocess.DEVNULL,
+                    capture_output=True,
+                    timeout=10,
+                    check=False,
+                    creationflags=subprocess.CREATE_NO_WINDOW,
+                )
+                assert result.returncode == 0, "owned_cli_tree_did_not_stop"
+            else:
+                process.kill()
+            process.wait(timeout=10)
+
+    models = (
+        NetworkEvent,
+        RuleEvaluation,
+        AlertMatch,
+        NetworkAlert,
+        NetworkIncident,
+        SourceCompletion,
+    )
+
+    def settled_snapshot():
+        deadline = monotonic() + 60
+        while True:
+            with transaction(env.auth.engine) as session:
+                pending = sum(
+                    session.scalar(
+                        select(func.count())
+                        .select_from(model)
+                        .where(model.tenant_id == env.auth.scope.tenant_id, model.state != final)
+                    )
+                    for model, final in ((EvaluationJob, "dispatched"), (RuleTask, "done"))
+                )
+                if not pending:
+                    assert verify_chain(session, env.auth.scope).valid
+                    assert verify_chain(session, env.auth.foreign_scope).valid
+                    snapshot = {}
+                    for model in models:
+                        snapshot[model.__tablename__] = {
+                            inspect(row).identity
+                            for row in session.scalars(
+                                select(model).where(model.tenant_id == env.auth.scope.tenant_id)
+                            )
+                        }
+                        assert (
+                            session.scalar(
+                                select(func.count())
+                                .select_from(model)
+                                .where(model.tenant_id == env.auth.foreign_scope.tenant_id)
+                            )
+                            == 0
+                        )
+                    snapshot["facts"] = set(
+                        session.execute(
+                            select(NetworkEvent.id, NetworkEvent.event_fingerprint).where(
+                                NetworkEvent.tenant_id == env.auth.scope.tenant_id
+                            )
+                        )
+                    )
+                    assert (
+                        dict(
+                            session.execute(
+                                select(NetworkAlert.rule_id, NetworkAlert.match_count).where(
+                                    NetworkAlert.tenant_id == env.auth.scope.tenant_id
+                                )
+                            ).all()
+                        )
+                        == matches
+                    )
+                    clock = session.scalar(
+                        select(SourceWindowClock).where(
+                            SourceWindowClock.tenant_id == env.auth.scope.tenant_id,
+                            SourceWindowClock.source_session_id == UUID(source["id"]),
+                        )
+                    )
+                    assert clock is not None and clock.finalized_at is not None
+                    assert clock.completion_id == store.load().completion_id
+                    return snapshot
+            assert monotonic() < deadline, "cli_recovery_worker_not_drained"
+            sleep(0.05)
+
+    try:
+        release.clear()
+        first = start()
+        assert committed.wait(30), "cli_did_not_reach_committed_ack_gate"
+        assert first.poll() is None
+        directory = (
+            tmp_path / "data/generated/forwarder" / ("metadata-v1-" + fixture + "-canonical")
+        )
+        store = Store(directory)
+        pending = store.load()
+        assert pending.pending is not None and len(pending.pending.entries) == expected_records
+        assert pending.offset == pending.line_index == 0 and pending.completion_id is None
+        with transaction(env.auth.engine) as session:
+            original_events = {
+                inspect(row).identity
+                for row in session.scalars(
+                    select(NetworkEvent).where(NetworkEvent.tenant_id == env.auth.scope.tenant_id)
+                )
+            }
+            assert len(original_events) == expected_records
+            batch = session.scalar(
+                select(IngestBatch).where(IngestBatch.tenant_id == env.auth.scope.tenant_id)
+            )
+            assert batch is not None and batch.batch_key == pending.pending.batch_id
+            batch_id = batch.id
+            assert (
+                session.scalar(
+                    select(func.count())
+                    .select_from(SourceCompletion)
+                    .where(SourceCompletion.tenant_id == env.auth.scope.tenant_id)
+                )
+                == 0
+            )
+        contender = start()
+        assert contender.wait(timeout=15) == 1
+        assert first.poll() is None and store.load() == pending
+        stop(first)
+        assert store.load() == pending
+        release.set()
+        recovered = start()
+        assert recovered.wait(timeout=45) == 0
+        completed = store.load()
+        assert completed.pending is None and completed.line_index == expected_records
+        assert completed.completion_id is not None and completed.source.id == pending.source.id
+        assert completed.origin == tcp_pipeline
+        original = settled_snapshot()
+        assert original[NetworkEvent.__tablename__] == original_events
+        assert len(original[RuleEvaluation.__tablename__]) == expected_records * 3
+        assert len(original[AlertMatch.__tablename__]) == sum(matches.values())
+        assert (
+            len(original[NetworkAlert.__tablename__])
+            == len(original[NetworkIncident.__tablename__])
+            == len(matches)
+        )
+        assert len(original[SourceCompletion.__tablename__]) == 1
+        with transaction(env.auth.engine) as session:
+            assert set(
+                session.scalars(
+                    select(IngestBatch.id).where(IngestBatch.tenant_id == env.auth.scope.tenant_id)
+                )
+            ) == {batch_id}
+        restarted = start()
+        assert restarted.wait(timeout=45) == 0
+        assert settled_snapshot() == original
+        with socket.socket() as other_origin:
+            other_origin.bind(("127.0.0.1", 0))
+            other_origin.listen(1)
+            other_origin.settimeout(0.1)
+            wrong_origin = start(port=other_origin.getsockname()[1])
+            assert wrong_origin.wait(timeout=15) == 1
+            assert store.load() == completed
+            with pytest.raises(TimeoutError):
+                other_origin.accept()
+        path = directory / "connections.jsonl"
+        content = [json.loads(line) for line in path.read_bytes().splitlines()]
+        for index, row in enumerate(content):
+            row["uid"] = f"CliProcessReplay{index:03d}"
+        path.rename(path.with_suffix(".reviewed"))
+        write_private_once(
+            path, ("".join(json.dumps(row) + "\n" for row in content)).encode(), max_bytes=2_097_152
+        )
+        replayed = start()
+        assert replayed.wait(timeout=45) == 0
+        rotated = store.load()
+        assert rotated.generation != completed.generation
+        assert rotated.completion_id == completed.completion_id
+        assert settled_snapshot() == original
+        for index, log in enumerate(outputs):
+            text = log.read_text(encoding="utf-8")
+            assert env.token not in text and "CliProcessReplay" not in text
+            if index in {2, 3, 5}:
+                result = json.loads(text)
+                assert result == {
+                    "status": "complete",
+                    "synthetic_only": True,
+                    "source_session_id": source["id"],
+                }
+            elif index == 1:
+                assert "forwarder_halted" in text and "checkpoint_retained: true" in text
+            elif index == 4:
+                assert "checkpoint_binding_conflict" in text and "checkpoint_retained: true" in text
+    finally:
+        release.set()
+        for process in processes:
+            stop(process)
+        assert all(process.poll() is not None for process in processes)

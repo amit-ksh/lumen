@@ -119,6 +119,12 @@ To exercise the reviewed synthetic path while API/worker run:
 .venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-failures
 ```
 
+The forwarder defaults to loopback API port8000. With an intentionally configured
+local API on another port, --api-port accepts only1..65535; host remains127.0.0.1.
+A persisted checkpoint stays bound to its original origin and rejects a changed
+port before sending requests. No remote-host, token or input-file CLI option is
+added. Keep separate owned source state for independently configured workspaces.
+
 These are hand-authored metadata fixtures, not capture/device traffic. Normal
 seed baseline and active human configuration determine signals; no clinical
 interpretation follows. Retrying the same reviewed source preserves identities.
@@ -143,12 +149,17 @@ pnpm api:check
 pnpm build
 ```
 
-The current complete functional backend gate passes1130 cases in39m13s, including
+The last complete functional backend gate passes1130 cases in39m13s, including
 all seven real TCP scenarios ([checkpoint68](68-combined-tcp-scenarios.md)). Two
 additional capacity cases run in a separate required pinned Linux profile; that
 profile passes19 catalogue/capacity cases in1m47s with unchanged rate/latency
 targets. Ordinary test may skip PostgreSQL without test configuration; test-db
 requires it. Do not interpret a skipped database run as full acceptance.
+Checkpoint69 adds four invalid-port and two real CLI process tests; current
+collection is1136 functional/2 capacity out of1138. The latest full1130-case run
+predates these six additions. Checkpoint69 passes71 relevant cases on Windows
+(15m17s) and local Linux (1m27s), including all nine TCP cases; this is separate
+from a fresh full1136-case execution.
 The172-journey application browser gate has prior passing local evidence.
 Application browser tests own a separate API/schema/web port3100 and preserve
 the developer app. Full backend/browser checks take minutes to tens of minutes;

@@ -4,7 +4,56 @@ Updated: 11 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: combined baseline/quarantine/sensor TCP journey
+## Current checkpoint: installed forwarder CLI process recovery
+
+[Checkpoint69](69-forwarder-cli-process-recovery.md), based on a840e9a, is recorded
+by the commit containing this entry. Bounded integer --api-port keeps default8000
+and host127.0.0.1. Invalid values fail before credential reads. Persisted origin
+binding rejects a changed port before connecting to a second owned listening
+socket. No API/schema/migration/rule/dependency/UI/provider/capture change.
+
+Two actual installed CLI journeys, normal and failures, lose the ACK after real
+DB commit and kill only the owned CLI tree, including the Windows venv child.
+A competing owner fails; new processes recover the original pending batch,
+restart and rotate fresh UIDs with exact event/evaluation/match/group/completion/
+fingerprint preservation, receipt finalization, valid audit and empty foreign
+tenant. Developer credentials/data/services are not changed by these tests.
+
+Actual acceptance, production/test sources frozen at gate launch:
+
+- Initial84572 terminal0:2 passed,7 deselected in212.32s. Then add the persisted-
+  origin negative; both final gates below include it, with no later source edit.
+- Windows91636 terminal0:71 passed in917.80s (15m17s), no failures/skips;
+  cli-process-regression.log. All9 TCP cases plus reader/store/transport,
+  prior Forwarder, app-scenario and safe-diagnostic regressions pass.
+- Linux66355 terminal0:the same71 passed in87.41s (1m27s), no failures/skips;
+  cli-process-linux-regression.log. Existing pinned source-only Dockerfile,
+  image86d2ead56d848dee8408fb244c7df834b47bde2c2407ef0523b1f738d208aec1.
+  Three changed source hashes match actual image bytes before pytest. Nonroot/
+  read-only/capability-free/bounded-tmp container exits0/is removed; existing
+  test DB namespace/service/storage preserved. No host mount/socket/provider
+  credential. cli-process-linux-container.json records actual image/lifecycle.
+- Invalid port/transport32 passed0.65s. Static/build46835 terminal0:lint/format220,
+  strict mypy126, forwarder sdist/wheel, OpenAPI/browser61 current. ZIP entrypoint
+  bytes match source and contain no private config; cli-process-wheel-proof.json.
+- Source52390 terminal0:539 text files,zero findings; cli-process-final-source-secrets.log.
+  Native doctor13 checks pass; cli-process-doctor.log. Nine runbook PowerShell
+  blocks parse. Staged whitespace/private-ignore/generated545-path inventory pass.
+
+Current collection1136 functional/2 capacity out of1138, cli-process-collection.log.
+Last complete1130 functional/19 capacity/172 browser gates predate the six added
+cases; no new full backend/browser/web build/capacity/dependency-audit claim.
+Native Windows and local Linux-container evidence is not remote CI/fresh-machine
+or system-wide process/capture/release qualification. Initial lint line lengths
+are formatted without suppression; no test/assertion/threshold is weakened.
+
+Goal stays active. Next MG-031/033/037/091 API/worker OS-process recovery and
+remaining native/scenario lifecycle, MG-107/064 compatible image remediation;
+all release/P1/P2 commitments remain. Payload/live/remote CI/fresh-machine,
+independent assurance and managed/off-host/key-loss recovery gates stay explicit.
+External AI stays hard-off; no cable/other-repository/global OpenAI key is used.
+
+## Previous checkpoint: combined baseline/quarantine/sensor TCP journey
 
 [Checkpoint68](68-combined-tcp-scenarios.md) is accepted on checkpoint67 commit
 908e25f; recorded by the commit containing this entry. One reviewed two-row baseline-change

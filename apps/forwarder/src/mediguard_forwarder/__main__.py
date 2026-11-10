@@ -33,9 +33,12 @@ def main() -> int:
     parser.add_argument("--fixture", default="metadata-v1-normal")
     parser.add_argument("--simulation-run-id", type=UUID)
     parser.add_argument("--follow", action="store_true")
+    parser.add_argument("--api-port", type=int, default=8000, help="Local API port, 1-65535")
     args = parser.parse_args()
     transport = None
     try:
+        if not 1 <= args.api_port <= 65535:
+            raise ForwarderError("invalid_api_port")
         root = Path.cwd().resolve()
         if (
             not (root / "AGENTS.md").is_file()
@@ -63,7 +66,7 @@ def main() -> int:
         directory = base / (approved.fixture_id + "-" + str(args.simulation_run_id or "canonical"))
         ensure_private_directory(directory)
         path = directory / "connections.jsonl"
-        transport = Transport("http://127.0.0.1:8000", SecretStr(token))
+        transport = Transport(f"http://127.0.0.1:{args.api_port}", SecretStr(token))
         with exclusive_state(directory):
             if not path.exists():
                 # This exact catalog path is reviewed; CLI accepts no file or packet argument.

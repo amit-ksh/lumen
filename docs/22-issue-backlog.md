@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+Installed CLI lifecycle: [checkpoint69](69-forwarder-cli-process-recovery.md)
+adds bounded loopback --api-port, default8000. All71 relevant cases pass on native
+Windows and local Linux, including nine TCP scenarios and actual client process
+crash after commit/before ACK, owner exclusion, pending-batch recovery, restart,
+rotation and origin binding. Full current collection1136 is distinct from the
+previous full1130 execution. API/worker process recovery, remaining native/image/
+release and all retained features remain required.
+
 Combined TCP scenario acceptance: [checkpoint68](68-combined-tcp-scenarios.md)
 adds reviewed baseline-change metadata and combined approval/quarantine/repair/
 replay/visibility/human-recovery cases. Complete1130 functional and separate19

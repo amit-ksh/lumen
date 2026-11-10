@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+Forwarder CLI recovery: [checkpoint69](69-forwarder-cli-process-recovery.md)
+extends MG-031/033/035/037/090/091/093, FR-004/005/006, NFR-001/003/004 and R-007.
+A bounded loopback port leaves existing transport/private-state guards intact.
+Normal/failure OS-process crash journeys pass after commit/before ACK, with a
+competing owner, exact pending-batch recovery, restart and fresh-UID rotation.
+Changed-port rejection occurs before a connection. All71 relevant cases pass
+on native Windows and local Linux; source/package/secret/doctor checks pass.
+R-007 stays open for remaining system-level lifecycle evidence. No native capture, API/worker
+process-crash, image/release or full-feature acceptance is implied.
+
 Combined TCP scenario work: [checkpoint68](68-combined-tcp-scenarios.md),
 metadata-v1-baseline-change and test_forwarder_tcp.py extend SCN-005/007/009/010,
 MG-031/033/035/037/040/044/055/091/093, TH-003/005/006 and ADRs0016/0026/0029.

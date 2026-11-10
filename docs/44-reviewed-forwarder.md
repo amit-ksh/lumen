@@ -1,5 +1,12 @@
 # 44 — Reviewed fixture forwarder and durable prefix
 
+[Checkpoint69](69-forwarder-cli-process-recovery.md) extends the installed CLI
+with a bounded loopback-only --api-port, default8000, for independently configured
+local services. All existing private delivery/catalogue/state/transport boundaries
+remain; persistent origin binding rejects changed ports before any request. Real
+CLI process-crash/recovery acceptance is recorded there and in the state ledger;
+this does not enable capture, arbitrary inputs or remote destinations.
+
 ## Scope and architecture
 
 CP6 / Sprint 3, finite reviewed fixture MG-032/033/035/036/037/090 prerequisites

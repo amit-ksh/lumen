@@ -40,6 +40,16 @@ capacity and owned native reload/preservation pass in the checkpoint/state.
 OS-process/CLI/crash lifecycle and release remain open. No deployed/live capture
 or new payload class is exercised.
 
+## Installed CLI process lifecycle
+
+[Checkpoint69](69-forwarder-cli-process-recovery.md) exercises normal and repeated-
+failure inputs through the installed module as actual OS processes. A held TCP
+acknowledgement after database commit permits an owned client process-tree crash;
+restart must reuse the durable pending batch and original completion/evidence.
+It also checks competing-owner rejection, fresh-UID rotation and checkpoint origin
+binding on a changed local port. API/worker still run as owned test threads in
+this fixture. Actual results and remaining native/release gates are in state.
+
 ## Loopback transport acceptance
 
 [Checkpoint66](66-loopback-forwarder-scenarios.md) adds actual reserved-loopback
