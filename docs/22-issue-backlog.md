@@ -1,16 +1,15 @@
 # 22 — Implementation Issue Backlog
 
-Current polling increment: [checkpoint64](64-worker-queue-polling.md) addresses
-measured MG-091/093/099 queue overhead and safe test diagnostics. Targeted103,
-complete1112 backend/172 browser and native preservation gates pass. The
-unfinished checkpoint65 synthetic capacity workload is preserved separately,
-with targets
-and all existing feature/external commitments unchanged.
+Current accepted increment: [checkpoint65](65-synthetic-pipeline-capacity.md)
+verifies MG-031/091/093/099 atomic claims/dispatch/independent locks,1122 functional
+and172 browser cases, native preservation and four repeated1000-record ready
+Linux capacity runs meeting original targets. This is finite ASGI/PG/worker proof,
+not native TCP/capture, cold start, saturation or production acceptance.
 
-Current recovery increment: [checkpoint63](63-local-backup-and-restore.md)
-verifies the minimum local MG-067/NFR-009 encrypted restore gate. Broader managed/
-off-host recovery remains open. Next ready: MG-031/093/099 repeated1000-record
-workload and measured latency/capacity, then the retained release/P1/P2 ledger.
+Next ready: MG-031/033/037 full native/scenario lifecycle and MG-060/064/065/107
+release image/SBOM work within metadata-only authorization. Managed/off-host/
+key-loss recovery MG-067/103 and every retained P1/P2 commitment remain required.
+Earlier checkpoint next-work entries below are historical, not new scope limits.
 
 Current accepted increment: [checkpoint62](62-mutation-authorization-deadlines.md)
 verifies MG-061/021 protected authorization deadlines and browser session

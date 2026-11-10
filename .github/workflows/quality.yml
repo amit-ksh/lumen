@@ -43,7 +43,19 @@ jobs:
       - run: uv run --locked ruff check apps/api apps/forwarder packages/contracts packages/runtime scripts tests
       - run: uv run --locked ruff format --check apps/api apps/forwarder packages/contracts packages/runtime scripts tests
       - run: uv run --locked mypy apps/api/src apps/forwarder/src packages/contracts/src packages/runtime/src scripts
-      - run: uv run --locked --all-packages pytest --require-postgres
+      - name: Complete functional backend gate
+        run: uv run --locked --all-packages pytest --require-postgres -m "not capacity"
+      - name: Build pinned capacity profile
+        run: docker build --file infra/docker/capacity.Dockerfile --tag mediguard-capacity:ci .
+      - name: Required isolated capacity gate
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://mediguard_test:ci-disposable-only@127.0.0.1:5432/mediguard_test # pragma: allowlist secret -- isolated CI service
+        run: >-
+          docker run --rm --read-only --cap-drop ALL
+          --security-opt no-new-privileges
+          --tmpfs /tmp:rw,nosuid,nodev,noexec,size=512m
+          --network "container:${{ job.services.postgres.id }}"
+          --env TEST_DATABASE_URL mediguard-capacity:ci
       - run: uv run --locked python scripts/check_secrets.py
       - run: uv export --locked --all-packages --no-emit-workspace --format requirements-txt --output-file /tmp/mediguard-requirements.txt
       - run: uv run --locked pip-audit --no-deps --disable-pip --require-hashes -r /tmp/mediguard-requirements.txt

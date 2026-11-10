@@ -1,11 +1,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import timedelta
+from threading import Barrier
+from threading import Event as ThreadEvent
 from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
+from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import verify_chain
 from mediguard_api.baselines.schemas import BaselinePublish
 from mediguard_api.baselines.service import publish_baseline
@@ -22,9 +24,10 @@ from mediguard_api.detection.models import (
     RuleTask,
 )
 from mediguard_api.detection.worker import Lease, LeaseLost, claim, run_one
+from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EvaluationJob
-from sqlalchemy import event, func, select, update
-from sqlalchemy.exc import IntegrityError, SQLAlchemyError
+from sqlalchemy import delete, event, func, select, text, update
+from sqlalchemy.exc import DBAPIError, IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from tests.conftest import migration_config, revision_step
@@ -375,12 +378,13 @@ def test_concurrent_claimers_take_distinct_jobs_and_evaluators_group_once(sensor
         assert verify_chain(session, env.auth.scope).valid
 
 
-def test_frozen_catalog_failure_retries_with_bounded_safe_diagnostics(sensor_env):
+@pytest.mark.parametrize("rule_id", ["NET-001", "NET-002", "NET-003"])
+def test_frozen_catalog_failure_retries_with_bounded_safe_diagnostics(sensor_env, rule_id):
     env = sensor_env
     prepare(env)
     with transaction(env.auth.engine) as session:
         session.execute(
-            update(RuleDefinition).where(RuleDefinition.rule_id == "NET-001").values(spec_json="{}")
+            update(RuleDefinition).where(RuleDefinition.rule_id == rule_id).values(spec_json="{}")
         )
     assert run_one(env.auth.engine, env.auth.scope, env.auth.clock) == "retry_scheduled"
     assert drain(env) == []
@@ -557,4 +561,246 @@ def test_rotated_queue_scan_commits_its_fenced_claim_before_consequences(sensor_
     assert visible == ["dispatch"]
     assert sorted(drain(env)) == ["evaluated", "evaluated", "evaluated"]
     with transaction(env.auth.engine) as session:
+        assert verify_chain(session, env.auth.scope).valid
+
+
+def test_active_claim_is_one_statement_and_commits_current_opaque_fence(sensor_env):
+    env = sensor_env
+    prepare(env)
+    statements = []
+
+    def executed(connection, cursor, statement, parameters, context, executemany):
+        if "evaluation_jobs" in statement:
+            statements.append(1)
+
+    event.listen(env.auth.engine, "before_cursor_execute", executed)
+    try:
+        lease = claim(env.auth.engine, env.auth.scope, "dispatch", env.auth.clock())
+    finally:
+        event.remove(env.auth.engine, "before_cursor_execute", executed)
+    assert isinstance(lease, Lease)
+    assert len(statements) == 1, "A current fenced claim must use one queue statement"
+    with transaction(env.auth.engine) as session:
+        row = session.scalar(
+            select(EvaluationJob).where(
+                EvaluationJob.tenant_id == env.auth.scope.tenant_id, EvaluationJob.id == lease.id
+            )
+        )
+        assert row.state == "leased" and row.attempts == 1 and row.lease_token == lease.token
+    assert worker.complete(env.auth.engine, lease, env.auth.clock)
+
+
+def test_independent_nonmatching_evaluations_can_hold_the_tenant_head_concurrently(
+    sensor_env, monkeypatch
+):
+    env = sensor_env
+    source = register(env).json()["source"]
+    devices, _ = configuration(env, source)
+    publish(
+        env,
+        devices[0],
+        source_time(source) - timedelta(seconds=1),
+        peers=["198.51.100.20"],
+        services=[{"transport": "tcp", "port": 443}],
+    )
+    assert send(env, body(source)).status_code == 200
+    assert run_one(env.auth.engine, env.auth.scope, env.auth.clock) == "dispatched"
+    leases = {}
+    for _ in range(3):
+        lease = claim(env.auth.engine, env.auth.scope, "rule", env.auth.clock())
+        assert isinstance(lease, Lease)
+        with transaction(env.auth.engine) as session:
+            rule = session.scalar(
+                select(RuleTask.rule_id).where(
+                    RuleTask.tenant_id == env.auth.scope.tenant_id, RuleTask.id == lease.id
+                )
+            )
+        leases[rule] = lease
+    entered = Barrier(2)
+    evaluate = worker.evaluate_task
+
+    def concurrently(session, scope, task, now, **options):
+        if task.rule_id in {"NET-001", "NET-002"}:
+            entered.wait(timeout=2)
+        return evaluate(session, scope, task, now, **options)
+
+    monkeypatch.setattr(worker, "evaluate_task", concurrently)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = [
+            pool.submit(worker.complete, env.auth.engine, leases[rule], env.auth.clock)
+            for rule in ("NET-001", "NET-002")
+        ]
+        assert all(result.result(timeout=5) for result in pending)
+    assert worker.complete(env.auth.engine, leases["NET-003"], env.auth.clock)
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (3, 0, 0, 0, 0)
+        assert verify_chain(session, env.auth.scope).valid
+
+
+def test_misleading_shared_hint_rolls_back_positive_evaluation(sensor_env, monkeypatch):
+    env = sensor_env
+    prepare(env)
+    assert run_one(env.auth.engine, env.auth.scope, env.auth.clock) == "dispatched"
+    lease = lease_for(env, "rule")
+    with transaction(env.auth.engine) as session:
+        before_audit = list(session.scalars(select(AuditEvent.id).order_by(AuditEvent.id)))
+    with monkeypatch.context() as patch:
+        patch.setattr(worker, "_exclusive_scope", lambda *args: False)
+        with pytest.raises(ValueError, match="^evaluation_requires_exclusive_scope$"):
+            worker.complete(env.auth.engine, lease, env.auth.clock)
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (0, 0, 0, 0, 0)
+        assert list(session.scalars(select(AuditEvent.id).order_by(AuditEvent.id))) == before_audit
+        task = session.scalar(
+            select(RuleTask).where(
+                RuleTask.tenant_id == env.auth.scope.tenant_id, RuleTask.id == lease.id
+            )
+        )
+        assert task.state == "leased" and task.lease_token == lease.token
+        assert verify_chain(session, env.auth.scope).valid
+    assert worker.complete(env.auth.engine, lease, env.auth.clock)
+    drain(env)
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (3, 2, 2, 1, 2)
+        assert verify_chain(session, env.auth.scope).valid
+
+
+def test_shared_dispatch_still_requires_present_tenant_head(sensor_env):
+    env = sensor_env
+    prepare(env)
+    lease = lease_for(env)
+    with transaction(env.auth.engine) as session:
+        session.execute(delete(AuditHead).where(AuditHead.tenant_id == env.auth.scope.tenant_id))
+    with pytest.raises(ApiError) as caught:
+        worker.complete(env.auth.engine, lease, env.auth.clock)
+    assert caught.value.status == 503
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (0, 0, 0, 0, 0)
+        assert session.scalar(select(func.count()).select_from(RuleTask)) == 0
+        job = session.scalar(
+            select(EvaluationJob).where(
+                EvaluationJob.tenant_id == env.auth.scope.tenant_id, EvaluationJob.id == lease.id
+            )
+        )
+        assert job.state == "leased" and job.lease_token == lease.token
+
+
+def test_dispatch_reads_rule_catalog_and_existing_tasks_once(sensor_env):
+    env = sensor_env
+    prepare(env)
+    lease = lease_for(env)
+    reads = []
+
+    def count_dispatch_reads(connection, cursor, statement, parameters, context, executemany):
+        sql = statement.lower().lstrip()
+        if sql.startswith("select") and (
+            "from rule_definitions" in sql or "from rule_tasks" in sql
+        ):
+            reads.append(statement)
+
+    event.listen(env.auth.engine, "before_cursor_execute", count_dispatch_reads)
+    try:
+        assert worker.complete(env.auth.engine, lease, env.auth.clock)
+    finally:
+        event.remove(env.auth.engine, "before_cursor_execute", count_dispatch_reads)
+    assert len(reads) == 2
+    with transaction(env.auth.engine) as session:
+        assert session.scalar(select(func.count()).select_from(RuleTask)) == 3
+    drain(env)
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (3, 2, 2, 1, 2)
+        assert verify_chain(session, env.auth.scope).valid
+
+
+def test_independent_worker_allows_audited_admission_but_protects_head_key(sensor_env, monkeypatch):
+    env = sensor_env
+    source = register(env).json()["source"]
+    devices, _ = configuration(env, source)
+    publish(
+        env,
+        devices[0],
+        source_time(source) - timedelta(seconds=1),
+        peers=["198.51.100.20"],
+        services=[{"transport": "tcp", "port": 443}],
+    )
+    assert send(env, body(source)).status_code == 200
+    assert run_one(env.auth.engine, env.auth.scope, env.auth.clock) == "dispatched"
+    lease = lease_for(env, "rule")
+    entered, release = ThreadEvent(), ThreadEvent()
+    evaluate = worker.evaluate_task
+
+    def hold_independent(session, scope, task, now, **options):
+        entered.set()
+        assert release.wait(timeout=15)
+        return evaluate(session, scope, task, now, **options)
+
+    monkeypatch.setattr(worker, "evaluate_task", hold_independent)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        finishing = pool.submit(worker.complete, env.auth.engine, lease, env.auth.clock)
+        try:
+            assert entered.wait(timeout=3)
+            response = send(env, body(source))
+            with pytest.raises(DBAPIError) as blocked:
+                with transaction(env.auth.engine) as session:
+                    session.execute(text("SET LOCAL lock_timeout = '200ms'"))
+                    session.execute(
+                        delete(AuditHead).where(AuditHead.tenant_id == env.auth.scope.tenant_id)
+                    )
+            assert blocked.value.orig.sqlstate == "55P03"
+        finally:
+            release.set()
+        assert finishing.result(timeout=10)
+    assert response.status_code == 200
+    assert response.json()["duplicate_count"] == 1
+    drain(env)
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (3, 0, 0, 0, 0)
+        assert verify_chain(session, env.auth.scope).valid
+
+
+def test_wrong_key_only_hint_cannot_enter_temporal_handler(sensor_env, monkeypatch):
+    env = sensor_env
+    prepare(env)
+    assert run_one(env.auth.engine, env.auth.scope, env.auth.clock) == "dispatched"
+    with transaction(env.auth.engine) as session:
+        session.execute(
+            update(RuleTask)
+            .where(
+                RuleTask.tenant_id == env.auth.scope.tenant_id,
+                RuleTask.rule_id == "NET-003",
+            )
+            .values(available_at=env.auth.clock() - timedelta(seconds=1))
+        )
+    lease = claim(env.auth.engine, env.auth.scope, "rule", env.auth.clock())
+    assert isinstance(lease, Lease)
+    with transaction(env.auth.engine) as session:
+        assert (
+            session.scalar(
+                select(RuleTask.rule_id).where(
+                    RuleTask.tenant_id == env.auth.scope.tenant_id, RuleTask.id == lease.id
+                )
+            )
+            == "NET-003"
+        )
+
+    def unexpected_temporal(*args, **kwargs):
+        raise AssertionError("key-only execution entered a temporal handler")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(worker, "_exclusive_scope", lambda *args: False)
+        patch.setattr(worker.windows, "event_task", unexpected_temporal)
+        with pytest.raises(ValueError, match="^evaluation_requires_exclusive_scope$"):
+            worker.complete(env.auth.engine, lease, env.auth.clock)
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (0, 0, 0, 0, 0)
+        task = session.scalar(
+            select(RuleTask).where(
+                RuleTask.tenant_id == env.auth.scope.tenant_id, RuleTask.id == lease.id
+            )
+        )
+        assert task.state == "leased" and task.lease_token == lease.token
+    assert worker.complete(env.auth.engine, lease, env.auth.clock)
+    drain(env)
+    with transaction(env.auth.engine) as session:
+        assert counts(session) == (3, 2, 2, 1, 2)
         assert verify_chain(session, env.auth.scope).valid

@@ -4,7 +4,126 @@ Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: worker queue polling locally verified
+## Current checkpoint: worker/capacity acceptance verified
+
+Checkpoint65 is recorded by the commit containing this entry, based on **bacf272**. Full P0/P1/P2 scope remains in the
+roadmap. [Implementation/evidence](65-synthetic-pipeline-capacity.md) and
+[ADR-0036](adr/ADR-0036-independent-worker-head-locks.md) describe atomic
+claims, bounded dispatch reads and key-preserving head locks. No new migration,
+public contract, payload/capture, provider/key or clinical-control boundary.
+
+### Final functional gate
+
+Driver90636 is terminal0: **1122 passed, two capacity cases deselected in
+1860.09s (31m00s)**, no skips/failures. Artifact:
+artifacts/head-key-lock-full-functional-corrected.log. Supported command:
+`python -m scripts.mg test-db`, with the named runtime allowlist plus
+APP_ENV=test/AI_ENABLED=false and this repository's .env.test. Corrected
+PostgreSQL blocking observers and the wrong-temporal-hint guard are included.
+All source gates below are terminal. No production changes after these gates.
+
+### Completed checkpoint evidence
+
+| Gate | Actual result / artifact |
+|---|---|
+| Complete real desktop/mobile browser |172 passed18.3m, no retries/flaky summary, owned cleanup; driver12908 terminal0; head-key-lock-app.log |
+| Final Python lint/format/static types |219 files and mypy126 sources pass; head-key-lock-final-static.log |
+| API/browser contracts |70 total/61 browser current; driver45963 terminal0; head-key-lock-contract-drift.log |
+| API/contracts distributions |Both sdist/wheels build; driver65602 terminal0; exact changed runtime modules and reviewed fixture/manifest ZIP bytes checked |
+| Final source/staged secret scans |528 files/zero findings in both scans; final driver78037 terminal0; head-key-lock-staged-secrets.log; named runtime variables only |
+| Final profile selection/configuration |1122 functional/2 capacity out of1124; registered marker, mg commands and CI require both; YAML parses, no continue-on-error |
+| Recipe syntax |Documented Windows PowerShell and embedded Python both parse; capacity-recipe-syntax.ps1 is ignored scratch |
+
+Both capacity images use pinned Python3.13.18/uv0.13.7 and PostgreSQL18.6 with
+four distinct ready existing follow processes, one-second polling, full two-
+tenant fixture scan,20-record batches and max3 batches awaiting matches. All
+original exact1000 events/3000 evaluations/200 positive rule/key references/two
+alerts/two tuple-scoped incidents, source finalization, reverse fresh-UID duplicate
+replay and audit checks pass. Catalog16 cases plus two workload cases yield18
+passes per image. No controlled benchmark overlaps correctness/build workloads.
+
+| Image / gate | Two measured rates (records/s) | Conservative p50/p95/max latency bounds (s) |
+|---|---|---|
+| d1763e47da0eb5fd2a136febd97c86ac2ef98bb57ff96fdc766ff5d9e84b6468; driver53533 terminal0,18 passed107.64s |23.335 /21.884|2.251/3.291/3.415;2.376/3.273/3.940|
+| 897223fa129f789045eb089fb756161cdc68cffb18d0a8de5cdd16d3661496c6; driver9050 terminal0,18 passed116.46s |21.300 /20.320|2.582/3.424/3.913;2.517/3.452/3.707|
+
+Artifacts:head-key-lock-capacity.log and head-key-lock-final-capacity.log, with
+owned-container cleanup confirmed. The first asserts host/image SHA256 equality
+for all three changed runtime modules; the second uses the exact final image
+CMD and CI-style Docker flags. No threshold/data/actor/production-bound change.
+These four passing1000-record runs qualify this finite Linux ASGI/PG/worker
+profile, not native TCP/capture, cold startup, saturation, other hardware or a
+production SLA. Startup is explicitly separate readiness setup. Earlier failed
+Windows/Linux/thread/process profiles and resource observations are retained in
+checkpoint65; no historical failure is waived or relabelled successful.
+
+### Corrections included in the final functional run
+
+The initial full candidate run67015 is terminal1:1119 passed/two failed in
+2845.03s(47m25s). Only the two old SQL-text observers fail: audit verifier/append
+and monitoring summary/archive expected FOR UPDATE rather than the intended
+NO KEY UPDATE. Their actual reproductions fail9.99s/12.00s. Corrected tests use
+PostgreSQL pg_blocking_pids to prove the held reader blocks its writer, retaining
+verified head/count and before/after inventory/HTTP assertions; both pass10.48s.
+The old run remains failed;90636 is the fresh complete passing gate. A forced wrong key-only NET-003 hint cannot enter a temporal
+handler or alter its valid lease; same lease then completes normally(3.28s).
+
+Other focused evidence: atomic claim count repro4.95s; dispatch six-versus-two
+reads repro2.72s then passes2.66s; all three corrupt frozen definitions roll back
+prepared tasks(3 pass11.16s). Held negative worker blocks audited HTTP admission
+before the final lock refinement(503,11.42s), then admission/deletion protection,
+parallel negative execution, false-positive hint rollback and missing-head safety
+pass4 cases14.67s. Protected read remains bounded503 under a non-key writer and
+200 with the same session after release(4.12s). Full broad pre-refinement gates
+and earlier static results are historical evidence in checkpoint65.
+
+### Native acceptance passed
+
+Actual proof: artifacts/head-key-native-54b012f528c74138a80f4550783de911.json
+and head-key-native-verification.log. Current installed API17324/worker8104
+run the accepted source; web24700 is preserved. Health/live and schema-ready
+return200; continuous worker reports idle_supported/no outstanding work. All51
+tables/514rows retain exact saved pre-start digests, private bundle unchanged,
+schema0018. Native KEY SHARE permits a non-key writer while protected SHARE and
+key-changing locks remain excluded; one empty poll uses one transaction. All13
+standard doctor checks pass: head-key-lock-final-doctor.log.
+
+Only eight verified old API/worker processes were stopped, with exact PID,
+creation instant, executable and repository task checks. Console helpers,
+web and both DB containers/volumes remained outside the stop set. Scratch
+PowerShell5 array/date guard mismatches failed before stopping. Initial task
+launchers then exited required_tool_missing; installed venv Python module
+commands restored API/worker. A diagnostic waiting on inherited output handles
+was stopped alone, followed by the successful direct native proof against the
+saved pre-start baseline. Failed diagnostic artifacts remain, not relabelled
+successful. No DB reset/reseed, bundle change or unrelated process termination.
+
+The earlier Docker interruption has unknown cause. Normal restart reused the same
+source/test containers without reset/volume deletion; source schema/51tables/
+514rows were checked read-only at recovery, not new all-row digests. No power
+setting, unrelated app/process or provider setting was changed. Automatic review
+once rejected tests/build on usage quota; after its stated retry time normal
+review approved them. That temporary blocker is resolved.
+
+### Finish and continue
+
+All functional/browser/capacity/native gates pass. ADR/risk/traceability/backlog/
+roadmap/sprint evidence is synchronized. Staged whitespace/private-ignore review
+passes; CONTENTS.txt is generated from all534 indexed paths. Final standard
+secret scan:528 text files/zero findings. No co-author trailer. Keep owned stash
+backup b028c7e8638ff20f31f87d51c31b10e93ebe0857; never drop other stashes. No
+push/deployment. Node24.22.2 is confirmed directly; PNPM's older global launcher
+notice does not change its selected project script runtime.
+
+Goal remains active. Next retained issues include MG-031/033/037 native/scenario,
+MG-060/064/065/107 image/SBOM/release, MG-067/103 managed/off-host/key-loss recovery,
+then all gated P1/P2 commitments. Pinned Zeek scan remains146 HIGH/CRITICAL; no
+new image waiver or payload-sentinel retry. Remote CI/fresh-machine/independent
+assurance remain unverified. External AI is hard-off; no OpenAI key from another
+repo/global source is read or used. Payload/DNS/SNI/provider/customer/production
+approval gates remain explicit and are not silently bypassed.
+
+## Previous checkpoint: worker queue polling locally verified
 
 Checkpoint64 is based on **c09803b**. [Polling evidence and plan](64-worker-queue-polling.md)
 records profiled repeated empty-queue transactions and SQL predicate construction.
@@ -25,7 +144,7 @@ idle scan; exact51-table/514-row digests
 and private bundle preserved, schema0018. Only verified owned worker replaced:
 new launcher24344; API7656/web24700 preserved. Driver7923 terminal0 and proof
 JSON/log in artifacts/worker-polling-native*. All13 doctor checks pass. Actual
-evidence/docs are complete; tracked inventory/staged review and commit follow.
+evidence/docs and525-path inventory/staged review are committed as **bacf272**.
 
 Next checkpoint65 retains the unaccepted reviewed1000-record workload and two-run
 latency/rate/replay acceptance. Its initial two cases each admitted1000 and

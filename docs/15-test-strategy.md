@@ -90,3 +90,22 @@ must see the committed claim before consequence execution. SQL-expression cachin
 must never cache rows or tenant/time decisions. Test-environment representations
 must omit ephemeral passwords/hashes; safe regression failures print no values.
 Capacity characterization and post-commit targets remain distinct release gates.
+
+
+## Functional and capacity verification profiles
+
+The standard mg test/test-db commands select every non-capacity test. The
+capacity marker selects only the two measured1000-record cases. It changes no
+assertion, dataset, worker count, production limit or pass/fail threshold. Both
+profiles are required: functional tests cover the complete application behavior;
+the pinned Linux image colocates the same API/worker source with the isolated
+PostgreSQL network namespace for hardware-dependent>=20 records/s and<=5s
+conservative post-commit bounds. Do not call a functional-only run a full capacity
+or release pass. CI runs the complete functional gate followed by the guarded
+image's capacity gate without continue-on-error. Remote execution and runner
+qualification remain unverified until actual CI evidence exists.
+
+Direct functional command: uv run --locked --all-packages pytest --require-postgres
+-m "not capacity". Capacity command/image ownership and exact environment profile
+are in [checkpoint65](65-synthetic-pipeline-capacity.md). Plain pytest still
+collects both profiles; the marker does not silently skip tests.

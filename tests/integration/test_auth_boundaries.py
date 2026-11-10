@@ -6,6 +6,7 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 from mediguard_api.auth.models import BrowserSession, User
+from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.db import transaction
 from mediguard_api.main import create_app
 from mediguard_api.settings import Settings
@@ -269,3 +270,16 @@ def test_session_foreign_user_fk_cannot_cross_tenant(auth_env: AuthEnvironment) 
             .values(user_id=env.ids["foreign"])
         )
     assert env.client.get("/api/v1/auth/me").json()["user"]["id"] == str(env.ids["admin"])
+
+
+def test_protected_read_remains_blocked_by_nonkey_head_writer(auth_env: AuthEnvironment) -> None:
+    env = auth_env
+    signin(env)
+    with transaction(env.engine) as session:
+        with pytest.raises(ValueError, match="^tenant_lock_mode$"):
+            lock_tenant(session, env.scope, write=True, key_only=True)
+        lock_tenant(session, env.scope, write=True)
+        response = env.client.get("/api/v1/auth/me")
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "unavailable"
+    assert env.client.get("/api/v1/auth/me").status_code == 200

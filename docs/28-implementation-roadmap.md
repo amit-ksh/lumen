@@ -1,12 +1,14 @@
 # Implementation roadmap and retained feature ledger
 
-Polling refinement: [checkpoint64](64-worker-queue-polling.md) retains public
-single-queue claims, one committed lease per rotated scan and separate fenced
-consequences while removing repeated empty-check transactions and SQL expression
-construction. Full evidence belongs in state; this does not establish capacity.
-The separate checkpoint65 workload and all retained release/P1/P2 work remain.
+Current evidence: [checkpoint65](65-synthetic-pipeline-capacity.md) verifies
+1122 functional/172 browser cases, four repeated1000-record ready Linux runs
+meeting unchanged rate/latency targets and exact native preservation. Accepted
+ADR-0036 retains protected-reader/writer fencing and canonical rejection for
+independent negative hints. This finite profile excludes native TCP/capture,
+cold start, saturation and production SLA. All release/P1/P2 and external gates
+below remain required.
 
-Updated 9 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
+Updated 10 November 2026. Priorities and issue IDs from the supplied pack are preserved. Phases have evidence gates rather than calendar promises. [State](implementation-state.md) records actual execution. Definition of Done and AGENTS.md remain authoritative.
 
 ## Dependency-ordered checkpoints
 

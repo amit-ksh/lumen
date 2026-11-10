@@ -18,7 +18,10 @@ select = ["E", "F", "I", "UP", "B"]
 testpaths = ["apps/api/tests", "apps/forwarder/tests", "packages/contracts/tests", "tests"]
 pythonpath = ["."]
 addopts = "-ra"
-markers = ["postgres: requires isolated PostgreSQL; mandatory in the database gate"]
+markers = [
+    "postgres: requires isolated PostgreSQL; mandatory in the database gate",
+    "capacity: requires the isolated pinned Linux performance profile; mandatory separate gate",
+]
 
 [tool.mypy]
 python_version = "3.13"

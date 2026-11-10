@@ -1,5 +1,13 @@
 # 12 — Risk Register
 
+Worker capacity/lock update: [checkpoint65](65-synthetic-pipeline-capacity.md)
+and accepted ADR-0036 verify1122 functional/172 browser cases, native preservation
+and four finite1000-record runs meeting unchanged rate/latency targets. Canonical
+positive/temporal rejection, protected-reader exclusion, deletion protection and
+corrupt-catalogue rollback remain tested. The ready Linux profile excludes native
+TCP/capture, cold start, saturation, other hardware and production SLA. Remote
+CI/independent review and all capture/provider/release gates remain open.
+
 Worker queue polling update: [checkpoint64](64-worker-queue-polling.md) bounds
 empty-queue transaction overhead while retaining committed leases, tenant locks,
 expiry and separate atomic consequences. It caches SQL structure only, never

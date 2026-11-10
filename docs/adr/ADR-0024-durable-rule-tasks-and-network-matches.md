@@ -59,3 +59,16 @@ Queue rotation, current clock, skip-locked claims, retry/expiry and every atomic
 consequence/audit condition remain. Only the parameterless claimable SQL
 expression structure is cached, never query results, tenant/clock values or
 current authority. Full capacity and release acceptance remain required.
+
+## Atomic claims and independent work,10 November2026
+
+[Checkpoint65](../65-synthetic-pipeline-capacity.md) uses one atomic PostgreSQL
+UPDATE from a materialized ordered SKIP LOCKED candidate, with fresh bound
+scope/time/token values. Claim still commits before separate fenced consequence.
+Dispatch loads the bounded frozen catalogue and existing task-key set once;
+corrupt definitions roll back the entire preparation. Only SQL structure is
+cached. [ADR-0036](ADR-0036-independent-worker-head-locks.md) defines independent
+KEY SHARE work and canonical positive/temporal rejection; positive/temporal/
+sensor consequences retain writer serialization and protected-read exclusion.
+Actual complete functional/browser/native and finite Linux capacity gates pass;
+retained native capture, saturation, release and P1/P2 commitments remain.

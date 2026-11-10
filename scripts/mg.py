@@ -154,8 +154,19 @@ def main() -> int:
                 "mediguard_api.demo",
             ]
         ],
-        "test": [[uv, "run", "--locked", "--all-packages", "pytest"]],
-        "test-db": [[uv, "run", "--locked", "--all-packages", "pytest", "--require-postgres"]],
+        "test": [[uv, "run", "--locked", "--all-packages", "pytest", "-m", "not capacity"]],
+        "test-db": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--all-packages",
+                "pytest",
+                "--require-postgres",
+                "-m",
+                "not capacity",
+            ]
+        ],
         "lint": [
             [
                 uv,

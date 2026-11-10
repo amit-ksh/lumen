@@ -20,6 +20,7 @@
 .agents/skills/mediguard-scenario/agents/openai.yaml
 .agents/skills/mediguard-ui/SKILL.md
 .agents/skills/mediguard-ui/agents/openai.yaml
+.dockerignore
 .editorconfig
 .env.example
 .gitattributes
@@ -253,6 +254,8 @@ apps/web/tsconfig.json
 data/fixtures/metadata-v1/README.md
 data/fixtures/metadata-v1/bucket-boundary.jsonl
 data/fixtures/metadata-v1/bucket-boundary.manifest.json
+data/fixtures/metadata-v1/capacity-1000.jsonl
+data/fixtures/metadata-v1/capacity-1000.manifest.json
 data/fixtures/metadata-v1/failure-near-misses.jsonl
 data/fixtures/metadata-v1/failure-near-misses.manifest.json
 data/fixtures/metadata-v1/failure-ties.jsonl
@@ -339,6 +342,7 @@ docs/61-workspace-settings-ui.md
 docs/62-mutation-authorization-deadlines.md
 docs/63-local-backup-and-restore.md
 docs/64-worker-queue-polling.md
+docs/65-synthetic-pipeline-capacity.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -374,10 +378,12 @@ docs/adr/ADR-0032-browser-one-time-sensor-credentials.md
 docs/adr/ADR-0033-user-administration-review-and-self-access.md
 docs/adr/ADR-0034-bounded-local-audit-verification.md
 docs/adr/ADR-0035-workspace-label-settings-and-boundaries.md
+docs/adr/ADR-0036-independent-worker-head-locks.md
 docs/implementation-state.md
 docs/traceability-matrix.md
 infra/compose/compose.yaml
 infra/compose/test.yaml
+infra/docker/capacity.Dockerfile
 infra/zeek/image-review.json
 infra/zeek/runtime.json
 infra/zeek/strict.zeek
@@ -388,6 +394,8 @@ packages/contracts/src/mediguard_contracts/__init__.py
 packages/contracts/src/mediguard_contracts/fixture_catalog.py
 packages/contracts/src/mediguard_contracts/fixtures/metadata-v1/bucket-boundary.jsonl
 packages/contracts/src/mediguard_contracts/fixtures/metadata-v1/bucket-boundary.manifest.json
+packages/contracts/src/mediguard_contracts/fixtures/metadata-v1/capacity-1000.jsonl
+packages/contracts/src/mediguard_contracts/fixtures/metadata-v1/capacity-1000.manifest.json
 packages/contracts/src/mediguard_contracts/fixtures/metadata-v1/failure-near-misses.jsonl
 packages/contracts/src/mediguard_contracts/fixtures/metadata-v1/failure-near-misses.manifest.json
 packages/contracts/src/mediguard_contracts/fixtures/metadata-v1/failure-ties.jsonl
@@ -507,6 +515,7 @@ tests/integration/test_investigation_workflow.py
 tests/integration/test_mapping_record_time.py
 tests/integration/test_monitoring_reads.py
 tests/integration/test_mutation_authorization_deadlines.py
+tests/integration/test_pipeline_capacity.py
 tests/integration/test_safe_test_diagnostics.py
 tests/integration/test_schema_health.py
 tests/integration/test_sensor_api.py

@@ -3,6 +3,7 @@ import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Event
+from time import monotonic, sleep
 from uuid import UUID, uuid4
 
 import pytest
@@ -614,14 +615,19 @@ def test_summary_read_holds_consistent_domain_view_during_concurrent_archive(sen
     env = sensor_env
     _, device = seed_peers(env)
     reached, release, writer_attempted = Event(), Event(), Event()
+    reader_pid = writer_pid = None
 
     def hold(connection, cursor, statement, parameters, context, executemany):
+        nonlocal reader_pid
         if "count(" in statement and "FROM devices" in statement:
+            reader_pid = connection.connection.driver_connection.info.backend_pid
             reached.set()
             assert release.wait(10), "Concurrent summary test must release its reader"
 
     def observe_writer(connection, cursor, statement, parameters, context, executemany):
-        if "audit_heads" in statement and "FOR UPDATE" in statement:
+        nonlocal writer_pid
+        if "audit_heads" in statement and "FOR NO KEY UPDATE" in statement:
+            writer_pid = connection.connection.driver_connection.info.backend_pid
             writer_attempted.set()
 
     with TestClient(env.auth.app) as reader, TestClient(env.auth.app) as writer:
@@ -641,6 +647,19 @@ def test_summary_read_holds_consistent_domain_view_during_concurrent_archive(sen
                         json={"version": 1, "rationale": "Synthetic concurrent inventory update"},
                     )
                     assert writer_attempted.wait(5)
+                    deadline = monotonic() + 0.5
+                    with env.auth.engine.connect() as probe:
+                        while True:
+                            blockers = probe.scalar(
+                                text("SELECT pg_blocking_pids(:writer_pid)"),
+                                {"writer_pid": writer_pid},
+                            )
+                            if reader_pid in blockers:
+                                break
+                            assert monotonic() < deadline, (
+                                "archive writer was not blocked by summary"
+                            )
+                            sleep(0.01)
                     assert not writing.done()
                 finally:
                     release.set()

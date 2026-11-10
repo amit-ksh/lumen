@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+Worker capacity/locking: [checkpoint65](65-synthetic-pipeline-capacity.md),
+ADR-0036 and real PostgreSQL/auth/audit/monitoring tests extend MG-031/091/093/099,
+FR-018/019 and NFR-002/004/005/006/008/012. Exact1000-record keys/evidence,
+3000 evaluations, reverse replay/finalization/audit and unchanged rate/latency
+targets pass in four ready Linux runs. Full1122 functional/172 browser and native
+51-table preservation pass. Actual contention/deletion, positive/temporal hint
+rejection, missing head, catalogue rollback and authority fences are covered.
+This finite profile does not qualify native TCP/capture, saturation, cold start,
+remote CI or production; all full-scope/external gates remain in the roadmap.
+
 Worker polling: [checkpoint64](64-worker-queue-polling.md), ADR-0024,
 `test_detection_worker.py` and `test_safe_test_diagnostics.py` extend
 MG-091/093/099 and NFR-002/004/005/006/008. Real PostgreSQL checks reproduce the

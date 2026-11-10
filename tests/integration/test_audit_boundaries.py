@@ -3,7 +3,7 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from threading import Event
-from time import monotonic
+from time import monotonic, sleep
 from uuid import uuid4
 
 import pytest
@@ -381,9 +381,12 @@ def test_concurrent_append_cannot_change_the_verified_locked_head(
     env = auth_env
     signin(env)
     verified, release, writing = Event(), Event(), Event()
+    reader_pid = writer_pid = None
 
     def hold_verified(session, scope, *, max_entries):
+        nonlocal reader_pid
         result = verify_chain(session, scope, max_entries=max_entries)
+        reader_pid = session.connection().connection.driver_connection.info.backend_pid
         verified.set()
         assert release.wait(5)
         return result
@@ -401,7 +404,9 @@ def test_concurrent_append_cannot_change_the_verified_locked_head(
             ).sequence
 
     def observe(connection, cursor, statement, parameters, context, executemany):
-        if "audit_heads" in statement and "FOR UPDATE" in statement:
+        nonlocal writer_pid
+        if "audit_heads" in statement and "FOR NO KEY UPDATE" in statement:
+            writer_pid = connection.connection.driver_connection.info.backend_pid
             writing.set()
 
     monkeypatch.setattr("mediguard_api.audit.reads.verify_chain", hold_verified)
@@ -413,6 +418,17 @@ def test_concurrent_append_cannot_change_the_verified_locked_head(
             write = pool.submit(append)
             try:
                 assert writing.wait(5)
+                deadline = monotonic() + 2
+                with env.engine.connect() as probe:
+                    while True:
+                        blockers = probe.scalar(
+                            text("SELECT pg_blocking_pids(:writer_pid)"), {"writer_pid": writer_pid}
+                        )
+                        if reader_pid in blockers:
+                            break
+                        assert monotonic() < deadline, "audit writer was not blocked by verifier"
+                        sleep(0.01)
+                assert not write.done()
             finally:
                 release.set()
             response = read.result(timeout=5)

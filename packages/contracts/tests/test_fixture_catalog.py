@@ -52,6 +52,7 @@ def test_reviewed_catalog_pins_exact_preserved_input_and_clock() -> None:
         "metadata-v1-unknown-origin",
         "metadata-v1-bucket-boundary",
         "metadata-v1-peer-edges",
+        "metadata-v1-capacity-1000",
     }
     assert descriptor.record_count == 1 and descriptor.provenance == "hand_authored_synthetic"
     assert descriptor.content_sha256 == hashlib.sha256(original).hexdigest()

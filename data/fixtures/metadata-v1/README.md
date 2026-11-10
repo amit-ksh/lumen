@@ -1,6 +1,6 @@
 # Reviewed synthetic metadata scenarios
 
-These ten inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
+These eleven inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
 native Zeek output, medical-device behavior or clinical simulation. They contain
 no packet payload or patient/customer data. The original `normal.jsonl` and its
 manifest are preserved byte-for-byte. Packaged copies have identical bytes and
@@ -25,6 +25,7 @@ new UUID. Table results assume file-order admission and that explicit profile.
 | failure-near-misses | 9 | NET-001: 1 / 1; NET-002: 2 / 2; no NET-003 |
 | bucket-boundary | 7 | NET-003: 2 / 3; rolling count spans two grouping buckets |
 | peer-edges | 5 | NET-001: 2 / 2; NET-002: 3 / 4; no NET-003; four actual endpoint groups |
+| capacity-1000 | 1000 | NET-001: 1 / 100; NET-002: 1 / 100; no NET-003; 800 normal observations |
 
 The peer-edges read-boundary case uses IPv4/IPv6 documentation responders,
 TCP/UDP, both port limits (0 and 65535), and two distinct records for the same
@@ -55,3 +56,12 @@ These fixtures support SCN-001/002/003/004/006/007/008 and boundary regressions.
 Complete SYS-001 SCN-005, SCN-009/010 workflow and full native/live/capacity/release
 acceptance remain required. Use the reviewed forwarder fixture selector; no
 arbitrary file, interface, packet generation or external network is required.
+
+The capacity input has100 ten-record cycles: eight approved peer/TCP443 SF
+observations, one unapproved reserved peer/TCP443 and one approved peer/TCP8443.
+Each stable key, UID, source port and10ms source time is explicit. The source
+spans9.99 seconds in the same grouping bucket. All byte counters/durations are
+zero and no application service is claimed. Under the global TCP443 profile,
+two independent positive groups retain two tuple-scoped incidents; all1000 records receive
+three rule evaluations. This is a reviewed synthetic benchmark, not native Zeek
+output, representative medical traffic, saturation evidence or a production SLA.

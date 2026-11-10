@@ -2,17 +2,25 @@ import hashlib
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from functools import lru_cache
 from ipaddress import IPv4Address, IPv6Address
 from typing import Literal, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import and_, func, or_, select
+from sqlalchemy import DateTime, Uuid, and_, bindparam, case, func, or_, select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
+from sqlalchemy.sql.dml import Update
+from sqlalchemy.sql.selectable import Select
 
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.baselines.models import BaselineRevision, BaselineState
+from mediguard_api.baselines.models import (
+    BaselinePeer,
+    BaselineRevision,
+    BaselineService,
+    BaselineState,
+)
 from mediguard_api.baselines.service import snapshot_view
 from mediguard_api.db import transaction
 from mediguard_api.detection import sensor_gaps, windows
@@ -74,12 +82,14 @@ def claim(
         return _claim(session, scope, queue, now)
 
 
-def _claim(
-    session: Session, scope: TenantScope, queue: QueueName, now: datetime
-) -> Lease | Literal["attempts_exhausted"] | None:
+# Cache SQL structure only; every scope, time and opaque token is bound afresh.
+@lru_cache(maxsize=4)
+def _claim_statement(queue: QueueName) -> Update:
     model = queue_model(queue)
-    statement = select(model).where(
-        model.tenant_id == scope.tenant_id,
+    tenant = bindparam("claim_tenant_id", type_=Uuid())
+    now = bindparam("claim_now", type_=DateTime(timezone=True))
+    statement = select(model.id, model.attempts).where(
+        model.tenant_id == tenant,
         or_(
             and_(model.state == "pending", model.available_at <= now),
             and_(model.state == "leased", model.lease_until <= now),
@@ -91,23 +101,49 @@ def _claim(
             RuleTask.rule_id.in_(SUPPORTED),
             RuleTask.rule_version == 1,
         )
-    row = cast(
-        QueueRow | None,
-        session.scalar(
-            statement.order_by(model.available_at, model.created_at, model.id)
-            .limit(1)
-            .with_for_update(skip_locked=True)
-        ),
+    candidate = (
+        statement.order_by(model.available_at, model.created_at, model.id)
+        .limit(1)
+        .with_for_update(skip_locked=True)
+        .cte("claim_candidate")
+        .prefix_with("MATERIALIZED")
     )
+    exhausted = candidate.c.attempts >= 10
+    return (
+        update(model)
+        .where(model.tenant_id == tenant, model.id == candidate.c.id)
+        .values(
+            state=case((exhausted, "failed"), else_="leased"),
+            attempts=case((exhausted, candidate.c.attempts), else_=candidate.c.attempts + 1),
+            lease_token=case((exhausted, None), else_=bindparam("claim_token", type_=Uuid())),
+            lease_until=case(
+                (exhausted, None),
+                else_=bindparam("claim_until", type_=DateTime(timezone=True)),
+            ),
+            error_code=case((exhausted, "lease_attempts_exhausted"), else_=model.error_code),
+        )
+        .returning(model.id, model.state)
+        .execution_options(synchronize_session=False)
+    )
+
+
+def _claim(
+    session: Session, scope: TenantScope, queue: QueueName, now: datetime
+) -> Lease | Literal["attempts_exhausted"] | None:
+    token = uuid4()
+    row = session.execute(
+        _claim_statement(queue),
+        {
+            "claim_tenant_id": scope.tenant_id,
+            "claim_now": now,
+            "claim_token": token,
+            "claim_until": now + timedelta(seconds=30),
+        },
+    ).one_or_none()
     if row is None:
         return None
-    if row.attempts >= 10:
-        row.state, row.error_code = "failed", "lease_attempts_exhausted"
-        row.lease_token = row.lease_until = None
+    if row.state == "failed":
         return "attempts_exhausted"
-    token = uuid4()
-    row.state, row.lease_token = "leased", token
-    row.lease_until, row.attempts = now + timedelta(seconds=30), row.attempts + 1
     return Lease(scope, row.id, token, queue)
 
 
@@ -133,13 +169,17 @@ def leased(session: Session, lease: Lease, now: datetime) -> QueueRow:
 
 
 def definition(session: Session, rule_id: str, version: int) -> RuleDefinition:
-    expected = next(
-        (spec for spec in SPECS if spec["rule_id"] == rule_id and spec["version"] == version), None
-    )
     row = session.scalar(
         select(RuleDefinition).where(
             RuleDefinition.rule_id == rule_id, RuleDefinition.version == version
         )
+    )
+    return _validated_definition(row, rule_id, version)
+
+
+def _validated_definition(row: RuleDefinition | None, rule_id: str, version: int) -> RuleDefinition:
+    expected = next(
+        (spec for spec in SPECS if spec["rule_id"] == rule_id and spec["version"] == version), None
     )
     if (
         expected is None
@@ -153,17 +193,28 @@ def definition(session: Session, rule_id: str, version: int) -> RuleDefinition:
 
 def dispatch(session: Session, scope: TenantScope, row: EvaluationJob, now: datetime) -> None:
     rule_ids = ("NET-001", "NET-002", "NET-003") if row.kind == "event_ingested" else ("NET-003",)
-    for rule_id in rule_ids:
-        spec = definition(session, rule_id, 1)
-        existing = session.scalar(
-            select(RuleTask).where(
+    definitions = {
+        spec.rule_id: spec
+        for spec in session.scalars(
+            select(RuleDefinition).where(
+                RuleDefinition.rule_id.in_(rule_ids),
+                RuleDefinition.version == 1,
+            )
+        )
+    }
+    existing = set(
+        session.scalars(
+            select(RuleTask.rule_id).where(
                 RuleTask.tenant_id == scope.tenant_id,
                 RuleTask.parent_job_id == row.id,
-                RuleTask.rule_id == rule_id,
+                RuleTask.rule_id.in_(rule_ids),
                 RuleTask.rule_version == 1,
             )
         )
-        if existing is None:
+    )
+    for rule_id in rule_ids:
+        spec = _validated_definition(definitions.get(rule_id), rule_id, 1)
+        if rule_id not in existing:
             session.add(
                 RuleTask(
                     tenant_id=scope.tenant_id,
@@ -372,7 +423,98 @@ def consequence(
     incident.updated_at = now  # Human status/version/assignment/resolution are untouched.
 
 
-def evaluate_task(session: Session, scope: TenantScope, task: RuleTask, now: datetime) -> None:
+@lru_cache(maxsize=1)
+def _scope_hint_statement() -> Select[str, int, str, str, str, str, str, bool, bool]:
+    tenant = bindparam("hint_tenant_id", type_=Uuid())
+    peer = (
+        select(BaselinePeer.id)
+        .where(
+            BaselinePeer.tenant_id == tenant,
+            BaselinePeer.revision_id == NetworkEvent.baseline_revision_id,
+            BaselinePeer.address == NetworkEvent.responder_ip,
+        )
+        .exists()
+    )
+    service = (
+        select(BaselineService.id)
+        .where(
+            BaselineService.tenant_id == tenant,
+            BaselineService.revision_id == NetworkEvent.baseline_revision_id,
+            BaselineService.transport == NetworkEvent.transport,
+            BaselineService.port == NetworkEvent.responder_port,
+            or_(
+                BaselineService.peer_address.is_(None),
+                BaselineService.peer_address == NetworkEvent.responder_ip,
+            ),
+        )
+        .exists()
+    )
+    return (
+        select(
+            RuleTask.rule_id,
+            RuleTask.rule_version,
+            RuleTask.kind,
+            NetworkEvent.identity_status,
+            NetworkEvent.identity_method,
+            NetworkEvent.identity_confidence,
+            NetworkEvent.baseline_reason,
+            peer.label("approved_peer"),
+            service.label("approved_service"),
+        )
+        .join(
+            NetworkEvent,
+            and_(
+                NetworkEvent.tenant_id == tenant,
+                NetworkEvent.id == RuleTask.event_id,
+                NetworkEvent.source_session_id == RuleTask.source_session_id,
+            ),
+        )
+        .where(RuleTask.tenant_id == tenant, RuleTask.id == bindparam("hint_task_id", type_=Uuid()))
+    )
+
+
+def _exclusive_scope(session: Session, lease: Lease) -> bool:
+    if lease.queue == "dispatch":
+        return False
+    if lease.queue != "rule":
+        return True
+    # Scalar hints never preload the unlocked lease into the ORM identity map.
+    hint = session.execute(
+        _scope_hint_statement(),
+        {
+            "hint_tenant_id": lease.scope.tenant_id,
+            "hint_task_id": lease.id,
+        },
+    ).one_or_none()
+    if (
+        hint is None
+        or hint.rule_version != 1
+        or hint.kind != "event"
+        or hint.rule_id not in {"NET-001", "NET-002"}
+    ):
+        return True
+    if (
+        hint.identity_status != "resolved"
+        or hint.identity_method != "static_ip"
+        or hint.identity_confidence != "high"
+        or hint.baseline_reason != "active"
+    ):
+        return False
+    return not (hint.approved_peer if hint.rule_id == "NET-001" else hint.approved_service)
+
+
+def evaluate_task(
+    session: Session,
+    scope: TenantScope,
+    task: RuleTask,
+    now: datetime,
+    *,
+    exclusive: bool = True,
+) -> None:
+    if not exclusive and (
+        task.rule_version != 1 or task.kind != "event" or task.rule_id not in {"NET-001", "NET-002"}
+    ):
+        raise ValueError("evaluation_requires_exclusive_scope")
     spec = definition(session, task.rule_id, task.rule_version)
     if (
         spec.spec_sha256 != task.spec_sha256
@@ -464,6 +606,8 @@ def evaluate_task(session: Session, scope: TenantScope, task: RuleTask, now: dat
         peers,
         services,
     )
+    if decision.outcome == "matched" and not exclusive:
+        raise ValueError("evaluation_requires_exclusive_scope")
     result = RuleEvaluation(
         tenant_id=scope.tenant_id,
         task_id=task.id,
@@ -484,13 +628,14 @@ def evaluate_task(session: Session, scope: TenantScope, task: RuleTask, now: dat
 
 def complete(engine: Engine, lease: Lease, clock: Callable[[], datetime]) -> bool:
     with transaction(engine) as session:
-        lock_tenant(session, lease.scope, write=True)
+        exclusive = _exclusive_scope(session, lease)
+        lock_tenant(session, lease.scope, write=exclusive, key_only=not exclusive)
         started = clock()
         row = leased(session, lease, started)
         if isinstance(row, EvaluationJob):
             dispatch(session, lease.scope, row, started)
         elif isinstance(row, RuleTask):
-            evaluate_task(session, lease.scope, row, started)
+            evaluate_task(session, lease.scope, row, started, exclusive=exclusive)
         else:
             spec = definition(session, row.rule_id, row.rule_version)
             if row.spec_sha256 != spec.spec_sha256:

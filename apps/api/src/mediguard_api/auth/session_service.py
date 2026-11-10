@@ -35,11 +35,16 @@ class IssuedSession:
     record: BrowserSession
 
 
-def lock_tenant(session: Session, scope: TenantScope, *, write: bool) -> None:
+def lock_tenant(
+    session: Session, scope: TenantScope, *, write: bool, key_only: bool = False
+) -> None:
+    if write and key_only:
+        raise ValueError("tenant_lock_mode")
+    # Writers serialize non-key changes; independent workers protect only head identity.
     head = session.scalar(
         select(AuditHead)
         .where(AuditHead.tenant_id == scope.tenant_id)
-        .with_for_update(read=not write)
+        .with_for_update(read=not write, key_share=write or key_only)
     )
     if head is None:
         raise ApiError(503, "unavailable", "Authentication is unavailable")

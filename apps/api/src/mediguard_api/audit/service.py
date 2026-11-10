@@ -159,7 +159,7 @@ def append_audit(
     head = session.scalar(
         select(AuditHead)
         .where(AuditHead.tenant_id == scope.tenant_id)
-        .with_for_update()
+        .with_for_update(key_share=True)
         .execution_options(populate_existing=True)
     )
     if head is None:
