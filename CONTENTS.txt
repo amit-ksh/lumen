@@ -199,6 +199,8 @@ apps/web/src/app/layout.tsx
 apps/web/src/app/page.module.css
 apps/web/src/app/page.tsx
 apps/web/src/components/alert-record.tsx
+apps/web/src/components/audit-read.ts
+apps/web/src/components/audit.tsx
 apps/web/src/components/baseline-draft.ts
 apps/web/src/components/baseline-editor.tsx
 apps/web/src/components/baselines.tsx
@@ -322,6 +324,7 @@ docs/55-static-identity-administration.md
 docs/56-sensor-administration-workspace.md
 docs/57-user-administration-workspace.md
 docs/58-audit-read-and-verification-api.md
+docs/59-audit-workspace.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -435,6 +438,7 @@ templates/issue-template.md
 templates/risk-template.md
 tests/__init__.py
 tests/app/analyst.spec.ts
+tests/app/audit.spec.ts
 tests/app/baselines.spec.ts
 tests/app/fixture.ts
 tests/app/identity.spec.ts
@@ -443,6 +447,7 @@ tests/app/sensors.spec.ts
 tests/app/users.spec.ts
 tests/browser/api-client.spec.ts
 tests/browser/prototype.spec.ts
+tests/client/audit.test.mts
 tests/client/baseline.test.mts
 tests/client/client.test.mts
 tests/client/fixtures.mts

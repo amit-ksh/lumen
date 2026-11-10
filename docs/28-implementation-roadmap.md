@@ -25,6 +25,14 @@ The current auth/inventory/baseline backend and MG-106 client permit the existin
 
 ## Implementation contracts and missing surfaces
 
+[Audit workspace](59-audit-workspace.md) implements MG-056/057/062/094 real
+admin pages/detail, exact filters and explicitly requested bounded local checks.
+Typed scope/order/result validation precedes cache/display. Native disclosures,
+exact head/time and separate verified/invalid/incomplete/unavailable states
+retain the local-chain limitation. Actual acceptance is in state; no backend/
+contract/schema change. Persistent allowlisted settings APIs/UI are next, then
+all retained native/scenario/capacity/restore/release/P1/P2 and external gates.
+
 [Audit read dependencies](58-audit-read-and-verification-api.md) add MG-056/062/
 094 admin pages/detail and bounded local verification under ADR-0034. Exact
 sequence text, signed scoped cursors, redacted metadata and separate verified/

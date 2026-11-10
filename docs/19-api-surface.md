@@ -154,6 +154,13 @@ head values are decimal strings. Explicit minimized metadata fields are required
 on the wire; malformed rows return safe unavailable, never raw stored contents.
 Lists/details alone make no integrity claim.
 
+The real [audit workspace](59-audit-workspace.md) uses these unchanged contracts.
+Tenant/selected record, exact sequence/order/filter and result coherence are
+checked before cache/display. Verification is explicitly requested, never run
+automatically on navigation. Last requested time/head/bound/count remain visible
+with the local-assurance caveat; failed reads hide the previous result. Native
+disclosures keep optional tools compact. This adds no HTTP operation or mutation.
+
 Verification accepts only `max_entries` in 1..10,000 (default 10,000), holds the
 shared head lock and returns a distinct verified, invalid or incomplete variant,
 with checked count, bound, head/hash and check time. Exceeding the limit is

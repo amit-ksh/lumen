@@ -12,6 +12,7 @@ import {
   ArrowRight01Icon,
   AlertCircleIcon,
   Search01Icon,
+  Clock01Icon,
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
@@ -24,13 +25,20 @@ import { RelatedCases } from "./related-cases";
 import { Events } from "./events";
 import { Baselines } from "./baselines";
 import { Users } from "./users";
+import { Audit } from "./audit";
 import type { AlertRef } from "./investigation-common";
 
 type EventFilters = NonNullable<Inputs["events_api_v1_events_get"]["query"]>;
 type Destination =
   | {
       view:
-        "overview" | "devices" | "sensors" | "segments" | "baselines" | "users";
+        | "overview"
+        | "devices"
+        | "sensors"
+        | "segments"
+        | "baselines"
+        | "users"
+        | "audit";
     }
   | { view: "alerts"; alert?: AlertRef; deviceId?: string }
   | { view: "incidents"; deviceId?: string }
@@ -214,7 +222,10 @@ function Workspace() {
     { id: "incidents" as const, label: "Incidents", icon: Layers01Icon },
     { id: "baselines" as const, label: "Baselines", icon: Layers01Icon },
     ...(state.user?.role === "admin"
-      ? [{ id: "users" as const, label: "Users", icon: Shield01Icon }]
+      ? [
+          { id: "users" as const, label: "Users", icon: Shield01Icon },
+          { id: "audit" as const, label: "Audit", icon: Clock01Icon },
+        ]
       : []),
     ...(mayReadEvents
       ? [{ id: "events" as const, label: "Network events", icon: Search01Icon }]
@@ -326,6 +337,8 @@ function Workspace() {
               <Baselines />
             ) : route.view === "users" ? (
               <Users />
+            ) : route.view === "audit" ? (
+              <Audit />
             ) : route.view === "events" ? (
               <Events initialFilters={route.filters} />
             ) : (

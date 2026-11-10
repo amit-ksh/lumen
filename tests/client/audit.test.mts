@@ -1,0 +1,202 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { ApiFailure } from "../../apps/web/src/lib/api/client.ts";
+import { ConfigurationValidation } from "../../apps/web/src/components/configuration-values.ts";
+import {
+  auditFilters,
+  checkedAuditPage,
+  checkedAuditRecord,
+  checkedAuditVerification,
+  type AuditRecord,
+  type AuditVerification,
+} from "../../apps/web/src/components/audit-read.ts";
+import { id } from "./fixtures.mts";
+
+const other = "385ee757-3205-499e-aac3-01ddaf4d5f0b";
+function record(changes: Partial<AuditRecord> = {}): AuditRecord {
+  return {
+    id,
+    tenant_id: id,
+    sequence: "9223372036854775807",
+    encoding_version: 1,
+    actor_type: "system",
+    actor_id: null,
+    action: "tenant.created",
+    resource_type: "tenant",
+    resource_id: id,
+    occurred_at: "2026-11-09T00:00:00.123456Z",
+    request_id: id,
+    metadata: {
+      outcome: "success",
+      fields_changed: [],
+      reason_code: "synthetic_test",
+    },
+    previous_hash: "0".repeat(64),
+    entry_hash: "a".repeat(64),
+    ...changes,
+  };
+}
+function verified(changes: Partial<AuditVerification> = {}): AuditVerification {
+  return {
+    status: "verified",
+    failure_code: null,
+    tenant_id: id,
+    checked_at: "2026-11-09T00:00:00.123456Z",
+    checked_count: 1,
+    max_entries: 10000,
+    head_sequence: "1",
+    head_hash: "a".repeat(64),
+    assurance: "local_chain_only",
+    ...changes,
+  } as AuditVerification;
+}
+function invalid(work: () => unknown) {
+  assert.throws(
+    work,
+    (error) => error instanceof ApiFailure && error.code === "invalid_response",
+  );
+}
+
+test("audit filters trim, normalize UUID case and validate supported closed values", () => {
+  assert.deepEqual(
+    auditFilters({
+      action: " user.created ",
+      resource_type: " user ",
+      actor_id: id.toUpperCase(),
+      resource_id: " ",
+    }),
+    { action: "user.created", resource_type: "user", actor_id: id },
+  );
+  assert.deepEqual(auditFilters({ action: " ", actor_id: "" }), {});
+  for (const values of [
+    { action: "unknown.action" },
+    { resource_type: "unknown" },
+    { resource_id: "not-a-uuid" },
+    { actor_id: "not-a-uuid" },
+  ])
+    assert.throws(() => auditFilters(values), ConfigurationValidation);
+});
+
+test("exact maximum bigint text, page order and owned details remain unchanged", () => {
+  const row = record();
+  assert.equal(checkedAuditRecord(row, id, id), row);
+  const page = {
+    items: [row, record({ id: other, sequence: "9223372036854775806" })],
+    next_cursor: null,
+  };
+  assert.equal(
+    checkedAuditPage(page, id, { limit: 2, action: "tenant.created" }),
+    page,
+  );
+  assert.equal(row.sequence, "9223372036854775807");
+});
+
+for (const change of [
+  { tenant_id: other },
+  { sequence: "0" },
+  { sequence: "01" },
+  { sequence: "1e3" },
+  { sequence: "9223372036854775808" },
+  { actor_id: id },
+  { actor_type: "user", actor_id: null },
+] as Partial<AuditRecord>[]) {
+  test("audit record rejects wrong scope, impossible actor or inexact sequence", () => {
+    invalid(() => checkedAuditRecord(record(change), id));
+  });
+}
+test("audit detail and each requested filter bind exact owned metadata", () => {
+  invalid(() => checkedAuditRecord(record(), id, other));
+  for (const filters of [
+    { action: "user.created" },
+    { resource_type: "user" },
+    { resource_id: other },
+    { actor_id: other },
+  ] as const)
+    invalid(() =>
+      checkedAuditPage({ items: [record()], next_cursor: null }, id, filters),
+    );
+});
+test("duplicate, unordered, overlong and empty continued pages cannot enter display", () => {
+  for (const items of [
+    [record(), record()],
+    [record({ id: other, sequence: "1" }), record()],
+  ])
+    invalid(() => checkedAuditPage({ items, next_cursor: null }, id, {}));
+  invalid(() =>
+    checkedAuditPage(
+      {
+        items: [record(), record({ id: other, sequence: "1" })],
+        next_cursor: null,
+      },
+      id,
+      { limit: 1 },
+    ),
+  );
+  invalid(() =>
+    checkedAuditPage({ items: [], next_cursor: "a." + "a".repeat(64) }, id, {}),
+  );
+});
+
+test("only coherent local verification reaches its exact requested owned head", () => {
+  assert.equal(
+    checkedAuditVerification(verified(), id, 10000).status,
+    "verified",
+  );
+  assert.equal(
+    checkedAuditVerification(
+      verified({ head_sequence: "0", checked_count: 0 }),
+      id,
+      10000,
+    ).status,
+    "verified",
+  );
+  assert.equal(
+    checkedAuditVerification(
+      verified({
+        status: "invalid",
+        failure_code: "head_mismatch",
+        head_sequence: "0",
+        checked_count: 5,
+      }),
+      id,
+      10000,
+    ).status,
+    "invalid",
+  );
+  const limited = verified({
+    status: "incomplete",
+    failure_code: "verification_limit",
+    head_sequence: "9223372036854775807",
+    checked_count: 0,
+  });
+  assert.equal(
+    checkedAuditVerification(limited, id, 10000).head_sequence,
+    "9223372036854775807",
+  );
+});
+for (const change of [
+  { tenant_id: other },
+  { head_sequence: "2" },
+  { head_sequence: "01" },
+  { head_sequence: "9223372036854775808" },
+  { checked_count: -1 },
+  { checked_count: 1.5 },
+  { checked_count: 10001 },
+  { max_entries: 1 },
+  {
+    status: "incomplete",
+    failure_code: "verification_limit",
+    head_sequence: "10000",
+    checked_count: 0,
+  },
+  {
+    status: "incomplete",
+    failure_code: "verification_limit",
+    head_sequence: "10001",
+    checked_count: 1,
+  },
+] as Partial<AuditVerification>[]) {
+  test("incoherent scope, count or bound cannot become a local verification badge", () => {
+    invalid(() => checkedAuditVerification(verified(change), id, 10000));
+  });
+}

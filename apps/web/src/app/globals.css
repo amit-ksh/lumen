@@ -705,6 +705,21 @@ tr:last-child td {
   flex-direction: column;
   align-items: stretch;
 }
+.audit-controls {
+  padding-block: 12px;
+}
+.audit-disclosure > summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.audit-disclosure[open] > summary {
+  margin-bottom: 16px;
+}
+.audit-check-result {
+  margin-top: 16px;
+}
 .detail-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

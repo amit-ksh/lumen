@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+Audit UI increment (checkpoint 59 / ADR-0034): FR-018/019 and NFR-004/006/007/012
+retain current-role/tenant/session boundaries and local-assurance limitations.
+Scope/order/filter/result checks precede caching; unavailable reads hide prior
+records/results. Disclosures do not trigger verification, and an incomplete
+bound cannot become a success or tampering claim. Browser response corruption
+checks UI handling with schema-valid transport; actual database corruption is
+covered by checkpoint 58's real PostgreSQL tests. Larger verification/anchoring
+and all retained release/security gates remain open. No clinical claim follows.
+
 Audit HTTP increment (checkpoint 58 / ADR-0034): TH-005/006/011/015 remain open
 release risks. Admin-only tenant projections minimize metadata; signed cursors
 bind actor/purpose/filter and bigint sequences remain exact text. A result is

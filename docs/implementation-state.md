@@ -1,10 +1,57 @@
 # Implementation state and continuation handoff
 
-Updated: 9 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
+Updated: 10 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: audit read/verification API locally verified
+## Current checkpoint: audit workspace locally verified
+
+Checkpoint 59 is based on **59057c8** (accepted audit API checkpoint
+58). See [the UI plan](59-audit-workspace.md). Backend/contracts/locks/fixtures
+remain unchanged. Light Hugeicons audit pages/detail, exact filters and explicit
+local checks validate scope, sequence/order and result coherence before caching.
+No automatic verification or query retry. Session epochs retain existing clear/
+late-response boundaries. Optional tools are now native disclosures so recorded
+actions appear sooner; active filters remain labelled when collapsed.
+
+Current client/application test types: **224 passed**, 22 new audit read cases.
+Initial focused browser run was **8 passed / 12 failed in 2.3m**: wrapped-select
+accessible naming, ambiguous Next route-announcer alert queries, wrong sign-in
+heading, a too-early detail assertion and stale transport headers in the
+simulated invalid response. Corrected focused acceptance: **20 passed in 56.8s**,
+`artifacts/audit-ui-app-corrected.log`, driver41416 terminal0. Corrupted JSON
+responses are validated against the actual schema and carry corrected transport
+headers. Detail failure is checked on explicit refresh after initial load,
+avoiding false success on the dev route announcer or Strict Mode loading.
+
+The first full 144-case run after the disclosure layout finished **142 passed /
+2 failed in 7.8m**, driver44188 terminal1, `artifacts/audit-ui-app-final.log`.
+Both audit lifecycle cases reproduced an actual Axe heading-order violation:
+the result h3 followed h1 without h2. Changed the result to h2. Corrected full
+acceptance: **144 passed in 7.6m**, driver77360 terminal0,
+`artifacts/audit-ui-app-accepted.log`; all prior 124 retained, 20 audit cases
+added, zero retries, owned resources cleaned. No Axe exemption or rate change.
+Final supplemental desktop/mobile lifecycle: **2 passed in 25.7s**,
+`artifacts/audit-ui-panels-final.log`, driver59646 terminal0; keyboard disclosures,
+focus/Axe/viewport and screenshots pass. An observed tight button/result gap was
+corrected after the full run and the affected journeys rechecked. Six reviewed
+synthetic images are in `artifacts/audit-ui-accepted-visuals`.
+
+Final lint/production build/API drift/prototype sync/format and all 224 client/
+application test types pass. Separate native browser/prototype: **8 passed in
+10.4s**, `artifacts/audit-ui-native-browser.log`. Source scan: **497 text files /
+zero findings**; source inventory 503 entries, all prior 498 retained. All 13
+doctor/service checks pass; normal API24920/worker1248/web24700 and DB volumes/
+data are preserved. Git diff shows backend/contracts/forwarder/runtime/locks/
+lab producers unchanged from 59057c8, API 67 total / 58 browser, schema0017.
+Full 1038 backend and Python static/dependency evidence belong to checkpoint 58,
+not a fresh rerun here. The associated checkpoint commit contains this UI.
+
+Next issue IDs: MG-094 persistent allowlisted
+settings API/UI, then all retained native/scenario/capacity/restore/release/P1/P2
+work. AI remains disabled. No foreign/global credentials, capture, push or deploy.
+
+## Previous checkpoint: audit read/verification API locally verified
 
 Checkpoint 58 is based on **b2488c3**, the committed user administration slice.
 See [the plan](58-audit-read-and-verification-api.md) and ADR-0034 for MG-056/062/

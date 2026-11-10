@@ -1,6 +1,12 @@
 # 22 — Implementation Issue Backlog
 
-Current increment: [checkpoint 58](58-audit-read-and-verification-api.md) adds
+Current increment: [checkpoint 59](59-audit-workspace.md) implements MG-056/057/
+062/094 actual audit review and explicit bounded local checks. Actual results
+are in state. Next: persistent allowlisted settings APIs/UI, then all retained
+native/scenario/capacity/restore/release/P1/P2 and external gates. No feature is
+removed and no whole sprint is closed by this increment.
+
+Previous increment: [checkpoint 58](58-audit-read-and-verification-api.md) adds
 MG-056/062/094 admin audit pages/detail and bounded local verification. Actual
 gates are in state. Real audit UI, persistent allowlisted settings APIs/UI,
 larger asynchronous verification and all retained native/release/P1/P2 work

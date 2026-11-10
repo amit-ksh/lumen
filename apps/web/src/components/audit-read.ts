@@ -1,0 +1,110 @@
+import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client.ts";
+import * as validators from "../lib/api/generated/validators.cjs";
+import { ConfigurationValidation } from "./configuration-values.ts";
+
+export type AuditRecord =
+  Outputs["audit_event_detail_api_v1_audit_events__event_id__get"];
+export type AuditPage = Outputs["audit_events_api_v1_audit_events_get"];
+export type AuditFilters = NonNullable<
+  Inputs["audit_events_api_v1_audit_events_get"]["query"]
+>;
+export type AuditVerification =
+  Outputs["audit_verification_api_v1_audit_verify_get"];
+
+function reject(): never {
+  throw new ApiFailure("invalid_response", "unknown");
+}
+const maximumSequence = BigInt("9223372036854775807");
+export function auditFilters(
+  values: Partial<
+    Record<"action" | "resource_type" | "resource_id" | "actor_id", string>
+  >,
+): AuditFilters {
+  const query: Record<string, string> = {};
+  for (const name of [
+    "action",
+    "resource_type",
+    "resource_id",
+    "actor_id",
+  ] as const) {
+    const value = (values[name] ?? "").trim();
+    if (value) query[name] = name.endsWith("_id") ? value.toLowerCase() : value;
+  }
+  if (!validators.request_audit_events_api_v1_audit_events_get({ query }))
+    throw new ConfigurationValidation(
+      "Use a supported recorded action/type and complete UUID references.",
+    );
+  return query as AuditFilters;
+}
+function sequence(value: string, minimum = BigInt(0)): bigint {
+  if (!/^(?:0|[1-9][0-9]{0,18})$/.test(value)) reject();
+  const integer = BigInt(value);
+  if (integer < minimum || integer > maximumSequence) reject();
+  return integer;
+}
+export function checkedAuditRecord(
+  row: AuditRecord,
+  tenant: string,
+  id?: string,
+): AuditRecord {
+  if (
+    row.tenant_id !== tenant ||
+    (id !== undefined && row.id !== id) ||
+    (row.actor_type === "user") !== (row.actor_id !== null)
+  )
+    reject();
+  sequence(row.sequence, BigInt(1));
+  return row;
+}
+export function checkedAuditPage(
+  page: AuditPage,
+  tenant: string,
+  filters: AuditFilters,
+): AuditPage {
+  if (
+    page.items.length > (filters.limit ?? 50) ||
+    (page.next_cursor && !page.items.length)
+  )
+    reject();
+  const ids = new Set<string>();
+  let previous = maximumSequence + BigInt(1);
+  for (const row of page.items) {
+    checkedAuditRecord(row, tenant);
+    const at = sequence(row.sequence, BigInt(1));
+    if (ids.has(row.id) || at >= previous) reject();
+    ids.add(row.id);
+    previous = at;
+    for (const name of [
+      "action",
+      "resource_type",
+      "resource_id",
+      "actor_id",
+    ] as const)
+      if (filters[name] !== undefined && row[name] !== filters[name]) reject();
+  }
+  return page;
+}
+export function checkedAuditVerification(
+  result: AuditVerification,
+  tenant: string,
+  bound: number,
+): AuditVerification {
+  if (
+    result.tenant_id !== tenant ||
+    result.max_entries !== bound ||
+    !Number.isSafeInteger(result.checked_count) ||
+    result.checked_count < 0 ||
+    result.checked_count > bound
+  )
+    reject();
+  const head = sequence(result.head_sequence);
+  if (result.status === "verified" && head !== BigInt(result.checked_count))
+    reject();
+  if (
+    result.status === "incomplete" &&
+    (head <= BigInt(bound) || result.checked_count !== 0)
+  )
+    reject();
+  // Invalid head/count may disagree; that discrepancy is the actual evidence.
+  return result;
+}

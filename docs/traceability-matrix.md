@@ -1,5 +1,16 @@
 # Traceability Matrix
 
+Audit review UI: [checkpoint 59](59-audit-workspace.md), ADR-0034,
+`audit-read.ts`, `audit.tsx`, `audit.test.mts` and `audit.spec.ts` extend
+FR-018/019/020 and NFR-003/004/005/006/007/012. Scope/selection/order/filter and
+verification coherence are checked before caching. Actual signed paging,
+filters, current details, explicit verified/incomplete checks, role denials,
+failed refresh and cross-tab late-response clearing use the real application.
+Schema-valid corrupted responses test UI guards; real database corruption and
+all three wire variants remain in the PostgreSQL checkpoint. Focus, Axe and
+viewport checks retain the light Hugeicons reference. Actual results are in
+state; settings, larger verification/anchoring and retained release gates remain.
+
 Audit HTTP dependencies: [checkpoint 58](58-audit-read-and-verification-api.md),
 ADR-0034, `test_audit_api.py`, `test_audit_boundaries.py`, `test_audit_contracts.py`,
 `test_browser_wire_contracts.py` and client transport cases extend FR-018/019/020
