@@ -3,13 +3,11 @@
 import asyncio
 import json
 import os
-import shutil
 import socket
 import subprocess
 import sys
 import threading
 from datetime import timedelta
-from pathlib import Path
 from time import monotonic, sleep
 from urllib.parse import urlsplit
 from uuid import UUID, uuid4
@@ -42,12 +40,13 @@ from mediguard_contracts.network import MAX_LINE_BYTES
 from mediguard_forwarder.engine import Forwarder
 from mediguard_forwarder.state import Store
 from mediguard_forwarder.transport import Transport
-from mediguard_runtime.private_files import ensure_private_directory, write_private_once
+from mediguard_runtime.private_files import write_private_once
 from pydantic import SecretStr
 from sqlalchemy import and_, func, inspect, or_, select
 
 from scripts.app_e2e import browser_environment
 from tests.integration.auth_support import ORIGIN
+from tests.integration.process_support import prepare_cli_workspace, stop_owned_process
 from tests.integration.test_failure_windows import FIXTURES, prepare
 
 pytestmark = pytest.mark.postgres
@@ -576,19 +575,7 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
 ):
     env = sensor_env
     source = prepare(env, fixture)
-    root = Path.cwd()
-    (tmp_path / "AGENTS.md").write_bytes((root / "AGENTS.md").read_bytes())
-    manifest = tmp_path / "apps/forwarder/pyproject.toml"
-    manifest.parent.mkdir(parents=True)
-    manifest.write_bytes((root / "apps/forwarder/pyproject.toml").read_bytes())
-    private = tmp_path
-    for name in ("data", "generated", "local-demo"):
-        private = private / name
-        ensure_private_directory(private)
-    write_private_once(
-        private / "credentials.json",
-        json.dumps({"schema_version": 1, "sensor_token": env.token}).encode(),
-    )
+    prepare_cli_workspace(tmp_path, env.token)
     child_env = {**browser_environment(), "APP_ENV": "test", "PYTHONUNBUFFERED": "1"}
     command = [
         sys.executable,
@@ -617,26 +604,6 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
         processes.append(process)
         outputs.append(log)
         return process
-
-    def stop(process):
-        if process.poll() is None:
-            if os.name == "nt":
-                # Windows venv launchers have a managed Python child; own the entire CLI tree.
-                taskkill = shutil.which("taskkill", path=child_env["PATH"])
-                assert taskkill is not None
-                result = subprocess.run(
-                    [taskkill, "/PID", str(process.pid), "/T", "/F"],
-                    env=child_env,
-                    stdin=subprocess.DEVNULL,
-                    capture_output=True,
-                    timeout=10,
-                    check=False,
-                    creationflags=subprocess.CREATE_NO_WINDOW,
-                )
-                assert result.returncode == 0, "owned_cli_tree_did_not_stop"
-            else:
-                process.kill()
-            process.wait(timeout=10)
 
     models = (
         NetworkEvent,
@@ -743,7 +710,7 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
         contender = start()
         assert contender.wait(timeout=15) == 1
         assert first.poll() is None and store.load() == pending
-        stop(first)
+        stop_owned_process(first, child_env)
         assert store.load() == pending
         release.set()
         recovered = start()
@@ -811,5 +778,5 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
     finally:
         release.set()
         for process in processes:
-            stop(process)
+            stop_owned_process(process, child_env)
         assert all(process.poll() is not None for process in processes)

@@ -4,7 +4,76 @@ Updated: 11 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: installed forwarder CLI process recovery
+## Current checkpoint: installed API and worker process recovery
+
+[Checkpoint70](70-api-worker-process-recovery.md), based on c7fb66c, is recorded by
+the commit containing this entry. Two actual installed API/worker/CLI journeys
+cover NET-001/new-peer and NET-003/failures in owned test schemas. Extract only
+existing private-workspace/process cleanup primitives for reuse. No production/
+API/schema/migration/dependency/rule/UI/provider/capture change.
+
+Actual faults preserve committed admission facts/config/fingerprints/receipts
+and real user cookies. A worker is killed with its independently committed lease
+blocked before consequences. Replacement respects the unexpired original token,
+recovers only after actual30s expiry at exact attempt2 and finishes every source
+rule task. Human under-review disposition/version survives further API/worker
+restarts/CLI replay. Actual HTTP foreign-tenant reads/writes fail and both audit
+chains remain valid; owned children terminate before schema teardown.
+
+Actual acceptance, production/test sources frozen at full-suite launch:
+
+- Initial38635 terminal0:2 passed213.73s (3m33s). Then strengthen observation:
+  NET-003 finalization does not cover independent NET-001/002 tasks; wait for every
+  source dispatch/rule task, with no failed work. Both final gates include it.
+- Full Windows67611 terminal0:1138 passed,2 separately required capacity cases
+  deselected in2686.39s (44m46s), no failures/skips;
+  process-recovery-full-functional.log. All11 TCP/process cases and current
+  backend/migration/auth/tenant/detection/human-workflow tests are included.
+- Initial Linux96541 terminal1 before tests: missing Docker engine pipe;
+  process-recovery-linux-build.log / process-recovery-linux-attempt1.json. No
+  test container launched. Resume inspection finds Docker/API/worker/web stopped.
+  Restore the same installed engine and label/pin-verified existing PG services;
+  developer DB resumes, only stopped disposable test DB needs starting. No manual
+  reset/recreation/migration/seed/credential change. Actual public schema0018/51
+  tables verified, hidden API8072/worker21264/web13076 readiness passes; proof
+  process-recovery-services-2250421f9b33464093c78b87f0fbc0ba.json. Test DB is tmpfs;
+  its disposable data is not claimed persistent across the environment stop.
+- Linux retry61358 terminal0:186 passed406.08s (6m46s), no failures/skips, after
+  actual engine/PG readiness. Frozen helper/process/TCP bytes match inside image
+  sha256:73d3b6b97654a36a98346623e5584771c1fdca8ec8f8939cb335fdc9948b48f6.
+  Nonroot/read-only/capability-free/bounded-tmp container exits0/is removed; no
+  host mounts/socket/provider credentials. process-recovery-linux-retry-build.log,
+  process-recovery-linux-retry-regression.log and -retry-container.json bind it.
+- Static/collection2843 terminal0:lint/format222, strict mypy127 including helper,
+  OpenAPI/browser61 current. Touched final observation lint/format passes.
+  Current1138 functional/2 capacity out of1140 collection agrees with actual gate.
+- Final source53717 terminal0:542 text files,zero findings;
+  process-recovery-final-source-secrets.log. Final doctor68314 terminal0:all13
+  checks pass after restoration; process-recovery-final-doctor.log. All11
+  runbook PowerShell blocks parse, setup/checkpoint relative links resolve,
+  tested bytes match the current index/Linux proof, product source is unchanged,
+  and548-path generated inventory/staged whitespace/private-ignore checks pass.
+
+Synchronize stale docs05 bootstrap/env/login/move guidance with ADR-0011 and the
+maintained runnable docs29, preserving all host/sensor/release feature commitments.
+Prior19 capacity/172 browser/web build/locked dependency audits are retained,
+not rerun for unchanged product code. Local Linux is not remote CI/fresh-machine.
+
+Independent MG-107/064 research pins upstream9.0.1 commit d6ac56c. Configure/CMake
+support disabling JavaScript without Node discovery. Only three build-text files
+and public tree/tag metadata are retrieved:15921 entries/24 submodule pins/846
+capture filenames, zero capture contents/archives/clone/fetch. Git filtering is
+advertised with credential helpers disabled. Artifacts/zeek-minimal-build-research
+binds this next candidate direction; no build/parity/scan result or runtime-pin
+change is claimed.
+
+Goal stays active. Next MG-107/064 minimal runtime remediation, MG-099/031/033/037
+in-flight API/database outage and remaining native sensor resilience; all release/
+P1/P2 commitments remain. Payload/live, independent assurance, managed/off-host/
+key-loss recovery and production/regulatory gates stay explicit. External AI
+stays hard-off; no cable/other-repository/global OpenAI credential is used.
+
+## Previous checkpoint: installed forwarder CLI process recovery
 
 [Checkpoint69](69-forwarder-cli-process-recovery.md), based on a840e9a, is recorded
 by the commit containing this entry. Bounded integer --api-port keeps default8000

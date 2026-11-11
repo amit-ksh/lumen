@@ -1,5 +1,14 @@
 # Implementation roadmap and retained feature ledger
 
+API/worker process acceptance: [checkpoint70](70-api-worker-process-recovery.md)
+passes the complete1138 functional cases on Windows and186 relevant Linux cases,
+including actual installed API/worker/CLI recovery, real lease expiry, original
+admission/evidence/session and human-state persistence, replay and HTTP tenant
+negatives. Current schema0018/51-table developer services are safely restored
+after an environment stop, with no reset/recreation/seed. Setup guidance now
+points to current commands/configuration. In-flight API/DB outage, remaining
+native/image/release and all retained P1/P2 commitments remain required.
+
 Installed CLI lifecycle: [checkpoint69](69-forwarder-cli-process-recovery.md)
 adds bounded loopback --api-port, default8000. All71 relevant cases pass on native
 Windows and local Linux, including nine TCP scenarios and actual client process

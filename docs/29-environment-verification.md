@@ -149,17 +149,17 @@ pnpm api:check
 pnpm build
 ```
 
-The last complete functional backend gate passes1130 cases in39m13s, including
-all seven real TCP scenarios ([checkpoint68](68-combined-tcp-scenarios.md)). Two
-additional capacity cases run in a separate required pinned Linux profile; that
-profile passes19 catalogue/capacity cases in1m47s with unchanged rate/latency
-targets. Ordinary test may skip PostgreSQL without test configuration; test-db
-requires it. Do not interpret a skipped database run as full acceptance.
-Checkpoint69 adds four invalid-port and two real CLI process tests; current
-collection is1136 functional/2 capacity out of1138. The latest full1130-case run
-predates these six additions. Checkpoint69 passes71 relevant cases on Windows
-(15m17s) and local Linux (1m27s), including all nine TCP cases; this is separate
-from a fresh full1136-case execution.
+The complete functional backend gate passes1138 cases in44m46s, including all11
+TCP/process cases ([checkpoint70](70-api-worker-process-recovery.md)). Current
+collection is1138 functional/2 capacity out of1140. A separate local Linux image
+passes186 recovery/forwarder/worker/session/tenant/human-workflow cases in6m46s.
+Ordinary test may skip PostgreSQL without test configuration; test-db requires
+it. Do not interpret a skipped database run as complete acceptance.
+
+Two additional capacity cases retain their separate required pinned Linux
+profile. Its last19 catalogue/capacity cases pass in1m47s under checkpoint68,
+with unchanged original workload/rate/latency targets. No new capacity result
+is inferred from the process-recovery tests.
 The172-journey application browser gate has prior passing local evidence.
 Application browser tests own a separate API/schema/web port3100 and preserve
 the developer app. Full backend/browser checks take minutes to tens of minutes;

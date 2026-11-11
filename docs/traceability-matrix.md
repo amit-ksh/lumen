@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+API/worker process recovery: [checkpoint70](70-api-worker-process-recovery.md)
+and test_process_recovery.py extend FR-004/005/006/014/016/018/019, MG-031/033/
+035/037/091/093/094 and R-007/022/027. Initial installed-process NET-001/NET-003
+journeys verify API/session/admission preservation, killed committed lease,
+unexpired replacement fence, actual expiry/exact retry, original evidence,
+human disposition and HTTP tenant negatives. Complete1138 Windows functional
+and186 Linux recovery/worker/session/workflow cases pass;13 restored service
+checks pass. Actual source/status/evidence are recorded in state. Native capture, production capacity, remote
+CI and full retained release/features are separate; these risks stay open.
+
 Forwarder CLI recovery: [checkpoint69](69-forwarder-cli-process-recovery.md)
 extends MG-031/033/035/037/090/091/093, FR-004/005/006, NFR-001/003/004 and R-007.
 A bounded loopback port leaves existing transport/private-state guards intact.

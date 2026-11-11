@@ -349,6 +349,7 @@ docs/66-loopback-forwarder-scenarios.md
 docs/67-zeek-security-update-candidate.md
 docs/68-combined-tcp-scenarios.md
 docs/69-forwarder-cli-process-recovery.md
+docs/70-api-worker-process-recovery.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -499,6 +500,7 @@ tests/integration/auth_support.py
 tests/integration/baseline_support.py
 tests/integration/conftest.py
 tests/integration/inventory_support.py
+tests/integration/process_support.py
 tests/integration/sensor_support.py
 tests/integration/test_app_scenarios.py
 tests/integration/test_audit_api.py
@@ -527,6 +529,7 @@ tests/integration/test_mapping_record_time.py
 tests/integration/test_monitoring_reads.py
 tests/integration/test_mutation_authorization_deadlines.py
 tests/integration/test_pipeline_capacity.py
+tests/integration/test_process_recovery.py
 tests/integration/test_safe_test_diagnostics.py
 tests/integration/test_schema_health.py
 tests/integration/test_sensor_api.py

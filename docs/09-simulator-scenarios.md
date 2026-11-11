@@ -40,6 +40,17 @@ capacity and owned native reload/preservation pass in the checkpoint/state.
 OS-process/CLI/crash lifecycle and release remain open. No deployed/live capture
 or new payload class is exercised.
 
+## Installed API and worker process lifecycle
+
+[Checkpoint70](70-api-worker-process-recovery.md) adds SCN-002/004/007 journeys
+with the actual installed API, worker and CLI as separate OS processes. An API
+restart preserves committed admission facts and the real user session. A worker
+crash leaves its committed lease intact; a replacement must respect the actual
+unexpired fence, recover after expiry and finalize the original source once.
+Human under-review disposition, original evidence, replay and tenant isolation
+must survive further service restarts. Scope/results and remaining native/image/
+release acceptance are recorded in the checkpoint/state ledger.
+
 ## Installed CLI process lifecycle
 
 [Checkpoint69](69-forwarder-cli-process-recovery.md) exercises normal and repeated-
