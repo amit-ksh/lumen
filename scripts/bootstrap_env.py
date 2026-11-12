@@ -33,6 +33,7 @@ def main() -> None:
         "API_ALLOWED_HOSTS": '["127.0.0.1","localhost"]',
         "SESSION_TTL_SECONDS": "1800",
         "AI_ENABLED": "false",
+        "GEMINI_API_KEY": "",
         "DEMO_MODE": "true",
         "DEMO_SEED": "false",
         "LOG_LEVEL": "INFO",

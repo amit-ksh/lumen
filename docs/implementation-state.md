@@ -4,7 +4,31 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: minimal Zeek source candidate
+## Current checkpoint: requested Gemini environment slot
+
+After checkpoint72 commit aa8152a, the user requests a local Gemini key entry.
+Inspect only this repository's .env in memory; preserve its existing entry and
+every other byte/permission, without displaying any credential. No key value is
+requested, inferred or reused from elsewhere. AI_ENABLED remains false.
+Add an empty GEMINI_API_KEY to .env.example and future developer bootstrap;
+test bootstrap stays provider-free. No settings/provider field, SDK, external
+request, model selection, schema/contract/migration or feature enablement changes.
+Extend synthetic configuration tests for both provider key names, all four
+environments and all three enablement sources; no real key enters tests.
+ADR-0008/docs13/docs29 describe this reserved slot and unchanged review gates.
+Verification passes:28 synthetic AI cases in41.12s and18 adjacent health/auth/DB
+configuration cases in3.47s. Changed-source Ruff check/format both pass. All13
+current doctor/service checks pass. Source scan50118 exits0:549 text files, zero
+findings; durable gemini-env-final-source-scan.log/json. Idempotent local entry
+check preserves every original byte and permissions; .env stays ignored. Handoff
+audit verifies236 document links,555 inventory paths and unchanged runtime pins.
+No complete backend/browser/build/capacity, provider egress or paid-service
+acceptance is inferred. This checkpoint is recorded by the commit containing
+this entry; it supports FR-021/NFR-003/004 without enabling AI.
+MG-071/075 remain implementation work, alongside
+MG-099 database/native recovery and MG-107/064/065 image/release acceptance.
+
+## Previous checkpoint: minimal Zeek source candidate
 
 [Checkpoint 72](72-minimal-zeek-source-candidate.md), based on283add5, is recorded
 by the commit containing this entry. An earlier approval-service usage limit

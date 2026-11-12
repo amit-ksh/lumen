@@ -1,7 +1,7 @@
 """AI enablement cannot be inferred from a flag or an unrelated provider key.
 
 Child processes receive entirely synthetic environments. These tests never look
-up an existing OpenAI credential or open another repository/credential store.
+up an existing provider credential or open another repository/credential store.
 """
 
 import json
@@ -25,8 +25,9 @@ def synthetic_environment() -> dict[str, str]:
 
 @pytest.mark.parametrize("app_env", ["development", "test", "demo", "production"])
 @pytest.mark.parametrize("source", ["constructor", "environment", "dotenv"])
+@pytest.mark.parametrize("key_name", ["OPENAI_API_KEY", "GEMINI_API_KEY"])
 def test_unreviewed_ai_enablement_is_rejected_everywhere(
-    tmp_path: Path, app_env: str, source: str
+    tmp_path: Path, app_env: str, source: str, key_name: str
 ) -> None:
     provider_key = secrets.token_urlsafe(32)
     session_key = secrets.token_urlsafe(32)
@@ -38,7 +39,7 @@ def test_unreviewed_ai_enablement_is_rejected_everywhere(
         "DATABASE_URL": "postgresql+psycopg://unreachable.invalid/not-connected",
         "SESSION_SECRET": session_key,
         "SENSOR_TOKEN_PEPPER": sensor_key,
-        "OPENAI_API_KEY": provider_key,
+        key_name: provider_key,
     }
     config = tmp_path / ".env"
     config.write_text("AI_ENABLED=true\n" if source == "dotenv" else "", encoding="utf-8")
@@ -76,17 +77,18 @@ else:
 
 
 @pytest.mark.parametrize("source", ["environment", "dotenv"])
+@pytest.mark.parametrize("key_name", ["OPENAI_API_KEY", "GEMINI_API_KEY"])
 def test_unrelated_provider_key_does_not_enable_or_enter_runtime(
-    tmp_path: Path, source: str
+    tmp_path: Path, source: str, key_name: str
 ) -> None:
     provider_key = secrets.token_urlsafe(32)
     env = {**synthetic_environment(), "APP_ENV": "test"}
     config = tmp_path / ".env"
     if source == "environment":
-        env["OPENAI_API_KEY"] = provider_key
+        env[key_name] = provider_key
         config.write_text("", encoding="utf-8")
     else:
-        config.write_text(f"OPENAI_API_KEY={provider_key}\n", encoding="utf-8")
+        config.write_text(f"{key_name}={provider_key}\n", encoding="utf-8")
     program = """
 import json
 import sys
@@ -96,14 +98,17 @@ from mediguard_api.settings import Settings
 
 settings = Settings(_env_file=sys.argv[1], api_allowed_hosts=["testserver"])
 assert settings.ai_enabled is False
-assert not any("openai" in name or "api_key" in name for name in Settings.model_fields)
-assert not any("openai" in name.lower() for name in sys.modules)
+assert not any("openai" in name or "gemini" in name or "api_key" in name
+               for name in Settings.model_fields)
+assert not any("openai" in name.lower() or "google.genai" in name.lower()
+               for name in sys.modules)
 app = create_app(settings)
 with TestClient(app) as client:
     response = client.get("/health/live")
     assert response.status_code == 200
     assert client.get("/health/ready").status_code == 503
-assert not any("openai" in name.lower() for name in sys.modules)
+assert not any("openai" in name.lower() or "google.genai" in name.lower()
+               for name in sys.modules)
 print(json.dumps({"settings": settings.model_dump(mode="json"),
                   "health": response.json(), "schema": app.openapi()}))
 """

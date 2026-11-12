@@ -25,3 +25,13 @@ environment, profiles or credential stores. A future provider adapter must
 establish an explicit repository-specific credential source and satisfy the
 existing data/provider/region/retention review before replacing this guard.
 Optional AI remains a retained feature under MG-070–075, not a completed one.
+
+## Requested Gemini configuration slot (12 November 2026)
+
+Reserve an empty GEMINI_API_KEY in the example/new local bootstrap. Preserve an
+existing repository-local entry without displaying or using its value. This
+does not select or enable a provider, add a runtime key field, import an SDK or
+authorize egress. Synthetic configuration tests cover both OPENAI_API_KEY and
+GEMINI_API_KEY; neither grants enablement or appears in settings/health/OpenAPI.
+The reviewed adapter, explicit repository credential source and data/provider/
+region/retention gates above remain required.

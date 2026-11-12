@@ -89,6 +89,14 @@ or commit it. The seed adds fictional inventory/configuration, not fake alerts.
 Keep AI_ENABLED=false. Migrate an existing running checkout only after stopping
 its API/worker; restart both after upgrade. Never reset a volume for setup.
 
+For the requested future Gemini integration, the ignored repository-root .env
+has a GEMINI_API_KEY entry. Enter a key supplied specifically for MediGuard
+privately in that file; an existing entry is preserved. Fresh bootstrap and
+.env.example include an empty entry. Keep AI_ENABLED=false: this is a reserved
+server-side credential slot, not a working provider adapter. No key is loaded
+into API settings/responses/browser code and no Gemini request is made by this
+configuration change. See [AI boundaries](13-ai-safety.md) before enablement.
+
 Run each of these in a separate terminal at the repository root:
 
 ```powershell

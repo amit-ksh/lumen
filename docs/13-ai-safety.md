@@ -13,6 +13,13 @@ read/reuse keys from the cable repository, another repository, global
 environment, profiles or credential stores. Supplying a key does not replace
 the provider/data/region/retention review below.
 
+The user also requests a Gemini credential slot. Local .env and new developer
+bootstrap configurations reserve GEMINI_API_KEY; the example leaves it blank.
+An existing local value is preserved without printing or using it. No Gemini
+adapter/key field is implemented yet: adding this entry does not enable AI or
+satisfy provider/data/region/retention review. Only explicitly supplied MediGuard
+credentials may be used by the future adapter; tests use generated dummy values.
+
 ## Allowed tasks
 
 - Summarize facts in an evidence bundle.
