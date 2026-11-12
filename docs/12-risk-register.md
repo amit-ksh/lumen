@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint77](77-libpcap-source-remediation.md): fixed
+upstream libpcap 1.10.7 compiles offline, preserves 95 prior public exports and passes
+eight invalid-program, header-filter and ABI checks. A normal package replaces the old
+library without forced dependencies; strict Zeek parity passes. All 13 scanner findings
+and four cross-vendor HIGH CVEs remain recorded, including the source/package assessment
+mismatch. Full component/build/release gates stay open.
+
 R-029 remains open after [checkpoint76](76-zeek-runtime-distribution-candidate.md): an
 Ubuntu runtime experiment preserves the three qualified binaries and passes strict
 header parity. Its distribution-selected scan reports zero HIGH/CRITICAL, but four CVEs

@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint77](77-libpcap-source-remediation.md) builds upstream libpcap
+1.10.7 with verified compiler text and packaging-only CMake patch. Native safety/ABI
+checks and normal package replacement pass; 92 installed packages and one residual
+configuration record are distinguished. Strict Zeek parity passes. Next: source/package
+vulnerability assessment, remaining dependencies and locked full build with required
+native regression; no existing finding or feature gate is waived.
+
 MG-107/064/065: [checkpoint76](76-zeek-runtime-distribution-candidate.md) builds and
 qualifies an unactivated Ubuntu runtime using identical Zeek/Broker/BinPAC binaries.
 Paired scans retain Debian 54 HIGH versus Ubuntu zero selected HIGH/CRITICAL; SBOM

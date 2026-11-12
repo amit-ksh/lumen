@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint77](77-libpcap-source-remediation.md) implements a pinned upstream libpcap
+source fix in a separate normally packaged runtime. Native safety/ABI checks preserve
+prior public exports; strict header parity retains the original Zeek binaries.
+Scanner/source-package assessment, remaining component findings and full maintained
+build/release gates remain required, alongside every retained P1/P2 commitment.
+
 [Checkpoint76](76-zeek-runtime-distribution-candidate.md) qualifies a separate Ubuntu
 runtime with identical binaries and strict header parity. The same-DB selected severity
 scan drops from Debian 54 HIGH to zero, but four CVEs still carry cross-vendor HIGH

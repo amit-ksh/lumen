@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint77](77-libpcap-source-remediation.md) documents a scoped native regression
+using an already-built local compiler image and fixed header-only input. It is not a
+fresh-machine installer or runtime promotion. The normal fixed-library package and
+strict parity pass locally; remaining component assessment and locked whole-source build
+are still required. Keep the maintained developer setup below.
+
 [Checkpoint76](76-zeek-runtime-distribution-candidate.md) assesses a separate Ubuntu
 Zeek runtime experiment, not a supported developer installation or promoted sensor
 image. Its zero selected HIGH/CRITICAL scan is insufficient: cross-vendor HIGH and other

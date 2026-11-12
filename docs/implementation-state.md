@@ -4,7 +4,54 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: Zeek runtime distribution assessment
+## Current checkpoint: fixed-source libpcap runtime
+
+[Checkpoint77](77-libpcap-source-remediation.md), based on fa44c96, builds the
+verified upstream libpcap 1.10.7 commit from 215 hash-checked UTF-8 compiler files
+(2,776,489 bytes), with no upstream captures/tests/archives. Blob-free Git metadata
+is one commit/15 trees/zero blobs. Initial offline build 31740 fails because
+CMake unconditionally requires excluded testprogs. Preserve that failure.
+Packaging-only guard/SONAME patch permits the offline compatible build 24614,
+image 0f4ae22e. It preserves all 95 prior public exports. Current native harness
+73406 passes eight invalid-program checks, header-filter positive/negative and
+three ABI sizes. Its NDEBUG guard also rejects an actual disabled-assertion
+compile. Earlier 82181 proof belongs to pre-guard source, not the final hash.
+Runtime 64031 passes normal package installation/audit with no force flags,
+old library removed and four unused dependencies removed. Status-aware inventory
+is 92 installed packages plus one libnl-3-200 residual configuration record.
+Candidate d5fb2b1a retains exact Zeek/Broker/BinPAC hashes; qualification 48353
+passes four header/matrix replays, three startup negatives and 11 allowed
+analyzers. Fixed inputs are removed. Scanner 87557 is terminal: both old/new
+Ubuntu selected HIGH/CRITICAL gates return zero, but full candidate SBOM retains
+105 components/13 findings and four cross-vendor HIGH CVEs, including custom
+libpcap package entries despite upstream source fixes. Preserve this mismatch
+for component/independent assessment; no waiver or runtime promotion.
+Generated review/patch/current C regression bind actual sources, packages and
+execution evidence. Ten profile/filter tests pass in 0.74s; Ruff lint/format
+pass with 367 files reported. Full source scan: 560 text files, zero findings.
+The documented native command initially hits tmpfs execution restrictions;
+explicit exec on the disposable 16 MiB tmpfs passes, with host/source read-only.
+Both service doctors pass ten foundation checks but fail API live/ready/web.
+Developer DB retains its original identity, schema0018 and 51 tables; original
+test DB is stopped and untouched. The safe launcher guard finds an existing
+port3000 listener and exits before any process starts. Redacted process-chain
+and direct HTTP checks do not identify that page as MediGuard; API connection
+is unavailable. No other process is stopped and no duplicate service is started.
+Next MG-002/099 must restore verified local API/worker/web on non-conflicting
+origins, then normally start the disposable DB when integration work needs it.
+This is routine authorized work, not a pending user/external authorization gate.
+Final handoff checks 280 local document links, 566 inventory paths, eight
+unchanged active config/fixture/lock files, three prior Zeek patch hashes and
+ten absent named scan/parity containers. Twelve final changed files scan with
+zero findings; the documented PowerShell recipe parses and actually executes.
+No app/schema/dependency-lock/active runtime/profile/CI/fixture or external AI
+enablement changes. Next MG-107/064/065: complete source/package vulnerability
+review, remaining components/embedded graph/SQLite warning, full SBOM and locked
+whole-source recipe with required native regression. MG-099/native/live/payload/
+managed recovery/remote CI and the full retained P1/P2 commitments remain open.
+This checkpoint is recorded by the commit containing this entry.
+
+## Previous checkpoint: Zeek runtime distribution assessment
 
 [Checkpoint76](76-zeek-runtime-distribution-candidate.md), based on ecf2943,
 builds a separate Ubuntu 26.04 runtime using the exact qualified Zeek/Broker/

@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint77](77-libpcap-source-remediation.md) adds a real fixed-library native
+regression and source-remediated candidate package. It does not change CI/runtime pins.
+The local regression refuses NDEBUG, checks eight invalid programs and header/ABI
+controls, and must enter the future maintained source build gate before promotion.
+Current remote CI and full image release remain unverified; retain all scanner findings
+despite the source fix.
+
 [Checkpoint76](76-zeek-runtime-distribution-candidate.md) demonstrates why an image
 scanner exit alone is insufficient: an Ubuntu experiment reports zero
 distribution-selected HIGH/CRITICAL while its full SBOM retains four CVEs with

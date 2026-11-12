@@ -1,0 +1,800 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint77 actual pinned-source build, fixed-library regression, packaged runtime qualification and paired Trivy evidence; do not edit manually",
+  "scope": "Unactivated source-remediated libpcap runtime experiment; incomplete maintained build/release acceptance",
+  "issues": [
+    "MG-030",
+    "MG-060",
+    "MG-064",
+    "MG-065",
+    "MG-107",
+    "TH-013",
+    "R-029"
+  ],
+  "source_repository": "https://github.com/the-tcpdump-group/libpcap.git",
+  "source_commit": "git-sha1:1926f4163e4eef978c71fde28a3f6d51fff183a8",
+  "source_version": "1.10.7",
+  "source_selection": {
+    "compiler_text_files": 215,
+    "bytes": 2776489,
+    "source_manifest_sha256": "sha256:6076e382ac383246b8c4c265774dd4059ae79b43dfe29456abc457546d358e90",
+    "tests_captures_archives_downloaded": false
+  },
+  "source_patch": {
+    "path": "infra/zeek/libpcap-build.patch",
+    "sha256": "sha256:785a7b0bec5b4aeb44ec855a3e8609c1d5cdc41b38f263d85585c47d6674afc0",
+    "build_patch_sha256": "sha256:95de3449f535f3235b47f260d04693294538a9bb9d76a497c40387b06030d368",
+    "before_sha256": "sha256:5fe78fb821571f1abe562072cbab2e003413ebb2cde2066a4d9658b733501d8d",
+    "after_sha256": "sha256:6e4e89d8337e5d64519d7d3efab63eff3e0f472490e5729031dfd42a5f39f441",
+    "format": "Zero-context unified diff; git apply --unidiff-zero; same verified before/after source as the retained build patch",
+    "scope": "CMake testprogs build guard and Debian-compatible SONAME 0.8 only; upstream interpreter source unchanged"
+  },
+  "fixed_library_image": "sha256:0f4ae22e4f5553fae57407b004b08da245a7fb9dee694f96cb5f165776bfd0b1",
+  "fixed_library_regression": {
+    "proof_sha256": "sha256:0efe0e915edbbd913338079a448de0b268bbd51dc5dcacd6e0e43bbd080706c6",
+    "test_source_sha256": "sha256:418a7700f117a11f824543d07111e516ee3177828e4f4f37e6e28f80629b8399",
+    "public_exports_preserved": 95,
+    "invalid_program_cases": 8,
+    "header_filter_controls": 2,
+    "abi_size_checks": 3,
+    "disabled_assertions_compile_rejected": true
+  },
+  "candidate_image": "sha256:d5fb2b1a8672bb9bd647492add48a6e79820321880f8e90198ee7e250dd6c827",
+  "candidate_config_digest": "sha256:a5d82e88cfbecd3c78ef175d2f2046cd0bb4cfdfa0b362ab35c7cb0ee3b74a85",
+  "candidate_tag": "mediguard-zeek:checkpoint77-libpcap",
+  "runtime_parent": "sha256:dd5341878d1d46141953d8d9b84ccd05e9c2f52dde35596e0bdd214408eb1e41",
+  "runtime_dockerfile_sha256": "sha256:773a0be78da95bffca37124f01e6e12732863bffd2bc33eb0836fd07dea9505a",
+  "prior_runtime_review": {
+    "path": "infra/zeek/ubuntu-runtime-candidate-review.json",
+    "sha256": "sha256:64efc65886fa4208c10d642eeeda5eb5afecaf1ced513dee1694087bf4701253"
+  },
+  "runtime_packages_with_status": [
+    {
+      "package": "adduser",
+      "version": "3.153ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "apt",
+      "version": "3.2.1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "base-files",
+      "version": "14ubuntu6.3",
+      "status": "ii "
+    },
+    {
+      "package": "base-passwd",
+      "version": "3.6.8",
+      "status": "ii "
+    },
+    {
+      "package": "bash",
+      "version": "5.3-2ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "bsdutils",
+      "version": "1:2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "ca-certificates",
+      "version": "20260816ubuntu0.26.04.2",
+      "status": "ii "
+    },
+    {
+      "package": "coreutils",
+      "version": "9.5-1ubuntu2+0.0.0~ubuntu25",
+      "status": "ii "
+    },
+    {
+      "package": "coreutils-from-uutils",
+      "version": "0.0.0~ubuntu25",
+      "status": "ii "
+    },
+    {
+      "package": "dash",
+      "version": "0.5.12-12ubuntu3",
+      "status": "ii "
+    },
+    {
+      "package": "debconf",
+      "version": "1.5.92",
+      "status": "ii "
+    },
+    {
+      "package": "debianutils",
+      "version": "5.23.2build1",
+      "status": "ii "
+    },
+    {
+      "package": "diffutils",
+      "version": "1:3.12-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "dpkg",
+      "version": "1.23.7ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "e2fsprogs",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "findutils",
+      "version": "4.10.0-3build2",
+      "status": "ii "
+    },
+    {
+      "package": "gcc-16-base",
+      "version": "16-20260322-1ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "gnu-coreutils",
+      "version": "9.7-3ubuntu2.1",
+      "status": "ii "
+    },
+    {
+      "package": "gpgv",
+      "version": "2.4.8-4ubuntu3.1",
+      "status": "ii "
+    },
+    {
+      "package": "grep",
+      "version": "3.12-1",
+      "status": "ii "
+    },
+    {
+      "package": "gzip",
+      "version": "1.14-1~exp2ubuntu1.1",
+      "status": "ii "
+    },
+    {
+      "package": "hostname",
+      "version": "3.25build1",
+      "status": "ii "
+    },
+    {
+      "package": "init-system-helpers",
+      "version": "1.69",
+      "status": "ii "
+    },
+    {
+      "package": "libacl1",
+      "version": "2.3.2-2",
+      "status": "ii "
+    },
+    {
+      "package": "libapt-pkg7.0",
+      "version": "3.2.1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libattr1",
+      "version": "1:2.5.2-4ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libaudit-common",
+      "version": "1:4.1.2-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libaudit1",
+      "version": "1:4.1.2-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libblkid1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libbsd0",
+      "version": "0.12.2-2build2",
+      "status": "ii "
+    },
+    {
+      "package": "libbz2-1.0",
+      "version": "1.0.8-6ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libc-bin",
+      "version": "2.43-2ubuntu2.4",
+      "status": "ii "
+    },
+    {
+      "package": "libc-gconv-modules-extra",
+      "version": "2.43-2ubuntu2.4",
+      "status": "ii "
+    },
+    {
+      "package": "libc6",
+      "version": "2.43-2ubuntu2.4",
+      "status": "ii "
+    },
+    {
+      "package": "libcap-ng0",
+      "version": "0.8.5-4build5",
+      "status": "ii "
+    },
+    {
+      "package": "libcares2",
+      "version": "1.34.6-1ubuntu0.2",
+      "status": "ii "
+    },
+    {
+      "package": "libcom-err2",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "libcrypt1",
+      "version": "1:4.5.1-1",
+      "status": "ii "
+    },
+    {
+      "package": "libdb5.3t64",
+      "version": "5.3.28+dfsg2-10ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libdebconfclient0",
+      "version": "0.280ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libext2fs2t64",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "libgcc-s1",
+      "version": "16-20260322-1ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libgcrypt20",
+      "version": "1.12.0-2ubuntu1.1",
+      "status": "ii "
+    },
+    {
+      "package": "libgmp10",
+      "version": "2:6.3.0+dfsg-5ubuntu2",
+      "status": "ii "
+    },
+    {
+      "package": "libgpg-error0",
+      "version": "1.58-2",
+      "status": "ii "
+    },
+    {
+      "package": "liblz4-1",
+      "version": "1.10.0-8",
+      "status": "ii "
+    },
+    {
+      "package": "liblzma5",
+      "version": "5.8.3-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libmd0",
+      "version": "1.1.0-2build4",
+      "status": "ii "
+    },
+    {
+      "package": "libmount1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libncursesw6",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "libnl-3-200",
+      "version": "3.12.0-2",
+      "status": "rc "
+    },
+    {
+      "package": "libpam-modules",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpam-modules-bin",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpam-runtime",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpam0g",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpcap0.8t64",
+      "version": "1.10.7-0mediguard1",
+      "status": "ii "
+    },
+    {
+      "package": "libpcre2-8-0",
+      "version": "10.46-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libproc2-0",
+      "version": "2:4.0.4-9ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libseccomp2",
+      "version": "2.6.0-2ubuntu5",
+      "status": "ii "
+    },
+    {
+      "package": "libselinux1",
+      "version": "3.9-4build1",
+      "status": "ii "
+    },
+    {
+      "package": "libsemanage-common",
+      "version": "3.9-1build1",
+      "status": "ii "
+    },
+    {
+      "package": "libsemanage2",
+      "version": "3.9-1build1",
+      "status": "ii "
+    },
+    {
+      "package": "libsepol2",
+      "version": "3.9-2",
+      "status": "ii "
+    },
+    {
+      "package": "libsmartcols1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libss2",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "libssl3t64",
+      "version": "3.5.5-1ubuntu3.7",
+      "status": "ii "
+    },
+    {
+      "package": "libstdc++6",
+      "version": "16-20260322-1ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libsystemd0",
+      "version": "259.9-0ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libtinfo6",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "libudev1",
+      "version": "259.9-0ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libuuid1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libxxhash0",
+      "version": "0.8.3-2build1",
+      "status": "ii "
+    },
+    {
+      "package": "libzstd1",
+      "version": "1.5.7+dfsg-3",
+      "status": "ii "
+    },
+    {
+      "package": "login",
+      "version": "1:4.16.0-2+really2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "login.defs",
+      "version": "1:4.17.4-2ubuntu3",
+      "status": "ii "
+    },
+    {
+      "package": "logsave",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "mawk",
+      "version": "1.3.4.20260129-1",
+      "status": "ii "
+    },
+    {
+      "package": "mount",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "ncurses-base",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "ncurses-bin",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "openssl",
+      "version": "3.5.5-1ubuntu3.7",
+      "status": "ii "
+    },
+    {
+      "package": "openssl-provider-legacy",
+      "version": "3.5.5-1ubuntu3.7",
+      "status": "ii "
+    },
+    {
+      "package": "passwd",
+      "version": "1:4.17.4-2ubuntu3",
+      "status": "ii "
+    },
+    {
+      "package": "perl-base",
+      "version": "5.40.1-7ubuntu0.4",
+      "status": "ii "
+    },
+    {
+      "package": "procps",
+      "version": "2:4.0.4-9ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "rust-coreutils",
+      "version": "0.10.0-1ubuntu2~26.04.1",
+      "status": "ii "
+    },
+    {
+      "package": "sed",
+      "version": "4.9-2ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "sensible-utils",
+      "version": "0.0.26build1",
+      "status": "ii "
+    },
+    {
+      "package": "sysvinit-utils",
+      "version": "3.15-5ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "tar",
+      "version": "1.35+dfsg-4ubuntu0.4",
+      "status": "ii "
+    },
+    {
+      "package": "ubuntu-keyring",
+      "version": "2023.11.28.1build1",
+      "status": "ii "
+    },
+    {
+      "package": "util-linux",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2",
+      "status": "ii "
+    }
+  ],
+  "registered_package_records": 93,
+  "fully_installed_packages": 92,
+  "residual_configuration_only": [
+    "libnl-3-200"
+  ],
+  "removed_unused_packages": [
+    "libdbus-1-3",
+    "libibverbs1",
+    "libnl-route-3-200",
+    "libnl-3-200"
+  ],
+  "package_version": "1.10.7-0mediguard1",
+  "old_library_file_absent": true,
+  "package_integrity_forced": false,
+  "binary_qualification_sha256": "sha256:36356723cf10f5597d05991b4a4ca2061e8412af1f03ad9bbf6e81b7df6d3f39",
+  "zeek_broker_binpac_binary_hashes_unchanged": "cff506b89f260cd8944aec4c1775b36b7be54bc741dc50b418f9457ccec4f885  /usr/local/zeek/bin/zeek\n2166cf50310c9059186a8b32e44bb16cfd72720118329ed43d4d5f2911f7ab5b  /usr/local/zeek/lib/libbroker.so.4\n7012d5673635b9978a65b15ff5bdc6cec7208f285f56dc5db00dc67b3faba8ec  /usr/local/zeek/lib/libbinpac.so\n",
+  "native_parity": {
+    "proof_sha256": "sha256:0b2d99d423c92ab3b99c3b7a02fb416dc2ed1a9052975cb0b8238f9ed8fe814d",
+    "replays": 4,
+    "negative_startup_controls": 3,
+    "allowed_analyzers": 11
+  },
+  "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "database": {
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-13T07:01:33.828309984Z",
+      "UpdatedAt": "2026-11-12T07:01:33.828310435Z",
+      "DownloadedAt": "2026-11-12T08:15:55.03238969Z"
+    },
+    "sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f"
+  },
+  "base_scan": {
+    "exit": 0,
+    "gate": "passed",
+    "package_findings": {
+      "HIGH": 0,
+      "CRITICAL": 0
+    },
+    "unique_cve_ids": 0,
+    "report_sha256": "sha256:57c739cd78d2d27d07cddda8d0cda4d7319c712c9926f9f19e57af5ed6c91337"
+  },
+  "candidate_scan": {
+    "exit": 0,
+    "gate": "passed",
+    "package_findings": {
+      "HIGH": 0,
+      "CRITICAL": 0
+    },
+    "unique_cve_ids": 0,
+    "report_sha256": "sha256:55573044d4ca74c41b133e97ee6737d41cd75ff1302c725ccf90077b546d8865"
+  },
+  "scanner_sbom": {
+    "exit": 0,
+    "components": 105,
+    "vulnerabilities": 13,
+    "report_sha256": "sha256:7c8d0a80967011b139bad584cf846fbf599cf78638c0e3a1d8ed4782d82e02bd",
+    "scope": "92 installed OS packages, Pebble and detected Go modules; embedded C/C++ dependency graph remains incomplete"
+  },
+  "cross_vendor_high_findings_retained": [
+    {
+      "id": "CVE-2026-6244",
+      "ratings": [
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "azure"
+          },
+          "severity": "medium"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        {
+          "package": "libpcap0.8t64",
+          "version": "1.10.7-0mediguard1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-6554",
+      "ratings": [
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "azure"
+          },
+          "severity": "medium"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        {
+          "package": "libpcap0.8t64",
+          "version": "1.10.7-0mediguard1"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-78408",
+      "ratings": [
+        {
+          "source": {
+            "name": "alma"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "azure"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "oracle-oval"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.9,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:C/C:N/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "rocky"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        {
+          "package": "bsdutils",
+          "version": "1:2.41.3-3ubuntu2.2"
+        },
+        {
+          "package": "libblkid1",
+          "version": "2.41.3-3ubuntu2.2"
+        },
+        {
+          "package": "libmount1",
+          "version": "2.41.3-3ubuntu2.2"
+        },
+        {
+          "package": "libsmartcols1",
+          "version": "2.41.3-3ubuntu2.2"
+        },
+        {
+          "package": "libuuid1",
+          "version": "2.41.3-3ubuntu2.2"
+        },
+        {
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.3-3ubuntu2.2"
+        },
+        {
+          "package": "mount",
+          "version": "2.41.3-3ubuntu2.2"
+        },
+        {
+          "package": "util-linux",
+          "version": "2.41.3-3ubuntu2.2"
+        }
+      ]
+    },
+    {
+      "id": "CVE-2026-9538",
+      "ratings": [
+        {
+          "source": {
+            "name": "alma"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "nvd"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "oracle-oval"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "rocky"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        {
+          "package": "perl-base",
+          "version": "5.40.1-7ubuntu0.4"
+        }
+      ]
+    }
+  ],
+  "release_blockers": [
+    "Scanner retains libpcap CVEs against custom package despite pinned upstream source fix; complete component/patch assessment and independent review remain required",
+    "Util-linux/Perl findings, c-ares upstream advisory coverage and other SBOM findings remain unresolved",
+    "Embedded dependency/full source-binary SBOM, SQLite warning and locked full build recipe remain incomplete",
+    "Payload/live/native/independent/remote CI and full retained application acceptance remain open"
+  ],
+  "runtime_pin_changed": false,
+  "release_accepted": false
+}

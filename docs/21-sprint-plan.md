@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint 3/6 dependency progress: [checkpoint77](77-libpcap-source-remediation.md)
+verifies a pinned libpcap source fix, native safety/ABI regression and normal packaged
+runtime replacement. Four Zeek header replays and three startup negatives preserve
+behavior. Remaining scanner/component/build/release and full feature acceptance keep
+these sprints open.
+
 Sprint 3/6 image progress: [checkpoint76](76-zeek-runtime-distribution-candidate.md)
 verifies an unactivated Ubuntu runtime with identical binaries, four header replays and
 three startup negatives. The zero HIGH/CRITICAL distribution-selected scan does not

@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint77](77-libpcap-source-remediation.md) extends MG-030/060/064/065/107, TH-013
+and R-029 with exact upstream compiler-text provenance, packaging-only patch, 95
+preserved public exports, eight invalid-BPF checks, header-filter/ABI and
+NDEBUG-negative controls, normal package replacement and strict Zeek parity.
+Unsuppressed scans retain 13 findings/four cross-vendor HIGH CVEs; no runtime promotion,
+boundary or release change is inferred.
+
 [Checkpoint76](76-zeek-runtime-distribution-candidate.md) extends
 MG-030/060/064/065/107, TH-013 and R-029 with actual Ubuntu runtime build, identical
 Zeek/Broker/BinPAC hashes, four strict header replays, three startup negatives and

@@ -1,0 +1,10 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -3155 +3155,3 @@
+-add_subdirectory(testprogs)
++if(BUILD_TESTING)
++    add_subdirectory(testprogs)
++endif()
+@@ -3265 +3267 @@
+-                SOVERSION ${PACKAGE_VERSION_MAJOR}
++                SOVERSION 0.8
