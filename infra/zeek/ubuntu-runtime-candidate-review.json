@@ -1,0 +1,661 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint76 actual build, qualification, paired Trivy and CycloneDX evidence; do not edit manually",
+  "scope": "Unactivated Ubuntu runtime experiment with identical qualified Zeek binaries; not a release or reproducible whole-source recipe",
+  "issues": [
+    "MG-030",
+    "MG-060",
+    "MG-064",
+    "MG-065",
+    "MG-107",
+    "TH-013",
+    "R-029"
+  ],
+  "candidate_image": "sha256:dd5341878d1d46141953d8d9b84ccd05e9c2f52dde35596e0bdd214408eb1e41",
+  "candidate_config_digest": "sha256:adaff5c428186c1e56d0b474ae116fce6911cab790b7c67692abfab30e59dfe3",
+  "candidate_layer_diff_ids": [
+    "sha256:2a89eb4dbc78f8fe790775a4e807e1355ba2f6b145c8dd7a267a782df1605124",
+    "sha256:758b22fe15be2c330dcead0c1b50476c074e113ec507627c6430337ffc9daa5e",
+    "sha256:e1ec87f42d8ef297cfcd5025255900c1758367b2f809283e7b3e48ebe31e944c",
+    "sha256:837617ae9e815c78c947a9237f5736fbbea1d05f37cbbc48d77554de1f8f733e",
+    "sha256:6ff901dffbef2af0de32614eef7f0a2b59e095ee7bc3a34cb3410504c12c1d35",
+    "sha256:5772197b1d1b272cbe1c532ab3052d46927cb17a04fd19a39b46502df7f0346b",
+    "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+  ],
+  "candidate_tag": "mediguard-zeek:checkpoint76-ubuntu",
+  "runtime_base": "ubuntu:26.04@sha256:065aa8626841f16057b78b027b464cd59c4fac36c204c72dcbf48d66f5fa8a96",
+  "base_amd64_manifest": "sha256:0d5255be560e2d2ddcfbfda88549e9e815ef29e7cd7fc62183d5709e6e2963c6",
+  "source_candidate": {
+    "path": "infra/zeek/minimal-source-candidate-review.json",
+    "sha256": "sha256:f7d4fee4e561e4a77a077e86081ff9f300f6a8cb0760c631630997f705b1f3f2",
+    "image": "sha256:e0f6d42f8b9ae58c149a1661396e0f9cdc7e3b6660d4dc41f318d865dbe7ecd5",
+    "same_zeek_broker_binpac_binaries": true
+  },
+  "experiment_dockerfile_sha256": "sha256:ba1f4202b7809eb9163fcab52d0f9063e28ba05e0d58f341d74504fe0cb61ea9",
+  "binary_qualification_sha256": "sha256:19e97306fa24a21ef5271a107d7ed9fa0650eaa4195a4814af1fbf5a87f4b43f",
+  "binary_hashes": "cff506b89f260cd8944aec4c1775b36b7be54bc741dc50b418f9457ccec4f885  /usr/local/zeek/bin/zeek\n2166cf50310c9059186a8b32e44bb16cfd72720118329ed43d4d5f2911f7ab5b  /usr/local/zeek/lib/libbroker.so.4\n7012d5673635b9978a65b15ff5bdc6cec7208f285f56dc5db00dc67b3faba8ec  /usr/local/zeek/lib/libbinpac.so\n",
+  "runtime_packages": [
+    {
+      "package": "adduser",
+      "version": "3.153ubuntu1"
+    },
+    {
+      "package": "apt",
+      "version": "3.2.1ubuntu0.1"
+    },
+    {
+      "package": "base-files",
+      "version": "14ubuntu6.3"
+    },
+    {
+      "package": "base-passwd",
+      "version": "3.6.8"
+    },
+    {
+      "package": "bash",
+      "version": "5.3-2ubuntu1"
+    },
+    {
+      "package": "bsdutils",
+      "version": "1:2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "ca-certificates",
+      "version": "20260816ubuntu0.26.04.2"
+    },
+    {
+      "package": "coreutils",
+      "version": "9.5-1ubuntu2+0.0.0~ubuntu25"
+    },
+    {
+      "package": "coreutils-from-uutils",
+      "version": "0.0.0~ubuntu25"
+    },
+    {
+      "package": "dash",
+      "version": "0.5.12-12ubuntu3"
+    },
+    {
+      "package": "debconf",
+      "version": "1.5.92"
+    },
+    {
+      "package": "debianutils",
+      "version": "5.23.2build1"
+    },
+    {
+      "package": "diffutils",
+      "version": "1:3.12-1ubuntu0.1"
+    },
+    {
+      "package": "dpkg",
+      "version": "1.23.7ubuntu1"
+    },
+    {
+      "package": "e2fsprogs",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "package": "findutils",
+      "version": "4.10.0-3build2"
+    },
+    {
+      "package": "gcc-16-base",
+      "version": "16-20260322-1ubuntu1"
+    },
+    {
+      "package": "gnu-coreutils",
+      "version": "9.7-3ubuntu2.1"
+    },
+    {
+      "package": "gpgv",
+      "version": "2.4.8-4ubuntu3.1"
+    },
+    {
+      "package": "grep",
+      "version": "3.12-1"
+    },
+    {
+      "package": "gzip",
+      "version": "1.14-1~exp2ubuntu1.1"
+    },
+    {
+      "package": "hostname",
+      "version": "3.25build1"
+    },
+    {
+      "package": "init-system-helpers",
+      "version": "1.69"
+    },
+    {
+      "package": "libacl1",
+      "version": "2.3.2-2"
+    },
+    {
+      "package": "libapt-pkg7.0",
+      "version": "3.2.1ubuntu0.1"
+    },
+    {
+      "package": "libattr1",
+      "version": "1:2.5.2-4ubuntu0.1"
+    },
+    {
+      "package": "libaudit-common",
+      "version": "1:4.1.2-1ubuntu0.1"
+    },
+    {
+      "package": "libaudit1",
+      "version": "1:4.1.2-1ubuntu0.1"
+    },
+    {
+      "package": "libblkid1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "libbsd0",
+      "version": "0.12.2-2build2"
+    },
+    {
+      "package": "libbz2-1.0",
+      "version": "1.0.8-6ubuntu0.1"
+    },
+    {
+      "package": "libc-bin",
+      "version": "2.43-2ubuntu2.4"
+    },
+    {
+      "package": "libc-gconv-modules-extra",
+      "version": "2.43-2ubuntu2.4"
+    },
+    {
+      "package": "libc6",
+      "version": "2.43-2ubuntu2.4"
+    },
+    {
+      "package": "libcap-ng0",
+      "version": "0.8.5-4build5"
+    },
+    {
+      "package": "libcares2",
+      "version": "1.34.6-1ubuntu0.2"
+    },
+    {
+      "package": "libcom-err2",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "package": "libcrypt1",
+      "version": "1:4.5.1-1"
+    },
+    {
+      "package": "libdb5.3t64",
+      "version": "5.3.28+dfsg2-10ubuntu1"
+    },
+    {
+      "package": "libdbus-1-3",
+      "version": "1.16.2-2ubuntu4"
+    },
+    {
+      "package": "libdebconfclient0",
+      "version": "0.280ubuntu1"
+    },
+    {
+      "package": "libext2fs2t64",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "package": "libgcc-s1",
+      "version": "16-20260322-1ubuntu1"
+    },
+    {
+      "package": "libgcrypt20",
+      "version": "1.12.0-2ubuntu1.1"
+    },
+    {
+      "package": "libgmp10",
+      "version": "2:6.3.0+dfsg-5ubuntu2"
+    },
+    {
+      "package": "libgpg-error0",
+      "version": "1.58-2"
+    },
+    {
+      "package": "libibverbs1",
+      "version": "61.0-2ubuntu3"
+    },
+    {
+      "package": "liblz4-1",
+      "version": "1.10.0-8"
+    },
+    {
+      "package": "liblzma5",
+      "version": "5.8.3-1ubuntu0.1"
+    },
+    {
+      "package": "libmd0",
+      "version": "1.1.0-2build4"
+    },
+    {
+      "package": "libmount1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "libncursesw6",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "package": "libnl-3-200",
+      "version": "3.12.0-2"
+    },
+    {
+      "package": "libnl-route-3-200",
+      "version": "3.12.0-2"
+    },
+    {
+      "package": "libpam-modules",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "package": "libpam-modules-bin",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "package": "libpam-runtime",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "package": "libpam0g",
+      "version": "1.7.0-5ubuntu3.2"
+    },
+    {
+      "package": "libpcap0.8t64",
+      "version": "1.10.6-1ubuntu1.1"
+    },
+    {
+      "package": "libpcre2-8-0",
+      "version": "10.46-1ubuntu0.1"
+    },
+    {
+      "package": "libproc2-0",
+      "version": "2:4.0.4-9ubuntu1"
+    },
+    {
+      "package": "libseccomp2",
+      "version": "2.6.0-2ubuntu5"
+    },
+    {
+      "package": "libselinux1",
+      "version": "3.9-4build1"
+    },
+    {
+      "package": "libsemanage-common",
+      "version": "3.9-1build1"
+    },
+    {
+      "package": "libsemanage2",
+      "version": "3.9-1build1"
+    },
+    {
+      "package": "libsepol2",
+      "version": "3.9-2"
+    },
+    {
+      "package": "libsmartcols1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "libss2",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "package": "libssl3t64",
+      "version": "3.5.5-1ubuntu3.7"
+    },
+    {
+      "package": "libstdc++6",
+      "version": "16-20260322-1ubuntu1"
+    },
+    {
+      "package": "libsystemd0",
+      "version": "259.9-0ubuntu0.1"
+    },
+    {
+      "package": "libtinfo6",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "package": "libudev1",
+      "version": "259.9-0ubuntu0.1"
+    },
+    {
+      "package": "libuuid1",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "libxxhash0",
+      "version": "0.8.3-2build1"
+    },
+    {
+      "package": "libzstd1",
+      "version": "1.5.7+dfsg-3"
+    },
+    {
+      "package": "login",
+      "version": "1:4.16.0-2+really2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "login.defs",
+      "version": "1:4.17.4-2ubuntu3"
+    },
+    {
+      "package": "logsave",
+      "version": "1.47.2-3ubuntu4"
+    },
+    {
+      "package": "mawk",
+      "version": "1.3.4.20260129-1"
+    },
+    {
+      "package": "mount",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "ncurses-base",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "package": "ncurses-bin",
+      "version": "6.6+20251231-1"
+    },
+    {
+      "package": "openssl",
+      "version": "3.5.5-1ubuntu3.7"
+    },
+    {
+      "package": "openssl-provider-legacy",
+      "version": "3.5.5-1ubuntu3.7"
+    },
+    {
+      "package": "passwd",
+      "version": "1:4.17.4-2ubuntu3"
+    },
+    {
+      "package": "perl-base",
+      "version": "5.40.1-7ubuntu0.4"
+    },
+    {
+      "package": "procps",
+      "version": "2:4.0.4-9ubuntu1"
+    },
+    {
+      "package": "rust-coreutils",
+      "version": "0.10.0-1ubuntu2~26.04.1"
+    },
+    {
+      "package": "sed",
+      "version": "4.9-2ubuntu1"
+    },
+    {
+      "package": "sensible-utils",
+      "version": "0.0.26build1"
+    },
+    {
+      "package": "sysvinit-utils",
+      "version": "3.15-5ubuntu1"
+    },
+    {
+      "package": "tar",
+      "version": "1.35+dfsg-4ubuntu0.4"
+    },
+    {
+      "package": "ubuntu-keyring",
+      "version": "2023.11.28.1build1"
+    },
+    {
+      "package": "util-linux",
+      "version": "2.41.3-3ubuntu2.2"
+    },
+    {
+      "package": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2"
+    }
+  ],
+  "package_count": 96,
+  "native_parity": {
+    "sha256": "sha256:f900042ccec53bc337d4cf350294db964a67f12c91b1a43966bb2f742251d417",
+    "replays": 4,
+    "negative_startup_controls": 3,
+    "allowed_analyzers": 11,
+    "semantic_metadata_and_fingerprints": "equal to committed fixtures"
+  },
+  "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "database": {
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-13T07:01:33.828309984Z",
+      "UpdatedAt": "2026-11-12T07:01:33.828310435Z",
+      "DownloadedAt": "2026-11-12T08:15:55.03238969Z"
+    },
+    "sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f"
+  },
+  "debian_candidate_scan": {
+    "exit": 1,
+    "gate": "failed",
+    "package_findings": {
+      "HIGH": 54,
+      "CRITICAL": 0
+    },
+    "unique_cve_ids": 16,
+    "report_sha256": "sha256:8037cefcacc8fe0eb68febd9b52f3ec95f53e82db4f692d0774a8e2960e7c116"
+  },
+  "ubuntu_candidate_scan": {
+    "exit": 0,
+    "gate": "passed",
+    "package_findings": {
+      "HIGH": 0,
+      "CRITICAL": 0
+    },
+    "unique_cve_ids": 0,
+    "report_sha256": "sha256:4f8bd34f9499b2b591eef3d4f72ea9ad2416f0353214bcc2b556dd6ca00c5b2b"
+  },
+  "cross_vendor_high_findings": [
+    {
+      "id": "CVE-2026-6244",
+      "ratings": [
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "azure"
+          },
+          "severity": "medium"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 5.5,
+          "severity": "medium",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        "libpcap0.8t64"
+      ]
+    },
+    {
+      "id": "CVE-2026-6554",
+      "ratings": [
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "azure"
+          },
+          "severity": "medium"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        "libpcap0.8t64"
+      ]
+    },
+    {
+      "id": "CVE-2026-78408",
+      "ratings": [
+        {
+          "source": {
+            "name": "alma"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "azure"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "oracle-oval"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.9,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:C/C:N/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "rocky"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        "bsdutils",
+        "libblkid1",
+        "libmount1",
+        "libsmartcols1",
+        "libuuid1",
+        "login",
+        "mount",
+        "util-linux"
+      ]
+    },
+    {
+      "id": "CVE-2026-9538",
+      "ratings": [
+        {
+          "source": {
+            "name": "alma"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "nvd"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "oracle-oval"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "rocky"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "ubuntu"
+          },
+          "severity": "medium"
+        }
+      ],
+      "affected_components": [
+        "perl-base"
+      ]
+    }
+  ],
+  "scanner_sbom": {
+    "exit": 0,
+    "components": 109,
+    "vulnerabilities": 13,
+    "report_sha256": "sha256:1104dc6ad87a68b32a708eac449c29ae69e9b92db8407e440df2e3dc5e048c3f",
+    "format": "CycloneDX",
+    "version": "1.7",
+    "scope": "96 OS packages, Pebble application and detected Go modules; embedded Zeek/Broker C/C++ graph remains incomplete"
+  },
+  "release_blockers": [
+    "Four CVEs retain HIGH ratings from other vendors; Ubuntu MEDIUM classification is not remediation or a waiver",
+    "Remaining SBOM findings and upstream c-ares 1.34.9 advisory coverage need component/patch review",
+    "Embedded C/C++ assessment, SQLite compiler warning and full source/binary SBOM remain incomplete",
+    "APT inputs and complete source-to-runtime build recipe remain unlocked",
+    "Payload authorization and complete native/live/independent/release acceptance remain open"
+  ],
+  "runtime_pin_changed": false,
+  "release_accepted": false
+}

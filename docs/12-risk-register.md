@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint76](76-zeek-runtime-distribution-candidate.md): an
+Ubuntu runtime experiment preserves the three qualified binaries and passes strict
+header parity. Its distribution-selected scan reports zero HIGH/CRITICAL, but four CVEs
+still carry other-vendor HIGH ratings and vulnerable packages remain. All 13 SBOM
+findings, upstream/embedded assessment and build provenance remain required; no severity
+reclassification is a waiver.
+
 R-007/022/027 evidence: [checkpoint75](75-forwarder-disk-full-recovery.md) verifies
 real client-spool ENOSPC after commitment on a bounded Linux tmpfs. CLI halts
 safely, preserves pending state and recovers exact event/batch identity without

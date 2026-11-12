@@ -4,7 +4,46 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: actual forwarder spool exhaustion
+## Current checkpoint: Zeek runtime distribution assessment
+
+[Checkpoint76](76-zeek-runtime-distribution-candidate.md), based on ecf2943,
+builds a separate Ubuntu 26.04 runtime using the exact qualified Zeek/Broker/
+BinPAC binaries and scripts/licenses. Public signed Debian metadata shows zero
+available upgrades in the old candidate. Initial cap-free APT user-switch fails;
+retry under its existing user without extra capabilities succeeds.
+Build 21287 exits 0: image dd534187, 96 OS packages. Qualification 59679 exits 0:
+three identical binary hashes, four header replays and three startup negatives,
+11 allowed analyzers and removed fixed generated inputs. Paired scanner 47754
+exits 0: same verified current DB; Debian 54 HIGH/0 CRITICAL, Ubuntu zero selected
+HIGH/CRITICAL. This is not zero vulnerabilities or release acceptance. Its
+CycloneDX inventory contains 109 components and 13 findings; four CVEs retain
+other-vendor HIGH ratings across 11 component entries. Official Ubuntu records
+still list vulnerable libpcap/util-linux. Preserve the failed release gate.
+The generated review binds actual image config/layers, packages, prior source
+provenance, binary/parity/report/DB hashes and cross-vendor findings. Initial
+review generation sees raw versus algorithm-prefixed DB hash representation;
+normalize that representation only and verify the identical actual content.
+Ten strict profile/output/cleanup/secret-filter tests pass in 0.21s. Foundation
+doctor passes 10 checks; explicit --services execution passes all 13, including
+API live/ready and web. Ruff check . and format --check . pass; the formatter
+reports 366 files. Full source scan passes 556 text files with zero findings.
+Initial full source scan finds one secret-keyword false positive on the public
+passwd package version. Regenerate package/version records and assert all 96
+entries unchanged, preserving the original diagnostic; review-only rescan has
+zero findings without detector/filter changes. Final handoff verifies 271 local
+document links, 562 inventory paths, eight unchanged active config/fixture/lock
+files, three prior patch hashes and 12 absent owned containers. All 10 final
+edited documents/review scan with zero findings. Initial handoff assertion
+mistakes the complete allowed/disabled inventory for the 11 allowed entries;
+check the exact allowed set and all disabled states, preserving the inventory.
+All process handles above are terminal. No active runtime/profile/CI/fixture/
+lock, app code/schema or external AI enablement changes. Next MG-107/064/065:
+actual remaining component remediation, upstream c-ares and embedded/warning
+review, full SBOM and locked maintained build. MG-099 longer outage/native/live,
+independent/managed recovery, remote CI and full retained P1/P2 remain required.
+This checkpoint is recorded by the commit containing this entry.
+
+## Previous checkpoint: actual forwarder spool exhaustion
 
 [Checkpoint75](75-forwarder-disk-full-recovery.md), based on4c4b8c8, adds real
 ENOSPC after a committed ingestion ACK using an owned bounded Linux tmpfs.

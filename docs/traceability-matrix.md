@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint76](76-zeek-runtime-distribution-candidate.md) extends
+MG-030/060/064/065/107, TH-013 and R-029 with actual Ubuntu runtime build, identical
+Zeek/Broker/BinPAC hashes, four strict header replays, three startup negatives and
+paired same-database assessment. Preserve four cross-vendor HIGH CVEs and all 13 SBOM
+findings despite zero distribution-selected HIGH/CRITICAL. No product boundary, runtime
+pin or release status changes.
+
 [Checkpoint75](75-forwarder-disk-full-recovery.md) extends FR-004/005/006/014/016/
 019, MG-031/035/037/093/099 and R-007/022/027. Actual bounded-tmpfs ENOSPC after
 server commitment yields safe CLI halt/pending retention, no atomic residue and

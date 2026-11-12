@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint76](76-zeek-runtime-distribution-candidate.md) builds and
+qualifies an unactivated Ubuntu runtime using identical Zeek/Broker/BinPAC binaries.
+Paired scans retain Debian 54 HIGH versus Ubuntu zero selected HIGH/CRITICAL; SBOM
+review finds four cross-vendor HIGH CVEs and 13 total findings. Next: remediate
+remaining components, review c-ares/embedded coverage and lock the full build recipe.
+Runtime pins and all feature commitments remain.
+
 Actual spool ENOSPC: [checkpoint75](75-forwarder-disk-full-recovery.md) extends
 MG-031/035/037/093/099 with two real disk-full CLI cases in the required bounded
 Linux resource profile. All21 cases pass, including unchanged throughput/latency

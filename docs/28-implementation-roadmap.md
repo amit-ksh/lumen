@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint76](76-zeek-runtime-distribution-candidate.md) qualifies a separate Ubuntu
+runtime with identical binaries and strict header parity. The same-DB selected severity
+scan drops from Debian 54 HIGH to zero, but four CVEs still carry cross-vendor HIGH
+ratings and 13 SBOM findings remain. Image remediation, embedded assessment, locked
+build/release gates and all retained P1/P2 work remain; no runtime is promoted.
+
 [Checkpoint75](75-forwarder-disk-full-recovery.md) adds actual bounded-tmpfs
 ENOSPC after server commitment, with safe CLI halt/pending retention and exact
 batch/event recovery. All21 required resource-profile cases pass, retaining the

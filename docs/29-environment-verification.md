@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint76](76-zeek-runtime-distribution-candidate.md) assesses a separate Ubuntu
+Zeek runtime experiment, not a supported developer installation or promoted sensor
+image. Its zero selected HIGH/CRITICAL scan is insufficient: cross-vendor HIGH and other
+SBOM findings, embedded assessment and reproducible build inputs remain open. Continue
+using the maintained pinned setup below.
+
 Current developer schema is **0018_workspace_settings**, from
 [checkpoint60](60-workspace-settings-contract.md). Its additive owned upgrade
 retains all 50 prior tables and preserves 509 non-revision rows by counts,

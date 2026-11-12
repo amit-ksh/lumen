@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint76](76-zeek-runtime-distribution-candidate.md) demonstrates why an image
+scanner exit alone is insufficient: an Ubuntu experiment reports zero
+distribution-selected HIGH/CRITICAL while its full SBOM retains four CVEs with
+other-vendor HIGH ratings. Preserve all findings and component/patch review before
+promotion; do not switch severity sources or waive risks to obtain a green gate. Active
+runtime/CI remains unchanged.
+
 [Checkpoint75](75-forwarder-disk-full-recovery.md) extends the required Linux
 resource profile:17 catalogue, two unchanged throughput/latency and two actual
 spool ENOSPC/CLI recovery cases. All21 pass locally in129.17s. CI supplies a

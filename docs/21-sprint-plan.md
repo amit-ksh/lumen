@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint 3/6 image progress: [checkpoint76](76-zeek-runtime-distribution-candidate.md)
+verifies an unactivated Ubuntu runtime with identical binaries, four header replays and
+three startup negatives. The zero HIGH/CRITICAL distribution-selected scan does not
+close security acceptance: four CVEs retain HIGH ratings elsewhere and 13 SBOM findings
+remain. No full sprint is closed.
+
 These are ordered engineering phases, not date-based commitments. Extend/split as needed. Do not compress quality gates to meet arbitrary time limits.
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
