@@ -4,7 +4,48 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: requested Gemini environment slot
+## Current checkpoint: owned PostgreSQL crash recovery
+
+[Checkpoint73](73-postgresql-crash-recovery.md), based on6c3d872, extends the real
+installed process journeys with an owned persistent PostgreSQL crash/restart.
+Preserve the existing developer/shared test databases and current services.
+Implement before claiming results; run actual outage/reconnect/readback/replay/
+human-state/tenant/log-redaction checks. MG-099 is the next ready independent
+increment; image hardening and optional AI/review remain separate open work.
+This checkpoint is recorded by the commit containing this entry. Final native
+10727 exits0:both journeys pass387.53s, unchanged source hashes. Same API/worker
+and user session recover from actual owned PG kill/restart with fixed endpoint;
+safe503/readiness/liveness, committed evidence/audit/human state, actual replay
+and HTTP tenant denials pass. Owned processes/containers/volumes are removed.
+Final Linux48446 exits0:75 shared-process/forwarder regressions pass238.67s,
+image2ed565bf, source hashes verified inside and owned runner removed. It does
+not run the new Docker-controlled crash tests on Linux. Final full Python
+lint/format224, strict typing127 and all13 doctor/service checks pass. Corrected
+source scan24285 exits0:551 text files, zero findings. No new whole-backend/
+browser/build/capacity/remote CI or release pass is claimed. MG-099 still needs
+uncommitted DB crash, longer outage/disk/resource and native/live paths.
+Final handoff verifies247 document links,557 inventory paths, all final native/
+Linux source hashes and eight unchanged runtime/profile/CI/fixture/lock files.
+No owned recovery containers/volumes remain; original developer/shared-test
+container identities/pins persist. Nine final edited documents scan with zero
+secret findings. Staged sources must match these passing proof bytes.
+
+Native55596 fails on the existing taskkill10s cleanup bound before database
+fault; verified orphan tree is removed normally. Unchanged retry28205 exposes
+Docker dynamic-port reassignment, not a demonstrated application-pool defect.
+Correct only the lab's port publication; focused crash/restart reproduction
+passes10.43s. Native69977 ends1 pass/1 failure: NET-003 again hits taskkill10s
+before database fault. Raise only the test tree-command allowance to30s; retain
+all observed-exit and production lease/fence assertions. The final jobs above
+have finished; their handles are historical, not live work to restart.
+Linux64853 exits0:75 relevant existing process/forwarder/
+scenario/cleanup cases pass250.32s, image0a312503, owned container removed.
+Full functional collection is1156 plus2 separate capacity cases, not a new full
+execution. Source scan15119 passes551 files/zero findings before the helper
+correction. Earlier logs/proofs and the reproduced binding defect remain in
+checkpoint73. Image/security/release and every retained P1/P2 gate stay open.
+
+## Previous checkpoint: requested Gemini environment slot
 
 After checkpoint72 commit aa8152a, the user requests a local Gemini key entry.
 Inspect only this repository's .env in memory; preserve its existing entry and

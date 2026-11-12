@@ -42,6 +42,22 @@ pytestmark = pytest.mark.postgres
 def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
     sensor_env, tmp_path, fixture, expected_records, expected_rule, expected_matches
 ):
+    verify_installed_recovery(
+        sensor_env, tmp_path, fixture, expected_records, expected_rule, expected_matches
+    )
+
+
+def verify_installed_recovery(
+    sensor_env,
+    tmp_path,
+    fixture,
+    expected_records,
+    expected_rule,
+    expected_matches,
+    *,
+    database_outage=None,
+    database_port=None,
+):
     env = sensor_env
     source = prepare(env, fixture)
     prepare_cli_workspace(tmp_path, env.token)
@@ -51,7 +67,10 @@ def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
     assert re.fullmatch(r"mg_test_[a-f0-9]{32}", schema)
     assert target.drivername == "postgresql+psycopg" and not target.query
     assert target.database == target.username == "mediguard_test"
-    assert target.host in {"127.0.0.1", "localhost"} and target.port in {5432, 55432}
+    assert target.host in {"127.0.0.1", "localhost"}
+    assert target.port in {5432, 55432} or (
+        database_outage is not None and target.port == database_port and 1 <= database_port <= 65535
+    )
     settings = env.auth.settings
     assert settings.session_secret and settings.sensor_token_pepper
     child_env = {
@@ -436,6 +455,9 @@ def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
         )
         assert changed.status_code == 200
         human_version = changed.json()["resulting_version"]
+        if database_outage is not None:
+            database_outage(api, worker, worker_log, admin, incident.id, human_version, headers)
+            assert admitted_facts() == before and results() == original
         cookies = admin.cookies
         admin.close()
         stop_owned_process(worker, child_env)

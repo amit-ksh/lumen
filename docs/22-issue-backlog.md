@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+Database crash: [checkpoint73](73-postgresql-crash-recovery.md) extends MG-031/
+033/037/093/099 with two passing native installed journeys, actual owned PG
+kill/restart, automatic API/worker recovery and preserved human/evidence/tenant
+state. Final75-case Linux regression covers the shared process refactor; native
+Docker-controlled crash acceptance is separate. Remaining MG-099: uncommitted
+DB interruption, longer outage/disk/resource paths and native/live lifecycle.
+Image/release/retained P1/P2 gates stay open.
+
 Source candidate: [checkpoint72](72-minimal-zeek-source-candidate.md) builds new
 Zeek/Broker with SQLite3.51.3, corrects disabled-Spicy metadata/IGMP startup and
 passes strict header parity. Current scan drops critical findings to zero but

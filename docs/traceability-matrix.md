@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint73](73-postgresql-crash-recovery.md) extends FR-004/005/006/014/016/
+018/019, MG-031/033/037/093/099 and R-007/022/027. Two native installed journeys
+pass actual owned PG crash/restart, safe503/readiness/liveness, unchanged user
+cookie/human state, automatic API/worker recovery, original replay/evidence and
+foreign-tenant denials. Final75-case Linux gate covers the shared journey/helper;
+new crash cases run on native Windows. Broader DB/disk/native/release remain.
+
 [Checkpoint72](72-minimal-zeek-source-candidate.md) extends MG-030/060/064/065/107,
 TH-013 and R-029 with an actual corrected source-built candidate, exact component
 commits/binary hashes, four strict header replays, three startup negatives and

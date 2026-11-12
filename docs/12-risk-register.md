@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-007/022/027 evidence: [checkpoint73](73-postgresql-crash-recovery.md) passes two
+native installed journeys through a real owned PostgreSQL crash/restart, safe
+API unavailability, automatic worker/pool recovery and preserved human/session/
+evidence/tenant state. Corrected lab port publication and test tree termination
+retain production lease/fence assertions. These risks remain open for
+uncommitted DB/disk/longer outage/native/live and complete release acceptance.
+
 R-029 remains open after [checkpoint72](72-minimal-zeek-source-candidate.md): a
 separate source-built candidate removes Node and corrects embedded Broker SQLite
 and disabled-Spicy startup/provenance defects. Four header replays/three negatives

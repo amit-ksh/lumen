@@ -37,7 +37,7 @@ def stop_owned_process(process: subprocess.Popen[bytes], environment: dict[str, 
             env=environment,
             stdin=subprocess.DEVNULL,
             capture_output=True,
-            timeout=10,
+            timeout=30,
             check=False,
             creationflags=subprocess.CREATE_NO_WINDOW,
         )

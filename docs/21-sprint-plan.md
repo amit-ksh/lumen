@@ -25,6 +25,13 @@ builds a separate corrected minimal runtime and passes strict header parity.
 Fresh same-DB scan reports54 HIGH/0 CRITICAL; the release gate still fails.
 Active pins remain unchanged. No sprint is closed from this scoped assessment.
 
+Sprint3/6 recovery progress: [checkpoint73](73-postgresql-crash-recovery.md)
+passes two native installed journeys through a real owned PostgreSQL crash/
+restart and75 final Linux shared-process/forwarder regressions. Safe outage
+responses, automatic recovery and original human/evidence/session/tenant state
+are verified. Uncommitted DB/disk/longer outage/native/live and full release
+acceptance remain; this does not close an entire sprint.
+
 ## Sprint 0 - Discovery, repository audit and environment
 
 **Goal:** establish baseline and reproducible developer environment.

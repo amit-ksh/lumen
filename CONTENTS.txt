@@ -352,6 +352,7 @@ docs/69-forwarder-cli-process-recovery.md
 docs/70-api-worker-process-recovery.md
 docs/71-inflight-api-recovery-and-local-handoff.md
 docs/72-minimal-zeek-source-candidate.md
+docs/73-postgresql-crash-recovery.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -518,6 +519,7 @@ tests/integration/test_baseline_constraints.py
 tests/integration/test_baseline_history.py
 tests/integration/test_browser_wire_contracts.py
 tests/integration/test_connection_lifecycle.py
+tests/integration/test_database_recovery.py
 tests/integration/test_demo_seed.py
 tests/integration/test_detection_worker.py
 tests/integration/test_event_reads.py

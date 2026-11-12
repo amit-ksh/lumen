@@ -1,5 +1,13 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint73](73-postgresql-crash-recovery.md) passes two real native installed
+journeys through an owned PostgreSQL crash/restart, preserving committed facts,
+human investigation/session state, safe outage responses and automatic worker/
+pool recovery. Final shared-process/forwarder Linux regression passes75 cases.
+Fixed lab port identity and bounded Windows cleanup correct reproduced test
+defects; production leases/policies remain unchanged. MG-099 still needs
+uncommitted DB/disk/longer-outage/native paths; full release/P1/P2 scope remains.
+
 [Checkpoint72](72-minimal-zeek-source-candidate.md) builds and corrects a separate
 minimal Zeek candidate, preserving four strict header replays and three startup
 negatives. Fresh same-DB scans report original221 HIGH/8 CRITICAL versus

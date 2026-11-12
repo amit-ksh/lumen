@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint73](73-postgresql-crash-recovery.md) adds two host/Docker-owned
+database-crash cases to the functional backend gate. The exact PostgreSQL image
+must already exist; own labelled containers/volumes and fixed temporary loopback
+ports only. Native two-case acceptance and separate final75-case Linux process
+regression pass locally. A Linux test container without Docker control does not
+prove the new crash gate. Remote CI, full backend and release remain unverified.
+
 [Checkpoint72](72-minimal-zeek-source-candidate.md) records an unactivated
 source-built candidate with matching strict header behavior. Fresh paired scan:
 original221 HIGH/8 CRITICAL, candidate54 HIGH/0 CRITICAL; both gates fail. OS-only
