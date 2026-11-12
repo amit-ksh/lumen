@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint79](79-current-acceptance-refresh.md) extends MG-002/057/060/061/
+093/094/099 and NFR-007 with a reproduced capture-choice readiness failure,
+actual-response red/green controls and selected-policy preservation. Complete
+1182 backend/174 browser/21 resource cases pass with original rate/latency/disk
+checks;246 client/static/contracts/build/audits pass. No role/tenant/data/AI/
+capture boundary changes or broader release/retained-scope claim follows.
+
 [Checkpoint78](78-configured-local-startup.md) extends MG-002/099, R-024/026 and
 ADR-0011 with a reproduced false-ready failure, explicit WEB_ORIGIN port binding,
 bounded local service identity and fail-closed configuration. Real browser

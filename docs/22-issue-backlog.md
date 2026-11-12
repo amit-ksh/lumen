@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-002/057/060/061/093/094/099: [checkpoint79](79-current-acceptance-refresh.md)
+adds actual-response desktop/mobile capture-choice loading and stable paging,
+with1182 backend/174 browser/21 required resource cases,246 client tests and
+production/static acceptance. Existing quotas are enforced; the new fixture uses
+its own actor after a retained shared-budget failure. MG-107/064/065, remaining
+MG-099 and all retained feature/release commitments remain open.
+
 MG-002/099: [checkpoint78](78-configured-local-startup.md) fixes ignored WEB_ORIGIN and
 false-ready HTTP200-only checks. Local startup passes an explicit configured loopback
 port; doctor verifies bounded schema-health/HTML identity at that origin. Existing

@@ -9,6 +9,11 @@ audited administration. Full release acceptance and retained P1/P2 work remain
 open. See the [sprint status](docs/21-sprint-plan.md) and
 [implementation evidence](docs/implementation-state.md).
 
+Current local acceptance:1182 backend,174 desktop/mobile browser,21 isolated
+resource and246 client cases pass after a baseline loading correction. See
+[checkpoint79](docs/79-current-acceptance-refresh.md) for actual evidence and
+remaining release/retained-feature gates.
+
 ## Start here
 
 The supported local route is Windows/PowerShell with Docker Desktop's Linux

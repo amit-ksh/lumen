@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+Current evidence: [checkpoint79](79-current-acceptance-refresh.md) fixes an
+actual enabled-during-fetch baseline selector, retaining selected policy and
+explicit loading. Both real-response red/green controls and full1182 backend/
+174 browser/21 isolated resource cases pass. A new fixture initially exhausts
+the shared administrator quota; isolate its own actor without changing limits.
+No risk or release gate is closed merely by these local results.
+
 R-024/026 evidence: [checkpoint78](78-configured-local-startup.md) reproduces a
 false-ready doctor accepting another application on port3000, then binds local web
 startup/health checks to the configured WEB_ORIGIN. Actual browser sign-in, inventory,

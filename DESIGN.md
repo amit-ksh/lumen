@@ -4,7 +4,7 @@ Derived from the supplied Mediq reference and the user's pinned light-dashboard 
 
 ## Visual authority
 
-Warm white/very light sage canvas, white panels, dark green-black text, restrained green navigation/actions, amber uncertainty and muted red for material warning/error. Preserve light mode even when the OS requests dark. No clinical screens or green “all devices secure” state. Reference: `references/Mediq – UI Mockup & Design System.html`; active adaptation: `references/mediguard-dashboard.html` once CP4 lands. Preserve the original file for comparison.
+Warm white/very light sage canvas, white panels, dark green-black text, restrained green navigation/actions, amber uncertainty and muted red for material warning/error. Preserve light mode even when the OS requests dark. No clinical screens or green “all devices secure” state. Reference: `references/Mediq – UI Mockup & Design System.html`; active adaptation: `references/mediguard-dashboard.html`. Preserve the original file for comparison.
 
 ## Tokens
 
@@ -27,3 +27,7 @@ navigation or evidence cannot widen the viewport. Verify against the configured
 browser viewport width; an already expanded visual viewport can hide overflow.
 Investigation refreshes read the parent before remounting its evidence panels;
 avoid starting child requests that the parent loading state immediately cancels.
+
+Paged choices disable selection/navigation and announce loading until the requested
+page is ready. Retain the selected scope and its independent policy/editor while
+choice pages load; a placeholder is not evidence that no authorized choices exist.

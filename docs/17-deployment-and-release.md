@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint79](79-current-acceptance-refresh.md) refreshes complete local
+backend/browser/resource acceptance and the production web build after a real
+baseline loading correction. This supplies executable local evidence, not a
+release, deployment or independent assurance. Active Zeek pins, image/source/
+embedded/recipe assessment and all retained production/P1/P2 gates remain open.
+
 [Checkpoint67](67-zeek-security-update-candidate.md) supplies a separate patched
 Zeek candidate, strict header parity and159-component CycloneDX1.7 SBOM.
 Same-DB image gates still fail: original193 and candidate160 HIGH/CRITICAL

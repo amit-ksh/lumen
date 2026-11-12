@@ -1,5 +1,12 @@
 # Developer environment and verification
 
+[Checkpoint79](79-current-acceptance-refresh.md) records actual1182 backend/
+174 browser/21 resource and246 client passes, current static/contracts/build
+and locked dependency audits. Only the verified owned web tree is stopped for
+the production build; restored hidden launcher23256 serves configured3001.
+API8000/worker and original developer/test DB identities are preserved with no
+reset/migrate/seed. These are local results, not fresh-machine/remote release proof.
+
 [Checkpoint77](77-libpcap-source-remediation.md) documents a scoped native regression
 using an already-built local compiler image and fixed header-only input. It is not a
 fresh-machine installer or runtime promotion. The normal fixed-library package and

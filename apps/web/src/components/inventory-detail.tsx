@@ -50,6 +50,7 @@ export function BaselinePanel({
             Capture segment
             <select
               value={segment}
+              disabled={segments.isPending || segments.isFetching}
               onChange={(event) => setSegment(event.target.value)}
             >
               <option value="">Choose a capture segment</option>
@@ -66,11 +67,14 @@ export function BaselinePanel({
               ))}
             </select>
           </label>
+          {(segments.isPending || segments.isFetching) && (
+            <Loading text="Loading capture segments…" />
+          )}
           {segments.data?.next_cursor || cursors.length > 1 ? (
             <Pagination
               label="Baseline capture choices"
-              hasNext={!!segments.data?.next_cursor}
-              hasPrevious={cursors.length > 1}
+              hasNext={!segments.isFetching && !!segments.data?.next_cursor}
+              hasPrevious={!segments.isFetching && cursors.length > 1}
               next={() => setCursors([...cursors, segments.data!.next_cursor!])}
               previous={() => setCursors(cursors.slice(0, -1))}
             />

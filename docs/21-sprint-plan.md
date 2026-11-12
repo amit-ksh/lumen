@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Current local acceptance: [checkpoint79](79-current-acceptance-refresh.md)
+passes1182 full backend,174 desktop/mobile browser and21 required isolated
+resource cases after fixing baseline choice readiness. Original throughput/
+latency and actual ENOSPC controls pass; all production limits stay unchanged.
+Every retained P1/P2 and separate image/native/live/release gate remains open.
+
 Sprint 0/2 local startup: [checkpoint78](78-configured-local-startup.md) restores
 API/worker and configured web3001 while preserving the existing port3000 listener and
 database. The false-ready check is corrected; actual browser/CSRF/desktop-mobile
@@ -22,19 +28,19 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
 
-## Current evidence-based status (12 November 2026)
+## Current evidence-based status (13 November 2026)
 
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
-| 0 - Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
-| 1 - Domain/persistence | Schema0018, seed, contracts, network/sensor/manual investigation and workspace preference domains implemented; checkpoint70 passes1138 complete functional cases; separate capacity evidence remains checkpoint68 | Complete lifecycle/release acceptance; retained P1/P2 domains remain later |
-| 2 - Auth/inventory | Real login/inventory/static mappings/capture/sensor credential/user administration locally verified; checkpoint65 retains the full172-journey application regression | Complete combined lifecycle/release acceptance; later resource additions retain their own authorization gates |
-| 3 - Zeek/ingestion | Reviewed pipeline and sensor gap/recovery implemented; checkpoint71 verifies in-flight API rollback, original-batch retry, worker/CLI recovery and tenant/human-state preservation on native Windows and Linux | Payload authorization/image hardening, database outage and full native/live lifecycle acceptance |
-| 4 - Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots/grouping and baseline approval UI implemented; combined TCP approval/gap/human-recovery cases pass in checkpoint68 | Remaining native/scenario/lifecycle acceptance; finite ready Linux capacity repeated in checkpoint68 |
-| 5 - Dashboard/workflow | Light Hugeicons overview/events/alerts/incidents/manual investigations, baseline/identity/sensor/user/audit/settings administration and shared header locally verified; checkpoint65 passes172 real browser journeys with session lifecycle guards | Complete combined scenario/release acceptance |
-| 6 - Hardening/release | Boundary controls/scans, session availability, local encrypted restore and bounded polling verified; checkpoint71 adds real in-flight API/CLI recovery, final75-case Linux acceptance and restored service readiness; recorded Zeek security gate remains failed | Database/native resilience, managed/off-host recovery, image remediation and release acceptance |
-| 7 - AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
-| 8+ - Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
+| 0 - Audit/environment | Local checkpoints verified; checkpoint79 refreshes complete current gates and restored configured startup | True fresh-machine walkthrough and remote CI |
+| 1 - Domain/persistence | Schema0018, synthetic seed, typed contracts, network/sensor/manual investigation and workspace preferences implemented;1182 complete functional cases pass | Complete lifecycle/release acceptance; retained P1/P2 domains remain later |
+| 2 - Auth/inventory | Real login, inventory, mappings, capture/sensor credentials and user administration verified;174 current desktop/mobile browser cases pass | Remaining lifecycle/release acceptance; later resources retain their authorization gates |
+| 3 - Zeek/ingestion | Reviewed pipeline, native CLI/API/worker and committed/in-flight PG recovery pass in the complete current backend gate | Payload authorization/image hardening; longer outages, DB-disk/quarantine/backoff and remaining native/live paths |
+| 4 - Baselines/detections | Three network rules plus SYS-001, historical policy, event-time/grouping and real approval UI verified; repeated1000-record resource targets pass | Remaining native/live and broader scenario/lifecycle acceptance |
+| 5 - Dashboard/workflow | Real light Hugeicons overview/events/alerts/incidents, human workflow and baseline/identity/sensor/user/audit/settings administration verified;174 browser cases pass after baseline loading correction | Separate release and remaining retained features; no whole-application closure |
+| 6 - Hardening/release | Full1182 backend/174 browser/21 resource cases and246 client/static/build/dependency checks pass; actual spool ENOSPC and local encrypted restore evidence retained | Image/source/embedded/recipe remediation, broader resource/native recovery, managed/off-host DR and independent release |
+| 7 - AI | Retained implementation planned; enablement fails closed; repository Gemini slot reserved without provider use | Evidence bundle/adapter/claim/injection/review UX and provider/data/region/retention approval |
+| 8+ - Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/customer/production approval gates |
 
 These phases overlap by dependency. The table distinguishes implemented local increments from complete combined acceptance; it does not close a whole sprint from a backend checkpoint or mockup. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.
 

@@ -58,9 +58,17 @@ async function scope(page: Page, device: Device) {
     name: "Capture segment",
     exact: true,
   });
+  const optionValues = () =>
+    chooser
+      .locator("option")
+      .evaluateAll((options) =>
+        options.map((option) => option.getAttribute("value")),
+      );
   for (let pages = 0; pages < 12; pages++) {
     await expect(chooser).toBeVisible();
+    await expect(chooser).toBeEnabled();
     if (await chooser.locator(`option[value="${segment}"]`).count()) break;
+    const before = await optionValues();
     await page
       .getByRole("navigation", {
         name: "Baseline capture choices",
@@ -68,6 +76,13 @@ async function scope(page: Page, device: Device) {
       })
       .getByRole("button", { name: "Next page", exact: true })
       .click();
+    await expect
+      .poll(
+        async () =>
+          (await chooser.isEnabled()) &&
+          JSON.stringify(await optionValues()) !== JSON.stringify(before),
+      )
+      .toBe(true);
   }
   await chooser.selectOption(segment);
   await expect(
@@ -78,6 +93,111 @@ async function scope(page: Page, device: Device) {
 function policyPath(device: string, segment: string, revisions = false) {
   return `/api/v1/devices/${device}/baseline${revisions ? "/revisions" : ""}?capture_segment_id=${segment}`;
 }
+
+test("capture choices stay unavailable until each actual page response arrives", async ({
+  page,
+}, info) => {
+  await signIn(page, "admin");
+  const identity = await read(page, "/api/v1/auth/me");
+  const existing = await read(page, "/api/v1/capture-segments?limit=100");
+  for (let n = existing.items.length; n < 21; n++) {
+    const created = await page.request.post("/api/v1/capture-segments", {
+      headers: { Origin: origin, "X-CSRF-Token": identity.csrf_token },
+      data: {
+        slug: "loading-" + crypto.randomUUID(),
+        name: "Fictional delayed capture choice " + n,
+        capture_scope: "Synthetic choice pagination only; no live coverage.",
+      },
+    });
+    expect(created.status()).toBe(201);
+  }
+  const first = await read(page, "/api/v1/capture-segments?limit=20");
+  expect(first.next_cursor).toBeTruthy();
+  const second = await read(
+    page,
+    "/api/v1/capture-segments?limit=20&after=" +
+      encodeURIComponent(first.next_cursor),
+  );
+  expect(second.items.length).toBeGreaterThan(0);
+  let releaseFirst!: () => void, releaseNext!: () => void;
+  const firstGate = new Promise<void>((resolve) => (releaseFirst = resolve));
+  const nextGate = new Promise<void>((resolve) => (releaseNext = resolve));
+  const matches = (url: string, next: boolean) => {
+    const value = new URL(url);
+    return (
+      value.pathname === "/api/v1/capture-segments" &&
+      value.searchParams.get("limit") === "20" &&
+      value.searchParams.has("after") === next
+    );
+  };
+  const pattern = "**/api/v1/capture-segments?*";
+  await page.route(pattern, async (route) => {
+    const response = await route.fetch();
+    await (matches(route.request().url(), true) ? nextGate : firstGate);
+    await route.fulfill({ response });
+  });
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Baselines", exact: true })
+    .click();
+  const inventory = page.getByRole("combobox", {
+    name: "Device for baseline review",
+    exact: true,
+  });
+  await expect(inventory.locator("option").nth(1)).toBeAttached();
+  const firstRequest = page.waitForRequest((r) => matches(r.url(), false));
+  const firstResponse = page.waitForResponse((r) => matches(r.url(), false));
+  let nextResponse: ReturnType<Page["waitForResponse"]> | undefined;
+  const chooser = page.getByRole("combobox", {
+    name: "Capture segment",
+    exact: true,
+  });
+  try {
+    await inventory.selectOption({ index: 1 });
+    await firstRequest;
+    await expect(chooser).toBeDisabled();
+    await expect(
+      page
+        .getByRole("status", { name: "" })
+        .filter({ hasText: "Loading capture segments" }),
+    ).toBeVisible();
+    releaseFirst();
+    await firstResponse;
+    await expect(chooser).toBeEnabled();
+    await chooser.selectOption(first.items[0].id);
+    const nextRequest = page.waitForRequest((r) => matches(r.url(), true));
+    nextResponse = page.waitForResponse((r) => matches(r.url(), true));
+    await page
+      .getByRole("navigation", {
+        name: "Baseline capture choices",
+        exact: true,
+      })
+      .getByRole("button", { name: "Next page", exact: true })
+      .click();
+    await nextRequest;
+    await expect(chooser).toBeDisabled();
+    await expect(chooser).toHaveValue(first.items[0].id);
+    await page.screenshot({
+      path: `artifacts/checkpoint79-capture-loading-${info.project.name}.png`,
+    });
+    releaseNext();
+    await nextResponse;
+    await expect(chooser).toBeEnabled();
+    await chooser.selectOption(second.items[0].id);
+    await expect(
+      page.getByText("Status at last successful check", { exact: true }),
+    ).toBeVisible();
+    await page.screenshot({
+      path: `artifacts/checkpoint79-capture-loaded-${info.project.name}.png`,
+    });
+  } finally {
+    releaseFirst();
+    releaseNext();
+    await firstResponse;
+    await nextResponse;
+    await page.unroute(pattern);
+  }
+});
 async function openDraft(page: Page) {
   await page
     .getByRole("button", { name: "Draft baseline approval", exact: true })

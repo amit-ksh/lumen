@@ -8,7 +8,9 @@ Professional, calm and operational. Use clean neutral canvas, restrained securit
 
 ## Navigation
 
-Overview · Devices · Sensors · Alerts · Incidents · Baselines · Audit · Settings (admin only).
+Overview · Devices · Sensors · Capture segments · Alerts · Incidents · Baselines.
+Administrators additionally use Users, Audit and Settings; analyst/admin roles
+have Network events. Server authorization remains authoritative.
 
 ## Overview
 
@@ -37,7 +39,9 @@ The actual analyst workspace is implemented and verified incrementally in
 exact event filters, alert evidence/NET-003 witnesses, reverse case membership
 and human investigation actions use authorized contracts. Mapping/sensor/user
 administration is implemented in checkpoints 55-57; audit is implemented in
-checkpoint 59 with acceptance in state. Persistent settings remain required.
+checkpoint 59 with acceptance in state. Persistent allowlisted settings and the
+minimal all-role workspace header are implemented in checkpoint61; full retained
+configuration/release commitments remain in the roadmap.
 Backend implementation alone does not complete a UI. The baseline
 publish/retire screen is implemented under [checkpoint 54](54-baseline-approval-workspace.md);
 its current acceptance evidence is recorded in state.
@@ -89,7 +93,8 @@ and identifies the workspace/account. Current-version access changes, no-op
 permissions and revocation retain server semantics. Self changes hide the old
 workspace and revalidate. Other-user revocation reports the limited operation
 acknowledgement, not a session count or permanent ban. Audit APIs are implemented
-under checkpoint 58; persistent allowlisted settings APIs/UI remain required.
+under checkpoint58 and persistent allowlisted settings APIs/UI under checkpoints
+60/61. Broader retained configuration features keep their own gates.
 
 The actual audit workspace is implemented under
 [checkpoint 59](59-audit-workspace.md), with final acceptance in state. Admin-only
@@ -101,3 +106,9 @@ invalid, incomplete and unavailable remain distinct. Local checks cannot exclude
 privileged consistent rewrites or verify later appends. Failed reads hide prior
 records/results; current session epochs clear pending/late responses. Existing
 light Hugeicons, semantic headers, mobile scroll containment and safe text remain.
+
+Baseline capture choices explicitly disable during initial/page refresh and
+announce loading. Keep the selected scope and policy/editor mounted while its
+independent choice list loads. A placeholder must not look like a verified empty
+list. Desktop/mobile actual-response regression and current acceptance belong in
+[checkpoint79](79-current-acceptance-refresh.md).

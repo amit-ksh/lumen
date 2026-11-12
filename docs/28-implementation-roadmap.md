@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint79](79-current-acceptance-refresh.md) corrects baseline choices that
+remain enabled during fetch, preserving scope/policy while explicit loading is
+shown. Complete current backend1182, browser174 and isolated resource21 cases
+pass with original workload/limits. Local acceptance is refreshed; image/source/
+recipe, broader native/live/release and every retained P1/P2 item remain required.
+
 [Checkpoint78](78-configured-local-startup.md) restores correct local startup on
 WEB_ORIGIN3001 without touching the existing3000 listener or resetting data.
 Configured-port and bounded identity checks fix reproduced false readiness; real browser

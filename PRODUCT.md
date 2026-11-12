@@ -24,7 +24,7 @@ The full feature ledger is [roadmap](docs/28-implementation-roadmap.md). AGENTS.
 
 ## Brand commitments and evidence
 
-User explicitly requests a light dashboard, large icons and use of the references folder. The supplied Mediq HTML supplies neutral/green surfaces, soft controls and readable typography; its patient-care content is not product truth for MediGuard. The supplied video is a visual reference only. There is no customer evidence, certification or measured application performance yet.
+User explicitly requests a light dashboard, large icons and use of the references folder. The supplied Mediq HTML supplies neutral/green surfaces, soft controls and readable typography; its patient-care content is not product truth for MediGuard. The supplied video is a visual reference only. There is no customer evidence or certification. Finite synthetic performance measurements are recorded in the implementation state; they are not a production SLA.
 
 ## Assumptions
 

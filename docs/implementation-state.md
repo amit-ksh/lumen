@@ -1,10 +1,87 @@
 # Implementation state and continuation handoff
 
-Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
+Updated: 13 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: configured local startup and correct readiness
+## Completed checkpoint: baseline capture readiness and current acceptance
+
+[Checkpoint79](79-current-acceptance-refresh.md), after9098651, passes complete
+backend1182 (4 required resource deselected), current desktop/mobile browser174
+and separate required resource21 cases. Backend39616 is terminal0 in4180.81s;
+JUnit confirms zero errors/failures/skips and source hashes unchanged. Initial
+browser72633 passes169/fails3 on mobile baseline choices. Actual-response red
+56277 fails both projects on enabled loading controls; shared BaselinePanel now
+disables busy choice/page controls, announces loading and retains selected policy.
+Green36269 passes both. A first full rerun37177 has34 pass/140 failures because
+new fixture writes exhaust its shared setup administrator's unchanged quota;
+move only that setup to its own signed-in case actor, preserving every limit.
+Corrected full browser82147 passes174 in9.5m, no retries/skips, unchanged source
+hashes and owned API/schema/web cleanup. Desktop/mobile loading/ready images
+are retained and viewed. All original baseline cases now pass.
+
+Resource37433 passes21 in133.79s:17 catalogue, two original1000-record benchmarks
+and two actual4MiB tmpfs ENOSPC/CLI recovery cases. Five hashes match inside/after;
+owned runner removed. Pipeline23.699/21.724 records/s; max conservative post-commit
+3.313/3.496s, meeting unchanged>=20/<=5 bounds. No competing heavy agent job runs
+during measurement. This finite ready Linux/four-worker profile is not native
+capture throughput or a production SLA. Prefix checkpoint79-resource-
+9a47b2d8a6644591a983d1c94ae1daac. Full image/release/P1/P2 scope stays open.
+
+Web lint/types,246 client cases, formats,61-operation API/browser drift, final
+case types and locked Python/Node vulnerability audits pass. One initial client
+print-summary hits CP1252 after saved successful exit; later UTF-8/ASCII summaries
+and actual complete counters preserve the result. Build88534 exits0 in25.71s;
+only verified owned web2360/tree/listener19656 is stopped. Restored hidden web
+launcher23256 serves3001; API8000/worker28664 and original developer/test DBs
+are preserved without reset/recreate/migrate/seed. PID identities are historical
+records to verify before any later stop, not permission to kill reused PIDs.
+
+One-time heartbeat resume-mediguard-implementation fires03:49 IST on13 November;
+its continuation observes the original backend completion and carries the next
+gates forward. The fulfilled one-time automation is deleted through the app.
+The full application goal stays active. Next: publish the separately qualified
+checkpoint80 c-ares artifacts below; MG-107/064/065 source/component/recipe,
+remaining MG-099 and every retained feature/release gate remain required.
+This checkpoint is recorded by the commit containing this entry.
+
+Final handoff:338 local links,569 generated inventory paths, eight unchanged
+active pins/CI/fixtures/locks and three Zeek patch hashes pass. All13 doctor/
+service checks pass;563 source text files scan with zero findings. Current raw
+bytes match309 backend/389 browser/five resource execution-bound source hashes.
+
+Independent MG-107 source preparation is in ignored checkpoint80 artifacts,
+without tracked code/config/fixture changes. Public c-ares1.34.9 commit
+bc91829cce983a35ec01f5dbc05465858a3df469 has one commit/26 trees/zero blobs;
+317 hash-checked compiler/license/API-documentation files exclude upstream tests,
+captures and archives. Preserve the initial proof-name overwrite-guard failure
+and Werror build failure. An equivalent explicit IPv6 key guard builds with
+warnings fatal; offline native version/address/thread/channel lifecycle controls
+preserve308 prior exports and reject NDEBUG. Normally packaged candidate
+8a6b5b3abd42b79043e4e198558bd4674dac0f1e8c90010d73b7e059e6ca5e00
+passes existing four strict header replays/three startup negatives, retaining
+the three Zeek/Broker/BinPAC hashes and11-analyzer allowlist. No DNS queries,
+wire-message tests or payload probe are run. checkpoint80-cares-source-complete-
+proof.json, checkpoint80-cares-typed-key-proof.json, checkpoint80-cares-typed-
+build-proof.json, checkpoint80-cares-final-regression-proof.json and checkpoint80-
+runtime-qualification.json are the actual local evidence, not committed release
+acceptance. Final source4bb5a5d3 additionally checks explicit-key/datatype
+equivalence across every published field-key table over65,536 record-type values;
+native and packaged probes pass, including actual NDEBUG rejection. Latest
+checkpoint80-final-packaged-probe-proof.json binds that source; earlier narrower
+native proofs are historical. Paired scanner28447 is terminal0: both selected
+HIGH/CRITICAL gates zero, but105-component SBOM retains13 findings/four CVEs with
+other-vendor HIGH ratings. Exact same-DB source is zeek-security-scan-
+fad68110536b475da8c81b0e08e6ced4/execution-summary.json. Generated review is
+checkpoint80-cares-review-final.json; source patch and final C test are under
+ignored artifacts, with checkpoint80-draft.md ready for maintained publication.
+Module-presence probes confirm working Perl core but unavailable Archive::Tar;
+nsenter2.41.3 remains and no exploit/namespace action runs. Full independent
+component/build/release assessment remains; active runtime pins stay unchanged.
+Finish checkpoint79 acceptance before its checkpoint commit, then carry this
+separate candidate increment forward without losing its failed build evidence.
+
+## Previous checkpoint: configured local startup and correct readiness
 
 [Checkpoint78](78-configured-local-startup.md), based on 0f3beef, reproduces the
 old doctor exiting0/ready while configured web3001 is absent and another page

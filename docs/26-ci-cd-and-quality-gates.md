@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint79](79-current-acceptance-refresh.md) executes the complete current
+functional backend1182, real desktop/mobile browser174 and separate required
+resource21 gates locally. The new actual-response loading regression enters
+the existing browser command; no retry, timeout, rate limit or workload target
+is weakened. Client246/static/contracts/build and dependency audits pass. These
+results do not prove remote CI, clean-machine or full release acceptance.
+
 [Checkpoint78](78-configured-local-startup.md) adds local configured-origin and
 actual-loopback health regressions to the existing functional pytest gate. It preserves
 the required resource/Zeek gates. API/browser contracts, Python and web static checks,
