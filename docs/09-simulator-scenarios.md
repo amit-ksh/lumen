@@ -42,6 +42,14 @@ or new payload class is exercised.
 
 ## Installed API and worker process lifecycle
 
+[Checkpoint71](71-inflight-api-recovery-and-local-handoff.md) extends the same
+SCN-002/004/007 installed journeys with an API crash during observed uncommitted
+receipt insertion. No partial event, receipt, job, source clock or audit advance
+survives. Ordinary CLI retry retains its original pending batch identity, then
+the original lease/evidence/human/tenant assertions continue. Final Linux passes
+75 relevant cases; native acceptance combines 11 initial and two corrected CLI
+passes. This does not qualify database restart/loss, live capture or release.
+
 [Checkpoint70](70-api-worker-process-recovery.md) adds SCN-002/004/007 journeys
 with the actual installed API, worker and CLI as separate OS processes. An API
 restart preserves committed admission facts and the real user session. A worker

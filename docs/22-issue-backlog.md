@@ -1,5 +1,16 @@
 # 22 — Implementation Issue Backlog
 
+In-flight API recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
+extends MG-031/033/035/037/091/093/099 with actual uncommitted admission rollback,
+original pending-batch retry, preserved sessions/evidence/human state and tenant
+negatives. Native acceptance combines 11 initial passes and two corrected CLI
+passes; final Linux passes all 75 relevant cases. Current collection is 1140
+functional plus two capacity cases; the last complete backend execution remains
+checkpoint70's 1138 passes. Windows ACL startup allowance and the cleanup race
+are corrected without changing production behavior. Local setup/service and
+selective Zeek source preparation evidence is recorded. Next: MG-107/064 source
+build, MG-099 database/native resilience and remaining release/P1/P2 commitments.
+
 API/worker process acceptance: [checkpoint70](70-api-worker-process-recovery.md)
 passes the complete1138 functional cases on Windows and186 relevant Linux cases,
 including actual installed API/worker/CLI recovery, real lease expiry, original

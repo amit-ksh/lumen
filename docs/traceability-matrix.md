@@ -1,5 +1,14 @@
 # Traceability Matrix
 
+In-flight API recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
+and test_process_recovery.py extend FR-004/005/006/014/016/018/019,
+MG-031/033/035/037/091/093/099 and R-007/022/027. Actual receipt-insert blocking,
+owned API crash, PostgreSQL disconnect and rollback precede original-batch retry.
+Existing real lease expiry, consequences, human disposition and tenant checks
+remain. Native acceptance is 11 initial plus two corrected CLI passes; final
+Linux passes 75 relevant cases. README/docs29 cover local handoff. No new complete
+backend/browser/capacity/release or full-feature acceptance is inferred.
+
 API/worker process recovery: [checkpoint70](70-api-worker-process-recovery.md)
 and test_process_recovery.py extend FR-004/005/006/014/016/018/019, MG-031/033/
 035/037/091/093/094 and R-007/022/027. Initial installed-process NET-001/NET-003

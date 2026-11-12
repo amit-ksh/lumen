@@ -1,5 +1,15 @@
 # Implementation roadmap and retained feature ledger
 
+In-flight API recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
+adds observed mid-transaction rollback and exact original-batch retry to the
+installed process journeys. All 13 scoped native cases have passing executions
+across the initial/corrected runs; final Linux passes 75 relevant cases. This is
+not a new whole-backend, browser, capacity or release gate. Setup guidance and
+existing services are verified without reset or reseed. Selected pinned source
+text prepares MG-107; no image build/security acceptance or pin change exists.
+Database/native resilience, independent release work and the entire retained
+P1/P2 ledger remain required.
+
 API/worker process acceptance: [checkpoint70](70-api-worker-process-recovery.md)
 passes the complete1138 functional cases on Windows and186 relevant Linux cases,
 including actual installed API/worker/CLI recovery, real lease expiry, original

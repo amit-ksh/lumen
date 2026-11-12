@@ -350,6 +350,7 @@ docs/67-zeek-security-update-candidate.md
 docs/68-combined-tcp-scenarios.md
 docs/69-forwarder-cli-process-recovery.md
 docs/70-api-worker-process-recovery.md
+docs/71-inflight-api-recovery-and-local-handoff.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -542,6 +543,7 @@ tests/integration/test_static_identity.py
 tests/integration/test_workspace_constraints.py
 tests/integration/test_workspace_settings.py
 tests/integration/window_support.py
+tests/test_process_support.py
 tests/test_secret_filter.py
 tests/test_zeek_profile.py
 tsconfig.client-tests.json

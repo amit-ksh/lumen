@@ -1,12 +1,98 @@
-# MediGuard — Codex Implementation Pack
+# MediGuard
 
-> Version 1.0 · Prepared 4 November 2026 · Product direction: agentless network monitoring
+Agentless network monitoring and human investigation, using synthetic network metadata.
 
-This pack is the planning and implementation source of truth for MediGuard. It defines the product boundary, MVP, architecture, environment, contracts, detection logic, security/privacy controls, compliance applicability, sprint phases, issues and architecture decisions.
+The local application includes a light Hugeicons dashboard, role-based login,
+inventory and static mappings, sensor administration, historical baselines,
+deterministic detections, original alert evidence, human investigations and
+audited administration. Full release acceptance and retained P1/P2 work remain
+open. See the [sprint status](docs/21-sprint-plan.md) and
+[implementation evidence](docs/implementation-state.md).
 
 ## Start here
 
-Local commands now exist: `python scripts/mg.py --help`, `python scripts/mg.py doctor`, `python scripts/mg.py infra-up`, then `python scripts/mg.py api`, `python scripts/mg.py worker-follow` and `python scripts/mg.py web` in separate terminals after the documented migrations/seed. See the [verified environment guide](docs/29-environment-verification.md) for exact pins/setup and pending capabilities. Preview the [light dashboard mockup](references/mediguard-dashboard.html); its [verification record](docs/30-ui-reference-review.md) distinguishes design behavior from application readiness.
+The supported local route is Windows/PowerShell with Docker Desktop's Linux
+engine. Pins: Node 24.22.2, pnpm 10.33.4, Python 3.13.18 and uv 0.13.7. PostgreSQL 18.6
+is digest-pinned in Compose. Frozen installs supply the application and test
+dependencies; no medical hardware, cloud account or OpenAI key is required.
+
+For this existing workstation, first run the doctor and open
+http://127.0.0.1:3000. Do not launch duplicate services. For a fresh checkout,
+install Git, Docker Desktop, the pinned Node/pnpm and a Python bootstrap
+interpreter, then run:
+
+```powershell
+Set-Location D:\personal\apps\mediguard
+python -m pip install --target .tools/uv uv==0.13.7
+pnpm install --frozen-lockfile
+.tools/uv/bin/uv.exe sync --locked --all-packages
+.venv/Scripts/python.exe scripts/bootstrap_env.py
+.venv/Scripts/python.exe scripts/mg.py infra-up
+.venv/Scripts/python.exe scripts/mg.py db-migrate
+.venv/Scripts/python.exe scripts/mg.py seed-demo
+```
+
+Skip the uv installation if it already exists. On an existing running checkout,
+stop API/worker before explicit migration and restart them afterwards. Bootstrap
+preserves existing configuration; seed is idempotent and preserves operator
+changes. Read the generated admin/analyst/viewer passwords privately in
+data/generated/local-demo/credentials.json. Tenant: synthetic-lab. Keep that file
+and .env out of Git and shared logs. Keep AI_ENABLED=false; never use credentials
+from another repository or global credential stores.
+
+Start each service in a separate terminal at the repository root:
+
+```powershell
+.venv/Scripts/python.exe scripts/mg.py api
+.venv/Scripts/python.exe scripts/mg.py worker-follow
+.venv/Scripts/python.exe scripts/mg.py web
+```
+
+Web: http://127.0.0.1:3000. API: http://127.0.0.1:8000. The continuous worker
+processes queued detections and sensor timers. Verify readiness, then send the
+reviewed synthetic metadata fixtures while the services run:
+
+```powershell
+.venv/Scripts/python.exe scripts/doctor.py --services
+.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-normal
+.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-new-peer
+.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-failures
+```
+
+These inputs are hand-authored metadata, not device traffic. Normal baseline
+configuration determines the investigative signals. Replaying preserves original
+identities. The [maintained environment guide](docs/29-environment-verification.md)
+has dependency audits, troubleshooting, exact capacity instructions and limits.
+
+## Run checks locally
+
+```powershell
+.venv/Scripts/python.exe scripts/mg.py infra-test-up
+pnpm exec playwright install chromium
+.venv/Scripts/python.exe scripts/mg.py test-db
+pnpm test:client
+pnpm test:ui
+pnpm test:app
+.venv/Scripts/python.exe scripts/mg.py lint
+pnpm format:check
+pnpm api:check
+pnpm build
+```
+
+test-db requires the separate mediguard_test database on loopback port 55432 and
+owns random schemas. It preserves the developer database on port 5432. test:ui checks the
+reference/transport UI; test:app runs real authenticated API/PostgreSQL/browser
+journeys with Axe accessibility checks and separate services. The complete
+functional gate takes tens of minutes; it excludes the separately required
+[pinned Linux capacity gate](docs/65-synthetic-pipeline-capacity.md). Ordinary
+test can skip unavailable PostgreSQL, so use test-db for acceptance.
+
+Next work includes remaining native/resilience/release acceptance, Zeek image
+security remediation and the full retained feature ledger. Zeek capture/payload,
+external AI and production enablement keep their existing gates. A healthy local
+demo is not production or regulatory acceptance.
+
+## Project records
 
 Current execution record: [repository audit](docs/27-repository-audit-and-plan.md), [dependency roadmap and full feature ledger](docs/28-implementation-roadmap.md), and [implementation state](docs/implementation-state.md). The supplied pack started without application code; completion claims require recorded runtime evidence. The active MediGuard mockup will be separate from the preserved Mediq reference.
 
@@ -85,7 +171,8 @@ Full workflow/scenario/capacity/release and the retained feature ledger remain o
 [Normalized event metadata](docs/48-normalized-event-read-api.md) now has
 analyst/admin-only list/detail with exact counters/timestamps, historical identity
 and bounded scoped pagination. Viewer cannot read raw metadata. Alert/incident
-evidence, manual/human workflow and the full investigation UI remain required.
+evidence and the manual human workflow are integrated in the analyst workspace;
+complete combined lifecycle/release acceptance remains required.
 
 `python scripts/mg.py zeek-verify` runs the [header-only Zeek exercise](docs/41-zeek-header-verification.md), with an exact image/profile, generated inputs and native metadata fixtures. `zeek-replay` is its alias; it does not ingest events or accept an external PCAP/interface. Payload-probe authorization and the failed image vulnerability scan remain gates; live/PCAP source registration stays disabled. These checks do not establish runtime release readiness.
 

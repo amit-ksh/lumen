@@ -77,7 +77,8 @@ def tcp_pipeline(sensor_env, tcp_ingestion_ack):
         response = await call_next(request)
         if request.url.path == "/api/v1/ingest/zeek/connections" and not release.is_set():
             committed.set()
-            assert await asyncio.to_thread(release.wait, 30), "owned_ack_gate_not_released"
+            # Native ACL verification can outlast a client retry while this test holds the ACK.
+            assert await asyncio.to_thread(release.wait, 300), "owned_ack_gate_not_released"
         return response
 
     listener = socket.socket()
@@ -677,7 +678,7 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
     try:
         release.clear()
         first = start()
-        assert committed.wait(30), "cli_did_not_reach_committed_ack_gate"
+        assert committed.wait(180), "cli_did_not_reach_committed_ack_gate"
         assert first.poll() is None
         directory = (
             tmp_path / "data/generated/forwarder" / ("metadata-v1-" + fixture + "-canonical")
@@ -708,13 +709,13 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
                 == 0
             )
         contender = start()
-        assert contender.wait(timeout=15) == 1
+        assert contender.wait(timeout=180) == 1
         assert first.poll() is None and store.load() == pending
         stop_owned_process(first, child_env)
         assert store.load() == pending
         release.set()
         recovered = start()
-        assert recovered.wait(timeout=45) == 0
+        assert recovered.wait(timeout=180) == 0
         completed = store.load()
         assert completed.pending is None and completed.line_index == expected_records
         assert completed.completion_id is not None and completed.source.id == pending.source.id
@@ -736,14 +737,14 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
                 )
             ) == {batch_id}
         restarted = start()
-        assert restarted.wait(timeout=45) == 0
+        assert restarted.wait(timeout=180) == 0
         assert settled_snapshot() == original
         with socket.socket() as other_origin:
             other_origin.bind(("127.0.0.1", 0))
             other_origin.listen(1)
             other_origin.settimeout(0.1)
             wrong_origin = start(port=other_origin.getsockname()[1])
-            assert wrong_origin.wait(timeout=15) == 1
+            assert wrong_origin.wait(timeout=180) == 1
             assert store.load() == completed
             with pytest.raises(TimeoutError):
                 other_origin.accept()
@@ -756,7 +757,7 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
             path, ("".join(json.dumps(row) + "\n" for row in content)).encode(), max_bytes=2_097_152
         )
         replayed = start()
-        assert replayed.wait(timeout=45) == 0
+        assert replayed.wait(timeout=180) == 0
         rotated = store.load()
         assert rotated.generation != completed.generation
         assert rotated.completion_id == completed.completion_id

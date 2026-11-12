@@ -22,7 +22,7 @@ from mediguard_api.detection.models import (
     RuleTask,
 )
 from mediguard_api.detection.temporal_models import SourceWindowClock
-from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
+from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
 from mediguard_api.sources.models import SourceCompletion
 from mediguard_forwarder.state import Store
 from sqlalchemy import func, inspect, select, text
@@ -59,9 +59,9 @@ def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
         "APP_ENV": "test",
         "AI_ENABLED": "false",
         "PYTHONUNBUFFERED": "1",
-        "DATABASE_URL": target.set(query={"options": "-csearch_path=" + schema}).render_as_string(
-            hide_password=False
-        ),
+        "DATABASE_URL": target.set(
+            query={"options": "-csearch_path=" + schema, "application_name": schema}
+        ).render_as_string(hide_password=False),
         "SESSION_SECRET": settings.session_secret.get_secret_value(),
         "SENSOR_TOKEN_PEPPER": settings.sensor_token_pepper.get_secret_value(),
         "SESSION_COOKIE_SECURE": "false",
@@ -141,8 +141,8 @@ def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
         clients.append(client)
         return client
 
-    def cli():
-        process, log = launch(
+    def start_cli():
+        return launch(
             "forwarder",
             [
                 "-m",
@@ -153,7 +153,10 @@ def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
                 str(port),
             ],
         )
-        assert process.wait(timeout=60) == 0, "owned_forwarder_did_not_complete"
+
+    def cli():
+        process, log = start_cli()
+        assert process.wait(timeout=180) == 0, "owned_forwarder_did_not_complete"
         assert json.loads(log.read_text()) == {
             "status": "complete",
             "synthetic_only": True,
@@ -251,10 +254,81 @@ def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
         assert login.status_code == 200
         headers = {"Origin": ORIGIN, "X-CSRF-Token": login.json()["csrf_token"]}
         private_values.extend((login.json()["csrf_token"], admin.cookies.get(COOKIE)))
+        with transaction(env.auth.engine) as blocker:
+            # Hold receipt insertion after real event writes, before the admission commits.
+            blocker.execute(text("LOCK TABLE ingest_results IN SHARE MODE"))
+            blocker_pid = blocker.scalar(text("SELECT pg_backend_pid()"))
+            interrupted_cli, _ = start_cli()
+
+            def admission_blocked():
+                assert api.poll() is None and interrupted_cli.poll() is None
+                with transaction(env.auth.engine) as observer:
+                    queries = observer.scalars(
+                        text(
+                            "SELECT query FROM pg_stat_activity "
+                            "WHERE datname = current_database() AND application_name = :owner "
+                            "AND backend_xid IS NOT NULL AND state = 'active' "
+                            "AND :blocker = ANY(pg_blocking_pids(pid))"
+                        ),
+                        {"owner": schema, "blocker": blocker_pid},
+                    ).all()
+                if not queries:
+                    return False
+                assert len(queries) == 1
+                assert queries[0].startswith("INSERT INTO ingest_results ")
+                return True
+
+            # Windows private-file ACL checks run before the first send on a loaded host.
+            wait_until(
+                admission_blocked, "owned_api_not_blocked_during_receipt_insert", seconds=180
+            )
+            store = Store(
+                tmp_path / "data/generated/forwarder" / ("metadata-v1-" + fixture + "-canonical")
+            )
+            pending = store.load()
+            assert pending.pending is not None and pending.line_index == pending.offset == 0
+            assert pending.completion_id is None
+            assert len(pending.pending.entries) == expected_records
+            with transaction(env.auth.engine) as observer:
+                head = observer.get(AuditHead, env.auth.scope.tenant_id)
+                original_head = (head.last_sequence, head.last_hash)
+            stop_owned_process(api, child_env)
+            stop_owned_process(interrupted_cli, child_env)
+            assert store.load() == pending
+
+        def disconnected():
+            # PostgreSQL can observe the dead client only after the held statement unblocks.
+            with transaction(env.auth.engine) as observer:
+                return (
+                    observer.scalar(
+                        text(
+                            "SELECT count(*) FROM pg_stat_activity "
+                            "WHERE datname = current_database() AND application_name = :owner"
+                        ),
+                        {"owner": schema},
+                    )
+                    == 0
+                )
+
+        wait_until(disconnected, "interrupted_api_connections_not_released")
+        with transaction(env.auth.engine) as observer:
+            for model in (NetworkEvent, IngestBatch, IngestResult, EvaluationJob):
+                query = (
+                    select(func.count())
+                    .select_from(model)
+                    .where(model.tenant_id == env.auth.scope.tenant_id)
+                )
+                if model is EvaluationJob:
+                    query = query.where(EvaluationJob.kind == "event_ingested")
+                assert observer.scalar(query) == 0
+            head = observer.get(AuditHead, env.auth.scope.tenant_id)
+            assert (head.last_sequence, head.last_hash) == original_head
+            assert verify_chain(observer, env.auth.scope).valid
+        assert one(SourceWindowClock) is None
+        api, _ = start_api(port)
+        assert admin.get("/api/v1/auth/me").status_code == 200
         cli()
-        store = Store(
-            tmp_path / "data/generated/forwarder" / ("metadata-v1-" + fixture + "-canonical")
-        )
+        assert one(IngestBatch).batch_key == pending.pending.batch_id
         complete = store.load()
         assert complete.completion_id is not None and complete.line_index == expected_records
         before = admitted_facts()

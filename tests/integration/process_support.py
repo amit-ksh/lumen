@@ -41,7 +41,10 @@ def stop_owned_process(process: subprocess.Popen[bytes], environment: dict[str, 
             check=False,
             creationflags=subprocess.CREATE_NO_WINDOW,
         )
-        assert result.returncode == 0, "owned_process_tree_did_not_stop"
+        # A transport failure can finish the CLI between poll and taskkill.
+        assert result.returncode == 0 or process.poll() is not None, (
+            "owned_process_tree_did_not_stop"
+        )
     else:
         process.kill()
     process.wait(timeout=10)

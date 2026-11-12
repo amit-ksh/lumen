@@ -149,10 +149,14 @@ pnpm api:check
 pnpm build
 ```
 
-The complete functional backend gate passes1138 cases in44m46s, including all11
-TCP/process cases ([checkpoint70](70-api-worker-process-recovery.md)). Current
-collection is1138 functional/2 capacity out of1140. A separate local Linux image
-passes186 recovery/forwarder/worker/session/tenant/human-workflow cases in6m46s.
+The last complete functional backend gate passes 1138 cases in 44m46s, including
+all 11 then-current TCP/process cases ([checkpoint70](70-api-worker-process-recovery.md)).
+Current collection is 1140 functional/2 capacity out of 1142. Current scoped
+[checkpoint71](71-inflight-api-recovery-and-local-handoff.md) passes 75 relevant
+Linux recovery/forwarder cases in 3m21s. Native Windows has 11 passes in the initial
+run and two corrected CLI passes in 14m45s after reproducing setup timeouts.
+This is composed scoped acceptance, not a new complete functional gate. Host
+load and Windows private-file permission verification affect test runtime.
 Ordinary test may skip PostgreSQL without test configuration; test-db requires
 it. Do not interpret a skipped database run as complete acceptance.
 

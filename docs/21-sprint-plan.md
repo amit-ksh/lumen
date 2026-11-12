@@ -4,17 +4,17 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 
 [Implementation roadmap](28-implementation-roadmap.md) supplies dependency/exit gates, missing issues and the full retained P1/P2 feature ledger. [State](implementation-state.md) records actual completion. A minimal local restore rehearsal precedes P0 release; full configurable retention/recovery remains P1. Durable evaluation and historical configuration are prerequisites for rules, not later hardening.
 
-## Current evidence-based status (11 November 2026)
+## Current evidence-based status (12 November 2026)
 
 | Sprint | Status | Remaining acceptance |
 |---|---|---|
 | 0 - Audit/environment | Local checkpoints verified | True fresh-machine walkthrough and remote CI |
 | 1 - Domain/persistence | Schema0018, seed, contracts, network/sensor/manual investigation and workspace preference domains implemented; checkpoint70 passes1138 complete functional cases; separate capacity evidence remains checkpoint68 | Complete lifecycle/release acceptance; retained P1/P2 domains remain later |
 | 2 - Auth/inventory | Real login/inventory/static mappings/capture/sensor credential/user administration locally verified; checkpoint65 retains the full172-journey application regression | Complete combined lifecycle/release acceptance; later resource additions retain their own authorization gates |
-| 3 - Zeek/ingestion | Reviewed pipeline and sensor gap/recovery implemented; checkpoint70 passes11 TCP/process cases within1138 Windows and186 relevant Linux checks, including API/session and killed-worker lease recovery | Payload authorization/image hardening, in-flight API/DB outage and full native/live lifecycle acceptance |
+| 3 - Zeek/ingestion | Reviewed pipeline and sensor gap/recovery implemented; checkpoint71 verifies in-flight API rollback, original-batch retry, worker/CLI recovery and tenant/human-state preservation on native Windows and Linux | Payload authorization/image hardening, database outage and full native/live lifecycle acceptance |
 | 4 - Baselines/detections | Three network rules plus durable SYS-001, historical policy, late snapshots/grouping and baseline approval UI implemented; combined TCP approval/gap/human-recovery cases pass in checkpoint68 | Remaining native/scenario/lifecycle acceptance; finite ready Linux capacity repeated in checkpoint68 |
 | 5 - Dashboard/workflow | Light Hugeicons overview/events/alerts/incidents/manual investigations, baseline/identity/sensor/user/audit/settings administration and shared header locally verified; checkpoint65 passes172 real browser journeys with session lifecycle guards | Complete combined scenario/release acceptance |
-| 6 - Hardening/release | Boundary controls/scans, session availability, local encrypted restore and bounded polling verified; checkpoint70 passes full backend/process recovery and restores existing services safely; checkpoint67 Zeek scan remains failed | Remaining in-flight/native resilience, managed/off-host recovery, image remediation and release acceptance |
+| 6 - Hardening/release | Boundary controls/scans, session availability, local encrypted restore and bounded polling verified; checkpoint71 adds real in-flight API/CLI recovery, final75-case Linux acceptance and restored service readiness; recorded Zeek security gate remains failed | Database/native resilience, managed/off-host recovery, image remediation and release acceptance |
 | 7 - AI | Planned; unsupported enablement now fails closed in every environment ([checkpoint 49](49-ai-credential-boundary.md)) | Repository-supplied credential and evidence/egress/provider/injection/review gates |
 | 8+ - Enrichment/enterprise | Full retained scope planned | Specific dependencies, boundary/production approval gates |
 

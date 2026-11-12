@@ -1,10 +1,66 @@
 # Implementation state and continuation handoff
 
-Updated: 11 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
+Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: installed API and worker process recovery
+## Current checkpoint: in-flight API recovery and local handoff
+
+[Checkpoint 71](71-inflight-api-recovery-and-local-handoff.md) extends the existing
+NET-001/NET-003 installed process journeys to kill the API during an observed,
+uncommitted receipt insertion. Test correction and Linux acceptance are recorded;
+native TCP/process 52238 exits 1 with 11 passes and two pre-send CLI setup failures
+in 1799.41s. Corrected native CLI gate 68901 exits 0: both cases pass in 885.24s,
+seven unrelated cases deselected. Every one of the 13 scoped native cases has a
+passing execution. This is composed acceptance, not a new all-green monolithic
+or complete backend run. The earlier interrupted
+1969/69994 handles are missing and have no terminal logs, so they are not reused
+or counted as passes.
+
+Actual Linux retry 5022 exits 0: 75 passed in 238.90s. Final-source Linux 72222
+exits 0: all 75 pass in 200.60s, image 4a52fc11, with all four final source hashes
+verified inside the owned nonroot/read-only/capability-free container before
+pytest; it is removed. Exact LF source bytes still match. Initial runner
+path error ran no tests and stays recorded. Native setup exposes a real cleanup
+race when the CLI exits between poll and taskkill; the helper now accepts only
+an observed exit, with two positive/negative unit cases. Slow Windows ACL startup
+gets a bounded 180s allowance; existing CLI cases use that same setup/exit bound
+and a 300s test-only ACK hold. Retain every rollback/identity/actual 30s lease
+assertion and original production HTTP/worker behavior. One formatting wrap
+changes after the first launch, with equal AST; final Linux uses current bytes.
+Static checks pass: 223 lint/format files, 127 strict typing sources including
+the helper and current OpenAPI. Collection is 1140 functional plus
+2 capacity, not a 1140-test execution. Source scan passes 544 text files with zero
+findings; 246 client cases passed before the environment gap. README quickstart,
+11 PowerShell blocks and handoff relative links are verified.
+
+Resume inspection finds existing databases/native services stopped, Docker live.
+Verify names/labels/pins and start only existing MediGuard containers, then verify
+developer schema 0018/51 tables and restore hidden API 24972/worker 21296/web 13212.
+All three endpoints return 200; checkpoint71-services-4a4aa8b42dc24070b384b80eb468891d.json.
+No manual reset/recreation/migration/seed/credential change. Disposable test tmpfs
+is not persistent; row equality across the stop is not asserted. Other services
+are left alone. Final handoff doctor passes all 13 checks. Final source scan
+passes 544 text files with zero findings; inflight-api-final-source-secrets.log.
+All changed document links resolve, evidence prefixes are unique, and the
+generated inventory has 550 paths. Staged test bytes equal the passing final
+Linux proof; private configuration stays ignored. This checkpoint is recorded
+by the commit containing this entry.
+Product/schema/rules/dependencies/UI/capture/provider
+behavior is unchanged; external AI stays disabled.
+
+MG-107 preparation verifies 2248 selected upstream compiler/script/manual text
+files (24,062,958 bytes), every blob hash, and both relative symlink targets.
+Ten build text files and 13 dependency tree metadata sets are bound separately.
+No capture/archive/corpus or dependency source blobs are fetched. Flat Git-blob
+cache resolves the first Windows source-tree path-guard failure; main CMake
+templates are included. No runnable source checkout/image/build/parity/SBOM/
+re-scan pass exists. Runtime pins and failed security gate stay unchanged.
+
+Next MG-107/064 source build and remaining MG-099/031/033/037 database/native
+resilience; full release and P1/P2 commitments remain. Goal active.
+
+## Previous checkpoint: installed API and worker process recovery
 
 [Checkpoint70](70-api-worker-process-recovery.md), based on c7fb66c, is recorded by
 the commit containing this entry. Two actual installed API/worker/CLI journeys

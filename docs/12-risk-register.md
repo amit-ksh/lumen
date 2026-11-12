@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+In-flight recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
+extends R-007/022/027 evidence with actual API interruption before admission
+commit, rollback, exact original-batch retry and preserved human/tenant state.
+Native acceptance combines 11 initial and two corrected CLI passes; final Linux
+passes 75 cases. Bounded native setup observations accommodate verified ACL
+latency without changing production retry/worker policies. These risks remain
+open for database loss/restart, full native/live lifecycle and release assurance.
+R-029 remains open: source acquisition is not a built or security-passed image.
+
 API/worker process recovery: [checkpoint70](70-api-worker-process-recovery.md)
 and test_process_recovery.py extend FR-004/005/006/014/016/018/019, MG-031/033/
 035/037/091/093/094 and R-007/022/027. Initial installed-process NET-001/NET-003
