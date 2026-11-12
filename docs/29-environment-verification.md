@@ -159,7 +159,7 @@ pnpm build
 
 The last complete functional backend gate passes 1138 cases in 44m46s, including
 all 11 then-current TCP/process cases ([checkpoint70](70-api-worker-process-recovery.md)).
-Current collection is 1156 functional/2 capacity out of 1158. Prior scoped
+Current collection is 1158 functional/2 capacity out of 1160. Prior scoped
 [checkpoint71](71-inflight-api-recovery-and-local-handoff.md) passes 75 relevant
 Linux recovery/forwarder cases in 3m21s. Native Windows has 11 passes in the initial
 run and two corrected CLI passes in 14m45s after reproducing setup timeouts.
@@ -183,7 +183,7 @@ For a quicker real TCP/replay check:
 .tools/uv/bin/uv.exe run --locked --all-packages pytest tests/integration/test_forwarder_tcp.py --require-postgres -q
 ```
 
-The [database-crash journeys](73-postgresql-crash-recovery.md) run on the host
+The [database-crash journeys](74-inflight-postgresql-recovery.md) run on the host
 with Docker available and the exact Compose PostgreSQL image already present:
 
 ```powershell
@@ -195,6 +195,11 @@ ports, fault only those owned containers, and remove only their own resources.
 They preserve the developer/shared test databases. A required run fails when
 Docker is unavailable. Linux regression containers without Docker control run
 the existing process journeys separately; they do not prove this crash gate.
+The current four native committed/in-flight combinations pass in12m58s;
+75 shared-process/forwarder Linux regressions pass separately in4m04s. The
+in-flight cases require actual CLI retry failure/pending retention, zero partial
+admission, unchanged audit and same-API/session original-batch retry. These are
+scoped checks, not a new full backend/browser/capacity/release run.
 
 Run the capacity image/owned-DB recipe in
 [checkpoint65](65-synthetic-pipeline-capacity.md) separately without concurrent

@@ -1,5 +1,12 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint74](74-inflight-postgresql-recovery.md) passes all four native
+committed/in-flight database combinations and75 shared Linux regressions. The
+real CLI exhausts retry safely, retains the original pending batch/backoff,
+and the same API/session recovers after verified zero partial admission/audit
+advance. Exact batch retry, lease/evidence/human/tenant checks remain. MG-099
+longer outage/disk/resource/native/live and full image/release/P1/P2 scope remain.
+
 [Checkpoint73](73-postgresql-crash-recovery.md) passes two real native installed
 journeys through an owned PostgreSQL crash/restart, preserving committed facts,
 human investigation/session state, safe outage responses and automatic worker/

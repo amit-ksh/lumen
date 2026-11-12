@@ -32,6 +32,12 @@ responses, automatic recovery and original human/evidence/session/tenant state
 are verified. Uncommitted DB/disk/longer outage/native/live and full release
 acceptance remain; this does not close an entire sprint.
 
+Sprint3/6 in-flight recovery: [checkpoint74](74-inflight-postgresql-recovery.md)
+passes four native committed/in-flight combinations and75 shared Linux
+regressions. Actual CLI failure/pending retention, zero partial admission and
+same-API/session retry are verified. Longer outage/disk/resource/native/live
+and complete release remain; the full retained scope is unchanged.
+
 ## Sprint 0 - Discovery, repository audit and environment
 
 **Goal:** establish baseline and reproducible developer environment.

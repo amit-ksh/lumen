@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint74](74-inflight-postgresql-recovery.md) extends FR-004/005/006/014/
+016/018/019, MG-031/033/037/093/099 and R-007/022/027. Actual PG loss during
+receipt insertion yields safe CLI non-success, original pending/backoff and no
+partial event/receipt/job/audit/clock advance. Four native combinations pass
+same-API/session retry plus existing lease/evidence/human/tenant checks;75 shared
+Linux regressions pass separately. Broader disk/outage/native/release remain.
+
 [Checkpoint73](73-postgresql-crash-recovery.md) extends FR-004/005/006/014/016/
 018/019, MG-031/033/037/093/099 and R-007/022/027. Two native installed journeys
 pass actual owned PG crash/restart, safe503/readiness/liveness, unchanged user

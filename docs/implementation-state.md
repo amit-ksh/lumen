@@ -4,7 +4,44 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: owned PostgreSQL crash recovery
+## Current checkpoint: PostgreSQL loss during uncommitted ingestion
+
+[Checkpoint74](74-inflight-postgresql-recovery.md), based onbf94d21, extends the
+owned database/process lab at the actual receipt-insert boundary. Prove no ACK
+or partial admission, retained original pending state, same-API/session recovery
+and exact retry after persisted backoff. Preserve the committed crash/human/
+evidence/lease/tenant journeys and every product boundary. Implementation and
+actual verification follow below; the earlier committed-point pass alone does
+not establish this new mid-transaction gate. Next MG-099/031/033/037; image/release and
+retained optional AI/P1/P2 gates remain separate open work.
+Actual installed SQLAlchemy2.1.8 invalidation/transaction-close code is inspected
+before discarding the dead test observer session. Initial lint catches one101-
+column expected-output literal; wrap only that literal. Final Ruff check/format
+passes224 files; strict typing127 passes. Six scoped process cases collect;
+full functional collection is1158 plus2 separate capacity cases, not execution.
+Native96240 exits0:all four committed/in-flight combinations pass778.93s. Actual
+CLI retry exhaustion exits1 with safe non-success, retained original pending
+batch/checkpoint and persisted backoff; PG recovery shows zero partial admission,
+unchanged valid audit head, same API/user session and exact original-batch retry.
+Keep real lease/fence, deterministic evidence, human state, second committed DB
+crash, replay/tenant/log checks. All owned resources are removed. Exact native
+source bytes remain unchanged during the run. This checkpoint is recorded by
+the commit containing this entry.
+Linux7910 exits0:75 shared-process/forwarder cases pass244.10s, image40403234,
+owned runner removed. Source scan37111 exits0:552 text files, zero findings.
+Read the distinct inflight-database logs/proofs before resuming; retain checkpoint73
+proofs and do not restart work merely because output observation expires.
+The jobs above are now finished; their handles are historical. No new complete
+backend/browser/build/capacity/remote CI/release pass is claimed. MG-099 longer
+outage/disk/resource/native/live, image hardening, optional AI and full retained
+P1/P2 work remain. The full application goal stays active; external AI stays off.
+Final handoff verifies257 document links,558 inventory paths, exact current
+native/Linux source hashes and eight unchanged runtime/profile/CI/fixture/lock
+files. No owned recovery resources remain; original developer/shared-test DB
+identities/pins persist. Ten final documents scan with zero secret findings.
+Staged test bytes must match the passing final native proof before commit.
+
+## Previous checkpoint: owned PostgreSQL crash recovery
 
 [Checkpoint73](73-postgresql-crash-recovery.md), based on6c3d872, extends the real
 installed process journeys with an owned persistent PostgreSQL crash/restart.

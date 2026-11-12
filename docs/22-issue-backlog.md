@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+In-flight DB loss: [checkpoint74](74-inflight-postgresql-recovery.md) extends
+MG-031/033/037/093/099:four native combinations pass, including real receipt-
+insert interruption, actual CLI non-success, pending/backoff retention, zero
+partial admission/audit advance and same-API/session exact batch retry. Final75
+shared Linux regressions pass. Longer outage/disk/resource/native/live and all
+image/release/retained P1/P2 gates remain open.
+
 Database crash: [checkpoint73](73-postgresql-crash-recovery.md) extends MG-031/
 033/037/093/099 with two passing native installed journeys, actual owned PG
 kill/restart, automatic API/worker recovery and preserved human/evidence/tenant

@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint74](74-inflight-postgresql-recovery.md) expands the owned database
+gate to four committed/in-flight combinations. Native4 pass778.93s; final
+Linux75 shared-process regressions pass244.10s. Real retry exhaustion, retained
+pending/backoff, zero partial admission and same-API/session retry are required.
+The Linux runner covers legacy/shared behavior, not Docker-controlled crash
+cases. Remote CI, complete backend/browser/capacity and release remain open.
+
 [Checkpoint73](73-postgresql-crash-recovery.md) adds two host/Docker-owned
 database-crash cases to the functional backend gate. The exact PostgreSQL image
 must already exist; own labelled containers/volumes and fixed temporary loopback

@@ -24,6 +24,7 @@ from mediguard_api.detection.models import (
 from mediguard_api.detection.temporal_models import SourceWindowClock
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
 from mediguard_api.sources.models import SourceCompletion
+from mediguard_forwarder.errors import Retryable
 from mediguard_forwarder.state import Store
 from sqlalchemy import func, inspect, select, text
 
@@ -57,6 +58,7 @@ def verify_installed_recovery(
     *,
     database_outage=None,
     database_port=None,
+    admission_outage=None,
 ):
     env = sensor_env
     source = prepare(env, fixture)
@@ -277,7 +279,7 @@ def verify_installed_recovery(
             # Hold receipt insertion after real event writes, before the admission commits.
             blocker.execute(text("LOCK TABLE ingest_results IN SHARE MODE"))
             blocker_pid = blocker.scalar(text("SELECT pg_backend_pid()"))
-            interrupted_cli, _ = start_cli()
+            interrupted_cli, interrupted_log = start_cli()
 
             def admission_blocked():
                 assert api.poll() is None and interrupted_cli.poll() is None
@@ -311,9 +313,28 @@ def verify_installed_recovery(
             with transaction(env.auth.engine) as observer:
                 head = observer.get(AuditHead, env.auth.scope.tenant_id)
                 original_head = (head.last_sequence, head.last_hash)
-            stop_owned_process(api, child_env)
+            if admission_outage is None:
+                stop_owned_process(api, child_env)
+            else:
+                crash, _ = admission_outage
+                crash()
+                assert api.poll() is None
+                # The real crash ended the lock transaction; discard its dead observer socket.
+                blocker.invalidate()
+                assert admin.get("/health/live").status_code == 200
+                assert admin.get("/health/ready").status_code == 503
+                assert interrupted_cli.wait(timeout=180) == 1
+                assert interrupted_log.read_text() in {
+                    "error: service_unavailable\n"
+                    "checkpoint_retained: true; external_ai: disabled\n",
+                    "error: transport_unknown\ncheckpoint_retained: true; external_ai: disabled\n",
+                }
             stop_owned_process(interrupted_cli, child_env)
             assert store.load() == pending
+
+        if admission_outage is not None:
+            _, restart = admission_outage
+            restart()
 
         def disconnected():
             # PostgreSQL can observe the dead client only after the held statement unblocks.
@@ -344,7 +365,24 @@ def verify_installed_recovery(
             assert (head.last_sequence, head.last_hash) == original_head
             assert verify_chain(observer, env.auth.scope).valid
         assert one(SourceWindowClock) is None
-        api, _ = start_api(port)
+        if admission_outage is None:
+            api, _ = start_api(port)
+        else:
+            assert api.poll() is None
+            wait_until(
+                lambda: admin.get("/health/ready").status_code == 200,
+                "same_api_not_ready_after_uncommitted_database_crash",
+            )
+
+            def backoff_released():
+                try:
+                    store.retry_ready(origin)
+                except Retryable as error:
+                    assert error.code == "backoff_active"
+                    return False
+                return True
+
+            wait_until(backoff_released, "persisted_forwarder_backoff_not_elapsed", seconds=30)
         assert admin.get("/api/v1/auth/me").status_code == 200
         cli()
         assert one(IngestBatch).batch_key == pending.pending.batch_id

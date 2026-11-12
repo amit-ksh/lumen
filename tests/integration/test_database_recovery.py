@@ -185,8 +185,16 @@ def database_lab(request, monkeypatch):
     ("fixture", "expected_records", "expected_rule", "expected_matches"),
     [("new-peer", 1, "NET-001", 1), ("failures", 6, "NET-003", 2)],
 )
+@pytest.mark.parametrize("interrupt_admission", [True, False], ids=["inflight", "committed"])
 def test_postgres_crash_preserves_installed_pipeline_and_human_state(
-    database_lab, sensor_env, tmp_path, fixture, expected_records, expected_rule, expected_matches
+    database_lab,
+    sensor_env,
+    tmp_path,
+    fixture,
+    expected_records,
+    expected_rule,
+    expected_matches,
+    interrupt_admission,
 ):
     port, crash, restart = database_lab
 
@@ -251,4 +259,5 @@ def test_postgres_crash_preserves_installed_pipeline_and_human_state(
         expected_matches,
         database_outage=outage,
         database_port=port,
+        admission_outage=(crash, restart) if interrupt_admission else None,
     )

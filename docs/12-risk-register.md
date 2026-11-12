@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-007/022/027 evidence: [checkpoint74](74-inflight-postgresql-recovery.md) adds
+actual database loss while receipt insertion is uncommitted. Four native cases
+pass real CLI failure/pending retention, zero partial admission, unchanged valid
+audit and same-API/session exact retry, followed by the original evidence/human/
+tenant checks. Longer outage/disk/resource/native/live and full release remain
+open; passing these cases does not establish absence of data-loss risks.
+
 R-007/022/027 evidence: [checkpoint73](73-postgresql-crash-recovery.md) passes two
 native installed journeys through a real owned PostgreSQL crash/restart, safe
 API unavailability, automatic worker/pool recovery and preserved human/session/
