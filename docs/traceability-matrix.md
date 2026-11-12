@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint78](78-configured-local-startup.md) extends MG-002/099, R-024/026 and
+ADR-0011 with a reproduced false-ready failure, explicit WEB_ORIGIN port binding,
+bounded local service identity and fail-closed configuration. Real browser
+auth/inventory/CSRF/sign-out and desktop/mobile Axe checks pass;
+credentials/database/other listener are preserved. Product features, API schemas,
+external AI and full release gates remain unchanged.
+
 [Checkpoint77](77-libpcap-source-remediation.md) extends MG-030/060/064/065/107, TH-013
 and R-029 with exact upstream compiler-text provenance, packaging-only patch, 95
 preserved public exports, eight invalid-BPF checks, header-filter/ABI and

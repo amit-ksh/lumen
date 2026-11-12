@@ -213,6 +213,15 @@ def main() -> int:
         "test-e2e": [["pnpm", "test:ui"]],
         "test-app": [[uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.app_e2e"]],
     }
+    if args.task == "web":
+        try:
+            from mediguard_api.settings import local_settings
+
+            port = local_settings(ROOT).development_web_port
+        except (ImportError, OSError, ValueError):
+            print("error: local_web_configuration_invalid")
+            return 1
+        commands["web"] = [["pnpm", "dev", "--port", str(port)]]
     for command in commands[args.task]:
         executable = shutil.which(command[0])
         if executable is None:

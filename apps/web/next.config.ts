@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  devIndicators: false,
   distDir: process.env.MEDIGUARD_E2E === "true" ? ".next/e2e" : ".next",
   async rewrites() {
     return [

@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint 0/2 local startup: [checkpoint78](78-configured-local-startup.md) restores
+API/worker and configured web3001 while preserving the existing port3000 listener and
+database. The false-ready check is corrected; actual browser/CSRF/desktop-mobile
+accessibility, settings, typing and production build pass. Fresh-machine/remote CI, full
+application acceptance and all retained P1/P2 remain open.
+
 Sprint 3/6 dependency progress: [checkpoint77](77-libpcap-source-remediation.md)
 verifies a pinned libpcap source fix, native safety/ABI regression and normal packaged
 runtime replacement. Four Zeek header replays and three startup negatives preserve

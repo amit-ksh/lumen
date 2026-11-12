@@ -120,7 +120,14 @@ Run each of these in a separate terminal at the repository root:
 .venv/Scripts/python.exe scripts/mg.py web
 ```
 
-Web http://127.0.0.1:3000; API http://127.0.0.1:8000; developer DB loopback5432.
+Web uses WEB_ORIGIN from .env: fresh default http://127.0.0.1:3000, currently
+http://127.0.0.1:3001 on this workstation to preserve another listener. Choose a
+free HTTP loopback port1024..65535 before starting services. The web task binds
+that port explicitly; a conflict fails rather than selecting another origin.
+Restart owned API/worker/web after changing the origin so CSRF and browser
+requests agree. API remains http://127.0.0.1:8000; developer DB loopback5432.
+Direct pnpm dev uses Next defaults; use the maintained mg.py web task with a
+custom WEB_ORIGIN. See [configured startup](78-configured-local-startup.md).
 Check actual health/schema/toolchain with:
 
 ```powershell

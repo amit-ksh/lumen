@@ -4,7 +4,56 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: fixed-source libpcap runtime
+## Current checkpoint: configured local startup and correct readiness
+
+[Checkpoint78](78-configured-local-startup.md), based on 0f3beef, reproduces the
+old doctor exiting0/ready while configured web3001 is absent and another page
+serves3000. The repository .env lacked WEB_ORIGIN; append3001 without changing
+any original bytes or exposing credentials. Original developer DB identity,
+schema0018/51 tables and private credential bundle are preserved; stopped test
+DB remains untouched. Start only missing API/worker, then hidden web via mg.py.
+Use typed inherited Settings/root-file authority, validated HTTP loopback port,
+explicit Next port and bounded expected schema-health/branded HTML. No proxy
+fault is inferred from the probe; local probes explicitly bypass proxies.
+Twenty red tests fail; initial focused64 pass. Strict typing catches three
+errors in two tools, corrected through an object-typed health document and the
+existing Pydantic config-inheritance pattern. Final focused66 pass39.44s,
+including inherited AI-off/redaction; final local wire/config24 pass1.89s.
+Full Python lint/format passes226 files; strict workspace typing passes127.
+Current functional collection1182 plus4 resource cases is not full execution.
+Web lint/types, API/browser drift (61 browser operations), Next formatting and
+production build pass. One output-summary driver fails CP1252 after successful
+lint/types; keep those results and finish remaining checks with UTF-8 output.
+Pnpm CLI emits embedded Node22 engine warning; actual pnpm child Node24.22.2 is
+verified through existing Volta, with no global tool replacement.
+Two real Chromium journeys pass existing synthetic admin sign-in, overview,
+inventory, configured-origin422 versus3000-origin403 for invalid empty writes,
+sign-out and unchanged private bundle. No successful inventory/case write is
+requested; normal auth/session/audit writes occur. Desktop1440/mobile390 Axe
+reports zero violations. Visual review removes the Next development badge that
+covered a mobile control; final screenshots confirm the overlay is gone.
+Only owned web launcher18320 is stopped for the build, avoiding shared .next
+cache conflict. Taskkill reports already-exited wrapper races; actual launcher/
+listener termination is verified without further kills. API/worker/DB/other
+port3000 remain. Restored web launcher2360 serves3001 after build; all13 doctor
+checks pass. API/worker launchers13192/28664 are historical identities to verify,
+not permission to kill a currently reused PID. Current origin is3001; API8000.
+Actual duplicate web start on3001 fails EADDRINUSE and preserves the working
+listener. Full source scan passes562 text files with zero findings. Handoff
+verifies314 local links,568 inventory paths, eight unchanged active runtime/
+profile/CI/fixture/lock files, three Zeek patch hashes and17 final changed files
+with zero findings. Five current reviewed source hashes match; these are
+post-verification records, not additional before/after execution attestations.
+Current correct API/web checks pass and the existing3000 page is rejected.
+No schema/API/
+dependency-lock/Zeek/fixture/CI or provider enablement changes. Next: full current
+integration/browser/resource refresh as appropriate, MG-107/064/065 source/image/
+embedded/build assessment, MG-099 native/live resilience and full retained P1/P2.
+The stopped disposable DB can be started normally when integration requires it;
+that is routine authorized work, not a user/external approval gate.
+This checkpoint is recorded by the commit containing this entry.
+
+## Previous checkpoint: fixed-source libpcap runtime
 
 [Checkpoint77](77-libpcap-source-remediation.md), based on fa44c96, builds the
 verified upstream libpcap 1.10.7 commit from 215 hash-checked UTF-8 compiler files

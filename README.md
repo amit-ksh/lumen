@@ -16,8 +16,9 @@ engine. Pins: Node 24.22.2, pnpm 10.33.4, Python 3.13.18 and uv 0.13.7. PostgreS
 is digest-pinned in Compose. Frozen installs supply the application and test
 dependencies; no medical hardware, cloud account or OpenAI key is required.
 
-For this existing workstation, first run the doctor and open
-http://127.0.0.1:3000. Do not launch duplicate services. For a fresh checkout,
+For this existing workstation, first run the doctor and open the WEB_ORIGIN
+configured in .env, currently http://127.0.0.1:3001. Do not launch duplicate
+services or stop another project's listener. For a fresh checkout,
 install Git, Docker Desktop, the pinned Node/pnpm and a Python bootstrap
 interpreter, then run:
 
@@ -48,7 +49,9 @@ Start each service in a separate terminal at the repository root:
 .venv/Scripts/python.exe scripts/mg.py web
 ```
 
-Web: http://127.0.0.1:3000. API: http://127.0.0.1:8000. The continuous worker
+The web task uses WEB_ORIGIN (fresh default http://127.0.0.1:3000); choose a free
+HTTP loopback port before startup. It fails on a port conflict instead of moving
+to another origin. API: http://127.0.0.1:8000. The continuous worker
 processes queued detections and sensor timers. Verify readiness, then send the
 reviewed synthetic metadata fixtures while the services run:
 

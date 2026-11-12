@@ -1,5 +1,13 @@
 # 12 — Risk Register
 
+R-024/026 evidence: [checkpoint78](78-configured-local-startup.md) reproduces a
+false-ready doctor accepting another application on port3000, then binds local web
+startup/health checks to the configured WEB_ORIGIN. Actual browser sign-in, inventory,
+configured-origin acceptance, other-origin rejection and sign-out pass with zero
+desktop/mobile Axe violations. This workstation is restored on3001 without resetting
+data or touching the other listener. Full security/release and retained feature gates
+remain open.
+
 R-029 remains open after [checkpoint77](77-libpcap-source-remediation.md): fixed
 upstream libpcap 1.10.7 compiles offline, preserves 95 prior public exports and passes
 eight invalid-program, header-filter and ABI checks. A normal package replaces the old

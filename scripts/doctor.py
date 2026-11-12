@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 from urllib.error import URLError
-from urllib.request import urlopen
+from urllib.request import ProxyHandler, build_opener
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -29,6 +29,28 @@ def check(command: list[str], expected: str | None = None) -> bool:
     except (OSError, subprocess.TimeoutExpired):
         return False
     return result.returncode == 0 and (expected is None or expected in result.stdout)
+
+
+def service_ready(url: str, *, web: bool = False) -> bool:
+    try:
+        with build_opener(ProxyHandler({})).open(url, timeout=5) as response:
+            if response.status != 200 or response.geturl() != url:
+                return False
+            body = response.read(262_145)
+            if len(body) > 262_144:
+                return False
+            if web:
+                return (
+                    response.headers.get_content_type() == "text/html"
+                    and b"<title>MediGuard" in body
+                )
+            health: object = json.loads(body)
+            return response.headers.get_content_type() == "application/json" and health == {
+                "status": "ok",
+                "stage": "schema",
+            }
+    except (OSError, URLError, ValueError):
+        return False
 
 
 def main() -> int:
@@ -52,16 +74,20 @@ def main() -> int:
         "javascript_lock": (ROOT / "pnpm-lock.yaml").exists(),
     }
     if args.services:
+        try:
+            from mediguard_api.settings import local_settings
+
+            settings = local_settings(ROOT)
+            _ = settings.development_web_port
+        except (ImportError, OSError, ValueError):
+            print("error: local_web_configuration_invalid")
+            return 1
         for name, url in {
             "api_live": "http://127.0.0.1:8000/health/live",
             "api_ready_schema": "http://127.0.0.1:8000/health/ready",
-            "web": "http://127.0.0.1:3000",
+            "web": settings.web_origin,
         }.items():
-            try:
-                with urlopen(url, timeout=5) as response:
-                    checks[name] = response.status == 200
-            except (OSError, URLError):
-                checks[name] = False
+            checks[name] = service_ready(url, web=name == "web")
     for name, passed in checks.items():
         print(f"{name}: {'pass' if passed else 'fail'}")
     print("stage: foundation")

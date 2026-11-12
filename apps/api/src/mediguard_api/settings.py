@@ -1,6 +1,7 @@
 """Fail-closed configuration for the local bootstrap surface."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -27,6 +28,20 @@ class Settings(BaseSettings):
         default_factory=lambda: ["127.0.0.1", "localhost"], min_length=1, max_length=10
     )
     session_ttl_seconds: int = Field(default=1800, ge=60, le=28_800)
+
+    @property
+    def development_web_port(self) -> int:
+        origin = urlsplit(self.web_origin)
+        port = origin.port or 80
+        if (
+            origin.scheme != "http"
+            or origin.hostname not in {"127.0.0.1", "localhost"}
+            or not 1024 <= port <= 65535
+        ):
+            raise ValueError(
+                "Local web tasks require an HTTP loopback WEB_ORIGIN on port 1024..65535"
+            )
+        return port
 
     @model_validator(mode="after")
     def validate_boundaries(self) -> "Settings":
@@ -76,3 +91,10 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def local_settings(root: Path) -> Settings:
+    class LocalSettings(Settings):
+        model_config = SettingsConfigDict(env_file=root / ".env")
+
+    return LocalSettings()

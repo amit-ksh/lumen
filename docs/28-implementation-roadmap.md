@@ -1,5 +1,12 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint78](78-configured-local-startup.md) restores correct local startup on
+WEB_ORIGIN3001 without touching the existing3000 listener or resetting data.
+Configured-port and bounded identity checks fix reproduced false readiness; real browser
+auth/CSRF/inventory/accessibility, static/contracts and production build pass.
+Image/source assessment, full integration/resource/release refresh and every retained
+P1/P2 commitment remain open.
+
 [Checkpoint77](77-libpcap-source-remediation.md) implements a pinned upstream libpcap
 source fix in a separate normally packaged runtime. Native safety/ABI checks preserve
 prior public exports; strict header parity retains the original Zeek binaries.

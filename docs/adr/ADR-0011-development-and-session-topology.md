@@ -16,4 +16,12 @@ Audit append and domain mutations share a transaction. Serialize the tenant chai
 
 ## Consequences
 
+Local web startup uses the existing WEB_ORIGIN as its port authority and passes
+that port explicitly to Next. Local tasks require HTTP loopback on a nonprivileged
+port; deployed HTTPS validation is unchanged. Conflicts fail rather than silently
+changing the browser origin. Doctor queries the same configured origin and checks
+bounded MediGuard HTML/schema-health identity, not HTTP200 alone. Proxy bypass is
+limited to these local service probes. [Checkpoint78](../78-configured-local-startup.md)
+records the reproduced false-ready failure and actual browser/origin acceptance.
+
 Development exceptions cannot accidentally become deployed defaults: runtime settings reject demo seed, insecure cookies and external AI in test/deployed configurations as appropriate. Separate local/test DB credentials and names; no implicit reset. Expose DB only to loopback in local Compose; production does not publish it. No feature is marked complete on the strength of configuration alone.

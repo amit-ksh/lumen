@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint78](78-configured-local-startup.md) adds local configured-origin and
+actual-loopback health regressions to the existing functional pytest gate. It preserves
+the required resource/Zeek gates. API/browser contracts, Python and web static checks,
+production build and scoped live desktop/mobile acceptance pass locally; no remote CI or
+complete application acceptance is inferred. Health requires configured MediGuard
+content rather than another HTTP200 page.
+
 [Checkpoint77](77-libpcap-source-remediation.md) adds a real fixed-library native
 regression and source-remediated candidate package. It does not change CI/runtime pins.
 The local regression refuses NDEBUG, checks eight invalid programs and header/ABI

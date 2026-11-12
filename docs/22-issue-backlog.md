@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-002/099: [checkpoint78](78-configured-local-startup.md) fixes ignored WEB_ORIGIN and
+false-ready HTTP200-only checks. Local startup passes an explicit configured loopback
+port; doctor verifies bounded schema-health/HTML identity at that origin. Existing
+DB/credentials are preserved; API/worker/web3001, real browser/CSRF/accessibility and
+production build pass. Full integration/resource/release refresh and all existing
+image/retained feature commitments remain required.
+
 MG-107/064/065: [checkpoint77](77-libpcap-source-remediation.md) builds upstream libpcap
 1.10.7 with verified compiler text and packaging-only CMake patch. Native safety/ABI
 checks and normal package replacement pass; 92 installed packages and one residual
