@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint80](80-cares-source-remediation.md) extends MG-030/060/064/065/107,
+TH-013 and R-029 with317 pinned compiler/license/API text files, an equivalent
+IPv6 key guard, fatal-warning build,308 preserved exports and native/packaged
+controls. Four header replays/three startup negatives retain original binaries/
+analyzers. Same-DB scans preserve13 findings/four cross-vendor HIGH CVEs and
+explicit release/pin inactivity; no payload/namespace exploit action is executed.
+
 [Checkpoint79](79-current-acceptance-refresh.md) extends MG-002/057/060/061/
 093/094/099 and NFR-007 with a reproduced capture-choice readiness failure,
 actual-response red/green controls and selected-policy preservation. Complete

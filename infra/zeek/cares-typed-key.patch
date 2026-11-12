@@ -1,0 +1,5 @@
+--- a/src/lib/record/ares_dns_record.c
++++ b/src/lib/record/ares_dns_record.c
+@@ -1129 +1129 @@
+-  if (ares_dns_rr_key_datatype(key) != ARES_DATATYPE_INADDR6 || addr == NULL) {
++  if (key != ARES_RR_AAAA_ADDR || addr == NULL) {

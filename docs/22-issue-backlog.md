@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint80](80-cares-source-remediation.md) adds pinned
+c-ares source remediation, an equivalent compiler-visible guard,308 preserved
+exports, native/packaged controls and strict Zeek parity. Both selected severity
+gates are zero while13 SBOM findings/four cross-vendor HIGH CVEs remain. Next:
+remaining source/component/recipe and independent release assessment; no pin
+promotion, risk waiver or retained-scope reduction.
+
 MG-002/057/060/061/093/094/099: [checkpoint79](79-current-acceptance-refresh.md)
 adds actual-response desktop/mobile capture-choice loading and stable paging,
 with1182 backend/174 browser/21 required resource cases,246 client tests and

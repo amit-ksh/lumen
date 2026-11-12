@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint80](80-cares-source-remediation.md):
+pinned c-ares1.34.9 compiler text plus an equivalent explicit-key guard builds
+with warnings fatal. Native ABI/key/address/channel and packaged probes, strict
+Zeek parity and same-DB scanning pass their scoped checks. Full SBOM retains13
+findings/four cross-vendor HIGH CVEs. Module-presence evidence is not a waiver;
+complete source/component/recipe and independent release assessment remain.
+
 Current evidence: [checkpoint79](79-current-acceptance-refresh.md) fixes an
 actual enabled-during-fetch baseline selector, retaining selected policy and
 explicit loading. Both real-response red/green controls and full1182 backend/

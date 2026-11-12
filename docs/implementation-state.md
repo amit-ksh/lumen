@@ -4,7 +4,52 @@ Updated: 13 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Completed checkpoint: baseline capture readiness and current acceptance
+## Completed checkpoint: source-remediated c-ares candidate
+
+[Checkpoint80](80-cares-source-remediation.md), after77899f9, publishes the exact
+C regression/zero-context source patch/generated review for c-ares1.34.9 commit
+bc91829cce983a35ec01f5dbc05465858a3df469. One commit/26 trees/zero blobs pins317
+hash-checked UTF-8 compiler/license/API-documentation files,1,961,961 bytes;
+no upstream tests/captures/archives are downloaded. Preserve the first proof-name
+guard stop and Werror build failure. Explicit equivalent IPv6 key guard fixes
+GCC's ambiguous generic-pointer warning; offline build43077 passes with fatal
+warnings, thread safety and symbol hiding. Fixed buildbc58a8de is normally
+packaged into candidate8a6b5b3a with92 installed packages/one residual record.
+
+Final native/packaged tests preserve308 prior ares_ exports (311 current), exact
+version/SONAME, numeric controls,32 channel lifecycles and equality of the old/
+new guards over every published field-key table/65,536 type values. Actual
+NDEBUG compilation rejects disabled assertions. Final C source4bb5a5d3 matches
+both nativeba936952 and packaged-probea8f16b6d; built/installed library bytes
+match. Native git apply --check and application reproduce compiled patch bytes.
+The maintained source command passes read-only/nonroot/no-network/capability-
+free with a private16MiB executable tmpfs. Existing profile8 pass0.27s.
+
+Qualification61500 passes four strict header replays/three startup negatives,
+retaining all three Zeek/Broker/BinPAC hashes and11-analyzer inventory. No DNS
+query/wire-message test or payload probe runs. Scanner28447 is terminal0 using
+same DB e7956945 updated12 November07:01UTC: both selected HIGH/CRITICAL gates
+zero, full105-component SBOM13 findings/four CVEs with other-vendor HIGH ratings.
+Preserve those findings, the source/package mismatch and all release blockers.
+Working Perl core lacks Archive::Tar in normal paths/package files; nsenter2.41.3
+still exists and no namespace/exploit action executes. This is evidence for
+assessment, not a waiver. Review/patch/test bind actual source/build/package/scan
+results; active runtime/CI/fixture/dependency pins and application code stay
+unchanged from checkpoint79. Full locked source recipe/embedded SBOM, other
+compiler warnings, remaining components and independent release stay MG-107/
+064/065 work, alongside remaining MG-099 and every retained P1/P2 commitment.
+Local artifacts retain checkpoint80-* proofs and scan directory zeek-security-
+scan-fad68110536b475da8c81b0e08e6ced4. The full goal stays active; no push/deploy.
+This checkpoint is recorded by the commit containing this entry.
+
+Final handoff:573 generated inventory paths,309 local links, eight unchanged
+active pin/CI/fixture/lock files, all five source-candidate patches and current
+native source hashes pass. One PowerShell example parses without errors; all13
+doctor/service checks pass. The initial source scan flags seven raw digests;
+verify each real input and regenerate typed sha256: representations without
+changing scanner filters. Final source scan passes567 text files/zero findings.
+
+## Previous checkpoint: baseline capture readiness and current acceptance
 
 [Checkpoint79](79-current-acceptance-refresh.md), after9098651, passes complete
 backend1182 (4 required resource deselected), current desktop/mobile browser174
@@ -40,8 +85,7 @@ records to verify before any later stop, not permission to kill reused PIDs.
 One-time heartbeat resume-mediguard-implementation fires03:49 IST on13 November;
 its continuation observes the original backend completion and carries the next
 gates forward. The fulfilled one-time automation is deleted through the app.
-The full application goal stays active. Next: publish the separately qualified
-checkpoint80 c-ares artifacts below; MG-107/064/065 source/component/recipe,
+The full application goal stays active. The separately qualified checkpoint80 c-ares artifacts are now published; MG-107/064/065 source/component/recipe,
 remaining MG-099 and every retained feature/release gate remain required.
 This checkpoint is recorded by the commit containing this entry.
 
@@ -49,37 +93,6 @@ Final handoff:338 local links,569 generated inventory paths, eight unchanged
 active pins/CI/fixtures/locks and three Zeek patch hashes pass. All13 doctor/
 service checks pass;563 source text files scan with zero findings. Current raw
 bytes match309 backend/389 browser/five resource execution-bound source hashes.
-
-Independent MG-107 source preparation is in ignored checkpoint80 artifacts,
-without tracked code/config/fixture changes. Public c-ares1.34.9 commit
-bc91829cce983a35ec01f5dbc05465858a3df469 has one commit/26 trees/zero blobs;
-317 hash-checked compiler/license/API-documentation files exclude upstream tests,
-captures and archives. Preserve the initial proof-name overwrite-guard failure
-and Werror build failure. An equivalent explicit IPv6 key guard builds with
-warnings fatal; offline native version/address/thread/channel lifecycle controls
-preserve308 prior exports and reject NDEBUG. Normally packaged candidate
-8a6b5b3abd42b79043e4e198558bd4674dac0f1e8c90010d73b7e059e6ca5e00
-passes existing four strict header replays/three startup negatives, retaining
-the three Zeek/Broker/BinPAC hashes and11-analyzer allowlist. No DNS queries,
-wire-message tests or payload probe are run. checkpoint80-cares-source-complete-
-proof.json, checkpoint80-cares-typed-key-proof.json, checkpoint80-cares-typed-
-build-proof.json, checkpoint80-cares-final-regression-proof.json and checkpoint80-
-runtime-qualification.json are the actual local evidence, not committed release
-acceptance. Final source4bb5a5d3 additionally checks explicit-key/datatype
-equivalence across every published field-key table over65,536 record-type values;
-native and packaged probes pass, including actual NDEBUG rejection. Latest
-checkpoint80-final-packaged-probe-proof.json binds that source; earlier narrower
-native proofs are historical. Paired scanner28447 is terminal0: both selected
-HIGH/CRITICAL gates zero, but105-component SBOM retains13 findings/four CVEs with
-other-vendor HIGH ratings. Exact same-DB source is zeek-security-scan-
-fad68110536b475da8c81b0e08e6ced4/execution-summary.json. Generated review is
-checkpoint80-cares-review-final.json; source patch and final C test are under
-ignored artifacts, with checkpoint80-draft.md ready for maintained publication.
-Module-presence probes confirm working Perl core but unavailable Archive::Tar;
-nsenter2.41.3 remains and no exploit/namespace action runs. Full independent
-component/build/release assessment remains; active runtime pins stay unchanged.
-Finish checkpoint79 acceptance before its checkpoint commit, then carry this
-separate candidate increment forward without losing its failed build evidence.
 
 ## Previous checkpoint: configured local startup and correct readiness
 

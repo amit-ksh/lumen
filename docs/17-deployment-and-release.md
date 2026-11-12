@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint80](80-cares-source-remediation.md) qualifies a further unactivated
+c-ares source candidate with the same Zeek/Broker/BinPAC binaries and strict
+header behavior. Zero distribution-selected HIGH/CRITICAL does not close the
+13 full-SBOM findings/four cross-vendor HIGH CVEs. Complete embedded/source/
+recipe, independent review and unchanged active-image gates remain required.
+
 [Checkpoint79](79-current-acceptance-refresh.md) refreshes complete local
 backend/browser/resource acceptance and the production web build after a real
 baseline loading correction. This supplies executable local evidence, not a

@@ -1,0 +1,1223 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint80 actual pinned-source build, offline native ABI/lifecycle, normal package, strict Zeek qualification and paired scan evidence; do not edit manually",
+  "scope": "Unactivated c-ares source-remediation candidate; incomplete maintained build and release acceptance",
+  "issues": [
+    "MG-030",
+    "MG-060",
+    "MG-064",
+    "MG-065",
+    "MG-107",
+    "TH-013",
+    "R-029"
+  ],
+  "source_repository": "https://github.com/c-ares/c-ares.git",
+  "source_commit": "git-sha1:bc91829cce983a35ec01f5dbc05465858a3df469",
+  "source_version": "1.34.9",
+  "source_selection": {
+    "compiler_license_api_documentation_text_files": 317,
+    "bytes": 1961961,
+    "manifest_sha256": "sha256:fadb05d242f47bdc3e108653259e4f3afe98a4aa506e7ae8927a244103f1b489",
+    "tests_captures_archives_downloaded": false
+  },
+  "current_release_advisories": [
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-97vq-4mxv-7vhm",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-cfcv-8v2j-qj6r",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-fqh5-3x7m-wp44",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-grv7-fq5q-9vfc",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-mw23-pfg6-2x9r",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-ph6c-3cvx-mq6v",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-pj7p-v3cw-hq66",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-rf6g-ww74-97qh",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-v33j-65h4-4ch8",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-wpr3-8q3r-4q8c",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-wrgc-prmw-27xh"
+  ],
+  "prior_release_advisories_in_notes": [
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-6wfj-rwm7-3542",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-jq53-42q6-pqr5",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-jv8r-gqr9-68wj",
+    "https://github.com/c-ares/c-ares/security/advisories/GHSA-pjmc-gx33-gc76"
+  ],
+  "source_patch": {
+    "path": "infra/zeek/cares-typed-key.patch",
+    "sha256": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
+    "before_sha256": "sha256:579b27850f4e31006434affeaa6a3914cbd2a84d4182e572332047c2b02dca5e",
+    "after_sha256": "sha256:40bd8504d8d10051f944210359f1b91d397f99afe444619788280a5f4d8c14de",
+    "format": "Zero-context unified diff; git apply --unidiff-zero",
+    "scope": "Equivalent explicit IPv6 key guard visible to GCC; no parser or wire-input tests"
+  },
+  "initial_werror_build_exit": 1,
+  "fixed_library_image": "sha256:bc58a8dedef7b59a56385d5632d14d3e12ea8e8c61d499dc71c92961d6673fce",
+  "warnings_fatal": true,
+  "native_regression": {
+    "source_path": "tests/cares_regression.c",
+    "source_sha256": "sha256:4bb5a5d350434e2761d0be83e81c5ae46b0472d4febea32b2c4fabac24bdf058",
+    "public_exports_preserved": 308,
+    "public_exports_current": 311,
+    "channel_lifecycle_checks": 32,
+    "numeric_address_controls": 4,
+    "disabled_assertions_compile_rejected": true,
+    "dns_query_api_invoked": false,
+    "network": "none",
+    "packaged_runtime_also_passed": true,
+    "library_sha256": "sha256:a876903085e332ccca29f4dc1a8ea22c2cba6504898d883fbf915747b2df2a29",
+    "published_field_key_guard_equivalence_passed": true,
+    "record_type_values_visited": 65536,
+    "final_packaged_probe_proof_sha256": "sha256:7ce72f3613d2433cfbdf57e8d07ab5013804450aac4830ac7c97c0c55a8fea0f",
+    "final_native_proof_sha256": "sha256:2a864f48cdaa55948bd1dc0d8f12b2a2d1ff8791aeb9da17f56417a553c0935f"
+  },
+  "candidate_image": "sha256:8a6b5b3abd42b79043e4e198558bd4674dac0f1e8c90010d73b7e059e6ca5e00",
+  "candidate_tag": "mediguard-zeek:checkpoint80-cares",
+  "runtime_parent": "sha256:d5fb2b1a8672bb9bd647492add48a6e79820321880f8e90198ee7e250dd6c827",
+  "runtime_dockerfile_sha256": "sha256:c3a80fccd5cba519d2b04fb226679162dae5695d601d6005dd36d98a32adcaf1",
+  "package_version": "1.34.9-0mediguard1",
+  "package_integrity_forced": false,
+  "runtime_packages_with_status": [
+    {
+      "package": "adduser",
+      "version": "3.153ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "apt",
+      "version": "3.2.1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "base-files",
+      "version": "14ubuntu6.3",
+      "status": "ii "
+    },
+    {
+      "package": "base-passwd",
+      "version": "3.6.8",
+      "status": "ii "
+    },
+    {
+      "package": "bash",
+      "version": "5.3-2ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "bsdutils",
+      "version": "1:2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "ca-certificates",
+      "version": "20260816ubuntu0.26.04.2",
+      "status": "ii "
+    },
+    {
+      "package": "coreutils",
+      "version": "9.5-1ubuntu2+0.0.0~ubuntu25",
+      "status": "ii "
+    },
+    {
+      "package": "coreutils-from-uutils",
+      "version": "0.0.0~ubuntu25",
+      "status": "ii "
+    },
+    {
+      "package": "dash",
+      "version": "0.5.12-12ubuntu3",
+      "status": "ii "
+    },
+    {
+      "package": "debconf",
+      "version": "1.5.92",
+      "status": "ii "
+    },
+    {
+      "package": "debianutils",
+      "version": "5.23.2build1",
+      "status": "ii "
+    },
+    {
+      "package": "diffutils",
+      "version": "1:3.12-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "dpkg",
+      "version": "1.23.7ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "e2fsprogs",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "findutils",
+      "version": "4.10.0-3build2",
+      "status": "ii "
+    },
+    {
+      "package": "gcc-16-base",
+      "version": "16-20260322-1ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "gnu-coreutils",
+      "version": "9.7-3ubuntu2.1",
+      "status": "ii "
+    },
+    {
+      "package": "gpgv",
+      "version": "2.4.8-4ubuntu3.1",
+      "status": "ii "
+    },
+    {
+      "package": "grep",
+      "version": "3.12-1",
+      "status": "ii "
+    },
+    {
+      "package": "gzip",
+      "version": "1.14-1~exp2ubuntu1.1",
+      "status": "ii "
+    },
+    {
+      "package": "hostname",
+      "version": "3.25build1",
+      "status": "ii "
+    },
+    {
+      "package": "init-system-helpers",
+      "version": "1.69",
+      "status": "ii "
+    },
+    {
+      "package": "libacl1",
+      "version": "2.3.2-2",
+      "status": "ii "
+    },
+    {
+      "package": "libapt-pkg7.0",
+      "version": "3.2.1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libattr1",
+      "version": "1:2.5.2-4ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libaudit-common",
+      "version": "1:4.1.2-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libaudit1",
+      "version": "1:4.1.2-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libblkid1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libbsd0",
+      "version": "0.12.2-2build2",
+      "status": "ii "
+    },
+    {
+      "package": "libbz2-1.0",
+      "version": "1.0.8-6ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libc-bin",
+      "version": "2.43-2ubuntu2.4",
+      "status": "ii "
+    },
+    {
+      "package": "libc-gconv-modules-extra",
+      "version": "2.43-2ubuntu2.4",
+      "status": "ii "
+    },
+    {
+      "package": "libc6",
+      "version": "2.43-2ubuntu2.4",
+      "status": "ii "
+    },
+    {
+      "package": "libcap-ng0",
+      "version": "0.8.5-4build5",
+      "status": "ii "
+    },
+    {
+      "package": "libcares2",
+      "version": "1.34.9-0mediguard1",
+      "status": "ii "
+    },
+    {
+      "package": "libcom-err2",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "libcrypt1",
+      "version": "1:4.5.1-1",
+      "status": "ii "
+    },
+    {
+      "package": "libdb5.3t64",
+      "version": "5.3.28+dfsg2-10ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libdebconfclient0",
+      "version": "0.280ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libext2fs2t64",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "libgcc-s1",
+      "version": "16-20260322-1ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libgcrypt20",
+      "version": "1.12.0-2ubuntu1.1",
+      "status": "ii "
+    },
+    {
+      "package": "libgmp10",
+      "version": "2:6.3.0+dfsg-5ubuntu2",
+      "status": "ii "
+    },
+    {
+      "package": "libgpg-error0",
+      "version": "1.58-2",
+      "status": "ii "
+    },
+    {
+      "package": "liblz4-1",
+      "version": "1.10.0-8",
+      "status": "ii "
+    },
+    {
+      "package": "liblzma5",
+      "version": "5.8.3-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libmd0",
+      "version": "1.1.0-2build4",
+      "status": "ii "
+    },
+    {
+      "package": "libmount1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libncursesw6",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "libnl-3-200",
+      "version": "3.12.0-2",
+      "status": "rc "
+    },
+    {
+      "package": "libpam-modules",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpam-modules-bin",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpam-runtime",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpam0g",
+      "version": "1.7.0-5ubuntu3.2",
+      "status": "ii "
+    },
+    {
+      "package": "libpcap0.8t64",
+      "version": "1.10.7-0mediguard1",
+      "status": "ii "
+    },
+    {
+      "package": "libpcre2-8-0",
+      "version": "10.46-1ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libproc2-0",
+      "version": "2:4.0.4-9ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libseccomp2",
+      "version": "2.6.0-2ubuntu5",
+      "status": "ii "
+    },
+    {
+      "package": "libselinux1",
+      "version": "3.9-4build1",
+      "status": "ii "
+    },
+    {
+      "package": "libsemanage-common",
+      "version": "3.9-1build1",
+      "status": "ii "
+    },
+    {
+      "package": "libsemanage2",
+      "version": "3.9-1build1",
+      "status": "ii "
+    },
+    {
+      "package": "libsepol2",
+      "version": "3.9-2",
+      "status": "ii "
+    },
+    {
+      "package": "libsmartcols1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libss2",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "libssl3t64",
+      "version": "3.5.5-1ubuntu3.7",
+      "status": "ii "
+    },
+    {
+      "package": "libstdc++6",
+      "version": "16-20260322-1ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "libsystemd0",
+      "version": "259.9-0ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libtinfo6",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "libudev1",
+      "version": "259.9-0ubuntu0.1",
+      "status": "ii "
+    },
+    {
+      "package": "libuuid1",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "libxxhash0",
+      "version": "0.8.3-2build1",
+      "status": "ii "
+    },
+    {
+      "package": "libzstd1",
+      "version": "1.5.7+dfsg-3",
+      "status": "ii "
+    },
+    {
+      "package": "login",
+      "version": "1:4.16.0-2+really2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "login.defs",
+      "version": "1:4.17.4-2ubuntu3",
+      "status": "ii "
+    },
+    {
+      "package": "logsave",
+      "version": "1.47.2-3ubuntu4",
+      "status": "ii "
+    },
+    {
+      "package": "mawk",
+      "version": "1.3.4.20260129-1",
+      "status": "ii "
+    },
+    {
+      "package": "mount",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "ncurses-base",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "ncurses-bin",
+      "version": "6.6+20251231-1",
+      "status": "ii "
+    },
+    {
+      "package": "openssl",
+      "version": "3.5.5-1ubuntu3.7",
+      "status": "ii "
+    },
+    {
+      "package": "openssl-provider-legacy",
+      "version": "3.5.5-1ubuntu3.7",
+      "status": "ii "
+    },
+    {
+      "package": "passwd",
+      "version": "1:4.17.4-2ubuntu3",
+      "status": "ii "
+    },
+    {
+      "package": "perl-base",
+      "version": "5.40.1-7ubuntu0.4",
+      "status": "ii "
+    },
+    {
+      "package": "procps",
+      "version": "2:4.0.4-9ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "rust-coreutils",
+      "version": "0.10.0-1ubuntu2~26.04.1",
+      "status": "ii "
+    },
+    {
+      "package": "sed",
+      "version": "4.9-2ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "sensible-utils",
+      "version": "0.0.26build1",
+      "status": "ii "
+    },
+    {
+      "package": "sysvinit-utils",
+      "version": "3.15-5ubuntu1",
+      "status": "ii "
+    },
+    {
+      "package": "tar",
+      "version": "1.35+dfsg-4ubuntu0.4",
+      "status": "ii "
+    },
+    {
+      "package": "ubuntu-keyring",
+      "version": "2023.11.28.1build1",
+      "status": "ii "
+    },
+    {
+      "package": "util-linux",
+      "version": "2.41.3-3ubuntu2.2",
+      "status": "ii "
+    },
+    {
+      "package": "zlib1g",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2",
+      "status": "ii "
+    }
+  ],
+  "strict_header_parity": {
+    "replays": 4,
+    "startup_negatives": 3,
+    "analyzers": [
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_BITTORRENT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_BITTORRENTTRACKER",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONNSIZE",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTLINE",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_DNS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_NCP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_NETBIOSSSN",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_NFS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_RLOGIN",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_RPC",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_RSH",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_CONTENTS_SMB",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_DCE_RPC",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_DHCP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_DNP3_TCP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_DNP3_UDP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_DNS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_DTLS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_FINGER",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_FTP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_FTP_ADAT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_FTP_DATA",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_GNUTELLA",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_GSSAPI",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_HTTP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_ICMP",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_IDENT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_IMAP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_IRC",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_IRC_DATA",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_KRB",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_KRB_TCP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_LOGIN",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_MODBUS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_MOUNT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_MQTT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_MYSQL",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_NCP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_NETBIOSSSN",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_NFS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_NTLM",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_NTP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_NVT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_PIA_TCP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_PIA_UDP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_POP3",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_PORTMAPPER",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_RADIUS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_RDP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_RDPEUDP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_RFB",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_RLOGIN",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_RSH",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SIP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SMB",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SMTP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SMTP_BDAT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SNMP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SOCKS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SSH",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SSL",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_STREAM_EVENT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_SYSLOG",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_TCP",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_TCPSTATS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_TELNET",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_UDP",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_UNKNOWN_IP_TRANSPORT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_WEBSOCKET",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_XMPP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::ANALYZER_ANALYZER_ZIP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_DATA_EVENT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_ENTROPY",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_EXTRACT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_MD5",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_OCSP_REPLY",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_OCSP_REQUEST",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_PE",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_SHA1",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_SHA224",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_SHA256",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_SHA384",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_SHA512",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::FILES_ANALYZER_X509",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_ARP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_AYIYA",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_ETHERNET",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_FDDI",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_GENEVE",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_GRE",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_GTPV1",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_ICMP",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_IEEE802_11",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_IEEE802_11_RADIO",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_IP",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_IPTUNNEL",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_LINUXSLL",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_LINUXSLL2",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_LLC",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_MPLS",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_NFLOG",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_NOVELL_802_3",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_NULL",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_PBB",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_PPP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_PPPOE",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_PPPSERIAL",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_ROOT",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_SKIP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_SNAP",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_TCP",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_TEREDO",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_UDP",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_UNKNOWN_IP_TRANSPORT",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_VLAN",
+        "allowed"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_VNTAG",
+        "disabled"
+      ],
+      [
+        "AllAnalyzers::PACKETANALYZER_ANALYZER_VXLAN",
+        "disabled"
+      ]
+    ],
+    "matches_final_staged_binaries": true,
+    "payload_probe_run": false
+  },
+  "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "database": {
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-13T07:01:33.828309984Z",
+      "UpdatedAt": "2026-11-12T07:01:33.828310435Z",
+      "DownloadedAt": "2026-11-12T08:15:55.03238969Z"
+    },
+    "sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f"
+  },
+  "scan_results": {
+    "base": {
+      "exit": 0,
+      "gate": "passed",
+      "package_findings": {
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "unique_cve_ids": 0,
+      "report_sha256": "sha256:0daec6e24300b805016d09969476469950e5f10f6c35eeda17e16117f3a33f2a"
+    },
+    "candidate": {
+      "exit": 0,
+      "gate": "passed",
+      "package_findings": {
+        "HIGH": 0,
+        "CRITICAL": 0
+      },
+      "unique_cve_ids": 0,
+      "report_sha256": "sha256:a7be12d296bdd52ebc335e33a5a7ecc68c814a2759e48a07dc0fc9dff16bf74f"
+    },
+    "sbom": {
+      "exit": 0,
+      "components": 105,
+      "vulnerabilities": 13,
+      "report_sha256": "sha256:bdef2c2f77fae44c08791ad4120234ccebb9710709b0e0bcbcd5a10de75c3f01"
+    }
+  },
+  "all_cross_vendor_high_or_critical_findings": [
+    {
+      "id": "CVE-2026-6244",
+      "ratings": [
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        }
+      ],
+      "components": [
+        "pkg:deb/ubuntu/libpcap0.8t64@1.10.7-0mediguard1?arch=amd64&distro=ubuntu-26.04"
+      ]
+    },
+    {
+      "id": "CVE-2026-6554",
+      "ratings": [
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        }
+      ],
+      "components": [
+        "pkg:deb/ubuntu/libpcap0.8t64@1.10.7-0mediguard1?arch=amd64&distro=ubuntu-26.04"
+      ]
+    },
+    {
+      "id": "CVE-2026-78408",
+      "ratings": [
+        {
+          "source": {
+            "name": "alma"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "azure"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "oracle-oval"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.9,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:L/AC:L/PR:L/UI:R/S:C/C:N/I:H/A:H"
+        },
+        {
+          "source": {
+            "name": "rocky"
+          },
+          "severity": "high"
+        }
+      ],
+      "components": [
+        "pkg:deb/ubuntu/bsdutils@2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04&epoch=1",
+        "pkg:deb/ubuntu/libblkid1@2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04",
+        "pkg:deb/ubuntu/libmount1@2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04",
+        "pkg:deb/ubuntu/libsmartcols1@2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04",
+        "pkg:deb/ubuntu/libuuid1@2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04",
+        "pkg:deb/ubuntu/login@4.16.0-2%2Breally2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04&epoch=1",
+        "pkg:deb/ubuntu/mount@2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04",
+        "pkg:deb/ubuntu/util-linux@2.41.3-3ubuntu2.2?arch=amd64&distro=ubuntu-26.04"
+      ]
+    },
+    {
+      "id": "CVE-2026-9538",
+      "ratings": [
+        {
+          "source": {
+            "name": "alma"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "amazon"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "nvd"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "oracle-oval"
+          },
+          "severity": "high"
+        },
+        {
+          "source": {
+            "name": "redhat"
+          },
+          "score": 7.5,
+          "severity": "high",
+          "method": "CVSSv31",
+          "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "source": {
+            "name": "rocky"
+          },
+          "severity": "high"
+        }
+      ],
+      "components": [
+        "pkg:deb/ubuntu/perl-base@5.40.1-7ubuntu0.4?arch=amd64&distro=ubuntu-26.04"
+      ]
+    }
+  ],
+  "candidate_sbom_sha256": "sha256:bdef2c2f77fae44c08791ad4120234ccebb9710709b0e0bcbcd5a10de75c3f01",
+  "runtime_pin_changed": false,
+  "release_accepted": false,
+  "remaining": [
+    "All13 SBOM findings and four cross-vendor HIGH CVEs need component/patch/independent assessment",
+    "Full embedded component SBOM, compiler warnings elsewhere and maintained locked source recipe",
+    "Explicit new authorization for payload sentinel/live gates and all retained product/release commitments"
+  ],
+  "patch_application": {
+    "git_apply_check_passed": true,
+    "git_apply_exact_after_hash_verified": true,
+    "patch_sha256": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
+    "before_sha256": "sha256:579b27850f4e31006434affeaa6a3914cbd2a84d4182e572332047c2b02dca5e",
+    "after_sha256": "sha256:40bd8504d8d10051f944210359f1b91d397f99afe444619788280a5f4d8c14de",
+    "proof_sha256": "sha256:bbffe8e1e78b8a0de62dd8d09c33615528ae6e6b414daed2f2ab2d549dcc7751"
+  },
+  "component_presence_assessment": {
+    "proof_sha256": "sha256:997185bd89fc91ff80b46694c2c6b8a2cddf50efac0775caaf9696545cd85fef",
+    "perl_core_control_exit": 0,
+    "archive_tar_load_exit": 2,
+    "archive_tar_present_in_perl_base": false,
+    "nsenter_version": "nsenter from util-linux 2.41.3",
+    "namespace_operation_or_exploit_run": false,
+    "waiver": false
+  }
+}

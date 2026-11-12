@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint80](80-cares-source-remediation.md) qualifies a separate source-
+remediated c-ares runtime with public ABI preservation and unchanged Zeek/header
+semantics. Both selected HIGH/CRITICAL scans are zero; retain all13 SBOM findings
+and four cross-vendor HIGH CVEs. Current core acceptance remains checkpoint79;
+source/embedded/recipe, image/release and every retained P1/P2 gate remain open.
+
 [Checkpoint79](79-current-acceptance-refresh.md) corrects baseline choices that
 remain enabled during fetch, preserving scope/policy while explicit loading is
 shown. Complete current backend1182, browser174 and isolated resource21 cases

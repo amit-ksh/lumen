@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint80](80-cares-source-remediation.md) publishes an unactivated c-ares
+source candidate, exact patch and native regression, with actual offline build/
+packaged/header/paired-scan evidence. Initial warnings-fatal compilation fails
+and its equivalent-key correction passes without disabling warnings. Eight
+existing profile tests and maintained-source native execution pass locally.
+The full maintained build/CI/SBOM and remaining findings still block promotion.
+
 [Checkpoint79](79-current-acceptance-refresh.md) executes the complete current
 functional backend1182, real desktop/mobile browser174 and separate required
 resource21 gates locally. The new actual-response loading regression enters

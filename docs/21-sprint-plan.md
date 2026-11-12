@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint80](80-cares-source-remediation.md)
+qualifies source-remediated c-ares with preserved308 prior exports, compiler-
+fatal warnings, native/packaged regression and unchanged strict header behavior.
+The unactivated candidate retains13 SBOM findings/four cross-vendor HIGH CVEs;
+full source/recipe/release and every retained feature commitment remain open.
+
 Current local acceptance: [checkpoint79](79-current-acceptance-refresh.md)
 passes1182 full backend,174 desktop/mobile browser and21 required isolated
 resource cases after fixing baseline choice readiness. Original throughput/

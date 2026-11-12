@@ -1,5 +1,12 @@
 # Developer environment and verification
 
+[Checkpoint80](80-cares-source-remediation.md) records a separate local source-
+built c-ares candidate and reproducible nonroot/offline native command. A private
+16MiB executable tmpfs holds only the compiled probe; host source is read-only.
+Normal package replacement, strict header parity and same-DB scans retain their
+limits. Developer services and active runtime/CI/fixture/dependency pins do not
+change; full maintained build and release remain required.
+
 [Checkpoint79](79-current-acceptance-refresh.md) records actual1182 backend/
 174 browser/21 resource and246 client passes, current static/contracts/build
 and locked dependency audits. Only the verified owned web tree is stopped for
