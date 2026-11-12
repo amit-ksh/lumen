@@ -1,0 +1,8 @@
+--- a/ci/collect-repo-info.py
++++ b/ci/collect-repo-info.py
+@@ -221,4 +221 @@
+-    # Hardcode the former spicy-plugin so that zkg knows Spicy is available.
+-    zkg_provides_info.append(
+-        {"name": "spicy-plugin", "version": info["version"].split("-")[0]}
+-    )
++    # This fixed candidate excludes Spicy; advertise only actual included plugins.

@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint72](72-minimal-zeek-source-candidate.md) records an unactivated
+source-built candidate with matching strict header behavior. Fresh paired scan:
+original221 HIGH/8 CRITICAL, candidate54 HIGH/0 CRITICAL; both gates fail. OS-only
+CycloneDX and exact source-module inventory do not establish a full embedded-
+component SBOM. Locked recipe, component/warning review and remaining findings
+are required before promotion. Active runtime/CI/fixture pins remain unchanged.
+
 [Checkpoint67](67-zeek-security-update-candidate.md) adds a local five-package
 candidate and paired fresh-DB/CycloneDX assessment. Both vulnerability gates
 fail; candidate is unactivated/unpublished and does not replace CI runtime pins.

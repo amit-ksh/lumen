@@ -1,0 +1,7 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1490 +1490,3 @@
+-add_subdirectory(testing)
++if (INSTALL_BTEST)
++    add_subdirectory(testing)
++endif ()

@@ -1,5 +1,13 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint72](72-minimal-zeek-source-candidate.md) builds and corrects a separate
+minimal Zeek candidate, preserving four strict header replays and three startup
+negatives. Fresh same-DB scans report original221 HIGH/8 CRITICAL versus
+candidate54 HIGH/0 CRITICAL. Both fail the gate; no active runtime/CI/fixture pin
+changes. Embedded-component assessment/full SBOM, compiler warning, locked recipe
+and high findings remain MG-107/064/065 work. MG-099 database/native resilience
+and every retained release/P1/P2 commitment remain required.
+
 In-flight API recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
 adds observed mid-transaction rollback and exact original-batch retry to the
 installed process journeys. All 13 scoped native cases have passing executions

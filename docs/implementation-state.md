@@ -4,7 +4,62 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: in-flight API recovery and local handoff
+## Current checkpoint: minimal Zeek source candidate
+
+[Checkpoint 72](72-minimal-zeek-source-candidate.md), based on283add5, is recorded
+by the commit containing this entry. An earlier approval-service usage limit
+interrupts finalization; normal review subsequently succeeds. Regenerated
+zero-context patches pass actual git apply checks on owned pinned source copies
+and reproduce all three exact build hashes. Final source scan47804 exits0:
+549 text files, zero findings, durable checkpoint72-final-source-scan.log/json.
+Earlier missing-handle scan is not counted. Scoped build/assessment completes; the
+security gate remains failed. Corrected runtime candidate e0f6d42f has84 OS
+packages,19 license texts and no Node/Python/compiler runtime. Exact new Broker
+d8187a07 and embedded SQLite3.51.3 pass synthetic in-memory semantic checks.
+Final core52be7540 corrects disabled-Spicy provenance. Actual header replay finds
+an unconditional Spicy-only IGMP load; guard it with have_spicy(), retain the
+failure and original candidate192154ef. Final qualification90090 passes binary/
+link/provenance checks, four header replays and three startup negatives. Staged/
+runtime binary hashes match; fixtures, active runtime and CI pins stay unchanged.
+
+Fresh same-DB Trivy reports original221 HIGH/8 CRITICAL versus corrected54 HIGH/
+0 CRITICAL, both exit1. Drivers65494/91062 exit0 for completed execution only.
+CycloneDX1.7:85 OS/image components,114 all-severity records.15 pinned source
+modules are separately recorded, not falsely described as an embedded-component
+release SBOM. No findings are suppressed or waived. Generated checked review and
+three source patches are retained. Remaining: high findings, embedded-component
+assessment/full SBOM, SQLite compiler warning and locked maintained recipe.
+10 relevant profile/cleanup/filter tests pass0.29s; all13 doctor checks pass.
+No new whole-backend/browser/build/capacity/locked-dependency audit run is claimed.
+
+Earlier build progress and retained failures:
+The previous goal turn completed checkpoint 71; this turn produces an actual
+offline source compile/staged install, image da9f179a, after 1178 build actions
+and 1213.7s for compilation. Do not accept that builder image as a runtime.
+JavaScript is disabled, but the reused original Broker exports SQLite 3.47.1;
+the new core uses 3.51.3. SQLite's documented 3.49.1 memory fix makes reuse an
+additional component blocker. Rebuild exact Broker/bundled CAF through its
+supported external-SQLite target; do not use unsupported external CAF or hide
+embedded components behind package-only scanning.
+
+Source selection is bound to exact pinned blobs, no captures/corpora/archives.
+Current main 2249-file build manifest is separate from checkpoint 71's original,
+which is restored to its exact recorded hash. Expanded dependencies cover 1864
+text files/15 pinned modules. API rate limiting is resolved for metadata via
+advertised Git blob:none filtering with helpers/configs disabled: one commit,
+130 trees, zero blobs, no checkout. Subsequent selected compiler sources retain
+byte bounds/UTF-8/hash verification. New collector/subset provenance, required
+BIF inputs, cache-writer race and initial packaging/reference failures remain
+recorded. No app/schema/fixture/runtime/CI pin or credential changes.
+
+Broker38039 fails on its exported local SQLite target; corrected71389 exits0.
+Metadata finalization36466 and runtime18310 exit0; those handles are historical,
+not live work to restart. Actual logs/proofs remain in artifacts. Final existing
+services remain healthy; do not reset/reseed/recreate them.
+MG-107/064/065 and remaining MG-099 database/native resilience stay ready; full
+release/P1/P2 and genuine external gates remain. Goal active; external AI off.
+
+## Previous checkpoint: in-flight API recovery and local handoff
 
 [Checkpoint 71](71-inflight-api-recovery-and-local-handoff.md) extends the existing
 NET-001/NET-003 installed process journeys to kill the API during an observed,

@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint72](72-minimal-zeek-source-candidate.md) extends MG-030/060/064/065/107,
+TH-013 and R-029 with an actual corrected source-built candidate, exact component
+commits/binary hashes, four strict header replays, three startup negatives and
+current same-DB scans. Generated review binds the failed54 HIGH/0 CRITICAL gate
+and OS-only CycloneDX inventory. Full embedded-component assessment/SBOM, locked
+recipe, warning review, payload/live/native and release gates remain open.
+
 In-flight API recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
 and test_process_recovery.py extend FR-004/005/006/014/016/018/019,
 MG-031/033/035/037/091/093/099 and R-007/022/027. Actual receipt-insert blocking,

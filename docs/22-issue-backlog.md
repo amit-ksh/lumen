@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+Source candidate: [checkpoint72](72-minimal-zeek-source-candidate.md) builds new
+Zeek/Broker with SQLite3.51.3, corrects disabled-Spicy metadata/IGMP startup and
+passes strict header parity. Current scan drops critical findings to zero but
+retains54 HIGH findings, so MG-107/064/065 stay open. Next: high/embedded-component
+review, full SBOM, compiler warning and locked maintained recipe, plus independent
+MG-099 database/native resilience. Active runtime and full feature scope remain.
+
 In-flight API recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
 extends MG-031/033/035/037/091/093/099 with actual uncommitted admission rollback,
 original pending-batch retry, preserved sessions/evidence/human state and tenant

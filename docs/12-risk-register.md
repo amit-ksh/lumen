@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint72](72-minimal-zeek-source-candidate.md): a
+separate source-built candidate removes Node and corrects embedded Broker SQLite
+and disabled-Spicy startup/provenance defects. Four header replays/three negatives
+pass; same-DB scan still fails with54 HIGH/0 CRITICAL. Embedded-component/full
+SBOM review, compiler warning and locked maintained build inputs remain open.
+No release waiver, active runtime change or payload/live approval is inferred.
+
 In-flight recovery: [checkpoint71](71-inflight-api-recovery-and-local-handoff.md)
 extends R-007/022/027 evidence with actual API interruption before admission
 commit, rollback, exact original-batch retry and preserved human/tenant state.

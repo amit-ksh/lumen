@@ -1,0 +1,629 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint72 actual build, parity, inspection and same-database Trivy reports; do not edit manually",
+  "scope": "Unactivated source-built prototype candidate; not a reproducible maintained build or accepted release",
+  "issues": [
+    "MG-030",
+    "MG-060",
+    "MG-064",
+    "MG-065",
+    "MG-107",
+    "R-029",
+    "TH-013"
+  ],
+  "candidate_image": "sha256:e0f6d42f8b9ae58c149a1661396e0f9cdc7e3b6660d4dc41f318d865dbe7ecd5",
+  "candidate_config_digest": "sha256:b1b86469e24b491ef9c05fb4a53cbcf51275b736143f7a93f00e63a6d6f66b5c",
+  "candidate_tag": "mediguard-zeek:checkpoint72-igmp-guard",
+  "runtime_base": "debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2",
+  "zeek_commit": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+  "selected_text_inputs": {
+    "core": 2249,
+    "dependencies": 1864,
+    "modules": 15
+  },
+  "source_manifest_sha256": {
+    "core-source-build-proof.json": "sha256:842da80f77ba383383e207446f14a8b0617b45cfc29f838b7b0f03f02e0c4019",
+    "build-dependencies-source-proof.json": "sha256:d5021756c36932acbcb49710b1cfb2b54d026b501c489c42eb4c647ab141a8e5"
+  },
+  "source_modules": [
+    {
+      "path": "cmake",
+      "repository": "zeek/cmake",
+      "commit": "git-sha1:5ac97ea9883ecb50e2e4d55b2d1babd38b2d7b99",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/paraglob",
+      "repository": "zeek/paraglob",
+      "commit": "git-sha1:a77a170256d4946fddbe2ce600c49901e6b44dc6",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/rapidjson",
+      "repository": "zeek/rapidjson",
+      "commit": "git-sha1:6089180ecb704cb2b136777798fa1be303618975",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/libkqueue",
+      "repository": "zeek/libkqueue",
+      "commit": "git-sha1:95af5a063e96d671b7ce7aca688e6e9b88923835",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/highwayhash",
+      "repository": "google/highwayhash",
+      "commit": "git-sha1:5ad3bf8444cfc663b11bf367baaa31f36e7ff7c8",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/out_ptr",
+      "repository": "soasis/out_ptr",
+      "commit": "git-sha1:ea379b2f35e28d6ee894e05ad4c26ed60a613d30",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/prometheus-cpp",
+      "repository": "zeek/prometheus-cpp",
+      "commit": "git-sha1:ad99e21f4706193670c42b36c9824dc997f4c475",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "src/cluster/websocket/auxil/IXWebSocket",
+      "repository": "machinezone/IXWebSocket",
+      "commit": "git-sha1:85cd886998519d60f9788776246108429de11a47",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/expected-lite",
+      "repository": "nonstd-lite/expected-lite",
+      "commit": "git-sha1:3583e95bad46f5af7d8a826632bc68a6f7281551",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "src/iosource/pcapng/auxil/LightPcapNg",
+      "repository": "Technica-Engineering/LightPcapNg",
+      "commit": "git-sha1:b36c701a2b4f48714e9c23a993c2758717c84123",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/zeek-packet-source-udp",
+      "repository": "zeek/zeek-packet-source-udp",
+      "commit": "git-sha1:b241ba855ca4033140e84948400d1338bea0840c",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/paraglob/auxil/libaca",
+      "repository": "dongyx/libaca",
+      "commit": "git-sha1:481a43901c1183edb503c0984cab0358b6a7eebb",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/prometheus-cpp/3rdparty/civetweb",
+      "repository": "civetweb/civetweb",
+      "commit": "git-sha1:d7ba35bbb649209c66e582d5a0244ba988a15159",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/broker",
+      "repository": "zeek/broker",
+      "commit": "git-sha1:7cc7a56b0953b57ec023b1a4f1d4b9c850f318c8",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    },
+    {
+      "path": "auxil/broker/caf",
+      "repository": "zeek/actor-framework",
+      "commit": "git-sha1:6e045454686670f5f72c0e02167739fa8b2fa815",
+      "evidence_scope": "verified build-input subset; not proof every file is in final binary"
+    }
+  ],
+  "patch_sha256": {
+    "disabled-spicy-igmp.patch": "sha256:c9550afa8ce36020393a8b9646b0b03edf27c4de5033a439af816fc480ec5a5e",
+    "disabled-spicy-metadata.patch": "sha256:afcf3a18c9b2d6b70aa23c8093ed947b755e797b92cdc5cf10bc06f2d653cb83",
+    "testing-install-guard.patch": "sha256:6d9759215bdf280dc57f185635d095947669598eedbc546b92efba8811302ab2"
+  },
+  "patch_format": "Zero-context unified diffs; git apply --unidiff-zero, against the exact before/after source hashes recorded in binary build-info/runtime proof",
+  "broker_sqlite_smoke": {
+    "version": "3.51.3",
+    "source_id": "2026-03-13 10:38:09 737ae4a34738ffa0c3ff7f9bb18df914dd1cad163f28fd6b6e114a344fe6d618",
+    "threadsafe": true,
+    "extension_loading_omitted": true,
+    "collation_query_rollback": "passed",
+    "invalid_query": "rejected",
+    "extension_query": "rejected",
+    "database_files_opened": 0,
+    "broker_image": "sha256:d8187a07e38b78d1a2d5f21afc0b7244f8585c19ed8866ec71fa91843ef36830"
+  },
+  "binary_qualification_sha256": "sha256:fe67cc4b01595c0cc5669fc0c36be496dc1c417769c77ba3a8ae9445c76b2453",
+  "binary_hashes": "cff506b89f260cd8944aec4c1775b36b7be54bc741dc50b418f9457ccec4f885  /usr/local/zeek/bin/zeek\n2166cf50310c9059186a8b32e44bb16cfd72720118329ed43d4d5f2911f7ab5b  /usr/local/zeek/lib/libbroker.so.4\n7012d5673635b9978a65b15ff5bdc6cec7208f285f56dc5db00dc67b3faba8ec  /usr/local/zeek/lib/libbinpac.so\n",
+  "package_count": 84,
+  "native_parity": {
+    "sha256": "sha256:4905aa1a9f476e495aecfa7613a3bda4efd31ce2183672cdbaed5e7affc8d840",
+    "replays": 4,
+    "negative_startup_controls": 3,
+    "semantic_metadata_and_fingerprints": "equal to committed fixtures",
+    "allowed_analyzers": 11
+  },
+  "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "database": {
+    "metadata": {
+      "Version": 2,
+      "NextUpdate": "2026-11-13T07:01:33.828309984Z",
+      "UpdatedAt": "2026-11-12T07:01:33.828310435Z",
+      "DownloadedAt": "2026-11-12T08:15:55.03238969Z"
+    },
+    "sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f"
+  },
+  "base_scan": {
+    "exit": 1,
+    "gate": "failed",
+    "package_findings": {
+      "HIGH": 221,
+      "CRITICAL": 8
+    },
+    "unique_cve_ids": 115,
+    "report_sha256": "sha256:d166383f6b14fe811986782b1df30c14941f0c6d6871bcde7999976ca163689e"
+  },
+  "candidate_scan": {
+    "exit": 1,
+    "gate": "failed",
+    "package_findings": {
+      "HIGH": 54,
+      "CRITICAL": 0
+    },
+    "unique_cve_ids": 16,
+    "report_sha256": "sha256:bfb7eaf1b5b860c13d8071985dbf95fd2f00a949e8b15c67d6a038f261562a09"
+  },
+  "remaining_findings": [
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "bsdutils",
+      "InstalledVersion": "1:2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "bsdutils",
+      "InstalledVersion": "1:2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "bsdutils",
+      "InstalledVersion": "1:2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "bsdutils",
+      "InstalledVersion": "1:2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-54369",
+      "PkgName": "libacl1",
+      "InstalledVersion": "2.3.2-2+b1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "libblkid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "libblkid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "libblkid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "libblkid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-33630",
+      "PkgName": "libc-ares2",
+      "InstalledVersion": "1.34.5-1+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-69184",
+      "PkgName": "libc-ares2",
+      "InstalledVersion": "1.34.5-1+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-69186",
+      "PkgName": "libc-ares2",
+      "InstalledVersion": "1.34.5-1+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-33630",
+      "PkgName": "libcares2",
+      "InstalledVersion": "1.34.5-1+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-69184",
+      "PkgName": "libcares2",
+      "InstalledVersion": "1.34.5-1+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-69186",
+      "PkgName": "libcares2",
+      "InstalledVersion": "1.34.5-1+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "liblastlog2-2",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "liblastlog2-2",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "liblastlog2-2",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "liblastlog2-2",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "libmount1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "libmount1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "libmount1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "libmount1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-0799",
+      "PkgName": "libpcap0.8t64",
+      "InstalledVersion": "1.10.5-2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-6554",
+      "PkgName": "libpcap0.8t64",
+      "InstalledVersion": "1.10.5-2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "libsmartcols1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "libsmartcols1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "libsmartcols1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "libsmartcols1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-119373",
+      "PkgName": "libsqlite3-0",
+      "InstalledVersion": "3.46.1-7+deb13u2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-119374",
+      "PkgName": "libsqlite3-0",
+      "InstalledVersion": "3.46.1-7+deb13u2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-119379",
+      "PkgName": "libsqlite3-0",
+      "InstalledVersion": "3.46.1-7+deb13u2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-16742",
+      "PkgName": "libsystemd0",
+      "InstalledVersion": "257.13-1~deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2025-69720",
+      "PkgName": "libtinfo6",
+      "InstalledVersion": "6.5+20250216-2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-16742",
+      "PkgName": "libudev1",
+      "InstalledVersion": "257.13-1~deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "libuuid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "libuuid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "libuuid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "libuuid1",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "login",
+      "InstalledVersion": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "login",
+      "InstalledVersion": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "login",
+      "InstalledVersion": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "login",
+      "InstalledVersion": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "mount",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "mount",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "mount",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "mount",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2025-69720",
+      "PkgName": "ncurses-base",
+      "InstalledVersion": "6.5+20250216-2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2025-69720",
+      "PkgName": "ncurses-bin",
+      "InstalledVersion": "6.5+20250216-2",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-9538",
+      "PkgName": "perl-base",
+      "InstalledVersion": "5.40.1-6+deb13u1",
+      "FixedVersion": null,
+      "Status": "fix_deferred",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-76642",
+      "PkgName": "util-linux",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78408",
+      "PkgName": "util-linux",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78409",
+      "PkgName": "util-linux",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    },
+    {
+      "VulnerabilityID": "CVE-2026-78410",
+      "PkgName": "util-linux",
+      "InstalledVersion": "2.41.5-0+deb13u1",
+      "FixedVersion": null,
+      "Status": "affected",
+      "Severity": "HIGH"
+    }
+  ],
+  "scanner_sbom": {
+    "exit": 0,
+    "components": 85,
+    "vulnerabilities": 114,
+    "report_sha256": "sha256:30d8e03472431696bd33751685ef3e36820ba061c199dff2fd8c3b6d9ae33b07",
+    "format": "CycloneDX",
+    "version": "1.7",
+    "limitation": "OS inventory only; does not enumerate embedded C/C++ source components"
+  },
+  "release_blockers": [
+    "54 HIGH package findings (16 unique CVE IDs), no scanner fixed version supplied",
+    "Embedded C/C++ dependency vulnerability assessment and full source/binary SBOM remain incomplete",
+    "Signed APT versions and full build procedure are not yet locked for a maintained recipe",
+    "Unresolved GCC sqlite3ColumnSetColl -Wstringop-overread warning in pristine SQLite source",
+    "Payload authorization and remaining full native/live/independent/release acceptance remain open"
+  ],
+  "runtime_pin_changed": false,
+  "release_accepted": false
+}

@@ -20,6 +20,11 @@ These are ordered engineering phases, not date-based commitments. Extend/split a
 
 These phases overlap by dependency. The table distinguishes implemented local increments from complete combined acceptance; it does not close a whole sprint from a backend checkpoint or mockup. Actual commands/commits and current work are in the [state ledger](implementation-state.md); the [roadmap](28-implementation-roadmap.md) retains all later features.
 
+Sprint3/6 image progress: [checkpoint72](72-minimal-zeek-source-candidate.md)
+builds a separate corrected minimal runtime and passes strict header parity.
+Fresh same-DB scan reports54 HIGH/0 CRITICAL; the release gate still fails.
+Active pins remain unchanged. No sprint is closed from this scoped assessment.
+
 ## Sprint 0 - Discovery, repository audit and environment
 
 **Goal:** establish baseline and reproducible developer environment.

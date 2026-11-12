@@ -202,9 +202,10 @@ pnpm audit --audit-level=high
 These are source/dependency gates; image scanning is separate. Zeek is optional
 for the reviewed fixture app workflow. Its pinned header-only verification uses
 fixed constructed headers, not an interface/external-capture CLI. The current
-[image assessment](67-zeek-security-update-candidate.md) still fails: original
-193 HIGH/CRITICAL, separate patched candidate160 with5 criticals. Candidate is
-unactivated and no runtime release/payload/live acceptance is implied. Remote
+[image assessment](72-minimal-zeek-source-candidate.md) still fails: the current
+same-DB comparison reports original221 HIGH/8 CRITICAL, separate source-built
+candidate54 HIGH/0 CRITICAL. The candidate passes strict header parity but remains
+unactivated; no runtime release/payload/live acceptance is implied. Remote
 CI/fresh-machine/independent/managed recovery and retained P1/P2 work remain.
 
 ## Testing and release limits

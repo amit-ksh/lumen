@@ -1,0 +1,6 @@
+--- a/scripts/base/packet-protocols/__load__.zeek
++++ b/scripts/base/packet-protocols/__load__.zeek
+@@ -23,0 +24 @@
++@if ( have_spicy() )
+@@ -24,0 +26 @@
++@endif
