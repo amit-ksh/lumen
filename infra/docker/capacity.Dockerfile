@@ -22,4 +22,4 @@ RUN test ! -e .env && test ! -e .git && test ! -e data/generated && test ! -e ar
 RUN /usr/local/bin/python -c "import sys; assert sys.version_info[:3] == (3, 13, 18)" \
     && uv sync --locked --all-packages --python /usr/local/bin/python --no-cache
 USER 65534:65534
-CMD ["python", "-m", "pytest", "packages/contracts/tests/test_fixture_catalog.py", "tests/integration/test_pipeline_capacity.py", "--require-postgres", "-q", "-s", "-p", "no:cacheprovider"]
+CMD ["python", "-m", "pytest", "packages/contracts/tests/test_fixture_catalog.py", "tests/integration/test_pipeline_capacity.py", "tests/integration/test_forwarder_storage.py", "--require-postgres", "-q", "-s", "-p", "no:cacheprovider"]

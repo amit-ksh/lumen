@@ -4,7 +4,52 @@ Updated: 12 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
-## Current checkpoint: PostgreSQL loss during uncommitted ingestion
+## Current checkpoint: actual forwarder spool exhaustion
+
+[Checkpoint75](75-forwarder-disk-full-recovery.md), based on4c4b8c8, adds real
+ENOSPC after a committed ingestion ACK using an owned bounded Linux tmpfs.
+Reuse the existing TCP CLI journey, keep logs outside the full filesystem and
+preserve every original recovery/replay/tenant assertion. Never fill host or
+developer storage. Add two storage cases to the existing required resource
+profile after its unchanged throughput/latency cases; update CI/mount/runbook.
+Implementation and actual results follow. MG-099/031/035/037 remain
+the ready scope; full image/release/optional AI/P1/P2 gates remain open.
+Resource driver4987 exits0:21 cases pass129.17s, imageee7a9911, exact source
+hashes checked in the owned nonroot/read-only runner and retained unchanged.
+Two real4MiB tmpfs ENOSPC cases pass actual CLI safe halt/pending retention and
+exact batch/event recovery, owner/origin/rotation/replay/tenant/audit assertions.
+Original throughput targets pass22.878/22.713 records/s and max3.160/3.488s;
+capacity workload/threshold source is unchanged. The old required profile now
+includes two benchmark and two disk cases after17 catalogue cases; functional
+selection still excludes only the required resource-profile group. CI/recipe
+explicitly supply /spool; no host/dev filesystem can be filled. Owned runner
+removed. Native CLI44424 exits0:two legacy CLI/owner/origin/rotation cases pass
+203.52s. Linux98683 exits0:75 shared process/forwarder regressions pass201.34s,
+image2de0cabe, source hashes verified and owned runner removed. Static96114
+passes225 lint/format files and127 strict typing sources. Collection1158
+functional plus four resource-profile cases is not a full execution. Source38613
+exits0:554 text files, zero findings. Job handles above are historical, not live
+work to restart. This checkpoint is recorded by the commit containing this entry.
+Exact byte proofs bind resource/Linux executions; the minimal native CLI driver
+records exit/duration without a before/after source attestation. No full
+functional/browser/web-build/dependency audit/remote CI or release pass is claimed.
+Longer outage, quarantine/backoff/DB-disk and physical filesystem/native/live
+durability, image/SBOM/recipe and full retained P1/P2 work remain. AI stays off.
+Final handoff checks303 document links,560 inventory paths, exact resource/Linux
+source hashes and seven unchanged active runtime/fixture/lock files. CI/TOML/
+Dockerfile differences are exactly the added storage gate/mount; original
+benchmark/durability source is preserved under configured Git LF normalization.
+Twelve final documents scan with zero findings; all13 doctor/service checks pass.
+Resource/regression runners are removed and original developer/test DB identities
+remain. Initial raw Git/Windows CRLF comparison is corrected without editing
+unchanged benchmark source; no acceptance threshold or scanner filter is changed.
+All13 PowerShell runbook examples and the resource recipe's embedded Python
+parse. Four staged execution-source/config hashes match the resource proof;
+benchmark/runtime index bytes remain unchanged. Exactly18 intended files are
+staged, with no credentials/artifacts or whitespace errors. See checkpoint75
+for the corrected audit-launch diagnostics; no tests are rerun for those errors.
+
+## Previous checkpoint: PostgreSQL loss during uncommitted ingestion
 
 [Checkpoint74](74-inflight-postgresql-recovery.md), based onbf94d21, extends the
 owned database/process lab at the actual receipt-insert boundary. Prove no ACK

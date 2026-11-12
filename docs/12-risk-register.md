@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-007/022/027 evidence: [checkpoint75](75-forwarder-disk-full-recovery.md) verifies
+real client-spool ENOSPC after commitment on a bounded Linux tmpfs. CLI halts
+safely, preserves pending state and recovers exact event/batch identity without
+duplicates;21 required resource cases retain original throughput/latency bounds.
+This does not prove host power-loss/DB-disk/quarantine/backoff/long-outage or
+production durability. These risks and full release acceptance remain open.
+
 R-007/022/027 evidence: [checkpoint74](74-inflight-postgresql-recovery.md) adds
 actual database loss while receipt insertion is uncommitted. Four native cases
 pass real CLI failure/pending retention, zero partial admission, unchanged valid

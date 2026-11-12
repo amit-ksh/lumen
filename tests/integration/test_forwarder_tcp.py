@@ -574,6 +574,23 @@ def test_combined_tcp_approval_quarantine_repair_and_human_gap_recovery(
 def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
     sensor_env, tcp_pipeline, tcp_ingestion_ack, tmp_path, fixture, expected_records, matches
 ):
+    verify_cli_recovery(
+        sensor_env, tcp_pipeline, tcp_ingestion_ack, tmp_path, fixture, expected_records, matches
+    )
+
+
+def verify_cli_recovery(
+    sensor_env,
+    tcp_pipeline,
+    tcp_ingestion_ack,
+    tmp_path,
+    fixture,
+    expected_records,
+    matches,
+    *,
+    log_directory=None,
+    storage_fault=None,
+):
     env = sensor_env
     source = prepare(env, fixture)
     prepare_cli_workspace(tmp_path, env.token)
@@ -591,7 +608,7 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
     committed, release = tcp_ingestion_ack
 
     def start(*, port=None):
-        log = tmp_path / f"cli-{len(processes)}.log"
+        log = (tmp_path if log_directory is None else log_directory) / f"cli-{len(processes)}.log"
         with log.open("wb") as output:
             process = subprocess.Popen(
                 command if port is None else [*command[:-1], str(port)],
@@ -711,6 +728,16 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
         contender = start()
         assert contender.wait(timeout=180) == 1
         assert first.poll() is None and store.load() == pending
+        if storage_fault is not None:
+            fill, free = storage_fault
+            fill()
+            release.set()
+            assert first.wait(timeout=180) == 1
+            assert outputs[0].read_text(encoding="utf-8") == (
+                "error: forwarder_halted; checkpoint_retained: true\n"
+            )
+            assert store.load() == pending and not list(directory.glob(".pending-*"))
+            free()
         stop_owned_process(first, child_env)
         assert store.load() == pending
         release.set()
@@ -778,6 +805,11 @@ def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
                 assert "checkpoint_binding_conflict" in text and "checkpoint_retained: true" in text
     finally:
         release.set()
-        for process in processes:
-            stop_owned_process(process, child_env)
-        assert all(process.poll() is not None for process in processes)
+        try:
+            for process in processes:
+                stop_owned_process(process, child_env)
+            assert all(process.poll() is not None for process in processes)
+        finally:
+            if storage_fault is not None:
+                _, free = storage_fault
+                free()

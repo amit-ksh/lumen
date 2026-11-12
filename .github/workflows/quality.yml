@@ -47,13 +47,14 @@ jobs:
         run: uv run --locked --all-packages pytest --require-postgres -m "not capacity"
       - name: Build pinned capacity profile
         run: docker build --file infra/docker/capacity.Dockerfile --tag mediguard-capacity:ci .
-      - name: Required isolated capacity gate
+      - name: Required isolated capacity and storage gate
         env:
           TEST_DATABASE_URL: postgresql+psycopg://mediguard_test:ci-disposable-only@127.0.0.1:5432/mediguard_test # pragma: allowlist secret -- isolated CI service
         run: >-
           docker run --rm --read-only --cap-drop ALL
           --security-opt no-new-privileges
           --tmpfs /tmp:rw,nosuid,nodev,noexec,size=512m
+          --tmpfs /spool:rw,nosuid,nodev,noexec,size=4m,mode=0700,uid=65534,gid=65534
           --network "container:${{ job.services.postgres.id }}"
           --env TEST_DATABASE_URL mediguard-capacity:ci
       - run: uv run --locked python scripts/check_secrets.py

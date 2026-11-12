@@ -159,7 +159,8 @@ pnpm build
 
 The last complete functional backend gate passes 1138 cases in 44m46s, including
 all 11 then-current TCP/process cases ([checkpoint70](70-api-worker-process-recovery.md)).
-Current collection is 1158 functional/2 capacity out of 1160. Prior scoped
+Current collection is1158 functional plus four resource-profile cases (two
+throughput/latency, two disk-full) out of1162. Prior scoped
 [checkpoint71](71-inflight-api-recovery-and-local-handoff.md) passes 75 relevant
 Linux recovery/forwarder cases in 3m21s. Native Windows has 11 passes in the initial
 run and two corrected CLI passes in 14m45s after reproducing setup timeouts.
@@ -168,10 +169,11 @@ load and Windows private-file permission verification affect test runtime.
 Ordinary test may skip PostgreSQL without test configuration; test-db requires
 it. Do not interpret a skipped database run as complete acceptance.
 
-Two additional capacity cases retain their separate required pinned Linux
-profile. Its last19 catalogue/capacity cases pass in1m47s under checkpoint68,
-with unchanged original workload/rate/latency targets. No new capacity result
-is inferred from the process-recovery tests.
+Two performance cases retain their separate required pinned Linux
+profile. Historical checkpoint68 passes19 catalogue/performance cases in1m47s,
+with unchanged original workload/rate/latency targets. The current extended
+profile adds two real disk-full cases and is recorded below; process recovery
+alone does not establish throughput or storage acceptance.
 The172-journey application browser gate has prior passing local evidence.
 Application browser tests own a separate API/schema/web port3100 and preserve
 the developer app. Full backend/browser checks take minutes to tens of minutes;
@@ -201,10 +203,14 @@ in-flight cases require actual CLI retry failure/pending retention, zero partial
 admission, unchanged audit and same-API/session original-batch retry. These are
 scoped checks, not a new full backend/browser/capacity/release run.
 
-Run the capacity image/owned-DB recipe in
+Run the capacity/storage image/owned-DB recipe in
 [checkpoint65](65-synthetic-pipeline-capacity.md) separately without concurrent
 heavy tests. Both repeated1000-record cases must meet the original>=20 records/s
-and<=5s conservative post-commit bounds. This qualifies only the documented ready
+and<=5s conservative post-commit bounds. Its explicit4MiB /spool tmpfs also runs
+the two required [real disk-full CLI cases](75-forwarder-disk-full-recovery.md).
+Keep that mount; the guard fails closed without it and never fills host storage.
+The current21-case profile passes129.17s, with22.878/22.713 records/s and max
+3.160/3.488s. This qualifies only the documented ready
 Linux ASGI/PostgreSQL/four-worker profile, not native/live/production capacity.
 infra-test-down stops the test service; infra-down stops developer PostgreSQL.
 Both preserve developer volumes. Ctrl+C stops foreground API/worker/web tasks.

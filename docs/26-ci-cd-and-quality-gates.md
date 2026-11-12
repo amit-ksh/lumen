@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint75](75-forwarder-disk-full-recovery.md) extends the required Linux
+resource profile:17 catalogue, two unchanged throughput/latency and two actual
+spool ENOSPC/CLI recovery cases. All21 pass locally in129.17s. CI supplies a
+private nonroot4MiB /spool tmpfs; storage guards reject an unsafe/missing mount
+before filling. Functional selection still excludes the capacity-marked group,
+so it cannot replace this required gate. Remote CI and release remain open.
+
 [Checkpoint74](74-inflight-postgresql-recovery.md) expands the owned database
 gate to four committed/in-flight combinations. Native4 pass778.93s; final
 Linux75 shared-process regressions pass244.10s. Real retry exhaustion, retained

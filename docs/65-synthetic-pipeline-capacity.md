@@ -486,6 +486,12 @@ repeat of that exact command and the final full functional run.
 
 ## Repeat the qualified profile from Windows
 
+The current required resource profile also includes the two real ENOSPC cases
+from [checkpoint75](75-forwarder-disk-full-recovery.md), after the unchanged
+throughput/latency tests. Supply the explicit private4MiB /spool mount below;
+the storage cases fail closed without it. Original measurements above remain
+historical evidence, not a new result from this extended recipe.
+
 From the repository root, after the normal locked setup and
 `python scripts/mg.py infra-test-up`, build the source-only profile and run it in
 the existing test database's network namespace. This reads only this repository's
@@ -510,6 +516,9 @@ cid = subprocess.check_output(compose + ["ps", "-q", "db-test"], env=env, text=T
 assert re.fullmatch(r"[a-f0-9]{64}", cid)
 info = json.loads(subprocess.check_output([docker, "inspect", cid], env=env))[0]
 assert info["Name"] == "/mediguard-tests-db-test-1"
+assert info["Config"]["Image"] == "postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81"
+assert info["Config"]["Labels"]["com.docker.compose.project"] == "mediguard-tests"
+assert info["Config"]["Labels"]["com.docker.compose.service"] == "db-test"
 assert info["State"]["Health"]["Status"] == "healthy"
 url = make_url(dotenv_values(".env.test")["TEST_DATABASE_URL"])
 assert url.drivername == "postgresql+psycopg"
@@ -517,9 +526,10 @@ assert url.host in {"127.0.0.1", "localhost"} and url.port == 55432
 assert url.database == url.username == "mediguard_test" and not url.query
 env["TEST_DATABASE_URL"] = url.set(port=5432).render_as_string(hide_password=False)
 subprocess.run([
-    docker, "run", "--rm", "--read-only", "--cap-drop", "ALL",
+    docker, "run", "--rm", "--pull", "never", "--read-only", "--cap-drop", "ALL",
     "--security-opt", "no-new-privileges",
     "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=512m",
+    "--tmpfs", "/spool:rw,nosuid,nodev,noexec,size=4m,mode=0700,uid=65534,gid=65534",
     "--network", "container:" + cid, "--env", "TEST_DATABASE_URL",
     "mediguard-capacity:local",
 ], env=env, check=True)
@@ -527,7 +537,8 @@ subprocess.run([
 ```
 
 Both repeated workload cases must run and meet all original assertions. The image
-also checks the17 current catalogue cases. Functional verification remains
+also checks the17 current catalogue cases and two real disk-full CLI cases,
+21 cases total. Functional verification remains
 `python scripts/mg.py test-db` (all1130 non-capacity cases at checkpoint68), plus
 real browser/build/security gates. CI requires both profiles; its service ID is
 provided by [GitHub's job context](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context).

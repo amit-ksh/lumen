@@ -84,7 +84,9 @@ owns random schemas. It preserves the developer database on port 5432. test:ui c
 reference/transport UI; test:app runs real authenticated API/PostgreSQL/browser
 journeys with Axe accessibility checks and separate services. The complete
 functional gate takes tens of minutes; it excludes the separately required
-[pinned Linux capacity gate](docs/65-synthetic-pipeline-capacity.md). Ordinary
+[pinned Linux resource gate](docs/65-synthetic-pipeline-capacity.md), which keeps
+the original throughput/latency checks and adds real disk-full CLI recovery on
+a bounded private tmpfs. Ordinary
 test can skip unavailable PostgreSQL, so use test-db for acceptance.
 
 Next work includes remaining native/resilience/release acceptance, Zeek image

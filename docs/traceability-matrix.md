@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint75](75-forwarder-disk-full-recovery.md) extends FR-004/005/006/014/016/
+019, MG-031/035/037/093/099 and R-007/022/027. Actual bounded-tmpfs ENOSPC after
+server commitment yields safe CLI halt/pending retention, no atomic residue and
+exact event/batch replay/recovery. All21 resource-profile cases,75 Linux and2
+native CLI regressions pass. CI retains original throughput/latency cases and
+adds the explicit private spool mount; broader durability/release remain open.
+
 [Checkpoint74](74-inflight-postgresql-recovery.md) extends FR-004/005/006/014/
 016/018/019, MG-031/033/037/093/099 and R-007/022/027. Actual PG loss during
 receipt insertion yields safe CLI non-success, original pending/backoff and no

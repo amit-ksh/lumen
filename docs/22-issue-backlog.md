@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+Actual spool ENOSPC: [checkpoint75](75-forwarder-disk-full-recovery.md) extends
+MG-031/035/037/093/099 with two real disk-full CLI cases in the required bounded
+Linux resource profile. All21 cases pass, including unchanged throughput/latency
+targets;75 Linux and2 native CLI regressions pass separately. Safe halt, original
+pending/batch/event identity and replay/audit/tenant checks remain. Longer outage,
+quarantine/backoff/DB-disk/physical durability/native/live and release stay open.
+
 In-flight DB loss: [checkpoint74](74-inflight-postgresql-recovery.md) extends
 MG-031/033/037/093/099:four native combinations pass, including real receipt-
 insert interruption, actual CLI non-success, pending/backoff retention, zero

@@ -354,6 +354,7 @@ docs/71-inflight-api-recovery-and-local-handoff.md
 docs/72-minimal-zeek-source-candidate.md
 docs/73-postgresql-crash-recovery.md
 docs/74-inflight-postgresql-recovery.md
+docs/75-forwarder-disk-full-recovery.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -527,6 +528,7 @@ tests/integration/test_event_reads.py
 tests/integration/test_event_snapshots.py
 tests/integration/test_failure_windows.py
 tests/integration/test_forwarder.py
+tests/integration/test_forwarder_storage.py
 tests/integration/test_forwarder_tcp.py
 tests/integration/test_foundation.py
 tests/integration/test_ingestion.py

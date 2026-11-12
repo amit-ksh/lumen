@@ -10,6 +10,12 @@
 
 ## Required backend tests
 
+The separate pinned Linux resource profile is mandatory alongside the complete
+functional gate. It retains two unchanged1000-record throughput/latency cases
+and adds two [actual ENOSPC/CLI recovery cases](75-forwarder-disk-full-recovery.md)
+after them. Its private4MiB tmpfs guard must pass before writes; no host filesystem
+fill or mocked errno qualifies. CI supplies the mount and runs every case.
+
 - Validation: missing/invalid endpoint fields, bad timestamp, negative counters, port range, oversized batch/body.
 - Auth: absent/invalid/revoked sensor token, wrong role, expired session.
 - Tenant: cross-tenant IDs and filters return no data and cannot mutate.

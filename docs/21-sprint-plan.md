@@ -38,6 +38,12 @@ regressions. Actual CLI failure/pending retention, zero partial admission and
 same-API/session retry are verified. Longer outage/disk/resource/native/live
 and complete release remain; the full retained scope is unchanged.
 
+Sprint3/6 storage progress: [checkpoint75](75-forwarder-disk-full-recovery.md)
+passes two real spool-full CLI cases alongside unchanged performance targets:
+21 required Linux resource cases total, plus75 Linux/2 native CLI regressions.
+Pending state/event identity and all replay/audit/tenant checks survive. Broader
+disk/outage/native/live and full release remain; no sprint is closed here.
+
 ## Sprint 0 - Discovery, repository audit and environment
 
 **Goal:** establish baseline and reproducible developer environment.

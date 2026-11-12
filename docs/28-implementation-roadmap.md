@@ -1,5 +1,12 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint75](75-forwarder-disk-full-recovery.md) adds actual bounded-tmpfs
+ENOSPC after server commitment, with safe CLI halt/pending retention and exact
+batch/event recovery. All21 required resource-profile cases pass, retaining the
+two unchanged1000-record throughput targets. Shared Linux75/native CLI2
+regressions pass. CI/runbook supply the private mount; no host disk is filled.
+Broader disk/outage/native/live, image/release and all retained P1/P2 remain.
+
 [Checkpoint74](74-inflight-postgresql-recovery.md) passes all four native
 committed/in-flight database combinations and75 shared Linux regressions. The
 real CLI exhausts retry safely, retains the original pending batch/backoff,
