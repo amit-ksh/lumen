@@ -1,0 +1,238 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint86 actual cached Broker build, native crash/minimization/initialization, release/sanitizer-TU/negative and SQLite/quality evidence; do not edit manually",
+  "scope": "Linked dependency regressions and harness correctness; complete Zeek source/runtime/release acceptance remains open",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "observed_at_utc": "2026-11-13T10:18:18.712447+00:00",
+  "inputs_sha256": {
+    "infra/zeek/source.lock.json": "sha256:158c265b1d4544ffbd8f2d38793c5406d61c54eef370167c0f7dd4644c5b1700",
+    "infra/zeek/Dockerfile.source": "sha256:c28a45edf32a2504f885159a20fae98e65c0cb7a7bf2d14afbf61c690f9a7015",
+    "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
+    "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
+    "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
+    "infra/zeek/libpcap-build.patch": "sha256:785a7b0bec5b4aeb44ec855a3e8609c1d5cdc41b38f263d85585c47d6674afc0",
+    "infra/zeek/cares-typed-key.patch": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
+    "infra/zeek/caf-complete-value.patch": "sha256:9682ec4abf7f8b73f66ea692798572164d16a6f3933bcc079a12e5448050459e",
+    "infra/zeek/caf-redundant-move.patch": "sha256:769e07abf132d23076258631072d81100c46ec15513a7af853490b9126c7c3b8",
+    "infra/zeek/util-linux-cloexec.patch": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
+    "infra/zeek/util-linux-cgroup-close.patch": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
+    "infra/zeek/minimal-source-patches/testing-install-guard.patch": "sha256:6d9759215bdf280dc57f185635d095947669598eedbc546b92efba8811302ab2",
+    "infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch": "sha256:afcf3a18c9b2d6b70aa23c8093ed947b755e797b92cdc5cf10bc06f2d653cb83",
+    "infra/zeek/minimal-source-patches/disabled-spicy-igmp.patch": "sha256:c9550afa8ce36020393a8b9646b0b03edf27c4de5033a439af816fc480ec5a5e",
+    "scripts/apply_util_linux_patches.py": "sha256:592d3fc0593673685c5907255ad5b112934daf596cd140cbf2b207788e16eac8",
+    "tests/libpcap_regression.c": "sha256:418a7700f117a11f824543d07111e516ee3177828e4f4f37e6e28f80629b8399",
+    "tests/cares_regression.c": "sha256:4bb5a5d350434e2761d0be83e81c5ae46b0472d4febea32b2c4fabac24bdf058",
+    "tests/sqlite_regression.c": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
+    "tests/nsenter_fd_regression.c": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
+    "tests/sqlite_regression.zeek": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148",
+    "tests/caf_config_regression.cpp": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee"
+  },
+  "preparation": {
+    "context": "D:\\personal\\apps\\mediguard\\artifacts\\zeek-source-context-ocxvqwjq",
+    "lock_sha256": "sha256:158c265b1d4544ffbd8f2d38793c5406d61c54eef370167c0f7dd4644c5b1700",
+    "source_archive_sha256": "sha256:2e6c4e830bb569cd20116e97d24ecea6a89116b9f215177ab32e0e06a4276f91",
+    "source_files": 5617,
+    "local_files": 20,
+    "runtime_pin_changed": false,
+    "release_accepted": false
+  },
+  "compiler_image": "sha256:142d6fec5888790f52b9c72e0d0e9b32a017da09be5ce2b7fdfad9ae346df427",
+  "diagnostic_image": "sha256:300a6444386b6c1d1890087fa3bbcdac5f99405cd06efe0ef164f6c1cba53726",
+  "historical_source_review": {
+    "commit": "b926378",
+    "path": "infra/zeek/source-candidate-review.json",
+    "sha256": "sha256:05175100ef35d6775ff6e5f66b00b30be0b9a2ca9552e18043ef5f57332cbdb9"
+  },
+  "proofs_sha256": {
+    "checkpoint85-source-caf-two-fixes-build-proof.json": "sha256:2d92b4a4b1d07f19133c8a41650210aceec291fb608ad4fb2e91d0f7331232d2",
+    "checkpoint86-source-native-build-proof.json": "sha256:445041541da0a3dfc22fac1c2f5b429544975485ed85a73e0bbbb4fdb617186b",
+    "checkpoint86-caf-linked-crash-proof.json": "sha256:ce4f6e2f013abfd900b18e56b27c0d98da7b7fc68499ba7eef47bd00645ac3e4",
+    "checkpoint86-caf-prefix-probe.json": "sha256:99a91859b3e2694f866f77d123619f672ed8da52cad5a8f09786dc39e1ea5ba1",
+    "checkpoint86-caf-stage-probe.json": "sha256:ae8ad1169e41e7413ab2656e69bb5074f917e228e273a73290f82d44fa53c100",
+    "checkpoint86-caf-uri-probe-proof.json": "sha256:f2e8420ea83749037ba981ff520f3a9b07280e2cb41dc6438f8f263c4b56fe0e",
+    "checkpoint86-caf-initialized-probe-proof.json": "sha256:15ef151250b57f14e9f3a3e63607352211b7f05bdbeeeeb1e9bf61700ced9fcd",
+    "checkpoint86-caf-final-probe-proof.json": "sha256:cc662c0ff6b28e98d65225690a4b72c973c9472c53cd5145b9e89209d43e25d9",
+    "checkpoint86-broker-sqlite-native-proof.json": "sha256:e80c8fd18e20acc1aba65985261b4fbfb2500172fcd3146c6ac726537751d98d",
+    "checkpoint86-sqlite-ndebug-proof.json": "sha256:33893867ec916e54eb3b6abf955987f05e5222e3ebf9f93dff7bc1c4fb1b5a68",
+    "checkpoint86-quality-proof.json": "sha256:28702b282e3458fb9675556dc12b156c8c1594f95ad21a3cefacf6faee1f2ad8",
+    "checkpoint86-source-caf-initialized-build-proof.json": "sha256:3235edf296aaf1973fd20fd0e5455de3e8b96d7ea5482512310c8899a3c063d8",
+    "checkpoint86-dependency-fresh-native-proof.json": "sha256:cfd78cbd21f4c65b55d319eb5d6416799419597b27ead1c0136294cc6e4a0bb5",
+    "checkpoint86-changed-secret-scan-proof.json": "sha256:5fa68a7984a85834df222f8d24ca486f3fe2418bdfd17fcf1aec441a7bef1c49"
+  },
+  "caf": {
+    "crash_reproduced": true,
+    "crash_seconds": 0.019243075999838766,
+    "root_cause": "Standalone harness omitted required core type-metadata initialization",
+    "required_initializer": "caf::core::init_global_meta_objects",
+    "contract_source_sha256": "sha256:04a27afa9c3ff46945e3a05413fc5ef3fb49c8daadc0ba4da88cd8687da74cd2",
+    "contract_component": {
+      "kind": "git",
+      "repository": "zeek/actor-framework",
+      "commit": "git-sha1:6e045454686670f5f72c0e02167739fa8b2fa815",
+      "root": "zeek/auxil/broker/caf"
+    },
+    "all_original_assertions_preserved": true,
+    "release_exit": 0,
+    "test_tu_sanitizer_exit": 0,
+    "sanitizer_scope": "Regression translation unit; linked CAF archive retains its original release flags",
+    "ndebug_rejected": true,
+    "test_sha256": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee"
+  },
+  "broker_sqlite": {
+    "version": "3.54.1",
+    "threadsafe": 1,
+    "omit_load_extension": true,
+    "native_exit": 0,
+    "tmpfs_bytes": 16777216,
+    "ndebug_rejected": true,
+    "identities": {
+      "/build/broker/broker/caf/libcaf_core/libcaf_core.a": "sha256:fc591334c1276591f398d40ccdfcb18cbe4e2bd84afa5918f291e102bd79c98d",
+      "/opt/broker/lib/libbroker.so.2.8": "sha256:0b7de561907fc768671817bddd67f21e86b2b27b2c010f4d4f3b9936e2bcfef4",
+      "/src/zeek/auxil/broker/caf/libcaf_core/caf/detail/config_consumer.hpp": "sha256:e5e6030b2bfd01b11afc68fd606ebcdf024e9b9f9f761f48564f124cc0bd3e43",
+      "/src/zeek/auxil/broker/caf/libcaf_net/src/net/middleman.cpp": "sha256:fbe51571dbe50e99feda14a44b79e08f9249d27e1530755471070f0cbaa4248c",
+      "/src/zeek/src/3rdparty/sqlite3.c": "sha256:0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52"
+    },
+    "zeek_embedded_copy_accepted": false
+  },
+  "quality": {
+    "source_compiler_profile_cases": 45,
+    "lint": "pass",
+    "format": "pass",
+    "strict_mypy": "pass",
+    "doctor_tool_service_checks": 13,
+    "whole_app_acceptance_checkpoint": 79
+  },
+  "runtime_pin_changed": false,
+  "full_source_build_accepted": false,
+  "compiled_embedded_sbom_complete": false,
+  "release_accepted": false,
+  "retained_gates": [
+    "full_current_recipe_native_controls",
+    "util_linux_native_controls",
+    "full_zeek_binpac_build",
+    "zeek_embedded_sqlite_copy",
+    "staged_binary_provenance",
+    "runtime_packaging_and_strict_parity",
+    "compiled_embedded_sbom",
+    "all_advisories_and_independent_review",
+    "full_retained_feature_ledger"
+  ],
+  "dependency_image": "sha256:014e5ce03ee02b56f1fa5c771f9e0a91122d1f59bc86549178abfed57b976f89",
+  "fresh_native_checks": {
+    "checks": [
+      {
+        "name": "pcap-regression",
+        "exit": 0,
+        "stdout": "libpcap 1.10.7: eight invalid-program checks, header-only filter positive/negative and ABI-size checks passed\n",
+        "binary_sha256": "sha256:3c0fb54bb80cc6068e1c3348a583df8227fec84e94651b2df56e5d0bd8466cba"
+      },
+      {
+        "name": "cares-regression",
+        "exit": 0,
+        "stdout": "c-ares 1.34.9: version, numeric address, threadsafety and 32 channel lifecycle checks passed; no DNS queries\n",
+        "binary_sha256": "sha256:4e5c5ac315b2232caefecc4b12dcfdbcaa9dd32c7c5c5f7beabbb0a0e7a93759"
+      },
+      {
+        "name": "caf-config-regression",
+        "exit": 0,
+        "stdout": "",
+        "binary_sha256": "sha256:5be3a2ff735ff64aa78e985290c2ed130861d1b74b65720370709156c3fadd87"
+      },
+      {
+        "name": "sqlite-broker-regression",
+        "exit": 0,
+        "stdout": "SQLite version/source, bindings, collation, rollback, invalid SQL, omitted extensions, WAL isolation/busy/checkpoint/reopen/read-only: passed\n",
+        "binary_sha256": "sha256:7fefd4cdd9982c5410e000dc5cf511f1e5afa66b4f8237d7b0d601774d18b596"
+      },
+      {
+        "name": "nsenter-regression",
+        "exit": 0,
+        "stdout": "nsenter synthetic descriptor lifetime, close-on-exec and stdin preservation: passed; namespace, credential and command execution trapped\n",
+        "binary_sha256": "sha256:92696950057f7ba77af55423abc3d3386ddd4e8f9b067f16b445e23a86d27bef"
+      }
+    ],
+    "ndebug_controls": [
+      {
+        "name": "libpcap_regression.c",
+        "compile_exit": 1,
+        "assertion_guard_rejected": true
+      },
+      {
+        "name": "cares_regression.c",
+        "compile_exit": 1,
+        "assertion_guard_rejected": true
+      },
+      {
+        "name": "sqlite_regression.c",
+        "compile_exit": 1,
+        "assertion_guard_rejected": true
+      },
+      {
+        "name": "caf_config_regression.cpp",
+        "compile_exit": 1,
+        "assertion_guard_rejected": true
+      }
+    ],
+    "identities": {
+      "/build/broker/broker/caf/libcaf_core/libcaf_core.a": "sha256:fc591334c1276591f398d40ccdfcb18cbe4e2bd84afa5918f291e102bd79c98d",
+      "/opt/broker/lib/libbroker.so.2.8": "sha256:0b7de561907fc768671817bddd67f21e86b2b27b2c010f4d4f3b9936e2bcfef4",
+      "/build/util-linux/nsenter": "sha256:69a75cdeb2f84a7f477e3bd25c71f4e191070c73651ca4005e5fa6a25a8a479b",
+      "/build/util-linux/unshare": "sha256:f37665e5732acc85d4a4ccc438b77e6d646be37f5f6cf1e046b3a0852485d07b",
+      "/src/util-linux/sys-utils/nsenter.c": "sha256:070fb7c5fac3dfcebaff3ae008999fac21bf4d1e5e01ee4dfb0aa225555a2d0c",
+      "/src/util-linux/sys-utils/unshare.c": "sha256:02b5b14cfd010081b994e477ab8fa934bba048b2a0d4a257b4d23e75cbd906c8",
+      "/src/util-linux/include/fileutils.h": "sha256:71207fef2071d3fb4ffb53bbb5ebc4829bfe71bb03f8808af0d34d5440307340",
+      "/src/util-linux/lib/fileutils.c": "sha256:e313aa03c7cfa9ae79941a4b377e4022d9f211bdba122b6006ab18f0f2abecd8"
+    },
+    "zeek_binary_present": false,
+    "tmpfs_bytes": 16777216,
+    "image": "sha256:014e5ce03ee02b56f1fa5c771f9e0a91122d1f59bc86549178abfed57b976f89",
+    "tag": "mediguard-zeek-deps:checkpoint86-checked",
+    "context": "D:\\personal\\apps\\mediguard\\artifacts\\zeek-source-context-ocxvqwjq",
+    "recipe_sha256": "sha256:6f42529158f7f0cb8d1933a2a583b02df4f5737243c8b10888f26b0731a6fc71",
+    "runtime_accepted": false,
+    "full_source_build_accepted": false
+  },
+  "full_source_attempt": {
+    "session": 84509,
+    "controller": "artifacts/checkpoint86-build-source-caf-initialized.py",
+    "log": "artifacts/checkpoint86-source-caf-initialized-build.log",
+    "status": "terminal_failed",
+    "exit": 1,
+    "reason": "Missing source repo-info.json during Zeek configuration"
+  },
+  "next_action": "Generate repository metadata from pinned source records and complete the actual full Zeek build",
+  "changed_source_scan": {
+    "files": 15,
+    "paths": [
+      "docs/05-environment-setup.md",
+      "docs/12-risk-register.md",
+      "docs/17-deployment-and-release.md",
+      "docs/21-sprint-plan.md",
+      "docs/22-issue-backlog.md",
+      "docs/26-ci-cd-and-quality-gates.md",
+      "docs/28-implementation-roadmap.md",
+      "docs/29-environment-verification.md",
+      "docs/86-linked-source-build.md",
+      "docs/implementation-state.md",
+      "docs/traceability-matrix.md",
+      "infra/zeek/Dockerfile.source",
+      "infra/zeek/linked-source-candidate-review.json",
+      "infra/zeek/source.lock.json",
+      "tests/caf_config_regression.cpp"
+    ],
+    "findings": [
+      {
+        "file": "infra/zeek/source.lock.json",
+        "line": 27204,
+        "type": "Base64 High Entropy String"
+      }
+    ],
+    "classification": "previously_verified_public_source_path_false_positive",
+    "exclusions_added": false,
+    "empty_report_claimed": false
+  }
+}

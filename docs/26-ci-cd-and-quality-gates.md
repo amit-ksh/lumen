@@ -1,5 +1,11 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint86](86-linked-source-build.md) verifies exact linked CAF test bytes in
+release and sanitizer-TU probes, with required metadata initialization and NDEBUG
+rejection. All 45 source/compiler/profile, lint/format/type and 13 doctor/service
+checks pass. Full source/runtime and compiled embedded acceptance remain open;
+this is not whole-library sanitizer or new full-app acceptance evidence.
+
 [Checkpoint85](85-maintained-zeek-source-build.md) adds maintained bounded source
 acquisition and actual-lock drift/failure tests to the existing pytest discovery.
 All 45 source/compiler/profile cases, lint/format and strict mypy pass. Two exact

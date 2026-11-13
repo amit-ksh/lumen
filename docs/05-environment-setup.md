@@ -1,5 +1,9 @@
 # 05 - Project environment setup
 
+[Checkpoint86](86-linked-source-build.md) records current source-candidate commands
+and linked CAF regression evidence. The exact complete source build and runtime/
+release gates remain open. Local API/web readiness passes without changing data.
+
 The isolated Zeek source-candidate commands and current limitations are in
 [checkpoint85](85-maintained-zeek-source-build.md). They use the pinned compiler
 and a fresh allowlisted source context, without changing the active app/runtime.

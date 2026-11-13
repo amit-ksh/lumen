@@ -5,6 +5,7 @@
 
 #include "caf/config_value.hpp"
 #include "caf/detail/config_consumer.hpp"
+#include "caf/init_global_meta_objects.hpp"
 #include "caf/node_id.hpp"
 #include "caf/pec.hpp"
 #include "caf/settings.hpp"
@@ -14,6 +15,7 @@
 #endif
 
 int main() {
+    caf::core::init_global_meta_objects();
     for (int round = 0; round < 32; ++round) {
         caf::detail::config_list_consumer values;
         values.value(caf::none);

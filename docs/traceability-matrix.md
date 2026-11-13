@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint86](86-linked-source-build.md) extends MG-107/064/065, ADR-0020 and R-029
+with actual linked CAF harness crash diagnosis and required initialization,
+release/sanitizer-TU runs and NDEBUG rejection. These verify the regression,
+not full source/runtime/compiled SBOM or release acceptance. All retained scope
+and prior advisory findings remain required.
+
 [Checkpoint85](85-maintained-zeek-source-build.md) extends MG-107/064/065, ADR-0020
 and R-029 with 5,617 declared compiler-text files, checked source identities,
 deterministic preparation, trust-boundary/drift tests and two exact-command

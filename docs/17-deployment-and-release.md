@@ -1,5 +1,10 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint86](86-linked-source-build.md) verifies a linked native regression
+harness after actual path/init failure diagnosis. No new runtime candidate,
+compiler advisory disposition, promotion or release is accepted. Full source/
+runtime/compiled embedded SBOM and independent gates remain required.
+
 [Checkpoint85](85-maintained-zeek-source-build.md) maintains the source inputs
 and isolated candidate recipe, with compiler failure evidence and focused probes.
 The linked full build and native/runtime/compiled SBOM/advisory acceptance remain

@@ -1,5 +1,10 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint86](86-linked-source-build.md) verifies
+the linked CAF regression with corrected internal paths and required metadata
+initialization. Exact release/sanitizer-TU runs and NDEBUG rejection pass. Full
+source/runtime/compiled SBOM/release and retained P1/P2 remain; no sprint closes.
+
 Sprint3/6 dependency progress: [checkpoint85](85-maintained-zeek-source-build.md)
 maintains 5,617 pinned source inputs and 20 checked build inputs, with deterministic
 preparation and 45 passing source/compiler/profile tests. Exact-command compiler

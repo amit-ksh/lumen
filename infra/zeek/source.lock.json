@@ -50709,7 +50709,7 @@
     }
   ],
   "local_files": {
-    "infra/zeek/Dockerfile.source": "sha256:6f3c07fd6d1a918306af2d3c9744bf80005b1f3389d0c3d2cb3e595e01833759",
+    "infra/zeek/Dockerfile.source": "sha256:c28a45edf32a2504f885159a20fae98e65c0cb7a7bf2d14afbf61c690f9a7015",
     "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
     "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
     "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
@@ -50728,7 +50728,7 @@
     "tests/sqlite_regression.c": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
     "tests/nsenter_fd_regression.c": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
     "tests/sqlite_regression.zeek": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148",
-    "tests/caf_config_regression.cpp": "sha256:479748bef92f35813b567960709ea390a042730d04dfaa0d8f068e3e836737f2"
+    "tests/caf_config_regression.cpp": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee"
   },
   "excluded_aliases": [
     {

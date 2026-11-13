@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint86](86-linked-source-build.md) verifies the linked CAF
+regression after reproducing/correcting harness path and initialization failures.
+Continue required repository metadata/full Zeek source build, staged Zeek/
+BinPAC and runtime parity/compiled SBOM/advisory/release gates. Full retained scope
+and MG-099 remain required.
+
 MG-107/064/065: [checkpoint85](85-maintained-zeek-source-build.md) completes the
 maintained source-preparation increment and records actual compiler red/green
 probes. Continue full offline linking/native checks from live build 63859, then

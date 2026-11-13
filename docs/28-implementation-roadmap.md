@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint86](86-linked-source-build.md) verifies linked CAF regression paths
+and required standalone initialization through actual crash minimization and
+release/sanitizer-TU/NDEBUG controls. Full Zeek source build, runtime, compiled
+SBOM/advisories/release and all retained feature commitments remain open.
+
 [Checkpoint85](85-maintained-zeek-source-build.md) completes maintained source
 preparation with pinned compiler-text inputs, deterministic archives, bounded
 acquisition and 45 passing source/compiler/profile tests. Two real compiler

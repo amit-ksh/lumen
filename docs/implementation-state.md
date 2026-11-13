@@ -1,5 +1,60 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: linked dependency qualification; full build continues
+
+[Checkpoint86](86-linked-source-build.md), after b926378, corrects actual internal
+CAF include/library paths after all 351 CAF/Broker build/install steps succeed.
+Build 62318 then fails native execution (exit139). A cached completed-Broker
+image 300a6444 reproduces the crash in 0.019s under isolated non-root execution.
+Primitive/nested/root probes isolate standalone URI parsing. Sanitizer diagnosis
+and pinned CAF_MAIN source identify missing core type-metadata initialization
+in the standalone test harness. Its required initialization is added before all
+original assertions; no production defect or earlier source-fix rollback is inferred.
+
+The same Broker image passes SQLite 3.54.1/threadsafe/omitted-extension probes
+and native SQL/WAL assertions in private 16 MiB scratch under non-root/read-only/
+network-none execution; NDEBUG is rejected. Actual CAF archive/Broker binary/
+patched source hashes are bound. Zeek's separate embedded SQLite remains pending.
+
+The exact final test passes O3/fatal-warning native execution and ASan/UBSan
+translation-unit execution against the same release CAF archive, with empty
+diagnostics. CAF itself is not rebuilt with sanitizers. NDEBUG compilation fails
+at the guard as required. Ruff/format, strict mypy, 45 source/compiler/profile
+cases and all 13 doctor/tool/config/API/web checks pass without reset/reseed.
+Current whole-app acceptance remains checkpoint79, not these scoped checks.
+
+Full build 84509 is terminal 1 after CAF/SQLite/util-linux native steps pass.
+Zeek configuration stops at missing /src/zeek/repo-info.json; no full source
+image or Zeek binary exists. Log: artifacts/checkpoint86-source-caf-initialized-build.log.
+Context: artifacts/zeek-source-context-ocxvqwjq. Lock 158c265b binds 20 local
+inputs; archive remains 2e6c4e83. All other cited jobs are also terminal.
+
+The completed dependency prefix is image 014e5ce0, tag
+mediguard-zeek-deps:checkpoint86-checked. All five fresh native regressions and
+four NDEBUG controls pass under non-root/read-only/network-none execution in
+private 16 MiB scratch. CAF/Broker identities match image 300a6444 and the four
+util-linux patched source hashes match checkpoint82. No Zeek binary is present.
+Controller: artifacts/checkpoint86-dependency-prefix.py. Fresh proof:
+artifacts/checkpoint86-dependency-fresh-native-proof.json. Continue with required
+repository metadata from pinned source records, then actual full Zeek build.
+The checkpoint85 source review remains historical at b926378; the current linked
+review binds both failures and fresh native evidence. No stopped job is resumed.
+
+Next MG-107/064/065: generate required repository metadata, complete the full
+Zeek/BinPAC source build/staged binary/version proof, runtime packaging,
+strict header parity, complete compiled embedded SBOM and all advisory/release
+acceptance. MG-099 and all retained P1/P2/provider/capture/remote/fresh-machine/
+independent requirements remain. Active runtime/profile/CI/fixtures/locks,
+private config/bundle, databases and user stash are preserved. No push/deploy,
+new runtime success, scope reduction or goal completion is claimed.
+
+Handoff verifies 609 inventory paths/384 local links, eight unchanged active
+config/fixture/app-lock files and three original minimal patches. The 15-file
+changed-source scan retains only the same classified public-path false positive;
+no exclusion or empty-report claim is added. Current linked review binds 21
+inputs and 14 actual proofs. Private files remain ignored and stash b028c7e8
+is preserved. This checkpoint is recorded by the commit containing this entry.
+
 ## Completed checkpoint: maintained source preparation; full build continues
 
 [Checkpoint85](85-maintained-zeek-source-build.md), after a20606b, maintains the

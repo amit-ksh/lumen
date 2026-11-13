@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint86](86-linked-source-build.md): actual CAF/
+Broker compilation/install and linked test diagnosis correct harness include and
+initialization assumptions. Native release/sanitizer-TU/negative controls verify
+the harness without accepting a runtime or inferring a production vulnerability.
+Complete source/runtime/compiled SBOM and all advisory/release gates remain.
+
 R-029 remains open after [checkpoint85](85-maintained-zeek-source-build.md):
 verified source selection and deterministic preparation replace unmaintained input
 assembly. Two reproduced fatal compiler warnings have focused exact-command

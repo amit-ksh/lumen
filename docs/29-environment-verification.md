@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint86](86-linked-source-build.md) corrects internal CAF regression paths
+and initialization while preserving source/compiler/runtime pins and test cases.
+Current source lock binds actual inputs; release/sanitizer-TU/negative probes,
+45 scoped tests and all 13 local doctor/service checks pass. Full linked source
+build and release acceptance remain open; no migration/reset/reseed is performed.
+
 [Checkpoint85](85-maintained-zeek-source-build.md) provides maintained source
 preparation and direct offline build commands using the checkpoint84 compiler.
 The preparer checks 20 local inputs before acquisition; four actual preparations
