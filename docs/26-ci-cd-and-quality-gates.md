@@ -1,5 +1,11 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint94](94-reviewed-runtime-input-sbom.md) adds 14 normally discovered SBOM cases; all 93
+related cases, lint/format/types and 13 actual local checks pass. Actual artifact
+validation uses four unmodified official schemas, installed strict ASCII-compatible
+formats and malformed/CLI-tamper negatives. This is local evidence, not a remote
+CI run or complete embedded-advisory/release acceptance.
+
 [Checkpoint93](93-generated-input-component-catalog.md) adds nested/unmapped project and missing/conflicting/
 development-version declaration cases. All 79 related cases, Ruff/format, strict
 mypy and 13 actual local readiness checks pass. Native collection preserves every

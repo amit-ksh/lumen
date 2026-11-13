@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [Checkpoint94](94-reviewed-runtime-input-sbom.md) emits the evidence-bound CycloneDX
+artifact with all 102 original components/12 findings plus 39 observed build-input
+components/25 nested files. Official-schema and real CLI tamper controls pass.
+Next remaining transitive/unknown-version advisory assessment, retained inputs
+and fresh-machine/independent release; all retained application features remain.
+
 MG-107/064/065: [Checkpoint93](93-generated-input-component-catalog.md) maps all 1,042 generated inputs to
 observed configured projects, records 17 declared versions across 21 locked source
 identities and 11 vendored groups with exact file/snapshot evidence. Next remaining

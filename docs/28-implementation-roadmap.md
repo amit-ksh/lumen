@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint94](94-reviewed-runtime-input-sbom.md) supplies maintained, schema-valid runtime/input
+SBOM output with exact image/evidence bindings and all findings retained. Full
+transitive advisory/unknown-version work, retained inputs and independent/fresh-
+machine release remain, alongside every P1/P2/provider/capture/remote commitment.
+
 [Checkpoint93](93-generated-input-component-catalog.md) establishes configured-project attribution for all
 1,042 generated inputs and exact source/version/vendored catalog evidence. Full
 transitive embedded SBOM/advisories, retained inputs and independent/fresh-machine

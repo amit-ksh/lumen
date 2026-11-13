@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint94](94-reviewed-runtime-input-sbom.md) produces the reviewed runtime/input CycloneDX 1.7
+artifact with exact image/input bindings and preserved findings, verified by the
+official schema plus malformed/tampered controls. It remains incomplete; all
+source/compiler/runtime advisories, retained-input/fresh-machine and independent
+release gates stay open. No active runtime is promoted.
+
 [Checkpoint93](93-generated-input-component-catalog.md) supplies observed generated-project ownership and
 exact source/version/vendored catalog inputs. Unknown release versions remain
 explicit; all existing OS/source/compiler findings are retained. Complete embedded

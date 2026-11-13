@@ -1,5 +1,51 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: reviewed runtime/input CycloneDX SBOM
+
+[Checkpoint94](94-reviewed-runtime-input-sbom.md), after 9fc7004, adds maintained
+scripts/generate_zeek_sbom.py. It consumes only the existing bound scanner SBOM,
+checkpoint93 compiler inventory and exact runtime export. OCI index 2754ac76 ->
+linux/amd64 manifest eb0a82f8 -> config 08f320bf and all 18 selected layer hashes
+are verified. Docker reports the enclosing index; Trivy reports the config.
+Their different identifiers are verified through this chain, not assumed equal.
+
+The final artifact artifacts/checkpoint94-reviewed-runtime-inputs.cdx.json is
+311,130 bytes, sha256:8a9ecdce9740fdbf7ed361505c0969971eedfcd64dc39e589756d80ca70110f4.
+It preserves all 102 original scanner components, dependencies and 12 findings,
+adding 21 locked source identities, 11 vendored groups/25 nested file hashes and
+seven compiler-header packages. All 22 local build/patch inputs and 21 standard
+source references remain. Runtime and header package versions are kept separate;
+unknown releases stay unknown, and no runtime dependency edges/scope exclusions
+or VEX/applicability claims are invented. Composition/advisory assessment is
+explicitly incomplete; prior compiler/source findings remain unwaived.
+
+Four unmodified official CycloneDX schemas validate baseline and final artifact;
+a missing-name control fails. Installed Ajv/ajv-formats use stricter full ASCII
+URI-reference/email checks for the actual IRI/IDN fields; no formats are ignored.
+The initial missing cryptography-schema failure remains. A real CLI run rejects
+parseable byte-modified inventory before output. All 93 related tests (14 new),
+Ruff/format, strict mypy and 13 actual readiness checks pass. Final generation,
+CLI, schema and quality proofs are artifacts/checkpoint94-*.json; the generated
+infra/zeek/embedded-sbom-candidate-review.json binds current inputs/outputs/proofs.
+All generation/test handles are terminal. Whole-app acceptance stays checkpoint79.
+
+Next MG-107/064/065: remaining transitive/vendored and unknown-version advisory
+assessment, retained source/package inputs, managed/off-host/fresh-machine
+reproduction and independent release. The 12 runtime findings/two higher-rated
+IDs and all prior compiler/source advisories remain unwaived. MG-099 and every
+retained P1/P2/provider/capture/remote requirement remain; independent application
+work remains authorized. Active runtime/profile/CI/fixtures/app locks, private
+files, databases and user stash remain. No provider call, reset/reseed, migration,
+source/image rebuild, fresh vulnerability scan, push/deploy or scope reduction.
+The four-hour continuation task remains; it cannot reset usage limits.
+
+Handoff verifies 639 inventory paths/483 local links, eight unchanged active
+config/fixture/app-lock files, six additional unchanged source/review records
+and three original patches. The 15-file changed-source secret scan retains
+one verified public base-commit-ID false positive and zero unresolved secrets;
+existing filters are unchanged. Private files remain ignored and user stash
+b028c7e8 is preserved. This checkpoint is recorded by its containing commit.
+
 ## Completed checkpoint: generated build projects and component catalog
 
 [Checkpoint93](93-generated-input-component-catalog.md), after 1aa7796, extends

@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint94](94-reviewed-runtime-input-sbom.md) adds the existing-evidence SBOM command, requiring
+no new dependency or service. It produces a schema-valid CycloneDX artifact with
+141 components/25 nested files and all 12 scanner findings intact. All 93 related
+cases and 13 readiness checks pass; complete advisory/release gates remain.
+
 [Checkpoint93](93-generated-input-component-catalog.md) extends the existing qualified-image collector with
 observed project mappings for all 1,042 generated inputs and exact source/version/
 vendored identities. All 79 related cases and 13 local readiness checks pass.

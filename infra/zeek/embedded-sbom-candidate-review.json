@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint94 actual reviewed-input SBOM command, OCI metadata/layer identity chain, official-schema red/green and scoped quality results; do not edit manually",
+  "observed_at_utc": "2026-11-13T18:05:28.403246+00:00",
+  "scope": "CycloneDX 1.7 runtime scanner plus observed compiler/source inputs; incomplete composition and advisory assessment",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "base_repository_commit": "9fc7004cfd9bc89d0ce10b9e424446c159eb6eac",
+  "inputs_sha256": {
+    "scripts/generate_zeek_sbom.py": "sha256:4b915e669fb0273360af5c4be7762c6f2a38626d240a141c80f13f3b3d7f6728",
+    "tests/test_zeek_sbom.py": "sha256:8ce49946e9f9d9d41966baf011614cc553c067c146bab226dbbb9f3c01908cef",
+    "infra/zeek/compile-input-candidate-review.json": "sha256:8dafe3f0b4d5de7117ad2a10f77bd58a314ced741af0c0626901e73927c925fd",
+    "infra/zeek/runtime-source-candidate-review.json": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
+    "infra/zeek/source.lock.json": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
+    "infra/zeek/runtime.lock.json": "sha256:5ec99e82d7aa479858615d866e799eccd38da2895d4f0189203f2c52dddd0e1e",
+    "infra/zeek/runtime.json": "sha256:ffd7924d74778134f08da91fed54fe096a4381459d74691f03a88377b431d691",
+    "infra/zeek/strict.zeek": "sha256:a4c077f381b2c6220baab5dcc0bdf5cb9b73eb357a0e561aea95322724aaa6e6"
+  },
+  "inputs_canonical_lf_sha256": {
+    "scripts/generate_zeek_sbom.py": "sha256:4b915e669fb0273360af5c4be7762c6f2a38626d240a141c80f13f3b3d7f6728",
+    "tests/test_zeek_sbom.py": "sha256:8ce49946e9f9d9d41966baf011614cc553c067c146bab226dbbb9f3c01908cef",
+    "infra/zeek/compile-input-candidate-review.json": "sha256:8dafe3f0b4d5de7117ad2a10f77bd58a314ced741af0c0626901e73927c925fd",
+    "infra/zeek/runtime-source-candidate-review.json": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
+    "infra/zeek/source.lock.json": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
+    "infra/zeek/runtime.lock.json": "sha256:5ec99e82d7aa479858615d866e799eccd38da2895d4f0189203f2c52dddd0e1e",
+    "infra/zeek/runtime.json": "sha256:ffd7924d74778134f08da91fed54fe096a4381459d74691f03a88377b431d691",
+    "infra/zeek/strict.zeek": "sha256:a4c077f381b2c6220baab5dcc0bdf5cb9b73eb357a0e561aea95322724aaa6e6"
+  },
+  "proofs_sha256": {
+    "checkpoint94-sbom-generation-proof.json": "sha256:591e1378ff36363b1da4c05612e64c8ce81630869b1176b0a9dfa053450f6ad4",
+    "checkpoint94-runtime-inputs.cdx.json": "sha256:b6c74b1fa0557d8141f613c30525e1a1c08114da223856556cc588d420730a05",
+    "checkpoint94-final-generation-proof.json": "sha256:f3adad631e270b77f33b684a2839f5e9048bf3eb6aca8802bf215a0ef63a1ce1",
+    "checkpoint94-reviewed-runtime-inputs.cdx.json": "sha256:8a9ecdce9740fdbf7ed361505c0969971eedfcd64dc39e589756d80ca70110f4",
+    "checkpoint94-cli-tamper-proof.json": "sha256:752121df02f35bebb5cde814d8fe5e92f148e3fc4f5bdc0851e489dec3e231c8",
+    "checkpoint94-schema-download-proof.json": "sha256:af06a6ab2478c0a4dc7202d93d6808af4c38dde87e1bc8af85a53752e0c7a06a",
+    "checkpoint94-crypto-schema-download-proof.json": "sha256:e85b8f7c2bbc1d65f09faa0b7b0ec1ac74f42ec5a675c0854f3aeb4e22873a21",
+    "checkpoint94-schema-validation-proof.json": "sha256:bf9170a0505a8dcd4f8a6bbef436ac83fe82df8a110d4fb0b4c12d184e14d7cf",
+    "checkpoint94-schema-validation-final-proof.json": "sha256:824053cf4267d2521940ecfc208373b8966345b5afbf9da135cd01943b575edc",
+    "checkpoint94-validate-sbom.cjs": "sha256:d0050ee33abe6f6c7ace0c9dfbda4873c0a84de59bd725d0ec59e5f004d5d10c",
+    "checkpoint94-quality-proof.json": "sha256:4f8414e17b01023ad8f79957077a1444e605cad004a016b27d87a3d7cbcdc557",
+    "checkpoint94-schemas/bom-1.7.schema.json": "sha256:71152f97948eeeca2fd4a1434a9d29aab35d377be11828b504d029dfeeb1925a",
+    "checkpoint94-schemas/spdx.schema.json": "sha256:33863a360fc4d348e183d89c1ca7aa0877f481e7eb55be2d4102a30386188a10",
+    "checkpoint94-schemas/jsf-0.82.schema.json": "sha256:2faf5eb3651f2ae5f46091a131770d8d847bbd121139d19c85fc7051bfa58c46",
+    "checkpoint94-schemas/cryptography-defs.schema.json": "sha256:95897594e42f7229523fd7a03272da284e0591b1c49550a8b62a355df6357249"
+  },
+  "external_artifacts": {
+    "artifacts/zeek-security-scan-86226adcde7b4d47811489a81f48e270/sbom.cdx.json": {
+      "bytes": 261182,
+      "sha256": "sha256:5feba30d16e917a28b2198b29a607f369dc5a0e5d8a5ba4d98a2e7fd5b85ac18"
+    },
+    "artifacts/zeek-security-scan-86226adcde7b4d47811489a81f48e270/candidate.tar": {
+      "bytes": 68894208,
+      "sha256": "sha256:79e004134e83ebd3b9336a5ce9725301c5af155dc7397fbe84fac0406419dd37"
+    },
+    "artifacts/checkpoint93-maintained-component-inputs.json": {
+      "bytes": 2199791,
+      "sha256": "sha256:0cdf35b8e189315bc78891555181be8745d8d963178ee7a6d64d320aed52cd41"
+    }
+  },
+  "artifact": {
+    "path": "artifacts/checkpoint94-reviewed-runtime-inputs.cdx.json",
+    "bytes": 311130,
+    "sha256": "sha256:8a9ecdce9740fdbf7ed361505c0969971eedfcd64dc39e589756d80ca70110f4",
+    "schema": "CycloneDX 1.7",
+    "components": 141,
+    "original_scanner_components": 102,
+    "source_identities": 21,
+    "vendored_groups": 11,
+    "compiler_header_packages": 7,
+    "nested_vendored_files": 25,
+    "original_scanner_vulnerabilities": 12,
+    "original_components_dependencies_and_findings_unchanged": true,
+    "higher_rated_ids": [
+      "CVE-2026-78408",
+      "CVE-2026-9538"
+    ],
+    "composition": "incomplete",
+    "invented_runtime_dependency_edges": false,
+    "unknown_versions_replaced_with_parent_or_guessed_release": false,
+    "local_build_patch_inputs": 22,
+    "pinned_source_vcs_distribution_references": 21
+  },
+  "image_binding": {
+    "runtime_index": "sha256:2754ac76924ea06ecd49ed06738f5900bdee4e3c1241371bc16cd03b6fcb031a",
+    "runtime_manifest": "sha256:eb0a82f80a6667de0974f63f5cdba5aa8d0b3546bc6478c3e0983096f26b5bb1",
+    "runtime_config": "sha256:08f320bfe1094ec5d4d0339b02d77d421183d08a20d1814168e54652cbc54680",
+    "layer_blobs_verified": 18,
+    "diff_ids": [
+      "sha256:2a89eb4dbc78f8fe790775a4e807e1355ba2f6b145c8dd7a267a782df1605124",
+      "sha256:758b22fe15be2c330dcead0c1b50476c074e113ec507627c6430337ffc9daa5e",
+      "sha256:d270e85a6e731682313cf2df7c930879738a37117dc63695360589d94a43d004",
+      "sha256:d498d388ce25326d9a927926f45d914b6cbe7fd89359ba6257adb8eb43a9fd0f",
+      "sha256:2d0852192898edc88be3e566c0ee432c6eedaa38b4651d03ff6de10c1ae08de5",
+      "sha256:14a932a656586a5b46053c36130466ac6f8eee3c9b8d465764726dacd944b049",
+      "sha256:356bc60badd287a981533eddd9677dd64e59ef8bb24467a35a8c6807608c6792",
+      "sha256:063ac03f283064875a006243ba0ce004b3848bc1f75174335bfa527daee2cf51",
+      "sha256:4990a66ec85a5368370ae385c35c070a6388935f2a04f7b23721e7a3494ca66c",
+      "sha256:82d69790f4fc96eac4d12faf2bc8921a44f244d7db737e88c1ce7de6a1c66528",
+      "sha256:a5cfad386168c1e50b9681b38fdf0de69cb21f671df470900c2e223e4b83b316",
+      "sha256:37d811b3619012372af32b528da2ba1c137ddfe9d0b1cde547c8fe384dd9723d",
+      "sha256:72e73b5490a0650c0a43b17c1b7da62c002a9c3a26f64d64e943debc0649b919",
+      "sha256:2cd1a5bc4adf2fe690be68c1c42c6e307d561523768dc27b16fdb8544fd6ed4f",
+      "sha256:731110be293846bfe36788c5b5fa684fb7736abd1daf34dc52e81cab4ed4b965",
+      "sha256:d160d59c545ed398712f7402fcb481ffa55ea2e8fe076c7a46380af1bdce3053",
+      "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef",
+      "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+    ],
+    "source_image": "mediguard-zeek-source:checkpoint89-locked@sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
+    "scanner_sbom_sha256": "sha256:5feba30d16e917a28b2198b29a607f369dc5a0e5d8a5ba4d98a2e7fd5b85ac18",
+    "compile_inventory_sha256": "sha256:0cdf35b8e189315bc78891555181be8745d8d963178ee7a6d64d320aed52cd41",
+    "source_lock_sha256": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0"
+  },
+  "schema_validation": {
+    "baseline_and_enriched_valid": true,
+    "missing_component_name_control_rejected": true,
+    "unmodified_official_schema_files": 4,
+    "validator": "Installed Ajv 8.20.0 and ajv-formats 3.0.1",
+    "international_formats": "Actual evidence passes stricter installed full ASCII URI-reference/email subset checks for iri-reference/idn-email; no formats ignored"
+  },
+  "cli_tamper_validation": {
+    "parseable_inventory_byte_change_rejected": true,
+    "output_not_written": true
+  },
+  "quality": {
+    "affected_python_cases": 93,
+    "new_sbom_cases": 14,
+    "ruff": "pass",
+    "format": "pass",
+    "strict_mypy": "pass",
+    "doctor_tool_service_checks": 13,
+    "whole_application_acceptance_checkpoint": 79
+  },
+  "scan_provenance": {
+    "scanner_timestamp": "2026-11-13T15:40:08+00:00",
+    "fresh_vulnerability_scan_performed": false,
+    "original_runtime_review_sha256": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
+    "prior_compiler_source_and_runtime_advisories_waived": false
+  },
+  "observed_failures_preserved": [
+    "Initial official schema compilation lacked cryptography definitions; loaded the required official dependency and stricter installed format checks before final passing validation",
+    "Initial line-length/closure lint and tar stream/list typing failures corrected before final quality run"
+  ],
+  "runtime_activated": false,
+  "compiled_embedded_sbom_complete": false,
+  "release_accepted": false,
+  "next_action": "Assess remaining transitive/vendored identities and unknown-version advisories, retain source/package inputs and complete fresh-machine/independent release gates; continue retained application features without removing scope",
+  "retained_gates": [
+    "full_transitive_embedded_advisory_assessment",
+    "retained_source_package_inputs_and_managed_offhost_artifacts",
+    "fresh_machine_reproduction_and_independent_release",
+    "MG-099_and_all_retained_P1_P2_features",
+    "provider_capture_remote_authorization"
+  ]
+}

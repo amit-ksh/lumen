@@ -1,5 +1,10 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint94](94-reviewed-runtime-input-sbom.md) advances Sprint 6 MG-107/064/065 with a maintained
+SBOM enrichment command and actual schema/image/input controls. All 93 related
+cases pass. The artifact retains 12 findings and incomplete composition; no
+whole sprint or retained feature tier closes.
+
 [Checkpoint93](93-generated-input-component-catalog.md) advances Sprint 6 MG-107/064/065 with actual ownership
 for 1,042 generated inputs and 21 source/11 vendored catalog groups. All 79 related
 cases pass. Full transitive SBOM/advisories, retention and independent/fresh-machine

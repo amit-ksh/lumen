@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint94](94-reviewed-runtime-input-sbom.md) extends MG-107/064/065, ADR-0020 and R-029 with
+reviewed-input CycloneDX output, full original finding preservation, exact OCI
+index/config/platform/layer bindings, official-schema red/green and CLI tamper
+rejection. Composition/advisory assessment remains incomplete and every retained
+feature/release commitment remains; no VEX or applicability waiver is added.
+
 [Checkpoint93](93-generated-input-component-catalog.md) extends MG-107/064/065, ADR-0020 and R-029 with 1,042
 configured-project mappings, 21 pinned source identities, 17 version declarations
 and 11 vendored file groups. Exact local patch inputs and unknown versions remain

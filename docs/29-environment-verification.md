@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint94](94-reviewed-runtime-input-sbom.md) verifies the local SBOM command and unchanged
+scanner/compiler inputs without installing dependencies or changing services.
+All 93 scoped tests and 13 actual readiness checks pass. Schema red/green and
+parseable byte-tampered evidence rejection are observed; no new image build,
+vulnerability scan, DB/configuration change or runtime activation occurs.
+
 [Checkpoint93](93-generated-input-component-catalog.md) verifies the extended collector in exact qualified
 source c885fdcb with networking disabled, read-only/non-root execution and bounded
 resources. All 79 scoped tests and 13 actual tool/API/schema/web checks pass.

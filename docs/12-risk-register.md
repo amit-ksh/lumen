@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [Checkpoint94](94-reviewed-runtime-input-sbom.md): the enriched CycloneDX
+artifact preserves every scanner component/finding and binds runtime OCI index,
+manifest, config and 18 layer hashes. Unknown source versions and incomplete
+composition/advisory assessment remain explicit. No call-graph, not-affected,
+new-scan or independent-release conclusion is inferred.
+
 R-029 remains open after [Checkpoint93](93-generated-input-component-catalog.md): all generated inputs map
 to actual configured projects; 21 source identities/11 reviewed vendored groups
 retain exact snapshots and unknown release versions. No unique generator lineage,
