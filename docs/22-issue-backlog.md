@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint91](91-compile-input-provenance-and-retention.md)
+collects 1,379 units/4,337 inputs with actual Ninja/Make records and preserves the
+three exact images with loader red/green. Next finer generated/installed/system/
+vendored component attribution, complete embedded SBOM/advisories and retained
+input/fresh-machine/independent release work. All retained features remain.
+
 MG-107/064/065: [checkpoint90](90-locked-runtime-packaging.md) verifies locked
 runtime packaging, package-payload preservation, native/strict parity and scans.
 Next explicit compiled embedded SBOM/advisory assessment and source/runtime

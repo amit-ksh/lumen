@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint91](91-compile-input-provenance-and-retention.md) supplies the
+maintained qualified-image input collector and exact local image archive/load
+controls. All 67 scoped tests and 13 readiness checks pass. Complete component/
+version attribution, fresh-machine/off-host recovery and release remain open.
+
 [Checkpoint90](90-locked-runtime-packaging.md) supplies maintained runtime
 render/build commands, eight locked archives and the qualified source digest.
 Final native/header parity, 65 scoped tests and 13 local readiness checks pass.

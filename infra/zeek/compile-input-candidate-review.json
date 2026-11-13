@@ -1,0 +1,220 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint91 actual immutable-image link/compile/dependency input collection, maintained-command equivalence, optimizer guard and standard Docker archive loader red/green; do not edit manually",
+  "observed_at_utc": "2026-11-13T17:02:26.128106+00:00",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "scope": "Runtime build-input provenance and local exact-image retention; not a complete embedded component SBOM or release acceptance",
+  "inputs_sha256": {
+    "scripts/collect_zeek_compile_inputs.py": "sha256:cf143da2be71065bce2845939a24eac95f24e867fa22acd9c9d94776aa5ede12",
+    "tests/test_zeek_compile_inputs.py": "sha256:573b7ae7dfacbc893917f12c633c2f63e1ca815c81498dd89456cf3d4883f6a6",
+    "infra/zeek/source.lock.json": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
+    "infra/zeek/runtime-source-candidate-review.json": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
+    "infra/zeek/staging-source-candidate-review.json": "sha256:5c30217bac35851b43ef4d371915ec494f514ecda4db4da35890731d394ac406",
+    "infra/zeek/builder-candidate-review.json": "sha256:619b41cb27ff17c91ffadbfb5bc1914d1b104e3cb1d96552032f4229df297a21",
+    "infra/zeek/runtime.lock.json": "sha256:5ec99e82d7aa479858615d866e799eccd38da2895d4f0189203f2c52dddd0e1e",
+    "infra/zeek/Dockerfile.source": "sha256:364bb1a8fcd17a890806df91101ff56a9eb5539c97fd6b7983bd6615731fa1b3",
+    "infra/zeek/Dockerfile.runtime": "sha256:c5569769af3506cc7c20fe887f52592e0bfaa5021e904d76638263b37bc3356e",
+    "infra/zeek/strict.zeek": "sha256:a4c077f381b2c6220baab5dcc0bdf5cb9b73eb357a0e561aea95322724aaa6e6",
+    "infra/zeek/runtime.json": "sha256:ffd7924d74778134f08da91fed54fe096a4381459d74691f03a88377b431d691",
+    "data/fixtures/zeek-9.0.1/manifest.json": "sha256:4586cf960d92b83fa37e537c0e732add8f850a45f438b40de764025ff050bfe9",
+    "data/fixtures/zeek-9.0.1/header.jsonl": "sha256:d8a378fac12107b6bbf869e4daf8afd769d4015bbe8d62206379515e30c2ada4",
+    "data/fixtures/zeek-9.0.1/matrix.jsonl": "sha256:b44f87971d19373ed045909ae9630e1e298d544ff40e7ed25a3e4fdacbdea215"
+  },
+  "inputs_canonical_lf_sha256": {
+    "scripts/collect_zeek_compile_inputs.py": "sha256:cf143da2be71065bce2845939a24eac95f24e867fa22acd9c9d94776aa5ede12",
+    "tests/test_zeek_compile_inputs.py": "sha256:573b7ae7dfacbc893917f12c633c2f63e1ca815c81498dd89456cf3d4883f6a6",
+    "infra/zeek/source.lock.json": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
+    "infra/zeek/runtime-source-candidate-review.json": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
+    "infra/zeek/staging-source-candidate-review.json": "sha256:5c30217bac35851b43ef4d371915ec494f514ecda4db4da35890731d394ac406",
+    "infra/zeek/builder-candidate-review.json": "sha256:619b41cb27ff17c91ffadbfb5bc1914d1b104e3cb1d96552032f4229df297a21",
+    "infra/zeek/runtime.lock.json": "sha256:5ec99e82d7aa479858615d866e799eccd38da2895d4f0189203f2c52dddd0e1e",
+    "infra/zeek/Dockerfile.source": "sha256:364bb1a8fcd17a890806df91101ff56a9eb5539c97fd6b7983bd6615731fa1b3",
+    "infra/zeek/Dockerfile.runtime": "sha256:c5569769af3506cc7c20fe887f52592e0bfaa5021e904d76638263b37bc3356e",
+    "infra/zeek/strict.zeek": "sha256:a4c077f381b2c6220baab5dcc0bdf5cb9b73eb357a0e561aea95322724aaa6e6",
+    "infra/zeek/runtime.json": "sha256:ffd7924d74778134f08da91fed54fe096a4381459d74691f03a88377b431d691",
+    "data/fixtures/zeek-9.0.1/manifest.json": "sha256:7f95bbf6430e29bf37d6c24e4125d7d093d7187e8ebe2f07d12af369273217b3",
+    "data/fixtures/zeek-9.0.1/header.jsonl": "sha256:d8a378fac12107b6bbf869e4daf8afd769d4015bbe8d62206379515e30c2ada4",
+    "data/fixtures/zeek-9.0.1/matrix.jsonl": "sha256:b44f87971d19373ed045909ae9630e1e298d544ff40e7ed25a3e4fdacbdea215"
+  },
+  "hash_representation": "inputs_sha256 binds observed bytes; inputs_canonical_lf_sha256 binds UTF8 text after explicit CRLF-to-LF conversion for Git portability",
+  "proofs_sha256": {
+    "checkpoint91-build-inventory-discovery.json": "sha256:18bb200d8858d16ab0d80c58cd1ed55ccb0590f79a47aeb517d4588498047233",
+    "checkpoint91-ninja-target-discovery.json": "sha256:9e673ad7cdc2510d7810156bf0584016f5037a3d65fdcb06dbdb114d790ebb29",
+    "checkpoint91-nested-build-discovery.json": "sha256:280d0590f12f70fe4ac2c2a17379169da004f8748ccd6a14279c26695bef4195",
+    "checkpoint91-bundled-archive-discovery.json": "sha256:6ba77293a7f828722725b9f078e7f256faef290446f6d5d80864882b0ca2704b",
+    "checkpoint91-compile-inputs-proof.json": "sha256:2a289396387421f24595e33ebe6b916f1b6b71d633491a8fcddd2ce50d647c34",
+    "checkpoint91-compile-inputs-v2-proof.json": "sha256:88bd788a1e7c48816780fb3cb521bae793c1c48d502ec9096f61b5dff5437075",
+    "checkpoint91-compile-inputs-v3-proof.json": "sha256:9e6a4e1d8446c5112afba087e188217bfac9e09079175d343b325b2f80037729",
+    "checkpoint91-compile-inputs-v4-proof.json": "sha256:5cc975bbcc5f2887554cebfdd08ac13f06a015b0725ca77f01ecbbf96fb81ce0",
+    "checkpoint91-util-make-discovery.json": "sha256:5016d3fefec6fb7647d00f72360e7f9238a989f9ed6bd07e5d37efed0c9f566f",
+    "checkpoint91-util-make-corrected-discovery.json": "sha256:61bfd7599c8f84dd245a857d016b61474c98748b655af93fd0a9b2f3fba386c5",
+    "checkpoint91-util-actual-dependencies.json": "sha256:eac8c0de7ec9f39e93ba99f1072520586f8c8eb2e96bb305bb3c32f8dbfd36a6",
+    "checkpoint91-maintained-compile-proof.json": "sha256:bcdad21719a1899fc0bf93a41c3be858a75007d816ffdee128237c857073440d",
+    "checkpoint91-maintained-compile-inputs.json": "sha256:629bc5255df9170f586a1066d895f137ce15c5aa536226bcaebdcee321df53b8",
+    "checkpoint91-image-export-proof.json": "sha256:22dfa898b36752a5c8fc3978369dfa3b813026fc215ff21ed967cfb93df3d03b",
+    "checkpoint91-image-load-red-green-proof.json": "sha256:a1e0584c8c7bdb1289371b832a447f84aa9b978d44ff18410a90678e97b3e72a",
+    "checkpoint91-quality-proof.json": "sha256:e9baea63587f1b08954d1d09ec32eabecee413990d309f3d816ef76a87a4b5f8",
+    "checkpoint91-historical-line-ending-proof.json": "sha256:33d3ef8d61d9ba40646b733ef53ac82555e5fc97523144fdeccc1b9973369431"
+  },
+  "compile_inputs": {
+    "source_image": "mediguard-zeek-source:checkpoint89-locked@sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
+    "source_lock_sha256": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
+    "runtime_compilation_units": 1379,
+    "cmake_ninja_units": 1339,
+    "make_direct_objects": 6,
+    "make_byte_verified_archive_members": 34,
+    "unique_compiler_input_files": 4337,
+    "observed_source_component_ids": [
+      "cares",
+      "pcap",
+      "sqlite",
+      "util-upstream",
+      "zeek",
+      "zeek-module-01",
+      "zeek-module-02",
+      "zeek-module-03",
+      "zeek-module-04",
+      "zeek-module-05",
+      "zeek-module-06",
+      "zeek-module-07",
+      "zeek-module-08",
+      "zeek-module-09",
+      "zeek-module-10",
+      "zeek-module-11",
+      "zeek-module-12",
+      "zeek-module-13",
+      "zeek-module-14"
+    ],
+    "file_kinds": {
+      "generated": 1042,
+      "locked_source": 2364,
+      "installed_project_header": 86,
+      "system_header": 845
+    },
+    "unit_builds": {
+      "/build/broker": 324,
+      "/build/broker/broker/dl_prometheus-cpp-build": 21,
+      "/build/cares": 91,
+      "/build/pcap": 19,
+      "/build/util-linux": 40,
+      "/build/zeek": 869,
+      "/build/zeek/libkqueue-build": 15
+    },
+    "copied_archive_aliases": {
+      "/build/broker/broker/zeek-bundle/lib/libprometheus-cpp-core.a": {
+        "identical_built_producers": [
+          "/build/broker/broker/dl_prometheus-cpp-build/lib/libprometheus-cpp-core.a"
+        ],
+        "sha256": "sha256:62aae36e6c3192d64861d4eaab4eea8daade7ae5991a40a76ffaaf0fa4518b48"
+      },
+      "/build/broker/broker/zeek-bundle/lib/libprometheus-cpp-pull.a": {
+        "identical_built_producers": [
+          "/build/broker/broker/dl_prometheus-cpp-build/lib/libprometheus-cpp-pull.a"
+        ],
+        "sha256": "sha256:d4daba2c13ca7983de9ad3a7ca17307ee3f061b70898ae926f6d99d0750abb87"
+      }
+    },
+    "unmapped_source_paths": [],
+    "compiler_dependency_logs_validated": true,
+    "make_targets_up_to_date": true,
+    "source_generators_excluded_from_runtime_link_units": true,
+    "prototype_semantics_equal": true,
+    "code_retention_or_reachability_inferred": false,
+    "installed_header_system_header_generated_and_vendored_attribution_complete": false
+  },
+  "local_image_retention": {
+    "archive": "artifacts/zeek-retained-1c0ed2e0ba84436d93c0d659b8b5c618/qualified-images.tar",
+    "bytes": 334268928,
+    "sha256": "sha256:34de277199782e58bfd6126cfbe9b05af1f12dcd1a1c24b3acb735783c6d4302",
+    "images": {
+      "compiler": {
+        "tag": "mediguard-zeek-builder:checkpoint84-locked",
+        "id": "sha256:142d6fec5888790f52b9c72e0d0e9b32a017da09be5ce2b7fdfad9ae346df427",
+        "bytes": 925401556
+      },
+      "source": {
+        "tag": "mediguard-zeek-source:checkpoint89-locked",
+        "id": "sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
+        "bytes": 1338192610
+      },
+      "runtime": {
+        "tag": "mediguard-zeek:checkpoint90-locked-minimal",
+        "id": "sha256:2754ac76924ea06ecd49ed06738f5900bdee4e3c1241371bc16cd03b6fcb031a",
+        "bytes": 272382767
+      }
+    },
+    "tar_members": 57,
+    "truncated_archive_bytes": 4096,
+    "truncated_load_exit": 1,
+    "valid_load_exit": 0,
+    "same_engine_roundtrip": true,
+    "all_original_image_ids_preserved": true,
+    "no_image_deletion": true,
+    "fresh_machine_recovery_verified": false,
+    "offhost_managed_retention_verified": false,
+    "external_publication": false
+  },
+  "quality": {
+    "affected_python_tests": 67,
+    "new_fail_closed_tests": 2,
+    "lint": "pass",
+    "format": "pass",
+    "strict_mypy": "pass",
+    "doctor_tool_service_checks": 13,
+    "whole_app_acceptance_checkpoint": 79
+  },
+  "historical_runtime_review": {
+    "commit": "bed5cab",
+    "path": "infra/zeek/runtime-source-candidate-review.json",
+    "sha256": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
+    "old_inputs_verified": 21,
+    "representation_by_path": {
+      "scripts/generate_zeek_runtime.py": "git_blob_bytes",
+      "scripts/repackage_zeek_util_linux.py": "git_blob_bytes",
+      "tests/test_zeek_runtime.py": "git_blob_bytes",
+      "infra/zeek/Dockerfile.runtime.in": "git_blob_bytes",
+      "infra/zeek/Dockerfile.runtime": "git_blob_bytes",
+      "infra/zeek/Dockerfile.runtime.dockerignore": "git_blob_bytes",
+      "infra/zeek/runtime.lock.json": "git_blob_bytes",
+      "infra/zeek/runtime-packages.tsv": "git_blob_bytes",
+      "infra/zeek/runtime-installed-packages.tsv": "git_blob_bytes",
+      "infra/zeek/runtime-archives.sha256": "git_blob_bytes",
+      "infra/zeek/staging-source-candidate-review.json": "git_blob_bytes",
+      "scripts/generate_zeek_builder.py": "git_blob_bytes",
+      "infra/zeek/util-linux-source-provenance.cfg": "git_blob_bytes",
+      "infra/zeek/util-linux-cloexec.patch": "git_blob_bytes",
+      "infra/zeek/util-linux-cgroup-close.patch": "git_blob_bytes",
+      "infra/zeek/builder-candidate-review.json": "git_blob_bytes",
+      "infra/zeek/runtime.json": "git_blob_bytes",
+      "infra/zeek/strict.zeek": "git_blob_bytes",
+      "data/fixtures/zeek-9.0.1/manifest.json": "exact_crlf_checkout_representation",
+      "data/fixtures/zeek-9.0.1/header.jsonl": "git_blob_bytes",
+      "data/fixtures/zeek-9.0.1/matrix.jsonl": "git_blob_bytes"
+    },
+    "raw_git_blob_matches": 20,
+    "exact_crlf_checkout_matches": 1,
+    "historical_bytes_not_rewritten": true
+  },
+  "observed_failures_preserved": [
+    "Assumed wrong zeek-cut target path",
+    "Bundled Prometheus archive had no producer in the outer graph; nested producer equality was established",
+    "Initial Make discovery string escape and unshare dependency filename assumptions"
+  ],
+  "runtime_pin_changed": false,
+  "compiled_embedded_sbom_complete": false,
+  "prior_and_current_advisories_waived": false,
+  "release_accepted": false,
+  "next_action": "Attribute observed generated/installed/system and vendored compile inputs to explicit versioned components, produce and assess the complete embedded SBOM, then finish artifact-retention/fresh-machine and independent release gates",
+  "retained_gates": [
+    "complete_compiled_embedded_sbom_and_all_advisories",
+    "retained_source_package_inputs_and_managed_offhost_artifacts",
+    "fresh_machine_reproduction",
+    "independent_release_review",
+    "MG-099_and_full_retained_P1_P2_scope",
+    "provider_capture_remote_authorization_gates"
+  ]
+}

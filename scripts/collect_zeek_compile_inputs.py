@@ -1,0 +1,346 @@
+"""Collect compile/link input evidence inside the qualified Zeek source image."""
+
+import hashlib
+import json
+import posixpath
+import re
+import shlex
+import subprocess
+from pathlib import Path
+from typing import Any
+
+SOURCE_LOCK = Path("/reviewed/source-lock.json")
+
+
+def collect() -> dict[str, Any]:
+    if not __debug__:
+        raise RuntimeError("Compile input evidence requires assertions enabled")
+    if not SOURCE_LOCK.is_file():
+        raise RuntimeError("Run this collector inside the qualified Zeek source image")
+    specifications = {
+        "/build/zeek": ["src/zeek", "tools/zeek-cut/zeek-cut", "tools/binpac/lib/libbinpac.so"],
+        "/build/broker": ["broker/libbroker/libbroker.so.2.8"],
+        "/build/pcap": ["libpcap.so.1.10.7"],
+        "/build/cares": ["lib/libcares.so.2.19.8"],
+        "/build/zeek/libkqueue-build": ["libkqueue.a"],
+    }
+    roots = [
+        posixpath.join(base, target)
+        for base, targets in specifications.items()
+        for target in targets
+    ]
+    lock = json.loads(SOURCE_LOCK.read_text(encoding="utf-8"))
+    source_owners = {"/src/" + entry["path"]: entry["component"] for entry in lock["files"]}
+    producers: dict[str, dict[str, Any]] = {}
+    metadata: dict[str, dict[str, Any]] = {}
+    for build_file in sorted(
+        Path("/build").rglob("build.ninja"), key=lambda value: (len(value.parts), str(value))
+    ):
+        base = str(build_file.parent)
+        targets = specifications.get(base, [])
+        result = subprocess.run(
+            ["ninja", "-C", base, "-t", "compdb", "-x"], capture_output=True, text=True
+        )
+        if result.returncode:
+            raise RuntimeError(result.stderr)
+        assert len(result.stdout) <= 16 * 1024 * 1024
+        rows = json.loads(result.stdout)
+        database = Path(base) / "compile_commands.json"
+        metadata[base] = {
+            "target_rows": len(rows),
+            "targets": targets,
+            "compilation_database_present": database.exists(),
+        }
+        for row in rows:
+            output = posixpath.normpath(posixpath.join(base, row["output"]))
+            if output in producers:
+                previous = producers[output]
+                assert base.startswith(previous["base"] + "/") or previous["row"] == row
+            producers[output] = {"base": base, "row": row}
+
+    aliases = {
+        "/opt/broker/lib/libbroker.so.2.8": "/build/broker/broker/libbroker/libbroker.so.2.8",
+        "/opt/pcap/lib/libpcap.so.1.10.7": "/build/pcap/libpcap.so.1.10.7",
+        "/opt/cares/lib/libcares.so.2.19.8": "/build/cares/lib/libcares.so.2.19.8",
+    }
+    visited: set[str] = set()
+    units: dict[str, dict[str, Any]] = {}
+    external_libraries: set[str] = set()
+    linker_flags: set[str] = set()
+    link_commands: dict[str, dict[str, Any]] = {}
+    copied_archives: dict[str, dict[str, Any]] = {}
+    pending = list(roots)
+    while pending:
+        path = pending.pop()
+        if Path(path).is_symlink():
+            path = str(Path(path).resolve())
+        path = aliases.get(path, path)
+        if path in visited:
+            continue
+        visited.add(path)
+        if path not in producers:
+            if path.startswith("/build/") and path.endswith(".a") and Path(path).is_file():
+                archive_hash = hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                matches = sorted(
+                    candidate
+                    for candidate in producers
+                    if candidate != path
+                    and candidate.endswith(".a")
+                    and Path(candidate).is_file()
+                    and hashlib.sha256(Path(candidate).read_bytes()).hexdigest() == archive_hash
+                )
+                assert matches, ("missing_identical_archive_producer", path)
+                copied_archives[path] = {
+                    "sha256": "sha256:" + archive_hash,
+                    "identical_built_producers": matches,
+                }
+                pending.extend(matches)
+                continue
+            assert path.startswith(("/usr/", "/lib/")), ("unattributed_library_producer", path)
+            external_libraries.add(path)
+            continue
+        producer = producers[path]
+        base, row = producer["base"], producer["row"]
+        arguments = shlex.split(row["command"])
+        assert not any(argument.startswith("@") for argument in arguments), (
+            "unexpanded_response",
+            path,
+        )
+        if "-c" in arguments:
+            source = posixpath.normpath(posixpath.join(base, row["file"]))
+            assert Path(source).is_file() and Path(path).is_file()
+            units[path] = {
+                "base": base,
+                "output": row["output"],
+                "source": source,
+                "compile_command_sha256": "sha256:"
+                + hashlib.sha256(row["command"].encode()).hexdigest(),
+            }
+            continue
+        inputs: set[str] = set()
+        for argument in arguments:
+            if argument.startswith("-l"):
+                linker_flags.add(argument)
+            if not argument.startswith("-") and re.search(r"\.(?:o|a|so(?:\.[0-9.]+)?)$", argument):
+                value = posixpath.normpath(posixpath.join(base, argument))
+                if value != path:
+                    inputs.add(value)
+        assert inputs, ("empty_link_inputs", path, row["command"])
+        link_commands[path] = {
+            "command_sha256": "sha256:" + hashlib.sha256(row["command"].encode()).hexdigest(),
+            "inputs": sorted(inputs),
+        }
+        pending.extend(inputs)
+
+    assert "/src/zeek/tools/binpac/src/pac_cstr.cc" not in {row["source"] for row in units.values()}
+    assert any(
+        row["source"] == "/src/zeek/src/3rdparty/sqlite3.c" and row["base"] == "/build/zeek"
+        for row in units.values()
+    )
+    assert any(
+        row["source"] == "/src/zeek/src/3rdparty/sqlite3.c" and row["base"] == "/build/broker"
+        for row in units.values()
+    )
+    assert any(row["source"].startswith("/src/zeek/auxil/libkqueue/") for row in units.values())
+
+    all_files: set[str] = set()
+    for base in specifications:
+        expected = {path for path, row in units.items() if row["base"] == base}
+        if not expected:
+            continue
+        command = [
+            "ninja",
+            "-C",
+            base,
+            "-t",
+            "deps",
+            *(units[path]["output"] for path in sorted(expected)),
+        ]
+        result = subprocess.run(command, capture_output=True, text=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr)
+        assert len(result.stdout) <= 64 * 1024 * 1024
+        observed: dict[str, dict[str, Any]] = {}
+        current = None
+        for line in result.stdout.splitlines():
+            if not line:
+                continue
+            if not line.startswith(" "):
+                target, details = line.split(": #deps ", 1)
+                current = posixpath.normpath(posixpath.join(base, target))
+                assert current in expected and "(VALID)" in details
+                count = int(details.split(",", 1)[0])
+                observed[current] = {"expected_count": count, "paths": []}
+            else:
+                assert current is not None and line.startswith("    ")
+                value = posixpath.normpath(posixpath.join(base, line[4:]))
+                observed[current]["paths"].append(value)
+        assert set(observed) == expected
+        for output, item in observed.items():
+            assert len(item["paths"]) == item["expected_count"]
+            all_files.update(item["paths"])
+            units[output]["dependency_count"] = len(item["paths"])
+            units[output]["dependency_paths_sha256"] = (
+                "sha256:"
+                + hashlib.sha256(("\n".join(sorted(item["paths"])) + "\n").encode()).hexdigest()
+            )
+
+    make_base = Path("/build/util-linux")
+    query = subprocess.run(
+        ["make", "--question", "--print-data-base", "--no-print-directory", "nsenter", "unshare"],
+        cwd=make_base,
+        capture_output=True,
+        text=True,
+    )
+    assert query.returncode == 0, (query.returncode, query.stderr)
+    make_rules: dict[str, list[str]] = {}
+    for target in ("nsenter", "unshare"):
+        lines = [line for line in query.stdout.splitlines() if line.startswith(target + ": ")]
+        assert len(lines) == 1
+        make_rules[target] = shlex.split(lines[0].split(": ", 1)[1])
+        assert "libcommon.la" in make_rules[target]
+
+    archive = make_base / ".libs/libcommon.a"
+    members = subprocess.check_output(["ar", "t", str(archive)], text=True).splitlines()
+    assert len(members) == len(set(members)) == 34
+    make_objects: list[tuple[Path, Path, dict[str, Any] | None]] = []
+    for prerequisite in sorted(
+        {value for values in make_rules.values() for value in values if value.endswith(".o")}
+    ):
+        obj = make_base / prerequisite
+        dep = obj.parent / ".deps" / (obj.stem + ".Po")
+        assert obj.is_file() and dep.is_file()
+        make_objects.append((obj, dep, None))
+    assert len(make_objects) == 6
+    for member in members:
+        assert Path(member).name == member and member.endswith(".o")
+        content = subprocess.check_output(["ar", "p", str(archive), member])
+        digest = hashlib.sha256(content).hexdigest()
+        candidates = [make_base / "lib" / member, make_base / "lib/.libs" / member]
+        object_matches = [
+            path
+            for path in candidates
+            if path.is_file() and hashlib.sha256(path.read_bytes()).hexdigest() == digest
+        ]
+        assert object_matches, ("archive_member_object_mismatch", member)
+        dep = make_base / "lib/.deps" / (Path(member).stem + ".Plo")
+        assert dep.is_file()
+        make_objects.append(
+            (
+                object_matches[0],
+                dep,
+                {
+                    "archive": str(archive),
+                    "member": member,
+                    "sha256": "sha256:" + digest,
+                    "matching_object_paths": [str(path) for path in object_matches],
+                },
+            )
+        )
+    for obj, dep, membership in make_objects:
+        first = dep.read_text().replace(chr(92) + chr(10), " ").splitlines()[0]
+        target, raw_inputs = first.split(":", 1)
+        assert len(shlex.split(target)) == 1
+        dependencies = [
+            posixpath.normpath(posixpath.join(str(make_base), name))
+            for name in shlex.split(raw_inputs)
+        ]
+        assert (
+            dependencies
+            and dependencies[0].startswith("/src/util-linux/")
+            and dependencies[0].endswith(".c")
+        )
+        all_files.update(dependencies)
+        row = {
+            "base": str(make_base),
+            "output": str(obj.relative_to(make_base)),
+            "source": dependencies[0],
+            "producer_kind": "observed_make_target_and_compiler_dependency_file",
+            "dependency_file": str(dep),
+            "dependency_file_sha256": "sha256:" + hashlib.sha256(dep.read_bytes()).hexdigest(),
+            "dependency_count": len(dependencies),
+            "dependency_paths_sha256": "sha256:"
+            + hashlib.sha256((chr(10).join(sorted(dependencies)) + chr(10)).encode()).hexdigest(),
+        }
+        if membership:
+            row["archive_membership"] = membership
+        assert str(obj) not in units
+        units[str(obj)] = row
+    make_evidence = {
+        "query_exit": query.returncode,
+        "target_prerequisites": make_rules,
+        "makefile_sha256": "sha256:"
+        + hashlib.sha256((make_base / "Makefile").read_bytes()).hexdigest(),
+        "common_archive_sha256": "sha256:" + hashlib.sha256(archive.read_bytes()).hexdigest(),
+        "direct_objects": 6,
+        "byte_verified_archive_members": len(members),
+    }
+
+    files: dict[str, dict[str, Any]] = {}
+    for name in sorted(all_files):
+        assert name.startswith(("/src/", "/build/", "/opt/", "/usr/", "/lib/"))
+        input_file = Path(name)
+        assert input_file.is_file(), ("missing_compiler_input", name)
+        assert str(input_file.resolve()).startswith(("/src/", "/build/", "/opt/", "/usr/", "/lib/"))
+        assert input_file.stat().st_size <= 16 * 1024 * 1024
+        with input_file.open("rb") as stream:
+            digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        resolved = str(input_file.resolve())
+        owner = source_owners.get(name, source_owners.get(resolved))
+        kind = (
+            "locked_source"
+            if owner
+            else "generated"
+            if name.startswith("/build/")
+            else "installed_project_header"
+            if name.startswith("/opt/")
+            else "system_header"
+            if name.startswith(("/usr/", "/lib/"))
+            else "unmapped_source"
+        )
+        files[name] = {
+            "sha256": digest,
+            "bytes": input_file.stat().st_size,
+            "kind": kind,
+            "resolved_path": resolved,
+        }
+        if owner:
+            files[name]["component"] = owner
+    assert "/src/zeek/auxil/rapidjson/include/rapidjson/document.h" in files
+    assert (
+        files["/src/zeek/auxil/rapidjson/include/rapidjson/document.h"]["component"]
+        == "zeek-module-02"
+    )
+    summary = {
+        "runtime_compilation_units": len(units),
+        "unique_compiler_inputs": len(files),
+        "observed_source_component_ids": sorted(
+            {row["component"] for row in files.values() if "component" in row}
+        ),
+        "unmapped_source_paths": sorted(
+            name for name, row in files.items() if row["kind"] == "unmapped_source"
+        ),
+        "util_linux_make_coverage_complete": True,
+        "embedded_component_attribution_complete": False,
+        "scope": (
+            "Actual runtime-target compilation/link input coverage; static-archive members are "
+            "conservative and code retention/reachability is not inferred"
+        ),
+    }
+    return {
+        "schema_version": 1,
+        "source_lock_sha256": "sha256:" + hashlib.sha256(SOURCE_LOCK.read_bytes()).hexdigest(),
+        "summary": summary,
+        "builds": metadata,
+        "make_evidence": make_evidence,
+        "units": units,
+        "files": files,
+        "links": link_commands,
+        "copied_archive_aliases": copied_archives,
+        "system_linked_libraries": sorted(external_libraries),
+        "system_linker_flags": sorted(linker_flags),
+    }
+
+
+if __name__ == "__main__":
+    print(json.dumps(collect(), sort_keys=True))

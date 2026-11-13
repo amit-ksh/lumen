@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint91](91-compile-input-provenance-and-retention.md) advances Sprint 6
+MG-107/064/065 with maintained compile-input evidence and local image retention.
+Full component/version attribution, all advisory dispositions, retained source/
+package inputs, fresh-machine/managed recovery and independent release remain.
+No whole sprint or retained feature tier closes.
+
 [Checkpoint90](90-locked-runtime-packaging.md) advances Sprint 6 MG-107/064/065
 with maintained locked runtime packaging, fresh native/header parity and scans.
 The full SBOM retains 12 findings/two HIGH-rated IDs; compiled embedded inventory,

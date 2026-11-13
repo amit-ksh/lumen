@@ -1,5 +1,63 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: compile-input provenance and local image retention
+
+[Checkpoint91](91-compile-input-provenance-and-retention.md), after bed5cab,
+maintains scripts/collect_zeek_compile_inputs.py with optimizer/missing-image
+rejection. All 67 related tests, lint/format, strict mypy and 13 actual local
+readiness checks pass. Native execution on source c885fdcb equals the prototype
+and verifies source-lock 48623ffb. Collection observes 1,379 compilation units and
+4,337 unique compiler inputs with 19 locked source identities and no unmapped
+source-tree paths. It is input coverage, not a complete component SBOM or code-
+reachability attestation. Static archive membership is conservative.
+
+Ninja generic inputs omit relevant actual headers; valid compiler dependency
+logs, final-link traversal and exact copied-archive matches provide the observed
+coverage. Make contributes six direct objects and 34 byte-verified common archive
+members after an up-to-date query. Failed target-path, bundled-producer and Make
+filename/string probes remain. Finer attribution remains for 2,364 locked-source
+files (vendored parts), 1,042 generated inputs, 86 installed project headers and
+845 system headers. Do not infer package/component absence from those categories.
+
+Exact compiler 142d6fec, source c885fdcb and runtime 2754ac76 are retained in
+artifacts/zeek-retained-1c0ed2e0ba84436d93c0d659b8b5c618/qualified-images.tar:
+334,268,928 bytes, sha256:34de277199782e58bfd6126cfbe9b05af1f12dcd1a1c24b3acb735783c6d4302.
+Docker rejects a 4 KiB truncation and reloads the intact archive with all original
+IDs preserved. No image is deleted/published. Same-engine round trip only;
+fresh-machine import/rebuild, retained source/package inputs and managed/off-
+host recovery remain. All export/load/collection/test handles are terminal.
+
+Maintained proof/data: artifacts/checkpoint91-maintained-compile-proof.json and
+artifacts/checkpoint91-maintained-compile-inputs.json. Archive export/load proofs:
+artifacts/checkpoint91-image-export-proof.json and
+artifacts/checkpoint91-image-load-red-green-proof.json. Current generated review:
+infra/zeek/compile-input-candidate-review.json binds 14 inputs/17 proofs. It verifies
+21 historical runtime inputs at bed5cab: 20 raw Git-byte hashes and one exact CRLF
+checkout representation for the fixture manifest, whose canonical LF bytes equal
+Git. Original historical/fixture bytes remain. New hashes record both observed
+and canonical-LF representations to avoid that portability ambiguity.
+
+The existing same-chat automation resume-mediguard-implementation is ACTIVE every
+four hours from 13 November 2026 23:56:23 IST, without the old one-time count limit.
+It attempts authorized goal continuation without another user message when the
+app/limits permit, respecting later pause/cancellation; it cannot reset/detect
+usage resets. Keep the computer on and Codex running for local scheduled work.
+
+Next MG-107/064/065: generated/installed/system and vendored component/version
+attribution, complete compiled embedded SBOM/all advisories, retained input/
+artifact and fresh-machine/independent release work. The 12 runtime findings/two
+higher-rated IDs and prior source/compiler advisories remain unwaived. MG-099
+and every retained P1/P2/provider/capture/remote/fresh-machine requirement remain.
+Whole-app acceptance stays checkpoint79. Active runtime/profile/CI/fixtures/app
+locks, private files, databases and stash remain. No migration/reset/reseed,
+active promotion, push/deploy, scope reduction or goal-completion claim.
+
+Handoff verifies 633 inventory paths/441 local links, eight unchanged active
+config/fixture/app-lock files and three original patches. The fifteen-file
+changed-source secret scan reports zero findings with the existing filters.
+Private files remain ignored and user stash b028c7e8 is intact. This checkpoint
+is recorded by the commit containing this entry.
+
 ## Completed checkpoint: locked minimal runtime and strict parity
 
 [Checkpoint90](90-locked-runtime-packaging.md), after 4b5b335, adds a maintained

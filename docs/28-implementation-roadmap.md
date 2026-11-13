@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint91](91-compile-input-provenance-and-retention.md) establishes observed
+runtime compile/header input provenance and exact local image retention/load
+controls. Component/version attribution, full embedded SBOM/advisories, retained
+source/package inputs, managed/fresh-machine recovery and independent release
+remain, alongside every retained P1/P2/provider/capture/remote requirement.
+
 [Checkpoint90](90-locked-runtime-packaging.md) verifies maintained locked
 runtime packaging, eight source hashes, native/header parity and current scans.
 Selected severity is zero, but 12 full scanner findings/two HIGH-rated IDs remain.

@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint91](91-compile-input-provenance-and-retention.md):
+actual runtime compile/header inputs and local image recovery are observed.
+Generated/installed/system/vendored attribution, all advisories, fresh-machine/
+managed retention and independent release remain. Input visibility is not a
+code-reachability or not-affected decision.
+
 R-029 remains open after [checkpoint90](90-locked-runtime-packaging.md):
 locked runtime/native/strict parity pass and selected severity scans are zero.
 The full scanner SBOM retains 12 findings/two HIGH-rated IDs, plus unresolved

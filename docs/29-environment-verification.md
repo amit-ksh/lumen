@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint91](91-compile-input-provenance-and-retention.md) documents the
+qualified-source collector and exact local three-image retention controls.
+All 67 related cases and 13 actual local readiness checks pass without DB/private
+configuration changes. The images remain inactive; managed/off-host and fresh-
+machine reproduction and all remaining compiled/release gates stay open.
+
 [Checkpoint90](90-locked-runtime-packaging.md) records the maintained locked
 runtime generation/build commands and exact local qualified-source prerequisite.
 All 65 scoped cases and 13 current doctor/service checks pass, without DB or

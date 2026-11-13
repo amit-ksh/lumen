@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint91](91-compile-input-provenance-and-retention.md) retains the exact
+compiler/source/runtime images locally and verifies truncated-load rejection and
+same-engine reload. This does not establish cold/fresh-machine or off-host
+recovery. Compiler-input evidence supports later complete embedded attribution;
+all advisories and independent release gates remain. No images are published.
+
 [Checkpoint90](90-locked-runtime-packaging.md) qualifies an inactive locked
 runtime with preserved package payload, native/strict parity and current scans.
 All 12 full scanner findings/two HIGH-rated IDs remain. Compiled embedded SBOM,

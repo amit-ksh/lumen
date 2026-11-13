@@ -1,5 +1,11 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint91](91-compile-input-provenance-and-retention.md) adds optimizer and
+missing-qualified-image rejection tests; all 67 related cases and 13 local checks
+pass. The maintained collector's real image result matches the prototype.
+Complete embedded component attribution and independent/remote/fresh-machine
+acceptance remain. Whole-application/browser acceptance remains checkpoint79.
+
 [Checkpoint90](90-locked-runtime-packaging.md) adds 14 runtime input/drift and
 package-preservation/failure cases to normal pytest discovery. All 65 affected
 cases, lint/format/types and 13 readiness checks pass. Real maintained builds,

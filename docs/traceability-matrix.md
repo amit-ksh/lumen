@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint91](91-compile-input-provenance-and-retention.md) extends MG-107/064/065,
+ADR-0020 and R-029 with 1,379 runtime compilation units/4,337 inputs, exact copied-
+archive matches, assertion/missing-image negatives and local image-loader red/
+green. Complete component/advisory/retention/release and retained feature scope
+remain. Historical fixture line-ending representation is explicit.
+
 [Checkpoint90](90-locked-runtime-packaging.md) extends MG-107/064/065, ADR-0020
 and R-029 with maintained locked runtime/package preservation, ten qualification/
 seven native checks, four header replay runs/three negatives and same-DB scans.
