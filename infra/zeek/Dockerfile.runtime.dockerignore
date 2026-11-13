@@ -1,0 +1,13 @@
+**
+!infra/
+!infra/zeek/
+!infra/zeek/runtime.lock.json
+!infra/zeek/runtime-packages.tsv
+!infra/zeek/runtime-installed-packages.tsv
+!infra/zeek/runtime-archives.sha256
+!infra/zeek/staging-source-candidate-review.json
+!infra/zeek/util-linux-cloexec.patch
+!infra/zeek/util-linux-cgroup-close.patch
+!infra/zeek/util-linux-source-provenance.cfg
+!scripts/
+!scripts/repackage_zeek_util_linux.py

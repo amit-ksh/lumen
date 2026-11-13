@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint90](90-locked-runtime-packaging.md) qualifies an inactive locked
+runtime with preserved package payload, native/strict parity and current scans.
+All 12 full scanner findings/two HIGH-rated IDs remain. Compiled embedded SBOM,
+advisory assessment, source/runtime artifact retention and independent release
+precede promotion. No registry publication, deployment or release is authorized.
+
 [Checkpoint89](89-source-staging-verification.md) verifies a complete maintained
 source recipe and scoped staged/native provenance. This is a compiler/source
 image, not a promoted runtime. Locked runtime packaging, strict header parity,

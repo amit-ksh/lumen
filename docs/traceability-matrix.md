@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint90](90-locked-runtime-packaging.md) extends MG-107/064/065, ADR-0020
+and R-029 with maintained locked runtime/package preservation, ten qualification/
+seven native checks, four header replay runs/three negatives and same-DB scans.
+All 12 full scanner findings/two HIGH-rated IDs, compiled embedded inventory,
+artifact retention, release and every retained feature commitment remain.
+
 [Checkpoint89](89-source-staging-verification.md) extends MG-107/064/065,
 ADR-0020 and R-029 with a successful complete source recipe, staged version/core
 SQLite, nine fresh native checks and exact installed CMake-transformation

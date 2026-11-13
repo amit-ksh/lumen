@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint90](90-locked-runtime-packaging.md) supplies maintained runtime
+render/build commands, eight locked archives and the qualified source digest.
+Final native/header parity, 65 scoped tests and 13 local readiness checks pass.
+The inactive candidate retains all security/compiled-inventory/release gates.
+
 [Checkpoint89](89-source-staging-verification.md) verifies the complete maintained
 source recipe, staged version/core SQLite and fresh native/provenance checks.
 All 13 local readiness checks pass after safe service restoration, without

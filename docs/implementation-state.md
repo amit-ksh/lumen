@@ -1,5 +1,65 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: locked minimal runtime and strict parity
+
+[Checkpoint90](90-locked-runtime-packaging.md), after 4b5b335, adds a maintained
+runtime template, narrow build context, generator reusing the archive renderer,
+and exact util-linux repackaging with 14 new tests. Eight authenticated archives
+(6,122,150 bytes) yield 89 OS packages. Actual Snapshot HTTPS checksum retrieval
+passes after an initial preserved APT TLS failure and signed-origin resolution.
+Every build RUN uses network none. Source image c885fdcb and Ubuntu base are
+pinned by digest; active runtime/profile/CI/fixture/app dependency pins remain.
+
+Final build is terminal 0: image 2754ac76, tag
+mediguard-zeek:checkpoint90-locked-minimal. Ten fresh qualification checks and
+eight source-matching binary/library hashes pass. Package 2.41.3-3ubuntu2.2+mediguard2
+changes only nsenter/unshare, preserving all other original payload bytes/modes,
+with three added provenance documents. Real verification caught excluded docs/
+man pages; retaining this package's original documentation yields empty dpkg
+verification. A first broad prefix copy retained build generators; actual
+presence red then selective runtime copy removes BinPAC/bifcl/paraglob-test,
+static archive and Zeek headers. All earlier failures/results remain.
+
+Seven fresh native/core checks pass in 16 MiB private scratch. Thirty-eight
+selected source license files remain. All four fresh header-only replays match
+committed metadata/fingerprints with changing UIDs; three broadening negatives
+fail correctly. Generated PCAPs are removed after owned-container cleanup.
+No actual namespace, credential/control action, DNS request or capture occurs.
+ASan scope remains source checkpoint89, not the final runtime.
+
+Same-DB pinned Trivy scans are terminal: selected base/candidate HIGH/CRITICAL
+are zero; full scanner SBOM retains 102 components/12 findings. CVE-2026-78408
+(util-linux source group) and CVE-2026-9538 (perl-base) retain higher cross-source
+ratings and remain unwaived. Main/Java DBs stay read-only and unchanged. Explicit
+compiled embedded inventory and all prior/current advisory dispositions remain.
+No component absent from scanner output is inferred fixed.
+
+Controller/proofs: artifacts/checkpoint90-qualify-minimal.py,
+artifacts/checkpoint90-minimal-runtime-build-proof.json,
+artifacts/checkpoint90-minimal-runtime-qualification-proof.json,
+artifacts/checkpoint90-minimal-runtime-native-proof.json and
+artifacts/checkpoint90-minimal-runtime-parity-proof-location.json. Final scan:
+artifacts/zeek-security-scan-86226adcde7b4d47811489a81f48e270.
+Review infra/zeek/runtime-source-candidate-review.json binds 21 current inputs/
+21 proof-log-report files and verifies 25 historical source inputs at 4b5b335.
+All cited build/scan/probe handles are terminal; do not restart them.
+
+All 65 affected tests, lint/format, strict mypy, generated drift and 13 actual
+local doctor/tool/config/API/schema/web checks pass. No migration/reset/reseed
+or private configuration change. Whole-app acceptance remains checkpoint79.
+Next MG-107/064/065: complete compiled embedded SBOM/advisory assessment and
+source/runtime artifact retention, then independent release. The qualified source
+image is currently local; fresh-machine import/rebuild is not yet accepted.
+MG-099 and every retained P1/P2/provider/capture/remote/fresh-machine commitment
+remain. No active promotion, push/deploy, scope reduction or goal completion.
+
+Handoff verifies 629 inventory paths/428 local links, eight unchanged active
+config/fixture/app-lock files and three original patches. The 23-file secret
+scan retains two classified synthetic header/matrix input SHA256 false positives,
+verified against maintained generators and actual replay proof. No new exclusion,
+encoding workaround or credential finding. Private files remain ignored and user
+stash b028c7e8 is preserved. This checkpoint is recorded by its containing commit.
+
 ## Completed checkpoint: complete source recipe and staged qualification
 
 [Checkpoint89](89-source-staging-verification.md), after 75abac3, corrects the

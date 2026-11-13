@@ -1,0 +1,217 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint90 actual signed archive resolution, maintained offline runtime build, exact source/package provenance, fresh native/header parity and same-DB unsuppressed scans; do not edit manually",
+  "observed_at_utc": "2026-11-13T15:47:04.051802+00:00",
+  "scope": "Qualified inactive locked runtime candidate; complete compiled embedded component inventory and release approval remain open",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "inputs_sha256": {
+    "scripts/generate_zeek_runtime.py": "sha256:86555fd17888962144ecd95e9b73cb3dd0036820d0c260361469715e76228c59",
+    "scripts/repackage_zeek_util_linux.py": "sha256:f04cefc8b8dc2e82d3a7e1c3c0b24769fcabc45bf85571f5d0be3802d4fb9dbf",
+    "tests/test_zeek_runtime.py": "sha256:3bb872f8b0b430ec81df3b65a34a36ff857c2ad1848bdd3ce69b4e531b08acc4",
+    "infra/zeek/Dockerfile.runtime.in": "sha256:9cc8481fc8d6f9ddd691b463e18a22d0295dcdf53cf570f1d196319c507b79ad",
+    "infra/zeek/Dockerfile.runtime": "sha256:c5569769af3506cc7c20fe887f52592e0bfaa5021e904d76638263b37bc3356e",
+    "infra/zeek/Dockerfile.runtime.dockerignore": "sha256:9f6e4d4a7621de12574efb2dcaafa3a46ca72eef0bb2593809e6005c3b73ab44",
+    "infra/zeek/runtime.lock.json": "sha256:5ec99e82d7aa479858615d866e799eccd38da2895d4f0189203f2c52dddd0e1e",
+    "infra/zeek/runtime-packages.tsv": "sha256:17e431fda2829bb9d9862d48ac7ea79f73c6277cadfe8b820b01236a1aad1ee6",
+    "infra/zeek/runtime-installed-packages.tsv": "sha256:459da8a901dd972c65b7b723b2f927ef78e8d2b7f4ebbc1994ba3ffe5bb85901",
+    "infra/zeek/runtime-archives.sha256": "sha256:53964f801cd2757d36077b8e080ff34028c727e02afb0862e53dbdf05b4ce0f6",
+    "infra/zeek/staging-source-candidate-review.json": "sha256:5c30217bac35851b43ef4d371915ec494f514ecda4db4da35890731d394ac406",
+    "scripts/generate_zeek_builder.py": "sha256:608996b947f4a8dfdc49136aa0f87ff0f93f594ab1be6c9c8249c233645b314f",
+    "infra/zeek/util-linux-source-provenance.cfg": "sha256:1d170636c9920c98b8e6eb6eadc218bab6178ab75c7cb6c11e315a72aba570d1",
+    "infra/zeek/util-linux-cloexec.patch": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
+    "infra/zeek/util-linux-cgroup-close.patch": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
+    "infra/zeek/builder-candidate-review.json": "sha256:619b41cb27ff17c91ffadbfb5bc1914d1b104e3cb1d96552032f4229df297a21",
+    "infra/zeek/runtime.json": "sha256:ffd7924d74778134f08da91fed54fe096a4381459d74691f03a88377b431d691",
+    "infra/zeek/strict.zeek": "sha256:a4c077f381b2c6220baab5dcc0bdf5cb9b73eb357a0e561aea95322724aaa6e6",
+    "data/fixtures/zeek-9.0.1/manifest.json": "sha256:4586cf960d92b83fa37e537c0e732add8f850a45f438b40de764025ff050bfe9",
+    "data/fixtures/zeek-9.0.1/header.jsonl": "sha256:d8a378fac12107b6bbf869e4daf8afd769d4015bbe8d62206379515e30c2ada4",
+    "data/fixtures/zeek-9.0.1/matrix.jsonl": "sha256:b44f87971d19373ed045909ae9630e1e298d544ff40e7ed25a3e4fdacbdea215"
+  },
+  "proofs_sha256": {
+    "checkpoint90-source-digest-probe-proof.json": "sha256:2c46c486943325dececaa7594d0196abeb04988ea30a1d7e7416b2f0352fe0f1",
+    "checkpoint90-runtime-resolution-proof.json": "sha256:53373a7803d8b1534492e23dfb7c4642e762e53df1d53d4f71fa8763f0509e21",
+    "checkpoint90-runtime-origin-resolution-proof.json": "sha256:0061830ec2fb18aef1f0960282c3fe9150e9022f1c28fb6cf7f096c6452bce2b",
+    "checkpoint90-runtime-lock-proof.json": "sha256:53c806bd1c3d6065749d00b32c4bb756996ced63343ae562e7fb0565760a8e4d",
+    "checkpoint90-locked-runtime-build-proof.json": "sha256:52c552047a8f1e241e71050ba3f8f7a882095b144ade21d79b25340059f5eb4d",
+    "checkpoint90-runtime-diagnostic-build-proof.json": "sha256:1477911ace86a94630279f4b7e0ee609c1f69263bbd889dee24cd7c80b7db33d",
+    "checkpoint90-runtime-diagnostic-build.log": "sha256:01bc1de429bfefc068ce93003b67f152eec4725503ba7a91b6c8dbd7c6a8e190",
+    "checkpoint90-final-runtime-build-proof.json": "sha256:62cfba0e4fd3294be7dc3483524abf74b2307d6451b397cd5a614935f325b25f",
+    "checkpoint90-runtime-qualification-proof.json": "sha256:fec77702961663bd75eca3fd67715a29d81d5652414a1518c39e506d51082b70",
+    "checkpoint90-runtime-native-proof.json": "sha256:fe7495223d60b2e362e779ff3dbe835684002e914ccbd43719cc66f6fa62a82a",
+    "checkpoint90-build-generator-presence-red-proof.json": "sha256:e6ba853595c7e439b85d5946473c3cb9768372792d390c498f308881eb5e5030",
+    "checkpoint90-minimal-runtime-build-proof.json": "sha256:85ca715b768c7c98cd35634175231d47ba49d837410fbbb89ab366d39a089bc8",
+    "checkpoint90-minimal-runtime-build.log": "sha256:e3ec7b78e20d19818b6840691dc9635abaa086066155f9b56c2f875ff13b2d34",
+    "checkpoint90-minimal-runtime-qualification-proof.json": "sha256:025a5b5444acd15c1f80f9ac543e7ad065d41a8e83ad32ecc97b8b6baae5bec5",
+    "checkpoint90-minimal-runtime-native-proof.json": "sha256:2c2ed6c0eb605569dc080a4ed4233799567e0ce6a6c0f050027be8ad64f3ab83",
+    "checkpoint90-minimal-quality-proof.json": "sha256:2ea5b68a750c64210a527850acc21e5efa9abe68c4e5d50c4f476c3809640006",
+    "zeek-minimal-locked-parity-ddeae0b4b2884638b299b04d1a766b3a/proof.json": "sha256:2c553f193e68859ded8a1572075c1648d9be5c1d3fac97f5fb566e2f6e14bf1f",
+    "zeek-security-scan-86226adcde7b4d47811489a81f48e270/execution-summary.json": "sha256:3625d69bcf526f75a95c85bd2736aaeda90e767ac7d7c82df099e2f5516fca1b",
+    "zeek-security-scan-86226adcde7b4d47811489a81f48e270/base-report.json": "sha256:e375eb62279dd92f35412e6e2051370bcbc160648b1c7638b0226d3902ed16e1",
+    "zeek-security-scan-86226adcde7b4d47811489a81f48e270/candidate-report.json": "sha256:ba564020eddbcc422c63f371444d31e05bf7fe1487c7a1cec3c15fa150de885b",
+    "zeek-security-scan-86226adcde7b4d47811489a81f48e270/sbom.cdx.json": "sha256:5feba30d16e917a28b2198b29a607f369dc5a0e5d8a5ba4d98a2e7fd5b85ac18"
+  },
+  "runtime": {
+    "image": "sha256:2754ac76924ea06ecd49ed06738f5900bdee4e3c1241371bc16cd03b6fcb031a",
+    "tag": "mediguard-zeek:checkpoint90-locked-minimal",
+    "source_image": "mediguard-zeek-source:checkpoint89-locked@sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
+    "base": "ubuntu:26.04@sha256:065aa8626841f16057b78b027b464cd59c4fac36c204c72dcbf48d66f5fa8a96",
+    "build_exit": 0,
+    "run_network": "none",
+    "user": "65532:65532",
+    "os_packages": 89,
+    "archive_count": 8,
+    "archive_bytes": 6122150,
+    "all_archives_match_authenticated_package_sha256": true,
+    "actual_snapshot_https_checksum_retrieval_passed": true,
+    "snapshot_apt_tls_failure_preserved": true,
+    "tls_or_package_authentication_disabled": false,
+    "source_date_epoch_for_local_package": "20261113T050000Z",
+    "changed_original_package_files": [
+      "usr/bin/nsenter",
+      "usr/bin/unshare"
+    ],
+    "package_version": "2.41.3-3ubuntu2.2+mediguard2",
+    "original_other_package_payload_preserved": true,
+    "package_docs_man_retained_after_actual_verification_failure": true,
+    "dpkg_verification_empty": true,
+    "source_binary_library_matches": {
+      "/usr/local/zeek/bin/zeek": "sha256:423070c739fa2ea7c73383dd28156d96c5d7e6dcf859213fc1540b4b59cbf207",
+      "/usr/local/zeek/lib/libbinpac.so": "sha256:2da27f4fc5f260e706bfe807ccb34fae6e2596265eac95c1fce01c03c9896945",
+      "/opt/broker/lib/libbroker.so.2.8": "sha256:0b7de561907fc768671817bddd67f21e86b2b27b2c010f4d4f3b9936e2bcfef4",
+      "/opt/pcap/lib/libpcap.so.1.10.7": "sha256:02bb3125f8a6c0d31e51f10d095c64e40b5d9ec65b7e02f375191f8c2f7143bd",
+      "/opt/cares/lib/libcares.so.2.19.8": "sha256:3a88e04e6069020c2720e0c449c248b511615276ffd022c2bcc9fe4fa4984f9f",
+      "/usr/bin/nsenter": "sha256:69a75cdeb2f84a7f477e3bd25c71f4e191070c73651ca4005e5fa6a25a8a479b",
+      "/usr/bin/unshare": "sha256:f37665e5732acc85d4a4ccc438b77e6d646be37f5f6cf1e046b3a0852485d07b",
+      "/usr/local/zeek/bin/zeek-cut": "sha256:8a48c3bdc66f2479d9a72c8cdb39035b3fa0610a3a9ff2ab1387e7a768927e49"
+    },
+    "selected_source_license_files_preserved": 38,
+    "build_generators_test_binary_static_archive_and_headers_not_bundled": true
+  },
+  "qualification": {
+    "checks_passed": 10,
+    "runtime_native_checks_passed": 7,
+    "asan_scope": "Source checkpoint89 only; no final runtime ASan claim",
+    "strict_header_runs": 4,
+    "datasets": {
+      "header": {
+        "records": 1,
+        "input_sha256": "12322bafb7fe30747dcde9476ad1dd69d18ada566e42d3e8dceca1768f738ee2",
+        "semantic_metadata_and_fingerprints": "equal_to_committed",
+        "fresh_uid_control": true
+      },
+      "matrix": {
+        "records": 7,
+        "input_sha256": "3223b9a46e82dd27b5cf86ef18d2d063af6c35408ecaf3cda7a422b72f4cf85a",
+        "semantic_metadata_and_fingerprints": "equal_to_committed",
+        "fresh_uid_control": true
+      }
+    },
+    "negative_startup_controls": 3,
+    "generated_pcaps_remaining": 0,
+    "namespace_or_control_actions": false,
+    "payload_sentinel": "not_run_authorization_required",
+    "runtime_pin_changed": false
+  },
+  "quality": {
+    "affected_python_cases": 65,
+    "new_runtime_python_cases": 14,
+    "lint": "pass",
+    "format": "pass",
+    "strict_mypy": "pass",
+    "generated_drift": "pass",
+    "doctor_tool_services": 13,
+    "whole_app_acceptance_checkpoint": 79
+  },
+  "scanner": {
+    "image": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+    "database": {
+      "sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f",
+      "metadata": {
+        "Version": 2,
+        "NextUpdate": "2026-11-13T07:01:33.828309984Z",
+        "UpdatedAt": "2026-11-12T07:01:33.828310435Z",
+        "DownloadedAt": "2026-11-12T08:15:55.03238969Z"
+      }
+    },
+    "java_database": {
+      "files": {
+        "metadata.json": {
+          "bytes": 153,
+          "sha256": "sha256:a4bd53821b99595b0fffbbb4e21dd4b8e26025145b14d1e4e6ba6bf202c438b9"
+        },
+        "trivy-java.db": {
+          "bytes": 1578393600,
+          "sha256": "sha256:751b0549b469b1dd47b58d417e0a4e8559d28e75f11ac8d8a062af01c476e075"
+        }
+      },
+      "metadata": {
+        "Version": 1,
+        "NextUpdate": "2026-11-16T01:08:15.464357255Z",
+        "UpdatedAt": "2026-11-13T01:08:15.464357406Z",
+        "DownloadedAt": "2026-11-13T05:00:09.263549212Z"
+      }
+    },
+    "database_mount": "readonly",
+    "cache_backend": "memory",
+    "results": {
+      "base": {
+        "exit": 0,
+        "gate": "passed",
+        "package_findings": {
+          "HIGH": 0,
+          "CRITICAL": 0
+        },
+        "unique_cve_ids": 0,
+        "report_sha256": "sha256:e375eb62279dd92f35412e6e2051370bcbc160648b1c7638b0226d3902ed16e1"
+      },
+      "candidate": {
+        "exit": 0,
+        "gate": "passed",
+        "package_findings": {
+          "HIGH": 0,
+          "CRITICAL": 0
+        },
+        "unique_cve_ids": 0,
+        "report_sha256": "sha256:ba564020eddbcc422c63f371444d31e05bf7fe1487c7a1cec3c15fa150de885b"
+      },
+      "sbom": {
+        "exit": 0,
+        "components": 102,
+        "vulnerabilities": 12,
+        "report_sha256": "sha256:5feba30d16e917a28b2198b29a607f369dc5a0e5d8a5ba4d98a2e7fd5b85ac18"
+      }
+    },
+    "full_scanner_sbom_components": 102,
+    "all_full_scanner_findings": 12,
+    "full_high_or_critical_ids": [
+      "CVE-2026-78408",
+      "CVE-2026-9538"
+    ],
+    "all_findings_retained": true,
+    "compiled_embedded_inventory_complete": false,
+    "source_component_absence_not_inferred_fixed": true
+  },
+  "historical_source_review": {
+    "commit": "4b5b335",
+    "path": "infra/zeek/staging-source-candidate-review.json",
+    "sha256": "sha256:5c30217bac35851b43ef4d371915ec494f514ecda4db4da35890731d394ac406",
+    "old_inputs_verified_at_commit": 25
+  },
+  "runtime_activated": false,
+  "prior_advisories_waived": false,
+  "release_accepted": false,
+  "next_action": "Complete explicit compiled embedded component SBOM/advisory assessment and source/runtime artifact retention, then remaining independent release and full retained feature acceptance",
+  "retained_gates": [
+    "compiled_embedded_sbom",
+    "all_prior_and_current_advisory_dispositions",
+    "artifact_retention_and_fresh_machine_reproduction",
+    "independent_release_review",
+    "MG-099",
+    "full_retained_P1_P2_feature_ledger",
+    "provider_capture_remote_authorization_gates"
+  ]
+}

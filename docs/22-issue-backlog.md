@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint90](90-locked-runtime-packaging.md) verifies locked
+runtime packaging, package-payload preservation, native/strict parity and scans.
+Next explicit compiled embedded SBOM/advisory assessment and source/runtime
+artifact retention, then independent release. All 12 findings/two HIGH-rated IDs,
+MG-099 and every retained feature/provider/capture/remote gate remain.
+
 MG-107/064/065: [checkpoint89](89-source-staging-verification.md) passes the
 complete source recipe, 1,178 compile/link steps, staged version/core SQLite,
 nine fresh component checks and exact installed CMake-transformation provenance.

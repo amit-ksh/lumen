@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint90](90-locked-runtime-packaging.md):
+locked runtime/native/strict parity pass and selected severity scans are zero.
+The full scanner SBOM retains 12 findings/two HIGH-rated IDs, plus unresolved
+compiled inventory, prior advisory, artifact-retention and independent gates.
+No source-component absence, waiver or production safety is inferred.
+
 R-029 remains open after [checkpoint89](89-source-staging-verification.md):
 the complete maintained source recipe and staged/component provenance pass.
 The compiler/source image is not a release runtime. Locked runtime packaging,

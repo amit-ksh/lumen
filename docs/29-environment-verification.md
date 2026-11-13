@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint90](90-locked-runtime-packaging.md) records the maintained locked
+runtime generation/build commands and exact local qualified-source prerequisite.
+All 65 scoped cases and 13 current doctor/service checks pass, without DB or
+private-environment changes. The inactive image retains full scanner/compiled
+inventory/advisory/artifact-retention and independent release gates.
+
 [Checkpoint88](88-binpac-literal-bounds.md) includes the BinPAC source correction
 and maintained release/ASan/guard regression in the source recipe. The preparer
 now binds 22 local inputs and the same upstream archive. All 51 scoped tests/13

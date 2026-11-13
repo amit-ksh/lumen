@@ -1,0 +1,69 @@
+# Maintained isolated candidate. No runtime promotion or release acceptance.
+FROM scratch AS archives
+@ARCHIVES@
+
+FROM @SOURCE_IMAGE@ AS qualified
+COPY scripts/repackage_zeek_util_linux.py infra/zeek/runtime-archives.sha256 infra/zeek/staging-source-candidate-review.json infra/zeek/util-linux-cloexec.patch infra/zeek/util-linux-cgroup-close.patch /runtime-inputs/
+RUN --network=none --mount=type=bind,from=archives,source=/debs,target=/debs <<'EOF'
+set -eu
+cd /debs
+sha256sum --check /runtime-inputs/runtime-archives.sha256
+dpkg-deb --raw-extract /debs/util-linux.deb /packroot
+python3 /runtime-inputs/repackage_zeek_util_linux.py
+SOURCE_DATE_EPOCH=@EPOCH@ dpkg-deb --build --root-owner-group /packroot /util-linux-patched.deb
+mkdir -p /runtime-licenses
+cd /src
+find . -type f \( -name 'COPYING*' -o -name 'LICENSE*' -o -name 'NOTICE*' -o -name 'COPYRIGHT*' \) -exec cp --parents '{}' /runtime-licenses/ \;
+EOF
+
+FROM @BASE@ AS runtime
+USER 0:0
+COPY infra/zeek/runtime.lock.json infra/zeek/runtime-packages.tsv infra/zeek/runtime-installed-packages.tsv infra/zeek/runtime-archives.sha256 /usr/local/share/mediguard-runtime/
+COPY infra/zeek/util-linux-source-provenance.cfg /etc/dpkg/dpkg.cfg.d/zz-mediguard-source
+RUN --network=none --mount=type=bind,from=archives,source=/debs,target=/debs <<'EOF'
+set -eu
+cd /debs
+sha256sum --check /usr/local/share/mediguard-runtime/runtime-archives.sha256
+DEBIAN_FRONTEND=noninteractive apt-get --yes --no-install-recommends install /debs/*.deb
+dpkg --audit > /tmp/runtime-audit.txt
+test ! -s /tmp/runtime-audit.txt
+dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' > /tmp/runtime-packages.tsv
+LC_ALL=C sort /tmp/runtime-packages.tsv > /tmp/runtime-packages-sorted.tsv
+cmp /usr/local/share/mediguard-runtime/runtime-packages.tsv /tmp/runtime-packages-sorted.tsv
+EOF
+COPY --from=qualified /util-linux-patched.deb /tmp/util-linux-patched.deb
+COPY --from=qualified /package-rebuild-proof.json /usr/local/share/mediguard-runtime/util-linux-rebuild.json
+RUN --network=none <<'EOF'
+set -eux
+DEBIAN_FRONTEND=noninteractive apt-get --yes --no-install-recommends -o 'Dpkg::Options::=--path-include=/usr/share/doc/util-linux/*' -o 'Dpkg::Options::=--path-include=/usr/share/man/*' install /tmp/util-linux-patched.deb
+dpkg --audit > /tmp/runtime-audit.txt
+test ! -s /tmp/runtime-audit.txt
+dpkg --verify util-linux > /tmp/util-linux-verify.txt
+cat /tmp/util-linux-verify.txt
+test ! -s /tmp/util-linux-verify.txt
+test "$(stat -c '%a' /usr/bin/nsenter)" = 755
+test "$(stat -c '%a' /usr/bin/unshare)" = 755
+dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' > /tmp/runtime-packages.tsv
+LC_ALL=C sort /tmp/runtime-packages.tsv > /usr/local/share/mediguard-runtime/installed-packages.tsv
+cmp /usr/local/share/mediguard-runtime/runtime-installed-packages.tsv /usr/local/share/mediguard-runtime/installed-packages.tsv
+rm /tmp/util-linux-patched.deb
+EOF
+COPY --from=qualified /staging/usr/local/zeek/bin/zeek /staging/usr/local/zeek/bin/zeek-cut /usr/local/zeek/bin/
+COPY --from=qualified /staging/usr/local/zeek/lib/libbinpac.so /usr/local/zeek/lib/libbinpac.so
+COPY --from=qualified /staging/usr/local/zeek/share /usr/local/zeek/share
+COPY --from=qualified /opt/broker/lib/libbroker.so* /opt/broker/lib/
+COPY --from=qualified /opt/pcap/lib/libpcap.so* /opt/pcap/lib/
+COPY --from=qualified /opt/cares/lib/libcares.so* /opt/cares/lib/
+COPY --from=qualified /runtime-licenses /usr/share/doc/mediguard-zeek-source/licenses
+COPY infra/zeek/staging-source-candidate-review.json /usr/share/doc/mediguard-zeek-source/staged-source-review.json
+ENV PATH=/usr/local/zeek/bin:$PATH
+RUN --network=none <<'EOF'
+set -eu
+zeek --version
+for tool in node python python3 gcc g++ cc clang cmake ninja make binpac bifcl paraglob-test; do
+    if command -v "$tool"; then exit 1; fi
+done
+EOF
+USER 65532:65532
+WORKDIR /tmp
+CMD ["zeek", "--version"]

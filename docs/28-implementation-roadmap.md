@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint90](90-locked-runtime-packaging.md) verifies maintained locked
+runtime packaging, eight source hashes, native/header parity and current scans.
+Selected severity is zero, but 12 full scanner findings/two HIGH-rated IDs remain.
+Compiled embedded SBOM/advisory assessment, artifact retention, independent release
+and every retained feature commitment remain. No whole sprint or tier closes.
+
 [Checkpoint89](89-source-staging-verification.md) verifies the complete maintained
 source recipe and staged/component provenance, with nine fresh native checks and
 all 13 local readiness checks. Locked runtime packaging, strict parity, compiled

@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint90](90-locked-runtime-packaging.md) advances Sprint 6 MG-107/064/065
+with maintained locked runtime packaging, fresh native/header parity and scans.
+The full SBOM retains 12 findings/two HIGH-rated IDs; compiled embedded inventory,
+advisory/retention/independent release and all retained features remain. No whole
+sprint or priority tier closes from this scoped increment.
+
 Sprint3/6 dependency progress: [checkpoint88](88-binpac-literal-bounds.md) fixes
 the reproduced BinPAC source compile failure and verifies representative valid/
 malformed literal cases in release/ASan execution. Full source/runtime/compiled

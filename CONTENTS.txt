@@ -369,6 +369,7 @@ docs/86-linked-source-build.md
 docs/87-source-repository-metadata.md
 docs/88-binpac-literal-bounds.md
 docs/89-source-staging-verification.md
+docs/90-locked-runtime-packaging.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -415,6 +416,9 @@ infra/zeek/Broker.CMakeLists.txt
 infra/zeek/Dockerfile.builder
 infra/zeek/Dockerfile.builder.dockerignore
 infra/zeek/Dockerfile.builder.in
+infra/zeek/Dockerfile.runtime
+infra/zeek/Dockerfile.runtime.dockerignore
+infra/zeek/Dockerfile.runtime.in
 infra/zeek/Dockerfile.source
 infra/zeek/binpac-source-candidate-review.json
 infra/zeek/binpac-string-bounds.patch
@@ -437,7 +441,12 @@ infra/zeek/minimal-source-patches/disabled-spicy-igmp.patch
 infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch
 infra/zeek/minimal-source-patches/testing-install-guard.patch
 infra/zeek/repository-source-candidate-review.json
+infra/zeek/runtime-archives.sha256
+infra/zeek/runtime-installed-packages.tsv
+infra/zeek/runtime-packages.tsv
+infra/zeek/runtime-source-candidate-review.json
 infra/zeek/runtime.json
+infra/zeek/runtime.lock.json
 infra/zeek/security-candidate-review.json
 infra/zeek/source-candidate-review.json
 infra/zeek/source.lock.json
@@ -517,8 +526,10 @@ scripts/doctor.py
 scripts/export_openapi.py
 scripts/generate_client.mjs
 scripts/generate_zeek_builder.py
+scripts/generate_zeek_runtime.py
 scripts/mg.py
 scripts/prepare_zeek_source.py
+scripts/repackage_zeek_util_linux.py
 scripts/secret_filters.py
 scripts/sync_prototype.mjs
 scripts/synthetic_pcap.py
@@ -612,6 +623,7 @@ tests/test_process_support.py
 tests/test_secret_filter.py
 tests/test_zeek_builder.py
 tests/test_zeek_profile.py
+tests/test_zeek_runtime.py
 tests/test_zeek_source.py
 tsconfig.client-tests.json
 uv.lock
