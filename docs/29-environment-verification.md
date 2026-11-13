@@ -1,5 +1,12 @@
 # Developer environment and verification
 
+[Checkpoint82](82-util-linux-runtime-assessment.md) verifies a separate normal
+package backport with private synthetic descriptor regression, original CLI
+options, preserved SELinux/gettext and fresh installed-source provenance. No
+namespace entry or cgroup migration executes. Existing profile8/doctor13 pass;
+developer services/data and active pins remain unchanged. This local candidate
+does not replace fresh-machine/locked build or full release requirements.
+
 [Checkpoint81](81-embedded-sqlite-candidate.md) verifies a separate embedded
 SQLite compiler/runtime candidate with actual nonroot/offline native and Zeek
 reader probes. Private 16 MiB tmpfs files contain synthetic SQL only. Eight

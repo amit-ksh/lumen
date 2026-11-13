@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint82](82-util-linux-runtime-assessment.md)
+backports helper descriptor fixes with preserved distribution patches/options,
+private native red/green, normal packaging, installed provenance and strict
+parity. No whole sprint closes: all13 findings/four cross-vendor HIGH CVEs and
+full embedded/recipe/release/retained feature acceptance remain required.
+
 Sprint3/6 dependency progress: [checkpoint81](81-embedded-sqlite-candidate.md)
 qualifies both embedded SQLite copies with publisher-exact source, fatal C
 warnings, native SQL/WAL/ABI and actual core extension-omission red/green tests.

@@ -4,6 +4,68 @@ Updated: 13 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
+## Completed checkpoint: util-linux source backport candidate
+
+[Checkpoint82](82-util-linux-runtime-assessment.md), after cef261f, retains
+Ubuntu2.41.3-3ubuntu2.2 source/distribution patches and backports43ec8a89/485dbb67.
+APT offers no newer package; essential removal is simulated only. Signed indexes
+authenticate source/binary archive hashes. Blob-free metadata pins5305e6c7
+(one commit/210 trees/zero blobs). Select977 compiler/license/packaging inputs,
+including five restored build metadata/helper files; no upstream test code/data
+is extracted or executed.
+
+Generic autoreconf stops on gtkdocize; upstream autogen succeeds. Global -Werror
+in configuration makes deliberate Autoconf probes falsely report three libc
+functions absent. Retain config.log; normal probes plus fatal actual compilation
+succeed with GCC14.2, FORTIFY3, stack protection, PIE/RELRO/BIND_NOW/nonexec stack.
+Both helpers preserve SELinux/gettext.
+
+Original upstream context formatting fails staged whitespace. Generated zero-
+context equivalents actually git apply --check/apply with --unidiff-zero and
+reproduce compiled bytes. Original publisher patches/hashes remain in installed
+provenance; the review binds both representations. No check is disabled.
+
+Final C66da7d74 compiles real nsenter source with private descriptor IO and
+substituted virtual namespace/exec boundaries. Raw namespace/credential/process/
+exec symbols are not linked; no actual namespace, migration or exploit runs.
+NDEBUG compilation rejects disabled assertions. Preserve harness failures on
+missing namespace selection and unrealistic atexit execution. Final red exits139
+with missing-CLOEXEC assertion; green/final feature-preserving11462 exit0. This
+is whitebox native evidence, not privileged/full namespace acceptance.
+
+Normal2.41.3-3ubuntu2.2+mediguard1 changes only nsenter/unshare among original
+payload entries, preserving modes/other bytes and adding three provenance docs.
+Fresh inspection catches initial7ca7f725 losing those docs under exclusions.
+Narrow includes/normal reinstall produce finalfb2d9a55; all three byte hashes
+verify. Observer count/newline assumptions become actual path sets/raw SHA256.
+CLI/provenance65788 exits0: original help/25 nsenter and32 unshare options,
+version/negative paths, exact installed hashes and ELF hardening pass. The same
+118 excluded doc/man entries remain in base/final; whole-package verification
+is explicitly not clean. No new executable/digest mismatch is accepted.
+
+Final qualification91767 exits0: four header replays/three startup negatives,
+unchanged full inventory/11 allowed analyzers and all three unchanged Zeek/
+Broker/BinPAC hashes. All93 package records remain; only util-linux changes.
+Final scan31067 exits0 using e7956945 DB: selected HIGH/CRITICAL zero in both
+images, full105 components/13 findings/four cross-vendor HIGH CVEs retained.
+Existing profile8 pass0.34s and all13 doctor checks pass.
+
+Artifacts: checkpoint82-* proofs/logs, parity zeek-util-linux-provenance-parity-
+09aa7ddccbf84a9b9fbb0577db978cdc and scan zeek-security-scan-
+b5d5fa0a8fb04214976688254c246b09. All cited jobs are terminal. Active runtime/
+CI/fixtures/locks, developer services and user data are preserved. Whole-app
+acceptance remains checkpoint79. Next MG-107/064/065: full embedded SBOM,
+maintained locked source recipe, remaining component/compiler and fresh-machine/
+remote/independent release gates. MG-099 and every retained P1/P2 commitment
+remain required. No push/deploy or goal completion. This checkpoint is recorded
+by the commit containing this entry.
+
+Final local handoff: source scan577 text files/zero findings, generated inventory
+583 paths and334 local links pass. Eight active config/CI/fixture/lock files and
+three minimal source-patch hashes are unchanged. Two maintained backports pass
+actual zero-context application/compiled-byte equality checks. Full feature and
+release scope remains required; native/image evidence is scoped as above.
+
 ## Completed checkpoint: embedded SQLite compiler/component candidate
 
 [Checkpoint81](81-embedded-sqlite-candidate.md), after 5095fa5, verifies official

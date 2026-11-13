@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint82](82-util-linux-runtime-assessment.md) backports
+upstream descriptor fixes onto preserved distribution source. Native/CLI/ELF,
+normal package and fresh installed-provenance checks pass; the latter catches
+and fixes dropped provenance under base exclusions. Strict replay and same-DB
+scans retain all13 findings/four cross-vendor HIGH CVEs. Full recipe/embedded
+SBOM/independent release and every retained implementation commitment remain.
+
 MG-107/064/065: [checkpoint81](81-embedded-sqlite-candidate.md) qualifies
 publisher-exact SQLite 3.54.1 in both embedded copies, fatal C warnings, preserved
 273 prior exports, native SQL/WAL and actual core omission red/green checks.

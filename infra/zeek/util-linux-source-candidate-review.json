@@ -1,0 +1,312 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint82 observed signed APT metadata, official archives, compiled source patches, native/CLI/package, strict replay and paired scan evidence; do not edit manually",
+  "scope": "Unactivated util-linux source backport; full maintained build, complete embedded SBOM and release acceptance remain open",
+  "issues": [
+    "MG-030",
+    "MG-060",
+    "MG-064",
+    "MG-065",
+    "MG-107",
+    "TH-013",
+    "R-029"
+  ],
+  "upstream_source_commit": "git-sha1:5305e6c70b274f679329b79c0e1ef5a07e9dc1a6",
+  "distribution_source_version": "2.41.3-3ubuntu2.2",
+  "source_index_signature_verified_by_apt": true,
+  "source_archives": [
+    {
+      "url": "https://security.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3.orig.tar.xz",
+      "bytes": 9467224,
+      "sha256": "sha256:3330d873f0fceb5560b89a7dc14e4f3288bbd880e96903ed9b50ec2b5799e58b"
+    },
+    {
+      "url": "https://security.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.debian.tar.xz",
+      "bytes": 125404,
+      "sha256": "sha256:e8f366168a1483616c1baf06420e341789340dcd2a98b9d8423f076d6cffa043"
+    },
+    {
+      "url": "https://security.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2.dsc",
+      "bytes": 5447,
+      "sha256": "sha256:b9eacaa3492855d3260d45cabbc82aa8313718bf60ec86f12cd2c74095c2de2b"
+    }
+  ],
+  "source_selection": {
+    "text_files": 977,
+    "bytes": 12941104,
+    "compiler_metadata_additions": [
+      "config/gtk-doc.make",
+      "po/update-potfiles",
+      "tests/helpers/Makemodule.am",
+      "tests/Makemodule.am",
+      "tools/libtool.m4.patch"
+    ],
+    "upstream_test_code_or_data_extracted": false,
+    "full_official_source_archives_acquired": true
+  },
+  "distribution_patch_records": 26,
+  "compiled_source_sha256": {
+    "sys-utils/nsenter.c": "sha256:070fb7c5fac3dfcebaff3ae008999fac21bf4d1e5e01ee4dfb0aa225555a2d0c",
+    "sys-utils/unshare.c": "sha256:02b5b14cfd010081b994e477ab8fa934bba048b2a0d4a257b4d23e75cbd906c8",
+    "include/fileutils.h": "sha256:71207fef2071d3fb4ffb53bbb5ebc4829bfe71bb03f8808af0d34d5440307340",
+    "lib/fileutils.c": "sha256:e313aa03c7cfa9ae79941a4b377e4022d9f211bdba122b6006ab18f0f2abecd8"
+  },
+  "upstream_security_patches": [
+    {
+      "path": "infra/zeek/util-linux-cloexec.patch",
+      "sha256": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
+      "upstream_patch_sha256": "sha256:cf12a53cd8bf86d729c14929ab00d589aa996b6479a42523c96cbbb5c1b817d1",
+      "format": "Zero-context equivalent; git apply --unidiff-zero; compiled output verified",
+      "upstream_commit": "git-sha1:43ec8a89f6c99130727084b3496a2ffd2b4200f0",
+      "upstream_url": "https://github.com/util-linux/util-linux/commit/43ec8a89f6c99130727084b3496a2ffd2b4200f0"
+    },
+    {
+      "path": "infra/zeek/util-linux-cgroup-close.patch",
+      "sha256": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
+      "upstream_patch_sha256": "sha256:0b30248db96c77926ab9ad33474003bb1b13d652368dc754a84ac51ec61f7220",
+      "format": "Zero-context equivalent; git apply --unidiff-zero; compiled output verified",
+      "upstream_commit": "git-sha1:485dbb67f1b6bb18e08b1b77f4aa2373ff3a705b",
+      "upstream_url": "https://github.com/util-linux/util-linux/commit/485dbb67f1b6bb18e08b1b77f4aa2373ff3a705b"
+    }
+  ],
+  "compiler_image": "sha256:785a8db2106a7e1a08dcdbbe802e109f2545512d233b6a2413f1ca342f2da282",
+  "compiler_version": "cc (Debian 14.2.0-19) 14.2.0",
+  "compiler_tools": {
+    "autoconf": "2.72-3.1",
+    "automake": "1:1.17-4",
+    "autopoint": "0.23.1-2",
+    "gettext": "0.23.1-2",
+    "libtool": "2.5.4-4"
+  },
+  "compiler_packages_sha256": "sha256:e80b4d5159c2f188dc7c604e9c1b414e91529de594727483d861b4e73459145f",
+  "compiler_flags": "-O2 -Werror -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fPIE",
+  "nls_and_selinux_preserved": true,
+  "native_regression": {
+    "path": "tests/nsenter_fd_regression.c",
+    "sha256": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
+    "red_image": "sha256:6d6ac832ce0a2bcdfd2a550670f1d9f8db7ce84e53f3077956a76923c590bdc5",
+    "red_exit": 139,
+    "green_image": "sha256:7c57f8c6d1bb7c2b47bff5785be549afbf8980df6d442d61bf3a527694af1d22",
+    "green_exit": 0,
+    "final_feature_preserving_image": "sha256:785a8db2106a7e1a08dcdbbe802e109f2545512d233b6a2413f1ca342f2da282",
+    "final_exit": 0,
+    "ndebug_compile_rejected": true,
+    "evidence_scope": "Source-level real descriptor IO on private synthetic files; namespace transition and exec are substituted, all other privilege/process/raw syscalls trapped",
+    "raw_namespace_credential_process_exec_symbols_not_linked": true,
+    "kernel_namespace_entry_cgroup_migration_or_exploit_executed": false
+  },
+  "original_binary_package": {
+    "url": "https://archive.ubuntu.com/ubuntu/pool/main/u/util-linux/util-linux_2.41.3-3ubuntu2.2_amd64.deb",
+    "version": "2.41.3-3ubuntu2.2",
+    "bytes": 1069858,
+    "sha256": "sha256:11fd410b1d3797b1e9127b68302160213c15e1553745fb6982e270b1e32d1f2a"
+  },
+  "package_version": "2.41.3-3ubuntu2.2+mediguard1",
+  "package_payload": {
+    "changed_existing_payload_files": [
+      "usr/bin/nsenter",
+      "usr/bin/unshare"
+    ],
+    "added_documentation_files": [
+      "usr/share/doc/util-linux/43ec8a89f6c99130727084b3496a2ffd2b4200f0.patch",
+      "usr/share/doc/util-linux/485dbb67f1b6bb18e08b1b77f4aa2373ff3a705b.patch",
+      "usr/share/doc/util-linux/mediguard-source-review.json"
+    ],
+    "original_payload_entries": 234,
+    "other_original_payload_bytes_unchanged": true,
+    "changed_payload": {
+      "usr/bin/nsenter": {
+        "before": {
+          "sha256": "sha256:763259c01dca596ed903f1dc430599a938396294723165d0b0fdfdcc15d92aea",
+          "mode": 493
+        },
+        "after": {
+          "sha256": "sha256:e7d9c149bc0a6b941ea7ad41bd8d0fffac3bba9f9c7627981d1735c99beb37d5",
+          "mode": 493
+        }
+      },
+      "usr/bin/unshare": {
+        "before": {
+          "sha256": "sha256:41c65e55107cbbb1a1f6994784a938dd7dbbe255d1fea6b7a58ec96eabe382ef",
+          "mode": 493
+        },
+        "after": {
+          "sha256": "sha256:706b32d3ecf7e6635b501fbfface40d2d65923b7afdd9680d17d29135202422d",
+          "mode": 493
+        }
+      }
+    },
+    "package_version": "2.41.3-3ubuntu2.2+mediguard1",
+    "mode_or_privilege_increase": false
+  },
+  "installed_helpers": {
+    "nsenter": {
+      "sha256": "sha256:e7d9c149bc0a6b941ea7ad41bd8d0fffac3bba9f9c7627981d1735c99beb37d5",
+      "help_sha256": "sha256:2a6eb8af5a699c9f61af853cb20779c2ab9ad57cf3b09e5756167ad7d7851bc9",
+      "long_options": [
+        "--all",
+        "--cgroup",
+        "--env",
+        "--follow-context",
+        "--help",
+        "--ipc",
+        "--join-cgroup",
+        "--keep-caps",
+        "--mount",
+        "--net",
+        "--net-socket",
+        "--no-fork",
+        "--pid",
+        "--preserve-credentials",
+        "--root",
+        "--setgid",
+        "--setuid",
+        "--target",
+        "--time",
+        "--user",
+        "--user-parent",
+        "--uts",
+        "--version",
+        "--wd",
+        "--wdns"
+      ],
+      "version": "nsenter from util-linux 2.41.3",
+      "invalid_option_exit": 1,
+      "pie_relro_bind_now_nonexec_stack": true
+    },
+    "unshare": {
+      "sha256": "sha256:706b32d3ecf7e6635b501fbfface40d2d65923b7afdd9680d17d29135202422d",
+      "help_sha256": "sha256:2d4d2f36a921e9c77f86f7abf128d775b462f2d8b4b0533737a1bc3089e33443",
+      "long_options": [
+        "--boottime",
+        "--cgroup",
+        "--fork",
+        "--help",
+        "--ipc",
+        "--keep-caps",
+        "--kill-child",
+        "--load-interp",
+        "--map-auto",
+        "--map-current-user",
+        "--map-group",
+        "--map-groups",
+        "--map-root-user",
+        "--map-user",
+        "--map-users",
+        "--monotonic",
+        "--mount",
+        "--mount-binfmt",
+        "--mount-proc",
+        "--net",
+        "--owner",
+        "--pid",
+        "--propagation",
+        "--root",
+        "--setgid",
+        "--setgroups",
+        "--setuid",
+        "--time",
+        "--user",
+        "--uts",
+        "--version",
+        "--wd"
+      ],
+      "version": "unshare from util-linux 2.41.3",
+      "invalid_option_exit": 1,
+      "pie_relro_bind_now_nonexec_stack": true
+    }
+  },
+  "source_provenance_policy": {
+    "path": "infra/zeek/util-linux-source-provenance.cfg",
+    "sha256": "sha256:1d170636c9920c98b8e6eb6eadc218bab6178ab75c7cb6c11e315a72aba570d1"
+  },
+  "installed_provenance_sha256": {
+    "mediguard-source-review.json": "sha256:30d193042f0af68d9d7a356b4ae97eee7067ad58fbca222c3c14c7c09a12b2bd",
+    "43ec8a89f6c99130727084b3496a2ffd2b4200f0.patch": "sha256:cf12a53cd8bf86d729c14929ab00d589aa996b6479a42523c96cbbb5c1b817d1",
+    "485dbb67f1b6bb18e08b1b77f4aa2373ff3a705b.patch": "sha256:0b30248db96c77926ab9ad33474003bb1b13d652368dc754a84ac51ec61f7220"
+  },
+  "package_verification": {
+    "base_missing_documentation": 118,
+    "candidate_missing_documentation": 118,
+    "missing_entries_equal_base_and_confined_to_existing_doc_man_exclusions": true,
+    "whole_package_verify_clean": false,
+    "no_new_executable_missing_or_digest_mismatch": true
+  },
+  "candidate_image": "sha256:fb2d9a55043dac0c17b72bb3f8bcb5c771a4a5f1ef6670d2e6ee8981dfdd1367",
+  "candidate_tag": "mediguard-zeek:checkpoint82-util-linux-provenance",
+  "parent_image": "sha256:adc1481d542138ad235d74ba28894ba6b96985aee46749595f3bd00a23a0f6cf",
+  "initial_missing_provenance_candidate": "sha256:7ca7f725a4d5bd1fbd5850f21c9708b0ac5eca6a188647d33a38e0c06dcba884",
+  "runtime_dockerfile_sha256": "sha256:0af2b20c3b25e08b492ba0fc8a77e12fb50a238b1dcd0f0af429cb4fffd44220",
+  "runtime_package_records": 93,
+  "only_package_version_changed": "util-linux",
+  "zeek_broker_binpac_hashes_unchanged": true,
+  "strict_metadata": {
+    "four_header_replays": true,
+    "negative_startup_controls": 3,
+    "allowed_analyzers": [
+      "AllAnalyzers::ANALYZER_ANALYZER_CONNSIZE",
+      "AllAnalyzers::ANALYZER_ANALYZER_ICMP",
+      "AllAnalyzers::ANALYZER_ANALYZER_TCP",
+      "AllAnalyzers::ANALYZER_ANALYZER_UDP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_ETHERNET",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_ICMP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_IP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_ROOT",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_TCP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_UDP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_VLAN"
+    ],
+    "full_inventory_unchanged": true,
+    "proof_sha256": "sha256:5e28c461f828cc635a014887c4923b9b287b91b40286503fc724cdf46291b40f",
+    "packet_payloads_or_host_interfaces_used": false
+  },
+  "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "database_sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f",
+  "database_updated_at": "2026-11-12T07:01:33.828310435Z",
+  "selected_high_critical": {
+    "base": {
+      "HIGH": 0,
+      "CRITICAL": 0
+    },
+    "candidate": {
+      "HIGH": 0,
+      "CRITICAL": 0
+    }
+  },
+  "full_sbom_components": 105,
+  "full_sbom_findings": 13,
+  "cross_vendor_high_cve_ids": [
+    "CVE-2026-6244",
+    "CVE-2026-6554",
+    "CVE-2026-78408",
+    "CVE-2026-9538"
+  ],
+  "reports_sha256": {
+    "base-report.json": "sha256:a9425dee4dd1f1ddcd44b3a6f2d9080291ffb5edbbcacaed8e0ba4bafcfab3e1",
+    "candidate-report.json": "sha256:d5fe052002707120bac188402b66acadc93e2e4acf784fe75305d7757e273f03",
+    "sbom.cdx.json": "sha256:c1dbd399ed14ad4036aef201e099be86b04ecef1f14810c7bcffdc252d64fec1",
+    "execution-summary.json": "sha256:ab9d6311ceab816dca1a72505b02ec65ad090ea92ad687dea33a269cc4ca5cb2"
+  },
+  "proofs_sha256": {
+    "checkpoint82-source-proof.json": "sha256:62c1f96dd67e36002c3c88b5f47c4c1b9add58e6b6600c41231d1ed2f1040f9e",
+    "checkpoint82-complete-compiler-inputs-proof.json": "sha256:47e6a049b33b29c06a23d72ffcf57fe34ac57c3b74b0981a7c0e6e0bb47b0738",
+    "checkpoint82-original-binary-proof.json": "sha256:1256d5efe2ccc5c7887293ee5f1187739388e4f89fca9a1468c274e60828b911",
+    "checkpoint82-native-red-exec-final-proof.json": "sha256:03208bc7937d1eace85098737d088ff9e2536fa7f9eadee56a454f83462f9036",
+    "checkpoint82-native-green-exec-final-proof.json": "sha256:9ca7c318fa97141e4c61621c7c853ecb6e5ce4e967b0e27a1edd30e7bf998a3b",
+    "checkpoint82-native-preserved-proof.json": "sha256:85180a227cdb935a5389b27201aeeea86631fdc6780fc90628338e6f7874f6e8",
+    "checkpoint82-source-binding-proof.json": "sha256:c3fb007799982c266270b987b38cfb6bd5664a3599d6445dacb384a558b3f8c7",
+    "checkpoint82-cli-package-provenance-proof.json": "sha256:9bc74ee5f1aee96811e93d7b3734b116e08fdc59ff23c1a8ebbf8d5c72d0953d",
+    "checkpoint82-maintained-patches-proof.json": "sha256:1bc0757bc365632018d9b4d78409377e110591168bb70f1ac8916559207f52ec",
+    "checkpoint82-runtime-provenance-qualification.json": "sha256:4c7673ab15be1d807a8996e6350e3e489423cf24bad61277ffcc39fb2597f86a"
+  },
+  "limitations": [
+    "Native whitebox descriptor regression is not a namespace/cgroup/privilege-escalation exploit test",
+    "Unshare has source/compile/CLI checks, not full namespace functionality acceptance",
+    "All thirteen scanner findings and four cross-vendor HIGH CVEs remain; no suppression, severity-source switch or waiver",
+    "Base documentation exclusions retain 118 missing package documentation entries; no clean whole-package claim",
+    "Locked maintained source recipe, full embedded component SBOM, fresh-machine/remote CI and independent release acceptance remain required",
+    "Application-wide acceptance remains checkpoint79; all retained P1/P2 work and explicit capture/provider/production gates remain required"
+  ],
+  "runtime_pin_changed": false,
+  "release_accepted": false
+}

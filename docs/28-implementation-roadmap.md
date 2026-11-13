@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint82](82-util-linux-runtime-assessment.md) backports descriptor fixes
+while preserving distribution patches, CLI options and other package payload.
+Native red/green, fresh installed provenance, strict parity and same-DB scans
+pass their scoped checks. All13 findings/four cross-vendor HIGH CVEs, complete
+embedded SBOM/recipe/release and retained P1/P2 work remain; no active promotion.
+
 [Checkpoint81](81-embedded-sqlite-candidate.md) verifies unchanged publisher
 SQLite 3.54.1, resolves the retained fatal C warning and rebuilds both embedded
 copies with thread safety and omitted extension loading. Real core red/green

@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint82](82-util-linux-runtime-assessment.md):
+source backports and private native descriptor checks fix the recorded helper
+path without namespace/privilege/exploit actions. Fresh checks catch dropped
+source provenance and verify its narrow-policy correction. Base118 omitted
+doc/man entries remain explicit; no clean whole-package claim. All13 findings/
+four cross-vendor HIGH CVEs and embedded/build/independent release gates remain.
+
 R-029 remains open after [checkpoint81](81-embedded-sqlite-candidate.md):
 verified publisher SQLite source resolves the compiler failure; both embedded
 copies omit extension loading with actual native/core red/green evidence.

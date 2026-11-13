@@ -1,5 +1,12 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint82](82-util-linux-runtime-assessment.md) qualifies an unactivated
+distribution-preserving helper backport, normal package and fresh installed
+provenance. Its source-level regression is not privileged namespace assurance.
+Strict metadata parity passes; all13 findings/four cross-vendor HIGH CVEs,
+omitted base documentation and full embedded/recipe/independent gates remain
+visible. No active image/CI pin or deployment changes.
+
 [Checkpoint81](81-embedded-sqlite-candidate.md) qualifies an unactivated embedded
 SQLite update with publisher-exact source, C warning resolution and actual
 core/Broker native parity. The selected zero HIGH/CRITICAL scan retains all

@@ -1,0 +1,15 @@
+--- a/sys-utils/nsenter.c
++++ b/sys-utils/nsenter.c
+@@ -382 +382 @@
+-	int cgroup_fd = 0;
++	int cgroup_fd = -1;
+@@ -388,0 +389,2 @@
++
++	close(cgroup_fd);
+@@ -819 +821 @@
+-	if (cgroup_procs_fd >= 0)
++	if (cgroup_procs_fd >= 0) {
+@@ -820,0 +823,3 @@
++		close(cgroup_procs_fd);
++		cgroup_procs_fd = -1;
++	}

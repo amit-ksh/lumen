@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint82](82-util-linux-runtime-assessment.md) extends MG-030/060/064/065/
+107, TH-013 and R-029 with exact upstream backports on distribution source,
+native descriptor red/green, CLI/ELF/normal package preservation and fresh
+installed-provenance correction. Strict metadata remains; all13 findings/four
+cross-vendor HIGH CVEs and embedded/recipe/release limits are retained. No
+namespace/exploit action, active promotion or feature-scope reduction occurs.
+
 [Checkpoint81](81-embedded-sqlite-candidate.md) extends MG-030/060/064/065/107,
 TH-013 and R-029 with exact publisher SQLite source, fatal C compilation in
 both embedded copies, preserved 273 prior exports, native SQL/WAL controls and

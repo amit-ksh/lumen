@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint82](82-util-linux-runtime-assessment.md) publishes exact upstream
+backport patches, a maintained private-descriptor native regression and narrow
+provenance packaging includes. Actual source/compiler/CLI/ELF/package/strict-
+replay/scan evidence is local; build-layer verification alone misses excluded
+installed provenance. Final fresh-container checks bind actual bytes. The full
+maintained recipe/remote/embedded SBOM/release gates stay open before promotion.
+
 [Checkpoint81](81-embedded-sqlite-candidate.md) adds maintained native C and
 actual Zeek-reader regressions for a separately built embedded SQLite candidate.
 Both source hashes/generated compiler commands, fatal C warnings, SQL/WAL/ABI,

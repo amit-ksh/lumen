@@ -361,6 +361,7 @@ docs/78-configured-local-startup.md
 docs/79-current-acceptance-refresh.md
 docs/80-cares-source-remediation.md
 docs/81-embedded-sqlite-candidate.md
+docs/82-util-linux-runtime-assessment.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -417,6 +418,10 @@ infra/zeek/security-candidate-review.json
 infra/zeek/sqlite-source-candidate-review.json
 infra/zeek/strict.zeek
 infra/zeek/ubuntu-runtime-candidate-review.json
+infra/zeek/util-linux-cgroup-close.patch
+infra/zeek/util-linux-cloexec.patch
+infra/zeek/util-linux-source-candidate-review.json
+infra/zeek/util-linux-source-provenance.cfg
 package.json
 packages/contracts/openapi.json
 packages/contracts/pyproject.toml
@@ -567,6 +572,7 @@ tests/integration/test_workspace_constraints.py
 tests/integration/test_workspace_settings.py
 tests/integration/window_support.py
 tests/libpcap_regression.c
+tests/nsenter_fd_regression.c
 tests/sqlite_regression.c
 tests/sqlite_regression.zeek
 tests/test_local_tasks.py
