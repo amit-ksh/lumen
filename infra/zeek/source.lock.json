@@ -50709,7 +50709,7 @@
     }
   ],
   "local_files": {
-    "infra/zeek/Dockerfile.source": "sha256:356e743c4ccd639ce901ccc1a3df3ddc1b39cd7b725138f5631c85c49685cf67",
+    "infra/zeek/Dockerfile.source": "sha256:bd27f195c7356d3f73755977bfda53a35af252577661aace090c0d955a37b5fd",
     "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
     "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
     "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
@@ -50717,6 +50717,7 @@
     "infra/zeek/cares-typed-key.patch": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
     "infra/zeek/caf-complete-value.patch": "sha256:9682ec4abf7f8b73f66ea692798572164d16a6f3933bcc079a12e5448050459e",
     "infra/zeek/caf-redundant-move.patch": "sha256:769e07abf132d23076258631072d81100c46ec15513a7af853490b9126c7c3b8",
+    "infra/zeek/binpac-string-bounds.patch": "sha256:e11f19cbfd65fcf018dc296577e692a50f89c92712f853c84a2fbcef558d8290",
     "infra/zeek/util-linux-cloexec.patch": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
     "infra/zeek/util-linux-cgroup-close.patch": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
     "infra/zeek/minimal-source-patches/testing-install-guard.patch": "sha256:6d9759215bdf280dc57f185635d095947669598eedbc546b92efba8811302ab2",
@@ -50728,7 +50729,8 @@
     "tests/sqlite_regression.c": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
     "tests/nsenter_fd_regression.c": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
     "tests/sqlite_regression.zeek": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148",
-    "tests/caf_config_regression.cpp": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee"
+    "tests/caf_config_regression.cpp": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee",
+    "tests/binpac_string_regression.cpp": "sha256:7de3a42cc81e6fec84c402b24db03c333f1c1479c43502cbb9afa2ec4a843a5d"
   },
   "excluded_aliases": [
     {

@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint88](88-binpac-literal-bounds.md) extends MG-107/064/065, ADR-0020 and
+R-029 with exact BinPAC compiler failure, malformed-class-input sanitizer repro,
+checked bounds/ownership correction and real component release/ASan/guard checks.
+No product exploitability, CVE or whole-source/runtime acceptance is inferred.
+All remaining source/compiled SBOM/advisory/release and retained features remain.
+
 [Checkpoint87](87-source-repository-metadata.md) extends MG-107/064/065, ADR-0020
 and R-029 with version/commit/module/patch-derived repository metadata, identity/
 root negatives, deterministic actual preparations and real helper/configure

@@ -1,5 +1,10 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint88](88-binpac-literal-bounds.md) qualifies an internal compiler source
+correction and native regression, not a new runtime or accepted release. Prior
+compiler/runtime advisories remain. Complete source/packaging/strict parity/
+compiled SBOM and independent gates still precede promotion or deployment.
+
 [Checkpoint87](87-source-repository-metadata.md) qualifies source metadata and
 real configuration, not complete compilation or a runtime. Diagnostics and all
 prior compiler/runtime findings remain. No image promotion, waiver, publication,

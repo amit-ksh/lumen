@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint88](88-binpac-literal-bounds.md) records the source recipe's BinPAC
+release/ASan/assertion-guard checks and full-build continuation. Existing pinned
+preparation/build commands include the tracked patch/test; no extra dependency
+or app migration/reset/reseed is introduced. Full runtime/release remains open.
+
 [Checkpoint87](87-source-repository-metadata.md) documents current repository
 metadata generation and configure evidence. The existing source-preparation/build
 commands now include checked archive metadata. Full compilation/runtime/release

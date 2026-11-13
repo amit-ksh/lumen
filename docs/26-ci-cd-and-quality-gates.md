@@ -1,5 +1,11 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint88](88-binpac-literal-bounds.md) adds a maintained source patch and
+native constructor/exception/formatting regression to the source recipe. Exact
+O3/Werror, fourteen valid/nine malformed cases in 32 release/ASan rounds and
+NDEBUG rejection pass. All 51 scoped Python tests and 13 readiness checks pass;
+full source/runtime/compiled embedded and release acceptance remain open.
+
 [Checkpoint87](87-source-repository-metadata.md) adds checked repository metadata,
 identity/version/root-negative and context/hash tests to the existing pytest gate.
 All 51 source/compiler/profile, lint/format/type and 13 doctor/service checks pass.

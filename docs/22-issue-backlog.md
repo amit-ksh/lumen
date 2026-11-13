@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint88](88-binpac-literal-bounds.md) corrects BinPAC quoted-
+literal bounds without compiler-warning suppression and verifies release/ASan/
+NDEBUG plus unchanged valid-literal behavior. Build 89783 compiles/installs all
+source, then fails the staging library search path. Correct that invocation,
+then installed/runtime parity/compiled SBOM/advisory/release gates. MG-099
+and the full retained feature ledger remain required.
+
 MG-107/064/065: [checkpoint87](87-source-repository-metadata.md) supplies verified
 source metadata and actual upstream helper/Zeek configure success. Full build
 62683 then fails a BinPAC string-literal bounds diagnostic; correct that path,

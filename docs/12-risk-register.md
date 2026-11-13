@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint88](88-binpac-literal-bounds.md): a reproduced
+BinPAC compiler-literal bounds path has a checked source correction and component
+release/ASan/negative evidence. The lexer normally supplies quoted tokens; no
+product exploitability/CVE is inferred. Full source/runtime/compiled SBOM and all
+prior advisory/release gates remain, with existing literal semantics preserved.
+
 R-029 remains open after [checkpoint87](87-source-repository-metadata.md):
 source metadata derives from checked identities without a fake clean checkout.
 Actual helper/configure pass; deprecation/non-Git/unused-option diagnostics remain

@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint88](88-binpac-literal-bounds.md) qualifies a BinPAC literal-bounds
+correction through exact compile, valid-parity and release/ASan/negative checks.
+Full source compilation/runtime/compiled SBOM and every retained feature/release
+commitment remain open. No feature or whole sprint closes from this increment.
+
 [Checkpoint87](87-source-repository-metadata.md) verifies source-derived repository
 metadata and actual Zeek configuration without fabricated checkout status. All 51
 scoped tests pass; real source compilation/runtime/compiled SBOM and release and

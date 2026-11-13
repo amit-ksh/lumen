@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint88](88-binpac-literal-bounds.md) includes the BinPAC source correction
+and maintained release/ASan/guard regression in the source recipe. The preparer
+now binds 22 local inputs and the same upstream archive. All 51 scoped tests/13
+readiness checks pass; compilation/install pass but staging invocation fails. No app
+dependency/origin/data changes or resets occur.
+
 [Checkpoint87](87-source-repository-metadata.md) extends the maintained preparer
 with checked repo-info.json generation. Two real preparations match archive and
 metadata hashes; upstream collection and full Zeek configuration pass. The full

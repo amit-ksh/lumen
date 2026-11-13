@@ -1,5 +1,66 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: BinPAC literal-bounds correction and native checks
+
+[Checkpoint88](88-binpac-literal-bounds.md), after 498f87e, reproduces the exact
+BinPAC pac_cstr.cc O3/DNDEBUG/Werror compile failure in 0.56s. A malformed one-
+character compiler literal reaches a negative-index write in an O0 diagnostic
+ASan probe. The lexer normally supplies quoted tokens; no product exploitability
+or CVE is inferred. All source callers and actual Exception/formatting code are
+inspected; no packet data or replacement error methods are used.
+
+The tracked patch uses bounded quoted-interior traversal and owned std::string
+storage, rejecting malformed quote/NUL/escape boundaries via the existing typed
+location error. Decoder/public API and legacy decoded C-string semantics remain.
+Fourteen valid cases match the old O0/ASan source; all fourteen valid/nine malformed
+cases pass 32 rounds in release and ASan with leak checks. Exact production
+compile passes with empty diagnostics; NDEBUG driver compilation is rejected.
+The exact maintained recipe block passes and applied bytes equal 79ada47f. The
+regression instruments its three actual source units, not the complete compiler.
+
+All 51 source/compiler/profile cases, Ruff/format, strict mypy and all 13 doctor/
+tool/config/API/web checks pass without reset. Current context _al9o_fz binds
+lock 1699bcd5, metadata 2a5c14a2 and 22 local inputs; archive 2e6c4e83/source 5617 stay
+unchanged. Metadata records ten patches and partial-source acquisition truthfully.
+Historical reviews keep their original commit/input bindings; whole-app acceptance
+remains checkpoint79.
+
+Full build 89783 is terminal 1 at the final staging-version command. All 1,178
+compile/link steps, maintained release/ASan/guard and other native checks, and
+DESTDIR installation pass. The command lacks the staging libbinpac.so search
+directory and exits 127; the complete recipe remains unaccepted.
+
+Staged prefix image 605ccff2, tag mediguard-zeek-staged:checkpoint88-diagnostic,
+reproduces the failure with the original environment. Adding the staging lib
+path reports Zeek 9.0.1/exit 0 with no stderr. Correct builtin-plugin script paths
+also allow the separate core SQLite 3.54.1 source/options probe to pass under
+non-root/read-only/network-none execution with 16 MiB scratch. Preserve the
+initial missing-script-path failure and expected termination stderr. No installed
+runtime/strict parity/release is inferred.
+
+Context: artifacts/zeek-source-context-_al9o_fz.
+Build controller/log: artifacts/checkpoint88-build-source-binpac.py and
+artifacts/checkpoint88-source-binpac-build.log. Staged controller:
+artifacts/checkpoint88-staged-prefix.py; final core proof:
+artifacts/checkpoint88-staged-core-sqlite-correct-path-proof.json.
+All cited handles are terminal. Next fix the staging-version command and verify
+the current full recipe, then installed provenance/runtime acceptance.
+
+Next MG-107/064/065: correct/verify staging, finish installed binary/fresh native
+and runtime packaging/strict parity checks, compiled embedded
+SBOM and all advisory/release gates. MG-099 and every retained P1/P2/provider/
+capture/remote/fresh-machine/independent requirement remain. Active app/runtime/
+profile/CI/fixtures/locks, private files, databases and user stash are preserved.
+No source/runtime promotion, push/deploy, scope reduction or goal completion.
+
+Handoff verifies 615 inventory paths/406 local links, eight unchanged active
+config/fixture/app-lock files and three original minimal patches. The 18-file
+changed-source scan retains only the same classified public-path false positive;
+no exclusion or empty-report claim is added. Current review binds 25 inputs/13
+actual proofs and verifies 23 historical input hashes at 498f87e. Private files
+remain ignored and user stash b028c7e8 is intact. This checkpoint is recorded by
+the commit containing this entry.
+
 ## Completed checkpoint: source repository metadata and configure qualification
 
 [Checkpoint87](87-source-repository-metadata.md), after 9395e5e, reproduces the

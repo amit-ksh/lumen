@@ -33,6 +33,7 @@ LOCAL_FILES = (
     "infra/zeek/cares-typed-key.patch",
     "infra/zeek/caf-complete-value.patch",
     "infra/zeek/caf-redundant-move.patch",
+    "infra/zeek/binpac-string-bounds.patch",
     "infra/zeek/util-linux-cloexec.patch",
     "infra/zeek/util-linux-cgroup-close.patch",
     "infra/zeek/minimal-source-patches/testing-install-guard.patch",
@@ -45,6 +46,7 @@ LOCAL_FILES = (
     "tests/nsenter_fd_regression.c",
     "tests/sqlite_regression.zeek",
     "tests/caf_config_regression.cpp",
+    "tests/binpac_string_regression.cpp",
 )
 
 

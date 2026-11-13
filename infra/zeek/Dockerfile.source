@@ -29,6 +29,8 @@ git -C /src/zeek apply --unidiff-zero --check /reviewed/infra/zeek/caf-complete-
 git -C /src/zeek apply --unidiff-zero /reviewed/infra/zeek/caf-complete-value.patch
 git -C /src/zeek apply --unidiff-zero --check /reviewed/infra/zeek/caf-redundant-move.patch
 git -C /src/zeek apply --unidiff-zero /reviewed/infra/zeek/caf-redundant-move.patch
+git -C /src/zeek apply --unidiff-zero --check /reviewed/infra/zeek/binpac-string-bounds.patch
+git -C /src/zeek apply --unidiff-zero /reviewed/infra/zeek/binpac-string-bounds.patch
 git -C /src/util-linux apply --unidiff-zero --check /reviewed/infra/zeek/util-linux-cloexec.patch
 git -C /src/util-linux apply --unidiff-zero /reviewed/infra/zeek/util-linux-cloexec.patch
 git -C /src/util-linux apply --unidiff-zero --check /reviewed/infra/zeek/util-linux-cgroup-close.patch
@@ -82,5 +84,45 @@ cc -std=c11 -O2 -Wall -Wextra -Werror /reviewed/tests/nsenter_fd_regression.c /b
 EOF
 RUN --network=none --mount=type=tmpfs,target=/tmp,size=16777216 /build/nsenter-regression
 COPY repo-info.json /src/zeek/repo-info.json
-RUN --network=none cmake -S /src/zeek -B /build/zeek -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local/zeek -DCMAKE_PREFIX_PATH="/opt/broker;/opt/pcap;/opt/cares" -DBroker_ROOT=/opt/broker -DBROKER_ROOT_DIR=/opt/broker -DCARES_ROOT_DIR=/opt/cares -DPCAP_ROOT_DIR=/opt/pcap -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG -DSQLITE_THREADSAFE=1 -DSQLITE_OMIT_LOAD_EXTENSION" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DDISABLE_JAVASCRIPT=TRUE -DDISABLE_SPICY=TRUE -DDISABLE_PYTHON_BINDINGS=TRUE -DENABLE_ZEEK_UNIT_TESTS=FALSE -DENABLE_CLUSTER_BACKEND_ZEROMQ=FALSE -DZEEK_ENABLE_FUZZERS=FALSE -DINSTALL_BTEST=FALSE -DINSTALL_BTEST_PCAPS=FALSE -DINSTALL_AUX_TOOLS=FALSE -DINSTALL_ZKG=FALSE -DINSTALL_ZEEKCTL=FALSE -DINSTALL_ZEEK_CLIENT=FALSE -DBUILD_TESTING=FALSE -DENABLE_TESTING=FALSE && cmake --build /build/zeek --parallel 2 -- -k0 && DESTDIR=/staging cmake --install /build/zeek
+RUN --network=none cmake -S /src/zeek -B /build/zeek -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local/zeek -DCMAKE_PREFIX_PATH="/opt/broker;/opt/pcap;/opt/cares" -DBroker_ROOT=/opt/broker -DBROKER_ROOT_DIR=/opt/broker -DCARES_ROOT_DIR=/opt/cares -DPCAP_ROOT_DIR=/opt/pcap -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG -DSQLITE_THREADSAFE=1 -DSQLITE_OMIT_LOAD_EXTENSION" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DDISABLE_JAVASCRIPT=TRUE -DDISABLE_SPICY=TRUE -DDISABLE_PYTHON_BINDINGS=TRUE -DENABLE_ZEEK_UNIT_TESTS=FALSE -DENABLE_CLUSTER_BACKEND_ZEROMQ=FALSE -DZEEK_ENABLE_FUZZERS=FALSE -DINSTALL_BTEST=FALSE -DINSTALL_BTEST_PCAPS=FALSE -DINSTALL_AUX_TOOLS=FALSE -DINSTALL_ZKG=FALSE -DINSTALL_ZEEKCTL=FALSE -DINSTALL_ZEEK_CLIENT=FALSE -DBUILD_TESTING=FALSE -DENABLE_TESTING=FALSE
+RUN --network=none <<'EOF'
+set -eu
+python3 - <<'PY'
+import json
+import os
+import shlex
+import subprocess
+from pathlib import Path
+
+source = '/src/zeek/tools/binpac/src/'
+rows = json.loads(Path('/build/zeek/compile_commands.json').read_text())
+for mode in ('release', 'asan'):
+    objects = []
+    extra = ['-g', '-fsanitize=address', '-fno-omit-frame-pointer'] if mode == 'asan' else []
+    for name in ('pac_cstr.cc', 'pac_exception.cc', 'pac_utils.cc'):
+        row = next(row for row in rows if row['file'] == source + name)
+        args = shlex.split(row['command'])
+        assert all(flag in args for flag in ('-O3', '-DNDEBUG', '-Werror'))
+        output = '/build/binpac-regression-' + mode + '-' + name + '.o'
+        args[args.index('-o') + 1] = output
+        if '-MF' in args:
+            args[args.index('-MF') + 1] = output + '.d'
+        args += ['-ffunction-sections', '-fdata-sections', *extra]
+        subprocess.run(args, cwd='/build/zeek', check=True)
+        objects.append(output)
+    executable = '/build/binpac-string-regression-' + mode
+    subprocess.run(['c++', '-std=c++20', '-O3', '-Wall', '-Wextra', '-Werror', '-funsigned-char',
+                    '-I' + source, '-I/build/zeek/tools/binpac/src', '-ffunction-sections',
+                    '-fdata-sections', '/reviewed/tests/binpac_string_regression.cpp', *objects,
+                    '-Wl,--gc-sections', *extra, '-o', executable], check=True)
+    subprocess.run([executable], env=os.environ | {'ASAN_OPTIONS': 'detect_leaks=1'}, check=True)
+control = subprocess.run(['c++', '-DNDEBUG', '-std=c++20', '-I' + source,
+                          '-I/build/zeek/tools/binpac/src', '-c',
+                          '/reviewed/tests/binpac_string_regression.cpp', '-o', '/tmp/disabled.o'],
+                         capture_output=True, text=True)
+assert control.returncode != 0 and 'assertions enabled' in control.stderr
+print('BinPAC literals: 14 valid and 9 malformed cases, 32 rounds, release/ASan/NDEBUG: passed')
+PY
+EOF
+RUN --network=none cmake --build /build/zeek --parallel 2 -- -k0 && DESTDIR=/staging cmake --install /build/zeek
 RUN --network=none LD_LIBRARY_PATH=/opt/broker/lib:/opt/pcap/lib:/opt/cares/lib /staging/usr/local/zeek/bin/zeek --version

@@ -1,0 +1,53 @@
+--- a/tools/binpac/src/pac_cstr.cc
++++ b/tools/binpac/src/pac_cstr.cc
+@@ -7 +6,0 @@
+-#include "pac_dbg.h"
+@@ -89 +87,0 @@
+-    // Copied from scan.l of Zeek
+@@ -91,3 +89,2 @@
+-        const char* text = str_.c_str();
+-        int len = strlen(text) + 1;
+-        int i = 0;
++        if ( str_.size() < 2 || str_.front() != '"' || str_.back() != '"' || str_.find('\0') != string::npos )
++            throw EscapeException("bad quoted string literal");
+@@ -95 +92,15 @@
+-        char* new_s = new char[len];
++        const char* text = str_.c_str() + 1;
++        const char* end = str_.c_str() + str_.size() - 1;
++        string decoded;
++        decoded.reserve(str_.size() - 2);
++        while ( text < end ) {
++            if ( *text == '"' )
++                throw EscapeException("unescaped quote in string literal");
++            if ( *text == '\\' ) {
++                if ( ++text == end )
++                    throw EscapeException("incomplete string escape");
++                decoded.push_back(static_cast<char>(expand_escape(text)));
++            }
++            else
++                decoded.push_back(*text++);
++        }
+@@ -97,19 +108,2 @@
+-        // Skip leading quote.
+-        for ( ++text; *text; ++text ) {
+-            if ( *text == '\\' ) {
+-                ++text; // skip '\'
+-                new_s[i++] = expand_escape(text);
+-                --text; // point to end of sequence
+-            }
+-            else {
+-                new_s[i++] = *text;
+-            }
+-        }
+-        ASSERT(i < len);
+-
+-        // Get rid of trailing quote.
+-        ASSERT(new_s[i - 1] == '"');
+-        new_s[i - 1] = '\0';
+-
+-        unescaped_ = new_s;
+-        delete[] new_s;
++        // Preserve existing C-string semantics for decoded zero bytes.
++        unescaped_ = decoded.c_str();
+@@ -117 +110,0 @@
+-        // Throw again with the object

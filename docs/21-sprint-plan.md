@@ -1,5 +1,10 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint88](88-binpac-literal-bounds.md) fixes
+the reproduced BinPAC source compile failure and verifies representative valid/
+malformed literal cases in release/ASan execution. Full source/runtime/compiled
+SBOM/release and all retained P1/P2 remain; no whole sprint closes.
+
 Sprint3/6 dependency progress: [checkpoint87](87-source-repository-metadata.md)
 provides checked source metadata and real configure evidence after the missing
 archive metadata failure. All 51 scoped tests pass. Actual full compilation/
