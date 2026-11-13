@@ -1,4 +1,4 @@
-"""Render the fixed offline compiler recipe from reviewed Debian package inputs."""
+"""Render the fixed offline compiler recipe from reviewed Ubuntu Snapshot inputs."""
 
 import argparse
 import json
@@ -19,7 +19,8 @@ def field(value: object, pattern: str) -> str:
 def render(lock: dict[str, Any], template: str) -> dict[str, str]:
     if lock.get("schema_version") != 1 or lock.get("platform") != "linux/amd64":
         raise ValueError("builder_lock_version_or_platform")
-    base = field(lock.get("base_image"), r"debian:trixie-slim@sha256:[a-f0-9]{64}")
+    base = field(lock.get("base_image"), r"ubuntu:26\.04@sha256:[a-f0-9]{64}")
+    snapshot = field(lock.get("snapshot"), r"[0-9]{8}T[0-9]{6}Z")
     archives, installed = lock.get("packages"), lock.get("expected_packages")
     if (
         not isinstance(archives, list)
@@ -46,7 +47,10 @@ def render(lock: dict[str, Any], template: str) -> dict[str, str]:
         version = field(package.get("version"), r"[0-9A-Za-z:.+~_-]+")
         architecture = field(package.get("architecture"), r"amd64|all")
         digest = field(package.get("sha256"), r"sha256:[a-f0-9]{64}")
-        url = field(package.get("url"), r"https://snapshot\.debian\.org/file/[a-f0-9]{40}")
+        url = field(
+            package.get("url"),
+            rf"https://snapshot\.ubuntu\.com/ubuntu/{snapshot}/pool/[a-zA-Z0-9+./%_~-]+\.deb",
+        )
         size = package.get("bytes")
         if type(size) is not int or not 1 <= size <= 100_000_000:
             raise ValueError("builder_lock_archive_bound")

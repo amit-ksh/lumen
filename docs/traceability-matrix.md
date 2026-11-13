@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint84](84-ubuntu-compiler-remediation.md) extends MG-064/065/107, ADR-0020
+and R-029 with frozen Ubuntu inputs, native/failure controls, real libxml2 identity
+and header/control archive facts. Eight selected HIGH/all 261 SBOM findings and
+independent disposition remain. No ordinary source/runtime/embedded work or
+retained feature is removed, and no release promotion is accepted.
+
 [Checkpoint83](83-locked-zeek-build.md) extends MG-064/065/107, ADR-0020 and R-029
 with a pinned plain compiler, 136 authenticated archives/213 installed versions,
 offline C11/C++20/native hardening and checksum/NDEBUG rejection. This verifies

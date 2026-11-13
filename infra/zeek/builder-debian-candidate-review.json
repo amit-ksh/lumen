@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint83 actual signed APT resolution, locked build, fresh native/checksum controls and same-database compiler/SBOM reports; do not edit manually",
+  "scope": "Pinned compiler foundation only; not a rebuilt runtime, complete embedded SBOM or accepted release",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "compiler_image": "sha256:d73898bcf073e9c2966d56fe06cdc56eaad5b45daf5c0a6219ed459a720a39e6",
+  "compiler_tag": "mediguard-zeek-builder:checkpoint83-locked",
+  "base_image": "debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2",
+  "platform": "linux/amd64",
+  "archives": 136,
+  "archive_bytes": 137604280,
+  "installed_packages": 213,
+  "inputs_sha256": {
+    "Dockerfile.builder": "sha256:2998221c80de008e58d9081f5ee3087cd38a65afb2cdf7c666f2920f022d6e9a",
+    "Dockerfile.builder.in": "sha256:44971bb08e1bd140f7ae10f78c223a07630c0ed17c44bef6ba43d2c69150088b",
+    "builder.lock.json": "sha256:b6b4dad75546b9e22e2b61b6f83832201ce3ad742387dacbcda6e9bf66361536",
+    "builder-packages.tsv": "sha256:c1e56407b66becdb1e6a23b745afcf34a7af6b4e4581f686686d133873b347f9",
+    "builder-archives.sha256": "sha256:dc1f24f7693f5174edc713e0ebddc04416dcb1e67fa94d813eb1d511dc750b51",
+    "Dockerfile.builder.dockerignore": "sha256:a983baeb7567d0aa3a1a1e85cf92a1f285edd164f8ee6381d71fc14eb09d5865",
+    "builder-smoke.c": "sha256:6e0767bf8930e916b0459ff87a6d00c2d2d3724263b6d07f7ca93c7d5de2452c"
+  },
+  "apt_signed_indexes": [
+    {
+      "name": "deb.debian.org_debian-security_dists_trixie-security_InRelease",
+      "bytes": 43409,
+      "sha256": "sha256:511f89867ce6a293f157388d1ff6eec059a731fc092f6ab686f3b7297158decd"
+    },
+    {
+      "name": "deb.debian.org_debian_dists_trixie-updates_InRelease",
+      "bytes": 47340,
+      "sha256": "sha256:8b822c65dbd119ff009cc1d40af535a65ed92029f4d3e0dfc7ee501e5c992415"
+    },
+    {
+      "name": "deb.debian.org_debian_dists_trixie_InRelease",
+      "bytes": 140421,
+      "sha256": "sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"
+    }
+  ],
+  "fresh_container": {
+    "packages": 213,
+    "native": [
+      {
+        "compiler": "cc",
+        "standard": "-std=c11",
+        "exit": 0,
+        "hardening": true
+      },
+      {
+        "compiler": "c++",
+        "standard": "-std=c++20",
+        "exit": 0,
+        "hardening": true
+      }
+    ],
+    "disabled_assertions_rejected": true,
+    "versions": {
+      "cc": "cc (Debian 14.2.0-19) 14.2.0",
+      "c++": "c++ (Debian 14.2.0-19) 14.2.0",
+      "cmake": "cmake version 3.31.6",
+      "ninja": "1.12.1",
+      "python3": "Python 3.13.5"
+    },
+    "network": "none",
+    "user": 65532,
+    "read_only_root": true,
+    "old_zeek_broker_cares_pcap_not_inherited": true
+  },
+  "checksum_negative": {
+    "exit": 1,
+    "expected_sha256": "sha256:221b3e224708c1da2a1a88b6824380593579b2254ae7d914afa14cbd5d343334",
+    "log_sha256": "sha256:baad9c241027c58947ae025560552f189eb844dc97aecfc3ce5d9356aed7a823"
+  },
+  "artifact_proof_sha256": {
+    "checkpoint83-builder-resolution-proof.json": "sha256:ea99926e1e370c17e32e85728bbd8715a3477d508305024520bbeff48af11aac",
+    "checkpoint83-builder-lock-proof.json": "sha256:f02d4550a518cf1c49362d3bef3faf25aa70630f3f6051b8480b53c156e26167",
+    "checkpoint83-builder-checked-build-proof.json": "sha256:314b69fd3314dd507360763a51ddcd1f9b9cefe164097c0cbde03860e2ebce9e",
+    "checkpoint83-builder-fresh-exec-qualification.json": "sha256:a299dc58bc50b7e3b2beff7cd3217a1ce34b0117c4cf7fa83f9d77544f9c7c5b",
+    "checkpoint83-builder-checksum-negative-proof.json": "sha256:178229869f377d0ed59fe0dd8f7b007d6bb61e574a21e28244fe88b9beb3277a"
+  },
+  "runtime_pin_changed": false,
+  "release_accepted": false,
+  "compiler_scan": {
+    "scope": "Compiler and its plain base only, not a new runtime scan or complete embedded component assessment",
+    "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+    "database": {
+      "sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f",
+      "metadata": {
+        "Version": 2,
+        "NextUpdate": "2026-11-13T07:01:33.828309984Z",
+        "UpdatedAt": "2026-11-12T07:01:33.828310435Z",
+        "DownloadedAt": "2026-11-12T08:15:55.03238969Z"
+      }
+    },
+    "java_database": {
+      "files": {
+        "metadata.json": {
+          "bytes": 153,
+          "sha256": "sha256:a4bd53821b99595b0fffbbb4e21dd4b8e26025145b14d1e4e6ba6bf202c438b9"
+        },
+        "trivy-java.db": {
+          "bytes": 1578393600,
+          "sha256": "sha256:751b0549b469b1dd47b58d417e0a4e8559d28e75f11ac8d8a062af01c476e075"
+        }
+      },
+      "metadata": {
+        "Version": 1,
+        "NextUpdate": "2026-11-16T01:08:15.464357255Z",
+        "UpdatedAt": "2026-11-13T01:08:15.464357406Z",
+        "DownloadedAt": "2026-11-13T05:00:09.263549212Z"
+      }
+    },
+    "results": {
+      "base": {
+        "exit": 1,
+        "gate": "failed",
+        "package_findings": {
+          "HIGH": 48,
+          "CRITICAL": 0
+        },
+        "unique_cve_ids": 13,
+        "report_sha256": "sha256:ba779531176c6a5033f305031bf8a966fe6540e2fee72f501038392ef1305e26"
+      },
+      "candidate": {
+        "exit": 1,
+        "gate": "failed",
+        "package_findings": {
+          "HIGH": 172,
+          "CRITICAL": 1
+        },
+        "unique_cve_ids": 72,
+        "report_sha256": "sha256:aa626648627d87990e8680b3029290e851338966bcf0e72edf45adf958a70e13"
+      },
+      "sbom": {
+        "exit": 0,
+        "components": 214,
+        "vulnerabilities": 640,
+        "report_sha256": "sha256:65f43086e02ed5d9467da77495831411fa562cedc49ff3eed439bd3460ff91b5"
+      }
+    },
+    "directory": "zeek-security-scan-8a39a7cc6ad748c299ce6e6b285cdd0a",
+    "execution_summary_sha256": "sha256:781a2900dd41627bd08d300e7f8cf49145277794ad9e4b51feb3fa65d57b8108",
+    "sbom_sha256": "sha256:65f43086e02ed5d9467da77495831411fa562cedc49ff3eed439bd3460ff91b5"
+  },
+  "compiler_security_gate": "failed",
+  "compiler_accepted_for_release": false
+}

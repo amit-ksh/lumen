@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint84](84-ubuntu-compiler-remediation.md) supplies current compiler
+reproduction commands: pinned Ubuntu 26.04, 139 Snapshot archives/222 installed
+records, real native/hardening and negative checks. Compiler Python 3.14.4 is
+separate from native app Python 3.13. Selected eight HIGH/full 261 findings remain;
+this compiler is not accepted for release. Application startup/pins are unchanged.
+
 [Checkpoint83](83-locked-zeek-build.md) documents the executable maintained
 compiler build: checked generated recipe, pinned base/136 archives, 213 exact
 installed records and offline native controls. First-use registry/Snapshot

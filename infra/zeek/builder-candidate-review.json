@@ -1,47 +1,52 @@
 {
   "schema_version": 1,
-  "generated_by": "checkpoint83 actual signed APT resolution, locked build, fresh native/checksum controls and same-database compiler/SBOM reports; do not edit manually",
+  "generated_by": "checkpoint84 actual signed APT/Snapshot archive resolution, locked build, fresh native/checksum controls and unchanged-DB compiler/SBOM scans; do not edit manually",
   "scope": "Pinned compiler foundation only; not a rebuilt runtime, complete embedded SBOM or accepted release",
   "issues": [
     "MG-107",
     "MG-064",
     "MG-065"
   ],
-  "compiler_image": "sha256:d73898bcf073e9c2966d56fe06cdc56eaad5b45daf5c0a6219ed459a720a39e6",
-  "compiler_tag": "mediguard-zeek-builder:checkpoint83-locked",
-  "base_image": "debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2",
+  "compiler_image": "sha256:142d6fec5888790f52b9c72e0d0e9b32a017da09be5ce2b7fdfad9ae346df427",
+  "compiler_tag": "mediguard-zeek-builder:checkpoint84-locked",
+  "base_image": "ubuntu:26.04@sha256:065aa8626841f16057b78b027b464cd59c4fac36c204c72dcbf48d66f5fa8a96",
   "platform": "linux/amd64",
-  "archives": 136,
-  "archive_bytes": 137604280,
-  "installed_packages": 213,
+  "archives": 139,
+  "archive_bytes": 143956392,
+  "installed_packages": 222,
   "inputs_sha256": {
-    "Dockerfile.builder": "sha256:2998221c80de008e58d9081f5ee3087cd38a65afb2cdf7c666f2920f022d6e9a",
+    "Dockerfile.builder": "sha256:8912145d784d3ffe784baee0c1a2712cd247be1a47ee4db754c32a0eac791000",
     "Dockerfile.builder.in": "sha256:44971bb08e1bd140f7ae10f78c223a07630c0ed17c44bef6ba43d2c69150088b",
-    "builder.lock.json": "sha256:b6b4dad75546b9e22e2b61b6f83832201ce3ad742387dacbcda6e9bf66361536",
-    "builder-packages.tsv": "sha256:c1e56407b66becdb1e6a23b745afcf34a7af6b4e4581f686686d133873b347f9",
-    "builder-archives.sha256": "sha256:dc1f24f7693f5174edc713e0ebddc04416dcb1e67fa94d813eb1d511dc750b51",
+    "builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
+    "builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
+    "builder-archives.sha256": "sha256:23ad26e5f5fcc04da461c08b781edd00db2822621bf7cb521012fe978d6b51ff",
     "Dockerfile.builder.dockerignore": "sha256:a983baeb7567d0aa3a1a1e85cf92a1f285edd164f8ee6381d71fc14eb09d5865",
     "builder-smoke.c": "sha256:6e0767bf8930e916b0459ff87a6d00c2d2d3724263b6d07f7ca93c7d5de2452c"
   },
   "apt_signed_indexes": [
     {
-      "name": "deb.debian.org_debian-security_dists_trixie-security_InRelease",
-      "bytes": 43409,
-      "sha256": "sha256:511f89867ce6a293f157388d1ff6eec059a731fc092f6ab686f3b7297158decd"
+      "name": "archive.ubuntu.com_ubuntu_dists_resolute-backports_InRelease",
+      "bytes": 136546,
+      "sha256": "sha256:ed96a8300e8b25b41c516d60b9eae2700b7716c69d8a7994ea2b3fbdd77f706b"
     },
     {
-      "name": "deb.debian.org_debian_dists_trixie-updates_InRelease",
-      "bytes": 47340,
-      "sha256": "sha256:8b822c65dbd119ff009cc1d40af535a65ed92029f4d3e0dfc7ee501e5c992415"
+      "name": "archive.ubuntu.com_ubuntu_dists_resolute-updates_InRelease",
+      "bytes": 137401,
+      "sha256": "sha256:3ccbd84f25b7b4630d33db3c7beb00aed227715444727d015124ce67f15e3e0a"
     },
     {
-      "name": "deb.debian.org_debian_dists_trixie_InRelease",
-      "bytes": 140421,
-      "sha256": "sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"
+      "name": "archive.ubuntu.com_ubuntu_dists_resolute_InRelease",
+      "bytes": 135549,
+      "sha256": "sha256:45f95ce276cdba3e41870516a130e03c58b8b7a79e9546b0efe9e526d255740c"
+    },
+    {
+      "name": "security.ubuntu.com_ubuntu_dists_resolute-security_InRelease",
+      "bytes": 137403,
+      "sha256": "sha256:012978cefa879156c8e2b4966578858a9224445d82cdbf44e65a70eadedfb8a9"
     }
   ],
   "fresh_container": {
-    "packages": 213,
+    "packages": 222,
     "native": [
       {
         "compiler": "cc",
@@ -58,11 +63,11 @@
     ],
     "disabled_assertions_rejected": true,
     "versions": {
-      "cc": "cc (Debian 14.2.0-19) 14.2.0",
-      "c++": "c++ (Debian 14.2.0-19) 14.2.0",
-      "cmake": "cmake version 3.31.6",
-      "ninja": "1.12.1",
-      "python3": "Python 3.13.5"
+      "cc": "cc (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "c++": "c++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0",
+      "cmake": "cmake version 4.2.3",
+      "ninja": "1.13.2",
+      "python3": "Python 3.14.4"
     },
     "network": "none",
     "user": 65532,
@@ -71,18 +76,23 @@
   },
   "checksum_negative": {
     "exit": 1,
-    "expected_sha256": "sha256:221b3e224708c1da2a1a88b6824380593579b2254ae7d914afa14cbd5d343334",
-    "log_sha256": "sha256:baad9c241027c58947ae025560552f189eb844dc97aecfc3ce5d9356aed7a823"
+    "expected_sha256": "sha256:1890e37e38fd64bc10630e508f4a013a76bddbe05be2ed89e68df28463712b55",
+    "log_sha256": "sha256:23e488e3fca7b100f37d0cac06346e38b43410422f536a5dba015ec0ea99f11d"
   },
   "artifact_proof_sha256": {
-    "checkpoint83-builder-resolution-proof.json": "sha256:ea99926e1e370c17e32e85728bbd8715a3477d508305024520bbeff48af11aac",
-    "checkpoint83-builder-lock-proof.json": "sha256:f02d4550a518cf1c49362d3bef3faf25aa70630f3f6051b8480b53c156e26167",
-    "checkpoint83-builder-checked-build-proof.json": "sha256:314b69fd3314dd507360763a51ddcd1f9b9cefe164097c0cbde03860e2ebce9e",
-    "checkpoint83-builder-fresh-exec-qualification.json": "sha256:a299dc58bc50b7e3b2beff7cd3217a1ce34b0117c4cf7fa83f9d77544f9c7c5b",
-    "checkpoint83-builder-checksum-negative-proof.json": "sha256:178229869f377d0ed59fe0dd8f7b007d6bb61e574a21e28244fe88b9beb3277a"
+    "checkpoint84-builder-resolution-proof.json": "sha256:39a68b7e66c64640199c055a6b7bdb9ba5650686b52b2634d2934b5c789582ab",
+    "checkpoint84-builder-lock-proof.json": "sha256:ba2a0ec10a8dd632963d5e3e5774e8caa152fb4854c96257edd77dccfdb921c5",
+    "checkpoint84-builder-checked-build-proof.json": "sha256:68de7ab955cbfdd23a679248491914e2da76f53df00d23d193ba8985dc031671",
+    "checkpoint84-builder-fresh-exec-qualification.json": "sha256:4f15441e905bdc6f1c8599ffdda38c1d759c0ab20b0ccf4e3402ef6a82ef158d",
+    "checkpoint84-builder-checksum-negative-proof.json": "sha256:f0e60b3b2c24c1dd4c0ed3b21b29d7203f3ef91e28610746e0c2cb81ac33d40c"
   },
   "runtime_pin_changed": false,
   "release_accepted": false,
+  "previous_compiler_review": {
+    "path": "infra/zeek/builder-debian-candidate-review.json",
+    "source_commit": "7673356",
+    "sha256": "sha256:7d06faa610953c245c522147995dab902246da2a60b1f556d89a2a365781c148"
+  },
   "compiler_scan": {
     "scope": "Compiler and its plain base only, not a new runtime scan or complete embedded component assessment",
     "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
@@ -113,38 +123,177 @@
         "DownloadedAt": "2026-11-13T05:00:09.263549212Z"
       }
     },
+    "database_mount": "readonly",
+    "scan_cache_backend": "memory",
     "results": {
       "base": {
-        "exit": 1,
-        "gate": "failed",
+        "exit": 0,
+        "gate": "passed",
         "package_findings": {
-          "HIGH": 48,
+          "HIGH": 0,
           "CRITICAL": 0
         },
-        "unique_cve_ids": 13,
-        "report_sha256": "sha256:ba779531176c6a5033f305031bf8a966fe6540e2fee72f501038392ef1305e26"
+        "unique_cve_ids": 0,
+        "report_sha256": "sha256:8b8eecefb5cedfb97fe2192ea44f7be11d1f44533739366d021484bc69eb2821"
       },
       "candidate": {
         "exit": 1,
         "gate": "failed",
         "package_findings": {
-          "HIGH": 172,
-          "CRITICAL": 1
+          "HIGH": 8,
+          "CRITICAL": 0
         },
-        "unique_cve_ids": 72,
-        "report_sha256": "sha256:aa626648627d87990e8680b3029290e851338966bcf0e72edf45adf958a70e13"
+        "unique_cve_ids": 8,
+        "report_sha256": "sha256:51f3edc0c801d5dc232b130d037e3920c435543d54cbccb2967ed13a5f2c98fd"
       },
       "sbom": {
         "exit": 0,
-        "components": 214,
-        "vulnerabilities": 640,
-        "report_sha256": "sha256:65f43086e02ed5d9467da77495831411fa562cedc49ff3eed439bd3460ff91b5"
+        "components": 235,
+        "vulnerabilities": 261,
+        "report_sha256": "sha256:4c58b7d61e06e923f59ac557af208f55dfa87981eb96a6b321199f50dfe4e53b"
       }
     },
-    "directory": "zeek-security-scan-8a39a7cc6ad748c299ce6e6b285cdd0a",
-    "execution_summary_sha256": "sha256:781a2900dd41627bd08d300e7f8cf49145277794ad9e4b51feb3fa65d57b8108",
-    "sbom_sha256": "sha256:65f43086e02ed5d9467da77495831411fa562cedc49ff3eed439bd3460ff91b5"
+    "full_sbom_high_or_critical_ids": [
+      "CVE-2013-7445",
+      "CVE-2015-7837",
+      "CVE-2017-13165",
+      "CVE-2018-12928",
+      "CVE-2018-12930",
+      "CVE-2018-12931",
+      "CVE-2019-14899",
+      "CVE-2019-15213",
+      "CVE-2019-15794",
+      "CVE-2019-19378",
+      "CVE-2019-19814",
+      "CVE-2019-20426",
+      "CVE-2020-14304",
+      "CVE-2021-26934",
+      "CVE-2021-3864",
+      "CVE-2022-0400",
+      "CVE-2022-0480",
+      "CVE-2022-1247",
+      "CVE-2022-25836",
+      "CVE-2022-2961",
+      "CVE-2022-3238",
+      "CVE-2022-45885",
+      "CVE-2022-50090",
+      "CVE-2022-50240",
+      "CVE-2022-50551",
+      "CVE-2023-0030",
+      "CVE-2023-0160",
+      "CVE-2023-26242",
+      "CVE-2023-33053",
+      "CVE-2023-52879",
+      "CVE-2023-53642",
+      "CVE-2023-54187",
+      "CVE-2023-54190",
+      "CVE-2024-35895",
+      "CVE-2024-35995",
+      "CVE-2024-52005",
+      "CVE-2024-53216",
+      "CVE-2024-56568",
+      "CVE-2025-40190",
+      "CVE-2026-0864",
+      "CVE-2026-102633",
+      "CVE-2026-107161",
+      "CVE-2026-64190",
+      "CVE-2026-68086",
+      "CVE-2026-68102",
+      "CVE-2026-68103",
+      "CVE-2026-7210",
+      "CVE-2026-72198",
+      "CVE-2026-74578",
+      "CVE-2026-78408",
+      "CVE-2026-89805",
+      "CVE-2026-93990",
+      "CVE-2026-9538",
+      "CVE-2026-97949",
+      "CVE-2026-98376",
+      "CVE-2026-98420",
+      "CVE-2026-98869",
+      "CVE-2026-98890",
+      "CVE-2026-99082",
+      "CVE-2026-99083",
+      "CVE-2026-99085",
+      "CVE-2026-99100",
+      "CVE-2026-99109",
+      "CVE-2026-99110",
+      "CVE-2026-99128",
+      "CVE-2026-99138",
+      "CVE-2026-99139",
+      "CVE-2026-99152",
+      "CVE-2026-99153",
+      "CVE-2026-99154",
+      "CVE-2026-99156",
+      "CVE-2026-99157",
+      "CVE-2026-99167",
+      "CVE-2026-99181",
+      "CVE-2026-99192",
+      "CVE-2026-99227",
+      "CVE-2026-99231",
+      "CVE-2026-99233",
+      "CVE-2026-99236",
+      "CVE-2026-99237",
+      "CVE-2026-99238",
+      "CVE-2026-99246"
+    ],
+    "directory": "zeek-security-scan-9d3c6ebe8d58416cb3b2c587e78f5b79",
+    "execution_summary_sha256": "sha256:134c534bda561199a66d4d74ee5e30ae263ce909af33422cd6ffcf7885050e0e",
+    "sbom_sha256": "sha256:4c58b7d61e06e923f59ac557af208f55dfa87981eb96a6b321199f50dfe4e53b"
   },
   "compiler_security_gate": "failed",
-  "compiler_accepted_for_release": false
+  "compiler_accepted_for_release": false,
+  "kernel_header_assessment": {
+    "headers": 1039,
+    "executable_files": 0,
+    "kernel_images_or_modules": 0,
+    "kernel_implementation_c_files": 0,
+    "reported_high_cve_ids": [
+      "CVE-2022-50240",
+      "CVE-2025-40190",
+      "CVE-2026-68103",
+      "CVE-2026-72198",
+      "CVE-2026-74578",
+      "CVE-2026-89805",
+      "CVE-2026-98376",
+      "CVE-2026-98420"
+    ],
+    "release_disposition": "open; no VEX, waiver or not-affected decision applied",
+    "host_kernel_patch_status": "not established by package inspection",
+    "data_archive_files": 1041,
+    "executable_maintainer_scripts": 0,
+    "control_archive_files": [
+      {
+        "name": "./control",
+        "mode": 420,
+        "bytes": 630
+      },
+      {
+        "name": "./md5sums",
+        "mode": 420,
+        "bytes": 68938
+      }
+    ],
+    "package": "linux-libc-dev",
+    "package_version": "7.0.0-43.43",
+    "source_package": "linux",
+    "proof_sha256": {
+      "checkpoint84-kernel-header-package-proof.json": "sha256:27e80ac6d59b5feb38028e0ab11a8ce8cfe69cadeb55ddbca007b213f03ee1b2",
+      "checkpoint84-kernel-control-archive-proof.json": "sha256:f8c11c5cda8208541a7db5aa9c234f9c4a955181a84c6d27c4161522436b14a4"
+    }
+  },
+  "libxml2_binary_assessment": {
+    "library": "libxml2.so.16",
+    "binary_version": "21502",
+    "xml_inputs_parsed": false,
+    "compiler_image": "sha256:142d6fec5888790f52b9c72e0d0e9b32a017da09be5ce2b7fdfad9ae346df427",
+    "full_sbom_libxml2_critical_id_absent": true,
+    "exit": 0,
+    "proof_sha256": "sha256:d0e38fbc5f453663b8cfb9cee9a55dd1abe05f70cfbf53bf06da2708e74af22b"
+  },
+  "source_compatibility": {
+    "full_zeek_source_build_verified": false,
+    "cmake_readiness_proof_sha256": "sha256:c3d3a699faa1b830540d8f9875d6d08c898572e2774659d514e152c6674a734d",
+    "scope": "Version-declaration inspection only; no compatibility patch or successful full configure is inferred"
+  }
 }

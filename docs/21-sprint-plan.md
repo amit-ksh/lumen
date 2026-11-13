@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint84](84-ubuntu-compiler-remediation.md)
+qualifies frozen Ubuntu compiler inputs/native execution and actual libxml2
+replacement. Eight selected HIGH and all 261 full-SBOM findings remain; header
+payload evidence is not a waiver. Full source/runtime/embedded/release and all
+retained P1/P2 commitments remain. No whole sprint closes.
+
 Sprint3/6 dependency progress: [checkpoint83](83-locked-zeek-build.md) adds a
 maintained pinned plain compiler and exact offline package graph with native
 and rejection controls. Full source/runtime/embedded/release acceptance and all

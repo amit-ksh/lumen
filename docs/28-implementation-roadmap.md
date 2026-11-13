@@ -1,5 +1,12 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint84](84-ubuntu-compiler-remediation.md) replaces the compiler candidate
+with pinned Ubuntu/Snapshot inputs, 222 exact installed records and native checks.
+The old libxml2 critical component is replaced; selected scan still fails eight
+HIGH, and full 235-component/261-finding SBOM retains 82 HIGH/CRITICAL-rated IDs,
+including two critical header-source records. No waiver or whole sprint closes.
+Full source/runtime/compiled-component work and every retained feature remain.
+
 [Checkpoint83](83-locked-zeek-build.md) provides the maintained locked compiler
 foundation: plain base, 136 authenticated archives, 213 exact installed package
 versions, offline RUN and actual non-root native/hardening/failure controls.

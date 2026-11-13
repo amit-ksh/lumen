@@ -20,7 +20,8 @@ archives into the compiler image. A dedicated context allowlist admits only the
 lock, generated checksum/inventory files and maintained smoke source. No previous
 Zeek/Broker/Spicy/c-ares/libpcap binaries or development headers are inherited.
 
-These commands reproduce the candidate for assessment from the repository root.
+These commands describe the candidate at commit 7673356. Use an isolated checkout
+of that commit for historical reproduction; the current recipe can advance.
 Do not adopt this candidate for release builds while its security gate fails.
 
 ```powershell
@@ -63,7 +64,7 @@ network/capability/privilege/host boundaries stay unchanged. The final non-root
 
 Observed compiler tools: GCC/G++14.2.0, CMake3.31.6, Ninja1.12.1, Python3.13.5.
 These are compiler-image tools, separate from the pinned Windows app environment.
-The generated [review](../infra/zeek/builder-candidate-review.json) binds actual
+The archived [review](../infra/zeek/builder-debian-candidate-review.json) binds actual
 input, image and proof hashes. Local checkpoint83-* proofs/logs retain both failed
 and final observations. Ruff check/format and strict mypy pass. Fourteen builder,
 negative and drift cases plus eight existing profile cases pass: 22 total.

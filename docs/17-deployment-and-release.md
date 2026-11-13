@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint84](84-ubuntu-compiler-remediation.md) adds a newer frozen compiler
+candidate with actual libxml2 binary and native/package evidence. Eight selected
+HIGH and full 261 findings/two critical header-source advisories remain. No
+compiler/runtime promotion, VEX, waiver, deployment or full release is accepted.
+Complete source build/compiled SBOM and independent gates remain required.
+
 [Checkpoint83](83-locked-zeek-build.md) supplies a maintained compiler foundation,
 not a new runtime candidate or release. Locked archives/installed graph, offline
 native execution and rejection controls pass. Full source rebuild/compiled SBOM,

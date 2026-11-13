@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint84](84-ubuntu-compiler-remediation.md):
+actual newer libxml2 replaces the former critical component, but compiler selected
+scan still flags eight HIGH and full SBOM retains 261 findings/two critical source
+records. Header/control payload facts do not assess host kernel patches or apply
+a waiver. Old candidate findings, full source/runtime/embedded assessment and
+independent release review remain. Snapshot availability/retention is bounded.
+
 R-029 remains open after [checkpoint83](83-locked-zeek-build.md): the maintained
 plain compiler removes inherited prebuilt Zeek dependencies and freezes actual
 package inputs/graph. Snapshot/registry availability is needed for acquisition;

@@ -31,8 +31,8 @@ def test_reviewed_recipe_has_no_drift_and_uses_every_archive_offline():
         ("name", "bad\nRUN command"),
         ("version", "1; command"),
         ("url", "https://unreviewed.invalid/file/" + "0" * 40),
-        ("url", "http://snapshot.debian.org/file/" + "0" * 40),
-        ("url", "https://snapshotXdebianYorg/file/" + "0" * 40),
+        ("url", "http://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/a.deb"),
+        ("url", "https://snapshotXubuntuYcom/ubuntu/20261113T050000Z/pool/main/a.deb"),
         ("sha256", "md5:" + "0" * 32),
         ("bytes", True),
         ("bytes", 100_000_001),
@@ -61,6 +61,13 @@ def test_lock_rejects_manifest_conflict():
     lock, template = inputs()
     lock["packages"][0]["version"] = "unreviewed"
     with pytest.raises(ValueError, match="conflict"):
+        builder.render(lock, template)
+
+
+def test_lock_rejects_a_different_snapshot_than_the_locked_archives():
+    lock, template = inputs()
+    lock["snapshot"] = "20261112T050000Z"
+    with pytest.raises(ValueError):
         builder.render(lock, template)
 
 

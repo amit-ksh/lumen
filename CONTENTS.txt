@@ -363,6 +363,7 @@ docs/80-cares-source-remediation.md
 docs/81-embedded-sqlite-candidate.md
 docs/82-util-linux-runtime-assessment.md
 docs/83-locked-zeek-build.md
+docs/84-ubuntu-compiler-remediation.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -410,6 +411,7 @@ infra/zeek/Dockerfile.builder.dockerignore
 infra/zeek/Dockerfile.builder.in
 infra/zeek/builder-archives.sha256
 infra/zeek/builder-candidate-review.json
+infra/zeek/builder-debian-candidate-review.json
 infra/zeek/builder-packages.tsv
 infra/zeek/builder-smoke.c
 infra/zeek/builder.lock.json

@@ -1,9 +1,10 @@
 {
   "schema_version": 1,
-  "generated_by": "checkpoint83: actual successful signed APT resolution and verified downloaded archives; do not edit manually",
+  "snapshot": "20261113T050000Z",
+  "generated_by": "checkpoint84: actual successful signed APT resolution and verified downloaded archives; do not edit manually",
   "scope": "Compiler-only inputs, not an activated runtime or accepted release",
   "platform": "linux/amd64",
-  "base_image": "debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2",
+  "base_image": "ubuntu:26.04@sha256:065aa8626841f16057b78b027b464cd59c4fac36c204c72dcbf48d66f5fa8a96",
   "requested_packages": [
     "build-essential",
     "cmake",
@@ -28,1918 +29,2265 @@
   ],
   "apt_signed_indexes": [
     {
-      "name": "deb.debian.org_debian-security_dists_trixie-security_InRelease",
-      "bytes": 43409,
-      "sha256": "sha256:511f89867ce6a293f157388d1ff6eec059a731fc092f6ab686f3b7297158decd"
+      "name": "archive.ubuntu.com_ubuntu_dists_resolute-backports_InRelease",
+      "bytes": 136546,
+      "sha256": "sha256:ed96a8300e8b25b41c516d60b9eae2700b7716c69d8a7994ea2b3fbdd77f706b"
     },
     {
-      "name": "deb.debian.org_debian_dists_trixie-updates_InRelease",
-      "bytes": 47340,
-      "sha256": "sha256:8b822c65dbd119ff009cc1d40af535a65ed92029f4d3e0dfc7ee501e5c992415"
+      "name": "archive.ubuntu.com_ubuntu_dists_resolute-updates_InRelease",
+      "bytes": 137401,
+      "sha256": "sha256:3ccbd84f25b7b4630d33db3c7beb00aed227715444727d015124ce67f15e3e0a"
     },
     {
-      "name": "deb.debian.org_debian_dists_trixie_InRelease",
-      "bytes": 140421,
-      "sha256": "sha256:0584fba32e13e0ab8285fb16c27adea1ec03a73669c18702821094fd6ca86675"
+      "name": "archive.ubuntu.com_ubuntu_dists_resolute_InRelease",
+      "bytes": 135549,
+      "sha256": "sha256:45f95ce276cdba3e41870516a130e03c58b8b7a79e9546b0efe9e526d255740c"
+    },
+    {
+      "name": "security.ubuntu.com_ubuntu_dists_resolute-security_InRelease",
+      "bytes": 137403,
+      "sha256": "sha256:012978cefa879156c8e2b4966578858a9224445d82cdbf44e65a70eadedfb8a9"
     }
   ],
   "packages": [
     {
       "name": "autoconf",
-      "version": "2.72-3.1",
+      "version": "2.72-3.1ubuntu2",
       "architecture": "all",
       "source": "autoconf",
-      "bytes": 494288,
-      "sha256": "sha256:0de76b647b0afb6c7934999aaefeb463656c147672464a367df1019969e77af3",
-      "url": "https://snapshot.debian.org/file/bb093989f7535851cee6851f7ae33f2a129a6302",
-      "signed_index_filename": "pool/main/a/autoconf/autoconf_2.72-3.1_all.deb",
-      "original_filename": "autoconf_2.72-3.1_all.deb"
+      "provides": [],
+      "bytes": 384480,
+      "sha256": "sha256:9edd0db0fa94580ab013529d6842a8e89b8ed22ab337da5e95cbb43971978815",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/a/autoconf/autoconf_2.72-3.1ubuntu2_all.deb",
+      "signed_index_filename": "pool/main/a/autoconf/autoconf_2.72-3.1ubuntu2_all.deb",
+      "original_filename": "autoconf_2.72-3.1ubuntu2_all.deb"
     },
     {
       "name": "automake",
-      "version": "1:1.17-4",
+      "version": "1:1.18.1-3build1",
       "architecture": "all",
-      "source": "automake-1.17",
-      "bytes": 861576,
-      "sha256": "sha256:8d4b172d4ff8070789c54b48a95585b53e4c65faeb07a2ae52da16cb364df635",
-      "url": "https://snapshot.debian.org/file/d9ac3d32319bd502abf2059b1d646cebb48bf2e5",
-      "signed_index_filename": "pool/main/a/automake-1.17/automake_1.17-4_all.deb",
-      "original_filename": "automake_1%3a1.17-4_all.deb"
+      "source": "automake",
+      "provides": [
+        "automake-1.17",
+        "automaken"
+      ],
+      "bytes": 581748,
+      "sha256": "sha256:1a443abf03a5af97f4493405e22eba52fd6935a8b0583ac32fb88b3727563e53",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/a/automake/automake_1.18.1-3build1_all.deb",
+      "signed_index_filename": "pool/main/a/automake/automake_1.18.1-3build1_all.deb",
+      "original_filename": "automake_1%3a1.18.1-3build1_all.deb"
     },
     {
       "name": "autopoint",
-      "version": "0.23.1-2",
+      "version": "0.23.2-1",
       "architecture": "all",
       "source": "gettext",
-      "bytes": 770476,
-      "sha256": "sha256:18696c3e02f2be55be0096ea510b2d82e602a47fc746ae41c91bbe680b06a569",
-      "url": "https://snapshot.debian.org/file/fe9bb2a40a8aa3f28df64b20dc72b8ec08e80d30",
-      "signed_index_filename": "pool/main/g/gettext/autopoint_0.23.1-2_all.deb",
-      "original_filename": "autopoint_0.23.1-2_all.deb"
+      "provides": [],
+      "bytes": 619574,
+      "sha256": "sha256:b3b91d457f0bf08b617b09e8d3cfeb619f753e5c1adce6b70654f90254e9236e",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gettext/autopoint_0.23.2-1_all.deb",
+      "signed_index_filename": "pool/main/g/gettext/autopoint_0.23.2-1_all.deb",
+      "original_filename": "autopoint_0.23.2-1_all.deb"
     },
     {
       "name": "autotools-dev",
-      "version": "20240727.1",
+      "version": "20240727.1build1",
       "architecture": "all",
       "source": "autotools-dev",
-      "bytes": 60168,
-      "sha256": "sha256:d07d476c1fcd713ed04695f25ac290c3ae2317e6fd974ad6b2168e3be1c795c3",
-      "url": "https://snapshot.debian.org/file/62a4f1119b1849b0cc9d676ad90e4a8ac5d3b721",
-      "signed_index_filename": "pool/main/a/autotools-dev/autotools-dev_20240727.1_all.deb",
-      "original_filename": "autotools-dev_20240727.1_all.deb"
+      "provides": [],
+      "bytes": 43364,
+      "sha256": "sha256:434394dc6703f8e195c19764bd03aa55a0a9986749285fd7abe0a0e4ab086cfc",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/a/autotools-dev/autotools-dev_20240727.1build1_all.deb",
+      "signed_index_filename": "pool/main/a/autotools-dev/autotools-dev_20240727.1build1_all.deb",
+      "original_filename": "autotools-dev_20240727.1build1_all.deb"
     },
     {
       "name": "binutils",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 265400,
-      "sha256": "sha256:6bc08c02539ba53b5e748142397144c499f9b20b5fa9bb56431545db124addeb",
-      "url": "https://snapshot.debian.org/file/f6b0d5bc10135d7427e6164ea170bb1203941e59",
-      "signed_index_filename": "pool/main/b/binutils/binutils_2.44-3_amd64.deb",
-      "original_filename": "binutils_2.44-3_amd64.deb"
+      "provides": [
+        "elf-binutils"
+      ],
+      "bytes": 224544,
+      "sha256": "sha256:d14fc7bf644b495083f77c99ff168f1a2215c8b3b7ad5202e0345dc1092002b0",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/binutils_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/binutils_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "binutils_2.46-3ubuntu2_amd64.deb"
     },
     {
       "name": "binutils-common",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 2508768,
-      "sha256": "sha256:002da5d23f8757dee97a2c0a40e0e1d4d85a43da094488ee2ee7068d4d3691f9",
-      "url": "https://snapshot.debian.org/file/273382c5e56614777ef78d42eb213ab1f55139b1",
-      "signed_index_filename": "pool/main/b/binutils/binutils-common_2.44-3_amd64.deb",
-      "original_filename": "binutils-common_2.44-3_amd64.deb"
+      "provides": [],
+      "bytes": 221612,
+      "sha256": "sha256:3c846f001d87b16e5038a3919ca975276808a2db17459308a9d0f965c1cddac5",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/binutils-common_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/binutils-common_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "binutils-common_2.46-3ubuntu2_amd64.deb"
     },
     {
       "name": "binutils-x86-64-linux-gnu",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 1013844,
-      "sha256": "sha256:e6741ce95ff0f7a131c8d9faa3528ccbbc453078bbc62a97da81340ed7462c53",
-      "url": "https://snapshot.debian.org/file/f9458461ce861552a4d173ad8e5b504c957efc68",
-      "signed_index_filename": "pool/main/b/binutils/binutils-x86-64-linux-gnu_2.44-3_amd64.deb",
-      "original_filename": "binutils-x86-64-linux-gnu_2.44-3_amd64.deb"
+      "provides": [],
+      "bytes": 1150176,
+      "sha256": "sha256:91fa094c31783f7ccf0f0df8ed06447655c40476ba61fc95dbd245a313f8171e",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/binutils-x86-64-linux-gnu_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/binutils-x86-64-linux-gnu_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "binutils-x86-64-linux-gnu_2.46-3ubuntu2_amd64.deb"
     },
     {
       "name": "bison",
-      "version": "2:3.8.2+dfsg-1+b2",
+      "version": "2:3.8.2+dfsg-1ubuntu0.26.04.1",
       "architecture": "amd64",
-      "source": "bison (2:3.8.2+dfsg-1)",
-      "bytes": 1169636,
-      "sha256": "sha256:ce6eb1f7aad18850e32d223a68f54bcbe756d74f138c8ec5460ad9d220f4d335",
-      "url": "https://snapshot.debian.org/file/73433940b416eea95481af4e07b2ae6ed826e640",
-      "signed_index_filename": "pool/main/b/bison/bison_3.8.2+dfsg-1+b2_amd64.deb",
-      "original_filename": "bison_2%3a3.8.2+dfsg-1+b2_amd64.deb"
+      "source": "bison",
+      "provides": [],
+      "bytes": 747792,
+      "sha256": "sha256:df3c66f15d5736094da21d45506c81027091c5a28f7b8f358bbef616a261a530",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/bison/bison_3.8.2%2bdfsg-1ubuntu0.26.04.1_amd64.deb",
+      "signed_index_filename": "pool/main/b/bison/bison_3.8.2+dfsg-1ubuntu0.26.04.1_amd64.deb",
+      "original_filename": "bison_2%3a3.8.2+dfsg-1ubuntu0.26.04.1_amd64.deb"
     },
     {
       "name": "build-essential",
-      "version": "12.12",
+      "version": "12.12ubuntu2.26.04.2",
       "architecture": "amd64",
       "source": "build-essential",
-      "bytes": 4624,
-      "sha256": "sha256:a45159aebea0d98d6652ac5a56b7fff164a7733a7dc736b9f8715ca504519d3a",
-      "url": "https://snapshot.debian.org/file/a1f3edfc9367fa57d0bb09f81b86853ece2d5d15",
-      "signed_index_filename": "pool/main/b/build-essential/build-essential_12.12_amd64.deb",
-      "original_filename": "build-essential_12.12_amd64.deb"
+      "provides": [],
+      "bytes": 5158,
+      "sha256": "sha256:2c71d57ea0c4107f652896b91566a4b8b694f8fa75e53df96420b4c6747a6dae",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/build-essential/build-essential_12.12ubuntu2.26.04.2_amd64.deb",
+      "signed_index_filename": "pool/main/b/build-essential/build-essential_12.12ubuntu2.26.04.2_amd64.deb",
+      "original_filename": "build-essential_12.12ubuntu2.26.04.2_amd64.deb"
     },
     {
       "name": "bzip2",
-      "version": "1.0.8-6",
+      "version": "1.0.8-6ubuntu0.1",
       "architecture": "amd64",
       "source": "bzip2",
-      "bytes": 40520,
-      "sha256": "sha256:6b5fbe71f0fc41e85919bc4b3c514e6c47577c5005dbf1f5af6e4a49cc221aab",
-      "url": "https://snapshot.debian.org/file/fddc4a36f535ca9530e72b0bd42b4d6bc9e91218",
-      "signed_index_filename": "pool/main/b/bzip2/bzip2_1.0.8-6_amd64.deb",
-      "original_filename": "bzip2_1.0.8-6_amd64.deb"
+      "provides": [],
+      "bytes": 34296,
+      "sha256": "sha256:2b17376f006d03c59e90ff1172ee8e1939d42e6df588d522aae070c462540fa4",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/bzip2/bzip2_1.0.8-6ubuntu0.1_amd64.deb",
+      "signed_index_filename": "pool/main/b/bzip2/bzip2_1.0.8-6ubuntu0.1_amd64.deb",
+      "original_filename": "bzip2_1.0.8-6ubuntu0.1_amd64.deb"
     },
     {
       "name": "ca-certificates",
-      "version": "20250419+deb13u1",
+      "version": "20260816ubuntu0.26.04.2",
       "architecture": "all",
       "source": "ca-certificates",
-      "bytes": 160720,
-      "sha256": "sha256:c10585ac22c7f617a73d394eea29ba71d0356f350ae973b19043d1b017f80f54",
-      "url": "https://snapshot.debian.org/file/5f7c51c2ab8fb7a6d49f2cd774e6ac19a692414d",
-      "signed_index_filename": "pool/updates/main/c/ca-certificates/ca-certificates_20250419+deb13u1_all.deb",
-      "original_filename": "ca-certificates_20250419+deb13u1_all.deb"
+      "provides": [],
+      "bytes": 138428,
+      "sha256": "sha256:a7e3bf769aec16ba21ca39cba180d6d311dafcbae68346a05f137c5cc26c9ca6",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2_all.deb",
+      "signed_index_filename": "pool/main/c/ca-certificates/ca-certificates_20260816ubuntu0.26.04.2_all.deb",
+      "original_filename": "ca-certificates_20260816ubuntu0.26.04.2_all.deb"
     },
     {
       "name": "cmake",
-      "version": "3.31.6-2",
+      "version": "4.2.3-2ubuntu2",
       "architecture": "amd64",
       "source": "cmake",
-      "bytes": 11969144,
-      "sha256": "sha256:dee2fc94973325240604ffbca677a3f16b462fb6520946bd81be1ecbac770a02",
-      "url": "https://snapshot.debian.org/file/e6d3ca251ed02e00fdf6155719d523e18bac7251",
-      "signed_index_filename": "pool/main/c/cmake/cmake_3.31.6-2_amd64.deb",
-      "original_filename": "cmake_3.31.6-2_amd64.deb"
+      "provides": [],
+      "bytes": 13742846,
+      "sha256": "sha256:87c496f1e37b64bc0b4ad9c5fe0e75c09655f5399ed39695b876afba55becc61",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/c/cmake/cmake_4.2.3-2ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/c/cmake/cmake_4.2.3-2ubuntu2_amd64.deb",
+      "original_filename": "cmake_4.2.3-2ubuntu2_amd64.deb"
     },
     {
       "name": "cmake-data",
-      "version": "3.31.6-2",
+      "version": "4.2.3-2ubuntu2",
       "architecture": "all",
       "source": "cmake",
-      "bytes": 2268208,
-      "sha256": "sha256:d9060145be892f43cd1888024114ceab019c81479d4b0a3383fe14cebe2295cb",
-      "url": "https://snapshot.debian.org/file/d6c226e26a939d8da1f17f67c73cd231059f0bbe",
-      "signed_index_filename": "pool/main/c/cmake/cmake-data_3.31.6-2_all.deb",
-      "original_filename": "cmake-data_3.31.6-2_all.deb"
+      "provides": [],
+      "bytes": 2581178,
+      "sha256": "sha256:9f4cc6f77e7c09929f80fc5534b638b95d257a90d6bf43c59d2232514759eb9d",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/c/cmake/cmake-data_4.2.3-2ubuntu2_all.deb",
+      "signed_index_filename": "pool/main/c/cmake/cmake-data_4.2.3-2ubuntu2_all.deb",
+      "original_filename": "cmake-data_4.2.3-2ubuntu2_all.deb"
     },
     {
       "name": "cpp",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-defaults (1.220)",
-      "bytes": 1568,
-      "sha256": "sha256:a6ba40550aadec80437813e0fce5516574945ff40e72306a5b378c03af3a6544",
-      "url": "https://snapshot.debian.org/file/f7b230ddaa3127073239649f4af2d6d8897d717a",
-      "signed_index_filename": "pool/main/g/gcc-defaults/cpp_14.2.0-1_amd64.deb",
-      "original_filename": "cpp_4%3a14.2.0-1_amd64.deb"
+      "source": "gcc-defaults (1.230ubuntu1)",
+      "provides": [],
+      "bytes": 22420,
+      "sha256": "sha256:05a64873a18fb10d52ba2c8ee1fd0a605a974d75264d824ef2771c799f49ea63",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-defaults/cpp_15.2.0-5ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-defaults/cpp_15.2.0-5ubuntu1_amd64.deb",
+      "original_filename": "cpp_4%3a15.2.0-5ubuntu1_amd64.deb"
     },
     {
-      "name": "cpp-14",
-      "version": "14.2.0-19",
+      "name": "cpp-15",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 1280,
-      "sha256": "sha256:3bae5fe03c56c6d021900ab4fb79e35c6f75eee72a73fccc6f28a39db559d6a0",
-      "url": "https://snapshot.debian.org/file/fd8035b2512c7ea141bb362d99cdb8edc83bb65b",
-      "signed_index_filename": "pool/main/g/gcc-14/cpp-14_14.2.0-19_amd64.deb",
-      "original_filename": "cpp-14_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [],
+      "bytes": 1030,
+      "sha256": "sha256:baacc9086e17c8cadc3603365e660f907bca483de4446e56e6f1bc25da4c02be",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/cpp-15_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/cpp-15_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "cpp-15_15.2.0-16ubuntu1_amd64.deb"
     },
     {
-      "name": "cpp-14-x86-64-linux-gnu",
-      "version": "14.2.0-19",
+      "name": "cpp-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 11047460,
-      "sha256": "sha256:ef274b5379f5f97fc71619d39ecc84d039d3e184570d207b909c90afaa5d79e0",
-      "url": "https://snapshot.debian.org/file/9c4366e4fe4d151aef20ec7059fe79f8a6cfbdce",
-      "signed_index_filename": "pool/main/g/gcc-14/cpp-14-x86-64-linux-gnu_14.2.0-19_amd64.deb",
-      "original_filename": "cpp-14-x86-64-linux-gnu_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [],
+      "bytes": 12899858,
+      "sha256": "sha256:1649aa71c45b047feda5b9ca303c94799bdba5befa5c9de9735cbfc59c3ef93f",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/cpp-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/cpp-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "cpp-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb"
     },
     {
       "name": "cpp-x86-64-linux-gnu",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-defaults (1.220)",
-      "bytes": 4840,
-      "sha256": "sha256:d902f484e38bce59e82efc0df2fe20139a0932ca759ecafdfe6e5b6c72238eb8",
-      "url": "https://snapshot.debian.org/file/145f1be0efb24a586282758ea5ea5e3496e2b8dc",
-      "signed_index_filename": "pool/main/g/gcc-defaults/cpp-x86-64-linux-gnu_14.2.0-1_amd64.deb",
-      "original_filename": "cpp-x86-64-linux-gnu_4%3a14.2.0-1_amd64.deb"
+      "source": "gcc-defaults (1.230ubuntu1)",
+      "provides": [],
+      "bytes": 5840,
+      "sha256": "sha256:18b35148f64d0bb17b5c34efa6bdeefa4df9ca122ba12130f7245bccd65a950a",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-defaults/cpp-x86-64-linux-gnu_15.2.0-5ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-defaults/cpp-x86-64-linux-gnu_15.2.0-5ubuntu1_amd64.deb",
+      "original_filename": "cpp-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb"
     },
     {
       "name": "dpkg-dev",
-      "version": "1.22.22",
+      "version": "1.23.7ubuntu1",
       "architecture": "all",
       "source": "dpkg",
-      "bytes": 1337268,
-      "sha256": "sha256:6d4020421740a70e1fb9c41b07f8bb8306d93aef6fea1a8ce11a1f839921f414",
-      "url": "https://snapshot.debian.org/file/b478d0d91b6c5458686983c1baf28cd347914283",
-      "signed_index_filename": "pool/main/d/dpkg/dpkg-dev_1.22.22_all.deb",
-      "original_filename": "dpkg-dev_1.22.22_all.deb"
+      "provides": [
+        "dpkg-build-api",
+        "dpkg-build-api"
+      ],
+      "bytes": 1061798,
+      "sha256": "sha256:507b526fd78f9dff89696bbc3085af3117059f37fd281542778ac8b97be44690",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/d/dpkg/dpkg-dev_1.23.7ubuntu1_all.deb",
+      "signed_index_filename": "pool/main/d/dpkg/dpkg-dev_1.23.7ubuntu1_all.deb",
+      "original_filename": "dpkg-dev_1.23.7ubuntu1_all.deb"
     },
     {
       "name": "file",
-      "version": "1:5.46-5",
+      "version": "1:5.46-5build2",
       "architecture": "amd64",
       "source": "file",
-      "bytes": 43560,
-      "sha256": "sha256:5b980b02a7d91aab9cb50c65ac7e059678a36d36ed626ec52506442f4501a1a7",
-      "url": "https://snapshot.debian.org/file/5e56edf7ab85950c576bb13a178311dde08a888b",
-      "signed_index_filename": "pool/main/f/file/file_5.46-5_amd64.deb",
-      "original_filename": "file_1%3a5.46-5_amd64.deb"
+      "provides": [],
+      "bytes": 22026,
+      "sha256": "sha256:968b0e503f877a81c67bf82b634973e73901f6c4f4c741b5ec09824120791cd3",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/f/file/file_5.46-5build2_amd64.deb",
+      "signed_index_filename": "pool/main/f/file/file_5.46-5build2_amd64.deb",
+      "original_filename": "file_1%3a5.46-5build2_amd64.deb"
     },
     {
       "name": "flex",
-      "version": "2.6.4-8.2+b4",
+      "version": "2.6.4-8.2build2",
       "architecture": "amd64",
-      "source": "flex (2.6.4-8.2)",
-      "bytes": 423136,
-      "sha256": "sha256:75f963765232c356d0a2fb70e780dfa9de2425aca036ec60eefb7fc98a2c905b",
-      "url": "https://snapshot.debian.org/file/1c4cd7a846dc581c994a12572e1c121f742faae4",
-      "signed_index_filename": "pool/main/f/flex/flex_2.6.4-8.2+b4_amd64.deb",
-      "original_filename": "flex_2.6.4-8.2+b4_amd64.deb"
+      "source": "flex",
+      "provides": [],
+      "bytes": 299894,
+      "sha256": "sha256:622d3959e0424ca276a01946a44a30c327d4bd6963f96b070b94e9b80b541bb8",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/f/flex/flex_2.6.4-8.2build2_amd64.deb",
+      "signed_index_filename": "pool/main/f/flex/flex_2.6.4-8.2build2_amd64.deb",
+      "original_filename": "flex_2.6.4-8.2build2_amd64.deb"
     },
     {
       "name": "g++",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-defaults (1.220)",
-      "bytes": 1344,
-      "sha256": "sha256:f86661c021ab2acb39ceb87315e7c2d4d420fdadc19945d5d589f3953410445c",
-      "url": "https://snapshot.debian.org/file/c443c0c0f2742f280607b603b6d62a2ae6c2743d",
-      "signed_index_filename": "pool/main/g/gcc-defaults/g++_14.2.0-1_amd64.deb",
-      "original_filename": "g++_4%3a14.2.0-1_amd64.deb"
+      "source": "gcc-defaults (1.230ubuntu1)",
+      "provides": [
+        "c++-compiler"
+      ],
+      "bytes": 1100,
+      "sha256": "sha256:2be84461c2f47fd7ce2cfea2e35d775d0e30582879bf1c0e80a1c22f92a2cdac",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-defaults/g%2b%2b_15.2.0-5ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-defaults/g++_15.2.0-5ubuntu1_amd64.deb",
+      "original_filename": "g++_4%3a15.2.0-5ubuntu1_amd64.deb"
     },
     {
-      "name": "g++-14",
-      "version": "14.2.0-19",
+      "name": "g++-15",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 22544,
-      "sha256": "sha256:4706ab29eab3d81e93582b45b229fdedc71f1eec3071996a448cf2c8beb83f3a",
-      "url": "https://snapshot.debian.org/file/de29e541c6398dde3fa1bddc01dae89b95f103b5",
-      "signed_index_filename": "pool/main/g/gcc-14/g++-14_14.2.0-19_amd64.deb",
-      "original_filename": "g++-14_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [
+        "c++-compiler",
+        "c++abi2-dev"
+      ],
+      "bytes": 26746,
+      "sha256": "sha256:cb7771861d821e48d38253f2397217920d5cf8020ed9de8372a625d080dcc6be",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/g%2b%2b-15_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/g++-15_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "g++-15_15.2.0-16ubuntu1_amd64.deb"
     },
     {
-      "name": "g++-14-x86-64-linux-gnu",
-      "version": "14.2.0-19",
+      "name": "g++-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 12114812,
-      "sha256": "sha256:c66b009fedd340520279d1af2f91d0668e9f64f0c08fe62179ca1c75e556be58",
-      "url": "https://snapshot.debian.org/file/9a5f16d514fa20032b674b0e0fb2a55e5b077603",
-      "signed_index_filename": "pool/main/g/gcc-14/g++-14-x86-64-linux-gnu_14.2.0-19_amd64.deb",
-      "original_filename": "g++-14-x86-64-linux-gnu_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [
+        "c++-compiler-x86-64-linux-gnu"
+      ],
+      "bytes": 14444618,
+      "sha256": "sha256:8673a23519f570b4a5b4a663a9ce3b0e2f0be50c7250ce7fdae19eb064c3d6aa",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/g%2b%2b-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/g++-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "g++-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb"
     },
     {
       "name": "g++-x86-64-linux-gnu",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-defaults (1.220)",
-      "bytes": 1200,
-      "sha256": "sha256:15e10fc3948ec76be8d51b23e75ad9df9c39588c94f1f47059cee02c117c7583",
-      "url": "https://snapshot.debian.org/file/e9ead5081c3b70e5b5831f6324910c883dd7ef40",
-      "signed_index_filename": "pool/main/g/gcc-defaults/g++-x86-64-linux-gnu_14.2.0-1_amd64.deb",
-      "original_filename": "g++-x86-64-linux-gnu_4%3a14.2.0-1_amd64.deb"
+      "source": "gcc-defaults (1.230ubuntu1)",
+      "provides": [],
+      "bytes": 968,
+      "sha256": "sha256:45d8edc3e6775179bee9ecb0211727e3e8d53ee3caf4ddb2e1310ac28080053d",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-defaults/g%2b%2b-x86-64-linux-gnu_15.2.0-5ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-defaults/g++-x86-64-linux-gnu_15.2.0-5ubuntu1_amd64.deb",
+      "original_filename": "g++-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb"
     },
     {
       "name": "gcc",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-defaults (1.220)",
-      "bytes": 5136,
-      "sha256": "sha256:eee65c41a441c57c05f754ced1b9d093956966a1c7da9938c3ec00d3dc2f905d",
-      "url": "https://snapshot.debian.org/file/23aea262d2c56a31d6557ffe3c1a23c77772d304",
-      "signed_index_filename": "pool/main/g/gcc-defaults/gcc_14.2.0-1_amd64.deb",
-      "original_filename": "gcc_4%3a14.2.0-1_amd64.deb"
+      "source": "gcc-defaults (1.230ubuntu1)",
+      "provides": [
+        "c-compiler"
+      ],
+      "bytes": 5010,
+      "sha256": "sha256:d780844418b745c432a5d6c85f055625f37e27523b026baee0c87d386a0aab0a",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-defaults/gcc_15.2.0-5ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-defaults/gcc_15.2.0-5ubuntu1_amd64.deb",
+      "original_filename": "gcc_4%3a15.2.0-5ubuntu1_amd64.deb"
     },
     {
-      "name": "gcc-14",
-      "version": "14.2.0-19",
+      "name": "gcc-15",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 540064,
-      "sha256": "sha256:21500408b5019d8d29f70ce58488e2eea469a1adb4b5fd7db45e819b5efcac4e",
-      "url": "https://snapshot.debian.org/file/a8fad8c57c5cb5a4fa73af4c866d3347ba64fe83",
-      "signed_index_filename": "pool/main/g/gcc-14/gcc-14_14.2.0-19_amd64.deb",
-      "original_filename": "gcc-14_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [
+        "c-compiler"
+      ],
+      "bytes": 539118,
+      "sha256": "sha256:28da225c111d3ce9d230209cca24db46ec645f631f593f188bef718d8a1e4711",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/gcc-15_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/gcc-15_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "gcc-15_15.2.0-16ubuntu1_amd64.deb"
     },
     {
-      "name": "gcc-14-x86-64-linux-gnu",
-      "version": "14.2.0-19",
+      "name": "gcc-15-base",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 21389968,
-      "sha256": "sha256:a17ef039f1ba482051c3efb5c2c24070002e60dd0bd09fd456ec31481a11b725",
-      "url": "https://snapshot.debian.org/file/2b1ff33f18d295d06d1dfe4cbd51fb730157cd63",
-      "signed_index_filename": "pool/main/g/gcc-14/gcc-14-x86-64-linux-gnu_14.2.0-19_amd64.deb",
-      "original_filename": "gcc-14-x86-64-linux-gnu_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [],
+      "bytes": 39040,
+      "sha256": "sha256:5a302d705d562fb7e150415b00651c00fed58b633faadff0b332eac1b73fadb3",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/gcc-15-base_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/gcc-15-base_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "gcc-15-base_15.2.0-16ubuntu1_amd64.deb"
+    },
+    {
+      "name": "gcc-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
+      "architecture": "amd64",
+      "source": "gcc-15",
+      "provides": [
+        "c-compiler-x86-64-linux-gnu"
+      ],
+      "bytes": 25433044,
+      "sha256": "sha256:df0e5375c9e981b18e396c2e9ec1e359f226576a9b94a311bf07603f3ca6023a",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/gcc-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/gcc-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "gcc-15-x86-64-linux-gnu_15.2.0-16ubuntu1_amd64.deb"
     },
     {
       "name": "gcc-x86-64-linux-gnu",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-defaults (1.220)",
-      "bytes": 1436,
-      "sha256": "sha256:04c28c2760b0094b3d7758154ac095303dd00599b63ebad4086a325b607308b7",
-      "url": "https://snapshot.debian.org/file/d04a7083effc3294a82a6db9f050f69bdf1b5adf",
-      "signed_index_filename": "pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_14.2.0-1_amd64.deb",
-      "original_filename": "gcc-x86-64-linux-gnu_4%3a14.2.0-1_amd64.deb"
+      "source": "gcc-defaults (1.230ubuntu1)",
+      "provides": [],
+      "bytes": 1208,
+      "sha256": "sha256:7393f33be5584941bcfbd03a25901058c708046ee5dded01c21d56652a2d0eb7",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_15.2.0-5ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-defaults/gcc-x86-64-linux-gnu_15.2.0-5ubuntu1_amd64.deb",
+      "original_filename": "gcc-x86-64-linux-gnu_4%3a15.2.0-5ubuntu1_amd64.deb"
     },
     {
       "name": "gettext",
-      "version": "0.23.1-2",
+      "version": "0.23.2-1",
       "architecture": "amd64",
       "source": "gettext",
-      "bytes": 1680396,
-      "sha256": "sha256:25293e75989db79a1d4a6b942674b0e7243da54a0985f8d9df1b345d255d262b",
-      "url": "https://snapshot.debian.org/file/02f7ff01bd28d0201105b5b408996df69d0336b7",
-      "signed_index_filename": "pool/main/g/gettext/gettext_0.23.1-2_amd64.deb",
-      "original_filename": "gettext_0.23.1-2_amd64.deb"
+      "provides": [],
+      "bytes": 1018962,
+      "sha256": "sha256:6fb2dd68379bf9578af5ead58203ab322e3b1cf3a6f9562a1e4d12c18e923bfc",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gettext/gettext_0.23.2-1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gettext/gettext_0.23.2-1_amd64.deb",
+      "original_filename": "gettext_0.23.2-1_amd64.deb"
     },
     {
       "name": "gettext-base",
-      "version": "0.23.1-2",
+      "version": "0.23.2-1",
       "architecture": "amd64",
       "source": "gettext",
-      "bytes": 243192,
-      "sha256": "sha256:1a3dfadd661520ff01d379fd89cd0d49972a5a775d490609f1712134ee3d62ca",
-      "url": "https://snapshot.debian.org/file/ed5d2f1fa5b7952d917ccc401f5785ff4744e544",
-      "signed_index_filename": "pool/main/g/gettext/gettext-base_0.23.1-2_amd64.deb",
-      "original_filename": "gettext-base_0.23.1-2_amd64.deb"
+      "provides": [],
+      "bytes": 42256,
+      "sha256": "sha256:5a1a4cd407a868e766626f551646b00880fc1534db5e6d47208310a17252f306",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gettext/gettext-base_0.23.2-1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gettext/gettext-base_0.23.2-1_amd64.deb",
+      "original_filename": "gettext-base_0.23.2-1_amd64.deb"
     },
     {
       "name": "git",
-      "version": "1:2.47.3-0+deb13u1",
+      "version": "1:2.53.0-1ubuntu1.1",
       "architecture": "amd64",
       "source": "git",
-      "bytes": 8861572,
-      "sha256": "sha256:3e35662fd5c46add561703e54031a1d8ad9df45811927689f0a51122b13be722",
-      "url": "https://snapshot.debian.org/file/bb5947667cef07307ce77aeb86fd95c2a3e85472",
-      "signed_index_filename": "pool/main/g/git/git_2.47.3-0+deb13u1_amd64.deb",
-      "original_filename": "git_1%3a2.47.3-0+deb13u1_amd64.deb"
+      "provides": [
+        "git-completion",
+        "git-core"
+      ],
+      "bytes": 4223290,
+      "sha256": "sha256:5d3bbbb8e5bee7ddeb1d023b9a9d2063633e30c3ec404fd1d75136d9c6e48603",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/git/git_2.53.0-1ubuntu1.1_amd64.deb",
+      "signed_index_filename": "pool/main/g/git/git_2.53.0-1ubuntu1.1_amd64.deb",
+      "original_filename": "git_1%3a2.53.0-1ubuntu1.1_amd64.deb"
     },
     {
       "name": "git-man",
-      "version": "1:2.47.3-0+deb13u1",
+      "version": "1:2.53.0-1ubuntu1.1",
       "architecture": "all",
       "source": "git",
-      "bytes": 2204692,
-      "sha256": "sha256:b58306b60e1dff920e1e18bc7e1e499f2ef75184190ab3d98657b165969bf7c9",
-      "url": "https://snapshot.debian.org/file/f3d9cde672d8833f93805a3174539e9902fc6834",
-      "signed_index_filename": "pool/main/g/git/git-man_2.47.3-0+deb13u1_all.deb",
-      "original_filename": "git-man_1%3a2.47.3-0+deb13u1_all.deb"
+      "provides": [],
+      "bytes": 1197068,
+      "sha256": "sha256:eb1cee09de463a9fbc6ec6fb4e418c7a1d20c222ede95cc66667b1aef31255eb",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/git/git-man_2.53.0-1ubuntu1.1_all.deb",
+      "signed_index_filename": "pool/main/g/git/git-man_2.53.0-1ubuntu1.1_all.deb",
+      "original_filename": "git-man_1%3a2.53.0-1ubuntu1.1_all.deb"
     },
     {
       "name": "libarchive13t64",
-      "version": "3.7.4-4+deb13u1",
+      "version": "3.8.5-1ubuntu2.3",
       "architecture": "amd64",
       "source": "libarchive",
-      "bytes": 350192,
-      "sha256": "sha256:12e06195a899e8db371803ed70111fc7302573d3ed84e967d3d48ef2d543ace8",
-      "url": "https://snapshot.debian.org/file/48241cf426371a2a003fb094c450f954586287c1",
-      "signed_index_filename": "pool/main/liba/libarchive/libarchive13t64_3.7.4-4+deb13u1_amd64.deb",
-      "original_filename": "libarchive13t64_3.7.4-4+deb13u1_amd64.deb"
+      "provides": [
+        "libarchive13"
+      ],
+      "bytes": 397154,
+      "sha256": "sha256:0e4e57918da8bf8ba56460d00d82a5cf27c303f000f10ab4c40c51aa181cc58a",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/liba/libarchive/libarchive13t64_3.8.5-1ubuntu2.3_amd64.deb",
+      "signed_index_filename": "pool/main/liba/libarchive/libarchive13t64_3.8.5-1ubuntu2.3_amd64.deb",
+      "original_filename": "libarchive13t64_3.8.5-1ubuntu2.3_amd64.deb"
     },
     {
       "name": "libasan8",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 2725272,
-      "sha256": "sha256:771899ade7310fe31aa538a509354c33d62bbe4e408b4e5fc1e513988dc42645",
-      "url": "https://snapshot.debian.org/file/859f439847b6c17ded21ad8499c8e5e45d0a4f52",
-      "signed_index_filename": "pool/main/g/gcc-14/libasan8_14.2.0-19_amd64.deb",
-      "original_filename": "libasan8_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 3184374,
+      "sha256": "sha256:d59b3a851c0b58759e9f940fa407f68a6ef46401381e5389c74e5ded5419262d",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libasan8_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libasan8_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libasan8_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libatomic1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 9308,
-      "sha256": "sha256:212b399aae2f7299203d261a57e49372e09565a9a5ea971905f94a3960366c05",
-      "url": "https://snapshot.debian.org/file/a478fbcba038f4a18db43b9771ee01a7da5ab23c",
-      "signed_index_filename": "pool/main/g/gcc-14/libatomic1_14.2.0-19_amd64.deb",
-      "original_filename": "libatomic1_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 11396,
+      "sha256": "sha256:82fa61135e7154d7958feaa91ec1808a688eb1e0e06822ab35e99e2480feb148",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libatomic1_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libatomic1_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libatomic1_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libbinutils",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 534440,
-      "sha256": "sha256:4f4664c8a8f0ad0c8631c39fab02e3d8d86ccc6f4436a1d59f059dbcb0492679",
-      "url": "https://snapshot.debian.org/file/150afad071e8968436aaef066ec3c66082abedf6",
-      "signed_index_filename": "pool/main/b/binutils/libbinutils_2.44-3_amd64.deb",
-      "original_filename": "libbinutils_2.44-3_amd64.deb"
+      "provides": [],
+      "bytes": 602104,
+      "sha256": "sha256:1376a5e49c8dc2ba938fadc15fce40dd01c7fbf1adf2d506a2a7cf7148e347c8",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/libbinutils_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/libbinutils_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "libbinutils_2.46-3ubuntu2_amd64.deb"
     },
     {
       "name": "libbrotli1",
-      "version": "1.1.0-2+deb13u1",
+      "version": "1.2.0-3ubuntu0.1",
       "architecture": "amd64",
       "source": "brotli",
-      "bytes": 303640,
-      "sha256": "sha256:db46824c60fee46aff3cc0be3e5f736bc606cae669b1fb17516a41e8073251a9",
-      "url": "https://snapshot.debian.org/file/23b8a33dc62caec5673405e9f3c205bbf4e990b1",
-      "signed_index_filename": "pool/updates/main/b/brotli/libbrotli1_1.1.0-2+deb13u1_amd64.deb",
-      "original_filename": "libbrotli1_1.1.0-2+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 343132,
+      "sha256": "sha256:bedeef1cf3268f90338c411cdb0a45b224d0660fd2240f310f380316c8244606",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/brotli/libbrotli1_1.2.0-3ubuntu0.1_amd64.deb",
+      "signed_index_filename": "pool/main/b/brotli/libbrotli1_1.2.0-3ubuntu0.1_amd64.deb",
+      "original_filename": "libbrotli1_1.2.0-3ubuntu0.1_amd64.deb"
+    },
+    {
+      "name": "libc-bin",
+      "version": "2.43-2ubuntu2.7",
+      "architecture": "amd64",
+      "source": "glibc",
+      "provides": [],
+      "bytes": 701250,
+      "sha256": "sha256:c0393ea4fa3c45cefe0351db369d3a4a459edc8045856f2e3612ca17e77b2797",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/glibc/libc-bin_2.43-2ubuntu2.7_amd64.deb",
+      "signed_index_filename": "pool/main/g/glibc/libc-bin_2.43-2ubuntu2.7_amd64.deb",
+      "original_filename": "libc-bin_2.43-2ubuntu2.7_amd64.deb"
     },
     {
       "name": "libc-dev-bin",
-      "version": "2.41-12+deb13u4",
+      "version": "2.43-2ubuntu2.7",
       "architecture": "amd64",
       "source": "glibc",
-      "bytes": 59960,
-      "sha256": "sha256:2c21175d6a8283ed566d154c0c0bc06f60836e53b0b9e1f74c14eac586b68c24",
-      "url": "https://snapshot.debian.org/file/1fd7d8116ab37f41be398769527a36a4a2cd5c5b",
-      "signed_index_filename": "pool/main/g/glibc/libc-dev-bin_2.41-12+deb13u4_amd64.deb",
-      "original_filename": "libc-dev-bin_2.41-12+deb13u4_amd64.deb"
+      "provides": [],
+      "bytes": 23340,
+      "sha256": "sha256:1ecbef0e96b486714a5b5ecd638fd7dc4a70178f7b2530d58c9664f773eecef0",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/glibc/libc-dev-bin_2.43-2ubuntu2.7_amd64.deb",
+      "signed_index_filename": "pool/main/g/glibc/libc-dev-bin_2.43-2ubuntu2.7_amd64.deb",
+      "original_filename": "libc-dev-bin_2.43-2ubuntu2.7_amd64.deb"
+    },
+    {
+      "name": "libc-gconv-modules-extra",
+      "version": "2.43-2ubuntu2.7",
+      "architecture": "amd64",
+      "source": "glibc",
+      "provides": [],
+      "bytes": 1362930,
+      "sha256": "sha256:408ba056d39651c2489b59522a614276d7a96020c6a401e73cd0da7d771764b0",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/glibc/libc-gconv-modules-extra_2.43-2ubuntu2.7_amd64.deb",
+      "signed_index_filename": "pool/main/g/glibc/libc-gconv-modules-extra_2.43-2ubuntu2.7_amd64.deb",
+      "original_filename": "libc-gconv-modules-extra_2.43-2ubuntu2.7_amd64.deb"
+    },
+    {
+      "name": "libc6",
+      "version": "2.43-2ubuntu2.7",
+      "architecture": "amd64",
+      "source": "glibc",
+      "provides": [],
+      "bytes": 2104256,
+      "sha256": "sha256:be83aefc14597fba683031a520f303950a7338b95d74decbe625faa51c49933e",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/glibc/libc6_2.43-2ubuntu2.7_amd64.deb",
+      "signed_index_filename": "pool/main/g/glibc/libc6_2.43-2ubuntu2.7_amd64.deb",
+      "original_filename": "libc6_2.43-2ubuntu2.7_amd64.deb"
     },
     {
       "name": "libc6-dev",
-      "version": "2.41-12+deb13u4",
+      "version": "2.43-2ubuntu2.7",
       "architecture": "amd64",
       "source": "glibc",
-      "bytes": 1994660,
-      "sha256": "sha256:1fda734dabcd80b77266a09ab62b0f1e3e16d8091db62899890b2200745632a2",
-      "url": "https://snapshot.debian.org/file/f3859a3c0528bb85c746a18270793b295d2c80dc",
-      "signed_index_filename": "pool/main/g/glibc/libc6-dev_2.41-12+deb13u4_amd64.deb",
-      "original_filename": "libc6-dev_2.41-12+deb13u4_amd64.deb"
+      "provides": [
+        "libc-dev"
+      ],
+      "bytes": 2295274,
+      "sha256": "sha256:338a4f0c8fc38f1002447096c62cb412cfa3a5eab034857aec33e343d429551d",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/glibc/libc6-dev_2.43-2ubuntu2.7_amd64.deb",
+      "signed_index_filename": "pool/main/g/glibc/libc6-dev_2.43-2ubuntu2.7_amd64.deb",
+      "original_filename": "libc6-dev_2.43-2ubuntu2.7_amd64.deb"
     },
     {
       "name": "libcc1-0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 42796,
-      "sha256": "sha256:2d587e3bfba4aec701946b7ba0c1640b97b6d8dd0a34ba1c70ae85261ecedefa",
-      "url": "https://snapshot.debian.org/file/1b039a35c6e9d3202f2226ecafd4ba19cce90b4e",
-      "signed_index_filename": "pool/main/g/gcc-14/libcc1-0_14.2.0-19_amd64.deb",
-      "original_filename": "libcc1-0_14.2.0-19_amd64.deb"
-    },
-    {
-      "name": "libcom-err2",
-      "version": "1.47.2-3+b12",
-      "architecture": "amd64",
-      "source": "e2fsprogs (1.47.2-3)",
-      "bytes": 25036,
-      "sha256": "sha256:bd43e020b8fed399db3eebf098111f10fba4c436fff99ccad72cc7e27c9764ec",
-      "url": "https://snapshot.debian.org/file/0a08c25cbaba3fbe4faa800fdec8cdd0f05b4155",
-      "signed_index_filename": "pool/main/e/e2fsprogs/libcom-err2_1.47.2-3+b12_amd64.deb",
-      "original_filename": "libcom-err2_1.47.2-3+b12_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 51154,
+      "sha256": "sha256:484ac5fd30a19bfade8db336fe70f3c046beccd1c9a9ac327fcd89d29dd5a125",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libcc1-0_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libcc1-0_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libcc1-0_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libcrypt-dev",
-      "version": "1:4.4.38-1",
+      "version": "1:4.5.1-1",
       "architecture": "amd64",
       "source": "libxcrypt",
-      "bytes": 119040,
-      "sha256": "sha256:98e2333aea8d64ca68f9b75c16256d3a05492fd8f9e6dba96adbc6f19e4f5a09",
-      "url": "https://snapshot.debian.org/file/b94ecbf88226ed3c5175ba9c1f7e37bcd66c78cc",
-      "signed_index_filename": "pool/main/libx/libxcrypt/libcrypt-dev_4.4.38-1_amd64.deb",
-      "original_filename": "libcrypt-dev_1%3a4.4.38-1_amd64.deb"
+      "provides": [
+        "libcrypt1-dev"
+      ],
+      "bytes": 121788,
+      "sha256": "sha256:a5d86db4dde3de557a419aa3199e916de30b356717c4c1e8974270fda615c051",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libx/libxcrypt/libcrypt-dev_4.5.1-1_amd64.deb",
+      "signed_index_filename": "pool/main/libx/libxcrypt/libcrypt-dev_4.5.1-1_amd64.deb",
+      "original_filename": "libcrypt-dev_1%3a4.5.1-1_amd64.deb"
     },
     {
       "name": "libctf-nobfd0",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 155672,
-      "sha256": "sha256:e280b2be3db6e584500e865c251605b95c346767d87ccb2524e44992048fc657",
-      "url": "https://snapshot.debian.org/file/549bb57042a6c6f519445ae550a38aa8b396c589",
-      "signed_index_filename": "pool/main/b/binutils/libctf-nobfd0_2.44-3_amd64.deb",
-      "original_filename": "libctf-nobfd0_2.44-3_amd64.deb"
+      "provides": [],
+      "bytes": 101990,
+      "sha256": "sha256:5ca038ae110ddf65e190b9fe88822592abd45cecba5001f3e4ce7692ca1f31be",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/libctf-nobfd0_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/libctf-nobfd0_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "libctf-nobfd0_2.46-3ubuntu2_amd64.deb"
     },
     {
       "name": "libctf0",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 88616,
-      "sha256": "sha256:120cafcd93132a276fa92a8fb4cf39b23d14e5a3e348f4f5580638d71ca95ac5",
-      "url": "https://snapshot.debian.org/file/6fbef1d79dee50ad3b9be361b21e1a22799b743e",
-      "signed_index_filename": "pool/main/b/binutils/libctf0_2.44-3_amd64.deb",
-      "original_filename": "libctf0_2.44-3_amd64.deb"
+      "provides": [],
+      "bytes": 100082,
+      "sha256": "sha256:34b1757ce619720541c7e1e8d8f3aa506cb327731374e284ffb6ec872a2c566f",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/libctf0_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/libctf0_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "libctf0_2.46-3ubuntu2_amd64.deb"
     },
     {
       "name": "libcurl3t64-gnutls",
-      "version": "8.14.1-2+deb13u7",
+      "version": "8.18.0-1ubuntu2.8",
       "architecture": "amd64",
       "source": "curl",
-      "bytes": 384636,
-      "sha256": "sha256:9475c591b338b81859ee6d06bf2a9fbb01b52f184c235afa7f6e7f1652136e55",
-      "url": "https://snapshot.debian.org/file/a32e6730cc8f219b5b4691f97f26a43f08b3a439",
-      "signed_index_filename": "pool/updates/main/c/curl/libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb",
-      "original_filename": "libcurl3t64-gnutls_8.14.1-2+deb13u7_amd64.deb"
+      "provides": [
+        "libcurl3-gnutls"
+      ],
+      "bytes": 421066,
+      "sha256": "sha256:8db913e1fa5a694ca6ba7b828bd18c5204e6853ac07fe7ed9c6e1f94e3444d8e",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/c/curl/libcurl3t64-gnutls_8.18.0-1ubuntu2.8_amd64.deb",
+      "signed_index_filename": "pool/main/c/curl/libcurl3t64-gnutls_8.18.0-1ubuntu2.8_amd64.deb",
+      "original_filename": "libcurl3t64-gnutls_8.18.0-1ubuntu2.8_amd64.deb"
     },
     {
       "name": "libcurl4t64",
-      "version": "8.14.1-2+deb13u7",
+      "version": "8.18.0-1ubuntu2.8",
       "architecture": "amd64",
       "source": "curl",
-      "bytes": 391640,
-      "sha256": "sha256:4f89bd3e7a33bbd8f7422817a8a8e2233c9e194fda9c331e33bf98705f525bfc",
-      "url": "https://snapshot.debian.org/file/b5c2fd1c53667d7561213ba7f654e20b1ee2f9e6",
-      "signed_index_filename": "pool/updates/main/c/curl/libcurl4t64_8.14.1-2+deb13u7_amd64.deb",
-      "original_filename": "libcurl4t64_8.14.1-2+deb13u7_amd64.deb"
+      "provides": [
+        "libcurl4"
+      ],
+      "bytes": 429688,
+      "sha256": "sha256:7c0b37592f83a629cc22f0c98effa176da9edbd6d77b3f38184a9d0ddc5e0266",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/c/curl/libcurl4t64_8.18.0-1ubuntu2.8_amd64.deb",
+      "signed_index_filename": "pool/main/c/curl/libcurl4t64_8.18.0-1ubuntu2.8_amd64.deb",
+      "original_filename": "libcurl4t64_8.18.0-1ubuntu2.8_amd64.deb"
     },
     {
       "name": "libdpkg-perl",
-      "version": "1.22.22",
+      "version": "1.23.7ubuntu1",
       "architecture": "all",
       "source": "dpkg",
-      "bytes": 650808,
-      "sha256": "sha256:b41eaeb4879091023f8c1a058510844a244d3d0bd0f437e0e05d58213e36fd9f",
-      "url": "https://snapshot.debian.org/file/f5d219d88a8c51e2e363e90a0d80aa159847d908",
-      "signed_index_filename": "pool/main/d/dpkg/libdpkg-perl_1.22.22_all.deb",
-      "original_filename": "libdpkg-perl_1.22.22_all.deb"
+      "provides": [],
+      "bytes": 289184,
+      "sha256": "sha256:984ca70b4b4af43812abeb6aa890ed0e8b7a725c9ac193b00d4df470fca1c1fe",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/d/dpkg/libdpkg-perl_1.23.7ubuntu1_all.deb",
+      "signed_index_filename": "pool/main/d/dpkg/libdpkg-perl_1.23.7ubuntu1_all.deb",
+      "original_filename": "libdpkg-perl_1.23.7ubuntu1_all.deb"
     },
     {
       "name": "liberror-perl",
       "version": "0.17030-1",
       "architecture": "all",
       "source": "liberror-perl",
-      "bytes": 26872,
-      "sha256": "sha256:06110a972bdc52f6c6d6615dddbe97f836c61d0e36c685ef4107c2eaa81f871f",
-      "url": "https://snapshot.debian.org/file/9f646aad98eb57c1cc329dec6813b96e53287c2d",
+      "provides": [],
+      "bytes": 23518,
+      "sha256": "sha256:cb85c869fe056e9e466efcfa3403408b0a87db1da1cafa585140a9be59fe58a1",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libe/liberror-perl/liberror-perl_0.17030-1_all.deb",
       "signed_index_filename": "pool/main/libe/liberror-perl/liberror-perl_0.17030-1_all.deb",
       "original_filename": "liberror-perl_0.17030-1_all.deb"
     },
     {
       "name": "libexpat1",
-      "version": "2.9.0-1~deb13u1",
+      "version": "2.7.4-1ubuntu0.2",
       "architecture": "amd64",
       "source": "expat",
-      "bytes": 125744,
-      "sha256": "sha256:feff874772cae904ae4d24e917b35664952bec4b4ae9100a4edda5a7fa746832",
-      "url": "https://snapshot.debian.org/file/074f4df385e654b2b9aaeda0eeb8be65608b7e22",
-      "signed_index_filename": "pool/updates/main/e/expat/libexpat1_2.9.0-1~deb13u1_amd64.deb",
-      "original_filename": "libexpat1_2.9.0-1~deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 98836,
+      "sha256": "sha256:0063e68d742facfd3c46d7d7df9eb0d85f13e0fc294908a4f138d45557607837",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/e/expat/libexpat1_2.7.4-1ubuntu0.2_amd64.deb",
+      "signed_index_filename": "pool/main/e/expat/libexpat1_2.7.4-1ubuntu0.2_amd64.deb",
+      "original_filename": "libexpat1_2.7.4-1ubuntu0.2_amd64.deb"
     },
     {
       "name": "libffi8",
-      "version": "3.4.8-2",
+      "version": "3.5.2-4",
       "architecture": "amd64",
       "source": "libffi",
-      "bytes": 24144,
-      "sha256": "sha256:0ebdc340de33333639c3c63874cd4b15ac2e83dfa1ef3053b7eefaf4919f4f68",
-      "url": "https://snapshot.debian.org/file/4d9e9db02daf74178b6aa6d99b3cc64cc4308a74",
-      "signed_index_filename": "pool/main/libf/libffi/libffi8_3.4.8-2_amd64.deb",
-      "original_filename": "libffi8_3.4.8-2_amd64.deb"
+      "provides": [
+        "libffi8ubuntu1"
+      ],
+      "bytes": 26348,
+      "sha256": "sha256:4a7423124bbd459c0aa38b7389ec7802fa6899654767a95fc27de70967fedd48",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libf/libffi/libffi8_3.5.2-4_amd64.deb",
+      "signed_index_filename": "pool/main/libf/libffi/libffi8_3.5.2-4_amd64.deb",
+      "original_filename": "libffi8_3.5.2-4_amd64.deb"
     },
     {
       "name": "libfl-dev",
-      "version": "2.6.4-8.2+b4",
+      "version": "2.6.4-8.2build2",
       "architecture": "amd64",
-      "source": "flex (2.6.4-8.2)",
-      "bytes": 85600,
-      "sha256": "sha256:1b40033660656acd5c2f85d2c45a4e02bf57a0facc5e0623327474cb911b3136",
-      "url": "https://snapshot.debian.org/file/5661b74a40250c57c425907f61295e065c3b04d4",
-      "signed_index_filename": "pool/main/f/flex/libfl-dev_2.6.4-8.2+b4_amd64.deb",
-      "original_filename": "libfl-dev_2.6.4-8.2+b4_amd64.deb"
+      "source": "flex",
+      "provides": [],
+      "bytes": 6246,
+      "sha256": "sha256:9c19869ee221a7210d96b236aadadf26d316968285bc22c66c53563736fda9d2",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/f/flex/libfl-dev_2.6.4-8.2build2_amd64.deb",
+      "signed_index_filename": "pool/main/f/flex/libfl-dev_2.6.4-8.2build2_amd64.deb",
+      "original_filename": "libfl-dev_2.6.4-8.2build2_amd64.deb"
     },
     {
       "name": "libfl2",
-      "version": "2.6.4-8.2+b4",
+      "version": "2.6.4-8.2build2",
       "architecture": "amd64",
-      "source": "flex (2.6.4-8.2)",
-      "bytes": 84304,
-      "sha256": "sha256:4c6946a46df35fbf044a376f398499205d160d814806e9bec6cc7cc7cb554e77",
-      "url": "https://snapshot.debian.org/file/a015af46b3886affa63e000fc1f66418c38d3bd5",
-      "signed_index_filename": "pool/main/f/flex/libfl2_2.6.4-8.2+b4_amd64.deb",
-      "original_filename": "libfl2_2.6.4-8.2+b4_amd64.deb"
+      "source": "flex",
+      "provides": [],
+      "bytes": 9936,
+      "sha256": "sha256:371d5e805367a12d2473baa20b375da944eca2824db7a9ee7e0ab7c0dfedc986",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/f/flex/libfl2_2.6.4-8.2build2_amd64.deb",
+      "signed_index_filename": "pool/main/f/flex/libfl2_2.6.4-8.2build2_amd64.deb",
+      "original_filename": "libfl2_2.6.4-8.2build2_amd64.deb"
     },
     {
-      "name": "libgcc-14-dev",
-      "version": "14.2.0-19",
+      "name": "libgcc-15-dev",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 2672328,
-      "sha256": "sha256:ca6f2d36d96b19b3eb71405b0b80134d8c89380b02204a2512e5c58ceb090628",
-      "url": "https://snapshot.debian.org/file/9581fae9cbf1bb9b8e9c59405f71259c5bb8524f",
-      "signed_index_filename": "pool/main/g/gcc-14/libgcc-14-dev_14.2.0-19_amd64.deb",
-      "original_filename": "libgcc-14-dev_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [],
+      "bytes": 2866236,
+      "sha256": "sha256:32fa5bde1891f46fd4f422e466c863fb78e834b634e1aa08211c8eea68870af5",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/libgcc-15-dev_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/libgcc-15-dev_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "libgcc-15-dev_15.2.0-16ubuntu1_amd64.deb"
     },
     {
       "name": "libgdbm-compat4t64",
-      "version": "1.24-2",
+      "version": "1.26-1build1",
       "architecture": "amd64",
       "source": "gdbm",
-      "bytes": 50280,
-      "sha256": "sha256:2cbd43cf2dfbf57ff48188b5d79d29cf7ea8f0dedaa61ab0bcc02eceff50ea01",
-      "url": "https://snapshot.debian.org/file/99eade0456a55035ce891d7f85cb620b0dcd7871",
-      "signed_index_filename": "pool/main/g/gdbm/libgdbm-compat4t64_1.24-2_amd64.deb",
-      "original_filename": "libgdbm-compat4t64_1.24-2_amd64.deb"
+      "provides": [
+        "libgdbm-compat4"
+      ],
+      "bytes": 6796,
+      "sha256": "sha256:e9ef750cc8ba426dee52f56aba0150e7e463b2658173bed8c4ca2927eec1c447",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gdbm/libgdbm-compat4t64_1.26-1build1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gdbm/libgdbm-compat4t64_1.26-1build1_amd64.deb",
+      "original_filename": "libgdbm-compat4t64_1.26-1build1_amd64.deb"
     },
     {
       "name": "libgdbm6t64",
-      "version": "1.24-2",
+      "version": "1.26-1build1",
       "architecture": "amd64",
       "source": "gdbm",
-      "bytes": 75176,
-      "sha256": "sha256:e7b42c68c391e278733adb3c1efdacd24d660862bd7bac0efbc10a91e5696dfc",
-      "url": "https://snapshot.debian.org/file/8212065c80c91a05839e26821dc65088f4ffe67d",
-      "signed_index_filename": "pool/main/g/gdbm/libgdbm6t64_1.24-2_amd64.deb",
-      "original_filename": "libgdbm6t64_1.24-2_amd64.deb"
+      "provides": [
+        "libgdbm6"
+      ],
+      "bytes": 36470,
+      "sha256": "sha256:0752eddff4c494d682f433cac2f1d25196f0a405eb8c6b0b10ec46432f6fec71",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gdbm/libgdbm6t64_1.26-1build1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gdbm/libgdbm6t64_1.26-1build1_amd64.deb",
+      "original_filename": "libgdbm6t64_1.26-1build1_amd64.deb"
     },
     {
       "name": "libgnutls30t64",
-      "version": "3.8.9-3+deb13u4",
+      "version": "3.8.12-2ubuntu1.1",
       "architecture": "amd64",
       "source": "gnutls28",
-      "bytes": 1469024,
-      "sha256": "sha256:18a8bdfd91c7e3bcb01719d55a2b56849c7160b34f1f52b1c4fdfdd41bf1352b",
-      "url": "https://snapshot.debian.org/file/72f4c6cf757e4af0acf000271eec501c06f7a97d",
-      "signed_index_filename": "pool/main/g/gnutls28/libgnutls30t64_3.8.9-3+deb13u4_amd64.deb",
-      "original_filename": "libgnutls30t64_3.8.9-3+deb13u4_amd64.deb"
+      "provides": [
+        "libgnutls30"
+      ],
+      "bytes": 1028572,
+      "sha256": "sha256:b08d4e2842cd53dbe1565a46bd11d6f7ecb36bc08b236802ae4da744cae9f691",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gnutls28/libgnutls30t64_3.8.12-2ubuntu1.1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gnutls28/libgnutls30t64_3.8.12-2ubuntu1.1_amd64.deb",
+      "original_filename": "libgnutls30t64_3.8.12-2ubuntu1.1_amd64.deb"
     },
     {
       "name": "libgomp1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 137148,
-      "sha256": "sha256:72b7a1a33c48f3195efeb044111b34ae684b1e640bb6495c832443b798601cd5",
-      "url": "https://snapshot.debian.org/file/af0e867223a0b3568ffa77c27fe172fd90ca1487",
-      "signed_index_filename": "pool/main/g/gcc-14/libgomp1_14.2.0-19_amd64.deb",
-      "original_filename": "libgomp1_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 162278,
+      "sha256": "sha256:add19738c63794d2aa9ac529d3b8aebe2e88980faecb6c1c59f07aefd6c3c314",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libgomp1_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libgomp1_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libgomp1_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libgprofng0",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 807764,
-      "sha256": "sha256:0d36d0bde85c467ac6735dded08e19dd30ae1369e3908b9eb48ccc0d6ff66648",
-      "url": "https://snapshot.debian.org/file/e2b9ac2d0ea0bb8e1bee2418aba1c592f9c7d5ba",
-      "signed_index_filename": "pool/main/b/binutils/libgprofng0_2.44-3_amd64.deb",
-      "original_filename": "libgprofng0_2.44-3_amd64.deb"
+      "provides": [],
+      "bytes": 897584,
+      "sha256": "sha256:6b066ab912300b2c6a965a9a8045da45c237a52b76c2c11d8f2ceaf7aabfacbb",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/libgprofng0_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/libgprofng0_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "libgprofng0_2.46-3ubuntu2_amd64.deb"
     },
     {
       "name": "libgssapi-krb5-2",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64",
       "source": "krb5",
-      "bytes": 138356,
-      "sha256": "sha256:30847c1fde4240567d7ed3aeab4f655dd591203758b857e85e824045aae70299",
-      "url": "https://snapshot.debian.org/file/ddecd0f8bcc988780e6e7811c9c25e68e776b386",
-      "signed_index_filename": "pool/main/k/krb5/libgssapi-krb5-2_1.21.3-5+deb13u1_amd64.deb",
-      "original_filename": "libgssapi-krb5-2_1.21.3-5+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 146908,
+      "sha256": "sha256:d156dd940bff6dec8b6880cd0da4d515398d03d7b2e8b3163a935e701f80aa27",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/k/krb5/libgssapi-krb5-2_1.22.1-2ubuntu4.1_amd64.deb",
+      "signed_index_filename": "pool/main/k/krb5/libgssapi-krb5-2_1.22.1-2ubuntu4.1_amd64.deb",
+      "original_filename": "libgssapi-krb5-2_1.22.1-2ubuntu4.1_amd64.deb"
+    },
+    {
+      "name": "libhogweed6t64",
+      "version": "3.10.2-1",
+      "architecture": "amd64",
+      "source": "nettle",
+      "provides": [
+        "libhogweed6"
+      ],
+      "bytes": 200902,
+      "sha256": "sha256:1c8c808ab24ff3018ac886e3f311edee0f2d4d97d12d3908be52343e89807046",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/n/nettle/libhogweed6t64_3.10.2-1_amd64.deb",
+      "signed_index_filename": "pool/main/n/nettle/libhogweed6t64_3.10.2-1_amd64.deb",
+      "original_filename": "libhogweed6t64_3.10.2-1_amd64.deb"
     },
     {
       "name": "libhwasan0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 1487768,
-      "sha256": "sha256:2cdaf797cad8ac30a964ab081370682dd065ae1b0305a0be9d8e0e14cd0657d7",
-      "url": "https://snapshot.debian.org/file/9f565e9b731dcf084216fa6ed867cc53c2a820ed",
-      "signed_index_filename": "pool/main/g/gcc-14/libhwasan0_14.2.0-19_amd64.deb",
-      "original_filename": "libhwasan0_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 1731164,
+      "sha256": "sha256:6bd25c936289463c6472290d3b4377edf8dd4f5e3a07f356fb0adf2de04a8055",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libhwasan0_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libhwasan0_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libhwasan0_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libidn2-0",
-      "version": "2.3.8-2",
+      "version": "2.3.8-4build1",
       "architecture": "amd64",
       "source": "libidn2",
-      "bytes": 109096,
-      "sha256": "sha256:90b039bcdc4578f8e1c4935adf8dbb525e36a164deefdbbb8c45bac347d48278",
-      "url": "https://snapshot.debian.org/file/3c7a11b95bf17674f57763834134ebd4214f87ff",
-      "signed_index_filename": "pool/main/libi/libidn2/libidn2-0_2.3.8-2_amd64.deb",
-      "original_filename": "libidn2-0_2.3.8-2_amd64.deb"
+      "provides": [],
+      "bytes": 67564,
+      "sha256": "sha256:92bdac0f443a648859d06dee3defb9c96864fd76df6cfe617ca70bb261344767",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libi/libidn2/libidn2-0_2.3.8-4build1_amd64.deb",
+      "signed_index_filename": "pool/main/libi/libidn2/libidn2-0_2.3.8-4build1_amd64.deb",
+      "original_filename": "libidn2-0_2.3.8-4build1_amd64.deb"
     },
     {
       "name": "libisl23",
-      "version": "0.27-1",
+      "version": "0.27-1build1",
       "architecture": "amd64",
       "source": "isl",
-      "bytes": 659152,
-      "sha256": "sha256:ac8518042e81c00de1effb72bba7e88ac4ecd488f7ea8b9e3ebc63159cb53b35",
-      "url": "https://snapshot.debian.org/file/1d47b6af368facc2d560a7eaa2f827aea5671aba",
-      "signed_index_filename": "pool/main/i/isl/libisl23_0.27-1_amd64.deb",
-      "original_filename": "libisl23_0.27-1_amd64.deb"
+      "provides": [],
+      "bytes": 690670,
+      "sha256": "sha256:02ea5de2ab6ddba978606ad58647bf6371ea68c0ed63aa5d6d0d3b8c1fe77ea3",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/i/isl/libisl23_0.27-1build1_amd64.deb",
+      "signed_index_filename": "pool/main/i/isl/libisl23_0.27-1build1_amd64.deb",
+      "original_filename": "libisl23_0.27-1build1_amd64.deb"
     },
     {
       "name": "libitm1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 25956,
-      "sha256": "sha256:febdb3c528cde1a3abe952e17a1d3cfa7ccaca5b6f506d983d34385dad199490",
-      "url": "https://snapshot.debian.org/file/fa3386e16d30fbd33004c03a0a8e3ffc205f4cc3",
-      "signed_index_filename": "pool/main/g/gcc-14/libitm1_14.2.0-19_amd64.deb",
-      "original_filename": "libitm1_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 30036,
+      "sha256": "sha256:ef841c269b5e9f324e38b1069f712a13c29237051f037847d1de79441dc3a9a2",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libitm1_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libitm1_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libitm1_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libjansson4",
-      "version": "2.14-2+b3",
+      "version": "2.14-2build4",
       "architecture": "amd64",
-      "source": "jansson (2.14-2)",
-      "bytes": 39792,
-      "sha256": "sha256:60707a62fe6c1228c3389b12a13ca4efd76defc5532473e547a29e99cf7d2a6e",
-      "url": "https://snapshot.debian.org/file/863b42d49fe03ddab657301ee6c8f4a066b3bcdf",
-      "signed_index_filename": "pool/main/j/jansson/libjansson4_2.14-2+b3_amd64.deb",
-      "original_filename": "libjansson4_2.14-2+b3_amd64.deb"
+      "source": "jansson",
+      "provides": [],
+      "bytes": 33250,
+      "sha256": "sha256:1dc986ac3cf112384919d1a339a952e8a86bede9890a4489c016fdc266a036ca",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/j/jansson/libjansson4_2.14-2build4_amd64.deb",
+      "signed_index_filename": "pool/main/j/jansson/libjansson4_2.14-2build4_amd64.deb",
+      "original_filename": "libjansson4_2.14-2build4_amd64.deb"
     },
     {
       "name": "libjsoncpp26",
-      "version": "1.9.6-3",
+      "version": "1.9.6-5",
       "architecture": "amd64",
       "source": "libjsoncpp",
-      "bytes": 81684,
-      "sha256": "sha256:fd0b75839fe7b1a08df49e4203b1fb042df4f7d982db8d91c1fd7bdbcd4b1460",
-      "url": "https://snapshot.debian.org/file/6ad049c35173d62b6d4d57915c8ffcbeb1cc30a4",
-      "signed_index_filename": "pool/main/libj/libjsoncpp/libjsoncpp26_1.9.6-3_amd64.deb",
-      "original_filename": "libjsoncpp26_1.9.6-3_amd64.deb"
+      "provides": [],
+      "bytes": 84026,
+      "sha256": "sha256:2b42b79a81f9407d0ae9650541dca2e416b76b6ad9f7794737bac8c6d6f56823",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libj/libjsoncpp/libjsoncpp26_1.9.6-5_amd64.deb",
+      "signed_index_filename": "pool/main/libj/libjsoncpp/libjsoncpp26_1.9.6-5_amd64.deb",
+      "original_filename": "libjsoncpp26_1.9.6-5_amd64.deb"
     },
     {
       "name": "libk5crypto3",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64",
       "source": "krb5",
-      "bytes": 81152,
-      "sha256": "sha256:7da07ee674b47f1f0be7cc89317c25310086a1f1761217d0f72e6ae2c5a69b84",
-      "url": "https://snapshot.debian.org/file/59b80ae0af88c085973d19dd8e321815455e70e6",
-      "signed_index_filename": "pool/main/k/krb5/libk5crypto3_1.21.3-5+deb13u1_amd64.deb",
-      "original_filename": "libk5crypto3_1.21.3-5+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 81998,
+      "sha256": "sha256:8e99ef104a6bf49bea708747fdf4c28eb4fcebd6dba9e55ecfa919211eb5ab75",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/k/krb5/libk5crypto3_1.22.1-2ubuntu4.1_amd64.deb",
+      "signed_index_filename": "pool/main/k/krb5/libk5crypto3_1.22.1-2ubuntu4.1_amd64.deb",
+      "original_filename": "libk5crypto3_1.22.1-2ubuntu4.1_amd64.deb"
     },
     {
       "name": "libkeyutils1",
-      "version": "1.6.3-6",
+      "version": "1.6.3-6ubuntu3",
       "architecture": "amd64",
       "source": "keyutils",
-      "bytes": 9456,
-      "sha256": "sha256:0b11ad17be0300b63ad4eeb4c6450fed24d34b7b740f23e5363dcb29ee6d5eba",
-      "url": "https://snapshot.debian.org/file/510fbc305d8dc86f0279c13f77fa06c4c1a6c75f",
-      "signed_index_filename": "pool/main/k/keyutils/libkeyutils1_1.6.3-6_amd64.deb",
-      "original_filename": "libkeyutils1_1.6.3-6_amd64.deb"
+      "provides": [],
+      "bytes": 10634,
+      "sha256": "sha256:ea7d3cc642ffe2459c35a85c894f80e92499b9eba13bdcb225e0aa751c0970be",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/k/keyutils/libkeyutils1_1.6.3-6ubuntu3_amd64.deb",
+      "signed_index_filename": "pool/main/k/keyutils/libkeyutils1_1.6.3-6ubuntu3_amd64.deb",
+      "original_filename": "libkeyutils1_1.6.3-6ubuntu3_amd64.deb"
     },
     {
       "name": "libkrb5-3",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64",
       "source": "krb5",
-      "bytes": 326056,
-      "sha256": "sha256:47d71d6a7f2e59b9bae5f89602397594805113b95889ad18fa703cd53abafc97",
-      "url": "https://snapshot.debian.org/file/53d94056269d541890f7e1bc61b4face03061af6",
-      "signed_index_filename": "pool/main/k/krb5/libkrb5-3_1.21.3-5+deb13u1_amd64.deb",
-      "original_filename": "libkrb5-3_1.21.3-5+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 360714,
+      "sha256": "sha256:54612a2019863c44d80218f40d40670c3684108f4b2a760aae644ab68457e239",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/k/krb5/libkrb5-3_1.22.1-2ubuntu4.1_amd64.deb",
+      "signed_index_filename": "pool/main/k/krb5/libkrb5-3_1.22.1-2ubuntu4.1_amd64.deb",
+      "original_filename": "libkrb5-3_1.22.1-2ubuntu4.1_amd64.deb"
     },
     {
       "name": "libkrb5support0",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64",
       "source": "krb5",
-      "bytes": 33124,
-      "sha256": "sha256:3a0acd8b37955c0e102c756b52c97df2a31f67b96453c35dab70df218d309117",
-      "url": "https://snapshot.debian.org/file/fdcbf424c12036172b67ed2d13d14fa441fb3736",
-      "signed_index_filename": "pool/main/k/krb5/libkrb5support0_1.21.3-5+deb13u1_amd64.deb",
-      "original_filename": "libkrb5support0_1.21.3-5+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 33546,
+      "sha256": "sha256:127d735efece139dfb7109ac3709da7eb8923bef090c20a10dbaf4c4fa45001d",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/k/krb5/libkrb5support0_1.22.1-2ubuntu4.1_amd64.deb",
+      "signed_index_filename": "pool/main/k/krb5/libkrb5support0_1.22.1-2ubuntu4.1_amd64.deb",
+      "original_filename": "libkrb5support0_1.22.1-2ubuntu4.1_amd64.deb"
+    },
+    {
+      "name": "libldap-common",
+      "version": "2.6.10+dfsg-1ubuntu5",
+      "architecture": "all",
+      "source": "openldap",
+      "provides": [],
+      "bytes": 36036,
+      "sha256": "sha256:919b209f5040c1dca1d9c3912521e4bc476028c2e16905ab09347004a599a722",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/o/openldap/libldap-common_2.6.10%2bdfsg-1ubuntu5_all.deb",
+      "signed_index_filename": "pool/main/o/openldap/libldap-common_2.6.10+dfsg-1ubuntu5_all.deb",
+      "original_filename": "libldap-common_2.6.10+dfsg-1ubuntu5_all.deb"
     },
     {
       "name": "libldap2",
-      "version": "2.6.10+dfsg-1",
+      "version": "2.6.10+dfsg-1ubuntu5",
       "architecture": "amd64",
       "source": "openldap",
-      "bytes": 193576,
-      "sha256": "sha256:60069e4a550ca890113fa89d3001417781b18e146ec5d637d31e368dec9909bd",
-      "url": "https://snapshot.debian.org/file/156554a5a8064d450c2103819c5e1901f2482ef9",
-      "signed_index_filename": "pool/main/o/openldap/libldap2_2.6.10+dfsg-1_amd64.deb",
-      "original_filename": "libldap2_2.6.10+dfsg-1_amd64.deb"
+      "provides": [],
+      "bytes": 204284,
+      "sha256": "sha256:8d3a361e8655a0ff4a390243059949fa6f22d42d0e266f58b57c124eb21d2993",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/o/openldap/libldap2_2.6.10%2bdfsg-1ubuntu5_amd64.deb",
+      "signed_index_filename": "pool/main/o/openldap/libldap2_2.6.10+dfsg-1ubuntu5_amd64.deb",
+      "original_filename": "libldap2_2.6.10+dfsg-1ubuntu5_amd64.deb"
     },
     {
       "name": "liblsan0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 1204164,
-      "sha256": "sha256:a0df07da76287a45e665d584363dc2a6a1c4e240aee41b8bbc0f67cdff97cd68",
-      "url": "https://snapshot.debian.org/file/aec3197f6bcf7e2291d03ec699d088f590a33f83",
-      "signed_index_filename": "pool/main/g/gcc-14/liblsan0_14.2.0-19_amd64.deb",
-      "original_filename": "liblsan0_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 1394078,
+      "sha256": "sha256:c90895d3b6cd164fcb54def68c7dff74419f869c837fa607e3f54c1a0e742263",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/liblsan0_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/liblsan0_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "liblsan0_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libmagic-mgc",
-      "version": "1:5.46-5",
+      "version": "1:5.46-5build2",
       "architecture": "amd64",
       "source": "file",
-      "bytes": 337800,
-      "sha256": "sha256:1368da7c4c7dd10fb2f9ee3ed8a70801650c0c1d249a4076af15e2ddfbb14b46",
-      "url": "https://snapshot.debian.org/file/893ce13de17a5f241dff5ac9fd79a5a92e41ced1",
-      "signed_index_filename": "pool/main/f/file/libmagic-mgc_5.46-5_amd64.deb",
-      "original_filename": "libmagic-mgc_1%3a5.46-5_amd64.deb"
+      "provides": [],
+      "bytes": 336574,
+      "sha256": "sha256:3264ec3ed617abec65c55f2e165cf78f8c9dd006859faf0d863a8bc6095a67fd",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/f/file/libmagic-mgc_5.46-5build2_amd64.deb",
+      "signed_index_filename": "pool/main/f/file/libmagic-mgc_5.46-5build2_amd64.deb",
+      "original_filename": "libmagic-mgc_1%3a5.46-5build2_amd64.deb"
     },
     {
       "name": "libmagic1t64",
-      "version": "1:5.46-5",
+      "version": "1:5.46-5build2",
       "architecture": "amd64",
       "source": "file",
-      "bytes": 109312,
-      "sha256": "sha256:53f653873216b135570b42c423ea93825c008ac464780b4578e80ee424237a4e",
-      "url": "https://snapshot.debian.org/file/9cc6a691e8acacc7ab1f6ebeac2e9da3545659a4",
-      "signed_index_filename": "pool/main/f/file/libmagic1t64_5.46-5_amd64.deb",
-      "original_filename": "libmagic1t64_1%3a5.46-5_amd64.deb"
+      "provides": [
+        "libmagic1"
+      ],
+      "bytes": 90760,
+      "sha256": "sha256:855e4f4a543789a427ad9aef77a31fbf99aebdd33576caa467e67a4301cd2d20",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/f/file/libmagic1t64_5.46-5build2_amd64.deb",
+      "signed_index_filename": "pool/main/f/file/libmagic1t64_5.46-5build2_amd64.deb",
+      "original_filename": "libmagic1t64_1%3a5.46-5build2_amd64.deb"
     },
     {
       "name": "libmpc3",
-      "version": "1.3.1-1+b3",
+      "version": "1.3.1-3",
       "architecture": "amd64",
-      "source": "mpclib3 (1.3.1-1)",
-      "bytes": 52244,
-      "sha256": "sha256:2af0a5c128e03694a41c0b011bd8a958b7297436cdb3a15ddad7866dae8c300b",
-      "url": "https://snapshot.debian.org/file/270987527962db11968d1d8bf2f50f5c4522b3af",
-      "signed_index_filename": "pool/main/m/mpclib3/libmpc3_1.3.1-1+b3_amd64.deb",
-      "original_filename": "libmpc3_1.3.1-1+b3_amd64.deb"
+      "source": "mpclib3",
+      "provides": [],
+      "bytes": 54628,
+      "sha256": "sha256:a95c75b486f26fe8b140a632fd9e2883b7e2efc21f7586e155d27d2d2ff0ddc0",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/m/mpclib3/libmpc3_1.3.1-3_amd64.deb",
+      "signed_index_filename": "pool/main/m/mpclib3/libmpc3_1.3.1-3_amd64.deb",
+      "original_filename": "libmpc3_1.3.1-3_amd64.deb"
     },
     {
       "name": "libmpfr6",
-      "version": "4.2.2-1",
+      "version": "4.2.2-3",
       "architecture": "amd64",
       "source": "mpfr4",
-      "bytes": 729320,
-      "sha256": "sha256:75dddce11dabc7fc543712c33dc27b7f2ee66a111763eb5eac654d010b42cd92",
-      "url": "https://snapshot.debian.org/file/2390204ccaf310cea4f55ffbcd223d403c7bf0ac",
-      "signed_index_filename": "pool/main/m/mpfr4/libmpfr6_4.2.2-1_amd64.deb",
-      "original_filename": "libmpfr6_4.2.2-1_amd64.deb"
+      "provides": [],
+      "bytes": 361268,
+      "sha256": "sha256:74defa71b7f81d66b103afccfce750ad356976696b40c96c846ddc956fcfe937",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/m/mpfr4/libmpfr6_4.2.2-3_amd64.deb",
+      "signed_index_filename": "pool/main/m/mpfr4/libmpfr6_4.2.2-3_amd64.deb",
+      "original_filename": "libmpfr6_4.2.2-3_amd64.deb"
     },
     {
-      "name": "libncursesw6",
-      "version": "6.5+20250216-2",
+      "name": "libnettle8t64",
+      "version": "3.10.2-1",
       "architecture": "amd64",
-      "source": "ncurses",
-      "bytes": 135484,
-      "sha256": "sha256:47baa2e11579583654583a066b69bd5a5d2f22423081f707ed6c0c3ba6d538b7",
-      "url": "https://snapshot.debian.org/file/9e4d02ea5bb9018fff66731a7772086ac2333d7f",
-      "signed_index_filename": "pool/main/n/ncurses/libncursesw6_6.5+20250216-2_amd64.deb",
-      "original_filename": "libncursesw6_6.5+20250216-2_amd64.deb"
+      "source": "nettle",
+      "provides": [
+        "libnettle8"
+      ],
+      "bytes": 185378,
+      "sha256": "sha256:83a2a924c11759a2ed6e6f98f456d28e1b026974ce9e6e7ef12c9ac43b2d543e",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/n/nettle/libnettle8t64_3.10.2-1_amd64.deb",
+      "signed_index_filename": "pool/main/n/nettle/libnettle8t64_3.10.2-1_amd64.deb",
+      "original_filename": "libnettle8t64_3.10.2-1_amd64.deb"
     },
     {
       "name": "libnghttp2-14",
-      "version": "1.64.0-1.1+deb13u1",
+      "version": "1.68.0-2ubuntu0.2",
       "architecture": "amd64",
       "source": "nghttp2",
-      "bytes": 76188,
-      "sha256": "sha256:896cb217537c09251fb909b8541349010ac279d802d871e98c06a62a2c67ce2c",
-      "url": "https://snapshot.debian.org/file/5e221d7a3f04f19acb50ae187d26aa7bbcf0d924",
-      "signed_index_filename": "pool/main/n/nghttp2/libnghttp2-14_1.64.0-1.1+deb13u1_amd64.deb",
-      "original_filename": "libnghttp2-14_1.64.0-1.1+deb13u1_amd64.deb"
-    },
-    {
-      "name": "libnghttp3-9",
-      "version": "1.8.0-1",
-      "architecture": "amd64",
-      "source": "nghttp3",
-      "bytes": 67656,
-      "sha256": "sha256:388e4c33b72829cbf0d098afdc8539fa5ba7458eddb077f5538fdb4d5538716b",
-      "url": "https://snapshot.debian.org/file/ec2a18da55b53e48472fc88c9893b0c574d4fc3b",
-      "signed_index_filename": "pool/main/n/nghttp3/libnghttp3-9_1.8.0-1_amd64.deb",
-      "original_filename": "libnghttp3-9_1.8.0-1_amd64.deb"
-    },
-    {
-      "name": "libngtcp2-16",
-      "version": "1.11.0-1+deb13u1",
-      "architecture": "amd64",
-      "source": "ngtcp2",
-      "bytes": 131904,
-      "sha256": "sha256:627eec81ebbd48c4e6091f5cd9dc5070b792b7075000eed60ab08c7daa961caf",
-      "url": "https://snapshot.debian.org/file/b75b9fa17e2bac433138f8253172c92e2597cd04",
-      "signed_index_filename": "pool/main/n/ngtcp2/libngtcp2-16_1.11.0-1+deb13u1_amd64.deb",
-      "original_filename": "libngtcp2-16_1.11.0-1+deb13u1_amd64.deb"
-    },
-    {
-      "name": "libngtcp2-crypto-gnutls8",
-      "version": "1.11.0-1+deb13u1",
-      "architecture": "amd64",
-      "source": "ngtcp2",
-      "bytes": 29524,
-      "sha256": "sha256:2a7f109c0c4db6a800e4661c5e5e34e1f1f83c8162482276183d1ada9da7c96c",
-      "url": "https://snapshot.debian.org/file/642615b7c2c977036458b9e257947cc298d9b175",
-      "signed_index_filename": "pool/main/n/ngtcp2/libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb",
-      "original_filename": "libngtcp2-crypto-gnutls8_1.11.0-1+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 71038,
+      "sha256": "sha256:9c92ca4435998b7981cf81f957177b71079563b022c282a4b8b7829113a5d08e",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/n/nghttp2/libnghttp2-14_1.68.0-2ubuntu0.2_amd64.deb",
+      "signed_index_filename": "pool/main/n/nghttp2/libnghttp2-14_1.68.0-2ubuntu0.2_amd64.deb",
+      "original_filename": "libnghttp2-14_1.68.0-2ubuntu0.2_amd64.deb"
     },
     {
       "name": "libp11-kit0",
-      "version": "0.25.5-3",
+      "version": "0.26.2-2",
       "architecture": "amd64",
       "source": "p11-kit",
-      "bytes": 425240,
-      "sha256": "sha256:784bf2063e166c8bc851a32623b74ebd85c499043a9d57c5bbd64fa63447f45a",
-      "url": "https://snapshot.debian.org/file/b04bc908531c41504c4197e2e1dc4fca6e820b4e",
-      "signed_index_filename": "pool/main/p/p11-kit/libp11-kit0_0.25.5-3_amd64.deb",
-      "original_filename": "libp11-kit0_0.25.5-3_amd64.deb"
+      "provides": [],
+      "bytes": 312508,
+      "sha256": "sha256:e70d3422e24b267293215134458f340944bf10e92b27147594c69a7dd2823089",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/p11-kit/libp11-kit0_0.26.2-2_amd64.deb",
+      "signed_index_filename": "pool/main/p/p11-kit/libp11-kit0_0.26.2-2_amd64.deb",
+      "original_filename": "libp11-kit0_0.26.2-2_amd64.deb"
     },
     {
       "name": "libpcre2-16-0",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64",
       "source": "pcre2",
-      "bytes": 281748,
-      "sha256": "sha256:e25b12fcd1f62185962a81499388fb9c25a7614b9513b6017489275bc7011a51",
-      "url": "https://snapshot.debian.org/file/450c7440f55980b61ad87b0cce559460d134e590",
-      "signed_index_filename": "pool/updates/main/p/pcre2/libpcre2-16-0_10.46-1~deb13u3_amd64.deb",
-      "original_filename": "libpcre2-16-0_10.46-1~deb13u3_amd64.deb"
+      "provides": [],
+      "bytes": 241218,
+      "sha256": "sha256:4721be3dde02bdf0078d26f89902d3b8c70c53827ea6d9c0bb79ef6ca96b5d89",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/pcre2/libpcre2-16-0_10.46-1ubuntu0.1_amd64.deb",
+      "signed_index_filename": "pool/main/p/pcre2/libpcre2-16-0_10.46-1ubuntu0.1_amd64.deb",
+      "original_filename": "libpcre2-16-0_10.46-1ubuntu0.1_amd64.deb"
     },
     {
       "name": "libpcre2-32-0",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64",
       "source": "pcre2",
-      "bytes": 268704,
-      "sha256": "sha256:d6095c7eebb3e783243ec9784b9b6774434aa5c16aca8f179483215fadb4313c",
-      "url": "https://snapshot.debian.org/file/95dfc5fab8cbd3dbca2f8ebb973a8e8b2bd08c1a",
-      "signed_index_filename": "pool/updates/main/p/pcre2/libpcre2-32-0_10.46-1~deb13u3_amd64.deb",
-      "original_filename": "libpcre2-32-0_10.46-1~deb13u3_amd64.deb"
+      "provides": [],
+      "bytes": 227866,
+      "sha256": "sha256:1950fc78397f83b1edbe5676da45973ee4471d46d1e1f219179d03cca4edbb8c",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/pcre2/libpcre2-32-0_10.46-1ubuntu0.1_amd64.deb",
+      "signed_index_filename": "pool/main/p/pcre2/libpcre2-32-0_10.46-1ubuntu0.1_amd64.deb",
+      "original_filename": "libpcre2-32-0_10.46-1ubuntu0.1_amd64.deb"
     },
     {
       "name": "libpcre2-dev",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64",
       "source": "pcre2",
-      "bytes": 851360,
-      "sha256": "sha256:6740621a0062e4b4cdeaa12a51f03ed0a3de0a04b949c8fa6a92c5f4c3c6b127",
-      "url": "https://snapshot.debian.org/file/392ebc7f623c49f3b7d1a9246e93c0cd87035e91",
-      "signed_index_filename": "pool/updates/main/p/pcre2/libpcre2-dev_10.46-1~deb13u3_amd64.deb",
-      "original_filename": "libpcre2-dev_10.46-1~deb13u3_amd64.deb"
+      "provides": [],
+      "bytes": 824900,
+      "sha256": "sha256:620917f311929429e1b448af69d49b4f009ef52f7c2a14c352b9fe916f17206a",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/pcre2/libpcre2-dev_10.46-1ubuntu0.1_amd64.deb",
+      "signed_index_filename": "pool/main/p/pcre2/libpcre2-dev_10.46-1ubuntu0.1_amd64.deb",
+      "original_filename": "libpcre2-dev_10.46-1ubuntu0.1_amd64.deb"
     },
     {
       "name": "libpcre2-posix3",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64",
       "source": "pcre2",
-      "bytes": 64104,
-      "sha256": "sha256:4a7f75f6f3b7e67a9a7f1dcdfca6377db6564057bac2a225cbd0583fe878f7df",
-      "url": "https://snapshot.debian.org/file/3b9121b540bb79c6acf3564f91914b114cd6511f",
-      "signed_index_filename": "pool/updates/main/p/pcre2/libpcre2-posix3_10.46-1~deb13u3_amd64.deb",
-      "original_filename": "libpcre2-posix3_10.46-1~deb13u3_amd64.deb"
+      "provides": [],
+      "bytes": 7182,
+      "sha256": "sha256:44605ea665673a359927d014f4a027c50fe6472af8bc956bd1b1c43ddc07a1cd",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/pcre2/libpcre2-posix3_10.46-1ubuntu0.1_amd64.deb",
+      "signed_index_filename": "pool/main/p/pcre2/libpcre2-posix3_10.46-1ubuntu0.1_amd64.deb",
+      "original_filename": "libpcre2-posix3_10.46-1ubuntu0.1_amd64.deb"
     },
     {
       "name": "libperl5.40",
-      "version": "5.40.1-6+deb13u1",
+      "version": "5.40.1-7ubuntu0.4",
       "architecture": "amd64",
       "source": "perl",
-      "bytes": 4325996,
-      "sha256": "sha256:e44777ff47ad248d1debd57e1f96ab5e89061a341008ae39880ba3b5fc15f273",
-      "url": "https://snapshot.debian.org/file/af4cd0adb0e67e6e30e04a39ff617d94cc05fc77",
-      "signed_index_filename": "pool/main/p/perl/libperl5.40_5.40.1-6+deb13u1_amd64.deb",
-      "original_filename": "libperl5.40_5.40.1-6+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 4888356,
+      "sha256": "sha256:90f8eaff943d093fd62036d60aa3d57d6a8bf9836d620e675b0a71be80124d86",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/perl/libperl5.40_5.40.1-7ubuntu0.4_amd64.deb",
+      "signed_index_filename": "pool/main/p/perl/libperl5.40_5.40.1-7ubuntu0.4_amd64.deb",
+      "original_filename": "libperl5.40_5.40.1-7ubuntu0.4_amd64.deb"
     },
     {
-      "name": "libpkgconf3",
-      "version": "1.8.1-4",
+      "name": "libpkgconf7",
+      "version": "2.5.1-4",
       "architecture": "amd64",
       "source": "pkgconf",
-      "bytes": 36436,
-      "sha256": "sha256:85087cd04e57fd4ab7d6e816d348c335047823ab60c78878336b74f07b352ca1",
-      "url": "https://snapshot.debian.org/file/2f2c7dbb9a6ab04a149b44daf47a719f0715fa71",
-      "signed_index_filename": "pool/main/p/pkgconf/libpkgconf3_1.8.1-4_amd64.deb",
-      "original_filename": "libpkgconf3_1.8.1-4_amd64.deb"
-    },
-    {
-      "name": "libproc2-0",
-      "version": "2:4.0.4-9",
-      "architecture": "amd64",
-      "source": "procps",
-      "bytes": 65596,
-      "sha256": "sha256:c9d61caab1b2ddfc3f17edb95be31b9809fcb2daf27d853dff615bc4ebd08b4b",
-      "url": "https://snapshot.debian.org/file/023abaa2f21ffba84247a595f46ccfd057547582",
-      "signed_index_filename": "pool/main/p/procps/libproc2-0_4.0.4-9_amd64.deb",
-      "original_filename": "libproc2-0_2%3a4.0.4-9_amd64.deb"
+      "provides": [],
+      "bytes": 38796,
+      "sha256": "sha256:353f622f6432a3d65bedd3c23e0af98c2c438650b497b355772a56a05ebf7dd0",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/pkgconf/libpkgconf7_2.5.1-4_amd64.deb",
+      "signed_index_filename": "pool/main/p/pkgconf/libpkgconf7_2.5.1-4_amd64.deb",
+      "original_filename": "libpkgconf7_2.5.1-4_amd64.deb"
     },
     {
       "name": "libpsl5t64",
-      "version": "0.21.2-1.1+b1",
+      "version": "0.21.2-1.1build2",
       "architecture": "amd64",
-      "source": "libpsl (0.21.2-1.1)",
-      "bytes": 57188,
-      "sha256": "sha256:59d42bb1f9ebc0d1776fe616efb08a7a8568b05982e00f70b03c63863db768ab",
-      "url": "https://snapshot.debian.org/file/721d9692ffd65ded56bf4de880f199ec188aa04f",
-      "signed_index_filename": "pool/main/libp/libpsl/libpsl5t64_0.21.2-1.1+b1_amd64.deb",
-      "original_filename": "libpsl5t64_0.21.2-1.1+b1_amd64.deb"
+      "source": "libpsl",
+      "provides": [
+        "libpsl5"
+      ],
+      "bytes": 59510,
+      "sha256": "sha256:1ae62705714f660ecdfd70273fce5b226b6cb7b9fe53776531799093edc99774",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libp/libpsl/libpsl5t64_0.21.2-1.1build2_amd64.deb",
+      "signed_index_filename": "pool/main/libp/libpsl/libpsl5t64_0.21.2-1.1build2_amd64.deb",
+      "original_filename": "libpsl5t64_0.21.2-1.1build2_amd64.deb"
     },
     {
       "name": "libpython3-stdlib",
-      "version": "3.13.5-1",
+      "version": "3.14.3-0ubuntu2",
       "architecture": "amd64",
       "source": "python3-defaults",
-      "bytes": 10180,
-      "sha256": "sha256:7e142ed64a81ccdd39714f213467bd365736ef341adb2be11be981f638b9175f",
-      "url": "https://snapshot.debian.org/file/ee2d3c4d8cec0f62aff45a3414d1d4eda120b3c4",
-      "signed_index_filename": "pool/main/p/python3-defaults/libpython3-stdlib_3.13.5-1_amd64.deb",
-      "original_filename": "libpython3-stdlib_3.13.5-1_amd64.deb"
+      "provides": [],
+      "bytes": 8476,
+      "sha256": "sha256:75d0c4c28732f8e08d5da25a47676dbe923e4b15a8f7a77110ab370325889df5",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/python3-defaults/libpython3-stdlib_3.14.3-0ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/p/python3-defaults/libpython3-stdlib_3.14.3-0ubuntu2_amd64.deb",
+      "original_filename": "libpython3-stdlib_3.14.3-0ubuntu2_amd64.deb"
     },
     {
-      "name": "libpython3.13-minimal",
-      "version": "3.13.5-2+deb13u5",
+      "name": "libpython3.14-minimal",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64",
-      "source": "python3.13",
-      "bytes": 863168,
-      "sha256": "sha256:a4aa6a9a8c77f87bfe545e1d14ec42c001d189ace90e3aa75deec882b39dee49",
-      "url": "https://snapshot.debian.org/file/f79e62140e3c4334d077864ff57ca16f0ccd2823",
-      "signed_index_filename": "pool/main/p/python3.13/libpython3.13-minimal_3.13.5-2+deb13u5_amd64.deb",
-      "original_filename": "libpython3.13-minimal_3.13.5-2+deb13u5_amd64.deb"
+      "source": "python3.14",
+      "provides": [],
+      "bytes": 916446,
+      "sha256": "sha256:fac6f0728cf9490a7a698e6b343e4140283e92355b060193c04f5770a666df8a",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/python3.14/libpython3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb",
+      "signed_index_filename": "pool/main/p/python3.14/libpython3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb",
+      "original_filename": "libpython3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb"
     },
     {
-      "name": "libpython3.13-stdlib",
-      "version": "3.13.5-2+deb13u5",
+      "name": "libpython3.14-stdlib",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64",
-      "source": "python3.13",
-      "bytes": 1958624,
-      "sha256": "sha256:db161322a3481d2c0c3b9a3b9a03c3ab0e2b1718f54b88755fb4a3f939165b84",
-      "url": "https://snapshot.debian.org/file/c8d9cc73aab111fac7dc1b26c6e2ffda7af08f04",
-      "signed_index_filename": "pool/main/p/python3.13/libpython3.13-stdlib_3.13.5-2+deb13u5_amd64.deb",
-      "original_filename": "libpython3.13-stdlib_3.13.5-2+deb13u5_amd64.deb"
+      "source": "python3.14",
+      "provides": [],
+      "bytes": 2415042,
+      "sha256": "sha256:3c267ef0f902f763c3615cbf28dd6fe91d2e4f603075d7f03db99f8d4eb66f46",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/python3.14/libpython3.14-stdlib_3.14.4-1ubuntu0.2_amd64.deb",
+      "signed_index_filename": "pool/main/p/python3.14/libpython3.14-stdlib_3.14.4-1ubuntu0.2_amd64.deb",
+      "original_filename": "libpython3.14-stdlib_3.14.4-1ubuntu0.2_amd64.deb"
     },
     {
       "name": "libquadmath0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 145068,
-      "sha256": "sha256:f5b51cf0ece3ec3bb7494d0cdbff3ce715ae00cfb2b6ed787f7db91319d64a7b",
-      "url": "https://snapshot.debian.org/file/71836091317421d399f7961093c95f4a1861ba92",
-      "signed_index_filename": "pool/main/g/gcc-14/libquadmath0_14.2.0-19_amd64.deb",
-      "original_filename": "libquadmath0_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 155450,
+      "sha256": "sha256:420e777fef436f397a85ddedde53fbb44f92c7ca8e87d581f9d86573859e1aa4",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libquadmath0_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libquadmath0_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libquadmath0_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libreadline8t64",
-      "version": "8.2-6",
+      "version": "8.3-4",
       "architecture": "amd64",
       "source": "readline",
-      "bytes": 168832,
-      "sha256": "sha256:eeadf2b5e755c9f183883feea2d9b5b28560284275d5f54d3e55d0923b1d0967",
-      "url": "https://snapshot.debian.org/file/b094813d4ea39997a3a798b356961ab080b31428",
-      "signed_index_filename": "pool/main/r/readline/libreadline8t64_8.2-6_amd64.deb",
-      "original_filename": "libreadline8t64_8.2-6_amd64.deb"
+      "provides": [
+        "libreadline8"
+      ],
+      "bytes": 164290,
+      "sha256": "sha256:260b3333e9f714252593b83fb31d2571097b64d337d0d7100aae7349029821fc",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/r/readline/libreadline8t64_8.3-4_amd64.deb",
+      "signed_index_filename": "pool/main/r/readline/libreadline8t64_8.3-4_amd64.deb",
+      "original_filename": "libreadline8t64_8.3-4_amd64.deb"
     },
     {
       "name": "librhash1",
-      "version": "1.4.5-1",
+      "version": "1.4.6-1.1",
       "architecture": "amd64",
       "source": "rhash",
-      "bytes": 132184,
-      "sha256": "sha256:9bf56d7d8ce3e7680a0dd8e3cfe8acdf50e0aa3b98b0a907cf744a4d1711af72",
-      "url": "https://snapshot.debian.org/file/972a71fb56f614c7c38ef38415e21b823045a831",
-      "signed_index_filename": "pool/main/r/rhash/librhash1_1.4.5-1_amd64.deb",
-      "original_filename": "librhash1_1.4.5-1_amd64.deb"
+      "provides": [],
+      "bytes": 132514,
+      "sha256": "sha256:cb935821161fdfdbd30afdbcb8ceeab736f9a4df84f02df883a41d911951e398",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/r/rhash/librhash1_1.4.6-1.1_amd64.deb",
+      "signed_index_filename": "pool/main/r/rhash/librhash1_1.4.6-1.1_amd64.deb",
+      "original_filename": "librhash1_1.4.6-1.1_amd64.deb"
     },
     {
       "name": "librtmp1",
-      "version": "2.4+20151223.gitfa8646d.1-2+b5",
+      "version": "2.4+20151223.gitfa8646d.1-3",
       "architecture": "amd64",
-      "source": "rtmpdump (2.4+20151223.gitfa8646d.1-2)",
-      "bytes": 58840,
-      "sha256": "sha256:93baa2004cbe6c8721b9e81beed078612540aef120970b4751305c51c6697368",
-      "url": "https://snapshot.debian.org/file/890c75ffd3bd595233728f775acfa20693e53810",
-      "signed_index_filename": "pool/main/r/rtmpdump/librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb",
-      "original_filename": "librtmp1_2.4+20151223.gitfa8646d.1-2+b5_amd64.deb"
+      "source": "rtmpdump",
+      "provides": [],
+      "bytes": 58970,
+      "sha256": "sha256:77cbd0ddf7e7487079ec300ff7751322de5e7d67f0f46749591b78ff1442cbe8",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/r/rtmpdump/librtmp1_2.4%2b20151223.gitfa8646d.1-3_amd64.deb",
+      "signed_index_filename": "pool/main/r/rtmpdump/librtmp1_2.4+20151223.gitfa8646d.1-3_amd64.deb",
+      "original_filename": "librtmp1_2.4+20151223.gitfa8646d.1-3_amd64.deb"
     },
     {
       "name": "libsasl2-2",
-      "version": "2.1.28+dfsg1-9",
+      "version": "2.1.28+dfsg1-9ubuntu3",
       "architecture": "amd64",
       "source": "cyrus-sasl2",
-      "bytes": 57512,
-      "sha256": "sha256:66e49d7ae026811b49a0050f18b0325960a2625ffd1ff60d91b7844a815fa9d2",
-      "url": "https://snapshot.debian.org/file/d33dd3ff8f88f8ae9a84bad1df925ea1b2ea0904",
-      "signed_index_filename": "pool/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg1-9_amd64.deb",
-      "original_filename": "libsasl2-2_2.1.28+dfsg1-9_amd64.deb"
+      "provides": [],
+      "bytes": 53984,
+      "sha256": "sha256:11b9b2ce6702d86dd3dea60e08bd15255d7fd9545431a9e555eec47770404de0",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/c/cyrus-sasl2/libsasl2-2_2.1.28%2bdfsg1-9ubuntu3_amd64.deb",
+      "signed_index_filename": "pool/main/c/cyrus-sasl2/libsasl2-2_2.1.28+dfsg1-9ubuntu3_amd64.deb",
+      "original_filename": "libsasl2-2_2.1.28+dfsg1-9ubuntu3_amd64.deb"
     },
     {
       "name": "libsasl2-modules-db",
-      "version": "2.1.28+dfsg1-9",
+      "version": "2.1.28+dfsg1-9ubuntu3",
       "architecture": "amd64",
       "source": "cyrus-sasl2",
-      "bytes": 19768,
-      "sha256": "sha256:a5c38659fbd62c33c6d9bfa2be43e75a572d1818531aad32dd74d0a58cc4bd19",
-      "url": "https://snapshot.debian.org/file/8c66ab6412351683261d50959984811c0480087b",
-      "signed_index_filename": "pool/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28+dfsg1-9_amd64.deb",
-      "original_filename": "libsasl2-modules-db_2.1.28+dfsg1-9_amd64.deb"
+      "provides": [],
+      "bytes": 21098,
+      "sha256": "sha256:1de7b83844537091315210afb466ff2cd022874db5a6a785ce06b41bd3507eb3",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28%2bdfsg1-9ubuntu3_amd64.deb",
+      "signed_index_filename": "pool/main/c/cyrus-sasl2/libsasl2-modules-db_2.1.28+dfsg1-9ubuntu3_amd64.deb",
+      "original_filename": "libsasl2-modules-db_2.1.28+dfsg1-9ubuntu3_amd64.deb"
     },
     {
-      "name": "libselinux1-dev",
-      "version": "3.8.1-1",
+      "name": "libselinux-dev",
+      "version": "3.9-4build1",
       "architecture": "amd64",
       "source": "libselinux",
-      "bytes": 169104,
-      "sha256": "sha256:0107595c65dd5cfe7ce3643d400e7b2be2c2528bcd110ad5af8605711a858921",
-      "url": "https://snapshot.debian.org/file/afa07ed08d025ea62d0e1132cde93fd271a6b28b",
-      "signed_index_filename": "pool/main/libs/libselinux/libselinux1-dev_3.8.1-1_amd64.deb",
-      "original_filename": "libselinux1-dev_3.8.1-1_amd64.deb"
+      "provides": [
+        "libselinux1-dev"
+      ],
+      "bytes": 175796,
+      "sha256": "sha256:300abd658047ee4aeeef8e120c1950d1c253c0a4c27acf9999e232393a4fb385",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libs/libselinux/libselinux-dev_3.9-4build1_amd64.deb",
+      "signed_index_filename": "pool/main/libs/libselinux/libselinux-dev_3.9-4build1_amd64.deb",
+      "original_filename": "libselinux-dev_3.9-4build1_amd64.deb"
     },
     {
       "name": "libsepol-dev",
-      "version": "3.8.1-1",
+      "version": "3.9-2",
       "architecture": "amd64",
       "source": "libsepol",
-      "bytes": 372908,
-      "sha256": "sha256:c085881d0546f6d539909f5710d7a3243aeb24338f6dc455b0ef6199f45bd753",
-      "url": "https://snapshot.debian.org/file/d407db18366d599ae7a30e156fcb543bdd2b550c",
-      "signed_index_filename": "pool/main/libs/libsepol/libsepol-dev_3.8.1-1_amd64.deb",
-      "original_filename": "libsepol-dev_3.8.1-1_amd64.deb"
+      "provides": [],
+      "bytes": 409086,
+      "sha256": "sha256:b0dd63141194c49e026036a06f21a7e05f2e5080e3909e4043a29e8662c4d4c9",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libs/libsepol/libsepol-dev_3.9-2_amd64.deb",
+      "signed_index_filename": "pool/main/libs/libsepol/libsepol-dev_3.9-2_amd64.deb",
+      "original_filename": "libsepol-dev_3.9-2_amd64.deb"
     },
     {
-      "name": "libsframe1",
-      "version": "2.44-3",
+      "name": "libsframe3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64",
       "source": "binutils",
-      "bytes": 78360,
-      "sha256": "sha256:38f625dfdc582717029ac3a3e97c51d994ec2e7a0e9b230c6b44e40d1276311f",
-      "url": "https://snapshot.debian.org/file/816e8b1e4f5d0845fb01a1743a6f3de33395d0f5",
-      "signed_index_filename": "pool/main/b/binutils/libsframe1_2.44-3_amd64.deb",
-      "original_filename": "libsframe1_2.44-3_amd64.deb"
+      "provides": [],
+      "bytes": 20576,
+      "sha256": "sha256:05541ea1edb19e54bea297a21a9c33d0b99ca2cfe2e86d4a67335e6640667cfc",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/b/binutils/libsframe3_2.46-3ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/b/binutils/libsframe3_2.46-3ubuntu2_amd64.deb",
+      "original_filename": "libsframe3_2.46-3ubuntu2_amd64.deb"
+    },
+    {
+      "name": "libsqlite3-0",
+      "version": "3.46.1-9ubuntu0.3",
+      "architecture": "amd64",
+      "source": "sqlite3",
+      "provides": [],
+      "bytes": 719538,
+      "sha256": "sha256:ff4b5a1e7c028a4bcc30076e4d8197aad1a910df44f4dc8dcf253e9ee9a3a367",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/s/sqlite3/libsqlite3-0_3.46.1-9ubuntu0.3_amd64.deb",
+      "signed_index_filename": "pool/main/s/sqlite3/libsqlite3-0_3.46.1-9ubuntu0.3_amd64.deb",
+      "original_filename": "libsqlite3-0_3.46.1-9ubuntu0.3_amd64.deb"
     },
     {
       "name": "libssh2-1t64",
-      "version": "1.11.1-1+deb13u2",
+      "version": "1.11.1-1ubuntu0.26.04.4",
       "architecture": "amd64",
       "source": "libssh2",
-      "bytes": 245240,
-      "sha256": "sha256:dbb1024c192d4d292b7cfa902b96076cfe81b56a5eed4fb28da36e8bf543e49a",
-      "url": "https://snapshot.debian.org/file/4bad10a74dc7fc97d2b5a01d0528ea60a22b39de",
-      "signed_index_filename": "pool/main/libs/libssh2/libssh2-1t64_1.11.1-1+deb13u2_amd64.deb",
-      "original_filename": "libssh2-1t64_1.11.1-1+deb13u2_amd64.deb"
+      "provides": [
+        "libssh2-1"
+      ],
+      "bytes": 138284,
+      "sha256": "sha256:bb3e334dc885d124d38cd4350f1cb4606c03ce58e9f53dc51a84c2c8d11c84e1",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libs/libssh2/libssh2-1t64_1.11.1-1ubuntu0.26.04.4_amd64.deb",
+      "signed_index_filename": "pool/main/libs/libssh2/libssh2-1t64_1.11.1-1ubuntu0.26.04.4_amd64.deb",
+      "original_filename": "libssh2-1t64_1.11.1-1ubuntu0.26.04.4_amd64.deb"
     },
     {
       "name": "libssl-dev",
-      "version": "3.5.7-1~deb13u3",
+      "version": "3.5.5-1ubuntu3.7",
       "architecture": "amd64",
       "source": "openssl",
-      "bytes": 2968412,
-      "sha256": "sha256:c5f5f0383cac45209fefe85b3c3308e5ef6743663597d89bedcb96aaa06b8342",
-      "url": "https://snapshot.debian.org/file/b3644f55a9ffb54b5bbaadcbddacdac77a95446d",
-      "signed_index_filename": "pool/updates/main/o/openssl/libssl-dev_3.5.7-1~deb13u3_amd64.deb",
-      "original_filename": "libssl-dev_3.5.7-1~deb13u3_amd64.deb"
+      "provides": [],
+      "bytes": 2936724,
+      "sha256": "sha256:d1cf6cafb141490b7020e392964b1f901835d60cb88c3a68ef0f95ef5e930de4",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/o/openssl/libssl-dev_3.5.5-1ubuntu3.7_amd64.deb",
+      "signed_index_filename": "pool/main/o/openssl/libssl-dev_3.5.5-1ubuntu3.7_amd64.deb",
+      "original_filename": "libssl-dev_3.5.5-1ubuntu3.7_amd64.deb"
     },
     {
-      "name": "libstdc++-14-dev",
-      "version": "14.2.0-19",
+      "name": "libstdc++-15-dev",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 2375760,
-      "sha256": "sha256:4b962fac5f1af0bd8b1b3f97e0f47b9d8e9a79e88802143f00ebfbd78ad87a7b",
-      "url": "https://snapshot.debian.org/file/cece15016d9bd18e9069e361ef1381a8a6667382",
-      "signed_index_filename": "pool/main/g/gcc-14/libstdc++-14-dev_14.2.0-19_amd64.deb",
-      "original_filename": "libstdc++-14-dev_14.2.0-19_amd64.deb"
+      "source": "gcc-15",
+      "provides": [
+        "libstdc++-dev"
+      ],
+      "bytes": 2920128,
+      "sha256": "sha256:9a400597b1db45cf51238c9eb556e211ec092d363cfb7ebebac627750ba56433",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-15/libstdc%2b%2b-15-dev_15.2.0-16ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-15/libstdc++-15-dev_15.2.0-16ubuntu1_amd64.deb",
+      "original_filename": "libstdc++-15-dev_15.2.0-16ubuntu1_amd64.deb"
     },
     {
       "name": "libtasn1-6",
-      "version": "4.20.0-2+deb13u1",
+      "version": "4.21.0-2",
       "architecture": "amd64",
       "source": "libtasn1-6",
-      "bytes": 50112,
-      "sha256": "sha256:23fec6e06583ce2bad9b2c04c9b485e90440e259b1abf8677cd80d3ce60831ad",
-      "url": "https://snapshot.debian.org/file/16154349d857a93b3e689959b9cb2e72886edeb4",
-      "signed_index_filename": "pool/main/libt/libtasn1-6/libtasn1-6_4.20.0-2+deb13u1_amd64.deb",
-      "original_filename": "libtasn1-6_4.20.0-2+deb13u1_amd64.deb"
+      "provides": [],
+      "bytes": 45272,
+      "sha256": "sha256:59c74951324ead0ff77ab945d561feb1b21bc189b793600b8e2b7cf4d39b1ee5",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libt/libtasn1-6/libtasn1-6_4.21.0-2_amd64.deb",
+      "signed_index_filename": "pool/main/libt/libtasn1-6/libtasn1-6_4.21.0-2_amd64.deb",
+      "original_filename": "libtasn1-6_4.21.0-2_amd64.deb"
     },
     {
       "name": "libtool",
-      "version": "2.5.4-4",
+      "version": "2.5.4-9",
       "architecture": "all",
       "source": "libtool",
-      "bytes": 539404,
-      "sha256": "sha256:be5361a8c1fce2758c3e19608bf97393d5f3afdb7e926aeb83e2818355bd885f",
-      "url": "https://snapshot.debian.org/file/2844c4b2cf59b0cdaabf71092330b3becdc32556",
-      "signed_index_filename": "pool/main/libt/libtool/libtool_2.5.4-4_all.deb",
-      "original_filename": "libtool_2.5.4-4_all.deb"
+      "provides": [],
+      "bytes": 168984,
+      "sha256": "sha256:5b3146cd9d380e4725fc5b5e54795ae1f72d165d93e68ce29076b69762661fd4",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libt/libtool/libtool_2.5.4-9_all.deb",
+      "signed_index_filename": "pool/main/libt/libtool/libtool_2.5.4-9_all.deb",
+      "original_filename": "libtool_2.5.4-9_all.deb"
     },
     {
       "name": "libtsan2",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 2460216,
-      "sha256": "sha256:529d7f68227d16975076c5f842e8b687faea1b5df8e0dcf62e436d5402844ca5",
-      "url": "https://snapshot.debian.org/file/519e4ffbb01aeefa404f227fcf2577e1185d80aa",
-      "signed_index_filename": "pool/main/g/gcc-14/libtsan2_14.2.0-19_amd64.deb",
-      "original_filename": "libtsan2_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 2848714,
+      "sha256": "sha256:95b7a9b63096840cb960562d190a802a541055366eb4bc756c763d7de6e174d8",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libtsan2_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libtsan2_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libtsan2_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libubsan1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64",
-      "source": "gcc-14",
-      "bytes": 1074340,
-      "sha256": "sha256:9205a1bef7d6a52ffc06548e0cde169ff303e688c12d9be3a98f734449077e22",
-      "url": "https://snapshot.debian.org/file/53a0e29312de0b90b4cf033a5cf9b91acd6ed153",
-      "signed_index_filename": "pool/main/g/gcc-14/libubsan1_14.2.0-19_amd64.deb",
-      "original_filename": "libubsan1_14.2.0-19_amd64.deb"
+      "source": "gcc-16",
+      "provides": [],
+      "bytes": 1239750,
+      "sha256": "sha256:cde09806b1b60d0ab8ab96033177cb21a0290333a946f25572de8f72b4403695",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/g/gcc-16/libubsan1_16-20260322-1ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/g/gcc-16/libubsan1_16-20260322-1ubuntu1_amd64.deb",
+      "original_filename": "libubsan1_16-20260322-1ubuntu1_amd64.deb"
     },
     {
       "name": "libunistring5",
-      "version": "1.3-2",
+      "version": "1.3-2build1",
       "architecture": "amd64",
       "source": "libunistring",
-      "bytes": 476768,
-      "sha256": "sha256:6dd3490bef06ea1096f32d10766b7e016cf579bfae8451d1b7df15ce05b8aa46",
-      "url": "https://snapshot.debian.org/file/49e3032a7bb85c144d013d237eb8022e499a640c",
-      "signed_index_filename": "pool/main/libu/libunistring/libunistring5_1.3-2_amd64.deb",
-      "original_filename": "libunistring5_1.3-2_amd64.deb"
+      "provides": [],
+      "bytes": 610496,
+      "sha256": "sha256:88c0163f1acb384abde07641b7e13fcaea36e0a3b88fc57a653779fc429fc46a",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libu/libunistring/libunistring5_1.3-2build1_amd64.deb",
+      "signed_index_filename": "pool/main/libu/libunistring/libunistring5_1.3-2build1_amd64.deb",
+      "original_filename": "libunistring5_1.3-2build1_amd64.deb"
     },
     {
       "name": "libuv1t64",
-      "version": "1.50.0-2",
+      "version": "1.51.0-2ubuntu1",
       "architecture": "amd64",
       "source": "libuv1",
-      "bytes": 153752,
-      "sha256": "sha256:5fec8035002e0c745b64d1c5b3e1dc42790d1a77574315b976cf3e4aab9ddc0a",
-      "url": "https://snapshot.debian.org/file/dc02e2fb87ccc4bd0715a2e026026e269382afdf",
-      "signed_index_filename": "pool/main/libu/libuv1/libuv1t64_1.50.0-2_amd64.deb",
-      "original_filename": "libuv1t64_1.50.0-2_amd64.deb"
+      "provides": [
+        "libuv1"
+      ],
+      "bytes": 103390,
+      "sha256": "sha256:5c9b857d7d6a0c22b30dae45d518b375452cf7c663fc9381e3f0760ba3fb8cce",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libu/libuv1/libuv1t64_1.51.0-2ubuntu1_amd64.deb",
+      "signed_index_filename": "pool/main/libu/libuv1/libuv1t64_1.51.0-2ubuntu1_amd64.deb",
+      "original_filename": "libuv1t64_1.51.0-2ubuntu1_amd64.deb"
     },
     {
-      "name": "libxml2",
-      "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "name": "libxml2-16",
+      "version": "2.15.2+dfsg-0.1ubuntu0.3",
       "architecture": "amd64",
       "source": "libxml2",
-      "bytes": 699724,
-      "sha256": "sha256:e0c6b63ce4602a036a526f60fe5e6c1586710688058d98fc1001b9b3147b7efd",
-      "url": "https://snapshot.debian.org/file/1004cd76d8bbb2b8603eaf4ac38670d6b1b79928",
-      "signed_index_filename": "pool/main/libx/libxml2/libxml2_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb",
-      "original_filename": "libxml2_2.12.7+dfsg+really2.9.14-2.1+deb13u3_amd64.deb"
+      "provides": [],
+      "bytes": 606694,
+      "sha256": "sha256:e82ce35fd61483c1febf83232e76e54a296a6a78391983a24a904ff640b75c09",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libx/libxml2/libxml2-16_2.15.2%2bdfsg-0.1ubuntu0.3_amd64.deb",
+      "signed_index_filename": "pool/main/libx/libxml2/libxml2-16_2.15.2+dfsg-0.1ubuntu0.3_amd64.deb",
+      "original_filename": "libxml2-16_2.15.2+dfsg-0.1ubuntu0.3_amd64.deb"
     },
     {
       "name": "libzstd-dev",
-      "version": "1.5.7+dfsg-1",
+      "version": "1.5.7+dfsg-3",
       "architecture": "amd64",
       "source": "libzstd",
-      "bytes": 371112,
-      "sha256": "sha256:de5f8aabcf4cb5cd1b441495ea4c24838e88ecbb30ae22c032a1b3b68a9d6f1e",
-      "url": "https://snapshot.debian.org/file/d4d9826409b4f834f9f354b9156cf22c2288595d",
-      "signed_index_filename": "pool/main/libz/libzstd/libzstd-dev_1.5.7+dfsg-1_amd64.deb",
-      "original_filename": "libzstd-dev_1.5.7+dfsg-1_amd64.deb"
+      "provides": [],
+      "bytes": 376362,
+      "sha256": "sha256:6d81369284ba3fd094f635fe6b9f8dfc71baaca36c1f758fe62244839e25ecf0",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/libz/libzstd/libzstd-dev_1.5.7%2bdfsg-3_amd64.deb",
+      "signed_index_filename": "pool/main/libz/libzstd/libzstd-dev_1.5.7+dfsg-3_amd64.deb",
+      "original_filename": "libzstd-dev_1.5.7+dfsg-3_amd64.deb"
     },
     {
       "name": "linux-libc-dev",
-      "version": "6.12.116-1",
-      "architecture": "all",
+      "version": "7.0.0-43.43",
+      "architecture": "amd64",
       "source": "linux",
-      "bytes": 3049964,
-      "sha256": "sha256:c43f5c6dc104f2a2ce985d6d68d3575a7be6fe904313efa7b10edfa0170f9dce",
-      "url": "https://snapshot.debian.org/file/1b847ec99190063274b078907c553b2c3eb63342",
-      "signed_index_filename": "pool/updates/main/l/linux/linux-libc-dev_6.12.116-1_all.deb",
-      "original_filename": "linux-libc-dev_6.12.116-1_all.deb"
+      "provides": [
+        "aufs-dev",
+        "linux-kernel-headers"
+      ],
+      "bytes": 1885328,
+      "sha256": "sha256:3a3adc14e3332fc017b1d0e4e39655298a2a977d51db6e80de533ac60137b07f",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/l/linux/linux-libc-dev_7.0.0-43.43_amd64.deb",
+      "signed_index_filename": "pool/main/l/linux/linux-libc-dev_7.0.0-43.43_amd64.deb",
+      "original_filename": "linux-libc-dev_7.0.0-43.43_amd64.deb"
+    },
+    {
+      "name": "lto-disabled-list",
+      "version": "79",
+      "architecture": "all",
+      "source": "lto-disabled-list",
+      "provides": [],
+      "bytes": 14208,
+      "sha256": "sha256:4201421a400172721d7e8f39db7f4ae1b65fe06f6ed8151b3346a2809871583b",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/l/lto-disabled-list/lto-disabled-list_79_all.deb",
+      "signed_index_filename": "pool/main/l/lto-disabled-list/lto-disabled-list_79_all.deb",
+      "original_filename": "lto-disabled-list_79_all.deb"
     },
     {
       "name": "m4",
-      "version": "1.4.19-8",
+      "version": "1.4.21-1",
       "architecture": "amd64",
       "source": "m4",
-      "bytes": 293956,
-      "sha256": "sha256:221b3e224708c1da2a1a88b6824380593579b2254ae7d914afa14cbd5d343334",
-      "url": "https://snapshot.debian.org/file/2d15c26c60a7d26e40e6335bc16287c300c055df",
-      "signed_index_filename": "pool/main/m/m4/m4_1.4.19-8_amd64.deb",
-      "original_filename": "m4_1.4.19-8_amd64.deb"
+      "provides": [],
+      "bytes": 218984,
+      "sha256": "sha256:1890e37e38fd64bc10630e508f4a013a76bddbe05be2ed89e68df28463712b55",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/m/m4/m4_1.4.21-1_amd64.deb",
+      "signed_index_filename": "pool/main/m/m4/m4_1.4.21-1_amd64.deb",
+      "original_filename": "m4_1.4.21-1_amd64.deb"
     },
     {
       "name": "make",
-      "version": "4.4.1-2",
+      "version": "4.4.1-3",
       "architecture": "amd64",
       "source": "make-dfsg",
-      "bytes": 463104,
-      "sha256": "sha256:70a9709e665383b06068ccd423d62ea191b65355f318a25565dbf324b254cec6",
-      "url": "https://snapshot.debian.org/file/22d70a0fdb62bb5301a59e3cf0b5ce66f3868009",
-      "signed_index_filename": "pool/main/m/make-dfsg/make_4.4.1-2_amd64.deb",
-      "original_filename": "make_4.4.1-2_amd64.deb"
+      "provides": [],
+      "bytes": 196620,
+      "sha256": "sha256:a86f39d57a32b7c919c0ad721fc2f17ab533a42fda348c8d81a4eea1577a014f",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/m/make-dfsg/make_4.4.1-3_amd64.deb",
+      "signed_index_filename": "pool/main/m/make-dfsg/make_4.4.1-3_amd64.deb",
+      "original_filename": "make_4.4.1-3_amd64.deb"
     },
     {
       "name": "media-types",
-      "version": "13.0.0",
+      "version": "14.0.0build1",
       "architecture": "all",
       "source": "media-types",
-      "bytes": 29336,
-      "sha256": "sha256:0788e4b0b72db1bcf74a19cb24c3511e7770ad0b341f0f30e361701c3072f53e",
-      "url": "https://snapshot.debian.org/file/ede2c5c9f1526d5a0f1d05b438bf9cdc942d2711",
-      "signed_index_filename": "pool/main/m/media-types/media-types_13.0.0_all.deb",
-      "original_filename": "media-types_13.0.0_all.deb"
+      "provides": [],
+      "bytes": 31434,
+      "sha256": "sha256:f3412d08032210541d25c4e00fa492ce527af245ac9bec2e543d81a59b4426aa",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/m/media-types/media-types_14.0.0build1_all.deb",
+      "signed_index_filename": "pool/main/m/media-types/media-types_14.0.0build1_all.deb",
+      "original_filename": "media-types_14.0.0build1_all.deb"
     },
     {
       "name": "netbase",
-      "version": "6.5",
+      "version": "6.5build1",
       "architecture": "all",
       "source": "netbase",
-      "bytes": 12436,
-      "sha256": "sha256:76bafa92947ebd37b0a6f9ec6570412041f56edebc1c66d323731216d318471e",
-      "url": "https://snapshot.debian.org/file/13c4d9e65ee7d35f60f8b3347e2b732f7498abdf",
-      "signed_index_filename": "pool/main/n/netbase/netbase_6.5_all.deb",
-      "original_filename": "netbase_6.5_all.deb"
+      "provides": [],
+      "bytes": 13036,
+      "sha256": "sha256:f008e39aada379d64166153d5e37ccc4f18b3e334babb9e32c4da9b4396ee733",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/n/netbase/netbase_6.5build1_all.deb",
+      "signed_index_filename": "pool/main/n/netbase/netbase_6.5build1_all.deb",
+      "original_filename": "netbase_6.5build1_all.deb"
     },
     {
       "name": "ninja-build",
-      "version": "1.12.1-1",
+      "version": "1.13.2-1",
       "architecture": "amd64",
       "source": "ninja-build",
-      "bytes": 142132,
-      "sha256": "sha256:bc172ce9270bd6fcd6d5335a83ff9d3c7ba0d13ec624cfdfa1b5aa06901dc453",
-      "url": "https://snapshot.debian.org/file/a71877399d96f10037463ec88513fc32fe9ec76a",
-      "signed_index_filename": "pool/main/n/ninja-build/ninja-build_1.12.1-1_amd64.deb",
-      "original_filename": "ninja-build_1.12.1-1_amd64.deb"
+      "provides": [],
+      "bytes": 171092,
+      "sha256": "sha256:533239a464183f041f7c979f899fd8419e31ac82366540e57902a255de78f156",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/universe/n/ninja-build/ninja-build_1.13.2-1_amd64.deb",
+      "signed_index_filename": "pool/universe/n/ninja-build/ninja-build_1.13.2-1_amd64.deb",
+      "original_filename": "ninja-build_1.13.2-1_amd64.deb"
     },
     {
       "name": "openssl",
-      "version": "3.5.7-1~deb13u3",
+      "version": "3.5.5-1ubuntu3.7",
       "architecture": "amd64",
       "source": "openssl",
-      "bytes": 1508068,
-      "sha256": "sha256:43a9cbcf2a8a0e1f0a1c3f5a33ee1f56b269690e7a2129f2b2d0582e789589d7",
-      "url": "https://snapshot.debian.org/file/3543ac94c6886f288a387c583f5ee8977b1cf94d",
-      "signed_index_filename": "pool/updates/main/o/openssl/openssl_3.5.7-1~deb13u3_amd64.deb",
-      "original_filename": "openssl_3.5.7-1~deb13u3_amd64.deb"
+      "provides": [],
+      "bytes": 1242886,
+      "sha256": "sha256:6965aafe69e0a49ef34d2e26f8e83d09d1c6037b7e9ee37f19b292a3c6851621",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7_amd64.deb",
+      "signed_index_filename": "pool/main/o/openssl/openssl_3.5.5-1ubuntu3.7_amd64.deb",
+      "original_filename": "openssl_3.5.5-1ubuntu3.7_amd64.deb"
     },
     {
       "name": "patch",
-      "version": "2.8-2",
+      "version": "2.8-2build1",
       "architecture": "amd64",
       "source": "patch",
-      "bytes": 134328,
-      "sha256": "sha256:80c46a0085b33acc74bf451fddb6a70cb43d4ebcc4a873aec04d8d0a63ffc630",
-      "url": "https://snapshot.debian.org/file/c2ef3be7b58282247f219cc21a518e4eda6cbd90",
-      "signed_index_filename": "pool/main/p/patch/patch_2.8-2_amd64.deb",
-      "original_filename": "patch_2.8-2_amd64.deb"
+      "provides": [],
+      "bytes": 95680,
+      "sha256": "sha256:0e5a899095d92d6db9585183a5225504f5dc5ecaffdfe2a25d745a9502de3b30",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/patch/patch_2.8-2build1_amd64.deb",
+      "signed_index_filename": "pool/main/p/patch/patch_2.8-2build1_amd64.deb",
+      "original_filename": "patch_2.8-2build1_amd64.deb"
     },
     {
       "name": "perl",
-      "version": "5.40.1-6+deb13u1",
+      "version": "5.40.1-7ubuntu0.4",
       "architecture": "amd64",
       "source": "perl",
-      "bytes": 267736,
-      "sha256": "sha256:ef145c247787d6f40dcdefd5b417502484827cde0d555998c17fd5b27ec1e1dd",
-      "url": "https://snapshot.debian.org/file/5a70387ff0f86c1336fe17ce0c6adb1620d20a6c",
-      "signed_index_filename": "pool/main/p/perl/perl_5.40.1-6+deb13u1_amd64.deb",
-      "original_filename": "perl_5.40.1-6+deb13u1_amd64.deb"
+      "provides": [
+        "libansicolor-perl",
+        "libarchive-tar-perl",
+        "libattribute-handlers-perl",
+        "libautodie-perl",
+        "libcompress-raw-bzip2-perl",
+        "libcompress-raw-zlib-perl",
+        "libcompress-zlib-perl",
+        "libcpan-meta-perl",
+        "libcpan-meta-requirements-perl",
+        "libcpan-meta-yaml-perl",
+        "libdigest-md5-perl",
+        "libdigest-perl",
+        "libdigest-sha-perl",
+        "libencode-perl",
+        "libexperimental-perl",
+        "libextutils-cbuilder-perl",
+        "libextutils-command-perl",
+        "libextutils-install-perl",
+        "libextutils-parsexs-perl",
+        "libfile-spec-perl",
+        "libhttp-tiny-perl",
+        "libi18n-langtags-perl",
+        "libio-compress-base-perl",
+        "libio-compress-bzip2-perl",
+        "libio-compress-perl",
+        "libio-compress-zlib-perl",
+        "libio-zlib-perl",
+        "libjson-pp-perl",
+        "liblocale-maketext-perl",
+        "liblocale-maketext-simple-perl",
+        "libmath-bigint-perl",
+        "libmath-complex-perl",
+        "libmime-base64-perl",
+        "libmodule-corelist-perl",
+        "libmodule-load-conditional-perl",
+        "libmodule-load-perl",
+        "libmodule-metadata-perl",
+        "libnet-perl",
+        "libnet-ping-perl",
+        "libparams-check-perl",
+        "libparent-perl",
+        "libparse-cpan-meta-perl",
+        "libperl-ostype-perl",
+        "libpod-escapes-perl",
+        "libpod-simple-perl",
+        "libstorable-perl",
+        "libsys-syslog-perl",
+        "libterm-table-perl",
+        "libtest-harness-perl",
+        "libtest-simple-perl",
+        "libtest-tester-perl",
+        "libtest-use-ok-perl",
+        "libtext-balanced-perl",
+        "libthread-queue-perl",
+        "libthreads-perl",
+        "libthreads-shared-perl",
+        "libtime-hires-perl",
+        "libtime-local-perl",
+        "libtime-piece-perl",
+        "libunicode-collate-perl",
+        "libversion-perl",
+        "libversion-requirements-perl",
+        "podlators-perl"
+      ],
+      "bytes": 262142,
+      "sha256": "sha256:080d50944d3f9893a93c7e9c28ae403275b2385277640dbd7c67cb53adb2de12",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/perl/perl_5.40.1-7ubuntu0.4_amd64.deb",
+      "signed_index_filename": "pool/main/p/perl/perl_5.40.1-7ubuntu0.4_amd64.deb",
+      "original_filename": "perl_5.40.1-7ubuntu0.4_amd64.deb"
+    },
+    {
+      "name": "perl-base",
+      "version": "5.40.1-7ubuntu0.4",
+      "architecture": "amd64",
+      "source": "perl",
+      "provides": [
+        "libfile-path-perl",
+        "libfile-temp-perl",
+        "libio-socket-ip-perl",
+        "libscalar-list-utils-perl",
+        "libsocket-perl",
+        "libxsloader-perl",
+        "perlapi-5.40.0",
+        "perlapi-5.40.1"
+      ],
+      "bytes": 1850590,
+      "sha256": "sha256:59392eb03fbf15419340c736e2eb4cfd345e03491810711495fccc03264b1f0b",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/perl/perl-base_5.40.1-7ubuntu0.4_amd64.deb",
+      "signed_index_filename": "pool/main/p/perl/perl-base_5.40.1-7ubuntu0.4_amd64.deb",
+      "original_filename": "perl-base_5.40.1-7ubuntu0.4_amd64.deb"
     },
     {
       "name": "perl-modules-5.40",
-      "version": "5.40.1-6+deb13u1",
+      "version": "5.40.1-7ubuntu0.4",
       "architecture": "all",
       "source": "perl",
-      "bytes": 3013728,
-      "sha256": "sha256:4c46cdd8f3135aa1c95f07e817f8e5d9be590687441ac1c27e3a8c49400f35ce",
-      "url": "https://snapshot.debian.org/file/c2434b7c6d75e490cbf036fce4d99970f50ce44f",
-      "signed_index_filename": "pool/main/p/perl/perl-modules-5.40_5.40.1-6+deb13u1_all.deb",
-      "original_filename": "perl-modules-5.40_5.40.1-6+deb13u1_all.deb"
+      "provides": [
+        "perl-modules"
+      ],
+      "bytes": 3213040,
+      "sha256": "sha256:9f96eab53f45388c41e5d470257c1cab231ec33bf968cef65a558b5d8452aeb5",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/perl/perl-modules-5.40_5.40.1-7ubuntu0.4_all.deb",
+      "signed_index_filename": "pool/main/p/perl/perl-modules-5.40_5.40.1-7ubuntu0.4_all.deb",
+      "original_filename": "perl-modules-5.40_5.40.1-7ubuntu0.4_all.deb"
     },
     {
       "name": "pkgconf",
-      "version": "1.8.1-4",
+      "version": "2.5.1-4",
       "architecture": "amd64",
       "source": "pkgconf",
-      "bytes": 26172,
-      "sha256": "sha256:f1fcad470ca3ac80b4a0f4af6f03cd215089473996b07e508b3ee342bbb11af7",
-      "url": "https://snapshot.debian.org/file/b5e47d8c8c8a2532ea659d81df839aca048f6c13",
-      "signed_index_filename": "pool/main/p/pkgconf/pkgconf_1.8.1-4_amd64.deb",
-      "original_filename": "pkgconf_1.8.1-4_amd64.deb"
+      "provides": [
+        "pkg-config"
+      ],
+      "bytes": 20022,
+      "sha256": "sha256:9d23ccd2a24d8618ca8bc7f1e14e1d02b9632854d69c82b6f8753dc5c1a98b16",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/pkgconf/pkgconf_2.5.1-4_amd64.deb",
+      "signed_index_filename": "pool/main/p/pkgconf/pkgconf_2.5.1-4_amd64.deb",
+      "original_filename": "pkgconf_2.5.1-4_amd64.deb"
     },
     {
       "name": "pkgconf-bin",
-      "version": "1.8.1-4",
+      "version": "2.5.1-4",
       "architecture": "amd64",
       "source": "pkgconf",
-      "bytes": 30220,
-      "sha256": "sha256:54efef2aef4db5fcb5e0f5b7746465000c6a779b06f3686d0ec3d2a901b20aeb",
-      "url": "https://snapshot.debian.org/file/a0ef37aac3d7e82078b20aab895985693d0df628",
-      "signed_index_filename": "pool/main/p/pkgconf/pkgconf-bin_1.8.1-4_amd64.deb",
-      "original_filename": "pkgconf-bin_1.8.1-4_amd64.deb"
-    },
-    {
-      "name": "procps",
-      "version": "2:4.0.4-9",
-      "architecture": "amd64",
-      "source": "procps",
-      "bytes": 882088,
-      "sha256": "sha256:4db90bb6776772fc52585d6b1fbfc52ec2a85480e1b4363b743fbb2ffa2a5375",
-      "url": "https://snapshot.debian.org/file/cdbd731553617765ebc9c3caecd0d8b730c692f6",
-      "signed_index_filename": "pool/main/p/procps/procps_4.0.4-9_amd64.deb",
-      "original_filename": "procps_2%3a4.0.4-9_amd64.deb"
+      "provides": [],
+      "bytes": 22724,
+      "sha256": "sha256:9690471f395b6652f2cd8962334b9400e26a10daf4af7bf2f2c1a0325c193f0b",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/pkgconf/pkgconf-bin_2.5.1-4_amd64.deb",
+      "signed_index_filename": "pool/main/p/pkgconf/pkgconf-bin_2.5.1-4_amd64.deb",
+      "original_filename": "pkgconf-bin_2.5.1-4_amd64.deb"
     },
     {
       "name": "python3",
-      "version": "3.13.5-1",
+      "version": "3.14.3-0ubuntu2",
       "architecture": "amd64",
       "source": "python3-defaults",
-      "bytes": 28244,
-      "sha256": "sha256:c1388174dc7140e6c19a6dd39f8a0dcb38a835cd66c65644e0dded43d5223cb0",
-      "url": "https://snapshot.debian.org/file/c4bc1927409f9fb90398eff167fe0344eaacbf17",
-      "signed_index_filename": "pool/main/p/python3-defaults/python3_3.13.5-1_amd64.deb",
-      "original_filename": "python3_3.13.5-1_amd64.deb"
+      "provides": [
+        "python3-profiler",
+        "python3-supported-max",
+        "python3-supported-min"
+      ],
+      "bytes": 22938,
+      "sha256": "sha256:1ff88ad587f9e52e9f333ab00ae0babea93ac5222fc6909039c4190affe1d574",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/python3-defaults/python3_3.14.3-0ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/p/python3-defaults/python3_3.14.3-0ubuntu2_amd64.deb",
+      "original_filename": "python3_3.14.3-0ubuntu2_amd64.deb"
     },
     {
       "name": "python3-jinja2",
-      "version": "3.1.6-1",
+      "version": "3.1.6-1build1",
       "architecture": "all",
       "source": "jinja2",
-      "bytes": 107336,
-      "sha256": "sha256:3271804134e18dbc8dbd146f58399817789373e86a58be44d10ce159cf8c4600",
-      "url": "https://snapshot.debian.org/file/72a91ddeaf42ad5c296ba50753b570e48eb41812",
-      "signed_index_filename": "pool/main/j/jinja2/python3-jinja2_3.1.6-1_all.deb",
-      "original_filename": "python3-jinja2_3.1.6-1_all.deb"
+      "provides": [],
+      "bytes": 109304,
+      "sha256": "sha256:083e378d3d76dfc17b43b26b3663b3081f4ad468ff51f509213cf0fd5fe74048",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/j/jinja2/python3-jinja2_3.1.6-1build1_all.deb",
+      "signed_index_filename": "pool/main/j/jinja2/python3-jinja2_3.1.6-1build1_all.deb",
+      "original_filename": "python3-jinja2_3.1.6-1build1_all.deb"
     },
     {
       "name": "python3-markupsafe",
-      "version": "2.1.5-1+b3",
+      "version": "3.0.3-1build1",
       "architecture": "amd64",
-      "source": "markupsafe (2.1.5-1)",
-      "bytes": 14000,
-      "sha256": "sha256:f82dbd759e6b9c111dc764b3ce7744633d0c97948aaa77294984b80e9db44a24",
-      "url": "https://snapshot.debian.org/file/fbeb91c9d3c02a07930d8d571965e8dd226740c7",
-      "signed_index_filename": "pool/main/m/markupsafe/python3-markupsafe_2.1.5-1+b3_amd64.deb",
-      "original_filename": "python3-markupsafe_2.1.5-1+b3_amd64.deb"
+      "source": "markupsafe",
+      "provides": [],
+      "bytes": 11812,
+      "sha256": "sha256:3580a536b61dd32b468468f371e3dba1fe39d8cc27ba0eec66e3cafd069ba1ca",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/m/markupsafe/python3-markupsafe_3.0.3-1build1_amd64.deb",
+      "signed_index_filename": "pool/main/m/markupsafe/python3-markupsafe_3.0.3-1build1_amd64.deb",
+      "original_filename": "python3-markupsafe_3.0.3-1build1_amd64.deb"
     },
     {
       "name": "python3-minimal",
-      "version": "3.13.5-1",
+      "version": "3.14.3-0ubuntu2",
       "architecture": "amd64",
       "source": "python3-defaults",
-      "bytes": 27248,
-      "sha256": "sha256:a5d2371bebf3689f676e3f3bae800371bcc4392a8a51269e23d528249b399615",
-      "url": "https://snapshot.debian.org/file/42c052a6da47f6af554a65b5dd9f80e1da07ef1e",
-      "signed_index_filename": "pool/main/p/python3-defaults/python3-minimal_3.13.5-1_amd64.deb",
-      "original_filename": "python3-minimal_3.13.5-1_amd64.deb"
+      "provides": [],
+      "bytes": 25808,
+      "sha256": "sha256:d5f37616b30209d8c10c4a705d7bf9558ca21e058fc2b2bd2ffcf37a74a42861",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/python3-defaults/python3-minimal_3.14.3-0ubuntu2_amd64.deb",
+      "signed_index_filename": "pool/main/p/python3-defaults/python3-minimal_3.14.3-0ubuntu2_amd64.deb",
+      "original_filename": "python3-minimal_3.14.3-0ubuntu2_amd64.deb"
     },
     {
-      "name": "python3.13",
-      "version": "3.13.5-2+deb13u5",
+      "name": "python3.14",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64",
-      "source": "python3.13",
-      "bytes": 757492,
-      "sha256": "sha256:460c1fd72845516ac3ce9d1686916f3ab2e4c86f8a9746e14d26243a47e2b98d",
-      "url": "https://snapshot.debian.org/file/ca853a3b72a03169307b975ee16fe3ca22cb0754",
-      "signed_index_filename": "pool/main/p/python3.13/python3.13_3.13.5-2+deb13u5_amd64.deb",
-      "original_filename": "python3.13_3.13.5-2+deb13u5_amd64.deb"
+      "source": "python3.14",
+      "provides": [],
+      "bytes": 830272,
+      "sha256": "sha256:780c308c47d8afcbb7d339f0023350e7cf60c1a37e9572a1f88774cc18f60526",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/python3.14/python3.14_3.14.4-1ubuntu0.2_amd64.deb",
+      "signed_index_filename": "pool/main/p/python3.14/python3.14_3.14.4-1ubuntu0.2_amd64.deb",
+      "original_filename": "python3.14_3.14.4-1ubuntu0.2_amd64.deb"
     },
     {
-      "name": "python3.13-minimal",
-      "version": "3.13.5-2+deb13u5",
+      "name": "python3.14-minimal",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64",
-      "source": "python3.13",
-      "bytes": 2224552,
-      "sha256": "sha256:c1fda9e7b1bf15b2fa75a238d8a8710e142fe14c722fc650c5fc614f078c9073",
-      "url": "https://snapshot.debian.org/file/0f40ed62682a75e831ace51a76884e8b531688ad",
-      "signed_index_filename": "pool/main/p/python3.13/python3.13-minimal_3.13.5-2+deb13u5_amd64.deb",
-      "original_filename": "python3.13-minimal_3.13.5-2+deb13u5_amd64.deb"
+      "source": "python3.14",
+      "provides": [],
+      "bytes": 2579044,
+      "sha256": "sha256:0a7ea8a52834f9b3de0f11758924f80f7a6ebcbb4b02a55ba4f457503569f55f",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/p/python3.14/python3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb",
+      "signed_index_filename": "pool/main/p/python3.14/python3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb",
+      "original_filename": "python3.14-minimal_3.14.4-1ubuntu0.2_amd64.deb"
     },
     {
       "name": "readline-common",
-      "version": "8.2-6",
+      "version": "8.3-4",
       "architecture": "all",
       "source": "readline",
-      "bytes": 69360,
-      "sha256": "sha256:f77e8aa0bf0de618f11cb0b21658a4ed60f177d63b3cf26d7fc3706b6d0eaaa9",
-      "url": "https://snapshot.debian.org/file/0167929bc1df456a6491de90b1f861fb0b6a4e89",
-      "signed_index_filename": "pool/main/r/readline/readline-common_8.2-6_all.deb",
-      "original_filename": "readline-common_8.2-6_all.deb"
+      "provides": [],
+      "bytes": 61514,
+      "sha256": "sha256:53cdc5a963bbdda938f8996496a5e78bcf484e6e41a2ef2c0f8cf566808f71f5",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/r/readline/readline-common_8.3-4_all.deb",
+      "signed_index_filename": "pool/main/r/readline/readline-common_8.3-4_all.deb",
+      "original_filename": "readline-common_8.3-4_all.deb"
     },
     {
       "name": "rpcsvc-proto",
-      "version": "1.4.3-1",
+      "version": "1.4.3-1build1",
       "architecture": "amd64",
       "source": "rpcsvc-proto",
-      "bytes": 63268,
-      "sha256": "sha256:32ac0692694f8a34cc90c895f4fc739680fb2ef0e2d4870a68833682bf1c81a3",
-      "url": "https://snapshot.debian.org/file/42fc22c76dade04c99d8a23141a5fe12d46ae697",
-      "signed_index_filename": "pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.3-1_amd64.deb",
-      "original_filename": "rpcsvc-proto_1.4.3-1_amd64.deb"
+      "provides": [],
+      "bytes": 68294,
+      "sha256": "sha256:d7102b9d3fd35fd7a66d94ba0765a9c8e87b2b80e3633ef4af401dd0c952bafd",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.3-1build1_amd64.deb",
+      "signed_index_filename": "pool/main/r/rpcsvc-proto/rpcsvc-proto_1.4.3-1build1_amd64.deb",
+      "original_filename": "rpcsvc-proto_1.4.3-1build1_amd64.deb"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026e-0ubuntu0.26.04.1",
+      "architecture": "all",
+      "source": "tzdata",
+      "provides": [
+        "tzdata-forky"
+      ],
+      "bytes": 193180,
+      "sha256": "sha256:8859c96f6169bd81d6d4ec757929b9f92d56a0a906fde6fbd96f54bee476c742",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1_all.deb",
+      "signed_index_filename": "pool/main/t/tzdata/tzdata_2026e-0ubuntu0.26.04.1_all.deb",
+      "original_filename": "tzdata_2026e-0ubuntu0.26.04.1_all.deb"
     },
     {
       "name": "xz-utils",
-      "version": "5.8.1-1+deb13u2",
+      "version": "5.8.3-1ubuntu0.1",
       "architecture": "amd64",
       "source": "xz-utils",
-      "bytes": 659760,
-      "sha256": "sha256:66b060ef2f09722c947ba019da5e9a63f6bac9d7bf90b32339a72c0390acc53f",
-      "url": "https://snapshot.debian.org/file/461bb07acdfece6cb04c54ba55153bd70e6c7497",
-      "signed_index_filename": "pool/updates/main/x/xz-utils/xz-utils_5.8.1-1+deb13u2_amd64.deb",
-      "original_filename": "xz-utils_5.8.1-1+deb13u2_amd64.deb"
-    },
-    {
-      "name": "zlib1g",
-      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
-      "architecture": "amd64",
-      "source": "zlib",
-      "bytes": 88720,
-      "sha256": "sha256:8c27c342230503b73dfde629642c3b352e87b554e06d60cf58772f236a305ceb",
-      "url": "https://snapshot.debian.org/file/d2eca18b98f94b9179c90e09da4760a27ad1e107",
-      "signed_index_filename": "pool/updates/main/z/zlib/zlib1g_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb",
-      "original_filename": "zlib1g_1%3a1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb"
+      "provides": [
+        "lzma"
+      ],
+      "bytes": 405688,
+      "sha256": "sha256:5a1532b0f903040ba44a7459d20abb9163e300e081cf233eecc9cdfec33a6cd8",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/x/xz-utils/xz-utils_5.8.3-1ubuntu0.1_amd64.deb",
+      "signed_index_filename": "pool/main/x/xz-utils/xz-utils_5.8.3-1ubuntu0.1_amd64.deb",
+      "original_filename": "xz-utils_5.8.3-1ubuntu0.1_amd64.deb"
     },
     {
       "name": "zlib1g-dev",
-      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2",
       "architecture": "amd64",
       "source": "zlib",
-      "bytes": 919568,
-      "sha256": "sha256:88ebb839a7a54c97dceb647e2a2bfa2451d6f440801ceef3d56f654022637eb9",
-      "url": "https://snapshot.debian.org/file/54908248c74eecbf9107c47458ae8019db79b79d",
-      "signed_index_filename": "pool/updates/main/z/zlib/zlib1g-dev_1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb",
-      "original_filename": "zlib1g-dev_1%3a1.3.dfsg+really1.3.1-1+deb13u1_amd64.deb"
+      "provides": [
+        "libz-dev"
+      ],
+      "bytes": 895424,
+      "sha256": "sha256:2e4663ab8d018aff8351ee949e53971911b2aca3491eefde61e82111ee83cbc3",
+      "url": "https://snapshot.ubuntu.com/ubuntu/20261113T050000Z/pool/main/z/zlib/zlib1g-dev_1.3.dfsg%2breally1.3.1-1ubuntu3.2_amd64.deb",
+      "signed_index_filename": "pool/main/z/zlib/zlib1g-dev_1.3.dfsg+really1.3.1-1ubuntu3.2_amd64.deb",
+      "original_filename": "zlib1g-dev_1%3a1.3.dfsg+really1.3.1-1ubuntu3.2_amd64.deb"
     }
   ],
   "expected_packages": [
     {
       "name": "apt",
-      "version": "3.0.4",
+      "version": "3.2.1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "autoconf",
-      "version": "2.72-3.1",
+      "version": "2.72-3.1ubuntu2",
       "architecture": "all"
     },
     {
       "name": "automake",
-      "version": "1:1.17-4",
+      "version": "1:1.18.1-3build1",
       "architecture": "all"
     },
     {
       "name": "autopoint",
-      "version": "0.23.1-2",
+      "version": "0.23.2-1",
       "architecture": "all"
     },
     {
       "name": "autotools-dev",
-      "version": "20240727.1",
+      "version": "20240727.1build1",
       "architecture": "all"
     },
     {
       "name": "base-files",
-      "version": "13.8+deb13u7",
+      "version": "14ubuntu6.3",
       "architecture": "amd64"
     },
     {
       "name": "base-passwd",
-      "version": "3.6.7",
+      "version": "3.6.8",
       "architecture": "amd64"
     },
     {
       "name": "bash",
-      "version": "5.2.37-2+b10",
+      "version": "5.3-2ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "binutils",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "binutils-common",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "binutils-x86-64-linux-gnu",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "bison",
-      "version": "2:3.8.2+dfsg-1+b2",
+      "version": "2:3.8.2+dfsg-1ubuntu0.26.04.1",
       "architecture": "amd64"
     },
     {
       "name": "bsdutils",
-      "version": "1:2.41.5-0+deb13u1",
+      "version": "1:2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "build-essential",
-      "version": "12.12",
+      "version": "12.12ubuntu2.26.04.2",
       "architecture": "amd64"
     },
     {
       "name": "bzip2",
-      "version": "1.0.8-6",
+      "version": "1.0.8-6ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "ca-certificates",
-      "version": "20250419+deb13u1",
+      "version": "20260816ubuntu0.26.04.2",
       "architecture": "all"
     },
     {
       "name": "cmake",
-      "version": "3.31.6-2",
+      "version": "4.2.3-2ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "cmake-data",
-      "version": "3.31.6-2",
+      "version": "4.2.3-2ubuntu2",
       "architecture": "all"
     },
     {
       "name": "coreutils",
-      "version": "9.7-3",
-      "architecture": "amd64"
+      "version": "9.5-1ubuntu2+0.0.0~ubuntu25",
+      "architecture": "all"
+    },
+    {
+      "name": "coreutils-from-uutils",
+      "version": "0.0.0~ubuntu25",
+      "architecture": "all"
     },
     {
       "name": "cpp",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "cpp-14",
-      "version": "14.2.0-19",
+      "name": "cpp-15",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "cpp-14-x86-64-linux-gnu",
-      "version": "14.2.0-19",
+      "name": "cpp-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "cpp-x86-64-linux-gnu",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "dash",
-      "version": "0.5.12-12",
+      "version": "0.5.12-12ubuntu3",
       "architecture": "amd64"
     },
     {
       "name": "debconf",
-      "version": "1.5.91",
-      "architecture": "all"
-    },
-    {
-      "name": "debian-archive-keyring",
-      "version": "2025.1",
+      "version": "1.5.92",
       "architecture": "all"
     },
     {
       "name": "debianutils",
-      "version": "5.23.2",
+      "version": "5.23.2build1",
       "architecture": "amd64"
     },
     {
       "name": "diffutils",
-      "version": "1:3.10-4",
+      "version": "1:3.12-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "dpkg",
-      "version": "1.22.22",
+      "version": "1.23.7ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "dpkg-dev",
-      "version": "1.22.22",
+      "version": "1.23.7ubuntu1",
       "architecture": "all"
     },
     {
+      "name": "e2fsprogs",
+      "version": "1.47.2-3ubuntu4",
+      "architecture": "amd64"
+    },
+    {
       "name": "file",
-      "version": "1:5.46-5",
+      "version": "1:5.46-5build2",
       "architecture": "amd64"
     },
     {
       "name": "findutils",
-      "version": "4.10.0-3",
+      "version": "4.10.0-3build2",
       "architecture": "amd64"
     },
     {
       "name": "flex",
-      "version": "2.6.4-8.2+b4",
+      "version": "2.6.4-8.2build2",
       "architecture": "amd64"
     },
     {
       "name": "g++",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "g++-14",
-      "version": "14.2.0-19",
+      "name": "g++-15",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "g++-14-x86-64-linux-gnu",
-      "version": "14.2.0-19",
+      "name": "g++-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "g++-x86-64-linux-gnu",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "gcc",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "gcc-14",
-      "version": "14.2.0-19",
+      "name": "gcc-15",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "gcc-14-base",
-      "version": "14.2.0-19",
+      "name": "gcc-15-base",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "gcc-14-x86-64-linux-gnu",
-      "version": "14.2.0-19",
+      "name": "gcc-15-x86-64-linux-gnu",
+      "version": "15.2.0-16ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "gcc-16-base",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "gcc-x86-64-linux-gnu",
-      "version": "4:14.2.0-1",
+      "version": "4:15.2.0-5ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "gettext",
-      "version": "0.23.1-2",
+      "version": "0.23.2-1",
       "architecture": "amd64"
     },
     {
       "name": "gettext-base",
-      "version": "0.23.1-2",
+      "version": "0.23.2-1",
       "architecture": "amd64"
     },
     {
       "name": "git",
-      "version": "1:2.47.3-0+deb13u1",
+      "version": "1:2.53.0-1ubuntu1.1",
       "architecture": "amd64"
     },
     {
       "name": "git-man",
-      "version": "1:2.47.3-0+deb13u1",
+      "version": "1:2.53.0-1ubuntu1.1",
       "architecture": "all"
     },
     {
+      "name": "gnu-coreutils",
+      "version": "9.7-3ubuntu2.1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "gpgv",
+      "version": "2.4.8-4ubuntu3.1",
+      "architecture": "amd64"
+    },
+    {
       "name": "grep",
-      "version": "3.11-4",
+      "version": "3.12-1",
       "architecture": "amd64"
     },
     {
       "name": "gzip",
-      "version": "1.13-1+deb13u1",
+      "version": "1.14-1~exp2ubuntu1.1",
       "architecture": "amd64"
     },
     {
       "name": "hostname",
-      "version": "3.25",
+      "version": "3.25build1",
       "architecture": "amd64"
     },
     {
       "name": "init-system-helpers",
-      "version": "1.69~deb13u1",
+      "version": "1.69",
       "architecture": "all"
     },
     {
       "name": "libacl1",
-      "version": "2.3.2-2+b1",
+      "version": "2.3.2-2",
       "architecture": "amd64"
     },
     {
       "name": "libapt-pkg7.0",
-      "version": "3.0.4",
+      "version": "3.2.1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libarchive13t64",
-      "version": "3.7.4-4+deb13u1",
+      "version": "3.8.5-1ubuntu2.3",
       "architecture": "amd64"
     },
     {
       "name": "libasan8",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libatomic1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libattr1",
-      "version": "1:2.5.2-3",
+      "version": "1:2.5.2-4ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libaudit-common",
-      "version": "1:4.0.2-2+deb13u1",
+      "version": "1:4.1.2-1ubuntu0.1",
       "architecture": "all"
     },
     {
       "name": "libaudit1",
-      "version": "1:4.0.2-2+deb13u1",
+      "version": "1:4.1.2-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libbinutils",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "libblkid1",
-      "version": "2.41.5-0+deb13u1",
+      "version": "2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "libbrotli1",
-      "version": "1.1.0-2+deb13u1",
+      "version": "1.2.0-3ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libbsd0",
-      "version": "0.12.2-2",
+      "version": "0.12.2-2build2",
       "architecture": "amd64"
     },
     {
       "name": "libbz2-1.0",
-      "version": "1.0.8-6",
+      "version": "1.0.8-6ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libc-bin",
-      "version": "2.41-12+deb13u4",
+      "version": "2.43-2ubuntu2.7",
       "architecture": "amd64"
     },
     {
       "name": "libc-dev-bin",
-      "version": "2.41-12+deb13u4",
+      "version": "2.43-2ubuntu2.7",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libc-gconv-modules-extra",
+      "version": "2.43-2ubuntu2.7",
       "architecture": "amd64"
     },
     {
       "name": "libc6",
-      "version": "2.41-12+deb13u4",
+      "version": "2.43-2ubuntu2.7",
       "architecture": "amd64"
     },
     {
       "name": "libc6-dev",
-      "version": "2.41-12+deb13u4",
+      "version": "2.43-2ubuntu2.7",
       "architecture": "amd64"
     },
     {
       "name": "libcap-ng0",
-      "version": "0.8.5-4+b1",
-      "architecture": "amd64"
-    },
-    {
-      "name": "libcap2",
-      "version": "1:2.75-10+deb13u1+b3",
+      "version": "0.8.5-4build5",
       "architecture": "amd64"
     },
     {
       "name": "libcc1-0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libcom-err2",
-      "version": "1.47.2-3+b12",
+      "version": "1.47.2-3ubuntu4",
       "architecture": "amd64"
     },
     {
       "name": "libcrypt-dev",
-      "version": "1:4.4.38-1",
+      "version": "1:4.5.1-1",
       "architecture": "amd64"
     },
     {
       "name": "libcrypt1",
-      "version": "1:4.4.38-1",
+      "version": "1:4.5.1-1",
       "architecture": "amd64"
     },
     {
       "name": "libctf-nobfd0",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "libctf0",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "libcurl3t64-gnutls",
-      "version": "8.14.1-2+deb13u7",
+      "version": "8.18.0-1ubuntu2.8",
       "architecture": "amd64"
     },
     {
       "name": "libcurl4t64",
-      "version": "8.14.1-2+deb13u7",
+      "version": "8.18.0-1ubuntu2.8",
       "architecture": "amd64"
     },
     {
       "name": "libdb5.3t64",
-      "version": "5.3.28+dfsg2-9",
+      "version": "5.3.28+dfsg2-10ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libdebconfclient0",
-      "version": "0.280",
+      "version": "0.280ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libdpkg-perl",
-      "version": "1.22.22",
+      "version": "1.23.7ubuntu1",
       "architecture": "all"
     },
     {
@@ -1949,662 +2297,687 @@
     },
     {
       "name": "libexpat1",
-      "version": "2.9.0-1~deb13u1",
+      "version": "2.7.4-1ubuntu0.2",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libext2fs2t64",
+      "version": "1.47.2-3ubuntu4",
       "architecture": "amd64"
     },
     {
       "name": "libffi8",
-      "version": "3.4.8-2",
+      "version": "3.5.2-4",
       "architecture": "amd64"
     },
     {
       "name": "libfl-dev",
-      "version": "2.6.4-8.2+b4",
+      "version": "2.6.4-8.2build2",
       "architecture": "amd64"
     },
     {
       "name": "libfl2",
-      "version": "2.6.4-8.2+b4",
+      "version": "2.6.4-8.2build2",
       "architecture": "amd64"
     },
     {
-      "name": "libgcc-14-dev",
-      "version": "14.2.0-19",
+      "name": "libgcc-15-dev",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libgcc-s1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libgcrypt20",
+      "version": "1.12.0-2ubuntu1.1",
       "architecture": "amd64"
     },
     {
       "name": "libgdbm-compat4t64",
-      "version": "1.24-2",
+      "version": "1.26-1build1",
       "architecture": "amd64"
     },
     {
       "name": "libgdbm6t64",
-      "version": "1.24-2",
+      "version": "1.26-1build1",
       "architecture": "amd64"
     },
     {
       "name": "libgmp10",
-      "version": "2:6.3.0+dfsg-3",
+      "version": "2:6.3.0+dfsg-5ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "libgnutls30t64",
-      "version": "3.8.9-3+deb13u4",
+      "version": "3.8.12-2ubuntu1.1",
       "architecture": "amd64"
     },
     {
       "name": "libgomp1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libgpg-error0",
+      "version": "1.58-2",
       "architecture": "amd64"
     },
     {
       "name": "libgprofng0",
-      "version": "2.44-3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "libgssapi-krb5-2",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64"
     },
     {
       "name": "libhogweed6t64",
-      "version": "3.10.1-1",
+      "version": "3.10.2-1",
       "architecture": "amd64"
     },
     {
       "name": "libhwasan0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libidn2-0",
-      "version": "2.3.8-2",
+      "version": "2.3.8-4build1",
       "architecture": "amd64"
     },
     {
       "name": "libisl23",
-      "version": "0.27-1",
+      "version": "0.27-1build1",
       "architecture": "amd64"
     },
     {
       "name": "libitm1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libjansson4",
-      "version": "2.14-2+b3",
+      "version": "2.14-2build4",
       "architecture": "amd64"
     },
     {
       "name": "libjsoncpp26",
-      "version": "1.9.6-3",
+      "version": "1.9.6-5",
       "architecture": "amd64"
     },
     {
       "name": "libk5crypto3",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64"
     },
     {
       "name": "libkeyutils1",
-      "version": "1.6.3-6",
+      "version": "1.6.3-6ubuntu3",
       "architecture": "amd64"
     },
     {
       "name": "libkrb5-3",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64"
     },
     {
       "name": "libkrb5support0",
-      "version": "1.21.3-5+deb13u1",
+      "version": "1.22.1-2ubuntu4.1",
       "architecture": "amd64"
     },
     {
-      "name": "liblastlog2-2",
-      "version": "2.41.5-0+deb13u1",
-      "architecture": "amd64"
+      "name": "libldap-common",
+      "version": "2.6.10+dfsg-1ubuntu5",
+      "architecture": "all"
     },
     {
       "name": "libldap2",
-      "version": "2.6.10+dfsg-1",
+      "version": "2.6.10+dfsg-1ubuntu5",
       "architecture": "amd64"
     },
     {
       "name": "liblsan0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "liblz4-1",
-      "version": "1.10.0-4",
+      "version": "1.10.0-8",
       "architecture": "amd64"
     },
     {
       "name": "liblzma5",
-      "version": "5.8.1-1+deb13u2",
+      "version": "5.8.3-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libmagic-mgc",
-      "version": "1:5.46-5",
+      "version": "1:5.46-5build2",
       "architecture": "amd64"
     },
     {
       "name": "libmagic1t64",
-      "version": "1:5.46-5",
+      "version": "1:5.46-5build2",
       "architecture": "amd64"
     },
     {
       "name": "libmd0",
-      "version": "1.1.0-2+b1",
+      "version": "1.1.0-2build4",
       "architecture": "amd64"
     },
     {
       "name": "libmount1",
-      "version": "2.41.5-0+deb13u1",
+      "version": "2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "libmpc3",
-      "version": "1.3.1-1+b3",
+      "version": "1.3.1-3",
       "architecture": "amd64"
     },
     {
       "name": "libmpfr6",
-      "version": "4.2.2-1",
+      "version": "4.2.2-3",
       "architecture": "amd64"
     },
     {
       "name": "libncursesw6",
-      "version": "6.5+20250216-2",
+      "version": "6.6+20251231-1",
       "architecture": "amd64"
     },
     {
       "name": "libnettle8t64",
-      "version": "3.10.1-1",
+      "version": "3.10.2-1",
       "architecture": "amd64"
     },
     {
       "name": "libnghttp2-14",
-      "version": "1.64.0-1.1+deb13u1",
-      "architecture": "amd64"
-    },
-    {
-      "name": "libnghttp3-9",
-      "version": "1.8.0-1",
-      "architecture": "amd64"
-    },
-    {
-      "name": "libngtcp2-16",
-      "version": "1.11.0-1+deb13u1",
-      "architecture": "amd64"
-    },
-    {
-      "name": "libngtcp2-crypto-gnutls8",
-      "version": "1.11.0-1+deb13u1",
+      "version": "1.68.0-2ubuntu0.2",
       "architecture": "amd64"
     },
     {
       "name": "libp11-kit0",
-      "version": "0.25.5-3",
+      "version": "0.26.2-2",
       "architecture": "amd64"
     },
     {
       "name": "libpam-modules",
-      "version": "1.7.0-5",
+      "version": "1.7.0-5ubuntu3.2",
       "architecture": "amd64"
     },
     {
       "name": "libpam-modules-bin",
-      "version": "1.7.0-5",
+      "version": "1.7.0-5ubuntu3.2",
       "architecture": "amd64"
     },
     {
       "name": "libpam-runtime",
-      "version": "1.7.0-5",
+      "version": "1.7.0-5ubuntu3.2",
       "architecture": "all"
     },
     {
       "name": "libpam0g",
-      "version": "1.7.0-5",
+      "version": "1.7.0-5ubuntu3.2",
       "architecture": "amd64"
     },
     {
       "name": "libpcre2-16-0",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libpcre2-32-0",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libpcre2-8-0",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libpcre2-dev",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libpcre2-posix3",
-      "version": "10.46-1~deb13u3",
+      "version": "10.46-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libperl5.40",
-      "version": "5.40.1-6+deb13u1",
+      "version": "5.40.1-7ubuntu0.4",
       "architecture": "amd64"
     },
     {
-      "name": "libpkgconf3",
-      "version": "1.8.1-4",
+      "name": "libpkgconf7",
+      "version": "2.5.1-4",
       "architecture": "amd64"
     },
     {
       "name": "libproc2-0",
-      "version": "2:4.0.4-9",
+      "version": "2:4.0.4-9ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libpsl5t64",
-      "version": "0.21.2-1.1+b1",
+      "version": "0.21.2-1.1build2",
       "architecture": "amd64"
     },
     {
       "name": "libpython3-stdlib",
-      "version": "3.13.5-1",
+      "version": "3.14.3-0ubuntu2",
       "architecture": "amd64"
     },
     {
-      "name": "libpython3.13-minimal",
-      "version": "3.13.5-2+deb13u5",
+      "name": "libpython3.14-minimal",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64"
     },
     {
-      "name": "libpython3.13-stdlib",
-      "version": "3.13.5-2+deb13u5",
+      "name": "libpython3.14-stdlib",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64"
     },
     {
       "name": "libquadmath0",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libreadline8t64",
-      "version": "8.2-6",
+      "version": "8.3-4",
       "architecture": "amd64"
     },
     {
       "name": "librhash1",
-      "version": "1.4.5-1",
+      "version": "1.4.6-1.1",
       "architecture": "amd64"
     },
     {
       "name": "librtmp1",
-      "version": "2.4+20151223.gitfa8646d.1-2+b5",
+      "version": "2.4+20151223.gitfa8646d.1-3",
       "architecture": "amd64"
     },
     {
       "name": "libsasl2-2",
-      "version": "2.1.28+dfsg1-9",
+      "version": "2.1.28+dfsg1-9ubuntu3",
       "architecture": "amd64"
     },
     {
       "name": "libsasl2-modules-db",
-      "version": "2.1.28+dfsg1-9",
+      "version": "2.1.28+dfsg1-9ubuntu3",
       "architecture": "amd64"
     },
     {
       "name": "libseccomp2",
-      "version": "2.6.0-2",
+      "version": "2.6.0-2ubuntu5",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libselinux-dev",
+      "version": "3.9-4build1",
       "architecture": "amd64"
     },
     {
       "name": "libselinux1",
-      "version": "3.8.1-1",
-      "architecture": "amd64"
-    },
-    {
-      "name": "libselinux1-dev",
-      "version": "3.8.1-1",
+      "version": "3.9-4build1",
       "architecture": "amd64"
     },
     {
       "name": "libsemanage-common",
-      "version": "3.8.1-1",
+      "version": "3.9-1build1",
       "architecture": "all"
     },
     {
       "name": "libsemanage2",
-      "version": "3.8.1-1",
+      "version": "3.9-1build1",
       "architecture": "amd64"
     },
     {
       "name": "libsepol-dev",
-      "version": "3.8.1-1",
+      "version": "3.9-2",
       "architecture": "amd64"
     },
     {
       "name": "libsepol2",
-      "version": "3.8.1-1",
+      "version": "3.9-2",
       "architecture": "amd64"
     },
     {
-      "name": "libsframe1",
-      "version": "2.44-3",
+      "name": "libsframe3",
+      "version": "2.46-3ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "libsmartcols1",
-      "version": "2.41.5-0+deb13u1",
+      "version": "2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "libsqlite3-0",
-      "version": "3.46.1-7+deb13u2",
+      "version": "3.46.1-9ubuntu0.3",
+      "architecture": "amd64"
+    },
+    {
+      "name": "libss2",
+      "version": "1.47.2-3ubuntu4",
       "architecture": "amd64"
     },
     {
       "name": "libssh2-1t64",
-      "version": "1.11.1-1+deb13u2",
+      "version": "1.11.1-1ubuntu0.26.04.4",
       "architecture": "amd64"
     },
     {
       "name": "libssl-dev",
-      "version": "3.5.7-1~deb13u3",
+      "version": "3.5.5-1ubuntu3.7",
       "architecture": "amd64"
     },
     {
       "name": "libssl3t64",
-      "version": "3.5.7-1~deb13u3",
+      "version": "3.5.5-1ubuntu3.7",
       "architecture": "amd64"
     },
     {
-      "name": "libstdc++-14-dev",
-      "version": "14.2.0-19",
+      "name": "libstdc++-15-dev",
+      "version": "15.2.0-16ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libstdc++6",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libsystemd0",
-      "version": "257.13-1~deb13u1",
+      "version": "259.9-0ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libtasn1-6",
-      "version": "4.20.0-2+deb13u1",
+      "version": "4.21.0-2",
       "architecture": "amd64"
     },
     {
       "name": "libtinfo6",
-      "version": "6.5+20250216-2",
+      "version": "6.6+20251231-1",
       "architecture": "amd64"
     },
     {
       "name": "libtool",
-      "version": "2.5.4-4",
+      "version": "2.5.4-9",
       "architecture": "all"
     },
     {
       "name": "libtsan2",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libubsan1",
-      "version": "14.2.0-19",
+      "version": "16-20260322-1ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "libudev1",
-      "version": "257.13-1~deb13u1",
+      "version": "259.9-0ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "libunistring5",
-      "version": "1.3-2",
+      "version": "1.3-2build1",
       "architecture": "amd64"
     },
     {
       "name": "libuuid1",
-      "version": "2.41.5-0+deb13u1",
+      "version": "2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "libuv1t64",
-      "version": "1.50.0-2",
+      "version": "1.51.0-2ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "libxml2",
-      "version": "2.12.7+dfsg+really2.9.14-2.1+deb13u3",
+      "name": "libxml2-16",
+      "version": "2.15.2+dfsg-0.1ubuntu0.3",
       "architecture": "amd64"
     },
     {
       "name": "libxxhash0",
-      "version": "0.8.3-2",
+      "version": "0.8.3-2build1",
       "architecture": "amd64"
     },
     {
       "name": "libzstd-dev",
-      "version": "1.5.7+dfsg-1",
+      "version": "1.5.7+dfsg-3",
       "architecture": "amd64"
     },
     {
       "name": "libzstd1",
-      "version": "1.5.7+dfsg-1",
+      "version": "1.5.7+dfsg-3",
       "architecture": "amd64"
     },
     {
       "name": "linux-libc-dev",
-      "version": "6.12.116-1",
-      "architecture": "all"
+      "version": "7.0.0-43.43",
+      "architecture": "amd64"
     },
     {
       "name": "login",
-      "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+      "version": "1:4.16.0-2+really2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "login.defs",
-      "version": "1:4.17.4-2",
+      "version": "1:4.17.4-2ubuntu3",
+      "architecture": "all"
+    },
+    {
+      "name": "logsave",
+      "version": "1.47.2-3ubuntu4",
+      "architecture": "amd64"
+    },
+    {
+      "name": "lto-disabled-list",
+      "version": "79",
       "architecture": "all"
     },
     {
       "name": "m4",
-      "version": "1.4.19-8",
+      "version": "1.4.21-1",
       "architecture": "amd64"
     },
     {
       "name": "make",
-      "version": "4.4.1-2",
+      "version": "4.4.1-3",
       "architecture": "amd64"
     },
     {
       "name": "mawk",
-      "version": "1.3.4.20250131-1",
+      "version": "1.3.4.20260129-1",
       "architecture": "amd64"
     },
     {
       "name": "media-types",
-      "version": "13.0.0",
+      "version": "14.0.0build1",
       "architecture": "all"
     },
     {
       "name": "mount",
-      "version": "2.41.5-0+deb13u1",
+      "version": "2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "ncurses-base",
-      "version": "6.5+20250216-2",
+      "version": "6.6+20251231-1",
       "architecture": "all"
     },
     {
       "name": "ncurses-bin",
-      "version": "6.5+20250216-2",
+      "version": "6.6+20251231-1",
       "architecture": "amd64"
     },
     {
       "name": "netbase",
-      "version": "6.5",
+      "version": "6.5build1",
       "architecture": "all"
     },
     {
       "name": "ninja-build",
-      "version": "1.12.1-1",
+      "version": "1.13.2-1",
       "architecture": "amd64"
     },
     {
       "name": "openssl",
-      "version": "3.5.7-1~deb13u3",
+      "version": "3.5.5-1ubuntu3.7",
       "architecture": "amd64"
     },
     {
       "name": "openssl-provider-legacy",
-      "version": "3.5.7-1~deb13u3",
+      "version": "3.5.5-1ubuntu3.7",
       "architecture": "amd64"
     },
     {
       "name": "passwd",
-      "version": "1:4.17.4-2",
+      "version": "1:4.17.4-2ubuntu3",
       "architecture": "amd64"
     },
     {
       "name": "patch",
-      "version": "2.8-2",
+      "version": "2.8-2build1",
       "architecture": "amd64"
     },
     {
       "name": "perl",
-      "version": "5.40.1-6+deb13u1",
+      "version": "5.40.1-7ubuntu0.4",
       "architecture": "amd64"
     },
     {
       "name": "perl-base",
-      "version": "5.40.1-6+deb13u1",
+      "version": "5.40.1-7ubuntu0.4",
       "architecture": "amd64"
     },
     {
       "name": "perl-modules-5.40",
-      "version": "5.40.1-6+deb13u1",
+      "version": "5.40.1-7ubuntu0.4",
       "architecture": "all"
     },
     {
       "name": "pkgconf",
-      "version": "1.8.1-4",
+      "version": "2.5.1-4",
       "architecture": "amd64"
     },
     {
       "name": "pkgconf-bin",
-      "version": "1.8.1-4",
+      "version": "2.5.1-4",
       "architecture": "amd64"
     },
     {
       "name": "procps",
-      "version": "2:4.0.4-9",
+      "version": "2:4.0.4-9ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "python3",
-      "version": "3.13.5-1",
+      "version": "3.14.3-0ubuntu2",
       "architecture": "amd64"
     },
     {
       "name": "python3-jinja2",
-      "version": "3.1.6-1",
+      "version": "3.1.6-1build1",
       "architecture": "all"
     },
     {
       "name": "python3-markupsafe",
-      "version": "2.1.5-1+b3",
+      "version": "3.0.3-1build1",
       "architecture": "amd64"
     },
     {
       "name": "python3-minimal",
-      "version": "3.13.5-1",
+      "version": "3.14.3-0ubuntu2",
       "architecture": "amd64"
     },
     {
-      "name": "python3.13",
-      "version": "3.13.5-2+deb13u5",
+      "name": "python3.14",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64"
     },
     {
-      "name": "python3.13-minimal",
-      "version": "3.13.5-2+deb13u5",
+      "name": "python3.14-minimal",
+      "version": "3.14.4-1ubuntu0.2",
       "architecture": "amd64"
     },
     {
       "name": "readline-common",
-      "version": "8.2-6",
+      "version": "8.3-4",
       "architecture": "all"
     },
     {
       "name": "rpcsvc-proto",
-      "version": "1.4.3-1",
+      "version": "1.4.3-1build1",
+      "architecture": "amd64"
+    },
+    {
+      "name": "rust-coreutils",
+      "version": "0.10.0-1ubuntu2~26.04.1",
       "architecture": "amd64"
     },
     {
       "name": "sed",
-      "version": "4.9-2+deb13u1",
+      "version": "4.9-2ubuntu1",
       "architecture": "amd64"
     },
     {
-      "name": "sqv",
-      "version": "1.3.0-3+b2",
-      "architecture": "amd64"
+      "name": "sensible-utils",
+      "version": "0.0.26build1",
+      "architecture": "all"
     },
     {
       "name": "sysvinit-utils",
-      "version": "3.14-4",
+      "version": "3.15-5ubuntu1",
       "architecture": "amd64"
     },
     {
       "name": "tar",
-      "version": "1.35+dfsg-3.1",
+      "version": "1.35+dfsg-4ubuntu0.4",
       "architecture": "amd64"
     },
     {
       "name": "tzdata",
-      "version": "2026f-0+deb13u1",
+      "version": "2026e-0ubuntu0.26.04.1",
+      "architecture": "all"
+    },
+    {
+      "name": "ubuntu-keyring",
+      "version": "2023.11.28.1build1",
       "architecture": "all"
     },
     {
       "name": "util-linux",
-      "version": "2.41.5-0+deb13u1",
+      "version": "2.41.3-3ubuntu2.2",
       "architecture": "amd64"
     },
     {
       "name": "xz-utils",
-      "version": "5.8.1-1+deb13u2",
+      "version": "5.8.3-1ubuntu0.1",
       "architecture": "amd64"
     },
     {
       "name": "zlib1g",
-      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2",
       "architecture": "amd64"
     },
     {
       "name": "zlib1g-dev",
-      "version": "1:1.3.dfsg+really1.3.1-1+deb13u1",
+      "version": "1:1.3.dfsg+really1.3.1-1ubuntu3.2",
       "architecture": "amd64"
     }
   ]

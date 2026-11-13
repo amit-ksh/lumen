@@ -4,6 +4,66 @@ Updated: 13 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
+## Completed checkpoint: Ubuntu compiler remediation and header assessment
+
+[Checkpoint84](84-ubuntu-compiler-remediation.md), after 7673356, freezes the
+already assessed Ubuntu 26.04 base at 065aa862 and 139 authenticated archives
+(143,956,392 bytes) through Snapshot 20261113T050000Z. All archive SHA256/size
+records match signed APT indexes. The lock records the actual libselinux-dev
+provider of requested libselinux1-dev; an initial concrete-name assertion fails
+until that declared relationship is represented. Four InRelease records and
+222 exact installed versions/architectures are bound. The historical Debian
+review is byte-identical to 7673356 (7d06faa6); its 640 findings remain retained.
+
+Build 2898 is terminal 0 and produces compiler 142d6fec. All Snapshot downloads,
+offline package installation, empty dpkg audit, native C11/C++20/linked-library
+assertions and NDEBUG rejection pass. Fresh non-root/read-only/network-none probes
+recompile both programs and check PIE/RELRO/NOW/nonexecuting stacks. Incorrect
+checksum build exits 1 as required. Actual GCC/G++ 15.2.0, CMake 4.2.3, Ninja
+1.13.2 and compiler Python 3.14.4 are separate from unchanged Windows app pins.
+
+Scan 76408 is terminal 0: base selected HIGH/CRITICAL zero; compiler selected
+eight HIGH/zero CRITICAL. Full CycloneDX 235 components/261 findings retains 82
+HIGH/CRITICAL-rated IDs, including two CRITICAL linux-libc-dev source advisories.
+Both same e7956945 main DB and 751b0549 Java index are mounted read-only and
+checked unchanged; Trivy's memory scan cache preserves prior evidence. No source,
+severity, analyzer, VEX or finding is removed. Count reduction across distributions
+does not prove every old finding fixed. Compiler release acceptance stays false.
+
+Actual libxml2.so.16 reports 21502 (2.15.2); prior CVE-2026-6653 is absent from
+the full SBOM. The probe parses no XML. All eight selected HIGH findings identify
+linux-libc-dev 7.0.0-43.43. The exact signed .deb data contains 1039 headers/two
+docs, no executable/kernel image/modules/implementation C files. Its control
+archive contains only control/md5sums, no maintainer scripts. Raw per-file hashes
+and separate control/binary probes are retained. This is package evidence, not
+a not-affected decision; host kernel patch status and advisory disposition remain
+open. Other full-SBOM component findings and independent review remain required.
+
+Ruff/format, strict mypy and 23 builder/profile tests pass. All 13 doctor/service
+checks pass without reset/migrate/seed. Current whole-app acceptance remains
+checkpoint79. Generated review binds fresh inputs/proofs/scans/header/binary
+observations and the archived candidate. Local checkpoint84-* proofs and scan
+zeek-security-scan-9d3c6ebe8d58416cb3b2c587e78f5b79 retain actual results; all cited
+jobs are terminal. Active app/runtime/profile/CI/fixtures/locks/data stay unchanged.
+
+Next MG-107/064/065: maintain the reviewed compiler-text source inputs and complete
+source/runtime build, all native/strict-header/provenance and compiled embedded
+SBOM/security checks. BinPAC source exists in tools/binpac. CMake version changes
+and older dependency declarations require a real full configure/build; no failure,
+compatibility or workaround is inferred from inspection. Continue isolated build
+implementation while release advisory/independent gates stay open. MG-099 and all
+retained P1/P2/provider/capture/remote/fresh-machine commitments remain required.
+No push/deploy, compiler promotion, scope reduction or goal completion. This
+checkpoint is recorded by the commit containing this entry.
+
+Final handoff: source scan 590 text files/zero findings; changed-source scan 20
+files/zero findings. Generated inventory 596 paths/349 local links pass. Seven
+current build inputs/nine actual proofs/three scan reports and all seven prior
+build-input hashes at 7673356 verify. Current checkpoint pointers are unique;
+eight active pin/CI/fixture/lock files and three minimal patches are unchanged.
+Private files stay ignored and the b028c7e8 user stash is preserved. Compiler
+release disposition remains open; no vulnerability result is converted to a pass.
+
 ## Completed checkpoint: locked compiler inputs and security assessment
 
 [Checkpoint83](83-locked-zeek-build.md), after 7805415, replaces the prototype's

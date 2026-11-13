@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint84](84-ubuntu-compiler-remediation.md) freezes Ubuntu
+compiler inputs/native controls, replaces actual old libxml2 and retains its
+eight selected HIGH/full 261 findings. Header/control payload evidence informs
+open review, without VEX/waiver. Next: complete source/runtime/compiled SBOM
+implementation and advisory/independent release acceptance; all features remain.
+
 MG-107/064/065: [checkpoint83](83-locked-zeek-build.md) implements the pinned
 compiler foundation with 136 authenticated archives/213 exact installed records,
 offline native checks and actual checksum/assertion rejection. Next: reviewed

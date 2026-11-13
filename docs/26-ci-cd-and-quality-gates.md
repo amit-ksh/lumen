@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint84](84-ubuntu-compiler-remediation.md) updates the maintained compiler
+generator to fixed Ubuntu/Snapshot inputs with timestamp mismatch rejection.
+Twenty-three builder/profile tests and native/negative/fresh execution pass.
+Selected eight HIGH/full 261 findings remain, including full critical header-
+source records. Read-only unchanged databases and memory cache retain the prior
+comparison. Full source/runtime/compiled-component/release gates remain open.
+
 [Checkpoint83](83-locked-zeek-build.md) adds maintained compiler generation/drift
 tests to the existing pytest gate. Actual locked archive acquisition, offline
 package installation, C11/C++20/hardening/NDEBUG and checksum-negative controls
