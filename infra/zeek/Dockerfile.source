@@ -125,4 +125,13 @@ print('BinPAC literals: 14 valid and 9 malformed cases, 32 rounds, release/ASan/
 PY
 EOF
 RUN --network=none cmake --build /build/zeek --parallel 2 -- -k0 && DESTDIR=/staging cmake --install /build/zeek
-RUN --network=none LD_LIBRARY_PATH=/opt/broker/lib:/opt/pcap/lib:/opt/cares/lib /staging/usr/local/zeek/bin/zeek --version
+RUN --network=none LD_LIBRARY_PATH=/staging/usr/local/zeek/lib:/opt/broker/lib:/opt/pcap/lib:/opt/cares/lib /staging/usr/local/zeek/bin/zeek --version
+RUN --network=none --mount=type=tmpfs,target=/tmp,size=16777216 <<'EOF'
+set -eu
+export LD_LIBRARY_PATH=/staging/usr/local/zeek/lib:/opt/broker/lib:/opt/pcap/lib:/opt/cares/lib
+export ZEEKPATH=/staging/usr/local/zeek/share/zeek:/staging/usr/local/zeek/share/zeek/policy:/staging/usr/local/zeek/share/zeek/site:/staging/usr/local/zeek/share/zeek/builtin-plugins
+export ZEEK_DNS_FAKE=1
+: > /tmp/mediguard-probe.sqlite
+cd /tmp
+/staging/usr/local/zeek/bin/zeek -b /reviewed/tests/sqlite_regression.zeek
+EOF

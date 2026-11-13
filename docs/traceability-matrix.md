@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint89](89-source-staging-verification.md) extends MG-107/064/065,
+ADR-0020 and R-029 with a successful complete source recipe, staged version/core
+SQLite, nine fresh native checks and exact installed CMake-transformation
+provenance. Locked runtime/strict parity/compiled SBOM/advisory/release and every
+retained feature remain required. Safe local restoration passes all 13 checks.
+
 [Checkpoint88](88-binpac-literal-bounds.md) extends MG-107/064/065, ADR-0020 and
 R-029 with exact BinPAC compiler failure, malformed-class-input sanitizer repro,
 checked bounds/ownership correction and real component release/ASan/guard checks.

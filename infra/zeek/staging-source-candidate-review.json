@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint89 actual complete maintained source recipe, exact staging/native checks and generated CMake installation transformation replay; do not edit manually",
+  "observed_at_utc": "2026-11-13T14:49:44.784489+00:00",
+  "scope": "Complete source recipe and staged binary/component qualification; not an accepted minimal runtime or application release",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "inputs_sha256": {
+    "infra/zeek/source.lock.json": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
+    "scripts/prepare_zeek_source.py": "sha256:c0b26d1a3f2bc23b54218711370b8a0d3f3cf5fbc64c207dbb7cefa086b5d999",
+    "tests/test_zeek_source.py": "sha256:b90b8bfcb79f524d0c90f12350b17cc5711ba36ba5836c9262b8637b0b5c7150",
+    "infra/zeek/Dockerfile.source": "sha256:364bb1a8fcd17a890806df91101ff56a9eb5539c97fd6b7983bd6615731fa1b3",
+    "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
+    "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
+    "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
+    "infra/zeek/libpcap-build.patch": "sha256:785a7b0bec5b4aeb44ec855a3e8609c1d5cdc41b38f263d85585c47d6674afc0",
+    "infra/zeek/cares-typed-key.patch": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
+    "infra/zeek/caf-complete-value.patch": "sha256:9682ec4abf7f8b73f66ea692798572164d16a6f3933bcc079a12e5448050459e",
+    "infra/zeek/caf-redundant-move.patch": "sha256:769e07abf132d23076258631072d81100c46ec15513a7af853490b9126c7c3b8",
+    "infra/zeek/binpac-string-bounds.patch": "sha256:e11f19cbfd65fcf018dc296577e692a50f89c92712f853c84a2fbcef558d8290",
+    "infra/zeek/util-linux-cloexec.patch": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
+    "infra/zeek/util-linux-cgroup-close.patch": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
+    "infra/zeek/minimal-source-patches/testing-install-guard.patch": "sha256:6d9759215bdf280dc57f185635d095947669598eedbc546b92efba8811302ab2",
+    "infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch": "sha256:afcf3a18c9b2d6b70aa23c8093ed947b755e797b92cdc5cf10bc06f2d653cb83",
+    "infra/zeek/minimal-source-patches/disabled-spicy-igmp.patch": "sha256:c9550afa8ce36020393a8b9646b0b03edf27c4de5033a439af816fc480ec5a5e",
+    "scripts/apply_util_linux_patches.py": "sha256:592d3fc0593673685c5907255ad5b112934daf596cd140cbf2b207788e16eac8",
+    "tests/libpcap_regression.c": "sha256:418a7700f117a11f824543d07111e516ee3177828e4f4f37e6e28f80629b8399",
+    "tests/cares_regression.c": "sha256:4bb5a5d350434e2761d0be83e81c5ae46b0472d4febea32b2c4fabac24bdf058",
+    "tests/sqlite_regression.c": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
+    "tests/nsenter_fd_regression.c": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
+    "tests/sqlite_regression.zeek": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148",
+    "tests/caf_config_regression.cpp": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee",
+    "tests/binpac_string_regression.cpp": "sha256:7de3a42cc81e6fec84c402b24db03c333f1c1479c43502cbb9afa2ec4a843a5d"
+  },
+  "preparation": {
+    "context": "D:\\personal\\apps\\mediguard\\artifacts\\zeek-source-context-k1bzmy_v",
+    "lock_sha256": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
+    "source_archive_sha256": "sha256:2e6c4e830bb569cd20116e97d24ecea6a89116b9f215177ab32e0e06a4276f91",
+    "repository_info_sha256": "sha256:f64c03780d435d512915a35b8517010691ce6253a970a7b146e5d6a8d670bf43",
+    "source_files": 5617,
+    "local_files": 22,
+    "runtime_pin_changed": false,
+    "release_accepted": false
+  },
+  "source_components": 21,
+  "source_entries": 5617,
+  "source_build": {
+    "session": 70280,
+    "status": "terminal_passed",
+    "exit": 0,
+    "image": "sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
+    "tag": "mediguard-zeek-source:checkpoint89-locked",
+    "compiler_image": "sha256:142d6fec5888790f52b9c72e0d0e9b32a017da09be5ce2b7fdfad9ae346df427",
+    "network": "none",
+    "parallel_jobs": 2,
+    "compile_link_steps": 1178,
+    "destdir_install_passed": true,
+    "version": "9.0.1",
+    "core_sqlite_version": "3.54.1",
+    "core_sqlite_expected_stderr": "received termination signal\n",
+    "full_source_recipe_passed": true
+  },
+  "fresh_checks": {
+    "native_passed": 9,
+    "identities_verified": 21,
+    "isolation": {
+      "user": "65532:65532",
+      "network": "none",
+      "read_only": true,
+      "capabilities": "none",
+      "native_scratch_bytes": 16777216,
+      "provenance_scratch_bytes": 268435456
+    },
+    "build_to_stage": "Generated CMake RPATH_CHANGE replay yields exact whole staged Zeek and BinPAC bytes",
+    "source_sqlite": "Both actual compile databases use the same verified core amalgamation with THREADSAFE=1 and OMIT_LOAD_EXTENSION; Broker header copy matches",
+    "prior_probe_errors_retained": [
+      "Initial RPATH-rule lookup selected src subdirectory instead of root install rule",
+      "Initial identity script assumed a separate Broker SQLite C file; actual maintained target shares the core source"
+    ],
+    "native_results_sha256": "sha256:a0597d70cd6ee94c13bf6614093f00e97f0e459f76cc0352738bdd4824d10dfe",
+    "installed_results_sha256": "sha256:50f13eb3bdb1c40b41eb523ed4e68722ffc8545b945c6446967f0799e5a5624a"
+  },
+  "installed_files": {
+    "/staging/usr/local/zeek/bin/zeek": {
+      "sha256": "sha256:423070c739fa2ea7c73383dd28156d96c5d7e6dcf859213fc1540b4b59cbf207",
+      "bytes": 23476256,
+      "verified_build_transformation": "Exact generated CMake RPATH_CHANGE replay; resulting complete bytes equal staged binary"
+    },
+    "/build/zeek/src/zeek": {
+      "sha256": "sha256:1184a4b14143069f6c749331c9409a10f8682749d6f5f1f8af3c6d72d5d49e4b",
+      "bytes": 23476256
+    },
+    "/staging/usr/local/zeek/bin/binpac": {
+      "sha256": "sha256:245b65d2eeb3a92291ea98d442c2c69c8ebbc25a9b1deb46b562ada534308297",
+      "bytes": 623280,
+      "verified_build_transformation": "Exact generated CMake RPATH_CHANGE replay; resulting complete bytes equal staged binary"
+    },
+    "/build/zeek/tools/binpac/src/binpac": {
+      "sha256": "sha256:a67601788658f0d9a8dfb6e3ee2732c041bc8c9120ff7376b89686889285cc50",
+      "bytes": 623280
+    },
+    "/staging/usr/local/zeek/bin/bifcl": {
+      "sha256": "sha256:06974fb6e9e7bf2b58954097666f789937a347c925719ea3220f61f04aa8c601",
+      "bytes": 125088
+    },
+    "/staging/usr/local/zeek/lib/libbinpac.so": {
+      "sha256": "sha256:2da27f4fc5f260e706bfe807ccb34fae6e2596265eac95c1fce01c03c9896945",
+      "bytes": 28784
+    },
+    "/opt/broker/lib/libbroker.so.2.8": {
+      "sha256": "sha256:0b7de561907fc768671817bddd67f21e86b2b27b2c010f4d4f3b9936e2bcfef4",
+      "bytes": 15420984
+    },
+    "/opt/pcap/lib/libpcap.so.1.10.7": {
+      "sha256": "sha256:02bb3125f8a6c0d31e51f10d095c64e40b5d9ec65b7e02f375191f8c2f7143bd",
+      "bytes": 392536
+    },
+    "/opt/cares/lib/libcares.so.2.19.8": {
+      "sha256": "sha256:3a88e04e6069020c2720e0c449c248b511615276ffd022c2bcc9fe4fa4984f9f",
+      "bytes": 328032
+    },
+    "/build/util-linux/nsenter": {
+      "sha256": "sha256:69a75cdeb2f84a7f477e3bd25c71f4e191070c73651ca4005e5fa6a25a8a479b",
+      "bytes": 106656
+    },
+    "/build/util-linux/unshare": {
+      "sha256": "sha256:f37665e5732acc85d4a4ccc438b77e6d646be37f5f6cf1e046b3a0852485d07b",
+      "bytes": 114400
+    },
+    "/src/zeek/src/3rdparty/sqlite3.c": {
+      "sha256": "sha256:0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52",
+      "bytes": 9582521
+    },
+    "/src/zeek/src/3rdparty/sqlite3.h": {
+      "sha256": "sha256:d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c",
+      "bytes": 695729
+    },
+    "/src/zeek/auxil/broker/3rdparty/sqlite3.h": {
+      "sha256": "sha256:d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c",
+      "bytes": 695729
+    },
+    "/src/zeek/tools/binpac/src/pac_cstr.cc": {
+      "sha256": "sha256:79ada47f1325cc7ac73db5e818e1365c62f6bf262811bbcd12d85c7cd18d61e9",
+      "bytes": 3371
+    },
+    "/src/zeek/repo-info.json": {
+      "sha256": "sha256:f64c03780d435d512915a35b8517010691ce6253a970a7b146e5d6a8d670bf43",
+      "bytes": 3941
+    },
+    "/build/zeek/compile_commands.json": {
+      "sha256": "sha256:eeb2734b6d76c85020c1bb526196d4cfea558fcc1047d6e2c278d312cbae5c72",
+      "bytes": 1064490
+    },
+    "/build/broker/compile_commands.json": {
+      "sha256": "sha256:513e49eb499f9ff80290badabb9e773147df1b218bc1cd764e95b3c43901e986",
+      "bytes": 276957
+    },
+    "/usr/local/share/mediguard-builder/installed-packages.tsv": {
+      "sha256": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
+      "bytes": 7370
+    },
+    "/build/zeek/cmake_install.cmake": {
+      "sha256": "sha256:b673acee074c6f2ca52a3c6c3bb079c4cd5c474eeb1de436d0ba5faa2d958727",
+      "bytes": 14911
+    },
+    "/build/zeek/tools/binpac/src/cmake_install.cmake": {
+      "sha256": "sha256:b7e0f5c2ed1a42578e951dd5d2bda04f37921adec8a920ffd6b8a624f1e2c3f9",
+      "bytes": 2646
+    }
+  },
+  "proofs_sha256": {
+    "checkpoint89-staging-preflight-proof.json": "sha256:39ab2b50c312703c4e495bdd22ffdf92623f9dbb8d779a063416f7526da44b0a",
+    "checkpoint89-source-staging-build-proof.json": "sha256:c48b8cfdfabbfc50401a088be96ec614ecb6e8a635287fda8cf423c4429c8167",
+    "checkpoint89-source-staging-build.log": "sha256:204fee551b5d513fde443fb82b8c161aad16797ae70010f765b3c6cc7175ccb5",
+    "checkpoint89-fresh-source-native-proof.json": "sha256:a0597d70cd6ee94c13bf6614093f00e97f0e459f76cc0352738bdd4824d10dfe",
+    "checkpoint89-fresh-source-provenance-proof.json": "sha256:50f13eb3bdb1c40b41eb523ed4e68722ffc8545b945c6446967f0799e5a5624a",
+    "checkpoint89-install-rpath-inspection-proof.json": "sha256:51e6a4ae2a6163d6d3d803df85350beba21d41e0fcc4a8821c6b9e671f6fc04f",
+    "checkpoint89-install-rpath-rules-proof.json": "sha256:5277567fe69dbecfe413c1334f41d0417d40ba6142640234c7e40a21a507b85d",
+    "checkpoint89-staged-library-inspection-proof.json": "sha256:b9866f7caa958fa551ed9e9405b4ee74f28c88a934ba37e570b5f8f164a6db02",
+    "checkpoint89-quality-proof.json": "sha256:ccf363249662eb7806062e1260f562c6bb526f7536f070e445d58a282f74c43c",
+    "checkpoint89-local-start-proof.json": "sha256:4fd3d8e7f47ea0520d9ffd1beca0fb1415c4dfe30d862ba68686a05b6a899f34",
+    "checkpoint89-readiness-proof.json": "sha256:809d81ff44e86e8ff6999fbba4b4da7cc07d40e4d903c37f5a8b4e38fd3f33bd",
+    "checkpoint89-restored-readiness-proof.json": "sha256:7344a0c70d2f7dfa586376a7ac8a38eb2e98c3dfa46bb3545ad4db41e3aa466b",
+    "checkpoint89-warm-readiness-proof.json": "sha256:2b594e5b8d80ebb5ca17857e9654deb4f0d9d6ab095c6bb7bf65788dc5f7192e",
+    "zeek-source-context-k1bzmy_v/preparation.json": "sha256:60118a6cc63b5d6924d931f6234601f78ddab659a6a360120237279c2525d3ba",
+    "zeek-source-context-k1bzmy_v/repo-info.json": "sha256:f64c03780d435d512915a35b8517010691ce6253a970a7b146e5d6a8d670bf43"
+  },
+  "historical_binpac_review": {
+    "commit": "75abac3",
+    "path": "infra/zeek/binpac-source-candidate-review.json",
+    "sha256": "sha256:2bdd72672b8ce3a88fa3a3fd5f8283e4b809556561d05707a2633def5e829108",
+    "old_inputs_verified_at_commit": 25
+  },
+  "quality": {
+    "source_compiler_profile_cases": 51,
+    "lint": "pass",
+    "format": "pass",
+    "strict_mypy": "pass",
+    "builder_generated_drift": "pass",
+    "doctor_tool_service_checks": 13,
+    "whole_app_acceptance_checkpoint": 79
+  },
+  "full_source_recipe_passed": true,
+  "minimal_runtime_accepted": false,
+  "runtime_pin_changed": false,
+  "compiled_embedded_sbom_complete": false,
+  "prior_advisories_waived": false,
+  "release_accepted": false,
+  "next_action": "Package the qualified staged prefix and exact library closure as a maintained locked runtime, verify strict header parity, complete compiled embedded SBOM and all advisory/release gates",
+  "retained_gates": [
+    "minimal_runtime_packaging_and_strict_parity",
+    "compiled_embedded_sbom",
+    "all_advisory_dispositions",
+    "independent_release_review",
+    "full_retained_feature_ledger",
+    "MG-099",
+    "provider_capture_remote_fresh_machine_gates"
+  ]
+}

@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint89](89-source-staging-verification.md) verifies the complete maintained
+source recipe, staged version/core SQLite and fresh native/provenance checks.
+All 13 local readiness checks pass after safe service restoration, without
+migration/reset/seed. Locked runtime packaging and full release remain open.
+
 [Checkpoint88](88-binpac-literal-bounds.md) records the source recipe's BinPAC
 release/ASan/assertion-guard checks and full-build continuation. Existing pinned
 preparation/build commands include the tracked patch/test; no extra dependency

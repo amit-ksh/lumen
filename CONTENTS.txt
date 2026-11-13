@@ -368,6 +368,7 @@ docs/85-maintained-zeek-source-build.md
 docs/86-linked-source-build.md
 docs/87-source-repository-metadata.md
 docs/88-binpac-literal-bounds.md
+docs/89-source-staging-verification.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -441,6 +442,7 @@ infra/zeek/security-candidate-review.json
 infra/zeek/source-candidate-review.json
 infra/zeek/source.lock.json
 infra/zeek/sqlite-source-candidate-review.json
+infra/zeek/staging-source-candidate-review.json
 infra/zeek/strict.zeek
 infra/zeek/ubuntu-runtime-candidate-review.json
 infra/zeek/util-linux-cgroup-close.patch

@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint89](89-source-staging-verification.md) verifies a complete maintained
+source recipe and scoped staged/native provenance. This is a compiler/source
+image, not a promoted runtime. Locked runtime packaging, strict header parity,
+compiled embedded SBOM, all advisory dispositions and independent release gates
+remain required. No publication, deployment or full application completion.
+
 [Checkpoint88](88-binpac-literal-bounds.md) qualifies an internal compiler source
 correction and native regression, not a new runtime or accepted release. Prior
 compiler/runtime advisories remain. Complete source/packaging/strict parity/

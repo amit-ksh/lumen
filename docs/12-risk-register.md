@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint89](89-source-staging-verification.md):
+the complete maintained source recipe and staged/component provenance pass.
+The compiler/source image is not a release runtime. Locked runtime packaging,
+strict parity, compiled SBOM, all prior advisory dispositions and independent
+release review remain required. No prior finding is waived.
+
 R-029 remains open after [checkpoint88](88-binpac-literal-bounds.md): a reproduced
 BinPAC compiler-literal bounds path has a checked source correction and component
 release/ASan/negative evidence. The lexer normally supplies quoted tokens; no

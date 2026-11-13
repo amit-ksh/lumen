@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint89](89-source-staging-verification.md) passes the
+complete source recipe, 1,178 compile/link steps, staged version/core SQLite,
+nine fresh component checks and exact installed CMake-transformation provenance.
+Next locked runtime packaging, strict parity, compiled SBOM and all advisory/
+release gates. MG-099 and the entire retained feature ledger remain open.
+
 MG-107/064/065: [checkpoint88](88-binpac-literal-bounds.md) corrects BinPAC quoted-
 literal bounds without compiler-warning suppression and verifies release/ASan/
 NDEBUG plus unchanged valid-literal behavior. Build 89783 compiles/installs all

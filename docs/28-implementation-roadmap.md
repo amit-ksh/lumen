@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint89](89-source-staging-verification.md) verifies the complete maintained
+source recipe and staged/component provenance, with nine fresh native checks and
+all 13 local readiness checks. Locked runtime packaging, strict parity, compiled
+SBOM/release and every retained feature commitment remain open. No feature or
+whole sprint closes from this increment.
+
 [Checkpoint88](88-binpac-literal-bounds.md) qualifies a BinPAC literal-bounds
 correction through exact compile, valid-parity and release/ASan/negative checks.
 Full source compilation/runtime/compiled SBOM and every retained feature/release

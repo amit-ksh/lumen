@@ -1,5 +1,59 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: complete source recipe and staged qualification
+
+[Checkpoint89](89-source-staging-verification.md), after 75abac3, corrects the
+staged libbinpac loader path and adds the existing core SQLite probe with correct
+builtin-plugin script roots, fake DNS and private scratch. Exact-command
+preflight passes against the prior diagnostic prefix. Current full build 70280
+is terminal 0: all 1,178 compile/link steps, DESTDIR installation, Zeek 9.0.1 and
+embedded SQLite 3.54.1 source/options probes pass. Source image c885fdcb, tag
+mediguard-zeek-source:checkpoint89-locked, remains a compiler/source candidate,
+not an accepted minimal runtime or release.
+
+Nine fresh non-root/read-only/network-none component/version/SQLite checks pass,
+including BinPAC release/ASan with leak detection and trapped nsenter operations.
+Native scratch is 16 MiB. Corrected provenance checks 21 actual files, both real
+SQLite compile commands against the shared amalgamation, and exact staged Zeek/
+BinPAC bytes after replaying generated CMake RPATH_CHANGE on private copies.
+Provenance scratch is separately bounded 256 MiB. Initial wrong install-rule and
+Broker source-location assumptions/failures remain; they are diagnostic defects,
+not production source defects. No actual namespace/capture/DNS request occurs.
+
+Context: artifacts/zeek-source-context-k1bzmy_v; lock 48623ffb, metadata f64c0378,
+archive 2e6c4e83, 5,617 upstream compiler-text entries and 22 local inputs.
+Compiler 142d6fec, two jobs and network none are preserved. Controller/log/proof:
+artifacts/checkpoint89-build-source-staging.py,
+artifacts/checkpoint89-source-staging-build.log and matching-proof.json.
+Current review: infra/zeek/staging-source-candidate-review.json, binding 25 inputs/
+15 proof/log files and verifying 25 historical inputs at 75abac3. All cited handles
+are terminal; never restart the completed source build as a continuation task.
+
+Existing Docker Desktop was restored without reset/upgrade/replacement. Developer
+PostgreSQL remains healthy. Maintained API/worker-follow/configured web tasks were
+started with named runtime environment inheritance and AI disabled; all 13 actual
+doctor/tool/config/API/schema 0018/web checks pass after first-page compilation.
+Port 3000 and other app containers remain untouched. No migration/reset/seed.
+Startup PIDs 12100/8000/2644 and failed/green readiness proofs remain checkpoint89
+artifacts. All 51 scoped source/compiler/profile tests, Ruff/format, strict mypy
+and builder generated-drift checks pass. Whole-app acceptance remains checkpoint79.
+
+Next MG-107/064/065: package the qualified staged prefix and actual library closure
+as a maintained locked runtime, verify strict header parity, complete compiled
+embedded SBOM and every advisory/release gate. Prior findings remain unwaived.
+MG-099 and every retained P1/P2/provider/capture/remote/fresh-machine/independent
+commitment remain. Active runtime/profile/CI/fixtures/app locks, ignored private
+files, databases and user stash are preserved. No active promotion, push/deploy,
+scope reduction or application-completion claim.
+
+Handoff verifies 617 inventory paths/416 local links, eight unchanged active
+config/fixture/app-lock files and three original minimal patches. The twelve-file
+changed-source scan retains the same classified public Bazel-path false positive;
+Windows path separators are normalized only during review, with no scanner
+filter or finding removed. No credential finding is identified. Private files
+remain ignored and stash b028c7e8 is intact. The checkpoint is recorded by the
+commit containing this entry.
+
 ## Completed checkpoint: BinPAC literal-bounds correction and native checks
 
 [Checkpoint88](88-binpac-literal-bounds.md), after 498f87e, reproduces the exact
