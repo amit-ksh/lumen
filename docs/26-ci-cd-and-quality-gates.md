@@ -1,5 +1,11 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint87](87-source-repository-metadata.md) adds checked repository metadata,
+identity/version/root-negative and context/hash tests to the existing pytest gate.
+All 51 source/compiler/profile, lint/format/type and 13 doctor/service checks pass.
+Actual source helper/configure pass with retained CMake diagnostics. Complete
+source/native/runtime and compiled embedded/release acceptance remain open.
+
 [Checkpoint86](86-linked-source-build.md) verifies exact linked CAF test bytes in
 release and sanitizer-TU probes, with required metadata initialization and NDEBUG
 rejection. All 45 source/compiler/profile, lint/format/type and 13 doctor/service

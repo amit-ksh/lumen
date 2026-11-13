@@ -355,6 +355,60 @@ def pack(lock: dict[str, Any], data: dict[str, bytes], path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def repository_info(lock: dict[str, Any], data: dict[str, bytes]) -> dict[str, Any]:
+    components, files = parse(lock)
+    core = components.get("zeek", {})
+    if (
+        core.get("kind") != "git"
+        or core.get("repository") != "zeek/zeek"
+        or core.get("root") != "zeek"
+    ):
+        raise ValueError("source_repository_identity")
+    version_file = next((entry for entry in files if entry.path == "zeek/VERSION"), None)
+    if (
+        version_file is None
+        or version_file.component != "zeek"
+        or version_file.source_path != "VERSION"
+        or version_file.link_target is not None
+    ):
+        raise ValueError("source_repository_version_identity")
+    version = source_bytes(version_file, data[version_file.path]).decode("utf-8").strip()
+    if version != "9.0.1":
+        raise ValueError("source_repository_version_mismatch")
+    modules = []
+    roots: set[str] = set()
+    for name, component in components.items():
+        if component["kind"] != "git":
+            continue
+        root = relative(component.get("root"))
+        if root in roots:
+            raise ValueError("source_repository_component_root_duplicate")
+        roots.add(root)
+        selected = [entry for entry in files if entry.component == name]
+        if any(not entry.path.startswith(root + "/") for entry in selected):
+            raise ValueError("source_repository_component_root")
+        if root.startswith("zeek/") and selected:
+            modules.append(
+                {
+                    "path": root.removeprefix("zeek/"),
+                    "commit": component["commit"].removeprefix("git-sha1:"),
+                    "acquisition": "verified_text_subset",
+                }
+            )
+    return {
+        "name": "zeek",
+        "version": version,
+        "commit": core["commit"].removeprefix("git-sha1:"),
+        "acquisition": "verified_text_subset",
+        "git_checkout": False,
+        "source_tree_complete": False,
+        "submodules": sorted(modules, key=lambda item: item["path"]),
+        "build_patches": {
+            name: digest for name, digest in lock["local_files"].items() if name.endswith(".patch")
+        },
+    }
+
+
 def main() -> int:
     raw = (POLICY / "source.lock.json").read_bytes()
     lock = json.loads(raw)
@@ -373,6 +427,9 @@ def main() -> int:
             path.read_bytes(), path.stat().st_size, digest.removeprefix("sha256:")
         )
     data = acquire(lock, cache)
+    info = repository_info(lock, data)
+    info["source_lock_sha256"] = "sha256:" + hashlib.sha256(raw).hexdigest()
+    repository_bytes = (json.dumps(info, indent=2, sort_keys=True) + "\n").encode("utf-8")
     context = Path(tempfile.mkdtemp(prefix="zeek-source-context-", dir=ROOT / "artifacts"))
     digest = pack(lock, data, context / "sources.tar.gz")
     for name in LOCAL_FILES:
@@ -381,13 +438,16 @@ def main() -> int:
         target.write_bytes(local_bytes[name])
     shutil.copyfile(context / "local/infra/zeek/Dockerfile.source", context / "Dockerfile")
     (context / "source-lock.json").write_bytes(raw)
+    (context / "repo-info.json").write_bytes(repository_bytes)
     (context / ".dockerignore").write_text(
-        "**\n!Dockerfile\n!sources.tar.gz\n!source-lock.json\n!local/**\n", encoding="utf-8"
+        "**\n!Dockerfile\n!sources.tar.gz\n!source-lock.json\n!repo-info.json\n!local/**\n",
+        encoding="utf-8",
     )
     proof = {
         "context": str(context),
         "lock_sha256": "sha256:" + hashlib.sha256(raw).hexdigest(),
         "source_archive_sha256": "sha256:" + digest,
+        "repository_info_sha256": "sha256:" + hashlib.sha256(repository_bytes).hexdigest(),
         "source_files": len(lock["files"]),
         "local_files": len(LOCAL_FILES),
         "runtime_pin_changed": False,

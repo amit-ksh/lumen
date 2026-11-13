@@ -366,6 +366,7 @@ docs/83-locked-zeek-build.md
 docs/84-ubuntu-compiler-remediation.md
 docs/85-maintained-zeek-source-build.md
 docs/86-linked-source-build.md
+docs/87-source-repository-metadata.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -431,6 +432,7 @@ infra/zeek/minimal-source-candidate-review.json
 infra/zeek/minimal-source-patches/disabled-spicy-igmp.patch
 infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch
 infra/zeek/minimal-source-patches/testing-install-guard.patch
+infra/zeek/repository-source-candidate-review.json
 infra/zeek/runtime.json
 infra/zeek/security-candidate-review.json
 infra/zeek/source-candidate-review.json

@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint87](87-source-repository-metadata.md) documents current repository
+metadata generation and configure evidence. The existing source-preparation/build
+commands now include checked archive metadata. Full compilation/runtime/release
+acceptance remains open; no app migration/reset/reseed is performed.
+
 [Checkpoint86](86-linked-source-build.md) records current source-candidate commands
 and linked CAF regression evidence. The exact complete source build and runtime/
 release gates remain open. Local API/web readiness passes without changing data.

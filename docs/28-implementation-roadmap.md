@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint87](87-source-repository-metadata.md) verifies source-derived repository
+metadata and actual Zeek configuration without fabricated checkout status. All 51
+scoped tests pass; real source compilation/runtime/compiled SBOM and release and
+every retained feature commitment remain required. No whole sprint closes.
+
 [Checkpoint86](86-linked-source-build.md) verifies linked CAF regression paths
 and required standalone initialization through actual crash minimization and
 release/sanitizer-TU/NDEBUG controls. Full Zeek source build, runtime, compiled
@@ -42,7 +47,7 @@ acceptance remains checkpoint79 and all retained P1/P2 implementation stays open
 
 [Checkpoint80](80-cares-source-remediation.md) qualifies a separate source-
 remediated c-ares runtime with public ABI preservation and unchanged Zeek/header
-semantics. Both selected HIGH/CRITICAL scans are zero; retain all13 SBOM findings
+semantics. Both selected HIGH/CRITICAL scans are zero; retain all 13 SBOM findings
 and four cross-vendor HIGH CVEs. Current core acceptance remains checkpoint79;
 source/embedded/recipe, image/release and every retained P1/P2 gate remain open.
 

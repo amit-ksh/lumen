@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint87](87-source-repository-metadata.md) extends MG-107/064/065, ADR-0020
+and R-029 with version/commit/module/patch-derived repository metadata, identity/
+root negatives, deterministic actual preparations and real helper/configure
+checks. Complete compilation/runtime/compiled SBOM/advisory/release and the full
+retained feature ledger remain. No clean Git checkout is inferred.
+
 [Checkpoint86](86-linked-source-build.md) extends MG-107/064/065, ADR-0020 and R-029
 with actual linked CAF harness crash diagnosis and required initialization,
 release/sanitizer-TU runs and NDEBUG rejection. These verify the regression,
@@ -30,7 +36,7 @@ is rejected pending component remediation and complete assessment.
 [Checkpoint82](82-util-linux-runtime-assessment.md) extends MG-030/060/064/065/
 107, TH-013 and R-029 with exact upstream backports on distribution source,
 native descriptor red/green, CLI/ELF/normal package preservation and fresh
-installed-provenance correction. Strict metadata remains; all13 findings/four
+installed-provenance correction. Strict metadata remains; all 13 findings/four
 cross-vendor HIGH CVEs and embedded/recipe/release limits are retained. No
 namespace/exploit action, active promotion or feature-scope reduction occurs.
 

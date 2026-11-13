@@ -1,5 +1,55 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: source repository metadata and configure qualification
+
+[Checkpoint87](87-source-repository-metadata.md), after 9395e5e, reproduces the
+missing repo-info.json helper failure in image 014e5ce0. The preparer now derives
+metadata from verified VERSION, pinned core/submodules, selected component roots
+and patch hashes, binding the exact source-lock hash. It rejects wrong/tampered
+version identity and unsafe/duplicate/misattributed Git roots. No fake checkout,
+branch/tag/describe/clean claim is created; partial source acquisition is explicit.
+
+Actual upstream helper succeeds with all 15 selected module identities and only
+the included UDP plugin; disabled Spicy is not advertised. Full Zeek configure
+exits0 in isolated network-none execution. Retain deprecation/non-Git/unused-option
+diagnostics; no empty-stderr or compilation-success claim. Existing compiler
+warning/test policy and three minimal patches are unchanged.
+
+Contexts 36w296fb and k9tjo1cb produce identical archive 2e6c4e83/metadata 78609e22.
+Lock 33440cb5 binds 20 local inputs; source selection remains 5,617 entries. All 51
+source/compiler/profile cases, Ruff/format, strict mypy and all 13 doctor/tool/
+config/API/web checks pass without data/service reset. Whole-app acceptance
+remains checkpoint79; historical reviews retain their original commit bindings.
+
+Full build 62683 is terminal 1 after dependency/native steps and Zeek configure
+pass. BinPAC pac_cstr.cc fails O3/DNDEBUG/Werror with stringop-overflow at
+new_s[i - 1] for a potentially zero index. Independent Ninja work links the
+BinPAC library, but not its executable or dependent Zeek core. No full source
+image/staged Zeek/version success is claimed. All cited jobs are terminal.
+
+Context: artifacts/zeek-source-context-k9tjo1cb.
+Controller: artifacts/checkpoint87-build-source-repository.py.
+Log/proof: artifacts/checkpoint87-source-repository-build.log and its matching
+-proof.json. Current lock 33440cb5/archive 2e6c4e83/metadata 78609e22 remain bound.
+The next ready increment is exact-command BinPAC crash/bounds minimization,
+source correction with native string-literal/escape regression, then full build.
+Preserve current source/diagnostics; do not suppress warnings or infer a CVE.
+
+Next MG-107/064/065: fix the BinPAC bounds path, finish source/native/staged version
+proof, runtime packaging/strict header parity, compiled embedded SBOM and all
+advisory/release gates. MG-099 and every retained P1/P2/provider/capture/remote/
+fresh-machine/independent requirement remain. Active runtime/profile/CI/fixtures/
+app locks, private configuration/bundle, databases and user stash are preserved.
+No push/deploy, runtime promotion, scope reduction or goal-completion claim.
+
+Handoff verifies 611 inventory paths/395 local links, eight unchanged active
+config/fixture/app-lock files and three original minimal patches. Changed-source
+scan covers 17 files and retains only the same classified public-path false
+positive; no exclusion or empty-report claim is added. Current repository review
+binds 23 inputs/10 actual proofs and verifies 21 historical input hashes at 9395e5e.
+Private files remain ignored and the b028c7e8 user stash is preserved. This
+checkpoint is recorded by the commit containing this entry.
+
 ## Completed checkpoint: linked dependency qualification; full build continues
 
 [Checkpoint86](86-linked-source-build.md), after b926378, corrects actual internal

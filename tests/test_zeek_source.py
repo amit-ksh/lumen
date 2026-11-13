@@ -33,6 +33,7 @@ def lock():
             "zeek": {
                 "kind": "git",
                 "repository": "zeek/zeek",
+                "root": "zeek",
                 "commit": "git-sha1:" + "0" * 40,
             }
         },
@@ -321,6 +322,7 @@ def test_distribution_series_cannot_escape_patch_directory(tmp_path):
 
 def test_main_context_copies_only_verified_allowlisted_local_inputs(tmp_path, monkeypatch, capsys):
     metadata = lock()
+    metadata["files"].append(entry("zeek/VERSION", b"9.0.1\n"))
     for name in source.LOCAL_FILES:
         path = tmp_path / name
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -333,7 +335,13 @@ def test_main_context_copies_only_verified_allowlisted_local_inputs(tmp_path, mo
     (tmp_path / "artifacts").mkdir()
     monkeypatch.setattr(source, "ROOT", tmp_path)
     monkeypatch.setattr(source, "POLICY", policy)
-    transport(monkeypatch, lambda request: httpx.Response(200, content=b"int value = 1;\n"))
+    transport(
+        monkeypatch,
+        lambda request: httpx.Response(
+            200,
+            content=b"9.0.1\n" if request.url.path.endswith("/VERSION") else b"int value = 1;\n",
+        ),
+    )
     assert source.main() == 0
     proof = json.loads(capsys.readouterr().out)
     context = Path(proof["context"])
@@ -346,6 +354,12 @@ def test_main_context_copies_only_verified_allowlisted_local_inputs(tmp_path, mo
     assert not (context / ".env").exists()
     assert (context / ".dockerignore").read_text(encoding="utf-8").startswith("**\n")
     assert len(list(context.glob("sources.tar.gz"))) == 1
+    info_bytes = (context / "repo-info.json").read_bytes()
+    info = json.loads(info_bytes)
+    assert info["version"] == "9.0.1" and info["source_lock_sha256"] == proof["lock_sha256"]
+    assert "sha256:" + hashlib.sha256(info_bytes).hexdigest() == proof["repository_info_sha256"]
+    assert not info["git_checkout"] and not info["source_tree_complete"]
+    assert not (context / ".git").exists()
 
     (tmp_path / source.LOCAL_FILES[0]).write_bytes(b"changed build input\n")
     monkeypatch.setattr(
@@ -353,3 +367,48 @@ def test_main_context_copies_only_verified_allowlisted_local_inputs(tmp_path, mo
     )
     with pytest.raises(ValueError, match="integrity"):
         source.main()
+
+
+def test_repository_metadata_derives_only_verified_identity_and_selected_modules():
+    metadata = lock()
+    metadata["files"].append(entry("zeek/VERSION", b"9.0.1\n"))
+    metadata["components"]["helper"] = {
+        "kind": "git",
+        "repository": "example/helper",
+        "commit": "git-sha1:" + "1" * 40,
+        "root": "zeek/auxil/helper",
+    }
+    metadata["files"].append(entry("zeek/auxil/helper/compiler.c", component="helper"))
+    data = {"zeek/VERSION": b"9.0.1\n"}
+    info = source.repository_info(metadata, data)
+    assert info["version"] == "9.0.1" and info["commit"] == "0" * 40
+    assert info["submodules"] == [
+        {"path": "auxil/helper", "commit": "1" * 40, "acquisition": "verified_text_subset"}
+    ]
+    assert "dirty" not in info and "branch" not in info and "describe" not in info
+    metadata["components"]["helper"]["root"] = "zeek/other"
+    with pytest.raises(ValueError, match="component_root"):
+        source.repository_info(metadata, data)
+    metadata["components"]["helper"]["root"] = "../outside"
+    with pytest.raises(ValueError, match="path_invalid"):
+        source.repository_info(metadata, data)
+    metadata["components"]["helper"]["root"] = "zeek"
+    with pytest.raises(ValueError, match="component_root_duplicate"):
+        source.repository_info(metadata, data)
+
+
+@pytest.mark.parametrize("damage", ["missing", "wrong_version", "tampered", "alias", "wrong_repo"])
+def test_repository_metadata_rejects_unproven_version_or_core_identity(damage):
+    metadata = lock()
+    data = {"zeek/VERSION": b"9.0.2\n" if damage == "wrong_version" else b"9.0.1\n"}
+    metadata["files"].append(entry("zeek/VERSION", data["zeek/VERSION"]))
+    if damage == "missing":
+        metadata["files"].pop()
+    elif damage == "tampered":
+        data["zeek/VERSION"] = b"9.0.2\n"
+    elif damage == "alias":
+        metadata["files"][-1]["source_path"] = "OTHER"
+    elif damage == "wrong_repo":
+        metadata["components"]["zeek"]["repository"] = "example/other"
+    with pytest.raises(ValueError, match="source_"):
+        source.repository_info(metadata, data)

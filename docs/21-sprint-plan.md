@@ -1,5 +1,10 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint87](87-source-repository-metadata.md)
+provides checked source metadata and real configure evidence after the missing
+archive metadata failure. All 51 scoped tests pass. Actual full compilation/
+runtime/compiled SBOM/release and all retained P1/P2 remain; no sprint closes.
+
 Sprint3/6 dependency progress: [checkpoint86](86-linked-source-build.md) verifies
 the linked CAF regression with corrected internal paths and required metadata
 initialization. Exact release/sanitizer-TU runs and NDEBUG rejection pass. Full
@@ -26,7 +31,7 @@ CRITICAL, with all 640 SBOM findings retained. No whole sprint closes.
 Sprint3/6 dependency progress: [checkpoint82](82-util-linux-runtime-assessment.md)
 backports helper descriptor fixes with preserved distribution patches/options,
 private native red/green, normal packaging, installed provenance and strict
-parity. No whole sprint closes: all13 findings/four cross-vendor HIGH CVEs and
+parity. No whole sprint closes: all 13 findings/four cross-vendor HIGH CVEs and
 full embedded/recipe/release/retained feature acceptance remain required.
 
 Sprint3/6 dependency progress: [checkpoint81](81-embedded-sqlite-candidate.md)

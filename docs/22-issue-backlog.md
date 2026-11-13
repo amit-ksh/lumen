@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint87](87-source-repository-metadata.md) supplies verified
+source metadata and actual upstream helper/Zeek configure success. Full build
+62683 then fails a BinPAC string-literal bounds diagnostic; correct that path,
+then complete source/native/staged binary, runtime parity/compiled SBOM/
+advisory/release gates. MG-099 and the full retained feature ledger remain open.
+
 MG-107/064/065: [checkpoint86](86-linked-source-build.md) verifies the linked CAF
 regression after reproducing/correcting harness path and initialization failures.
 Continue required repository metadata/full Zeek source build, staged Zeek/
@@ -30,7 +36,7 @@ MG-107/064/065: [checkpoint82](82-util-linux-runtime-assessment.md) backports
 upstream descriptor fixes onto preserved distribution source. Native/CLI/ELF,
 normal package and fresh installed-provenance checks pass; the latter catches
 and fixes dropped provenance under base exclusions. Strict replay and same-DB
-scans retain all13 findings/four cross-vendor HIGH CVEs. Full recipe/embedded
+scans retain all 13 findings/four cross-vendor HIGH CVEs. Full recipe/embedded
 SBOM/independent release and every retained implementation commitment remain.
 
 MG-107/064/065: [checkpoint81](81-embedded-sqlite-candidate.md) qualifies

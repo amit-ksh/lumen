@@ -1,5 +1,10 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint87](87-source-repository-metadata.md) qualifies source metadata and
+real configuration, not complete compilation or a runtime. Diagnostics and all
+prior compiler/runtime findings remain. No image promotion, waiver, publication,
+deployment or release acceptance; compiled SBOM and independent gates remain.
+
 [Checkpoint86](86-linked-source-build.md) verifies a linked native regression
 harness after actual path/init failure diagnosis. No new runtime candidate,
 compiler advisory disposition, promotion or release is accepted. Full source/
@@ -27,7 +32,7 @@ qualify fixed compiler components before using a compiler for release rebuilds.
 [Checkpoint82](82-util-linux-runtime-assessment.md) qualifies an unactivated
 distribution-preserving helper backport, normal package and fresh installed
 provenance. Its source-level regression is not privileged namespace assurance.
-Strict metadata parity passes; all13 findings/four cross-vendor HIGH CVEs,
+Strict metadata parity passes; all 13 findings/four cross-vendor HIGH CVEs,
 omitted base documentation and full embedded/recipe/independent gates remain
 visible. No active image/CI pin or deployment changes.
 

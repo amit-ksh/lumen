@@ -50709,7 +50709,7 @@
     }
   ],
   "local_files": {
-    "infra/zeek/Dockerfile.source": "sha256:c28a45edf32a2504f885159a20fae98e65c0cb7a7bf2d14afbf61c690f9a7015",
+    "infra/zeek/Dockerfile.source": "sha256:356e743c4ccd639ce901ccc1a3df3ddc1b39cd7b725138f5631c85c49685cf67",
     "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
     "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
     "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",

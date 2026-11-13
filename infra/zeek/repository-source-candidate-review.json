@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint87 actual pinned source preparation, upstream metadata red/green, Zeek configure and quality evidence; do not edit manually",
+  "scope": "Source-derived repository metadata and actual configure success; complete source/runtime/release acceptance remains open",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "observed_at_utc": "2026-11-13T10:46:38.397097+00:00",
+  "inputs_sha256": {
+    "infra/zeek/source.lock.json": "sha256:33440cb58a1225622df7cd7449e9e0bdd2f523cd3594fded16bd7aca6a3a83c3",
+    "scripts/prepare_zeek_source.py": "sha256:a5f2b055dc907f00c6c019b36eddc9bfd6e048b9bf805bf97fd9ae02a5af0b00",
+    "tests/test_zeek_source.py": "sha256:b90b8bfcb79f524d0c90f12350b17cc5711ba36ba5836c9262b8637b0b5c7150",
+    "infra/zeek/Dockerfile.source": "sha256:356e743c4ccd639ce901ccc1a3df3ddc1b39cd7b725138f5631c85c49685cf67",
+    "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
+    "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
+    "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
+    "infra/zeek/libpcap-build.patch": "sha256:785a7b0bec5b4aeb44ec855a3e8609c1d5cdc41b38f263d85585c47d6674afc0",
+    "infra/zeek/cares-typed-key.patch": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
+    "infra/zeek/caf-complete-value.patch": "sha256:9682ec4abf7f8b73f66ea692798572164d16a6f3933bcc079a12e5448050459e",
+    "infra/zeek/caf-redundant-move.patch": "sha256:769e07abf132d23076258631072d81100c46ec15513a7af853490b9126c7c3b8",
+    "infra/zeek/util-linux-cloexec.patch": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
+    "infra/zeek/util-linux-cgroup-close.patch": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
+    "infra/zeek/minimal-source-patches/testing-install-guard.patch": "sha256:6d9759215bdf280dc57f185635d095947669598eedbc546b92efba8811302ab2",
+    "infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch": "sha256:afcf3a18c9b2d6b70aa23c8093ed947b755e797b92cdc5cf10bc06f2d653cb83",
+    "infra/zeek/minimal-source-patches/disabled-spicy-igmp.patch": "sha256:c9550afa8ce36020393a8b9646b0b03edf27c4de5033a439af816fc480ec5a5e",
+    "scripts/apply_util_linux_patches.py": "sha256:592d3fc0593673685c5907255ad5b112934daf596cd140cbf2b207788e16eac8",
+    "tests/libpcap_regression.c": "sha256:418a7700f117a11f824543d07111e516ee3177828e4f4f37e6e28f80629b8399",
+    "tests/cares_regression.c": "sha256:4bb5a5d350434e2761d0be83e81c5ae46b0472d4febea32b2c4fabac24bdf058",
+    "tests/sqlite_regression.c": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
+    "tests/nsenter_fd_regression.c": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
+    "tests/sqlite_regression.zeek": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148",
+    "tests/caf_config_regression.cpp": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee"
+  },
+  "preparation": {
+    "context": "D:\\personal\\apps\\mediguard\\artifacts\\zeek-source-context-k9tjo1cb",
+    "lock_sha256": "sha256:33440cb58a1225622df7cd7449e9e0bdd2f523cd3594fded16bd7aca6a3a83c3",
+    "source_archive_sha256": "sha256:2e6c4e830bb569cd20116e97d24ecea6a89116b9f215177ab32e0e06a4276f91",
+    "repository_info_sha256": "sha256:78609e22b37d55ebc45cf1aea27e5419d698d7ed4b4860e87bc8738c12e145f7",
+    "source_files": 5617,
+    "local_files": 20,
+    "runtime_pin_changed": false,
+    "release_accepted": false
+  },
+  "source_selection_entries": 5617,
+  "source_components": 21,
+  "repository_metadata": {
+    "version": "9.0.1",
+    "selected_submodules": 15,
+    "build_patches": 9,
+    "git_checkout": false,
+    "source_tree_complete": false,
+    "unobserved_git_status_claimed": false
+  },
+  "source_helper": {
+    "red_exit": 1,
+    "green_exit": 0,
+    "included_plugins": [
+      "zeek-packet-source-udp"
+    ],
+    "disabled_spicy_advertised": false
+  },
+  "configure": {
+    "exit": 0,
+    "diagnostics_retained": true,
+    "diagnostics_log_sha256": "sha256:d2131d2e91b2d37ace6854ca394c5525e6461fe35eae3619dbb1de0620a5adc0",
+    "deprecation_non_git_unused_option_diagnostics_present": true,
+    "compile_success_inferred": false
+  },
+  "proofs_sha256": {
+    "checkpoint87-repository-info-red.json": "sha256:788b759fefc811e043078ff2bb91147f746a0ecc40c867a2fab2d612bd0258b4",
+    "checkpoint87-repository-info-green.json": "sha256:f7045852a88737622c6620e1b345c7f67ab50089686c37bc0ffe51131aa5a879",
+    "checkpoint87-repository-info-collected.json": "sha256:0c776b1ad9d7ec6c0032420670e000f1e7c3bef1665840b9503bfbf3bf77b0ae",
+    "checkpoint87-zeek-configure-proof.json": "sha256:cc11f4282507156289472dae18c536f21f2c57f2c31dc023f1d19d50d13a530a",
+    "checkpoint87-zeek-configure.log": "sha256:d2131d2e91b2d37ace6854ca394c5525e6461fe35eae3619dbb1de0620a5adc0",
+    "checkpoint87-repeat-preparation-proof.json": "sha256:dfd6c0059ff53ef15a8f8a8f3c8d178f71e2c6098aa309dc561460cd11596b9b",
+    "checkpoint87-quality-proof.json": "sha256:91d8a9d3b8e818c066b121658483e6a4c59a052d83949383ce6cd0fc84c293e4",
+    "checkpoint87-source-repository-build-proof.json": "sha256:756c520767b6b9250064e53a796ce508e62b00c562d89f1f1e9f945aabd4348d",
+    "checkpoint87-source-repository-build.log": "sha256:d4f33bed03b6c1d2e46b2b53c862f03c32d354c6091ee434c0c4e8f5a3329da5",
+    "checkpoint87-changed-secret-scan-proof.json": "sha256:66503fcd27a3befd9bfb6f0cb9f3b6b53c64ad73ef20f5bd669be9913de4b563"
+  },
+  "historical_dependency_review": {
+    "commit": "9395e5e",
+    "path": "infra/zeek/linked-source-candidate-review.json",
+    "sha256": "sha256:cd40e290ee3af9562b821ccff074bb6f781c3d87c0f3ce725193b04e1cd3daa1",
+    "old_input_hashes_verified_at_commit": 21
+  },
+  "quality": {
+    "source_compiler_profile_cases": 51,
+    "lint": "pass",
+    "format": "pass",
+    "strict_mypy": "pass",
+    "doctor_tool_service_checks": 13,
+    "whole_app_acceptance_checkpoint": 79
+  },
+  "full_source_build_accepted": false,
+  "runtime_pin_changed": false,
+  "compiled_embedded_sbom_complete": false,
+  "release_accepted": false,
+  "retained_gates": [
+    "complete_source_compilation_and_native_controls",
+    "staged_zeek_binpac_and_embedded_sqlite",
+    "runtime_packaging_and_strict_parity",
+    "compiled_embedded_sbom",
+    "all_advisory_dispositions",
+    "independent_release_review",
+    "full_retained_feature_ledger"
+  ],
+  "full_source_attempt": {
+    "session": 62683,
+    "controller": "artifacts/checkpoint87-build-source-repository.py",
+    "log": "artifacts/checkpoint87-source-repository-build.log",
+    "status": "terminal_failed",
+    "exit": 1,
+    "failed_source": "tools/binpac/src/pac_cstr.cc",
+    "diagnostic": "stringop-overflow at potentially negative string-literal output index",
+    "warning_suppressed": false
+  },
+  "changed_source_scan": {
+    "files": 17,
+    "paths": [
+      "CONTENTS.txt",
+      "docs/05-environment-setup.md",
+      "docs/12-risk-register.md",
+      "docs/17-deployment-and-release.md",
+      "docs/21-sprint-plan.md",
+      "docs/22-issue-backlog.md",
+      "docs/26-ci-cd-and-quality-gates.md",
+      "docs/28-implementation-roadmap.md",
+      "docs/29-environment-verification.md",
+      "docs/87-source-repository-metadata.md",
+      "docs/implementation-state.md",
+      "docs/traceability-matrix.md",
+      "infra/zeek/Dockerfile.source",
+      "infra/zeek/repository-source-candidate-review.json",
+      "infra/zeek/source.lock.json",
+      "scripts/prepare_zeek_source.py",
+      "tests/test_zeek_source.py"
+    ],
+    "findings": [
+      {
+        "file": "infra/zeek/source.lock.json",
+        "line": 27204,
+        "type": "Base64 High Entropy String"
+      }
+    ],
+    "classification": "previously_verified_public_source_path_false_positive",
+    "exclusions_added": false,
+    "empty_report_claimed": false
+  },
+  "next_action": "Minimize exact BinPAC compile failure, validate string-literal bounds/escapes, correct source and finish the full build"
+}

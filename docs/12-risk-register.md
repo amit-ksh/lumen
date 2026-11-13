@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint87](87-source-repository-metadata.md):
+source metadata derives from checked identities without a fake clean checkout.
+Actual helper/configure pass; deprecation/non-Git/unused-option diagnostics remain
+visible. Complete source/runtime/compiled SBOM and all prior advisories/release
+gates remain; configuration alone does not establish runtime acceptance.
+
 R-029 remains open after [checkpoint86](86-linked-source-build.md): actual CAF/
 Broker compilation/install and linked test diagnosis correct harness include and
 initialization assumptions. Native release/sanitizer-TU/negative controls verify

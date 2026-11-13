@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint87](87-source-repository-metadata.md) extends the maintained preparer
+with checked repo-info.json generation. Two real preparations match archive and
+metadata hashes; upstream collection and full Zeek configuration pass. The full
+source build fails a BinPAC bounds diagnostic and remains unaccepted. All 51 scoped tests/13 local readiness
+checks pass; app dependencies, origins and data remain unchanged.
+
 [Checkpoint86](86-linked-source-build.md) corrects internal CAF regression paths
 and initialization while preserving source/compiler/runtime pins and test cases.
 Current source lock binds actual inputs; release/sanitizer-TU/negative probes,
