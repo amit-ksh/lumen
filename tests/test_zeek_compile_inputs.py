@@ -95,3 +95,34 @@ def test_installed_header_preserves_all_byte_matches_and_rejects_missing_provena
         "component-two",
     }
     assert candidates["matching_generated_inputs"] == []
+
+
+def test_generated_input_uses_closest_observed_project():
+    projects = {
+        "/build/zeek": {"component": "zeek"},
+        "/build/zeek/libkqueue-build": {"component": "libkqueue"},
+    }
+    assert collector.project_for_path("/build/zeek/src/parser.h", projects) == "/build/zeek"
+    assert (
+        collector.project_for_path("/build/zeek/libkqueue-build/config.h", projects)
+        == "/build/zeek/libkqueue-build"
+    )
+    with pytest.raises(ValueError, match="no observed build project"):
+        collector.project_for_path("/build/zeek-other/config.h", projects)
+
+
+@pytest.mark.parametrize("text", ["#define VERSION 1\n#define VERSION 2\n", "no version\n"])
+def test_version_declaration_rejects_missing_and_conflicting_literals(tmp_path, text):
+    header = tmp_path / "version.h"
+    header.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="Missing or ambiguous"):
+        collector.version_declaration(header, r"^#define VERSION ([0-9]+)$")
+
+
+def test_version_declaration_preserves_development_suffix_and_evidence(tmp_path):
+    version = tmp_path / "VERSION"
+    version.write_text("2.8.0-dev.329", encoding="utf-8")
+    evidence = collector.version_declaration(version, r"^([^\n]+)\Z")
+    assert evidence["declared_version"] == "2.8.0-dev.329"
+    assert evidence["declaration"] == "2.8.0-dev.329"
+    assert evidence["line"] == 1

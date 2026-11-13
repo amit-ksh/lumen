@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_by": "checkpoint92 actual immutable-image compiler-header attribution and preserved checkpoint91 compilation/image-retention evidence; regenerated from observed proofs, do not edit manually",
-  "observed_at_utc": "2026-11-13T17:24:07.814148+00:00",
+  "generated_by": "checkpoint93 actual immutable-image generated-project attribution and source/version/vendored catalog; preserves prior compilation/header/image evidence; regenerated from observed proofs, do not edit manually",
+  "observed_at_utc": "2026-11-13T17:40:59.334651+00:00",
   "issues": [
     "MG-107",
     "MG-064",
@@ -9,8 +9,8 @@
   ],
   "scope": "Runtime build-input provenance and local exact-image retention; not a complete embedded component SBOM or release acceptance",
   "inputs_sha256": {
-    "scripts/collect_zeek_compile_inputs.py": "sha256:2146305ebd660c0aaae513b83146bff1d1df5554523a2261af8e5a43026c189a",
-    "tests/test_zeek_compile_inputs.py": "sha256:cec733394eb4e2c8b44d741b39438b0819a1504c52d97db24d47640e0ad62f49",
+    "scripts/collect_zeek_compile_inputs.py": "sha256:203a1f4e7b65f8e03e92b40a2ed5e3e2cecee8a437eb2f2d3f0536f98acb6ab5",
+    "tests/test_zeek_compile_inputs.py": "sha256:87bc9f385e67124fedb3c3c3799576df923e4ea9f4c44cbdf8f796bf2d52991a",
     "infra/zeek/source.lock.json": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
     "infra/zeek/runtime-source-candidate-review.json": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
     "infra/zeek/staging-source-candidate-review.json": "sha256:5c30217bac35851b43ef4d371915ec494f514ecda4db4da35890731d394ac406",
@@ -25,8 +25,8 @@
     "data/fixtures/zeek-9.0.1/matrix.jsonl": "sha256:b44f87971d19373ed045909ae9630e1e298d544ff40e7ed25a3e4fdacbdea215"
   },
   "inputs_canonical_lf_sha256": {
-    "scripts/collect_zeek_compile_inputs.py": "sha256:2146305ebd660c0aaae513b83146bff1d1df5554523a2261af8e5a43026c189a",
-    "tests/test_zeek_compile_inputs.py": "sha256:cec733394eb4e2c8b44d741b39438b0819a1504c52d97db24d47640e0ad62f49",
+    "scripts/collect_zeek_compile_inputs.py": "sha256:203a1f4e7b65f8e03e92b40a2ed5e3e2cecee8a437eb2f2d3f0536f98acb6ab5",
+    "tests/test_zeek_compile_inputs.py": "sha256:87bc9f385e67124fedb3c3c3799576df923e4ea9f4c44cbdf8f796bf2d52991a",
     "infra/zeek/source.lock.json": "sha256:48623ffb69948b5bc7145f32d5f1953f4edb282298c4e8df2b8882815110f6f0",
     "infra/zeek/runtime-source-candidate-review.json": "sha256:b14ab29d64faedd2303248c9c87365aeb42bb333430cb862f310e8f8e7c46d85",
     "infra/zeek/staging-source-candidate-review.json": "sha256:5c30217bac35851b43ef4d371915ec494f514ecda4db4da35890731d394ac406",
@@ -63,7 +63,19 @@
     "checkpoint92-header-attribution-discovery.json": "sha256:6179d45e6b6d5cc9350c2d471922d82b4c4e144bc11ef810c518c38d25d74cd0",
     "checkpoint92-maintained-header-proof.json": "sha256:b6f13a5a3a6354c9b6c9e8f531d5d389e4c590ec31547011f83ce843a5dc7fdf",
     "checkpoint92-maintained-header-inputs.json": "sha256:7eba9af94e52e4123eee11bdfa1fea827187071803f4384d5e1047bd7a571925",
-    "checkpoint92-quality-proof.json": "sha256:0f2250d9f862a2a01a7d144bd2eb7b514df677ec907abdfea92aa3977ae7acdc"
+    "checkpoint92-quality-proof.json": "sha256:0f2250d9f862a2a01a7d144bd2eb7b514df677ec907abdfea92aa3977ae7acdc",
+    "checkpoint93-component-discovery.json": "sha256:2dd1a7d6bb267a3052dd2747b76af7a7d84677bbd49c4e693dda7c1113a8bb30",
+    "checkpoint93-version-and-generator-discovery.json": "sha256:fd131d3e3ad734542a148bd0d442d353b73a4a78c92fe8a9faf574bbc353ba9e",
+    "checkpoint93-version-literal-discovery.json": "sha256:ca45ac9b8a77537c6be6532e2a2afcb6ecf6513bce5090825aa1281106720dbd",
+    "checkpoint93-generated-inputs.json": "sha256:4618c9f0e69544e58d9112971ba65e2abb5fff7a3627c4616442303c705be411",
+    "checkpoint93-generated-proof.json": "sha256:99a16a917d9a95c343a36d96ce955c00a9e43f733436d64485f18da742d1451f",
+    "checkpoint93-catalog-proof.json": "sha256:866dc7be352200d5c5e0a78d8a0117415dcf0a3ff5667d4161d80db425377c5b",
+    "checkpoint93-declaration-correction-discovery.json": "sha256:579b0344b91f5b846e1454950b591db9237d05f4ec4a212cfe1f11732da19c0f",
+    "checkpoint93-catalog-inputs-v2.json": "sha256:8aa745287e55533c47278a2f6a9229e2d936835bc89b81c16742bd443531c686",
+    "checkpoint93-catalog-proof-v2.json": "sha256:28ba2ffebbdef3bcd68e4991a9f06291f0b5592c3fcb851d157ef2641b3a142e",
+    "checkpoint93-maintained-component-inputs.json": "sha256:0cdf35b8e189315bc78891555181be8745d8d963178ee7a6d64d320aed52cd41",
+    "checkpoint93-maintained-component-proof.json": "sha256:b6fbe56be64e0c8f3820a584b2b1e29b28d7eaeb75752361027ea51004bf07c3",
+    "checkpoint93-quality-proof.json": "sha256:9bb20310b08a2c2719482475b082b7e940c7a9b4e02cf1785cb92b18e82e5092"
   },
   "compile_inputs": {
     "source_image": "mediguard-zeek-source:checkpoint89-locked@sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
@@ -165,14 +177,16 @@
     "external_publication": false
   },
   "quality": {
-    "affected_python_tests": 75,
+    "affected_python_tests": 79,
     "new_fail_closed_tests": 6,
     "lint": "pass",
     "format": "pass",
     "strict_mypy": "pass",
     "doctor_tool_service_checks": 13,
     "whole_app_acceptance_checkpoint": 79,
-    "new_provenance_cases": 8
+    "new_provenance_cases": 8,
+    "checkpoint93_new_provenance_cases": 4,
+    "checkpoint93_new_fail_closed_cases": 2
   },
   "historical_runtime_review": {
     "commit": "bed5cab",
@@ -210,13 +224,14 @@
     "Assumed wrong zeek-cut target path",
     "Bundled Prometheus archive had no producer in the outer graph; nested producer equality was established",
     "Initial Make discovery string escape and unshare dependency filename assumptions",
-    "Checkpoint92 additional test imports initially failed Ruff ordering; corrected before the final passing quality run"
+    "Checkpoint92 additional test imports initially failed Ruff ordering; corrected before the final passing quality run",
+    "Checkpoint93 expected-lite declaration probe rejected an incorrect project-name expression; actual expected_lite and util-linux .tarball-version declarations were inspected before final passing collection"
   ],
   "runtime_pin_changed": false,
   "compiled_embedded_sbom_complete": false,
   "prior_and_current_advisories_waived": false,
   "release_accepted": false,
-  "next_action": "Attribute generated compilation inputs and vendored files to explicit versioned components, produce and assess the complete embedded SBOM, then finish retained-input/fresh-machine and independent release gates",
+  "next_action": "Review transitive embedded/vendored identities and remaining unknown release versions against exact pinned-source evidence, emit and assess the complete compiled embedded SBOM without dropping OS/advisory findings, then retained-input/fresh-machine and independent release gates",
   "retained_gates": [
     "complete_compiled_embedded_sbom_and_all_advisories",
     "retained_source_package_inputs_and_managed_offhost_artifacts",
@@ -226,9 +241,9 @@
     "provider_capture_remote_authorization_gates"
   ],
   "prior_review": {
-    "commit": "ba830a5e12ea966831288c8a2040be5352e3299c",
+    "commit": "1aa779627db93028a2a3eeccd4f4e1ad97b10cb0",
     "path": "infra/zeek/compile-input-candidate-review.json",
-    "git_blob_sha256": "sha256:1d770ee01268ebc7677ac1092abf75f61ae1715c6070a7862958255a4ec7c38f"
+    "git_blob_sha256": "sha256:5d94fbb65e188ae9874a6c76164a86a2d801ca20af3a9c758d682b743c7f7288"
   },
   "header_attribution": {
     "source_image": "mediguard-zeek-source:checkpoint89-locked@sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
@@ -300,5 +315,430 @@
     "unmatched_system_or_installed_header_paths": [],
     "scope": "Observed compiler-header provenance; distribution ownership does not establish runtime embedding, pristine package bytes or vulnerability applicability. Byte matches preserve all candidate sources and do not prove unique origin.",
     "generated_and_vendored_component_version_attribution_complete": false
+  },
+  "generated_project_attribution": {
+    "source_image": "mediguard-zeek-source:checkpoint89-locked@sha256:c885fdcbca5867b8a0a44d3c29755c0e6dc4cedc09b89e48c6e6fbbc3de0d697",
+    "checkpoint92_inventory_unchanged": true,
+    "generated_inputs": 1042,
+    "configured_project_count": 14,
+    "counts_by_component": {
+      "zeek-module-14": 25,
+      "zeek-module-13": 17,
+      "cares": 2,
+      "pcap": 5,
+      "util-upstream": 2,
+      "zeek": 981,
+      "zeek-module-06": 2,
+      "zeek-module-03": 4,
+      "zeek-module-10": 4
+    },
+    "unmapped_generated_input_paths": [],
+    "projects": {
+      "/build/broker/broker": {
+        "build_metadata_sha256": "sha256:94f2ee50a5110ea489aaeec6f4abc7314b568ebe634fe8b6779e8407cfaeacff",
+        "component": "zeek-module-13",
+        "definition": "/src/zeek/auxil/broker/CMakeLists.txt",
+        "observed_build_metadata": "/build/broker/CMakeCache.txt",
+        "project": "broker",
+        "source_directory": "/src/zeek/auxil/broker"
+      },
+      "/build/broker/broker/caf": {
+        "build_metadata_sha256": "sha256:94f2ee50a5110ea489aaeec6f4abc7314b568ebe634fe8b6779e8407cfaeacff",
+        "component": "zeek-module-14",
+        "definition": "/src/zeek/auxil/broker/caf/CMakeLists.txt",
+        "observed_build_metadata": "/build/broker/CMakeCache.txt",
+        "project": "CAF",
+        "source_directory": "/src/zeek/auxil/broker/caf"
+      },
+      "/build/broker/broker/dl_prometheus-cpp-build": {
+        "build_metadata_sha256": "sha256:cefc801c5124151ef1ca0011652f8a93673f4e19d6e530980a9ecceafcbc126c",
+        "component": "zeek-module-06",
+        "definition": "/src/zeek/auxil/prometheus-cpp/CMakeLists.txt",
+        "observed_build_metadata": "/build/broker/broker/dl_prometheus-cpp-build/CMakeCache.txt",
+        "project": "prometheus-cpp",
+        "source_directory": "/src/zeek/auxil/prometheus-cpp"
+      },
+      "/build/cares": {
+        "build_metadata_sha256": "sha256:32092cc61f199b2a8a3f6c3b6d1281a470da82340fbcd64c38d056e39842b305",
+        "component": "cares",
+        "definition": "/src/cares/CMakeLists.txt",
+        "observed_build_metadata": "/build/cares/CMakeCache.txt",
+        "project": "c-ares",
+        "source_directory": "/src/cares"
+      },
+      "/build/pcap": {
+        "build_metadata_sha256": "sha256:525072300f6e0f4aee3088a9861ffd0e7b71df565d76d94a2b98509ebcbd0793",
+        "component": "pcap",
+        "definition": "/src/pcap/CMakeLists.txt",
+        "observed_build_metadata": "/build/pcap/CMakeCache.txt",
+        "project": "pcap",
+        "source_directory": "/src/pcap"
+      },
+      "/build/util-linux": {
+        "build_metadata_sha256": "sha256:7b07edd840d8f925437a588770f91fb153f7ccb2b487a5bdef844f6f41433656",
+        "component": "util-upstream",
+        "definition": "/src/util-linux/configure.ac",
+        "observed_build_metadata": "/build/util-linux/Makefile",
+        "project": "util-linux",
+        "source_directory": "/src/util-linux"
+      },
+      "/build/zeek": {
+        "build_metadata_sha256": "sha256:7113e0069199dcffdcd0305f909375bd10a95356273d44f93876a1ea227f348e",
+        "component": "zeek",
+        "definition": "/src/zeek/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/CMakeCache.txt",
+        "project": "Zeek",
+        "source_directory": "/src/zeek"
+      },
+      "/build/zeek/auxil/paraglob": {
+        "build_metadata_sha256": "sha256:7113e0069199dcffdcd0305f909375bd10a95356273d44f93876a1ea227f348e",
+        "component": "zeek-module-01",
+        "definition": "/src/zeek/auxil/paraglob/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/CMakeCache.txt",
+        "project": "paraglob",
+        "source_directory": "/src/zeek/auxil/paraglob"
+      },
+      "/build/zeek/auxil/prometheus-cpp": {
+        "build_metadata_sha256": "sha256:7113e0069199dcffdcd0305f909375bd10a95356273d44f93876a1ea227f348e",
+        "component": "zeek-module-06",
+        "definition": "/src/zeek/auxil/prometheus-cpp/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/CMakeCache.txt",
+        "project": "prometheus-cpp",
+        "source_directory": "/src/zeek/auxil/prometheus-cpp"
+      },
+      "/build/zeek/libkqueue-build": {
+        "build_metadata_sha256": "sha256:a4e75c9a6354f18b4365fcb33d70aaa9716949a9df72e10e6f97e6afca9c406b",
+        "component": "zeek-module-03",
+        "definition": "/src/zeek/auxil/libkqueue/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/libkqueue-build/CMakeCache.txt",
+        "project": "libkqueue",
+        "source_directory": "/src/zeek/auxil/libkqueue"
+      },
+      "/build/zeek/src/builtin-plugins/zeek-packet-source-udp": {
+        "build_metadata_sha256": "sha256:7113e0069199dcffdcd0305f909375bd10a95356273d44f93876a1ea227f348e",
+        "component": "zeek-module-10",
+        "definition": "/src/zeek/auxil/zeek-packet-source-udp/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/CMakeCache.txt",
+        "project": "Plugin",
+        "source_directory": "/src/zeek/auxil/zeek-packet-source-udp"
+      },
+      "/build/zeek/src/cluster/websocket/auxil/IXWebSocket": {
+        "build_metadata_sha256": "sha256:7113e0069199dcffdcd0305f909375bd10a95356273d44f93876a1ea227f348e",
+        "component": "zeek-module-07",
+        "definition": "/src/zeek/src/cluster/websocket/auxil/IXWebSocket/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/CMakeCache.txt",
+        "project": "ixwebsocket",
+        "source_directory": "/src/zeek/src/cluster/websocket/auxil/IXWebSocket"
+      },
+      "/build/zeek/src/iosource/pcapng/auxil/LightPcapNg": {
+        "build_metadata_sha256": "sha256:7113e0069199dcffdcd0305f909375bd10a95356273d44f93876a1ea227f348e",
+        "component": "zeek-module-09",
+        "definition": "/src/zeek/src/iosource/pcapng/auxil/LightPcapNg/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/CMakeCache.txt",
+        "project": "light_pcapng",
+        "source_directory": "/src/zeek/src/iosource/pcapng/auxil/LightPcapNg"
+      },
+      "/build/zeek/tools/systemd-generator": {
+        "build_metadata_sha256": "sha256:7113e0069199dcffdcd0305f909375bd10a95356273d44f93876a1ea227f348e",
+        "component": "zeek",
+        "definition": "/src/zeek/tools/systemd-generator/CMakeLists.txt",
+        "observed_build_metadata": "/build/zeek/CMakeCache.txt",
+        "project": "systemd-zeek-generator",
+        "source_directory": "/src/zeek/tools/systemd-generator"
+      }
+    },
+    "scope": "Closest observed configured build-project ownership, not exact generator-input lineage, code retention, runtime behavior or vulnerability applicability"
+  },
+  "component_catalog": {
+    "source_identity_count": 21,
+    "observed_source_identity_count": 19,
+    "declared_source_version_count": 17,
+    "versions": {
+      "cares": "1.34.9",
+      "pcap": "1.10.7",
+      "sqlite": "3.54.1",
+      "util-debian": "2.41.3-3ubuntu2.2",
+      "util-upstream": "2.41.3",
+      "zeek": "9.0.1",
+      "zeek-module-00": null,
+      "zeek-module-01": "0.7.0-8",
+      "zeek-module-02": "1.1.0",
+      "zeek-module-03": "2.6.3",
+      "zeek-module-04": null,
+      "zeek-module-05": "1.0.0",
+      "zeek-module-06": "1.2.4",
+      "zeek-module-07": "12.0.1",
+      "zeek-module-08": "0.10.0",
+      "zeek-module-09": null,
+      "zeek-module-10": "0.2.0",
+      "zeek-module-11": null,
+      "zeek-module-12": "1.15.0",
+      "zeek-module-13": "2.8.0-dev.329",
+      "zeek-module-14": "0.18.5"
+    },
+    "version_evidence": {
+      "cares": {
+        "declaration": "PROJECT (c-ares LANGUAGES C VERSION \"1.34.9\"",
+        "declared_version": "1.34.9",
+        "line": 15,
+        "path": "/src/cares/CMakeLists.txt",
+        "sha256": "sha256:425fba60acf9eb0580a6f41d5a909cc35c85f08a1b0933127656206be392b364"
+      },
+      "pcap": {
+        "declaration": "1.10.7\n",
+        "declared_version": "1.10.7",
+        "line": 1,
+        "path": "/src/pcap/VERSION",
+        "sha256": "sha256:a909ce1e5e0490a82f8a4a8483d219861790b387089770c7661c3e7de967924d"
+      },
+      "sqlite": {
+        "declaration": "#define SQLITE_VERSION        \"3.54.1\"",
+        "declared_version": "3.54.1",
+        "line": 149,
+        "path": "/src/zeek/src/3rdparty/sqlite3.h",
+        "sha256": "sha256:d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c"
+      },
+      "util-debian": {
+        "declaration": "util-linux (2.41.3-3ubuntu2.2)",
+        "declared_version": "2.41.3-3ubuntu2.2",
+        "line": 1,
+        "path": "/src/util-linux/debian/changelog",
+        "sha256": "sha256:bc29b41dc7c6d9760ada49b3854bcc9edb84fe47e5f508bbd8b1ba5e9712ac44"
+      },
+      "util-upstream": {
+        "declaration": "2.41.3\n",
+        "declared_version": "2.41.3",
+        "line": 1,
+        "path": "/src/util-linux/.tarball-version",
+        "sha256": "sha256:f7f6201f37ce8e64e732778f1bd6e79677bedfa81002a97c7d9515abd7e1243d"
+      },
+      "zeek": {
+        "declaration": "9.0.1\n",
+        "declared_version": "9.0.1",
+        "line": 1,
+        "path": "/src/zeek/VERSION",
+        "sha256": "sha256:59b003a1f3465ae6084432329f8265e860cbaac0bd4a92a4f3ea6b979a6eed66"
+      },
+      "zeek-module-01": {
+        "declaration": "0.7.0-8\n",
+        "declared_version": "0.7.0-8",
+        "line": 1,
+        "path": "/src/zeek/auxil/paraglob/VERSION",
+        "sha256": "sha256:3e7289585cde148a8ec56e9a446bbf4f796c07189198979e3619e390585cdf74"
+      },
+      "zeek-module-02": {
+        "declaration": "#define RAPIDJSON_MAJOR_VERSION 1\n#define RAPIDJSON_MINOR_VERSION 1\n#define RAPIDJSON_PATCH_VERSION 0",
+        "declared_version": "1.1.0",
+        "line": 75,
+        "path": "/src/zeek/auxil/rapidjson/include/rapidjson/rapidjson.h",
+        "sha256": "sha256:38024939a128698376c4644ac162424dd8c6d4503246a78f7ccadaaef48c64f5"
+      },
+      "zeek-module-03": {
+        "declaration": "set(PROJECT_VERSION 2.6.3)",
+        "declared_version": "2.6.3",
+        "line": 18,
+        "path": "/src/zeek/auxil/libkqueue/CMakeLists.txt",
+        "sha256": "sha256:67f9871f8dd0ab1715672ed441f348cf8330ef853b7e1a190b97f16613871505"
+      },
+      "zeek-module-05": {
+        "declaration": "project(ztd.out_ptr VERSION 1.0.0",
+        "declared_version": "1.0.0",
+        "line": 18,
+        "path": "/src/zeek/auxil/out_ptr/CMakeLists.txt",
+        "sha256": "sha256:bc733b7ca96e22522fcc54acabdd0463ec535006724754632186a7b8fc2df939"
+      },
+      "zeek-module-06": {
+        "declaration": "project(prometheus-cpp\n  VERSION 1.2.4",
+        "declared_version": "1.2.4",
+        "line": 7,
+        "path": "/src/zeek/auxil/prometheus-cpp/CMakeLists.txt",
+        "sha256": "sha256:8b8141848dd5009f3a7ecfdea3e783b9cbd2b67130ab93099c2f681cb4fc0383"
+      },
+      "zeek-module-07": {
+        "declaration": "project(ixwebsocket LANGUAGES C CXX VERSION 12.0.1)",
+        "declared_version": "12.0.1",
+        "line": 9,
+        "path": "/src/zeek/src/cluster/websocket/auxil/IXWebSocket/CMakeLists.txt",
+        "sha256": "sha256:76d851bc3a9382c86ddcc1464bef4a40f632deaa63166e06b2c74bdf83e81338"
+      },
+      "zeek-module-08": {
+        "declaration": "project(\n    expected_lite\n    VERSION 0.10.0",
+        "declared_version": "0.10.0",
+        "line": 12,
+        "path": "/src/zeek/auxil/expected-lite/CMakeLists.txt",
+        "sha256": "sha256:7a2157db769789d5090879ab000fdcbb447fb945816518da1b821e2128491848"
+      },
+      "zeek-module-10": {
+        "declaration": "0.2.0\n",
+        "declared_version": "0.2.0",
+        "line": 1,
+        "path": "/src/zeek/auxil/zeek-packet-source-udp/VERSION",
+        "sha256": "sha256:1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9"
+      },
+      "zeek-module-12": {
+        "declaration": "set(CIVETWEB_VERSION \"1.15.0\"",
+        "declared_version": "1.15.0",
+        "line": 40,
+        "path": "/src/zeek/auxil/prometheus-cpp/3rdparty/civetweb/CMakeLists.txt",
+        "sha256": "sha256:6e3e0f997d39faf844073a0190105d85d4e0596850b88feef2596a8d13fc47fb"
+      },
+      "zeek-module-13": {
+        "declaration": "2.8.0-dev.329\n",
+        "declared_version": "2.8.0-dev.329",
+        "line": 1,
+        "path": "/src/zeek/auxil/broker/VERSION",
+        "sha256": "sha256:902e59d721aa8546249da1b4941c886238990449629b15efb52efd95b1d9cf5e"
+      },
+      "zeek-module-14": {
+        "declaration": "#define CAF_VERSION 1805",
+        "declared_version": "0.18.5",
+        "encoding": "CAF_VERSION major*10000 + minor*100 + patch",
+        "line": 25,
+        "path": "/src/zeek/auxil/broker/caf/libcaf_core/caf/config.hpp",
+        "sha256": "sha256:54a1c3566a6c76147d342985c3d6d6790c3abce718bb5dd71a176c94e21e9589"
+      }
+    },
+    "unknown_source_release_versions": [
+      "zeek-module-00",
+      "zeek-module-04",
+      "zeek-module-09",
+      "zeek-module-11"
+    ],
+    "vendored_input_groups": {
+      "binpac-runtime": {
+        "consumed_file_sha256": {
+          "/src/zeek/tools/binpac/lib/binpac_analyzer.h": "sha256:f94d06ef1a41aa411af6caae1cf41a8046d2e47dd71d193ff27b787c8540c058",
+          "/src/zeek/tools/binpac/lib/binpac_buffer.cc": "sha256:f8afff5023002b54c8a4c1aea1b7acfcf515cfb06e8b4a40ae6a70b4ba1ea55a",
+          "/src/zeek/tools/binpac/lib/binpac_buffer.h": "sha256:7b2031d7e0d1d614131999b1357a3b8d35ffa957b7352c20865e7638ec7280ac",
+          "/src/zeek/tools/binpac/lib/binpac_bytestring.cc": "sha256:b921ece56ea75928698ed5faafdc28cfb98d36fbd58082e8c30074669459d5b9",
+          "/src/zeek/tools/binpac/lib/binpac_bytestring.h": "sha256:58bbe4d434d72236fd173c68c3aad3afded3442220b5036b9c3ec606fdcd1959",
+          "/src/zeek/tools/binpac/lib/binpac_exception.h": "sha256:c906d449b9565bd8f08a798c6940887d7c31e1d4ee74902e7674b4983429adf2",
+          "/src/zeek/tools/binpac/lib/binpac_regex.cc": "sha256:ab22ab4926954f22dcea81701e437cd45327d64c1ee6b82d272940df360cdcdb",
+          "/src/zeek/tools/binpac/lib/binpac_regex.h": "sha256:2c416ef4d9566eb7ad7da81dcf428c0f50dad15098b168e919c87cf326e5a87f"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "bsd-getopt-long": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/bsd-getopt-long.c": "sha256:406dc3549085532f5f8b8512e2e731b7d30b917eb3e7129af815528985238744",
+          "/src/zeek/src/3rdparty/bsd-getopt-long.h": "sha256:8b9c3eadaf0423c45165ed856083e5530fd2b30d2df0c5eccac484d51f198c12"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "bsd-strsep": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/strsep.c": "sha256:a31ae867f2c2418e29d23653294621e473e59ccd66392ec5828a751bba22dd57"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "convertutf": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/ConvertUTF.c": "sha256:2f6d9ce415d5cbe1d098d725078fe4a22a66a6a3a6a478ee156347112091e0ce",
+          "/src/zeek/src/3rdparty/ConvertUTF.h": "sha256:5781443611b9669ebb3c0a48043cd609234f1d4e8ef8cf45f74e65c7467d88a8"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "doctest": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/doctest.h": "sha256:a58efc9446d70ddd5dd3b7724ebb8742882860f36f46da64d62993b02911fb6f"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": {
+          "declaration": "#define DOCTEST_VERSION_MAJOR 2\n#define DOCTEST_VERSION_MINOR 5\n#define DOCTEST_VERSION_PATCH 0",
+          "declared_version": "2.5.0",
+          "line": 53,
+          "path": "/src/zeek/src/3rdparty/doctest.h",
+          "sha256": "sha256:a58efc9446d70ddd5dd3b7724ebb8742882860f36f46da64d62993b02911fb6f"
+        }
+      },
+      "freebsd-derived-inet-ntop": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/zeek_inet_ntop.c": "sha256:87fbd72bd94602efa2a7a232eeebd2274e006445ae603a7e24b1bca7e6ece558",
+          "/src/zeek/src/3rdparty/zeek_inet_ntop.h": "sha256:7867bb4cf3ff841d19c1cb845693bcf355bb9b2ef7fa7cfcaf51ea2826138e45"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "jthread": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/jthread.hpp": "sha256:46130dfad9a5dd4f9b8c84363f780d31b87490e973c996cd97335be0df058913",
+          "/src/zeek/src/3rdparty/stop_token.hpp": "sha256:dda8efd014264b429446a4e1794f88a3cf2d122197de311c24649f0992eea3af"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "modp-numtoa": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/modp_numtoa.c": "sha256:ee4b9ad8f6bcbff8868edaadaff82eeadc0bd7a5d8c957821a8d5cc3826663cf",
+          "/src/zeek/src/3rdparty/modp_numtoa.h": "sha256:b7269f2e7ccc0aa57c20b4d32385a5ea109b12d987eeea49c46c069a2b22c76e"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "patricia": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/patricia.c": "sha256:e1f959804210dc9ca5cd66a746c589f0033d1239836a56413f0238813557468c",
+          "/src/zeek/src/3rdparty/patricia.h": "sha256:7fb36706cd08298d2b2cb5928472b6915eff6110b021f878d818f59b7747cb07"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "setsignal": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/setsignal.c": "sha256:3e67d3a96bd857387792bebf0ca3090301fa0043466e5968be32ea3c25efabee",
+          "/src/zeek/src/3rdparty/setsignal.h": "sha256:55b1fa76db6a5b6b985fefb54331a411a907802804c7538811bb7548ac761c59"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      },
+      "tcpdump-derived-in-cksum": {
+        "consumed_file_sha256": {
+          "/src/zeek/src/3rdparty/in_cksum.cc": "sha256:2b3b88603279bb43a521e148df92f480885b174664d2767e4a2830f26b4861de"
+        },
+        "parent_component": "zeek",
+        "parent_source_revision": "git-sha1:d6ac56cdb31f3e643d88eb5c7421a31df7d3a520",
+        "version_evidence": null
+      }
+    },
+    "local_build_patch_inputs": {
+      "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
+      "infra/zeek/Dockerfile.source": "sha256:364bb1a8fcd17a890806df91101ff56a9eb5539c97fd6b7983bd6615731fa1b3",
+      "infra/zeek/binpac-string-bounds.patch": "sha256:e11f19cbfd65fcf018dc296577e692a50f89c92712f853c84a2fbcef558d8290",
+      "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
+      "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
+      "infra/zeek/caf-complete-value.patch": "sha256:9682ec4abf7f8b73f66ea692798572164d16a6f3933bcc079a12e5448050459e",
+      "infra/zeek/caf-redundant-move.patch": "sha256:769e07abf132d23076258631072d81100c46ec15513a7af853490b9126c7c3b8",
+      "infra/zeek/cares-typed-key.patch": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
+      "infra/zeek/libpcap-build.patch": "sha256:785a7b0bec5b4aeb44ec855a3e8609c1d5cdc41b38f263d85585c47d6674afc0",
+      "infra/zeek/minimal-source-patches/disabled-spicy-igmp.patch": "sha256:c9550afa8ce36020393a8b9646b0b03edf27c4de5033a439af816fc480ec5a5e",
+      "infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch": "sha256:afcf3a18c9b2d6b70aa23c8093ed947b755e797b92cdc5cf10bc06f2d653cb83",
+      "infra/zeek/minimal-source-patches/testing-install-guard.patch": "sha256:6d9759215bdf280dc57f185635d095947669598eedbc546b92efba8811302ab2",
+      "infra/zeek/util-linux-cgroup-close.patch": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
+      "infra/zeek/util-linux-cloexec.patch": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
+      "scripts/apply_util_linux_patches.py": "sha256:592d3fc0593673685c5907255ad5b112934daf596cd140cbf2b207788e16eac8",
+      "tests/binpac_string_regression.cpp": "sha256:7de3a42cc81e6fec84c402b24db03c333f1c1479c43502cbb9afa2ec4a843a5d",
+      "tests/caf_config_regression.cpp": "sha256:75337742518d954cf8db8fdbaa58dfcc24498b822ad0132bcf3d8285827a18ee",
+      "tests/cares_regression.c": "sha256:4bb5a5d350434e2761d0be83e81c5ae46b0472d4febea32b2c4fabac24bdf058",
+      "tests/libpcap_regression.c": "sha256:418a7700f117a11f824543d07111e516ee3177828e4f4f37e6e28f80629b8399",
+      "tests/nsenter_fd_regression.c": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
+      "tests/sqlite_regression.c": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
+      "tests/sqlite_regression.zeek": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148"
+    },
+    "all_transitive_embedded_components_reviewed": false,
+    "scope": "Locked source identities, observed upstream version literals and reviewed vendored input groups. Declared versions are not unmodified-release or applicability claims; missing release versions remain null with exact parent revision/file hashes."
   }
 }

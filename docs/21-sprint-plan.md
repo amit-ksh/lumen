@@ -1,5 +1,10 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint93](93-generated-input-component-catalog.md) advances Sprint 6 MG-107/064/065 with actual ownership
+for 1,042 generated inputs and 21 source/11 vendored catalog groups. All 79 related
+cases pass. Full transitive SBOM/advisories, retention and independent/fresh-machine
+release work remain; no whole sprint or retained feature tier closes.
+
 [Checkpoint92](92-compiler-header-attribution.md) advances Sprint 6 MG-107/064/065 with verified compiler
 header provenance. All 75 related cases pass; complete generated/vendored component
 attribution, embedded SBOM/advisories, retention and independent/fresh-machine

@@ -97,6 +97,212 @@ def attribute_headers(
     }
 
 
+def project_for_path(path: str, projects: dict[str, dict[str, Any]]) -> str:
+    matches = [root for root in projects if path == root or path.startswith(root + "/")]
+    if not matches:
+        raise ValueError("Generated compiler input has no observed build project: " + path)
+    return max(matches, key=len)
+
+
+def attribute_generated(
+    files: dict[str, dict[str, Any]], source_owners: dict[str, str]
+) -> dict[str, Any]:
+    projects: dict[str, dict[str, Any]] = {}
+    for cache in sorted(Path("/build").rglob("CMakeCache.txt")):
+        pairs: dict[str, dict[str, str]] = {}
+        for name, role, value in re.findall(
+            r"^([^#\n:=]+)_(SOURCE|BINARY)_DIR:[^=\n]+=([^\n]+)$",
+            cache.read_text(encoding="utf-8"),
+            re.MULTILINE,
+        ):
+            pairs.setdefault(name, {})[role] = value
+        for name, pair in pairs.items():
+            if pair.keys() != {"SOURCE", "BINARY"}:
+                continue
+            source = Path(pair["SOURCE"]).resolve()
+            owner = source_owners.get(str(source / "CMakeLists.txt"))
+            if owner is None:
+                continue
+            binary = posixpath.normpath(pair["BINARY"])
+            assert binary.startswith("/build/")
+            row = {
+                "project": name,
+                "component": owner,
+                "source_directory": str(source),
+                "definition": str(source / "CMakeLists.txt"),
+                "observed_build_metadata": str(cache),
+                "build_metadata_sha256": "sha256:" + hashlib.sha256(cache.read_bytes()).hexdigest(),
+            }
+            assert binary not in projects, ("ambiguous_build_project", binary)
+            projects[binary] = row
+    makefile = Path("/build/util-linux/Makefile")
+    sources = re.findall(r"^top_srcdir = (.+)$", makefile.read_text(), re.MULTILINE)
+    assert len(sources) == 1
+    definition = Path(sources[0]).resolve() / "configure.ac"
+    projects[str(makefile.parent)] = {
+        "project": "util-linux",
+        "component": source_owners[str(definition)],
+        "source_directory": str(definition.parent),
+        "definition": str(definition),
+        "observed_build_metadata": str(makefile),
+        "build_metadata_sha256": "sha256:" + hashlib.sha256(makefile.read_bytes()).hexdigest(),
+    }
+    assignments = {}
+    for path, row in files.items():
+        if row["kind"] == "generated":
+            binary = project_for_path(path, projects)
+            assignments[path] = {
+                "binary_directory": binary,
+                "component": projects[binary]["component"],
+            }
+    return {
+        "scope": (
+            "Closest observed configured build-project ownership, not exact generator-input "
+            "lineage, code retention, runtime behavior or vulnerability applicability"
+        ),
+        "projects": projects,
+        "generated_input_projects": assignments,
+    }
+
+
+def version_declaration(path: Path, pattern: str) -> dict[str, Any]:
+    text = path.read_text(encoding="utf-8")
+    matches = list(re.finditer(pattern, text, re.MULTILINE))
+    if len(matches) != 1:
+        raise ValueError("Missing or ambiguous version declaration: " + str(path))
+    match = matches[0]
+    return {
+        "declared_version": ".".join(match.groups()),
+        "path": str(path),
+        "sha256": "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest(),
+        "line": text[: match.start()].count("\n") + 1,
+        "declaration": match.group(0),
+    }
+
+
+def component_catalog(lock: dict[str, Any], files: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    specifications = {
+        "zeek": ("VERSION", r"\A([^\n]+)\n?\Z"),
+        "zeek-module-01": ("VERSION", r"\A([^\n]+)\n?\Z"),
+        "zeek-module-03": ("CMakeLists.txt", r"set\(PROJECT_VERSION ([0-9.]+)\)"),
+        "zeek-module-05": ("CMakeLists.txt", r"project\(ztd.out_ptr VERSION ([0-9.]+)"),
+        "zeek-module-06": ("CMakeLists.txt", r"project\(prometheus-cpp\s+VERSION ([0-9.]+)"),
+        "zeek-module-07": (
+            "CMakeLists.txt",
+            r"project\(ixwebsocket LANGUAGES C CXX VERSION ([0-9.]+)\)",
+        ),
+        "zeek-module-08": (
+            "CMakeLists.txt",
+            r"project\(\s*expected_lite\s+VERSION ([0-9.]+)",
+        ),
+        "zeek-module-10": ("VERSION", r"\A([^\n]+)\n?\Z"),
+        "zeek-module-12": ("CMakeLists.txt", r'set\(CIVETWEB_VERSION "([0-9.]+)"'),
+        "zeek-module-13": ("VERSION", r"\A([^\n]+)\n?\Z"),
+        "pcap": ("VERSION", r"\A([^\n]+)\n?\Z"),
+        "cares": ("CMakeLists.txt", r'PROJECT \(c-ares LANGUAGES C VERSION "([0-9.]+)"'),
+        "sqlite": ("sqlite3.h", r'^#define SQLITE_VERSION\s+"([0-9.]+)"'),
+        "util-upstream": (".tarball-version", r"\A([^\n]+)\n?\Z"),
+        "util-debian": ("debian/changelog", r"\Autil-linux \(([^)]+)\)"),
+    }
+    catalog = {}
+    for component, entry in lock["components"].items():
+        root = Path("/src") / entry["root"]
+        evidence = None
+        if component in specifications:
+            relative, pattern = specifications[component]
+            evidence = version_declaration(root / relative, pattern)
+        elif component == "zeek-module-02":
+            evidence = version_declaration(
+                root / "include/rapidjson/rapidjson.h",
+                r"^#define RAPIDJSON_MAJOR_VERSION ([0-9]+)\n"
+                r"#define RAPIDJSON_MINOR_VERSION ([0-9]+)\n"
+                r"#define RAPIDJSON_PATCH_VERSION ([0-9]+)",
+            )
+        elif component == "zeek-module-14":
+            evidence = version_declaration(
+                root / "libcaf_core/caf/config.hpp", r"^#define CAF_VERSION ([0-9]+)$"
+            )
+            number = int(evidence["declared_version"])
+            evidence["declared_version"] = f"{number // 10000}.{number // 100 % 100}.{number % 100}"
+            evidence["encoding"] = "CAF_VERSION major*10000 + minor*100 + patch"
+        catalog[component] = {
+            "source_identity": entry,
+            "version_evidence": evidence,
+            "observed_source_input_count": sum(
+                row.get("component") == component for row in files.values()
+            ),
+        }
+    vendored_groups = {
+        "convertutf": ["ConvertUTF.c", "ConvertUTF.h"],
+        "bsd-getopt-long": ["bsd-getopt-long.c", "bsd-getopt-long.h"],
+        "tcpdump-derived-in-cksum": ["in_cksum.cc"],
+        "modp-numtoa": ["modp_numtoa.c", "modp_numtoa.h"],
+        "patricia": ["patricia.c", "patricia.h"],
+        "setsignal": ["setsignal.c", "setsignal.h"],
+        "bsd-strsep": ["strsep.c"],
+        "freebsd-derived-inet-ntop": ["zeek_inet_ntop.c", "zeek_inet_ntop.h"],
+        "doctest": ["doctest.h"],
+        "jthread": ["jthread.hpp", "stop_token.hpp"],
+    }
+    consumed = {
+        row["resolved_path"]: row["sha256"]
+        for row in files.values()
+        if row.get("component") == "zeek"
+    }
+    vendored = {}
+    assigned: set[str] = set()
+    for name, names in vendored_groups.items():
+        paths = {
+            path: digest
+            for path, digest in consumed.items()
+            if path.startswith("/src/zeek/src/3rdparty/") and Path(path).name in names
+        }
+        assert paths, ("missing_reviewed_vendored_inputs", name)
+        assigned.update(paths)
+        evidence = None
+        if name == "doctest":
+            evidence = version_declaration(
+                Path("/src/zeek/src/3rdparty/doctest.h"),
+                r"^#define DOCTEST_VERSION_MAJOR ([0-9]+)\n"
+                r"#define DOCTEST_VERSION_MINOR ([0-9]+)\n"
+                r"#define DOCTEST_VERSION_PATCH ([0-9]+)",
+            )
+        vendored[name] = {
+            "parent_component": "zeek",
+            "parent_source_revision": lock["components"]["zeek"]["commit"],
+            "consumed_file_sha256": paths,
+            "version_evidence": evidence,
+        }
+    unassigned = sorted(
+        path
+        for path in consumed
+        if path.startswith("/src/zeek/src/3rdparty/") and path not in assigned
+    )
+    assert not unassigned, ("unassigned_zeek_flat_vendored_input", unassigned)
+    vendored["binpac-runtime"] = {
+        "parent_component": "zeek",
+        "parent_source_revision": lock["components"]["zeek"]["commit"],
+        "consumed_file_sha256": {
+            path: digest
+            for path, digest in consumed.items()
+            if path.startswith("/src/zeek/tools/binpac/")
+        },
+        "version_evidence": None,
+    }
+    assert vendored["binpac-runtime"]["consumed_file_sha256"]
+    return {
+        "scope": (
+            "Locked source identities, observed upstream version literals and reviewed vendored "
+            "input groups. Declared versions are not unmodified-release or applicability claims; "
+            "missing release versions remain null with exact parent revision/file hashes."
+        ),
+        "locked_source_components": catalog,
+        "local_build_and_patch_inputs": lock["local_files"],
+        "zeek_vendored_input_groups": vendored,
+        "all_transitive_embedded_components_reviewed": False,
+    }
+
+
 def collect() -> dict[str, Any]:
     if not __debug__:
         raise RuntimeError("Compile input evidence requires assertions enabled")
@@ -421,6 +627,8 @@ def collect() -> dict[str, Any]:
         "units": units,
         "files": files,
         "header_attribution": attribute_headers(files, source_owners),
+        "build_project_attribution": attribute_generated(files, source_owners),
+        "component_catalog": component_catalog(lock, files),
         "links": link_commands,
         "copied_archive_aliases": copied_archives,
         "system_linked_libraries": sorted(external_libraries),

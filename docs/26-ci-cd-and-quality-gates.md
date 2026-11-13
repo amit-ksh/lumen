@@ -1,5 +1,11 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint93](93-generated-input-component-catalog.md) adds nested/unmapped project and missing/conflicting/
+development-version declaration cases. All 79 related cases, Ruff/format, strict
+mypy and 13 actual local readiness checks pass. Native collection preserves every
+checkpoint92 field. Full application/browser acceptance remains checkpoint79;
+no release or advisory waiver is inferred.
+
 [Checkpoint92](92-compiler-header-attribution.md) adds exact ownership parser and provenance negatives,
 including duplicate/multiple owners, missing/unexpected headers and unresolved
 installed provenance. All 75 related cases, lint/format/types and 13 actual local

@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [Checkpoint93](93-generated-input-component-catalog.md): all generated inputs map
+to actual configured projects; 21 source identities/11 reviewed vendored groups
+retain exact snapshots and unknown release versions. No unique generator lineage,
+unmodified-release, code-reachability or not-affected conclusion is inferred.
+Full transitive SBOM/advisory/retention/independent release work remains.
+
 R-029 remains open after [Checkpoint92](92-compiler-header-attribution.md): 845 compiler system headers
 have seven versioned distribution owners; 86 installed project headers match
 locked source or generated inputs. This does not establish runtime embedding,

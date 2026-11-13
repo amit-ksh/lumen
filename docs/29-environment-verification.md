@@ -1,5 +1,10 @@
 # Developer environment and verification
 
+[Checkpoint93](93-generated-input-component-catalog.md) verifies the extended collector in exact qualified
+source c885fdcb with networking disabled, read-only/non-root execution and bounded
+resources. All 79 scoped tests and 13 actual tool/API/schema/web checks pass.
+No DB/configuration change, source rebuild or service restart occurs.
+
 [Checkpoint92](92-compiler-header-attribution.md) verifies header attribution in exact qualified source
 c885fdcb with networking disabled, non-root/read-only execution and bounded
 resources. All 75 scoped tests and 13 actual tool/API/schema/web checks pass.

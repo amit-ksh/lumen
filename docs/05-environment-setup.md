@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint93](93-generated-input-component-catalog.md) extends the existing qualified-image collector with
+observed project mappings for all 1,042 generated inputs and exact source/version/
+vendored identities. All 79 related cases and 13 local readiness checks pass.
+No dependency installation or runtime activation; full SBOM/release gates remain.
+
 [Checkpoint92](92-compiler-header-attribution.md) extends the qualified-image collector with actual system
 package ownership and exact source/generated header matches. All 75 scoped cases
 and 13 readiness checks pass. No tool installation, runtime activation or private

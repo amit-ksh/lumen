@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint93](93-generated-input-component-catalog.md) extends MG-107/064/065, ADR-0020 and R-029 with 1,042
+configured-project mappings, 21 pinned source identities, 17 version declarations
+and 11 vendored file groups. Exact local patch inputs and unknown versions remain
+explicit. Complete transitive embedded SBOM/advisories/release and every retained
+feature commitment remain; no runtime or applicability assurance is inferred.
+
 [Checkpoint92](92-compiler-header-attribution.md) extends MG-107/064/065, ADR-0020 and R-029 with 845
 versioned system-header owners, 84 source-byte matches and two generated-byte
 matches, plus fail-closed ownership/provenance cases. Input provenance does not

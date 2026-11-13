@@ -1,5 +1,48 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: generated build projects and component catalog
+
+[Checkpoint93](93-generated-input-component-catalog.md), after 1aa7796, extends
+scripts/collect_zeek_compile_inputs.py with observed CMake SOURCE/BINARY pairs
+and the actual Make top_srcdir. All 1,042 generated inputs map to 14 configured
+projects/nine source identities with nested ownership and unmapped-path rejection.
+This establishes configured-project ownership, not exact generator-input lineage
+or retained code. Every checkpoint92 inventory field remains unchanged.
+
+The catalog retains all 21 locked source identities (19 observed compiler-source
+owners), 17 actual version declarations, 11 reviewed Zeek vendored input groups
+with 25 canonical file hashes, and the 22 locked local build/patch inputs. Broker
+is 2.8.0-dev.329 and CAF's encoded declaration is 0.18.5; neither is replaced by
+a guessed release. Four source identities and ten vendored groups have no declared
+release version; exact Git/archive/parent/file identities remain. doctest declares
+2.5.0. The initial expected-lite expression failed closed; actual expected_lite
+and util-linux .tarball-version declarations were inspected and corrected before
+passing final collection. The failed proof remains.
+
+Final data/proof: artifacts/checkpoint93-maintained-component-inputs.json and
+checkpoint93-maintained-component-proof.json. All 79 related cases, Ruff/format,
+strict mypy and 13 actual local readiness checks pass. All collection/test handles
+are terminal. The generated review binds current inputs and prior/new proofs.
+Full transitive embedded review and a complete assessed runtime SBOM remain open;
+no source-package absence, unmodified-release or not-affected claim is inferred.
+
+Next MG-107/064/065: review remaining transitive/vendored and unknown-version
+identities against pinned-source evidence, emit/assess the complete compiled
+embedded SBOM without dropping OS findings, retain source/package inputs and
+finish managed/off-host/fresh-machine/independent release gates. The 12 runtime
+findings/two higher-rated IDs and prior compiler/source advisories remain
+unwaived. MG-099 and every retained P1/P2/provider/capture/remote commitment remain.
+Whole-app acceptance stays checkpoint79. Active runtime/profile/CI/fixtures/app
+locks, private files, databases and user stash remain. No provider call, reset/
+reseed, migration, source rebuild, runtime activation, push/deploy or scope change.
+The existing four-hour continuation task remains; it cannot reset usage limits.
+
+Handoff verifies 635 inventory paths/469 local links, eight unchanged active
+config/fixture/app-lock files and three original patches. The 15-file changed-
+source secret scan retains one verified public prior-commit-ID false positive
+and zero unresolved secrets with the existing filters unchanged. User stash
+b028c7e8 is preserved. This checkpoint is recorded by its containing commit.
+
 ## Completed checkpoint: compiler-header provenance
 
 [Checkpoint92](92-compiler-header-attribution.md), after ba830a5, extends the

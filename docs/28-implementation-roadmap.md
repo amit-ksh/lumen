@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint93](93-generated-input-component-catalog.md) establishes configured-project attribution for all
+1,042 generated inputs and exact source/version/vendored catalog evidence. Full
+transitive embedded SBOM/advisories, retained inputs and independent/fresh-machine
+release remain, alongside every retained P1/P2/provider/capture/remote commitment.
+
 [Checkpoint92](92-compiler-header-attribution.md) adds actual system-package and installed-header
 provenance without changing the original 1,379 units/4,337 compiler inputs.
 Generated/vendored component versions, complete embedded SBOM/advisories,
