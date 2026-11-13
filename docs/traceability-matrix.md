@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint81](81-embedded-sqlite-candidate.md) extends MG-030/060/064/065/107,
+TH-013 and R-029 with exact publisher SQLite source, fatal C compilation in
+both embedded copies, preserved 273 prior exports, native SQL/WAL controls and
+real core extension-omission red/green evidence. Strict metadata parity passes;
+all 13 SBOM findings/four cross-vendor HIGH CVEs and embedded/recipe/release
+gaps remain. Active pins, capture/provider boundaries and full scope are retained.
+
 [Checkpoint80](80-cares-source-remediation.md) extends MG-030/060/064/065/107,
 TH-013 and R-029 with317 pinned compiler/license/API text files, an equivalent
 IPv6 key guard, fatal-warning build,308 preserved exports and native/packaged

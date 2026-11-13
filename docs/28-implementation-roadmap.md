@@ -1,5 +1,13 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint81](81-embedded-sqlite-candidate.md) verifies unchanged publisher
+SQLite 3.54.1, resolves the retained fatal C warning and rebuilds both embedded
+copies with thread safety and omitted extension loading. Real core red/green
+and native SQL/WAL/ABI checks pass; strict metadata parity remains. The inactive
+candidate retains 13 scan findings/four cross-vendor HIGH CVEs and incomplete
+embedded SBOM/build/release gates. No feature is removed; current application
+acceptance remains checkpoint79 and all retained P1/P2 implementation stays open.
+
 [Checkpoint80](80-cares-source-remediation.md) qualifies a separate source-
 remediated c-ares runtime with public ABI preservation and unchanged Zeek/header
 semantics. Both selected HIGH/CRITICAL scans are zero; retain all13 SBOM findings

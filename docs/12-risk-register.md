@@ -1,5 +1,13 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint81](81-embedded-sqlite-candidate.md):
+verified publisher SQLite source resolves the compiler failure; both embedded
+copies omit extension loading with actual native/core red/green evidence.
+The old version already has the WAL-reset fix. All 13 scanner findings/four
+cross-vendor HIGH CVEs remain, and automatic scanning omits embedded SQLite.
+Source/component evidence supplements rather than completes full SBOM/build/
+independent release acceptance. No runtime pin or risk waiver changes.
+
 R-029 remains open after [checkpoint80](80-cares-source-remediation.md):
 pinned c-ares1.34.9 compiler text plus an equivalent explicit-key guard builds
 with warnings fatal. Native ABI/key/address/channel and packaged probes, strict

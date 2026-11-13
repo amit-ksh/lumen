@@ -1,5 +1,12 @@
 # Developer environment and verification
 
+[Checkpoint81](81-embedded-sqlite-candidate.md) verifies a separate embedded
+SQLite compiler/runtime candidate with actual nonroot/offline native and Zeek
+reader probes. Private 16 MiB tmpfs files contain synthetic SQL only. Eight
+existing profile tests and all 13 local service checks pass. Existing local
+services, databases, setup and active dependency/runtime pins are preserved;
+candidate evidence does not replace fresh-machine/maintained release gates.
+
 [Checkpoint80](80-cares-source-remediation.md) records a separate local source-
 built c-ares candidate and reproducible nonroot/offline native command. A private
 16MiB executable tmpfs holds only the compiled probe; host source is read-only.

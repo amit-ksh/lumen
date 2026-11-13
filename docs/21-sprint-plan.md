@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint81](81-embedded-sqlite-candidate.md)
+qualifies both embedded SQLite copies with publisher-exact source, fatal C
+warnings, native SQL/WAL/ABI and actual core extension-omission red/green tests.
+Strict parity remains; full embedded SBOM/recipe/security/release gates and all
+retained P1/P2 work stay open. No whole sprint is closed by this candidate.
+
 Sprint3/6 dependency progress: [checkpoint80](80-cares-source-remediation.md)
 qualifies source-remediated c-ares with preserved308 prior exports, compiler-
 fatal warnings, native/packaged regression and unchanged strict header behavior.

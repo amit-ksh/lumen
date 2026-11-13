@@ -4,6 +4,60 @@ Updated: 13 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
+## Completed checkpoint: embedded SQLite compiler/component candidate
+
+[Checkpoint81](81-embedded-sqlite-candidate.md), after 5095fa5, verifies official
+3.54.1 compiler archive/C-source SHA3 and source ID, keeping generated source
+unchanged. Old 3.51.3 fails the retained strlen warning with fatal C warnings;
+the new source passes. Existing 3.51.3 already has the WAL-reset fix; no new
+old-branch vulnerability is inferred. Standalone/Broker/packaged native assertions
+cover typed/bound SQL, collation, transactions, invalid SQL, omitted extensions
+and two-handle WAL busy/isolation/checkpoint/reopen/read-only checks in a private
+16 MiB tmpfs. NDEBUG compilation rejects disabled assertions. All 273 prior
+SQLite exports remain, with 277 current exports.
+
+Both embedded copies rebuild offline with two compiler jobs. Actual source
+hashes and generated commands bind publisher C/headers, thread safety, extension
+omission and fatal C warnings without an override. Broker df312e58 passes native
+assertions. Initial core/build-stage probes stop on mismatched Spicy/IGMP scripts
+before SQL; preserve them. Correctly packaged reader then proves omitted=F in
+initial runtime 4e67b95b. The core compiler definition fixes it; hardened core
+d5464e64/final runtime adc1481d pass exact embedded identity/options checks. Its
+saved zero-exit result has the exact normal terminate diagnostic, correcting the
+observer's initial empty-stderr assumption. An earlier large nm observer guard
+loses its first native result; only the final retained native run is claimed.
+The review generator first confuses total inventory with allowed entries; actual
+inventory inspection then requires exact prior equality and 11 allowed entries.
+
+Qualification31477 is terminal0: all three runtime binary hashes match final
+staging; four header replays/three startup negatives preserve metadata and full
+analyzer inventory. Only Zeek/Broker change; BinPAC and 93 OS package records
+retain previous versions. Packaged native83240 is terminal0 with C source
+c41f30db; actual Zeek profile9d293cd8 passes. Scan15545 is terminal0 using the
+same e7956945 DB: selected HIGH/CRITICAL zero in both images; full CycloneDX105
+components/13 findings/four cross-vendor HIGH CVEs. Automatic scanning omits
+embedded SQLite; the generated component record supplements rather than completes
+the embedded SBOM or waives findings. Existing eight profile cases pass0.30s;
+all13 doctor/service checks pass with no reset/seed.
+
+Local artifacts retain checkpoint81-* proofs/logs, parity directory zeek-sqlite-
+parity-afead97ca12046c2b2480fe9bb3fa40c and scan directory zeek-security-scan-
+22744c429256457487bd5c0f7e4156ce. Active runtime/CI/fixtures/locks are unchanged.
+Application-wide acceptance remains checkpoint79. Next MG-107/064/065: remaining
+component/compiler assessment, complete embedded SBOM, maintained locked build
+and remote/fresh-machine/independent release gates. MG-099 and every retained
+P1/P2 commitment remain required. No push/deploy or goal completion. This
+checkpoint is recorded by the commit containing this entry.
+
+Final handoff: 577 generated inventory paths, 317 local links, eight unchanged
+active pin/CI/fixture/lock files and three minimal source patches pass. The
+PowerShell probe example parses without errors. All 16,717 prior defined Broker
+symbols remain (16,721 current); this is not full ABI assurance. Initial full
+source scan571 text files has zero findings; final changed-file/staged checks
+bind the committed native/profile/review bytes. The user's new four-hour
+continuation is scheduled in this chat for 10:49 IST on 13 November; existing
+live jobs must be continued rather than restarted. Full goal remains active.
+
 ## Completed checkpoint: source-remediated c-ares candidate
 
 [Checkpoint80](80-cares-source-remediation.md), after77899f9, publishes the exact

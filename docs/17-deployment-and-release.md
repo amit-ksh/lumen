@@ -1,5 +1,12 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint81](81-embedded-sqlite-candidate.md) qualifies an unactivated embedded
+SQLite update with publisher-exact source, C warning resolution and actual
+core/Broker native parity. The selected zero HIGH/CRITICAL scan retains all
+13 findings/four cross-vendor HIGH CVEs. Automatic scanning omits embedded SQLite;
+the component record supplements but does not complete the SBOM. Locked build,
+remaining component/independent release work and active runtime gates stay open.
+
 [Checkpoint80](80-cares-source-remediation.md) qualifies a further unactivated
 c-ares source candidate with the same Zeek/Broker/BinPAC binaries and strict
 header behavior. Zero distribution-selected HIGH/CRITICAL does not close the

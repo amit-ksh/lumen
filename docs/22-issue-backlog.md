@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint81](81-embedded-sqlite-candidate.md) qualifies
+publisher-exact SQLite 3.54.1 in both embedded copies, fatal C warnings, preserved
+273 prior exports, native SQL/WAL and actual core omission red/green checks.
+Strict header parity and selected same-DB scans pass; all 13 SBOM findings/four
+cross-vendor HIGH CVEs, incomplete embedded SBOM and maintained recipe/release
+gates remain. Full retained implementation remains required.
+
 MG-107/064/065: [checkpoint80](80-cares-source-remediation.md) adds pinned
 c-ares source remediation, an equivalent compiler-visible guard,308 preserved
 exports, native/packaged controls and strict Zeek parity. Both selected severity

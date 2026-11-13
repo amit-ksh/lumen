@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint81 observed publisher-source, compiler, native/packaged, generated build commands, strict header and same-database scan evidence; do not edit manually",
+  "scope": "Unactivated embedded SQLite compiler/component candidate; incomplete maintained build, embedded SBOM and release acceptance",
+  "issues": [
+    "MG-030",
+    "MG-060",
+    "MG-064",
+    "MG-065",
+    "MG-107",
+    "TH-013",
+    "R-029"
+  ],
+  "publisher": {
+    "download_page": "https://sqlite.org/download.html",
+    "changes": "https://sqlite.org/changes.html",
+    "compiler_archive": "https://sqlite.org/2026/sqlite-amalgamation-3540100.zip",
+    "archive_sha3_256": "sha3-256:92281c86e2957f9b9305890f9ac04204caa7b677cc868dc326d942689df28e30",
+    "archive_bytes": 2990966,
+    "sqlite3_c_sha3_256": "sha3-256:e2b869d3003b33c942b7dd7063604fbc53553e1b66609570df39b9b7b558ee81",
+    "source_id": "2026-10-16 14:45:20 555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76",
+    "version": "3.54.1",
+    "exact_five_archive_entries_verified": true,
+    "generated_source_modified": false,
+    "upstream_tests_databases_captures_downloaded": false
+  },
+  "compiler_files": {
+    "sqlite3.c": {
+      "bytes": 9582521,
+      "sha256": "sha256:0c657666d819f261cc4007526ad57e1669de9949df7a8ea847aa284a2bf0ee52"
+    },
+    "shell.c": {
+      "bytes": 1270623,
+      "sha256": "sha256:00c5cba13701f8c02771f147190aca4faacdf6f6b0def48246fc6c2af656e9ee"
+    },
+    "sqlite3.h": {
+      "bytes": 695729,
+      "sha256": "sha256:d6c84557261893439b341d2e6c35187ae3ea24fbfd843ad94616f72d89242b8c"
+    },
+    "sqlite3ext.h": {
+      "bytes": 39547,
+      "sha256": "sha256:48963abfefb41ac329ef9d706acb5eadba952a99a748285c9ded6b5e0942721b"
+    }
+  },
+  "old_source_werror_build_exit": 1,
+  "old_warning": "sqlite3ColumnSetColl inlined strlen stringop-overread",
+  "candidate_standalone_werror_build_exit": 0,
+  "toolchain_image": "sha256:9e1cd59e70527b294fdd49c5947c28f94cdaa4608704f295c8674dc81d9bf360",
+  "embedded_builds": {
+    "broker": {
+      "image": "sha256:df312e58a4ddf14a0a1823d760d43d517656f07c1c5a9c5ae4e4f6ae567d54ad",
+      "c_release_flags": "-O3 -DNDEBUG -Werror",
+      "source_hashes_and_generated_commands_verified": true
+    },
+    "core": {
+      "image": "sha256:d5464e64023965e1f625296940912775f4c7f98870c74e8d186d98e4a009edce",
+      "c_release_flags": "-O3 -DNDEBUG -Werror -DSQLITE_OMIT_LOAD_EXTENSION",
+      "source_hashes_and_generated_commands_verified": true
+    }
+  },
+  "native": {
+    "source_path": "tests/sqlite_regression.c",
+    "source_sha256": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
+    "standalone_image": "sha256:2d1543ddb70e0f0947e8b0e31b763f9e8dd3f2dd1ed7027fc67f35b3bea868e8",
+    "packaged_probe_image": "sha256:5074e998e30dc1652d38f753e728466fcecf042325eaa386bd42e2c015e26edc",
+    "prior_exports_preserved": 273,
+    "candidate_exports": 277,
+    "ndebug_compile_rejected": true,
+    "standalone_and_embedded_broker_and_packaged_passed": true,
+    "checks": "SQLite version/source, bindings, collation, rollback, invalid SQL, omitted extensions, WAL isolation/busy/checkpoint/reopen/read-only: passed",
+    "network": "none",
+    "private_tmpfs_bytes": 16777216
+  },
+  "broker_defined_symbols": {
+    "prior_preserved": 16717,
+    "current": 16721,
+    "missing": [],
+    "added": [
+      "sqlite3_incomplete",
+      "sqlite3_result_str",
+      "sqlite3_str_free",
+      "sqlite3_str_truncate"
+    ],
+    "proof_sha256": "sha256:80ed0fffc99ef3331aafcf22694ac5d2d15a72b89a0ab8b83c598e506315a7a6",
+    "evidence_limit": "Defined symbol preservation, not complete binary ABI or functional compatibility assurance"
+  },
+  "actual_core_probe": {
+    "source_path": "tests/sqlite_regression.zeek",
+    "source_sha256": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148",
+    "initial_runtime_image": "sha256:4e67b95b5678b8501a72192c8cf0418798d817d28d64428a171eeaa0433e7bb5",
+    "initial_exit": 1,
+    "failure": "SQLite3.54.1 thread safety present but OMIT_LOAD_EXTENSION absent",
+    "final_exit": 0,
+    "exact_normal_termination_diagnostic": "received termination signal",
+    "initial_observer_expected_empty_stderr": true,
+    "saved_successful_run_and_exact_diagnostic_verified": true
+  },
+  "candidate_image": "sha256:adc1481d542138ad235d74ba28894ba6b96985aee46749595f3bd00a23a0f6cf",
+  "candidate_tag": "mediguard-zeek:checkpoint81-sqlite-final",
+  "runtime_parent": "sha256:8a6b5b3abd42b79043e4e198558bd4674dac0f1e8c90010d73b7e059e6ca5e00",
+  "runtime_dockerfile_sha256": "sha256:cd2f07dfbb877570c0f277c5260a6abd72b607928c72920e79e9bbf6e2c6e3b8",
+  "runtime_binary_hashes": {
+    "/usr/local/zeek/bin/zeek": "sha256:db74f8072dfbe72ad3f231e8cd6e7bb2c5bc0b8dd6319b9bf138e2d90e653f31",
+    "/usr/local/zeek/lib/libbroker.so.4": "sha256:2852a67de1a17978912c89fe0edead1df29355c367d640b4016ef7cd49c815bd",
+    "/usr/local/zeek/lib/libbinpac.so": "sha256:7012d5673635b9978a65b15ff5bdc6cec7208f285f56dc5db00dc67b3faba8ec"
+  },
+  "runtime_package_records": 93,
+  "os_package_versions_unchanged_from_checkpoint80": true,
+  "strict_header_parity": {
+    "four_replays": true,
+    "datasets": {
+      "header": {
+        "records": 1,
+        "input_sha256": "sha256:12322bafb7fe30747dcde9476ad1dd69d18ada566e42d3e8dceca1768f738ee2",
+        "semantic_metadata_and_fingerprints": "equal_to_committed",
+        "fresh_uid_control": true
+      },
+      "matrix": {
+        "records": 7,
+        "input_sha256": "sha256:3223b9a46e82dd27b5cf86ef18d2d063af6c35408ecaf3cda7a422b72f4cf85a",
+        "semantic_metadata_and_fingerprints": "equal_to_committed",
+        "fresh_uid_control": true
+      }
+    },
+    "allowed_analyzers": [
+      "AllAnalyzers::ANALYZER_ANALYZER_CONNSIZE",
+      "AllAnalyzers::ANALYZER_ANALYZER_ICMP",
+      "AllAnalyzers::ANALYZER_ANALYZER_TCP",
+      "AllAnalyzers::ANALYZER_ANALYZER_UDP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_ETHERNET",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_ICMP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_IP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_ROOT",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_TCP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_UDP",
+      "AllAnalyzers::PACKETANALYZER_ANALYZER_VLAN"
+    ],
+    "inventory_entries": 118,
+    "inventory_unchanged_from_checkpoint80": true,
+    "proof_sha256": "sha256:50dc2d74f3d4075bb6260f8477ed5998c54b75dc82dcfbd5875821966bc66376",
+    "negative_startup_controls": 3,
+    "application_bytes": 0,
+    "payload_sentinel": "not_run_authorization_required"
+  },
+  "scanner": "aquasec/trivy:0.76.1@sha256:790fd66d1697395d8693d1acaa1ea702406a20f109b6fc7bac8db623eca6c06c",
+  "database_sha256": "sha256:e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f",
+  "database_updated_at": "2026-11-12T07:01:33.828310435Z",
+  "selected_high_critical": {
+    "base": {
+      "HIGH": 0,
+      "CRITICAL": 0
+    },
+    "candidate": {
+      "HIGH": 0,
+      "CRITICAL": 0
+    }
+  },
+  "full_sbom_components": 105,
+  "full_sbom_findings": 13,
+  "cross_vendor_high_cve_ids": [
+    "CVE-2026-6244",
+    "CVE-2026-6554",
+    "CVE-2026-78408",
+    "CVE-2026-9538"
+  ],
+  "scanner_detected_embedded_sqlite": false,
+  "embedded_component_evidence": {
+    "name": "sqlite",
+    "version": "3.54.1",
+    "purl": "pkg:generic/sqlite@3.54.1",
+    "locations": [
+      "/usr/local/zeek/bin/zeek",
+      "/usr/local/zeek/lib/libbroker.so.4"
+    ],
+    "proof": "Pinned unmodified source plus generated compiler commands and actual core/Broker native SQL probes; this review supplements but does not complete the scanner SBOM"
+  },
+  "reports_sha256": {
+    "base-report.json": "sha256:756db6f3a47f8a04558984068c96834f2842fb4a2a40f1c14496cce683af3c92",
+    "candidate-report.json": "sha256:f1708c12f770e5b2eacb183ddb13b56a9ba3d5ffc22bf114edd8de3b283d4433",
+    "sbom.cdx.json": "sha256:40ccfee3e0da1b443ebd3cb4f1763ad72fa667aba24322a1150db35448216c2b",
+    "execution-summary.json": "sha256:2ce0d6961a06e583109e14067f9f19aeaf63bac5f7556c4f8afcc05718ad3a2c"
+  },
+  "proofs_sha256": {
+    "checkpoint81-sqlite-source-proof.json": "sha256:34e10f0fe1fb7188c22aaa72de3f7f1a9fe63c42d3fba290f4df4ebe3f05b2a9",
+    "checkpoint81-sqlite-native-proof.json": "sha256:a515c1bf6fd33cffcff08e966550a8bfab91592ba43f0ae51b936f30722fc200",
+    "checkpoint81-packaged-native-proof.json": "sha256:3edb85177b9cb4ebf55499dfdd12298bcc47f9df8607451abc22fa7074739a74",
+    "checkpoint81-source-binding-proof.json": "sha256:8ae263cc087b0923609a314137e719f663e23924d94f0a4f97a45b668e49d8b5",
+    "checkpoint81-runtime-initial-sqlite-probe.json": "sha256:75c4575fda15b1c3d8f9a33bb9181ef4fe8ec63c410995e4377b5870c7113611",
+    "checkpoint81-runtime-final-sqlite-probe.json": "sha256:6888115bfa1a22e9c024dee6f9c40fdc1894d6c44c5a38fdc503064fa1dda051",
+    "checkpoint81-runtime-qualification.json": "sha256:d9036ced0a632e241640e334d40be0155085907f8028c04cd4ca38ec14262332"
+  },
+  "limitations": [
+    "3.51.3 already includes the upstream WAL-reset fix; no new confirmed old-version vulnerability is inferred",
+    "All thirteen scanner findings and four cross-vendor HIGH CVEs remain; no exception or severity-source change",
+    "Scanner SBOM omits embedded SQLite; this pinned component record is not a complete embedded dependency SBOM",
+    "Whole maintained source recipe, locked compiler packages, remaining compiler/component assessment, remote CI and independent release acceptance remain open",
+    "Full backend/browser/resource/build gates remain checkpoint79 evidence; no inactive-C-only change is used to imply refreshed whole-app acceptance",
+    "All retained P1/P2 features and explicitly gated capture/provider/production actions remain required"
+  ],
+  "runtime_pin_changed": false,
+  "release_accepted": false
+}

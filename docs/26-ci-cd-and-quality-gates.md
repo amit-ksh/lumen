@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint81](81-embedded-sqlite-candidate.md) adds maintained native C and
+actual Zeek-reader regressions for a separately built embedded SQLite candidate.
+Both source hashes/generated compiler commands, fatal C warnings, SQL/WAL/ABI,
+core omission red/green, strict metadata and same-DB scan evidence are verified
+locally. These native commands require the local candidate; the full maintained
+recipe/remote CI/embedded SBOM gates remain open before any promotion.
+
 [Checkpoint80](80-cares-source-remediation.md) publishes an unactivated c-ares
 source candidate, exact patch and native regression, with actual offline build/
 packaged/header/paired-scan evidence. Initial warnings-fatal compilation fails
