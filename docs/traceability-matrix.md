@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint85](85-maintained-zeek-source-build.md) extends MG-107/064/065, ADR-0020
+and R-029 with 5,617 declared compiler-text files, checked source identities,
+deterministic preparation, trust-boundary/drift tests and two exact-command
+compiler red/green probes. Full linked/native/runtime/compiled SBOM, all advisory
+and independent release gates remain. No requirement or retained feature closes
+on source preparation alone.
+
 [Checkpoint84](84-ubuntu-compiler-remediation.md) extends MG-064/065/107, ADR-0020
 and R-029 with frozen Ubuntu inputs, native/failure controls, real libxml2 identity
 and header/control archive facts. Eight selected HIGH/all 261 SBOM findings and

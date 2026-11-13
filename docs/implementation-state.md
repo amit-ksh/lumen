@@ -1,5 +1,56 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: maintained source preparation; full build continues
+
+[Checkpoint85](85-maintained-zeek-source-build.md), after a20606b, maintains the
+reviewed compiler-text selection: 5,617 files/53,532,738 bytes, 21 components,
+three declared aliases and five excluded sample/Docker aliases. Actual Git blob/
+SHA256, publisher ZIP SHA3 and authenticated Snapshot archive identities verify.
+The bounded preparer checks local hashes before acquisition, avoids credential/
+proxy inheritance and rejects redirects, corrupt cache, unsafe or ambiguous
+archive members. Four preparations produce the same 2e6c4e83 archive. Current
+context artifacts/zeek-source-context-ym53rykk binds lock dd827b8e and 20 inputs.
+
+Full build 64701 fails CAF config_consumer.cpp after passing libpcap/c-ares native
+controls. Exact original O3/Werror reproduction fails; one-line complete-value
+construction passes in 2.52 seconds without diagnostics or warning suppression.
+Full rebuild 72592 passes that object, then fails a redundant move in CAF network
+middleman.cpp. Exact-command red 5.33s/green 4.92s verifies removing only that move.
+The native regression covers value alternatives, nested containers, overflow and
+URI-to-node conversion/config preservation; final syntax checking passes. Linked
+execution and NDEBUG control still await the complete source build.
+
+Build session 63859 is the current live continuation, using the exact ym53rykk
+context and pinned compiler 142d6fec. Log: artifacts/checkpoint85-source-caf-two-fixes-build.log. Controller:
+artifacts/checkpoint85-build-source-caf-two-fixes.py. Resume that exact handle;
+check its process/log/result before restarting. Independent Ninja work continues
+to collect failures, retaining fatal warnings and a nonzero failing status.
+No complete linked source/runtime success or new runtime image is claimed.
+
+Ruff/format, strict mypy and 45 source/compiler/profile cases pass. Doctor passes
+ten foundation/tool/config checks; this is not new service/browser acceptance.
+The 599-file source scan reports one Base64-entropy finding on a public source
+pathname. Pinned Git/SHA256 identity and the cached 149-byte WORKSPACE config
+verify that classification. The finding remains visible; no scanner exclusion
+or zero-finding report is substituted. Generated source-candidate review binds
+actual input/probe/quality hashes and false-positive classification.
+
+Next MG-107/064/065: finish actual linked build/native assertions and negative
+controls, fix only reproduced failures, package the runtime, reverify strict
+header parity/provenance, assess all compiled embedded components and retained
+advisories, and complete release evidence. MG-099 and every retained P1/P2,
+provider/capture/remote/fresh-machine/independent requirement remain. Current
+whole-app acceptance stays checkpoint79. Active runtime/profile/CI/fixtures/
+locks, private configuration/bundle, databases and b028c7e8 stash are preserved.
+No push/deploy or goal completion. This checkpoint records source preparation,
+not full-build acceptance.
+
+Handoff checks verify 607 inventory paths/372 local document links, eight
+unchanged active config/fixture/lock files and three original minimal patches.
+The changed-source scan covers 21 files and retains only the same classified
+public-path false positive. Generated review binds 23 inputs and nine actual
+proofs. Private files remain ignored and the original user stash is intact.
+
 Updated: 13 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.md)
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.

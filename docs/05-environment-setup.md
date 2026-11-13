@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+The isolated Zeek source-candidate commands and current limitations are in
+[checkpoint85](85-maintained-zeek-source-build.md). They use the pinned compiler
+and a fresh allowlisted source context, without changing the active app/runtime.
+Complete linked build and release acceptance remain open.
+
 Use [environment verification](29-environment-verification.md) for the maintained
 installation, startup, test and dependency-audit commands. This repository has
 implemented applications, migrations and synthetic fixtures. Exact tooling comes

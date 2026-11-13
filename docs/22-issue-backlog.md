@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint85](85-maintained-zeek-source-build.md) completes the
+maintained source-preparation increment and records actual compiler red/green
+probes. Continue full offline linking/native checks from live build 63859, then
+packaged runtime parity, compiled embedded SBOM and advisory/release review.
+MG-099, provider/capture/remote/fresh-machine and every retained P1/P2 item remain.
+
 MG-107/064/065: [checkpoint84](84-ubuntu-compiler-remediation.md) freezes Ubuntu
 compiler inputs/native controls, replaces actual old libxml2 and retains its
 eight selected HIGH/full 261 findings. Header/control payload evidence informs

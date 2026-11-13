@@ -364,6 +364,7 @@ docs/81-embedded-sqlite-candidate.md
 docs/82-util-linux-runtime-assessment.md
 docs/83-locked-zeek-build.md
 docs/84-ubuntu-compiler-remediation.md
+docs/85-maintained-zeek-source-build.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -406,15 +407,19 @@ infra/compose/compose.yaml
 infra/compose/test.yaml
 infra/docker/capacity.Dockerfile
 infra/docker/zeek-security.Dockerfile
+infra/zeek/Broker.CMakeLists.txt
 infra/zeek/Dockerfile.builder
 infra/zeek/Dockerfile.builder.dockerignore
 infra/zeek/Dockerfile.builder.in
+infra/zeek/Dockerfile.source
 infra/zeek/builder-archives.sha256
 infra/zeek/builder-candidate-review.json
 infra/zeek/builder-debian-candidate-review.json
 infra/zeek/builder-packages.tsv
 infra/zeek/builder-smoke.c
 infra/zeek/builder.lock.json
+infra/zeek/caf-complete-value.patch
+infra/zeek/caf-redundant-move.patch
 infra/zeek/cares-source-candidate-review.json
 infra/zeek/cares-typed-key.patch
 infra/zeek/image-review.json
@@ -426,6 +431,8 @@ infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch
 infra/zeek/minimal-source-patches/testing-install-guard.patch
 infra/zeek/runtime.json
 infra/zeek/security-candidate-review.json
+infra/zeek/source-candidate-review.json
+infra/zeek/source.lock.json
 infra/zeek/sqlite-source-candidate-review.json
 infra/zeek/strict.zeek
 infra/zeek/ubuntu-runtime-candidate-review.json
@@ -494,6 +501,7 @@ references/mediguard-dashboard.html
 scripts/__init__.py
 scripts/app_e2e.py
 scripts/app_scenarios.py
+scripts/apply_util_linux_patches.py
 scripts/bootstrap_env.py
 scripts/check_secrets.py
 scripts/doctor.py
@@ -501,6 +509,7 @@ scripts/export_openapi.py
 scripts/generate_client.mjs
 scripts/generate_zeek_builder.py
 scripts/mg.py
+scripts/prepare_zeek_source.py
 scripts/secret_filters.py
 scripts/sync_prototype.mjs
 scripts/synthetic_pcap.py
@@ -521,6 +530,7 @@ tests/app/settings.spec.ts
 tests/app/users.spec.ts
 tests/browser/api-client.spec.ts
 tests/browser/prototype.spec.ts
+tests/caf_config_regression.cpp
 tests/cares_regression.c
 tests/client/audit.test.mts
 tests/client/baseline.test.mts
@@ -592,5 +602,6 @@ tests/test_process_support.py
 tests/test_secret_filter.py
 tests/test_zeek_builder.py
 tests/test_zeek_profile.py
+tests/test_zeek_source.py
 tsconfig.client-tests.json
 uv.lock

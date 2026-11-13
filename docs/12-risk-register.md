@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint85](85-maintained-zeek-source-build.md):
+verified source selection and deterministic preparation replace unmaintained input
+assembly. Two reproduced fatal compiler warnings have focused exact-command
+corrections, not completed linked/native/runtime acceptance. Full compiled SBOM,
+all prior advisories, independent disposition and retained features remain.
+
 R-029 remains open after [checkpoint84](84-ubuntu-compiler-remediation.md):
 actual newer libxml2 replaces the former critical component, but compiler selected
 scan still flags eight HIGH and full SBOM retains 261 findings/two critical source

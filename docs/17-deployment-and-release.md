@@ -1,5 +1,11 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint85](85-maintained-zeek-source-build.md) maintains the source inputs
+and isolated candidate recipe, with compiler failure evidence and focused probes.
+The linked full build and native/runtime/compiled SBOM/advisory acceptance remain
+open. Compiler findings from checkpoint84 are retained. No compiler/runtime
+promotion, publication, deployment or full application completion is accepted.
+
 [Checkpoint84](84-ubuntu-compiler-remediation.md) adds a newer frozen compiler
 candidate with actual libxml2 binary and native/package evidence. Eight selected
 HIGH and full 261 findings/two critical header-source advisories remain. No

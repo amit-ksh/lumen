@@ -1,0 +1,5 @@
+--- a/auxil/broker/caf/libcaf_core/caf/detail/config_consumer.hpp
++++ b/auxil/broker/caf/libcaf_core/caf/detail/config_consumer.hpp
+@@ -51 +51 @@
+-    result.emplace_back(std::forward<T>(x));
++    result.push_back(config_value{std::forward<T>(x)});

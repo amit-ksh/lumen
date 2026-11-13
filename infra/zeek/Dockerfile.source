@@ -1,0 +1,82 @@
+# Isolated source-build candidate. Compiler/runtime security and release gates remain open.
+FROM mediguard-zeek-builder:checkpoint84-locked AS source
+USER 0:0
+WORKDIR /build
+COPY local /reviewed
+COPY source-lock.json /reviewed/source-lock.json
+RUN --network=none <<'EOF'
+set -eu
+cmp /usr/local/share/mediguard-builder/builder.lock.json /reviewed/infra/zeek/builder.lock.json
+dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' > /tmp/builder-packages.tsv
+LC_ALL=C sort /tmp/builder-packages.tsv > /tmp/builder-packages-sorted.tsv
+cmp /tmp/builder-packages-sorted.tsv /reviewed/infra/zeek/builder-packages.tsv
+test -z "$(command -v zeek)"
+test ! -d /usr/local/zeek
+EOF
+ADD sources.tar.gz /src/
+RUN --network=none <<'EOF'
+set -eu
+git -C /src/pcap apply --unidiff-zero --check /reviewed/infra/zeek/libpcap-build.patch
+git -C /src/pcap apply --unidiff-zero /reviewed/infra/zeek/libpcap-build.patch
+git -C /src/cares apply --unidiff-zero --check /reviewed/infra/zeek/cares-typed-key.patch
+git -C /src/cares apply --unidiff-zero /reviewed/infra/zeek/cares-typed-key.patch
+for patch in testing-install-guard disabled-spicy-metadata disabled-spicy-igmp; do
+    git -C /src/zeek apply --unidiff-zero --check "/reviewed/infra/zeek/minimal-source-patches/$patch.patch"
+    git -C /src/zeek apply --unidiff-zero "/reviewed/infra/zeek/minimal-source-patches/$patch.patch"
+done
+python3 /reviewed/scripts/apply_util_linux_patches.py
+git -C /src/zeek apply --unidiff-zero --check /reviewed/infra/zeek/caf-complete-value.patch
+git -C /src/zeek apply --unidiff-zero /reviewed/infra/zeek/caf-complete-value.patch
+git -C /src/zeek apply --unidiff-zero --check /reviewed/infra/zeek/caf-redundant-move.patch
+git -C /src/zeek apply --unidiff-zero /reviewed/infra/zeek/caf-redundant-move.patch
+git -C /src/util-linux apply --unidiff-zero --check /reviewed/infra/zeek/util-linux-cloexec.patch
+git -C /src/util-linux apply --unidiff-zero /reviewed/infra/zeek/util-linux-cloexec.patch
+git -C /src/util-linux apply --unidiff-zero --check /reviewed/infra/zeek/util-linux-cgroup-close.patch
+git -C /src/util-linux apply --unidiff-zero /reviewed/infra/zeek/util-linux-cgroup-close.patch
+EOF
+RUN --network=none cmake -S /src/pcap -B /build/pcap -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/pcap -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=ON -DENABLE_REMOTE=OFF -DDISABLE_DBUS=ON -DDISABLE_RDMA=ON -DDISABLE_LINUX_USBMON=ON -DDISABLE_BLUETOOTH=ON -DDISABLE_NETMAP=ON -DDISABLE_DAG=ON -DDISABLE_SEPTEL=ON -DDISABLE_SNF=ON -DDISABLE_TC=ON -DBUILD_WITH_LIBNL=OFF && cmake --build /build/pcap --parallel 2 && cmake --install /build/pcap
+RUN --network=none cmake -S /src/cares -B /build/cares -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/cares -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCARES_SHARED=ON -DCARES_STATIC=OFF -DCARES_BUILD_TESTS=OFF -DCARES_BUILD_CONTAINER_TESTS=OFF -DCARES_BUILD_TOOLS=OFF -DCARES_THREADS=ON -DCARES_SYMBOL_HIDING=ON -DCARES_WERROR=ON && cmake --build /build/cares --parallel 2 && cmake --install /build/cares
+RUN --network=none <<'EOF'
+set -eu
+cc -std=gnu11 -O2 -Wall -Wextra -Werror -I/opt/pcap/include /reviewed/tests/libpcap_regression.c -L/opt/pcap/lib -Wl,-rpath,/opt/pcap/lib -lpcap -o /build/pcap-regression
+/build/pcap-regression
+cc -std=gnu11 -O2 -Wall -Wextra -Werror -I/opt/cares/include /reviewed/tests/cares_regression.c -L/opt/cares/lib -Wl,-rpath,/opt/cares/lib -lcares -o /build/cares-regression
+/build/cares-regression
+for source in libpcap cares; do
+    if cc -DNDEBUG -I/opt/pcap/include -I/opt/cares/include -c "/reviewed/tests/${source}_regression.c" -o /tmp/disabled.o > "/build/${source}-ndebug.log" 2>&1; then exit 1; fi
+    grep -F 'assertions enabled' "/build/${source}-ndebug.log"
+done
+EOF
+RUN --network=none <<'EOF'
+set -eu
+ln -s ../../cmake /src/zeek/auxil/broker/cmake
+mkdir -p /src/zeek/auxil/broker/auxil /src/zeek/auxil/broker/3rdparty /broker-wrapper
+ln -s ../../prometheus-cpp /src/zeek/auxil/broker/auxil/prometheus-cpp
+cp /src/zeek/src/3rdparty/sqlite3.h /src/zeek/auxil/broker/3rdparty/sqlite3.h
+cp /reviewed/infra/zeek/Broker.CMakeLists.txt /broker-wrapper/CMakeLists.txt
+cmake -S /broker-wrapper -B /build/broker -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/opt/broker -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON
+cmake --build /build/broker --parallel 2 -- -k0
+cmake --install /build/broker
+c++ -std=c++20 -O3 -Wall -Wextra -Werror /reviewed/tests/caf_config_regression.cpp -I/opt/broker/include -L/opt/broker/lib -Wl,-rpath,/opt/broker/lib -lcaf_core -o /build/caf-config-regression
+LD_LIBRARY_PATH=/opt/broker/lib /build/caf-config-regression
+if c++ -DNDEBUG -std=c++20 -I/opt/broker/include -c /reviewed/tests/caf_config_regression.cpp -o /tmp/disabled.o > /build/caf-ndebug.log 2>&1; then exit 1; fi
+grep -F 'assertions enabled' /build/caf-ndebug.log
+cc -std=c11 -O2 -Wall -Wextra -Werror -I/src/zeek/src/3rdparty /reviewed/tests/sqlite_regression.c -L/opt/broker/lib -Wl,-rpath,/opt/broker/lib -l:libbroker.so.4 -o /build/sqlite-broker-regression
+EOF
+RUN --network=none --mount=type=tmpfs,target=/tmp,size=16777216 LD_LIBRARY_PATH=/opt/broker/lib /build/sqlite-broker-regression
+RUN --network=none <<'EOF'
+set -eu
+cd /src/util-linux
+./autogen.sh
+mkdir /build/util-linux
+cd /build/util-linux
+CFLAGS="-O2 -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fPIE" LDFLAGS="-Wl,-z,relro,-z,now -pie" /src/util-linux/configure --disable-all-programs --enable-nsenter --enable-unshare --enable-nls --disable-libblkid --disable-libuuid --disable-libmount --disable-libsmartcols --disable-libfdisk --disable-liblastlog2 --disable-pylibmount --disable-asciidoc --disable-bash-completion --without-systemd --with-selinux
+grep -Eq '^#define ENABLE_NLS 1$' config.h
+grep -Eq '^#define HAVE_LIBSELINUX 1$' config.h
+make -j2 V=1 CFLAGS="-O2 -Werror -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fPIE" nsenter unshare
+cc -O2 -Werror -fstack-protector-strong -D_FORTIFY_SOURCE=3 -fPIE -DHAVE_CONFIG_H -I. -I/src/util-linux -include config.h -I/src/util-linux/include -Dmain=mediguard_nsenter_main -DLOCALEDIR='"/usr/share/locale"' -c /src/util-linux/sys-utils/nsenter.c -o /build/nsenter-test.o
+cc -std=c11 -O2 -Wall -Wextra -Werror /reviewed/tests/nsenter_fd_regression.c /build/nsenter-test.o lib/exec_shell.o lib/caputils.o .libs/libcommon.a -lselinux -Wl,--wrap=open -Wl,--wrap=open64 -Wl,--wrap=__open_2 -Wl,--wrap=__open64_2 -Wl,--wrap=close -Wl,--wrap=statfs -Wl,--wrap=execvp -Wl,--wrap=setns -Wl,--wrap=unshare -Wl,--wrap=setuid -Wl,--wrap=setgid -Wl,--wrap=setgroups -Wl,--wrap=chroot -Wl,--wrap=fchdir -Wl,--wrap=fork -Wl,--wrap=syscall -o /build/nsenter-regression
+EOF
+RUN --network=none --mount=type=tmpfs,target=/tmp,size=16777216 /build/nsenter-regression
+RUN --network=none cmake -S /src/zeek -B /build/zeek -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr/local/zeek -DCMAKE_PREFIX_PATH="/opt/broker;/opt/pcap;/opt/cares" -DBroker_ROOT=/opt/broker -DBROKER_ROOT_DIR=/opt/broker -DCARES_ROOT_DIR=/opt/cares -DPCAP_ROOT_DIR=/opt/pcap -DCMAKE_C_FLAGS_RELEASE="-O3 -DNDEBUG -DSQLITE_THREADSAFE=1 -DSQLITE_OMIT_LOAD_EXTENSION" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON -DCMAKE_COMPILE_WARNING_AS_ERROR=ON -DDISABLE_JAVASCRIPT=TRUE -DDISABLE_SPICY=TRUE -DDISABLE_PYTHON_BINDINGS=TRUE -DENABLE_ZEEK_UNIT_TESTS=FALSE -DENABLE_CLUSTER_BACKEND_ZEROMQ=FALSE -DZEEK_ENABLE_FUZZERS=FALSE -DINSTALL_BTEST=FALSE -DINSTALL_BTEST_PCAPS=FALSE -DINSTALL_AUX_TOOLS=FALSE -DINSTALL_ZKG=FALSE -DINSTALL_ZEEKCTL=FALSE -DINSTALL_ZEEK_CLIENT=FALSE -DBUILD_TESTING=FALSE -DENABLE_TESTING=FALSE && cmake --build /build/zeek --parallel 2 && DESTDIR=/staging cmake --install /build/zeek
+RUN --network=none LD_LIBRARY_PATH=/opt/broker/lib:/opt/pcap/lib:/opt/cares/lib /staging/usr/local/zeek/bin/zeek --version

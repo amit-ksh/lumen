@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint85](85-maintained-zeek-source-build.md)
+maintains 5,617 pinned source inputs and 20 checked build inputs, with deterministic
+preparation and 45 passing source/compiler/profile tests. Exact-command compiler
+corrections are verified; complete linked build/native/runtime/release gates and
+all retained P1/P2 work remain. No whole sprint closes.
+
 Sprint3/6 dependency progress: [checkpoint84](84-ubuntu-compiler-remediation.md)
 qualifies frozen Ubuntu compiler inputs/native execution and actual libxml2
 replacement. Eight selected HIGH and all 261 full-SBOM findings remain; header

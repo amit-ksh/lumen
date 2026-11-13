@@ -1,0 +1,5 @@
+--- a/auxil/broker/caf/libcaf_net/src/net/middleman.cpp
++++ b/auxil/broker/caf/libcaf_net/src/net/middleman.cpp
+@@ -64 +64 @@
+-    auto this_node = make_node_id(std::move(*node_uri));
++    auto this_node = make_node_id(*node_uri);

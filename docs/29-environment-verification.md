@@ -1,5 +1,12 @@
 # Developer environment and verification
 
+[Checkpoint85](85-maintained-zeek-source-build.md) provides maintained source
+preparation and direct offline build commands using the checkpoint84 compiler.
+The preparer checks 20 local inputs before acquisition; four actual preparations
+produce identical source archives. Complete source linking/native/runtime and
+release acceptance remain open. Native application pins and developer data stay
+unchanged; the doctor passes its ten foundation/tool/config checks.
+
 [Checkpoint84](84-ubuntu-compiler-remediation.md) supplies current compiler
 reproduction commands: pinned Ubuntu 26.04, 139 Snapshot archives/222 installed
 records, real native/hardening and negative checks. Compiler Python 3.14.4 is

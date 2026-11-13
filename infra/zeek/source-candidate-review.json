@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "generated_by": "checkpoint85 actual source preparations, compiler failure/probe and quality evidence; do not edit manually",
+  "scope": "Verified compiler-text preparation and focused compiler probes; full linked source build remains in progress",
+  "issues": [
+    "MG-107",
+    "MG-064",
+    "MG-065"
+  ],
+  "observed_at_utc": "2026-11-13T09:46:20.890580+00:00",
+  "inputs_sha256": {
+    "infra/zeek/source.lock.json": "sha256:dd827b8e4e6dd1d599fd72327736895f0ff89c486b4052e51850a652130a6d7b",
+    "infra/zeek/Dockerfile.source": "sha256:6f3c07fd6d1a918306af2d3c9744bf80005b1f3389d0c3d2cb3e595e01833759",
+    "infra/zeek/Broker.CMakeLists.txt": "sha256:b99d97a0b80419c84554a6c1ddb7502e834c2adc3e22492f0731c77b95b23344",
+    "infra/zeek/builder.lock.json": "sha256:45a2994958e48332b14bca25ac5706851c3cfc1ea82f39e3cf6177824e81d3a6",
+    "infra/zeek/builder-packages.tsv": "sha256:6845de34180baa87254ec344572e28e518ff01a8b4b3a43de8f57f3111ea5624",
+    "infra/zeek/libpcap-build.patch": "sha256:785a7b0bec5b4aeb44ec855a3e8609c1d5cdc41b38f263d85585c47d6674afc0",
+    "infra/zeek/cares-typed-key.patch": "sha256:d32bb295cb80de7c1d8cb4e0e9ac9cd2641bf25f1675cac6c46298c62a57f818",
+    "infra/zeek/caf-complete-value.patch": "sha256:9682ec4abf7f8b73f66ea692798572164d16a6f3933bcc079a12e5448050459e",
+    "infra/zeek/caf-redundant-move.patch": "sha256:769e07abf132d23076258631072d81100c46ec15513a7af853490b9126c7c3b8",
+    "infra/zeek/util-linux-cloexec.patch": "sha256:8cd2653744f8f3bf2c988ef6715c8cede8b4f8fae4128c9b16739376420e8fb4",
+    "infra/zeek/util-linux-cgroup-close.patch": "sha256:422cc8ddc8d05c16a52093599b74c1642d36276420183446e3d1a5d73806d342",
+    "infra/zeek/minimal-source-patches/testing-install-guard.patch": "sha256:6d9759215bdf280dc57f185635d095947669598eedbc546b92efba8811302ab2",
+    "infra/zeek/minimal-source-patches/disabled-spicy-metadata.patch": "sha256:afcf3a18c9b2d6b70aa23c8093ed947b755e797b92cdc5cf10bc06f2d653cb83",
+    "infra/zeek/minimal-source-patches/disabled-spicy-igmp.patch": "sha256:c9550afa8ce36020393a8b9646b0b03edf27c4de5033a439af816fc480ec5a5e",
+    "scripts/apply_util_linux_patches.py": "sha256:592d3fc0593673685c5907255ad5b112934daf596cd140cbf2b207788e16eac8",
+    "tests/libpcap_regression.c": "sha256:418a7700f117a11f824543d07111e516ee3177828e4f4f37e6e28f80629b8399",
+    "tests/cares_regression.c": "sha256:4bb5a5d350434e2761d0be83e81c5ae46b0472d4febea32b2c4fabac24bdf058",
+    "tests/sqlite_regression.c": "sha256:c41f30db13a867403f3ee9d5253070f30f5f11faa2a59deee696c12ed3818365",
+    "tests/nsenter_fd_regression.c": "sha256:66da7d74610a449d38a8cce0491c776c7a46609d15d5d5e62e4b333051f33393",
+    "tests/sqlite_regression.zeek": "sha256:9d293cd80c0c222f8e0702f731ff48d57369c74ea1228043356efd1e8f3ee148",
+    "tests/caf_config_regression.cpp": "sha256:479748bef92f35813b567960709ea390a042730d04dfaa0d8f068e3e836737f2",
+    "scripts/prepare_zeek_source.py": "sha256:5925d56a6238f07ad92a5777a1e7d72ba54bb4c71bf2f4bb8fbd51d65db64e53",
+    "tests/test_zeek_source.py": "sha256:3c0bc4cbf7d974ec5933736c927f580eaf0aaf4f07e570083d28200824838add"
+  },
+  "compiler_image": "sha256:142d6fec5888790f52b9c72e0d0e9b32a017da09be5ce2b7fdfad9ae346df427",
+  "source_files": 5617,
+  "source_bytes": 53532738,
+  "components": 21,
+  "retained_aliases": 3,
+  "excluded_aliases": 5,
+  "preparation": {
+    "context": "D:\\personal\\apps\\mediguard\\artifacts\\zeek-source-context-ym53rykk",
+    "lock_sha256": "sha256:dd827b8e4e6dd1d599fd72327736895f0ff89c486b4052e51850a652130a6d7b",
+    "source_archive_sha256": "sha256:2e6c4e830bb569cd20116e97d24ecea6a89116b9f215177ab32e0e06a4276f91",
+    "source_files": 5617,
+    "local_files": 20,
+    "runtime_pin_changed": false,
+    "release_accepted": false
+  },
+  "proofs_sha256": {
+    "checkpoint85-source-build-proof.json": "sha256:6400d0e9e3f507199d22412e161b8bff1ffc05435e6f381d234cc71e69c2ea62",
+    "checkpoint85-caf-minimized-red-proof.json": "sha256:7a2b69998b75a4e85987fe43474302d4784a036a9f906d981ce9abbc59f1d845",
+    "checkpoint85-caf-complete-value-probe.json": "sha256:ad96a47b45a9c3a6ecf35b29f3907e0aa9a87d790d1115de896010487721de62",
+    "checkpoint85-source-caf-value-build-proof.json": "sha256:0828b51ffde12415d4a01146cd934b52b8e5a47fd2013bec67419f17692fb554",
+    "checkpoint85-caf-middleman-probe-proof.json": "sha256:32eb736fb118ddeb685374e9806fa01c48d2908af72a0ad10e8639f336662d70",
+    "checkpoint85-caf-test-syntax-final-proof.json": "sha256:d3ab593d817beba1005c2a526cec2c95f7701ad2c0b01aa0fbf7f0a5e384d47d",
+    "checkpoint85-source-quality-proof.json": "sha256:41bb5675e7b69b1bab21be3f79f070fd0ddfe1ba95ab6dac017bb727a7719f99",
+    "checkpoint85-secret-path-review.json": "sha256:920945c4658dd9425227b9130371099d6e3ad2318f82463026d3bdb87b3fa4a3",
+    "checkpoint85-changed-secret-scan-proof.json": "sha256:fc6b97c062fe66998adbea653d2e0f5fbddd3b6d9c00b14b7e7f0345b8b4d29d"
+  },
+  "quality": {
+    "source_compiler_profile_cases": 45,
+    "lint": "pass",
+    "format": "pass",
+    "strict_mypy": "pass",
+    "caf_regression_syntax": "pass",
+    "native_caf_execution": "pending_full_build"
+  },
+  "secret_scan": {
+    "files": 599,
+    "findings": 1,
+    "classification": "verified_public_source_path_false_positive",
+    "path_segments": [
+      "zeek",
+      "auxil",
+      "prometheus-cpp",
+      "WORKSPACE"
+    ],
+    "source_sha256": "sha256:973b780e00741136e9f2aa69192c08872c933aa6cf0db72f8982eea61a96c342",
+    "exclusion_added": false,
+    "empty_report_claimed": false
+  },
+  "build_continuation": {
+    "session": 63859,
+    "controller": "artifacts/checkpoint85-build-source-caf-two-fixes.py",
+    "log": "artifacts/checkpoint85-source-caf-two-fixes-build.log",
+    "status": "in_progress_at_observation"
+  },
+  "full_source_build_accepted": false,
+  "compiled_embedded_sbom_complete": false,
+  "runtime_pin_changed": false,
+  "release_accepted": false,
+  "retained_gates": [
+    "complete_linked_source_build",
+    "native_regressions_and_negative_controls",
+    "packaged_runtime_and_strict_header_parity",
+    "compiled_embedded_sbom",
+    "all_advisory_dispositions",
+    "independent_release_review",
+    "full_retained_feature_ledger"
+  ],
+  "changed_source_scan": {
+    "files": 21,
+    "paths": [
+      "docs/05-environment-setup.md",
+      "docs/12-risk-register.md",
+      "docs/17-deployment-and-release.md",
+      "docs/21-sprint-plan.md",
+      "docs/22-issue-backlog.md",
+      "docs/26-ci-cd-and-quality-gates.md",
+      "docs/28-implementation-roadmap.md",
+      "docs/29-environment-verification.md",
+      "docs/85-maintained-zeek-source-build.md",
+      "docs/implementation-state.md",
+      "docs/traceability-matrix.md",
+      "infra/zeek/Broker.CMakeLists.txt",
+      "infra/zeek/Dockerfile.source",
+      "infra/zeek/caf-complete-value.patch",
+      "infra/zeek/caf-redundant-move.patch",
+      "infra/zeek/source-candidate-review.json",
+      "infra/zeek/source.lock.json",
+      "scripts/apply_util_linux_patches.py",
+      "scripts/prepare_zeek_source.py",
+      "tests/caf_config_regression.cpp",
+      "tests/test_zeek_source.py"
+    ],
+    "findings": [
+      {
+        "file": "infra/zeek/source.lock.json",
+        "line": 27204,
+        "type": "Base64 High Entropy String"
+      }
+    ],
+    "classification": "verified_public_source_path_false_positive",
+    "exclusions_added": false,
+    "empty_report_claimed": false
+  }
+}

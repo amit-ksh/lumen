@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint85](85-maintained-zeek-source-build.md) completes maintained source
+preparation with pinned compiler-text inputs, deterministic archives, bounded
+acquisition and 45 passing source/compiler/profile tests. Two real compiler
+failures have exact-command corrections; complete linked/native/runtime/compiled
+SBOM and release acceptance remain MG-107/064/065. Full retained scope is unchanged.
+
 [Checkpoint84](84-ubuntu-compiler-remediation.md) replaces the compiler candidate
 with pinned Ubuntu/Snapshot inputs, 222 exact installed records and native checks.
 The old libxml2 critical component is replaced; selected scan still fails eight

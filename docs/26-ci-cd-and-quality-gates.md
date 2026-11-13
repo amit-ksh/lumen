@@ -1,5 +1,12 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint85](85-maintained-zeek-source-build.md) adds maintained bounded source
+acquisition and actual-lock drift/failure tests to the existing pytest discovery.
+All 45 source/compiler/profile cases, lint/format and strict mypy pass. Two exact
+fatal-warning compiler probes pass after focused source corrections; full linked
+native/runtime acceptance remains open. The secret scan retains one verified
+public-path false positive, without a new exclusion or an empty-report claim.
+
 [Checkpoint84](84-ubuntu-compiler-remediation.md) updates the maintained compiler
 generator to fixed Ubuntu/Snapshot inputs with timestamp mismatch rejection.
 Twenty-three builder/profile tests and native/negative/fresh execution pass.
