@@ -4,6 +4,64 @@ Updated: 13 November 2026. Read AGENTS.md, [audit](27-repository-audit-and-plan.
 and [roadmap](28-implementation-roadmap.md). This is an evidence ledger, not a
 statement that the application is complete.
 
+## Completed checkpoint: locked compiler inputs and security assessment
+
+[Checkpoint83](83-locked-zeek-build.md), after 7805415, replaces the prototype's
+inherited full Zeek compiler with a maintained plain Debian a72b4433 recipe.
+Actual signed APT indexes resolve 136 archives/137,604,280 bytes. Downloaded bytes
+match authenticated SHA256; Snapshot content addresses locate the same files.
+Generated lock/recipe/checksums/inventory and maintained smoke source define the
+complete 213-package result. A narrow context excludes unrelated workspace files.
+
+First build 79834 verifies every archive but fails APT --no-download local-file
+handling. Normal local-file acquisition under the same network-none RUN passes
+in 56770. Checked build 74697 is terminal 0 and produces compiler d73898bc. All 213
+installed versions/architectures exactly match the lock; dpkg audit is empty.
+No old Zeek/Broker/Spicy/c-ares/libpcap runtime/header inheritance is used.
+
+C11/C++20 native smoke programs pass fatal warnings, linked-library assertions
+and PIE/RELRO/NOW/nonexec-stack checks. NDEBUG compilation is rejected. Real
+BuildKit checksum-negative control exits 1 with the actual expected archive hash.
+Initial fresh-container execution fails on default noexec scratch; preserve it.
+Explicit exec on private 32 MiB compiler scratch permits both programs under
+non-root 65532/read-only/network-none/capability-free execution; final probe exits 0
+without stderr. Installed source/lock and package inventory hashes match. GCC/
+G++ 14.2.0, CMake 3.31.6, Ninja 1.12.1 and compiler Python 3.13.5 are observed.
+
+Ruff/format and strict mypy pass; fourteen builder/negative/drift and eight
+existing profile tests pass 22 total. Full source scan 588 text files and final
+changed-source scan 21 files have zero findings. Three public report hashes are
+regenerated with typed prefixes after actual-byte validation; no scanner filter
+changes. Generated builder review binds actual inputs/image/proofs. Local
+checkpoint83-* logs/proofs retain failures and final results; all build handles
+are terminal. This is locked-input/package evidence, not bit-identical OCI proof.
+
+Additional compiler scan 63757 is terminal 0 after reporting failed security gates:
+plain base 48 HIGH/zero CRITICAL; compiler 172 HIGH/one CRITICAL, 72 unique CVEs.
+Full CycloneDX 214 components/640 findings are retained. Same e7956945 main DB
+and fixed 751b0549 Java index are unchanged across resumed offline scans. Initial
+scan lacks the Java DB; its first download fills 1 GiB scratch. Private bounded
+disk scratch completes the 1.578 GB index; failures are retained, not treated as
+passes. Critical libxml2 CVE-2026-6653 is also vulnerable in the primary Debian
+tracker. Compiler promotion is rejected, with all findings preserved. All 4113
+cached source inputs reverify hashes/Git identity, 15 modules/five excluded aliases.
+
+Next MG-107/064/065: first qualify a supported compiler base with fixed component
+versions and compare full findings, then maintain the compiler-text source
+inputs and the complete candidate rebuild, then all native/strict-header/runtime
+provenance checks and full compiled embedded SBOM/security assessment. The prior
+runtime candidate's 13 findings/four cross-vendor HIGH CVEs remain unwaived. No new
+runtime scan or full app regression is claimed here; current whole-app acceptance
+remains checkpoint79. Active runtime/profile/CI/fixtures/locks and developer data
+are preserved. MG-099, remote/fresh-machine/independent release, capture/provider
+authorization and every retained P1/P2 commitment remain required. No push/deploy
+or goal completion. This checkpoint is recorded by the commit containing this
+entry. All 13 existing doctor/service checks pass. Final handoff checks 594
+inventory paths/334 local links, seven builder input/five proof/three scan-report
+bindings, eight unchanged active pin/CI/fixture/lock files and three minimal
+patches. Private files remain ignored and the user's b028c7e8 stash is preserved.
+The one-time same-chat continuation is scheduled for 13:50 IST, 13 November.
+
 ## Completed checkpoint: util-linux source backport candidate
 
 [Checkpoint82](82-util-linux-runtime-assessment.md), after cef261f, retains

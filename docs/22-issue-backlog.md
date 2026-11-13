@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [checkpoint83](83-locked-zeek-build.md) implements the pinned
+compiler foundation with 136 authenticated archives/213 exact installed records,
+offline native checks and actual checksum/assertion rejection. Next: reviewed
+compiler source inputs, full rebuild, compiled embedded SBOM and remaining release gates.
+The actual compiler scan fails 172 HIGH/one CRITICAL. Retain all 640 SBOM findings;
+qualify fixed compiler components before release rebuilds. All retained
+implementation commitments remain required.
+
 MG-107/064/065: [checkpoint82](82-util-linux-runtime-assessment.md) backports
 upstream descriptor fixes onto preserved distribution source. Native/CLI/ELF,
 normal package and fresh installed-provenance checks pass; the latter catches

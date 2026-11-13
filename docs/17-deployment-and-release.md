@@ -1,5 +1,12 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint83](83-locked-zeek-build.md) supplies a maintained compiler foundation,
+not a new runtime candidate or release. Locked archives/installed graph, offline
+native execution and rejection controls pass. Full source rebuild/compiled SBOM,
+runtime security/parity and independent gates remain; no deployment/pin changes.
+Its compiler security gate fails 172 HIGH/one CRITICAL. Retain all 640 findings;
+qualify fixed compiler components before using a compiler for release rebuilds.
+
 [Checkpoint82](82-util-linux-runtime-assessment.md) qualifies an unactivated
 distribution-preserving helper backport, normal package and fresh installed
 provenance. Its source-level regression is not privileged namespace assurance.

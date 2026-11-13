@@ -1,5 +1,13 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint83](83-locked-zeek-build.md) provides the maintained locked compiler
+foundation: plain base, 136 authenticated archives, 213 exact installed package
+versions, offline RUN and actual non-root native/hardening/failure controls.
+Complete source rebuild and compiled embedded SBOM/security/runtime
+acceptance remain MG-107/064/065. Compiler security fails 172 HIGH/one CRITICAL;
+all 640 findings/214 SBOM components remain. Qualify fixed compiler components
+before release rebuilds. No full sprint or retained feature gate closes.
+
 [Checkpoint82](82-util-linux-runtime-assessment.md) backports descriptor fixes
 while preserving distribution patches, CLI options and other package payload.
 Native red/green, fresh installed provenance, strict parity and same-DB scans

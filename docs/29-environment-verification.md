@@ -1,5 +1,14 @@
 # Developer environment and verification
 
+[Checkpoint83](83-locked-zeek-build.md) documents the executable maintained
+compiler build: checked generated recipe, pinned base/136 archives, 213 exact
+installed records and offline native controls. First-use registry/Snapshot
+downloads remain necessary; RUN steps are network-disabled. Compiler-image
+Python/tools are separate from this Windows app environment. Full source/runtime
+rebuild/SBOM/release and retained feature gates remain open. Compiler security
+fails 172 HIGH/one CRITICAL; it remains a candidate for remediation and must not
+be adopted for release builds. Full 214-component/640-finding SBOM is retained.
+
 [Checkpoint82](82-util-linux-runtime-assessment.md) verifies a separate normal
 package backport with private synthetic descriptor regression, original CLI
 options, preserved SELinux/gettext and fresh installed-source provenance. No

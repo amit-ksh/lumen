@@ -1,5 +1,14 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint83](83-locked-zeek-build.md) adds maintained compiler generation/drift
+tests to the existing pytest gate. Actual locked archive acquisition, offline
+package installation, C11/C++20/hardening/NDEBUG and checksum-negative controls
+pass locally. Full source/runtime build, compiled SBOM, scans and remote/fresh-
+machine/independent release gates remain; active CI/runtime pins are unchanged.
+Actual compiler scan fails 172 HIGH/one CRITICAL; all 640 SBOM findings remain.
+Acquiring the required Java index resolves scan execution, without omitting an
+analyzer. Scanner execution success does not make its vulnerability gate pass.
+
 [Checkpoint82](82-util-linux-runtime-assessment.md) publishes exact upstream
 backport patches, a maintained private-descriptor native regression and narrow
 provenance packaging includes. Actual source/compiler/CLI/ELF/package/strict-

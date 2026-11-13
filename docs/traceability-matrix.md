@@ -1,5 +1,13 @@
 # Traceability Matrix
 
+[Checkpoint83](83-locked-zeek-build.md) extends MG-064/065/107, ADR-0020 and R-029
+with a pinned plain compiler, 136 authenticated archives/213 installed versions,
+offline C11/C++20/native hardening and checksum/NDEBUG rejection. This verifies
+the build foundation only; complete source/runtime/embedded assessment,
+release gates and all retained features remain required. Actual compiler scan
+fails 172 HIGH/one CRITICAL with all 640 SBOM findings retained; compiler promotion
+is rejected pending component remediation and complete assessment.
+
 [Checkpoint82](82-util-linux-runtime-assessment.md) extends MG-030/060/064/065/
 107, TH-013 and R-029 with exact upstream backports on distribution source,
 native descriptor red/green, CLI/ELF/normal package preservation and fresh

@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+R-029 remains open after [checkpoint83](83-locked-zeek-build.md): the maintained
+plain compiler removes inherited prebuilt Zeek dependencies and freezes actual
+package inputs/graph. Snapshot/registry availability is needed for acquisition;
+input reproducibility is not bit-identical OCI assurance. Full source rebuild,
+compiled embedded SBOM, all findings and independent release review remain open.
+The actual compiler scan fails 172 HIGH/one CRITICAL (base 48 HIGH). All 640 SBOM
+findings remain; libxml2's effective older source is vulnerable in Debian's
+primary tracker. No compiler promotion or severity waiver is accepted.
+
 R-029 remains open after [checkpoint82](82-util-linux-runtime-assessment.md):
 source backports and private native descriptor checks fix the recorded helper
 path without namespace/privilege/exploit actions. Fresh checks catch dropped

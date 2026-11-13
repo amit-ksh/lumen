@@ -1,0 +1,5 @@
+**
+!builder.lock.json
+!builder-packages.tsv
+!builder-archives.sha256
+!builder-smoke.c

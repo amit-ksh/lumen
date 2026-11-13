@@ -1,0 +1,36 @@
+# Maintained template for the locked compiler recipe.
+# Compiler image only. The runtime release and capture gates remain open.
+FROM scratch AS archives
+@ARCHIVES@
+
+FROM @BASE@ AS compiler
+USER 0:0
+COPY builder.lock.json builder-packages.tsv builder-archives.sha256 /usr/local/share/mediguard-builder/
+COPY builder-smoke.c /usr/local/share/mediguard-builder/
+RUN --network=none --mount=type=bind,from=archives,source=/debs,target=/debs <<'EOF'
+set -eu
+cd /debs
+sha256sum --check /usr/local/share/mediguard-builder/builder-archives.sha256
+DEBIAN_FRONTEND=noninteractive apt-get --yes --no-install-recommends install /debs/*.deb
+dpkg --audit > /usr/local/share/mediguard-builder/dpkg-audit.txt
+test ! -s /usr/local/share/mediguard-builder/dpkg-audit.txt
+dpkg-query -W -f='${Package}\t${Version}\t${Architecture}\n' > /tmp/installed-packages.tsv
+LC_ALL=C sort /tmp/installed-packages.tsv > /usr/local/share/mediguard-builder/installed-packages.tsv
+cmp /usr/local/share/mediguard-builder/builder-packages.tsv /usr/local/share/mediguard-builder/installed-packages.tsv
+test ! -d /usr/local/zeek
+test ! -d /opt/zeek
+test -z "$(command -v zeek)"
+test -z "$(command -v spicy)"
+cmake --version
+ninja --version
+cc --version
+c++ --version
+python3 --version
+cc -std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now /usr/local/share/mediguard-builder/builder-smoke.c -lcrypto -lz -lzstd -o /tmp/builder-c
+/tmp/builder-c > /usr/local/share/mediguard-builder/native-c.txt
+c++ -std=c++20 -O2 -Wall -Wextra -Wpedantic -Werror -D_FORTIFY_SOURCE=3 -fstack-protector-strong -fPIE -pie -Wl,-z,relro,-z,now /usr/local/share/mediguard-builder/builder-smoke.c -lcrypto -lz -lzstd -o /tmp/builder-cxx
+/tmp/builder-cxx > /usr/local/share/mediguard-builder/native-cxx.txt
+if cc -DNDEBUG -c /usr/local/share/mediguard-builder/builder-smoke.c -o /tmp/builder-disabled.o > /usr/local/share/mediguard-builder/assertions-negative.txt 2>&1; then exit 1; fi
+grep -F 'Compiler verification requires assertions' /usr/local/share/mediguard-builder/assertions-negative.txt
+EOF
+WORKDIR /build

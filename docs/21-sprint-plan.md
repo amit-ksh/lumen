@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+Sprint3/6 dependency progress: [checkpoint83](83-locked-zeek-build.md) adds a
+maintained pinned plain compiler and exact offline package graph with native
+and rejection controls. Full source/runtime/embedded/release acceptance and all
+P1/P2 commitments remain. Its actual compiler security gate fails 172 HIGH/one
+CRITICAL, with all 640 SBOM findings retained. No whole sprint closes.
+
 Sprint3/6 dependency progress: [checkpoint82](82-util-linux-runtime-assessment.md)
 backports helper descriptor fixes with preserved distribution patches/options,
 private native red/green, normal packaging, installed provenance and strict
