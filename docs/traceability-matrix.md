@@ -1,5 +1,11 @@
 # Traceability Matrix
 
+[Checkpoint92](92-compiler-header-attribution.md) extends MG-107/064/065, ADR-0020 and R-029 with 845
+versioned system-header owners, 84 source-byte matches and two generated-byte
+matches, plus fail-closed ownership/provenance cases. Input provenance does not
+establish runtime reachability or vulnerability disposition. Complete embedded
+SBOM/release and all retained feature commitments remain.
+
 [Checkpoint91](91-compile-input-provenance-and-retention.md) extends MG-107/064/065,
 ADR-0020 and R-029 with 1,379 runtime compilation units/4,337 inputs, exact copied-
 archive matches, assertion/missing-image negatives and local image-loader red/

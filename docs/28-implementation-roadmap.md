@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint92](92-compiler-header-attribution.md) adds actual system-package and installed-header
+provenance without changing the original 1,379 units/4,337 compiler inputs.
+Generated/vendored component versions, complete embedded SBOM/advisories,
+retained inputs and independent/fresh-machine release remain, alongside every
+retained P1/P2/provider/capture/remote requirement.
+
 [Checkpoint91](91-compile-input-provenance-and-retention.md) establishes observed
 runtime compile/header input provenance and exact local image retention/load
 controls. Component/version attribution, full embedded SBOM/advisories, retained

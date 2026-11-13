@@ -1,5 +1,10 @@
 # Developer environment and verification
 
+[Checkpoint92](92-compiler-header-attribution.md) verifies header attribution in exact qualified source
+c885fdcb with networking disabled, non-root/read-only execution and bounded
+resources. All 75 scoped tests and 13 actual tool/API/schema/web checks pass.
+No DB reset, migration, reseed, package installation or service restart occurs.
+
 [Checkpoint91](91-compile-input-provenance-and-retention.md) documents the
 qualified-source collector and exact local three-image retention controls.
 All 67 related cases and 13 actual local readiness checks pass without DB/private

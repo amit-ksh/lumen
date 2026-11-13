@@ -1,5 +1,10 @@
 # 05 - Project environment setup
 
+[Checkpoint92](92-compiler-header-attribution.md) extends the qualified-image collector with actual system
+package ownership and exact source/generated header matches. All 75 scoped cases
+and 13 readiness checks pass. No tool installation, runtime activation or private
+configuration change is needed; complete embedded SBOM/release gates remain.
+
 [Checkpoint91](91-compile-input-provenance-and-retention.md) supplies the
 maintained qualified-image input collector and exact local image archive/load
 controls. All 67 scoped tests and 13 readiness checks pass. Complete component/

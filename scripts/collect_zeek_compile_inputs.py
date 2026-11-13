@@ -12,6 +12,91 @@ from typing import Any
 SOURCE_LOCK = Path("/reviewed/source-lock.json")
 
 
+def parse_package_owners(output: str, paths: set[str]) -> dict[str, str]:
+    owners: dict[str, str] = {}
+    for line in output.splitlines():
+        package, separator, path = line.rpartition(": ")
+        if (
+            not separator
+            or not re.fullmatch(r"[a-z0-9][a-z0-9+.-]*(?::[a-z0-9-]+)?", package)
+            or path not in paths
+            or path in owners
+        ):
+            raise ValueError("Ambiguous, malformed or unexpected package ownership")
+        owners[path] = package
+    if owners.keys() != paths:
+        raise ValueError("Missing system-header package ownership")
+    return owners
+
+
+def attribute_headers(
+    files: dict[str, dict[str, Any]], source_owners: dict[str, str]
+) -> dict[str, Any]:
+    system = {name for name, row in files.items() if row["kind"] == "system_header"}
+    result = subprocess.run(
+        ["dpkg-query", "-S", *sorted(system)], capture_output=True, text=True, check=True
+    )
+    if result.stderr:
+        raise ValueError("Unexpected package ownership diagnostics")
+    owners = parse_package_owners(result.stdout, system)
+    packages = sorted(set(owners.values()))
+    result = subprocess.run(
+        [
+            "dpkg-query",
+            "-W",
+            "-f=${binary:Package}\t${Version}\t${source:Package}\t${source:Version}\n",
+            *packages,
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    metadata = {}
+    for line in result.stdout.splitlines():
+        package, version, source, source_version = line.split("\t")
+        assert package in packages and package not in metadata
+        assert version and source and source_version
+        metadata[package] = {
+            "version": version,
+            "source_package": source,
+            "source_version": source_version,
+        }
+    assert not result.stderr and sorted(metadata) == packages
+    source_hashes: dict[str, list[dict[str, str]]] = {}
+    for name, component in sorted(source_owners.items()):
+        path = Path(name)
+        assert path.is_file() and path.stat().st_size <= 16 * 1024 * 1024
+        with path.open("rb") as stream:
+            digest = "sha256:" + hashlib.file_digest(stream, "sha256").hexdigest()
+        source_hashes.setdefault(digest, []).append({"path": name, "component": component})
+    installed = {}
+    for name, row in files.items():
+        if row["kind"] != "installed_project_header":
+            continue
+        sources = source_hashes.get(row["sha256"], [])
+        generated = sorted(
+            path
+            for path, candidate in files.items()
+            if candidate["kind"] == "generated" and candidate["sha256"] == row["sha256"]
+        )
+        assert sources or generated, ("unmatched_installed_header", name)
+        installed[name] = {
+            "sha256": row["sha256"],
+            "matching_locked_source_paths": sources,
+            "matching_generated_inputs": generated,
+        }
+    return {
+        "scope": (
+            "Observed compiler-header provenance; distribution ownership does not establish "
+            "runtime embedding, pristine package bytes or vulnerability applicability. "
+            "Byte matches preserve all candidate sources and do not prove unique origin."
+        ),
+        "system_header_owners": owners,
+        "system_header_packages": metadata,
+        "installed_header_matches": installed,
+    }
+
+
 def collect() -> dict[str, Any]:
     if not __debug__:
         raise RuntimeError("Compile input evidence requires assertions enabled")
@@ -335,6 +420,7 @@ def collect() -> dict[str, Any]:
         "make_evidence": make_evidence,
         "units": units,
         "files": files,
+        "header_attribution": attribute_headers(files, source_owners),
         "links": link_commands,
         "copied_archive_aliases": copied_archives,
         "system_linked_libraries": sorted(external_libraries),

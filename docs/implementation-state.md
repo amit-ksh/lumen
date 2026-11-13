@@ -1,5 +1,41 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint: compiler-header provenance
+
+[Checkpoint92](92-compiler-header-attribution.md), after ba830a5, extends the
+maintained compile-input collector. All 845 system headers map exactly to seven
+installed package names with binary/source versions. All 86 installed headers
+have byte matches: 84 locked source, two generated inputs (Broker config.hh and
+c-ares ares_build.h). Multiple identical source candidates are retained without
+inventing unique origin. Missing/duplicate/ambiguous/unexpected ownership and
+unmatched installed headers fail closed. Distribution ownership is not pristine-
+package, runtime-embedding or vulnerability-applicability evidence.
+
+Actual collection on qualified source c885fdcb leaves every original checkpoint91
+inventory field unchanged: 1,379 units and 4,337 inputs. Data/proof are artifacts/
+checkpoint92-maintained-header-inputs.json and checkpoint92-maintained-header-proof.json.
+The current generated compile-input-candidate-review.json binds current source/
+tests and all prior/new proof hashes, preserving historical image/scan findings.
+All 75 affected Python cases, Ruff/format, strict mypy and 13 local readiness
+checks pass. An import-order lint issue was corrected before the final passing
+run. All collection/test handles are terminal. Whole-app acceptance stays CP79.
+
+Next MG-107/064/065: generated input and finer vendored component/version
+attribution, complete compiled embedded SBOM/all advisories, retained source/
+package inputs, managed/off-host/fresh-machine recovery and independent release.
+The 12 runtime findings/two higher-rated IDs and prior compiler/source advisories
+remain unwaived. MG-099 and every retained P1/P2/provider/capture/remote commitment
+remain. No runtime activation, migration/reset/reseed, provider call, push/deploy
+or scope reduction. Private files and user stash are preserved. The existing
+same-chat four-hour continuation task remains active, subject to app/usage
+availability and later explicit user pause/cancellation; it cannot reset limits.
+
+Handoff verifies 634 inventory paths, 455 local links, eight unchanged active
+config/fixture/app-lock files and three original patches. The 15-file secret scan
+has one verified public prior-commit-ID false positive and zero unresolved secret
+findings; filters stay unchanged. User stash b028c7e8 remains intact. This
+checkpoint is recorded by the commit containing this entry.
+
 ## Completed checkpoint: compile-input provenance and local image retention
 
 [Checkpoint91](91-compile-input-provenance-and-retention.md), after bed5cab,

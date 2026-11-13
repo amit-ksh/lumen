@@ -1,5 +1,11 @@
 # 22 — Implementation Issue Backlog
 
+MG-107/064/065: [Checkpoint92](92-compiler-header-attribution.md) attributes all 845 system headers to
+seven actual versioned packages and matches 84 installed headers to locked source
+and two to generated build files. Next generated/vendored component versions,
+complete embedded SBOM/advisories and retained-input/fresh-machine/independent
+release work. All retained feature commitments remain.
+
 MG-107/064/065: [checkpoint91](91-compile-input-provenance-and-retention.md)
 collects 1,379 units/4,337 inputs with actual Ninja/Make records and preserves the
 three exact images with loader red/green. Next finer generated/installed/system/

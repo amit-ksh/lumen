@@ -1,5 +1,11 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint92](92-compiler-header-attribution.md) adds exact ownership parser and provenance negatives,
+including duplicate/multiple owners, missing/unexpected headers and unresolved
+installed provenance. All 75 related cases, lint/format/types and 13 actual local
+readiness checks pass. Full application/browser acceptance remains checkpoint79;
+no release or vulnerability waiver is inferred.
+
 [Checkpoint91](91-compile-input-provenance-and-retention.md) adds optimizer and
 missing-qualified-image rejection tests; all 67 related cases and 13 local checks
 pass. The maintained collector's real image result matches the prototype.

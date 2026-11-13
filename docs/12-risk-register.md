@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+R-029 remains open after [Checkpoint92](92-compiler-header-attribution.md): 845 compiler system headers
+have seven versioned distribution owners; 86 installed project headers match
+locked source or generated inputs. This does not establish runtime embedding,
+pristine package contents, unique origin or vulnerability applicability. All
+advisories, generated/vendored attribution and release gates remain.
+
 R-029 remains open after [checkpoint91](91-compile-input-provenance-and-retention.md):
 actual runtime compile/header inputs and local image recovery are observed.
 Generated/installed/system/vendored attribution, all advisories, fresh-machine/

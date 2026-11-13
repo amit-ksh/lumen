@@ -1,5 +1,10 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint92](92-compiler-header-attribution.md) advances Sprint 6 MG-107/064/065 with verified compiler
+header provenance. All 75 related cases pass; complete generated/vendored component
+attribution, embedded SBOM/advisories, retention and independent/fresh-machine
+release work remain. No whole sprint or retained feature tier closes.
+
 [Checkpoint91](91-compile-input-provenance-and-retention.md) advances Sprint 6
 MG-107/064/065 with maintained compile-input evidence and local image retention.
 Full component/version attribution, all advisory dispositions, retained source/
