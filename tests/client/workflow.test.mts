@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import type { Inputs } from "../../apps/web/src/lib/api/client.ts";
+import * as validators from "../../apps/web/src/lib/api/generated/validators.cjs";
 import {
   buildIntent,
   DraftValidation,
@@ -297,5 +299,52 @@ test("creation acknowledgements must describe a new version-one manual case", as
     await assert.rejects(
       sendIntent(response(invalid), intent),
       ReceiptMismatch,
+    );
+});
+
+test("note contracts preserve omitted plain requests and require an explicit known read format", () => {
+  const request =
+    validators.request_add_note_api_v1_incidents__incident_id__notes_post;
+  const response =
+    validators.response_incident_notes_api_v1_incidents__incident_id__notes_get;
+  const args: Inputs["add_note_api_v1_incidents__incident_id__notes_post"] = {
+    path: { incident_id: target.id },
+    query: { kind: "manual" },
+    body: {
+      operation_id: crypto.randomUUID(),
+      expected_version: 1,
+      body: "**Synthetic** annotation",
+    },
+  };
+  assert.equal(request(args), true);
+  for (const body_format of ["plain_text", "markdown"])
+    assert.equal(
+      request({ ...args, body: { ...args.body, body_format } }),
+      true,
+    );
+  for (const body_format of ["html", "MARKDOWN", null, true])
+    assert.equal(
+      request({ ...args, body: { ...args.body, body_format } }),
+      false,
+    );
+  const note = {
+    id: crypto.randomUUID(),
+    actor_id: crypto.randomUUID(),
+    actor_name: "Fictional analyst",
+    operation_id: args.body.operation_id,
+    version: 2,
+    body: args.body.body,
+    created_at: "2026-11-14T00:00:00Z",
+  };
+  assert.equal(response({ items: [note], next_cursor: null }), false);
+  for (const body_format of ["plain_text", "markdown"])
+    assert.equal(
+      response({ items: [{ ...note, body_format }], next_cursor: null }),
+      true,
+    );
+  for (const body_format of ["html", null, true])
+    assert.equal(
+      response({ items: [{ ...note, body_format }], next_cursor: null }),
+      false,
     );
 });

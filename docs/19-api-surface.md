@@ -156,8 +156,16 @@ strict expected versions. Exact retries return the original acknowledgement;
 changed intent or competing versions conflict. Human state, audit, receipt,
 history and notes/attachments commit together. Resolution requires a reason;
 reopen is explicit. Manual attachment never moves automatic membership. Notes
-are immutable plain text, normalized before the 4000-character/16000-byte limit;
-note pages cap at 50, other workflow pages at 100. Human history orders by
+store immutable normalized text plus a required persisted body_format marker
+(plain_text or markdown) under [ADR-0039](adr/ADR-0039-safe-formatted-investigation-notes.md)
+and [checkpoint99](99-safe-note-format-api.md). AddNote requests default to
+plain_text when the marker is omitted. Plain canonical intent bytes remain
+identical to prior releases; Markdown binds its format into the intent. Changing
+format on the same operation conflicts. Existing notes remain literal plain text;
+no automatic content-based conversion occurs. The4000-character/16000-byte limit
+is unchanged; note pages cap at50, other workflow pages at100. The actual formatted
+composer/preview/rendering is the next UI increment; API acceptance alone does not
+complete richer notes or MG-097. Human history orders by
 version and exposes a labelled registration-state anchor and related note/alert
 references. All roles read approved notes/history and the selected assignee's
 minimal profile; viewer cannot browse the directory or mutate. Success reports

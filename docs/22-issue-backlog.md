@@ -1,5 +1,14 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint99](99-safe-note-format-api.md) implements the richer-note API/storage
+dependency under ADR-0039: explicit persisted format, old plain-note/proof
+compatibility, additive migration0020 and guarded downgrade. All1,432 selected
+functional cases,306 clients,178 real wire samples and222 complete native
+Chromium desktop/mobile cases pass. Whole-source scan666/zero and inventory/link/
+preservation evidence are recorded in state. The actual formatted composer/preview/
+renderer remains next under MG-097. Every retained feature and release gate stays;
+no whole issue, sprint, tier or application goal closes from this API increment.
+
 [Checkpoint98](98-private-saved-filter-ui.md) implements the private saved-filter
 browser workflow under ADR-0038: real event/alert/incident predicates, reload,
 versioned apply/replace/delete, exact ownership/receipt/readback and stable unknown-

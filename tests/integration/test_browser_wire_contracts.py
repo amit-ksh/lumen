@@ -388,6 +388,33 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         },
     )
     version += 1
+    plain_notes = call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/notes",
+        path=manual_path,
+        query={"kind": "manual", "limit": 2},
+    )
+    assert plain_notes["items"][0]["body_format"] == "plain_text"
+    call(
+        "POST",
+        "/api/v1/incidents/{incident_id}/notes",
+        path=manual_path,
+        query={"kind": "manual"},
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": version,
+            "body": "**Synthetic** human annotation; inspect original evidence.",
+            "body_format": "markdown",
+        },
+    )
+    version += 1
+    formatted_notes = call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/notes",
+        path=manual_path,
+        query={"kind": "manual", "limit": 2},
+    )
+    assert {note["body_format"] for note in formatted_notes["items"]} == {"plain_text", "markdown"}
     people = call("GET", "/api/v1/investigation-assignees", query={"limit": 100})
     call(
         "PATCH",
@@ -515,8 +542,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     }
     assert seen == expected
     sample_count = len(rows)
-    if sample_count != 172:
-        raise AssertionError(f"Expected 172 wire samples, received {sample_count}")
+    if sample_count != 178:
+        raise AssertionError(f"Expected 178 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -530,4 +557,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 172" in result.stdout
+    assert "wire_contracts_validated: 178" in result.stdout

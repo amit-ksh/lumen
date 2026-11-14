@@ -1,5 +1,13 @@
 # Developer environment and verification
 
+[Checkpoint99](99-safe-note-format-api.md) explicitly migrates the verified local
+developer database from0019 to0020 after full functional acceptance. All51 domain
+tables' prior rows compare exactly; the original note remains plain and its
+original canonical proof still matches. Only verified owned API/worker trees
+were restarted, with AI disabled. All13 migrated readiness checks pass; public
+readback proves76/67 operations and strict note representation/legacy omission.
+Web3001, other app3000, private files and database volumes remain preserved.
+
 [Checkpoint98](98-private-saved-filter-ui.md) restores existing Docker Desktop,
 developer/test containers and only confirmed missing API/worker/web tasks after
 they stopped between continuations. Schema remains0019_saved_filters, with no

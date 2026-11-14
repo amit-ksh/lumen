@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+[Checkpoint99](99-safe-note-format-api.md) preserves R-003/006/014/024/026/027/028
+controls for richer-note source: bounded immutable representation, current
+ownership, legacy proof compatibility and explicit no-loss downgrade. Native
+formatted-rendering/XSS safety remains unproven until the next UI increment;
+API/storage tests alone cannot close that risk. Retention, source sensitivity,
+R-029/runtime and all production/independent assurance risks remain open.
+
 [Checkpoint98](98-private-saved-filter-ui.md) extends R-003/006/014/024/026/027/028
 controls with the actual private browser workflow, strict readback/current
 authority, stable uncertainty barrier, focus and safe Unicode normalization.

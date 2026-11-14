@@ -341,7 +341,10 @@ def test_invalid_assignees_cannot_change_version_or_history(sensor_env, assignee
 
 
 @pytest.mark.parametrize("same_operation", [True, False])
-def test_concurrent_notes_have_exact_retry_or_explicit_version_conflict(sensor_env, same_operation):
+@pytest.mark.parametrize("body_format", ["plain_text", "markdown"])
+def test_concurrent_notes_have_exact_retry_or_explicit_version_conflict(
+    sensor_env, same_operation, body_format
+):
     env = sensor_env
     identifier = create(env, env.info)["incident_id"]
     path = INCIDENTS + "/" + identifier + "/notes"
@@ -355,7 +358,10 @@ def test_concurrent_notes_have_exact_retry_or_explicit_version_conflict(sensor_e
                 path,
                 params={"kind": "manual"},
                 headers=mutation_headers(env.info),
-                json=note_payload(operation=common if same_operation else uuid4()),
+                json={
+                    **note_payload(operation=common if same_operation else uuid4()),
+                    "body_format": body_format,
+                },
             )
 
     with ThreadPoolExecutor(max_workers=2) as pool:

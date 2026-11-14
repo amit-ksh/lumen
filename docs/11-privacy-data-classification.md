@@ -16,6 +16,18 @@ Do not claim PHI is impossible in arbitrary captures. “No PHI” applies only 
 | Secrets | Sensor tokens, session secret, passwords, API keys | Never log; hash/tokenize; secret manager in deployment |
 | Restricted health/personal | PHI, patient identifiers, clinical records, linked personal metadata | Prohibited in demo; future use requires formal privacy/legal review and controls |
 
+## Formatted investigation-note source
+
+[Checkpoint99](99-safe-note-format-api.md) adds a bounded representation marker
+to the existing sensitive operational annotations. Plain/Markdown source remains
+untrusted text, with the same tenant roles, original authorship and retention
+obligations. Source may contain HTML-like text; storing a format does not make
+that text safe to execute. Raw HTML, active URLs and media fetching remain
+prohibited in the planned renderer. No provider request, patient/clinical input,
+packet content, new logging or browser content storage is introduced. Existing
+notes remain explicitly plain, with original data and operation proofs preserved.
+Actual formatted UI safety remains a separate acceptance dependency.
+
 ## Private saved predicates
 
 [Checkpoint97](97-private-saved-filter-api.md) stores bounded named query

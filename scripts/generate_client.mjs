@@ -223,7 +223,10 @@ for (const [path, entry] of Object.entries(schema.paths)) {
 if (!Object.keys(metadata).length)
   throw new Error("No browser operations found");
 const generated = {
-  "schema.d.ts": header + astToString(await openapiTS(schema)),
+  // Server defaults do not make optional request properties required.
+  "schema.d.ts":
+    header +
+    astToString(await openapiTS(schema, { defaultNonNullable: false })),
   "operations.ts":
     header +
     `import type { operations } from "./schema";\nexport const browserOperations = ${JSON.stringify(metadata)} as const;\nexport type OperationId = keyof typeof browserOperations;\nexport interface Inputs {${inputs.join("\n")}}\nexport interface Outputs {${outputs.join("\n")}}\n`,

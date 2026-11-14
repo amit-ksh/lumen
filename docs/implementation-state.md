@@ -1,5 +1,47 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint99: safe note format API
+
+MG-097 note-format storage/API dependency is locally accepted under
+[checkpoint99](99-safe-note-format-api.md) and ADR-0039. Notes persist an immutable
+plain_text/markdown marker; omitted request format keeps the original plain
+behavior, while reads require the stored known marker. Plain canonical operation
+bytes/proofs remain compatible; Markdown binds its format and changed-format
+retries conflict. Existing note/history/receipt/audit data and all authority,
+version, Unicode/body/page bounds remain. The formatted UI is not implemented yet.
+
+All1,432 selected non-capacity functional cases pass in4,923.36s (driver4,971.6s),
+with four capacity cases deselected and zero selected failures/errors/skips in
+standard JUnit. All306 client cases and178 real wire samples pass across all76
+API/67 browser operations. Static/type/format and production build51.76s pass.
+All222 complete Chromium desktop/mobile application cases pass in738.9s with zero
+retries and owned cleanup. All405 source hashes match the accepted functional/
+browser ledger. Every acceptance job is terminal; do not restart any of them.
+
+Developer migration0019->0020 compares all51 domain tables' prior ordered JSON
+row strings exactly; the one old note remains plain and its original proof still
+matches. No reset/reseed or private-file change. Only verified owned API/worker
+trees were restarted; launcher PIDs11528/24452 are historical receipt identifiers,
+not authority to stop a current process. Revalidate first. Web3001/other app3000
+remain untouched. Live API proves required read format, optional legacy request,
+anonymous notes401 and all76/67 operations; all13 readiness checks pass, AI off.
+
+Whole-source secret scan passes666 files/zero findings in147.05s. Handoff verifies
+672 inventory paths/544 links, eight protected runtime/fixture/lock inputs and
+three patch hashes. Three private files and the original user stash are preserved.
+Final documentation edits receive a changed-content scan before commit. No new
+dependency, sensor/rule/forwarder, payload, provider or capture change. Earlier
+HTTP red, style, fixture-workspace, wire-count, generator-type and read-only
+preflight username failures remain recorded with their exact corrections.
+
+Next MG-097: implement the actual light Hugeicons formatted note composer,
+source/preview review and safe recorded rendering. Keep old plain notes literal,
+format an explicit human choice, original retry intent/current authority, bounded
+Unicode source, no raw HTML/active URLs/media requests, keyboard/focus and actual
+XSS/Axe/overflow evidence. All retained CP9/CP10/P1/P2/release commitments and
+R-029 remain. No whole issue, sprint, tier or application goal closes. Full goal
+and four-hour continuation stay active. Use the latest checkpoint99 commit.
+
 ## Completed checkpoint98: private saved-filter UI
 
 MG-097 browser saved filters are locally accepted under ADR-0038 and

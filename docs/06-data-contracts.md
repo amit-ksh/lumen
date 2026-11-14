@@ -220,6 +220,17 @@ record time; maximum severity derives only from explicitly attached rule alerts.
 Automatic membership and detection/contact clocks retain their original meaning.
 Application immutability does not prevent a privileged full database rewrite.
 
+[Checkpoint99](99-safe-note-format-api.md) and
+[ADR-0039](adr/ADR-0039-safe-formatted-investigation-notes.md) add an immutable
+body_format marker to investigation notes through migration0020. Requests may
+omit it for the original plain_text behavior; reads require the persisted known
+value. Existing notes are explicitly plain and keep their original text/history/
+receipt/audit data. Plain canonical operation digests remain byte-compatible;
+Markdown includes its format and cannot reuse an operation with another
+interpretation. Downgrade refuses Markdown data rather than silently dropping
+its meaning. All existing parent/tenant/actor/version and Unicode/body bounds
+remain. No packet content, provider egress or new inference is introduced.
+
 ## Selected monitoring reads
 
 [ADR-0030](adr/ADR-0030-monitoring-summary-and-observed-reads.md) and

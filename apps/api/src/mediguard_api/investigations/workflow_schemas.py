@@ -10,6 +10,7 @@ from mediguard_api.investigations.registry import IncidentKind
 from mediguard_api.investigations.schemas import Kind, PageQuery, Status, View
 
 Action = Literal["created", "attached", "noted", "status_changed", "reopened", "assigned"]
+NoteFormat = Literal["plain_text", "markdown"]
 
 
 def plain(value: object) -> object:
@@ -56,6 +57,7 @@ class Edit(Operation):
 
 class AddNote(Edit):
     body: NoteText
+    body_format: NoteFormat = "plain_text"
 
 
 class Reasoned(Edit):
@@ -123,6 +125,7 @@ class NoteView(View):
     operation_id: UUID
     version: int = Field(ge=1, le=2**31 - 1)
     body: str = Field(min_length=1, max_length=4000)
+    body_format: NoteFormat
     created_at: AwareDatetime
 
 

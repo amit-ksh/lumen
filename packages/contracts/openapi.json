@@ -10,6 +10,15 @@
             "title": "Body",
             "type": "string"
           },
+          "body_format": {
+            "default": "plain_text",
+            "enum": [
+              "plain_text",
+              "markdown"
+            ],
+            "title": "Body Format",
+            "type": "string"
+          },
           "expected_version": {
             "maximum": 2147483646.0,
             "minimum": 1.0,
@@ -5105,6 +5114,14 @@
             "title": "Body",
             "type": "string"
           },
+          "body_format": {
+            "enum": [
+              "plain_text",
+              "markdown"
+            ],
+            "title": "Body Format",
+            "type": "string"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -5134,6 +5151,7 @@
           "operation_id",
           "version",
           "body",
+          "body_format",
           "created_at"
         ],
         "title": "NoteView",

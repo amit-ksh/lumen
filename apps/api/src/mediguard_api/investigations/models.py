@@ -298,6 +298,7 @@ class InvestigationNote(Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint("action='noted'", name="note_action"),
+        CheckConstraint("body_format IN ('plain_text', 'markdown')", name="body_format"),
         CheckConstraint(
             "length(trim(body)) BETWEEN 1 AND 4000 AND octet_length(body)<=16000 "
             "AND length(trim(actor_name)) BETWEEN 1 AND 100",
@@ -316,6 +317,9 @@ class InvestigationNote(Base):
     version: Mapped[int] = mapped_column(Integer)
     action: Mapped[str] = mapped_column(String(16), default="noted")
     body: Mapped[str] = mapped_column(String(4000))
+    body_format: Mapped[str] = mapped_column(
+        String(16), default="plain_text", server_default="plain_text"
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 

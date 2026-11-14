@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0019_saved_filters"
+MIGRATION_HEAD = "0020_note_formats"
 
 
 class Base(DeclarativeBase):

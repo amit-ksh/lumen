@@ -137,6 +137,10 @@ def digest(
     payload: Operation,
 ) -> str:
     assert context.runtime.proofs is not None
+    fields = payload.model_dump(mode="json")
+    # Preserve the exact canonical encoding of previously recorded plain notes.
+    if isinstance(payload, AddNote) and payload.body_format == "plain_text":
+        fields.pop("body_format")
     data = json.dumps(
         [
             str(context.identity.scope.tenant_id),
@@ -144,7 +148,7 @@ def digest(
             action,
             kind,
             str(identifier) if identifier else None,
-            payload.model_dump(mode="json"),
+            fields,
         ],
         sort_keys=True,
         separators=(",", ":"),
@@ -387,6 +391,7 @@ def change(
                 history_id=history_id,
                 version=item.version,
                 body=payload.body,
+                body_format=payload.body_format,
                 created_at=result.recorded_at,
             )
         )

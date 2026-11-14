@@ -28,6 +28,16 @@ Show rule ID/version, concise predicate, severity separately from confidence, id
 
 Statuses: Open, Under review, Resolved. Show status history, notes, actor and timestamps. Resolution requires a human note/reason. No AI-only resolution.
 
+The richer-note storage/contract dependency is implemented in
+[checkpoint99](99-safe-note-format-api.md) under ADR-0039; it does not implement
+formatted composition/preview/rendering. The next UI increment must retain old
+plain notes literally, make new formatting an explicit human choice, preserve
+source/format through review and exact retries, and use one safe renderer for
+preview and recorded Markdown. Keep the light reference/Hugeicons direction,
+current-authority/unknown-outcome fences, normalized4,000-character bounds,
+keyboard result focus and desktop/mobile Axe/overflow evidence. Skip raw HTML,
+active URLs and media fetching; do not turn annotations into clinical guidance.
+
 ## Sensor/visibility UX
 
 States: Healthy (recent sensor heartbeat), Stale, Unavailable, Unknown. “Healthy” refers only to sensor process heartbeat, not full capture coverage or device safety. Show capture point/scope.

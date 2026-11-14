@@ -1,5 +1,14 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint99](99-safe-note-format-api.md) implements the richer-note API/storage
+dependency under ADR-0039: explicit persisted format, old plain-note/proof
+compatibility, additive migration0020 and guarded downgrade. All1,432 selected
+functional cases,306 clients,178 real wire samples and222 complete native
+Chromium desktop/mobile cases pass. Whole-source scan666/zero and inventory/link/
+preservation evidence are recorded in state. The actual formatted composer/preview/
+renderer remains next under MG-097. Every retained feature and release gate stays;
+no whole issue, sprint, tier or application goal closes from this API increment.
+
 [Checkpoint98](98-private-saved-filter-ui.md) implements the private saved-filter
 browser workflow under ADR-0038: real event/alert/incident predicates, reload,
 versioned apply/replace/delete, exact ownership/receipt/readback and stable unknown-
@@ -427,7 +436,7 @@ and unfinished gates are in the state ledger; no full sprint is closed here.
 | DNS metadata/SNI when observable; DNS rule | MG-080; CP10 | Retained; explicit new ADR/authorization for L7 payload inspection before implementation |
 | DHCP/ARP identity and identity-change signals | MG-081/098; CP10 | Passive approved adapter, ambiguity/time/segment tests |
 | Selected metadata CSV export | MG-082; CP10 | Locally verified checkpoint96; bounded tenant/role exports, literal cells; release gates retained |
-| Saved filters, richer notes | MG-097; CP10 | Private saved-filter API locally accepted in checkpoint97; real browser workflow/evidence in checkpoint98; safe richer notes remain next |
+| Saved filters, richer notes | MG-097; CP10 | Private saved-filter API locally accepted in checkpoint97; real saved-filter UI in checkpoint98; richer-note API/storage in checkpoint99; formatted composer/preview/rendering remain next |
 | Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection |
 | Retention/deletion, observability, backup/restore | MG-066/067/093/099; CP9/10 | Evidence pinning/audit epochs; minimum local restore before P0 release |
 | OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Versioned mapping; explicit destination authorization |

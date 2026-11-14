@@ -1012,6 +1012,12 @@ export interface components {
     AddNote: {
       /** Body */
       body: string;
+      /**
+       * Body Format
+       * @default plain_text
+       * @enum {string}
+       */
+      body_format?: "plain_text" | "markdown";
       /** Expected Version */
       expected_version: number;
       /**
@@ -1097,7 +1103,7 @@ export interface components {
        * @default hand_authored_synthetic
        * @constant
        */
-      provenance: "hand_authored_synthetic";
+      provenance?: "hand_authored_synthetic";
       /** Record Count */
       record_count: number;
       /**
@@ -1105,7 +1111,7 @@ export interface components {
        * @default fixture
        * @constant
        */
-      source_type: "fixture";
+      source_type?: "fixture";
       /**
        * Synthetic End At
        * Format: date-time
@@ -1403,7 +1409,7 @@ export interface components {
       /** Services */
       services: components["schemas"]["ServicePolicy"][];
       /** @default active */
-      state: components["schemas"]["BaselineState"];
+      state?: components["schemas"]["BaselineState"];
     };
     /**
      * BaselineState
@@ -1467,7 +1473,7 @@ export interface components {
        * @default 1
        * @constant
        */
-      schema_version: 1;
+      schema_version?: 1;
       /**
        * Source Session Id
        * Format: uuid
@@ -1675,7 +1681,7 @@ export interface components {
        * Description
        * @default
        */
-      description: string;
+      description?: string;
       /** Name */
       name: string;
       profile: components["schemas"]["DeviceProfile"];
@@ -2411,7 +2417,7 @@ export interface components {
        * @default schema
        * @constant
        */
-      stage: "schema";
+      stage?: "schema";
       /**
        * Status
        * @enum {string}
@@ -2450,7 +2456,7 @@ export interface components {
       /** Pending Records */
       pending_records?: number | null;
       /** @default unknown */
-      reported_capture_state: components["schemas"]["ReportedCaptureState"];
+      reported_capture_state?: components["schemas"]["ReportedCaptureState"];
       /** Zeek Version */
       zeek_version?: string | null;
     };
@@ -2468,13 +2474,13 @@ export interface components {
       /** Pending Records */
       pending_records?: number | null;
       /** @default unknown */
-      reported_capture_state: components["schemas"]["ReportedCaptureState"];
+      reported_capture_state?: components["schemas"]["ReportedCaptureState"];
       /**
        * Schema Version
        * @default 1
        * @constant
        */
-      schema_version: 1;
+      schema_version?: 1;
       /** Zeek Version */
       zeek_version?: string | null;
     };
@@ -2674,7 +2680,7 @@ export interface components {
        * @default 1
        * @constant
        */
-      schema_version: 1;
+      schema_version?: 1;
       /**
        * Source Session Id
        * Format: uuid
@@ -3154,6 +3160,11 @@ export interface components {
       /** Body */
       body: string;
       /**
+       * Body Format
+       * @enum {string}
+       */
+      body_format: "plain_text" | "markdown";
+      /**
        * Created At
        * Format: date-time
        */
@@ -3262,7 +3273,7 @@ export interface components {
        * @default ok
        * @constant
        */
-      status: "ok";
+      status?: "ok";
     };
     /** PeerPolicy */
     PeerPolicy: {
@@ -3644,7 +3655,7 @@ export interface components {
     /** SensorCreate */
     SensorCreate: {
       /** @default fixture */
-      capture_mode: components["schemas"]["CaptureMode"];
+      capture_mode?: components["schemas"]["CaptureMode"];
       /**
        * Capture Segment Id
        * Format: uuid
@@ -3852,7 +3863,7 @@ export interface components {
        * Coverage Note
        * @default Heartbeat contact only; capture coverage is unverified.
        */
-      coverage_note: string;
+      coverage_note?: string;
       /**
        * Created At
        * Format: date-time
@@ -3960,7 +3971,7 @@ export interface components {
        * @default 1
        * @constant
        */
-      schema_version: 1;
+      schema_version?: 1;
     };
     /** SourceRegister */
     SourceRegister: {
@@ -3980,7 +3991,7 @@ export interface components {
        * @default 1
        * @constant
        */
-      schema_version: 1;
+      schema_version?: 1;
       /** Simulation Run Id */
       simulation_run_id?: string | null;
     };
@@ -4017,7 +4028,7 @@ export interface components {
        * @default hand_authored_synthetic
        * @constant
        */
-      provenance: "hand_authored_synthetic";
+      provenance?: "hand_authored_synthetic";
       /** Record Count */
       record_count: number;
       /**
@@ -4032,7 +4043,7 @@ export interface components {
        * @default fixture
        * @constant
        */
-      source_type: "fixture";
+      source_type?: "fixture";
       /**
        * Synthetic End At
        * Format: date-time

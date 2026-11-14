@@ -63,3 +63,13 @@ sensor recovery; strict text/body/page/query limits and safe errors; complete
 generated contract/real every-operation wire/client regression; browser/build/
 security/native evidence and checkpoint commit. Full workflow UI, retained
 P1/P2/release and existing external gates remain required; AI remains disabled.
+
+## Explicit representation extension
+
+[ADR-0039](ADR-0039-safe-formatted-investigation-notes.md) and
+[checkpoint99](../99-safe-note-format-api.md) extend note source with a persisted
+plain_text/markdown marker. Old notes and all human history/rationale remain
+plain; no old content is reinterpreted. Plain canonical receipt encodings are
+unchanged, while Markdown binds its representation. The original ownership,
+versions, atomic writes, replay ordering and human-only disposition remain.
+Actual formatted UI and all retained release requirements still need acceptance.
