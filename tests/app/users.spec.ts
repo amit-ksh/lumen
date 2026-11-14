@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { request } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, type Page } from "./fixture";
+import { test, expect, actorFor, captureJson, type Page } from "./fixture";
 import type { UserRecord } from "../../apps/web/src/components/user-intent.ts";
 
 const accounts = JSON.parse(
@@ -127,31 +127,32 @@ async function review(page: Page) {
   await dialog.getByRole("checkbox").check();
 }
 async function approve(page: Page, kind: "create" | "access" | "revoke") {
-  const response = page
-    .waitForResponse(
-      (r) =>
-        ["POST", "PATCH"].includes(r.request().method()) &&
-        /\/api\/v1\/users(?:\/[a-f0-9-]+(?:\/revoke-sessions)?)?$/.test(
-          new URL(r.url()).pathname,
-        ),
-    )
-    .then(async (r) => ({ status: r.status(), body: await r.json() }));
-  await page
-    .getByRole("dialog")
-    .getByRole("button", {
-      name:
-        kind === "create"
-          ? "Approve user creation"
-          : kind === "access"
-            ? "Approve access change"
-            : "Approve session revocation",
-      exact: true,
-    })
-    .click();
-  const result = await response;
+  const matches = (url: URL) =>
+    /\/api\/v1\/users(?:\/[a-f0-9-]+(?:\/revoke-sessions)?)?$/.test(
+      url.pathname,
+    );
+  const result = await captureJson(
+    page,
+    kind === "access" ? "PATCH" : "POST",
+    matches,
+    () =>
+      page
+        .getByRole("dialog")
+        .getByRole("button", {
+          name:
+            kind === "create"
+              ? "Approve user creation"
+              : kind === "access"
+                ? "Approve access change"
+                : "Approve session revocation",
+          exact: true,
+        })
+        .click(),
+  );
   expect(result.status).toBe(kind === "create" ? 201 : 200);
   return result.body as UserRecord;
 }
+
 async function accessible(page: Page) {
   expect(
     (await new AxeBuilder({ page }).analyze()).violations.map((item) => ({
@@ -193,7 +194,7 @@ test("administrator creates a safe user and reviews access/session lifecycle wit
   test.setTimeout(60_000);
   await signIn(page);
   await navigate(page);
-  const username = "created-" + info.project.name,
+  const username = "created-" + info.project.name + "-" + crypto.randomUUID(),
     password = crypto.randomUUID();
   await createDraft(page, username, password);
   await accessible(page);

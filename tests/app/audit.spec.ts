@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { Route, APIResponse } from "@playwright/test";
 import * as validators from "../../apps/web/src/lib/api/generated/validators.cjs";
-import { test, expect, actorFor, type Page } from "./fixture";
+import { test, expect, actorFor, captureJson, type Page } from "./fixture";
 import type {
   AuditPage,
   AuditRecord,
@@ -37,26 +37,35 @@ async function signIn(page: Page, role = "admin") {
   ).toBeVisible();
 }
 async function navigate(page: Page): Promise<AuditPage> {
-  const response = page
-    .waitForResponse(
-      (response) => new URL(response.url()).pathname === "/api/v1/audit-events",
-    )
-    .then((response) => response.json());
-  await page
-    .getByRole("navigation", { name: "Main navigation", exact: true })
-    .getByRole("button", { name: "Audit", exact: true })
-    .click();
+  const response = await captureJson(
+    page,
+    "GET",
+    (url) => url.pathname === "/api/v1/audit-events",
+    () =>
+      page
+        .getByRole("navigation", { name: "Main navigation", exact: true })
+        .getByRole("button", { name: "Audit", exact: true })
+        .click(),
+  );
+  expect(response.status).toBe(200);
   await expect(
     page.getByRole("heading", { name: "Audit history", exact: true }),
   ).toBeVisible();
-  const rows = await response;
+  const rows = response.body as AuditPage;
   await expect(
     page.getByRole("navigation", { name: "Audit events pages", exact: true }),
   ).toBeVisible();
   return rows;
 }
 async function run(page: Page): Promise<AuditVerification> {
-  return (await requestCheck(page)).json();
+  const response = await captureJson(
+    page,
+    "GET",
+    (url) => url.pathname === "/api/v1/audit/verify",
+    () => requestCheck(page),
+  );
+  expect(response.status).toBe(200);
+  return response.body as AuditVerification;
 }
 async function requestCheck(page: Page) {
   await openCheck(page);

@@ -32,6 +32,22 @@ Statuses: Open, Under review, Resolved. Show status history, notes, actor and ti
 
 States: Healthy (recent sensor heartbeat), Stale, Unavailable, Unknown. “Healthy” refers only to sensor process heartbeat, not full capture coverage or device safety. Show capture point/scope.
 
+## Private saved monitoring filters
+
+[Checkpoint98](98-private-saved-filter-ui.md) adds the actual light Hugeicons
+panel to Network events, Alerts and Incidents under ADR-0038. Native labelled
+controls save only applied predicates, apply a fresh selected version to real
+filters/reset pagination, explicitly replace, and confirm deletion. Names are
+private to the account/resource, normalized and safely rendered. Viewer alert/
+incident preferences remain available; event preferences retain analyst/admin
+access. Loading, invalid/unavailable lists, stale versions and unknown outcomes
+are explicit. An uncertainty barrier survives applied-filter changes and failed
+refresh; only explicit successful fresh review reopens writes. Immediate guards,
+unmount cancellation and current-session fences reject duplicates and late
+replies. Persistent result announcements retain keyboard focus. The active HTML
+contains a disabled preview; complete actual acceptance belongs in checkpoint98
+and the state ledger. Safe richer notes and all retained features remain.
+
 ## Accessibility and content
 
 The actual analyst workspace is implemented and verified incrementally in

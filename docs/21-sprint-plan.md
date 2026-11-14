@@ -1,5 +1,16 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint98](98-private-saved-filter-ui.md) implements the private saved-filter
+browser workflow under ADR-0038: real event/alert/incident predicates, reload,
+versioned apply/replace/delete, exact ownership/receipt/readback and stable unknown-
+outcome review. Light Hugeicons controls retain current roles, safe names and
+keyboard focus. All305 client cases, static/format/build and all222 distinct
+native cases pass across recorded source-bound runs (194 unchanged broad passes
+plus28 complete corrected identity cases); the broad221/one failure is retained,
+without an uninterrupted full-green claim. Exact acceptance is recorded in state. MG-097 richer safe notes and every retained
+CP9/CP10/P1/P2/release commitment remain. No whole issue, sprint or application
+completion is inferred from this increment.
+
 [Checkpoint97](97-private-saved-filter-api.md) implements the private saved-filter
 server under ADR-0038: tenant/user/resource ownership, 50/resource, closed reused
 predicates, versioned CRUD, migration0019 and minimized transactional audit.

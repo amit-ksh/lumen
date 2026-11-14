@@ -1,5 +1,54 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint98: private saved-filter UI
+
+MG-097 browser saved filters are locally accepted under ADR-0038 and
+[checkpoint98](98-private-saved-filter-ui.md). Real event/alert/incident controls
+save applied predicates, persist across reload and perform fresh versioned apply,
+replace and explicit delete. Exact owned acknowledgement/readback, stable unknown-
+outcome review, immediate activation guards and session/unmount fences remain.
+Light Hugeicons controls, keyboard result focus and safe Unicode names are tested.
+The reference contains a disabled preview; no API/schema/dependency changes.
+
+All305 client cases, static/type/format and final production build32.54s pass.
+All222 distinct Chromium desktop/mobile cases pass across source-bound segments:
+194 unchanged passes from the final broad run plus the complete corrected identity
+file28/28 in156.02s. Four repeated capture/mapping lifecycle cases pass in73.57s.
+The broad run itself is221 passes/one CDP observer failure in1316.94s; no
+uninterrupted all-green full run is claimed. Only identity.spec.ts changed from
+that402-file source ledger. Exact case/source reconciliation is in the native-
+coverage and final-test-source receipts. All22 saved-filter cases pass on final
+production code. Audit/user/identity observers now share capture-before-delivery
+with zero retries/redirects; injected fault paths and original assertions remain.
+
+Earlier failures remain recorded: initial152/70 setup rate failures,219/three
+during build overlap/response disposal,220/two audit observer failures, Unicode
+client/native red and static-only helper typing failures. Setup alone respects
+known typed429/Retry-After rejection; production policy/test retries stay unchanged.
+Three real PostgreSQL rate-policy cases pass. Build/prototype generation must
+finish before native browsers because Next cleans their shared .next parent.
+The Unicode correction matches Python boundary spaces while preserving U+FEFF;
+its proper settled browser red/green and exact restoration proof are retained.
+
+Final whole-source scan662/zero is followed by changed-source scan29/zero.
+All13 final doctor checks pass. Handoff validates668 inventory paths/498 links,
+eight protected runtime/fixture/lock files and three reviewed patch hashes.
+All402 accepted source hashes, three private-file hashes and the original user
+stash are preserved. All acceptance jobs are terminal; no live job should be
+restarted. Exact results/logs/proofs are artifacts/checkpoint98-*.
+
+Existing Docker/developer/test services were restored without reset/reseed or
+migration; schema stays0019_saved_filters, web stays3001 and external AI stays off.
+Other app3000 is untouched. Launcher PIDs28448/15720/28856 are historical receipt
+values, not authority to stop a current process; revalidate identity first.
+
+Next MG-097: plan and implement safe richer notes while preserving existing plain
+notes, immutable history and canonical operation-digest/retry compatibility.
+MG-099, MG-107/064/065 and all retained CP9/CP10/P1/P2/release commitments remain.
+No whole issue, sprint, tier or application goal closes. Full application goal and
+the existing four-hour continuation automation remain active. Use the latest
+checkpoint98 Git commit as the continuation base.
+
 ## Completed checkpoint97: private saved-filter API
 
 MG-097 server increment is locally accepted under ADR-0038 and

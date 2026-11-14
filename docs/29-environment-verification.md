@@ -1,5 +1,12 @@
 # Developer environment and verification
 
+[Checkpoint98](98-private-saved-filter-ui.md) restores existing Docker Desktop,
+developer/test containers and only confirmed missing API/worker/web tasks after
+they stopped between continuations. Schema remains0019_saved_filters, with no
+migration/reset/reseed. The configured web origin stays3001; other apps on3000
+are untouched. All13 observed readiness checks pass; private files/user stash
+are preserved and external AI remains disabled. This is local evidence only.
+
 [Checkpoint96](96-selected-metadata-csv-ui.md) restores the existing Docker engine
 and only missing API/worker/configured web tasks after an environment stop.
 The developer DB volume/private files remain unchanged, without migration/reset/

@@ -384,6 +384,11 @@
         height: 25px;
         color: var(--green);
       }
+      .saved-preview {
+        margin-top: 20px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+      }
       .tools {
         display: flex;
         align-items: center;
@@ -1655,6 +1660,31 @@
               <tbody id="all-alerts"></tbody>
             </table>
           </div>
+          <aside
+            class="saved-preview"
+            aria-label="Saved filters design preview"
+          >
+            <div class="panelhead">
+              <div class="heading">
+                <span class="icon" data-icon="Search01Icon"></span>
+                <h3>Private saved filters</h3>
+              </div>
+              <span class="badge">Design preview</span>
+            </div>
+            <p class="sub">
+              The live workspace saves, applies, replaces and deletes your
+              private event, alert and incident filters. Time bounds stay fixed.
+              This static preview does not read or write preferences.
+            </p>
+            <div class="tools">
+              <label
+                >Saved alert filter<select disabled>
+                  <option>Private choices load in the live workspace</option>
+                </select></label
+              ><button class="btn" disabled>Apply saved filter</button
+              ><button class="btn" disabled>Save as new filter</button>
+            </div>
+          </aside>
           <div class="empty" id="alerts-empty" hidden>
             <h3>No matching signals</h3>
             <p>Broaden your search or severity filter.</p>

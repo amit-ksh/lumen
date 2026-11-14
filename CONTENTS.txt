@@ -243,6 +243,8 @@ apps/web/src/components/mapping-panel.tsx
 apps/web/src/components/monitoring-app.tsx
 apps/web/src/components/overview.tsx
 apps/web/src/components/related-cases.tsx
+apps/web/src/components/saved-filter-intent.ts
+apps/web/src/components/saved-filters.tsx
 apps/web/src/components/segment-editor.tsx
 apps/web/src/components/sensor-editor.tsx
 apps/web/src/components/sensor-intent.ts
@@ -391,6 +393,7 @@ docs/94-reviewed-runtime-input-sbom.md
 docs/95-selected-metadata-csv-api.md
 docs/96-selected-metadata-csv-ui.md
 docs/97-private-saved-filter-api.md
+docs/98-private-saved-filter-ui.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -572,6 +575,7 @@ tests/app/csv.spec.ts
 tests/app/fixture.ts
 tests/app/identity.spec.ts
 tests/app/inventory.spec.ts
+tests/app/saved-filters.spec.ts
 tests/app/sensors.spec.ts
 tests/app/session-visibility.spec.ts
 tests/app/settings.spec.ts
@@ -587,6 +591,7 @@ tests/client/client.test.mts
 tests/client/csv.test.mts
 tests/client/fixtures.mts
 tests/client/identity.test.mts
+tests/client/saved-filters.test.mts
 tests/client/sensor.test.mts
 tests/client/session.test.mts
 tests/client/types.test.ts

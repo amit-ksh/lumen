@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
+import { SavedFilters } from "./saved-filters";
 import { CsvSelection } from "./csv-selection";
 import { ErrorPanel, Loading, PageHeading, Time, useResource } from "./ui";
 import {
@@ -497,6 +498,16 @@ function AuthorizedEvents({ initialEvent, initialFilters }: EventsProps) {
           </div>
         </form>
       </section>
+      <SavedFilters
+        resource="events"
+        filters={filters}
+        apply={(selection) => {
+          if (selection.resource !== "events") return;
+          pages.reset();
+          setFilters({ ...selection.filters });
+          setFilterForm((value) => value + 1);
+        }}
+      />
       <section className="panel" aria-labelledby="events-title">
         <h2 id="events-title">Original normalized records</h2>
         {query.isPending || query.isFetching ? (

@@ -1,5 +1,12 @@
 # 12 — Risk Register
 
+[Checkpoint98](98-private-saved-filter-ui.md) extends R-003/006/014/024/026/027/028
+controls with the actual private browser workflow, strict readback/current
+authority, stable uncertainty barrier, focus and safe Unicode normalization.
+Saved predicates remain sensitive; explicit deletion does not prove backup
+erasure. Existing R-029/runtime, production/independent assurance and all other
+risks stay open. Finite synthetic browser checks do not prove zero defects.
+
 [Checkpoint97](97-private-saved-filter-api.md) extends R-003/006/014/026/027/028 controls with private tenant/user/resource preferences, bounded predicates, current role checks and content-free transactional audit. Saved predicates remain sensitive metadata; hard deletion does not prove backup erasure. UI, retention, production/independent assurance and every existing risk remain open.
 
 [Checkpoint96](96-selected-metadata-csv-ui.md) verifies selected CSV delivery and

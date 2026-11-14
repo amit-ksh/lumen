@@ -3,7 +3,9 @@ import {
   expect,
   request,
   type APIRequestContext,
+  type APIResponse,
   type Page,
+  type Route,
 } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
@@ -21,6 +23,21 @@ const accounts = JSON.parse(
 ) as { workspace: string; authorities: Record<string, Actor> };
 const origin = "http://127.0.0.1:3100";
 const providers = new WeakMap<Page, (role: Role) => Promise<Actor>>();
+
+async function waitForSetupWindow(
+  response: APIResponse,
+  extend?: (delay: number) => void,
+) {
+  expect((await response.json()).error.code).toBe("rate_limited");
+  const retry = response.headers()["retry-after"];
+  expect(retry).toMatch(/^[1-9][0-9]?$/);
+  const seconds = Number(retry);
+  expect(seconds).toBeLessThanOrEqual(60);
+  const delay = seconds * 1000 + 100;
+  extend?.(delay);
+  console.log("setup_rate_window_wait_ms:", delay);
+  await new Promise((resolve) => setTimeout(resolve, delay));
+}
 
 export const test = base.extend<CaseFixtures, WorkerFixtures>({
   mappingDevice: [
@@ -45,10 +62,16 @@ export const test = base.extend<CaseFixtures, WorkerFixtures>({
       if (!actor) throw new Error("Owned browser setup account required");
       const client = await request.newContext({ baseURL: origin });
       try {
-        const login = await client.post("/api/v1/auth/login", {
-          headers: { Origin: origin },
-          data: { tenant_slug: accounts.workspace, ...actor },
-        });
+        const authenticate = () =>
+          client.post("/api/v1/auth/login", {
+            headers: { Origin: origin },
+            data: { tenant_slug: accounts.workspace, ...actor },
+          });
+        let login = await authenticate();
+        if (login.status() === 429) {
+          await waitForSetupWindow(login);
+          login = await authenticate();
+        }
         expect(login.status()).toBe(200);
         const session = await login.json();
         await use({ client, csrf: session.csrf_token });
@@ -56,10 +79,10 @@ export const test = base.extend<CaseFixtures, WorkerFixtures>({
         await client.dispose();
       }
     },
-    { scope: "worker" },
+    { scope: "worker", timeout: 90_000 },
   ],
   isolatedActors: [
-    async ({ page, authority }, use) => {
+    async ({ page, authority }, use, info) => {
       const actors = new Map<Role, Actor>();
       providers.set(page, async (role) => {
         const existing = actors.get(role);
@@ -68,10 +91,19 @@ export const test = base.extend<CaseFixtures, WorkerFixtures>({
           username: "e2e-" + crypto.randomUUID(),
           password: crypto.randomUUID(),
         };
-        const created = await authority.client.post("/api/v1/users", {
-          headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
-          data: { ...actor, role, display_name: "Fictional case " + role },
-        });
+        const provision = () =>
+          authority.client.post("/api/v1/users", {
+            headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
+            data: { ...actor, role, display_name: "Fictional case " + role },
+          });
+        let created = await provision();
+        if (created.status() === 429) {
+          // Setup alone waits out a known rejection; UI writes are never retried.
+          await waitForSetupWindow(created, (delay) =>
+            info.setTimeout(info.timeout + delay),
+          );
+          created = await provision();
+        }
         expect(created.status()).toBe(201);
         actors.set(role, actor);
         return actor;
@@ -92,6 +124,40 @@ export async function actorFor(page: Page, role: string): Promise<Actor> {
   const provider = providers.get(page);
   if (!provider) throw new Error("Owned browser case fixture required");
   return provider(role);
+}
+
+export async function captureJson(
+  page: Page,
+  method: "GET" | "POST" | "PATCH",
+  matches: (url: URL) => boolean,
+  trigger: () => Promise<unknown>,
+) {
+  type Result = { status: number; body: unknown };
+  let receive!: (value: Result) => void, fail!: (error: unknown) => void;
+  const response = new Promise<Result>((resolve, reject) => {
+    receive = resolve;
+    fail = reject;
+  });
+  const capture = async (route: Route) => {
+    if (route.request().method() !== method) return route.fallback();
+    try {
+      // Read before delivery so frame response disposal cannot lose test evidence.
+      const upstream = await route.fetch({ maxRetries: 0, maxRedirects: 0 });
+      const result = { status: upstream.status(), body: await upstream.json() };
+      await route.fulfill({ response: upstream });
+      receive(result);
+    } catch (error) {
+      fail(error);
+      await route.abort().catch(() => undefined);
+    }
+  };
+  await page.route(matches, capture);
+  try {
+    const [, result] = await Promise.all([trigger(), response]);
+    return result;
+  } finally {
+    await page.unroute(matches, capture);
+  }
 }
 
 export { expect };

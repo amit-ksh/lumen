@@ -1,6 +1,6 @@
 # ADR-0038: Private saved monitoring filters
 
-- Status: Accepted; server locally verified in [checkpoint97](../97-private-saved-filter-api.md); UI remains next
+- Status: Accepted; server locally verified in [checkpoint97](../97-private-saved-filter-api.md); browser implementation/evidence in [checkpoint98](../98-private-saved-filter-ui.md)
 - Issues: MG-097, FR-015/019, NFR-002/005/006/007/012
 - Extends: ADR-0007/0012/0017/0030/0037
 
@@ -35,11 +35,14 @@ updates/deletes require fresh owned review. Server-generated UUIDs prevent stale
 client create IDs from resurrecting deleted resources.
 
 Checkpoint97 implements contracts/storage/API and real database/security/wire
-acceptance first. The next increment supplies light Hugeicons save/apply/update/
-delete controls, explicit scope reset and fresh receipt/lifecycle/role checks,
-keyboard/Axe and actual browser persistence across reload. Backend acceptance
-alone does not complete saved filters or MG-097. Richer safe notes remain a
-separate retained MG-097 increment, and all CP9/CP10/P1/P2 gates remain.
+acceptance first. Checkpoint98 supplies light Hugeicons save/apply/update/delete
+controls, explicit scope reset and fresh receipt/lifecycle/role checks, keyboard/
+Axe and actual browser persistence across reload. Its strict predicate comparison
+preserves port zero, UUID/address equivalence, timestamp offsets and all six
+fractional digits. Result focus and the stable resource/session uncertainty
+barrier persist across editor resets. Actual terminal acceptance belongs in the
+checkpoint/state ledger. Richer safe notes remain a separate retained MG-097
+increment, and all CP9/CP10/P1/P2 gates remain.
 
 Test empty/prior upgrades and refused nonempty downgrade; role/tenant/same-tenant
 foreign-owner and parent negatives; no cursor persistence, quota/concurrency,

@@ -7,8 +7,13 @@ The current full schema is checked in at `packages/contracts/openapi.json`; [MG-
 ## Private saved filters
 
 Implemented server behavior and actual evidence are in
-[checkpoint97](97-private-saved-filter-api.md) and ADR-0038. The real saved-filter
-UI remains next under MG-097.
+[checkpoint97](97-private-saved-filter-api.md) and ADR-0038. The real browser
+consumer is implemented in [checkpoint98](98-private-saved-filter-ui.md), with
+actual acceptance recorded there and in state. It checks exact ownership,
+resource, version, provenance and semantic predicates before fresh list readback;
+unknown outcomes require explicit review rather than mutation retry. No API,
+contract or migration changes are introduced by that UI increment. Safe richer
+notes remain MG-097.
 
 - `GET /api/v1/saved-filters?resource=events|alerts|incidents`
 - `POST /api/v1/saved-filters`

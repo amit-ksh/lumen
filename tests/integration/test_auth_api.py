@@ -411,3 +411,58 @@ def test_commit_failure_never_returns_success_or_cookie_and_rolls_back(
                 )
                 == 0
             )
+
+
+def test_setup_account_retry_after_known_rate_rejection_cannot_duplicate_a_user(
+    auth_env: AuthEnvironment,
+) -> None:
+    env = auth_env
+    headers = mutation_headers(signin(env))
+
+    def body(index: int) -> dict:
+        return {
+            "username": f"setup-window-{index}",
+            "display_name": "Fictional setup window",
+            "role": "viewer",
+            "password": env.passphrase,
+        }
+
+    for index in range(30):
+        assert (
+            env.client.post("/api/v1/users", headers=headers, json=body(index)).status_code == 201
+        )
+    rejected = env.client.post("/api/v1/users", headers=headers, json=body(30))
+    assert rejected.status_code == 429
+    assert rejected.headers["retry-after"] == "60"
+    assert rejected.json()["error"]["code"] == "rate_limited"
+    with transaction(env.engine) as session:
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(User.tenant_id == env.scope.tenant_id, User.username.like("setup-window-%"))
+            )
+            == 30
+        )
+        assert (
+            session.scalar(
+                select(User.id).where(
+                    User.tenant_id == env.scope.tenant_id, User.username == "setup-window-30"
+                )
+            )
+            is None
+        )
+        assert verify_chain(session, env.scope).valid
+    env.clock.now += timedelta(seconds=60)
+    accepted = env.client.post("/api/v1/users", headers=headers, json=body(30))
+    assert accepted.status_code == 201
+    with transaction(env.engine) as session:
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(User)
+                .where(User.tenant_id == env.scope.tenant_id, User.username.like("setup-window-%"))
+            )
+            == 31
+        )
+        assert verify_chain(session, env.scope).valid

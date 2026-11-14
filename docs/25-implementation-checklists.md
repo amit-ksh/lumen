@@ -23,6 +23,10 @@
 
 ## Frontend feature
 
+Build/prototype generation must finish before native application tests in the
+same checkout. Next cleans .next, which contains the current .next/e2e test
+output; concurrent execution invalidates browser acceptance. See [checkpoint98](98-private-saved-filter-ui.md).
+
 - [ ] Loading, empty, stale, error and unauthorized states.
 - [ ] Keyboard and screen-reader labels.
 - [ ] Server-side authorization remains authoritative.

@@ -26,6 +26,14 @@ changed field names and resource references, without names or predicate values.
 Explicit versioned deletion removes the preference row; it does not prove
 backup erasure or replace the retained MG-099 retention commitment.
 
+[Checkpoint98](98-private-saved-filter-ui.md) adds the private browser consumer.
+Draft fields, page cursors and result records are excluded from saved predicates.
+No preference content is added to local storage, logs or provider egress. Fresh
+owned receipts/readback precede success; failed reads hide unavailable content,
+and navigation/session changes cancel stale editor work. A real deletion receipt
+and fresh absence check remain application evidence, not backup-erasure proof.
+Synthetic-only use and the existing retention/privacy gates stay unchanged.
+
 ## Collection minimization
 
 - `conn.log` only for MVP.

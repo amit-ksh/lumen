@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, type Page } from "./fixture";
+import { test, expect, actorFor, captureJson, type Page } from "./fixture";
 import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
 
 const accounts = JSON.parse(
@@ -8,6 +8,9 @@ const accounts = JSON.parse(
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
 type Device = Outputs["device_detail_api_v1_devices__device_id__get"];
+type Mapping = Outputs["create_mapping_api_v1_device_mappings_post"];
+type Revision =
+  Outputs["publish_mapping_api_v1_device_mappings__mapping_id__revisions_post"];
 async function read(page: Page, path: string) {
   const result = await page.request.get(path);
   expect(result.status()).toBe(200);
@@ -167,29 +170,27 @@ async function review(
   ).toBeFocused();
   await dialog.getByRole("checkbox").check();
 }
+async function approve(page: Page, existing: true): Promise<Revision>;
+async function approve(page: Page, existing?: false): Promise<Mapping>;
 async function approve(page: Page, existing = false) {
-  const response = page
-    .waitForResponse(
-      (r) =>
-        r.request().method() === "POST" &&
-        /\/api\/v1\/device-mappings(?:\/[a-f0-9-]+\/revisions)?$/.test(
-          new URL(r.url()).pathname,
-        ),
-    )
-    .then(async (result) => ({
-      status: result.status(),
-      body: await result.json(),
-    }));
-  await page
-    .getByRole("dialog")
-    .getByRole("button", {
-      name: existing ? "Approve mapping revision" : "Approve new mapping",
-      exact: true,
-    })
-    .click();
-  const result = await response;
+  const result = await captureJson(
+    page,
+    "POST",
+    (url) =>
+      /\/api\/v1\/device-mappings(?:\/[a-f0-9-]+\/revisions)?$/.test(
+        url.pathname,
+      ),
+    () =>
+      page
+        .getByRole("dialog")
+        .getByRole("button", {
+          name: existing ? "Approve mapping revision" : "Approve new mapping",
+          exact: true,
+        })
+        .click(),
+  );
   expect(result.status).toBe(201);
-  const body = result.body;
+  const body = result.body as Mapping | Revision;
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(
     page.getByText(/Mapping approval verified at publication version/),
@@ -253,7 +254,7 @@ test("administrator creates safe capture documentation and immediate, scheduled 
     "Fictional <img src=x onerror=\"document.documentElement.dataset.unsafe='yes'\">";
   await dialog
     .getByLabel("Capture segment slug", { exact: true })
-    .fill("identity-" + info.project.name);
+    .fill("identity-" + info.project.name + "-" + crypto.randomUUID());
   await dialog.getByLabel("Capture segment name", { exact: true }).fill(unsafe);
   await dialog
     .getByLabel("Declared synthetic capture scope", { exact: true })
@@ -272,22 +273,18 @@ test("administrator creates safe capture documentation and immediate, scheduled 
   ).toBeFocused();
   await dialog.getByRole("checkbox").check();
   await accessible(page);
-  const created = page
-    .waitForResponse(
-      (r) =>
-        r.request().method() === "POST" &&
-        new URL(r.url()).pathname === "/api/v1/capture-segments",
-    )
-    .then(async (result) => ({
-      status: result.status(),
-      body: await result.json(),
-    }));
-  await dialog
-    .getByRole("button", { name: "Approve capture segment", exact: true })
-    .click();
-  const response = await created;
+  const response = await captureJson(
+    page,
+    "POST",
+    (url) => url.pathname === "/api/v1/capture-segments",
+    () =>
+      dialog
+        .getByRole("button", { name: "Approve capture segment", exact: true })
+        .click(),
+  );
   expect(response.status).toBe(201);
-  const scope = response.body;
+  const scope =
+    response.body as Outputs["create_segment_api_v1_capture_segments_post"];
   await expect(dialog).toHaveCount(0);
   await expect(page.getByText(/Capture segment verified:/)).toBeVisible();
   expect(

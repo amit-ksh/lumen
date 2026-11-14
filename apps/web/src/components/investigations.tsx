@@ -4,6 +4,7 @@ import { useState, type ComponentType, type FormEvent } from "react";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
+import { SavedFilters } from "./saved-filters";
 import { CsvSelection } from "./csv-selection";
 import { ErrorPanel, Icon, Loading, PageHeading, useResource } from "./ui";
 import { AlertRecord } from "./alert-record";
@@ -320,6 +321,23 @@ function InvestigationList({
           </div>
         </form>
       </section>
+      <SavedFilters
+        resource={mode}
+        filters={
+          mode === "alerts"
+            ? {
+                ...common,
+                kind: common.kind === "manual" ? undefined : common.kind,
+              }
+            : filters
+        }
+        apply={(selection) => {
+          if (selection.resource === "events") return;
+          pages.reset();
+          setFilters({ ...selection.filters });
+          setFilterForm((value) => value + 1);
+        }}
+      />
       <section className="panel" aria-labelledby="investigation-records-title">
         <h2 id="investigation-records-title">
           {mode === "alerts"
