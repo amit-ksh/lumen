@@ -102,6 +102,10 @@ apps/api/src/mediguard_api/events/__init__.py
 apps/api/src/mediguard_api/events/router.py
 apps/api/src/mediguard_api/events/schemas.py
 apps/api/src/mediguard_api/events/service.py
+apps/api/src/mediguard_api/exports/__init__.py
+apps/api/src/mediguard_api/exports/router.py
+apps/api/src/mediguard_api/exports/schemas.py
+apps/api/src/mediguard_api/exports/service.py
 apps/api/src/mediguard_api/factory.py
 apps/api/src/mediguard_api/http_boundary.py
 apps/api/src/mediguard_api/ingestion/__init__.py
@@ -165,6 +169,7 @@ apps/api/tests/test_baseline_contracts.py
 apps/api/tests/test_database_configuration.py
 apps/api/tests/test_demo_files_contracts.py
 apps/api/tests/test_detection_rules.py
+apps/api/tests/test_export_contracts.py
 apps/api/tests/test_health_settings.py
 apps/api/tests/test_inventory_contracts.py
 apps/api/tests/test_investigation_contracts.py
@@ -374,6 +379,7 @@ docs/91-compile-input-provenance-and-retention.md
 docs/92-compiler-header-attribution.md
 docs/93-generated-input-component-catalog.md
 docs/94-reviewed-runtime-input-sbom.md
+docs/95-selected-metadata-csv-api.md
 docs/adr/ADR-0001-agentless-network-monitoring.md
 docs/adr/ADR-0002-zeek-passive-metadata.md
 docs/adr/ADR-0003-modular-monolith-stack.md
@@ -410,6 +416,7 @@ docs/adr/ADR-0033-user-administration-review-and-self-access.md
 docs/adr/ADR-0034-bounded-local-audit-verification.md
 docs/adr/ADR-0035-workspace-label-settings-and-boundaries.md
 docs/adr/ADR-0036-independent-worker-head-locks.md
+docs/adr/ADR-0037-selected-metadata-csv.md
 docs/implementation-state.md
 docs/traceability-matrix.md
 infra/compose/compose.yaml
@@ -595,6 +602,7 @@ tests/integration/test_demo_seed.py
 tests/integration/test_detection_worker.py
 tests/integration/test_event_reads.py
 tests/integration/test_event_snapshots.py
+tests/integration/test_exports.py
 tests/integration/test_failure_windows.py
 tests/integration/test_forwarder.py
 tests/integration/test_forwarder_storage.py

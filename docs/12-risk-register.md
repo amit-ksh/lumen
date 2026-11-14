@@ -504,3 +504,21 @@ disclosures/dialogs, keyboard consent and mobile action visibility are checked;
 finite synthetic tests do not establish clinical safety or independent assurance.
 MG-061's separately reproduced pre-route mutation wait remains a release gate
 until its correction and full affected regression are accepted.
+
+
+## R-030: CSV copies outside the application (open)
+
+Selected metadata exports retain network addresses and investigation summaries,
+which remain sensitive even in the synthetic lab. Tenant/object authorization,
+small explicit selections, bounded content and minimized transactional preparation
+audit reduce exposure under [ADR-0037](adr/ADR-0037-selected-metadata-csv.md).
+No export file is stored server-side. Browser delivery/selection acceptance is
+still pending; preparation does not prove receipt or deletion of a local copy.
+
+Quote-all CSV, doubled quotes and an apostrophe before every recorded value
+preserve literal text on initial import. External tools may remove markers or
+reinterpret cells after editing/resaving. No universal spreadsheet formula-safety
+claim or control over copied files is made. Keep explicit synthetic labels and
+communicate local-copy handling in the download UI; test hostile cells, Unicode,
+newlines, tenant/role/size/rate failures and audit rollback. Reassess before any
+approved non-synthetic scope. This risk does not authorize production data.

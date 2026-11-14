@@ -238,3 +238,14 @@ Optional event origin/responder port filters include zero and preserve exact
 previous event cursor contexts when absent. All-role approved summaries do not
 grant viewer access to full normalized metadata. Pages are bounded live reads,
 not a repeatable snapshot or proof of measured coverage/capacity.
+
+## Selected CSV contract
+
+[ADR-0037](adr/ADR-0037-selected-metadata-csv.md) adds a closed selected events/
+incidents request and ephemeral typed CSV receipt; exact fields, caps, columns
+and audit behavior are documented in [checkpoint95](95-selected-metadata-csv-api.md).
+Resource/kind disambiguates incident UUID namespaces, explicit selection order is
+preserved, and all rows carry synthetic_lab provenance. Export audit facts add
+only resource/count/column version and selection/content hashes. Existing audit
+storage, wire replies and hash encoding remain unchanged for historical records.
+No database migration, durable export object or additional collection is added.

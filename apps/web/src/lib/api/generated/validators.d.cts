@@ -185,6 +185,12 @@ export function request_event_detail_api_v1_events__event_id__get(
 export function response_event_detail_api_v1_events__event_id__get(
   value: unknown,
 ): boolean;
+export function request_prepare_export_api_v1_exports_post(
+  value: unknown,
+): boolean;
+export function response_prepare_export_api_v1_exports_post(
+  value: unknown,
+): boolean;
 export function request_incidents_api_v1_incidents_get(value: unknown): boolean;
 export function response_incidents_api_v1_incidents_get(
   value: unknown,

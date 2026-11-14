@@ -1,5 +1,14 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint95](95-selected-metadata-csv-api.md) retains exact operation coverage
+when adding the CSV API: both export resources and export audit reads now supply
+150 real request/response wire samples. Focused contract/client/quality/build
+gates pass; all 1,317 selected functional cases pass across two source-bound
+segments after retained timeout/wire/scheduling failures. Both corrected test
+files were fully rerun, and a disabled-deadline control still fails. Standard
+JUnit reconciles one missing console result without changing test outcomes. Browser download,
+capacity, remote CI and independent release are not inferred from this evidence.
+
 [Checkpoint94](94-reviewed-runtime-input-sbom.md) adds 14 normally discovered SBOM cases; all 93
 related cases, lint/format/types and 13 actual local checks pass. Actual artifact
 validation uses four unmodified official schemas, installed strict ASCII-compatible

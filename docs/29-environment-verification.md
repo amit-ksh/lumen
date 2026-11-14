@@ -1,5 +1,11 @@
 # Developer environment and verification
 
+[Checkpoint95](95-selected-metadata-csv-api.md) reuses pinned dependencies and
+the existing isolated test Compose database. Thirteen initial and final local doctor checks pass. No developer DB reset, migration, reseed, private-file change or runtime
+activation occurs. The long-lived local API has not been reloaded for the new
+route; real ASGI/PostgreSQL tests cover its server contract. All 1,317 selected functional cases pass across recorded segments. UI delivery
+remains pending; completed test jobs are terminal.
+
 [Checkpoint94](94-reviewed-runtime-input-sbom.md) verifies the local SBOM command and unchanged
 scanner/compiler inputs without installing dependencies or changing services.
 All 93 scoped tests and 13 actual readiness checks pass. Schema red/green and

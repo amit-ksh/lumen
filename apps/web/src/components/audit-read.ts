@@ -50,7 +50,10 @@ export function checkedAuditRecord(
   if (
     row.tenant_id !== tenant ||
     (id !== undefined && row.id !== id) ||
-    (row.actor_type === "user") !== (row.actor_id !== null)
+    (row.actor_type === "user") !== (row.actor_id !== null) ||
+    (row.action === "export.prepared") !== "export" in row.metadata ||
+    (row.action === "export.prepared") !==
+      (row.resource_type === "metadata_export")
   )
     reject();
   sequence(row.sequence, BigInt(1));

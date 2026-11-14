@@ -1,6 +1,7 @@
 """A user's protected mutation must not wait indefinitely before reaching its route."""
 
 from concurrent.futures import ThreadPoolExecutor, TimeoutError
+from threading import Event
 from time import monotonic
 
 import pytest
@@ -9,7 +10,7 @@ from mediguard_api.audit.service import verify_chain
 from mediguard_api.auth.models import BrowserSession, User
 from mediguard_api.db import transaction
 from mediguard_api.workspace.models import WorkspaceSettings
-from sqlalchemy import select
+from sqlalchemy import event, select
 
 from tests.integration.auth_support import AuthEnvironment, mutation_headers, signin
 
@@ -51,13 +52,31 @@ def test_mutation_authorization_lock_timeout_precedes_route_and_preserves_state(
                     User.tenant_id == env.scope.tenant_id, User.id == env.ids["admin"]
                 )
             assert holder.scalar(statement.with_for_update()) is not None
-            started = monotonic()
-            pending = pool.submit(submit)
+            attempted = Event()
+            started = None
+            table = {"head": AuditHead, "session": BrowserSession, "user": User}[
+                resource
+            ].__tablename__
+
+            def mark_attempt(_connection, _cursor, sql, _parameters, _context, _many):
+                nonlocal started
+                if started is None and f"FROM {table} " in sql.replace("\n", " "):
+                    started = monotonic()
+                    attempted.set()
+
+            # Measure the contended SQL, not worker startup on a loaded host.
+            event.listen(env.engine, "before_cursor_execute", mark_attempt)
             try:
-                response = pending.result(timeout=2.25)
-                elapsed = monotonic() - started
-            except TimeoutError:
-                response, elapsed = None, monotonic() - started
+                pending = pool.submit(submit)
+                assert attempted.wait(timeout=10), "Mutation did not attempt the held authority row"
+                assert started is not None
+                try:
+                    response = pending.result(timeout=2.25)
+                    elapsed = monotonic() - started
+                except TimeoutError:
+                    response, elapsed = None, monotonic() - started
+            finally:
+                event.remove(env.engine, "before_cursor_execute", mark_attempt)
         if response is None:
             response = pending.result(timeout=5)
     assert response.status_code == 503, (

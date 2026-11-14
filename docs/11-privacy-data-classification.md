@@ -83,3 +83,15 @@ metadata excludes note bodies and raw requests. No new external request,
 provider key or AI egress is added; repository-specific credential and enablement
 gates still apply. Immutable human records/receipts require the retained MG-066
 entity-specific retention, evidence pinning and deletion design before release.
+
+## Selected CSV copies
+
+[Checkpoint95](95-selected-metadata-csv-api.md) exposes only selected approved
+event/incident summary columns to analysts/admins in the authenticated tenant.
+CSV still contains sensitive operational metadata, despite synthetic_lab labels.
+No file/job is retained server-side, and audit stores only minimized hashes/counts
+with actor/request provenance. A prepared receipt does not prove delivery or
+local deletion. Browser delivery remains pending. [R-030](12-risk-register.md)
+tracks copied-file handling and external spreadsheet reinterpretation. This flow
+does not authorize PHI, production captures, external AI egress or a future
+non-synthetic deployment; existing privacy/retention/release gates still apply.

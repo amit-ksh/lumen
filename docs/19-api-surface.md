@@ -2,7 +2,7 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 70 current operations are classified; the browser transport contains the 61 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 71 current operations are classified; the browser transport contains the 62 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
 
 ## Authentication
 
@@ -229,3 +229,27 @@ spelling, role/tenant/time/owner semantics and migration 0017 remain unchanged.
 The original MG-090/MG-094 backend gaps are implemented incrementally: reviewed source registration, user/session lifecycle, mappings/archive, human incident lifecycle, baseline publication and selected audit reads exist. Closed workspace-settings APIs are added in checkpoint60, with actual acceptance recorded in state. Sensor, user and audit workspaces are locally verified under checkpoints56/57/59. Remaining Settings UI and complete native/release gates are tracked in the current state ledger. Preserve optimistic concurrency, reasoned mutations and no-store one-time-token responses. Audit verification is read-only. Ingestion retains ADR-0009 indexed transactional outcomes; generated OpenAPI is the current exact route contract.
 
 Every endpoint declares role and tenant scope. IDs are opaque; user-supplied IDs never confer access. Lists are paginated/capped. Mutations validate state transitions and write audit in same transaction where feasible. Ingestion response reports accepted/duplicate/rejected counts without echoing secrets/raw sensitive request. Use request IDs and safe error codes.
+
+## Selected metadata CSV preparation
+
+`POST /api/v1/exports` accepts analyst/admin cookie sessions with current Origin/
+CSRF authority. [ADR-0037](adr/ADR-0037-selected-metadata-csv.md) defines selected
+`events` or `incidents`, 1-100 unique `(kind,id)` keys, strict closed input and no
+query parameters. Incident kinds are network, sensor and manual; event selections
+use event only. Foreign/missing records produce one generic 404 with no partial
+output. One tenant-scoped SQL statement snapshots each selected resource.
+
+The typed JSON receipt contains the exact selection, export UUID/server time,
+column version, fixed CSV filename/media type, row/byte counts, UTF8 CSV and SHA256.
+Every receipt and row states `synthetic_lab`. Bodies cap at 16 KiB before parsing,
+CSV at 128 KiB without truncation; budgets are 10/user and 100/tenant per minute,
+with a three-second SQL deadline. Quote-all/apostrophe-prefixed literal text,
+UTF8 BOM and CRLF preserve cells and leading zeros. Editing/resaving external
+spreadsheets can change interpretation; no universal formula safety is claimed.
+
+A minimized `export.prepared` audit under `metadata_export` commits before content
+returns. It stores counts/resource/column version and selection/content hashes,
+never selected IDs or CSV content. Existing audit rows/replies/hash bytes remain
+unchanged; export rows alone require the additive export metadata leaf. Preparation
+is not proof of download, and explicit retries can create another audit record.
+Browser selection/download acceptance remains separate work under FR-023/MG-082.

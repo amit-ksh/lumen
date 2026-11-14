@@ -239,6 +239,13 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  prepare_export_api_v1_exports_post: {
+    path: "/api/v1/exports",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
   incidents_api_v1_incidents_get: {
     path: "/api/v1/incidents",
     method: "GET",
@@ -624,6 +631,11 @@ export interface Inputs {
       operations["event_detail_api_v1_events__event_id__get"]["parameters"]["path"]
     >;
   };
+  prepare_export_api_v1_exports_post: {
+    body: NonNullable<
+      operations["prepare_export_api_v1_exports_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   incidents_api_v1_incidents_get: {
     query?: NonNullable<
       operations["incidents_api_v1_incidents_get"]["parameters"]["query"]
@@ -844,6 +856,7 @@ export interface Outputs {
   observed_peers_api_v1_devices__device_id__peers_get: operations["observed_peers_api_v1_devices__device_id__peers_get"]["responses"][200]["content"]["application/json"];
   events_api_v1_events_get: operations["events_api_v1_events_get"]["responses"][200]["content"]["application/json"];
   event_detail_api_v1_events__event_id__get: operations["event_detail_api_v1_events__event_id__get"]["responses"][200]["content"]["application/json"];
+  prepare_export_api_v1_exports_post: operations["prepare_export_api_v1_exports_post"]["responses"][200]["content"]["application/json"];
   incidents_api_v1_incidents_get: operations["incidents_api_v1_incidents_get"]["responses"][200]["content"]["application/json"];
   create_incident_api_v1_incidents_post: operations["create_incident_api_v1_incidents_post"]["responses"][200]["content"]["application/json"];
   incident_detail_api_v1_incidents__incident_id__get: operations["incident_detail_api_v1_incidents__incident_id__get"]["responses"][200]["content"]["application/json"];

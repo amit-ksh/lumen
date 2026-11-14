@@ -1,5 +1,10 @@
 # 22 — Implementation Issue Backlog
 
+FR-023/MG-082 server preparation is implemented under
+[Checkpoint95](95-selected-metadata-csv-api.md) and ADR-0037; all 1,317 selected functional cases pass across recorded segments. Real browser selection/download acceptance is next,
+so MG-082 remains open. MG-097 saved filters and richer notes are separately
+retained. CP9 advisory/independent review and all other P1/P2 work remain open.
+
 MG-107/064/065: [Checkpoint94](94-reviewed-runtime-input-sbom.md) emits the evidence-bound CycloneDX
 artifact with all 102 original components/12 findings plus 39 observed build-input
 components/25 nested files. Official-schema and real CLI tamper controls pass.

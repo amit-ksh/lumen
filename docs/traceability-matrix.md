@@ -1,5 +1,12 @@
 # Traceability Matrix
 
+[Checkpoint95](95-selected-metadata-csv-api.md) maps FR-023/MG-082, FR-018/019,
+NFR-002/003/006/012 and R-030 to ADR-0037, the selected metadata export endpoint,
+strict generated contracts, all-or-nothing tenant reads, literal CSV cells and
+transactional minimized audit. All 1,317 selected functional cases pass across recorded segments;
+real selection/download UI acceptance remains required. No retained requirement
+or external release gate is removed.
+
 [Checkpoint94](94-reviewed-runtime-input-sbom.md) extends MG-107/064/065, ADR-0020 and R-029 with
 reviewed-input CycloneDX output, full original finding preservation, exact OCI
 index/config/platform/layer bindings, official-schema red/green and CLI tamper

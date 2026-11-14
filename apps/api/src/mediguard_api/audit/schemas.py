@@ -5,7 +5,7 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from mediguard_api.audit.service import AuditAction, AuditMetadata, ResourceType
+from mediguard_api.audit.service import AuditAction, AuditMetadataBase, ExportAudit, ResourceType
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.events.schemas import Cursor, EventQuery
 
@@ -51,9 +51,13 @@ class AuditView(BaseModel):
     )
 
 
-class AuditMetadataView(AuditMetadata):
+class AuditMetadataView(AuditMetadataBase):
     # Responses carry every minimized fact; defaults cannot make wire fields optional.
     model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+
+class ExportAuditMetadataView(AuditMetadataView):
+    export: ExportAudit
 
 
 class AuditEventView(AuditView):
@@ -68,7 +72,7 @@ class AuditEventView(AuditView):
     resource_id: UUID
     occurred_at: AwareDatetime
     request_id: UUID
-    metadata: AuditMetadataView
+    metadata: AuditMetadataView | ExportAuditMetadataView
     previous_hash: Hash
     entry_hash: Hash
 

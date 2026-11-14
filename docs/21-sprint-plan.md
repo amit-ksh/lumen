@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint95](95-selected-metadata-csv-api.md) develops Sprint 8 FR-023/MG-082
+CSV preparation: bounded tenant selections, literal-text files and minimized
+transactional audit. All 1,317 selected functional cases pass across the recorded segments. Browser
+selection/download, saved filters/notes, every other retained feature and Sprint 6
+release gates remain; no whole sprint closes from the server increment.
+
 [Checkpoint94](94-reviewed-runtime-input-sbom.md) advances Sprint 6 MG-107/064/065 with a maintained
 SBOM enrichment command and actual schema/image/input controls. All 93 related
 cases pass. The artifact retains 12 findings and incomplete composition; no

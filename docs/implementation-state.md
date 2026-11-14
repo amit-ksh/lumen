@@ -1,5 +1,65 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint95: selected metadata CSV preparation API
+
+FR-023/MG-082 server contract is locally verified under
+[ADR-0037](adr/ADR-0037-selected-metadata-csv.md) and
+[checkpoint95](95-selected-metadata-csv-api.md). Browser selection/download is
+unfinished; backend acceptance closes no whole issue, sprint, CP9/CP10 or goal.
+Base commit is 1904458; this checkpoint is recorded by its own Git commit.
+
+POST /api/v1/exports prepares 1-100 selected owned event/incident summary rows for
+analyst/admin sessions. Strict Origin/CSRF, closed 16 KiB input, 128 KiB UTF8 CSV,
+no partial/truncated output, literal-text cells, synthetic_lab labels and dedicated
+budgets apply. One statement snapshots each selection; minimized export.prepared
+audit commits before content returns. Historical audit storage/replies/hash bytes
+stay compatible. No migration, dependency, private-file or developer DB reset.
+All 71 operations / 62 browser operations are classified and regenerated.
+
+Actual functional coverage: 1,317 unique selected cases, comprising 943 unchanged
+passes from the archived first segment and 374 passes in 699.11 seconds from the
+remaining run. Both changed test files were fully rerun. This is segmented
+coverage, not a passing uninterrupted full-suite run. Core/source hashes and
+exact selected IDs bind the segments; four separate capacity cases were deselected.
+Proof: artifacts/checkpoint95-functional-coverage-proof.json and its coverage
+plan/JUnit receipt. All owned test jobs are terminal; marker status is passed.
+Do not relaunch a completed job from its old session ID.
+
+Retained failures: the initial 1800-second observation deadline; then the exact
+wire gate's missing new-operation sample (599 passes before failure); then a
+pre-existing deadline-test scheduling race (977 passes before failure). Wire
+coverage now validates 150 real request/response samples, including both export
+resources and export audit list/detail. A pinned three-second worker delay
+reproduced premature holder release. The corrected test measures the same <2s
+bound at actual authorization SQL, preserving 503/rollback/chain assertions.
+All six cases pass normally and delayed; disabling the real SQL lock timeout
+still makes the test fail. Production deadline/auth code is unchanged. Stable
+forwarder case IDs retain randomized synthetic values without putting them in
+case names. One console-result parser missed a prefixed result; standard JUnit
+confirmed all 374 passes, with no failed/errored/skipped case. Failed driver
+receipts remain archived; no test result was rewritten into a pass.
+
+All 32 focused contract cases and 247 client cases pass. Workspace Ruff/format,
+strict mypy (137 source files), API drift, frontend types/lint and production build
+pass; both corrected test files separately pass Ruff/format. All 13 final actual
+doctor/tool/API/schema/web checks pass. Quality, deadline red/green/negative,
+final-doctor, secret/handoff and staged receipts are artifacts/checkpoint95-*.
+No full browser, capacity, fresh dependency/container scan, remote CI or independent
+release acceptance is inferred. Existing lock/image findings remain unwaived.
+
+Next ready: FR-023/MG-082 real light Hugeicons selection/download UI with exact
+receipt/hash checks, current-page/filter scope, session/unmount cancellation,
+local-copy notice, export audit details and native browser/accessibility acceptance.
+Reload only the proven owned API before using the new route: the long-lived
+local API was not restarted by this backend increment. Final doctor readiness
+does not claim that process has loaded the new operation. Then MG-097 saved
+filters/richer notes and every retained roadmap feature remain. R-030 is open for
+external copies and spreadsheet editing/resaving; no universal formula guarantee.
+MG-107/064/065 SBOM/advisories/retained inputs, fresh-machine/independent release,
+provider/capture and every P1/P2 gate remain. External AI stays disabled; no
+OpenAI credential from another repository/global location is used. The existing
+four-hour same-chat continuation automation remains active; it cannot reset limits.
+
 ## Completed checkpoint: reviewed runtime/input CycloneDX SBOM
 
 [Checkpoint94](94-reviewed-runtime-input-sbom.md), after 9fc7004, adds maintained

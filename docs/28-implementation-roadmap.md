@@ -1,5 +1,12 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint95](95-selected-metadata-csv-api.md) implements the retained FR-023/
+MG-082 server CSV contract with all 1,317 selected functional cases passing across
+recorded segments. This is
+independent application development, not a waiver of CP9 release dependencies.
+Browser selection/download, MG-097 saved filters/richer notes and every retained
+P1/P2 commitment remain; backend completion alone closes no whole issue or tier.
+
 [Checkpoint94](94-reviewed-runtime-input-sbom.md) supplies maintained, schema-valid runtime/input
 SBOM output with exact image/evidence bindings and all findings retained. Full
 transitive advisory/unknown-version work, retained inputs and independent/fresh-

@@ -33,7 +33,12 @@ def deadline(context: AuthContext) -> None:
 
 
 def view(row: AuditEvent) -> AuditEventView:
-    if set(row.details) != {"outcome", "fields_changed", "reason_code"}:
+    expected = {"outcome", "fields_changed", "reason_code"}
+    if row.action == "export.prepared":
+        expected.add("export")
+    if set(row.details) != expected or (row.action == "export.prepared") != (
+        row.resource_type == "metadata_export"
+    ):
         raise ApiError(503, "audit_unavailable", "Audit record is unavailable")
     try:
         return AuditEventView.model_validate(

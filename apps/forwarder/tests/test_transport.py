@@ -138,6 +138,7 @@ def test_long_retry_after_halts_instead_of_retrying_early():
         "https://server.invalid?secret=bad",
         "file:///private",
     ],
+    ids=["remote-http", "embedded-credentials", "path", "query", "file-scheme"],
 )
 def test_unsafe_origins_are_rejected_before_credentials_can_be_sent(url):
     with pytest.raises(ForwarderError, match="invalid_origin"):

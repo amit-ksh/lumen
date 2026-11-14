@@ -100,3 +100,18 @@ record the completed local MG-067 rehearsal, then MG-031/093/099 measured repeat
 synthetic workload and retained release/P1/P2 acceptance. Zero-error assurance,
 production readiness, independent security review and externally gated work are
 not inferred from these local tests.
+
+
+## Checkpoint95 regression-harness synchronization
+
+[Checkpoint95](95-selected-metadata-csv-api.md) exposed a test scheduling race
+under the full functional workload. The original test could release its holder
+on a submission-time timeout before a delayed request attempted the row. A
+pinned three-second startup delay reproduced that HTTP200 failure. The corrected
+test starts the unchanged <2s assertion at the actual contended SQL attempt,
+retaining expected HTTP503, unchanged settings/audit and valid chain checks.
+All six cases pass normally and with the delay. Disabling the real one-second
+SQL lock deadline on the isolated test connection still makes the corrected
+test fail with HTTP200. Production authorization/deadline code and the original
+native evidence remain unchanged. This distinguishes scheduler startup from SQL
+lock wait; it does not promise a universal two-second request latency under load.

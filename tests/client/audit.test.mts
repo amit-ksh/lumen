@@ -200,3 +200,26 @@ for (const change of [
     invalid(() => checkedAuditVerification(verified(change), id, 10000));
   });
 }
+
+test("export audit facts agree with their action and resource without weakening existing checks", () => {
+  const row = record({
+    action: "export.prepared",
+    resource_type: "metadata_export",
+    metadata: {
+      ...record().metadata,
+      export: {
+        resource: "events",
+        record_count: 1,
+        columns_version: 1,
+        content_sha256: "a".repeat(64),
+        selection_sha256: "b".repeat(64),
+      },
+    },
+  });
+  assert.equal(checkedAuditRecord(row, id), row);
+  invalid(() => checkedAuditRecord({ ...row, action: "tenant.created" }, id));
+  invalid(() => checkedAuditRecord({ ...row, resource_type: "tenant" }, id));
+  invalid(() =>
+    checkedAuditRecord({ ...row, metadata: record().metadata }, id),
+  );
+});

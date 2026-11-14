@@ -482,6 +482,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/exports": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Prepare Export */
+    post: operations["prepare_export_api_v1_exports_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/incidents": {
     parameters: {
       query?: never;
@@ -1158,7 +1175,8 @@ export interface components {
         | "incident.reopened"
         | "incident.assigned"
         | "audit.verified"
-        | "settings.updated";
+        | "settings.updated"
+        | "export.prepared";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1178,7 +1196,10 @@ export interface components {
        * Format: uuid
        */
       id: string;
-      metadata: components["schemas"]["AuditMetadataView"];
+      /** Metadata */
+      metadata:
+        | components["schemas"]["AuditMetadataView"]
+        | components["schemas"]["ExportAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -1219,7 +1240,8 @@ export interface components {
         | "manual_incident"
         | "alert"
         | "audit"
-        | "workspace_settings";
+        | "workspace_settings"
+        | "metadata_export";
       /** Sequence */
       sequence: string;
       /**
@@ -2099,6 +2121,129 @@ export interface components {
       next_cursor: string | null;
       /** Total Matches */
       total_matches: number;
+    };
+    /** ExportAudit */
+    ExportAudit: {
+      /**
+       * Columns Version
+       * @constant
+       */
+      columns_version: 1;
+      /** Content Sha256 */
+      content_sha256: string;
+      /** Record Count */
+      record_count: number;
+      /**
+       * Resource
+       * @enum {string}
+       */
+      resource: "events" | "incidents";
+      /** Selection Sha256 */
+      selection_sha256: string;
+    };
+    /** ExportAuditMetadataView */
+    ExportAuditMetadataView: {
+      export: components["schemas"]["ExportAudit"];
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule";
+    };
+    /** ExportFile */
+    ExportFile: {
+      /** Byte Length */
+      byte_length: number;
+      /**
+       * Columns Version
+       * @default 1
+       * @constant
+       */
+      columns_version: 1;
+      /** Content Sha256 */
+      content_sha256: string;
+      /** Csv Content */
+      csv_content: string;
+      /**
+       * Data Scope
+       * @default synthetic_lab
+       * @constant
+       */
+      data_scope: "synthetic_lab";
+      /**
+       * Export Id
+       * Format: uuid
+       */
+      export_id: string;
+      /**
+       * Filename
+       * @enum {string}
+       */
+      filename: "mediguard-events.csv" | "mediguard-incidents.csv";
+      /**
+       * Media Type
+       * @default text/csv;charset=utf-8
+       * @constant
+       */
+      media_type: "text/csv;charset=utf-8";
+      /**
+       * Prepared At
+       * Format: date-time
+       */
+      prepared_at: string;
+      /** Records */
+      records: components["schemas"]["ExportRecord"][];
+      /**
+       * Resource
+       * @enum {string}
+       */
+      resource: "events" | "incidents";
+      /** Row Count */
+      row_count: number;
+    };
+    /** ExportRecord */
+    ExportRecord: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "event" | "network" | "sensor" | "manual";
+    };
+    /** ExportSelection */
+    ExportSelection: {
+      /** Records */
+      records: components["schemas"]["ExportRecord"][];
+      /**
+       * Resource
+       * @enum {string}
+       */
+      resource: "events" | "incidents";
     };
     /** FailureSnapshotPage */
     FailureSnapshotPage: {
@@ -4523,6 +4668,7 @@ export interface operations {
               | "incident.assigned"
               | "audit.verified"
               | "settings.updated"
+              | "export.prepared"
             )
           | null;
         resource_type?:
@@ -4546,6 +4692,7 @@ export interface operations {
               | "alert"
               | "audit"
               | "workspace_settings"
+              | "metadata_export"
             )
           | null;
         resource_id?: string | null;
@@ -7760,6 +7907,120 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EventDetail"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  prepare_export_api_v1_exports_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ExportSelection"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ExportFile"];
         };
       };
       /** @description Bad Request */

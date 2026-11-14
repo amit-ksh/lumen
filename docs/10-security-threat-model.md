@@ -69,3 +69,14 @@ Before demo: threat review, dependency scan, auth/tenant tests, input-size tests
 [Client evidence](38-browser-contract-and-client.md) adds TH-003/005/007/014/015 controls at the browser boundary: reviewed generated operation eligibility, encoded relative paths, cookie/CSRF transport, closed runtime records, safe bounded JSON/errors, session-generation race rejection and no retry after uncertain mutation outcome. Synthetic native-browser tests verify HttpOnly cookies, Origin/CSRF, real gzip and standalone validators under strict CSP. These do not prove deployed application CSP or real browser workflow authorization. Server checks remain mandatory; eventual query/session providers must clear already-returned resource state when identity changes.
 
 [Live workspace evidence](39-live-inventory-workspace.md) now exercises TH-003/005/007/014/015 in actual session/inventory flows: per-identity/epoch queries, hidden and cleared data before transitions, rejected late responses, current 401, no stored secrets/resources, cross-tab invalidation, role-aware admin forms and safe untrusted names. Real PostgreSQL response-loss and version-conflict tests require explicit reconciliation. Native dialog focus and mobile containment fixes preserve usable security/error flows. This extends current-resource evidence; it does not replace server tenant checks, future-resource testing, deployed headers/TLS/proxy or independent review.
+
+[Checkpoint95](95-selected-metadata-csv-api.md) extends TH-003/005/007/008/011/014/015
+controls to selected CSV preparation: strict closed/capped input, current
+analyst/admin cookie/Origin/CSRF authority, tenant-bound all-or-nothing SQL,
+dedicated budgets, bounded literal-text CSV and minimized transactional audit.
+No partial output or prepared fact survives selection/audit failure. The strict
+wire gate covers the new operation and additive export audit projection.
+[R-030](12-risk-register.md) remains open for external file copies and spreadsheet
+editing/resaving; preparation is not delivery and initial text markers are no
+universal downstream formula guarantee. All selected functional cases pass across recorded segments. Browser download
+acceptance remains required; server checks never depend on browser eligibility.

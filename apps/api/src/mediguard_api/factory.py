@@ -23,6 +23,7 @@ from mediguard_api.baselines.router import router as baselines_router
 from mediguard_api.db import MIGRATION_HEAD, database_engine
 from mediguard_api.errors import ApiError, error_response
 from mediguard_api.events.router import router as events_router
+from mediguard_api.exports.router import router as exports_router
 from mediguard_api.http_boundary import ApiBoundary
 from mediguard_api.ingestion.router import router as ingestion_router
 from mediguard_api.inventory.router import router as inventory_router
@@ -148,6 +149,7 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         sources_router,
         ingestion_router,
         events_router,
+        exports_router,
         investigations_router,
         workflow_router,
         monitoring_router,

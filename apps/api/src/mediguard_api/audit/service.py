@@ -52,6 +52,7 @@ AuditAction = Literal[
     "incident.assigned",
     "audit.verified",
     "settings.updated",
+    "export.prepared",
 ]
 ResourceType = Literal[
     "tenant",
@@ -73,11 +74,21 @@ ResourceType = Literal[
     "alert",
     "audit",
     "workspace_settings",
+    "metadata_export",
 ]
 
 
-class AuditMetadata(BaseModel):
-    """Field names and reason codes only; never note bodies, secrets or original request rows."""
+class ExportAudit(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
+    resource: Literal["events", "incidents"]
+    record_count: int = Field(ge=1, le=100, strict=True)
+    selection_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]{64}$")
+    content_sha256: str = Field(min_length=64, max_length=64, pattern=r"^[a-f0-9]{64}$")
+    columns_version: Literal[1]
+
+
+class AuditMetadataBase(BaseModel):
+    """Minimized facts only; never content, secrets or original request rows."""
 
     model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
     outcome: Literal["success", "denied"] = "success"
@@ -93,6 +104,10 @@ class AuditMetadata(BaseModel):
         "access_changed",
         "deterministic_rule",
     ] = "user_requested"
+
+
+class AuditMetadata(AuditMetadataBase):
+    export: ExportAudit | None = None
 
 
 class AuditActor(BaseModel):
@@ -154,6 +169,11 @@ def append_audit(
     request_id: UUID,
     metadata: AuditMetadata | None = None,
 ) -> AuditEvent:
+    has_export = metadata is not None and metadata.export is not None
+    if (action == "export.prepared") != has_export or (action == "export.prepared") != (
+        resource_type == "metadata_export"
+    ):
+        raise ValueError("Export audit action, resource and metadata must agree")
     if not session.in_transaction():
         raise RuntimeError("Audit append requires the caller's domain transaction")
     head = session.scalar(
@@ -176,7 +196,7 @@ def append_audit(
         resource_id=resource_id,
         occurred_at=datetime.now(UTC),
         request_id=request_id,
-        details=(metadata or AuditMetadata()).model_dump(mode="json"),
+        details=(metadata or AuditMetadata()).model_dump(mode="json", exclude_none=True),
         previous_hash=head.last_hash,
     )
     event.entry_hash = hash_entry(event)

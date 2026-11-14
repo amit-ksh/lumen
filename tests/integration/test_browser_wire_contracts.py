@@ -251,6 +251,22 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert ingested.status_code == 200 and ingested.json()["accepted_count"] == 1
     event_page = call("GET", "/api/v1/events", query={"limit": 1})
     call("GET", "/api/v1/events/{event_id}", path={"event_id": event_page["items"][0]["id"]})
+    exported = call(
+        "POST",
+        "/api/v1/exports",
+        body={
+            "resource": "events",
+            "records": [{"kind": "event", "id": event_page["items"][0]["id"]}],
+        },
+    )
+    export_audit = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={"action": "export.prepared", "resource_id": exported["export_id"]},
+    )
+    call(
+        "GET", "/api/v1/audit-events/{event_id}", path={"event_id": export_audit["items"][0]["id"]}
+    )
     wire_sensor = SensorEnvironment(env.auth, info, segment, issued["sensor"], issued["token"])
     failure_source = window_prepare(wire_sensor)
     accept(wire_sensor, failure_source, records("failures"))
@@ -296,6 +312,14 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         },
     )
     manual_path = {"incident_id": manual["incident_id"]}
+    call(
+        "POST",
+        "/api/v1/exports",
+        body={
+            "resource": "incidents",
+            "records": [{"kind": "manual", "id": manual["incident_id"]}],
+        },
+    )
     version = manual["resulting_version"]
     call(
         "POST",
@@ -450,8 +474,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     }
     assert seen == expected
     sample_count = len(rows)
-    if sample_count != 142:
-        raise AssertionError(f"Expected 142 wire samples, received {sample_count}")
+    if sample_count != 150:
+        raise AssertionError(f"Expected 150 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -465,4 +489,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 142" in result.stdout
+    assert "wire_contracts_validated: 150" in result.stdout
