@@ -32,7 +32,7 @@ class TypedPageQuery(PageQuery):
     kind: Kind
 
 
-class SearchQuery(PageQuery):
+class SearchFilters(RequestContract):
     kind: IncidentKind | None = None
     rule_id: Rule | None = None
     severity: Literal["low", "medium"] | None = None
@@ -47,18 +47,30 @@ class SearchQuery(PageQuery):
         return EventQuery.utc(value)
 
     @model_validator(mode="after")
-    def interval(self) -> "SearchQuery":
+    def interval(self) -> "SearchFilters":
         if self.created_from and self.created_until and self.created_from >= self.created_until:
             raise ValueError("Time interval must be nonempty")
         return self
 
 
-class InvestigationQuery(SearchQuery):
+class SearchQuery(SearchFilters, PageQuery):
+    pass
+
+
+class AlertFilters(SearchFilters):
     kind: Kind | None = None
 
 
-class IncidentQuery(SearchQuery):
+class IncidentFilters(SearchFilters):
     status: Status | None = None
+
+
+class InvestigationQuery(AlertFilters, PageQuery):
+    pass
+
+
+class IncidentQuery(IncidentFilters, PageQuery):
+    pass
 
 
 class View(BaseModel):

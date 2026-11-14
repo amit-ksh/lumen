@@ -46,6 +46,7 @@ from mediguard_api.investigations.models import (  # noqa: F401
     ManualIncident,
     ManualIncidentAlert,
 )
+from mediguard_api.saved_filters.models import SavedFilter  # noqa: F401
 from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat  # noqa: F401
 from mediguard_api.settings import get_settings
 from mediguard_api.sources.models import SourceCompletion, SourceSession  # noqa: F401

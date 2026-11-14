@@ -1,5 +1,7 @@
 # 06 — Data Contracts
 
+[Checkpoint97](97-private-saved-filter-api.md) adds the private saved-filter contract under ADR-0038: closed typed resource predicates, current tenant/owner authority, bounded versioned CRUD and minimized transactional audit. Generated contracts now classify 76 total/67 browser operations. Final domain/foundation106 and native application200 pass; saved-filter UI acceptance remains next.
+
 These are conceptual contracts to implement as Pydantic schemas, SQL constraints, OpenAPI schemas and frontend types. Keep field names/enums synchronized; do not expose ORM objects directly.
 
 Workspace preferences under [ADR-0035](adr/ADR-0035-workspace-label-settings-and-boundaries.md)

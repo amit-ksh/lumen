@@ -337,6 +337,41 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  saved_filters_api_v1_saved_filters_get: {
+    path: "/api/v1/saved-filters",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  create_saved_filter_api_v1_saved_filters_post: {
+    path: "/api/v1/saved-filters",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 201,
+  },
+  delete_saved_filter_api_v1_saved_filters__filter_id__delete: {
+    path: "/api/v1/saved-filters/{filter_id}",
+    method: "DELETE",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  saved_filter_api_v1_saved_filters__filter_id__get: {
+    path: "/api/v1/saved-filters/{filter_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_saved_filter_api_v1_saved_filters__filter_id__patch: {
+    path: "/api/v1/saved-filters/{filter_id}",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
   sensors_api_v1_sensors_get: {
     path: "/api/v1/sensors",
     method: "GET",
@@ -746,6 +781,37 @@ export interface Inputs {
       operations["investigation_assignees_api_v1_investigation_assignees_get"]["parameters"]["query"]
     >;
   };
+  saved_filters_api_v1_saved_filters_get: {
+    query: NonNullable<
+      operations["saved_filters_api_v1_saved_filters_get"]["parameters"]["query"]
+    >;
+  };
+  create_saved_filter_api_v1_saved_filters_post: {
+    body: NonNullable<
+      operations["create_saved_filter_api_v1_saved_filters_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  delete_saved_filter_api_v1_saved_filters__filter_id__delete: {
+    path: NonNullable<
+      operations["delete_saved_filter_api_v1_saved_filters__filter_id__delete"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["delete_saved_filter_api_v1_saved_filters__filter_id__delete"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  saved_filter_api_v1_saved_filters__filter_id__get: {
+    path: NonNullable<
+      operations["saved_filter_api_v1_saved_filters__filter_id__get"]["parameters"]["path"]
+    >;
+  };
+  update_saved_filter_api_v1_saved_filters__filter_id__patch: {
+    path: NonNullable<
+      operations["update_saved_filter_api_v1_saved_filters__filter_id__patch"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["update_saved_filter_api_v1_saved_filters__filter_id__patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
   sensors_api_v1_sensors_get: {
     query?: NonNullable<
       operations["sensors_api_v1_sensors_get"]["parameters"]["query"]
@@ -870,6 +936,11 @@ export interface Outputs {
   reopen_incident_api_v1_incidents__incident_id__reopen_post: operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["responses"][200]["content"]["application/json"];
   change_status_api_v1_incidents__incident_id__status_patch: operations["change_status_api_v1_incidents__incident_id__status_patch"]["responses"][200]["content"]["application/json"];
   investigation_assignees_api_v1_investigation_assignees_get: operations["investigation_assignees_api_v1_investigation_assignees_get"]["responses"][200]["content"]["application/json"];
+  saved_filters_api_v1_saved_filters_get: operations["saved_filters_api_v1_saved_filters_get"]["responses"][200]["content"]["application/json"];
+  create_saved_filter_api_v1_saved_filters_post: operations["create_saved_filter_api_v1_saved_filters_post"]["responses"][201]["content"]["application/json"];
+  delete_saved_filter_api_v1_saved_filters__filter_id__delete: operations["delete_saved_filter_api_v1_saved_filters__filter_id__delete"]["responses"][200]["content"]["application/json"];
+  saved_filter_api_v1_saved_filters__filter_id__get: operations["saved_filter_api_v1_saved_filters__filter_id__get"]["responses"][200]["content"]["application/json"];
+  update_saved_filter_api_v1_saved_filters__filter_id__patch: operations["update_saved_filter_api_v1_saved_filters__filter_id__patch"]["responses"][200]["content"]["application/json"];
   sensors_api_v1_sensors_get: operations["sensors_api_v1_sensors_get"]["responses"][200]["content"]["application/json"];
   create_sensor_api_v1_sensors_post: operations["create_sensor_api_v1_sensors_post"]["responses"][201]["content"]["application/json"];
   sensor_detail_api_v1_sensors__sensor_id__get: operations["sensor_detail_api_v1_sensors__sensor_id__get"]["responses"][200]["content"]["application/json"];

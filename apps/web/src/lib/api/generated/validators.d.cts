@@ -267,6 +267,36 @@ export function request_investigation_assignees_api_v1_investigation_assignees_g
 export function response_investigation_assignees_api_v1_investigation_assignees_get(
   value: unknown,
 ): boolean;
+export function request_saved_filters_api_v1_saved_filters_get(
+  value: unknown,
+): boolean;
+export function response_saved_filters_api_v1_saved_filters_get(
+  value: unknown,
+): boolean;
+export function request_create_saved_filter_api_v1_saved_filters_post(
+  value: unknown,
+): boolean;
+export function response_create_saved_filter_api_v1_saved_filters_post(
+  value: unknown,
+): boolean;
+export function request_delete_saved_filter_api_v1_saved_filters__filter_id__delete(
+  value: unknown,
+): boolean;
+export function response_delete_saved_filter_api_v1_saved_filters__filter_id__delete(
+  value: unknown,
+): boolean;
+export function request_saved_filter_api_v1_saved_filters__filter_id__get(
+  value: unknown,
+): boolean;
+export function response_saved_filter_api_v1_saved_filters__filter_id__get(
+  value: unknown,
+): boolean;
+export function request_update_saved_filter_api_v1_saved_filters__filter_id__patch(
+  value: unknown,
+): boolean;
+export function response_update_saved_filter_api_v1_saved_filters__filter_id__patch(
+  value: unknown,
+): boolean;
 export function request_sensors_api_v1_sensors_get(value: unknown): boolean;
 export function response_sensors_api_v1_sensors_get(value: unknown): boolean;
 export function request_create_sensor_api_v1_sensors_post(

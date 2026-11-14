@@ -56,9 +56,7 @@ def port_input(value: object) -> object:
 Port = Annotated[int, Field(ge=0, le=65535), BeforeValidator(port_input)]
 
 
-class EventQuery(RequestContract):
-    limit: int = Field(default=50, ge=1, le=100)
-    after: Cursor | None = None
+class EventFilters(RequestContract):
     device_id: UUID | None = None
     sensor_id: UUID | None = None
     capture_segment_id: UUID | None = None
@@ -72,6 +70,25 @@ class EventQuery(RequestContract):
     observed_until: Time | None = None
     origin_port: Port | None = None
     responder_port: Port | None = None
+
+    @field_validator("observed_from", "observed_until")
+    @classmethod
+    def utc(cls, value: datetime | None) -> datetime | None:
+        try:
+            return value.astimezone(UTC) if value else None
+        except OverflowError:
+            raise ValueError("Time is outside the supported range") from None
+
+    @model_validator(mode="after")
+    def interval(self) -> "EventFilters":
+        if self.observed_from and self.observed_until and self.observed_from >= self.observed_until:
+            raise ValueError("Time interval must be nonempty")
+        return self
+
+
+class EventQuery(EventFilters):
+    limit: int = Field(default=50, ge=1, le=100)
+    after: Cursor | None = None
 
     def canonical_filters(self) -> str:
         # Preserve the exact previous events-v1 context when new ports are absent.
@@ -90,20 +107,6 @@ class EventQuery(RequestContract):
         if type(value) is not int:
             raise ValueError("Invalid page limit")
         return value
-
-    @field_validator("observed_from", "observed_until")
-    @classmethod
-    def utc(cls, value: datetime | None) -> datetime | None:
-        try:
-            return value.astimezone(UTC) if value else None
-        except OverflowError:
-            raise ValueError("Time is outside the supported range") from None
-
-    @model_validator(mode="after")
-    def interval(self) -> "EventQuery":
-        if self.observed_from and self.observed_until and self.observed_from >= self.observed_until:
-            raise ValueError("Time interval must be nonempty")
-        return self
 
 
 class EventSummary(BaseModel):

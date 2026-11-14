@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint97](97-private-saved-filter-api.md) extends R-003/006/014/026/027/028 controls with private tenant/user/resource preferences, bounded predicates, current role checks and content-free transactional audit. Saved predicates remain sensitive metadata; hard deletion does not prove backup erasure. UI, retention, production/independent assurance and every existing risk remain open.
+
 [Checkpoint96](96-selected-metadata-csv-ui.md) verifies selected CSV delivery and
 preserves R-030 for external copies/spreadsheet reinterpretation. R-027 and all
 existing deployment/independent risks stay open. A deterministic missed-visibility

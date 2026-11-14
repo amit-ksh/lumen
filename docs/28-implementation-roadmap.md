@@ -1,5 +1,14 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint97](97-private-saved-filter-api.md) implements the private saved-filter
+server under ADR-0038: tenant/user/resource ownership, 50/resource, closed reused
+predicates, versioned CRUD, migration0019 and minimized transactional audit.
+Final domain/foundation106 and all 200 native application cases pass. The broad
+regression records 651 passes and one schema-inventory failure corrected in the
+complete foundation rerun; no uninterrupted all-green broad run is claimed.
+MG-097 saved-filter UI and richer notes remain next; every release/P1/P2
+commitment remains. No whole issue, sprint, tier or application goal closes.
+
 [Checkpoint96](96-selected-metadata-csv-ui.md) completes local FR-023/MG-082
 selected CSV delivery with all 200 native application cases and 276 client cases
 passing. Saved filters/richer notes remain MG-097; every other P1/P2 commitment
@@ -407,7 +416,7 @@ and unfinished gates are in the state ledger; no full sprint is closed here.
 | DNS metadata/SNI when observable; DNS rule | MG-080; CP10 | Retained; explicit new ADR/authorization for L7 payload inspection before implementation |
 | DHCP/ARP identity and identity-change signals | MG-081/098; CP10 | Passive approved adapter, ambiguity/time/segment tests |
 | Selected metadata CSV export | MG-082; CP10 | Locally verified checkpoint96; bounded tenant/role exports, literal cells; release gates retained |
-| Saved filters, richer notes | MG-097; CP10 | Retained next work: tenant-scoped persistence and safe rich text |
+| Saved filters, richer notes | MG-097; CP10 | Private saved-filter API locally accepted in checkpoint97; real saved-filter UI and safe richer notes remain next |
 | Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection |
 | Retention/deletion, observability, backup/restore | MG-066/067/093/099; CP9/10 | Evidence pinning/audit epochs; minimum local restore before P0 release |
 | OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Versioned mapping; explicit destination authorization |

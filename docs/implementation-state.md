@@ -1,5 +1,45 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint97: private saved-filter API
+
+MG-097 server increment is locally accepted under ADR-0038 and
+[checkpoint97](97-private-saved-filter-api.md). Tenant/user/resource-owned
+preferences permit50/resource, closed reused query predicates and versioned CRUD.
+Migration0019 adds bounded ownership/storage; content-free audit shares each write
+transaction. No-op/stale/duplicate/concurrent/rollback and current role rules are
+verified. No saved results, cursor persistence, sharing or background execution.
+
+Final domain/foundation106 cases pass with a standard JUnit receipt. The broad
+run records651 passes and its one missing saved_filters inventory expectation;
+the exact correction and complete foundation rerun pass. Do not call that broad
+run uninterrupted green. Actual172 wire samples cover all76 API/67 browser
+operations and every resource. All276 client and200 existing native application
+cases pass, with zero retries and owned cleanup. Static/type/format, production
+build and contract drift pass. Final whole-source secret scan passes657 files with zero findings in130.5s.
+Handoff verifies663 inventory paths/505 links/eight protected files/three patch
+hashes; all six narrow scanner-filter tests pass. All previous failure logs stay.
+
+Developer schema is0019_saved_filters. All50 prior table counts/fingerprints
+were preserved, with no reset/reseed or private-file changes. Only verified owned
+API/worker trees were stopped/restarted; web3001 remains. Final API launcher24444
+and worker11196 are recorded in artifacts/checkpoint97-runtime-readback.json;
+revalidate before acting. Final public readback proves76/67 operations, readiness
+and anonymous saved-filter401 without writing developer preferences. All13 doctor
+checks pass. Runtime/fixture/dependency locks and user stash remain preserved.
+
+All acceptance jobs are terminal. Broad exec4700 is the recorded one-failure run;
+final domain exec48308 and native exec38439 are green. Earlier scan exec23082/
+76889 failures are reviewed public commit/checksum/path strings, corrected by
+narrow exact-file/field rules and two annotated exact public filename literals.
+Final whole-source exec95609 is green. Do not resume or duplicate terminal jobs.
+Source hashes/proofs and exact results are in artifacts/checkpoint97-*.json/log.
+
+Next: MG-097 real saved-filter UI with reload persistence, strict receipts and
+unknown-outcome handling, resource/session resets, keyboard/Axe and current
+authority; then safe richer notes. All retained roadmap/release commitments
+remain. Full application goal remains active. Use the latest checkpoint97 Git commit as the continuation base.
+
+
 ## Completed checkpoint96: selected metadata CSV browser delivery
 
 FR-023/MG-082 selected CSV is locally implemented and accepted under

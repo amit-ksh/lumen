@@ -18,7 +18,7 @@ pytestmark = pytest.mark.postgres
 
 
 @pytest.mark.parametrize("resource", ["head", "session", "user"])
-@pytest.mark.parametrize("operation", ["settings", "rotate"])
+@pytest.mark.parametrize("operation", ["settings", "rotate", "saved_filter"])
 def test_mutation_authorization_lock_timeout_precedes_route_and_preserves_state(
     auth_env: AuthEnvironment, resource: str, operation: str
 ) -> None:
@@ -28,6 +28,15 @@ def test_mutation_authorization_lock_timeout_precedes_route_and_preserves_state(
         before = session.get(AuditHead, env.scope.tenant_id).last_sequence
 
     def submit():
+        if operation == "saved_filter":
+            return env.client.post(
+                "/api/v1/saved-filters",
+                headers=mutation_headers(info),
+                json={
+                    "name": "Fictional bounded predicate",
+                    "selection": {"resource": "events", "filters": {}},
+                },
+            )
         if operation == "settings":
             return env.client.patch(
                 "/api/v1/settings",

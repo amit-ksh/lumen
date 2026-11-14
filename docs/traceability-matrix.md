@@ -1,5 +1,14 @@
 # Traceability Matrix
 
+[Checkpoint97](97-private-saved-filter-api.md) implements the private saved-filter
+server under ADR-0038: tenant/user/resource ownership, 50/resource, closed reused
+predicates, versioned CRUD, migration0019 and minimized transactional audit.
+Final domain/foundation106 and all 200 native application cases pass. The broad
+regression records 651 passes and one schema-inventory failure corrected in the
+complete foundation rerun; no uninterrupted all-green broad run is claimed.
+MG-097 saved-filter UI and richer notes remain next; every release/P1/P2
+commitment remains. No whole issue, sprint, tier or application goal closes.
+
 [Checkpoint96](96-selected-metadata-csv-ui.md) closes local FR-023/MG-082 CSV
 implementation acceptance under ADR-0037: current-page/role selection, ordered
 receipt and byte/hash guards, real file/audit readback, all incident kinds,

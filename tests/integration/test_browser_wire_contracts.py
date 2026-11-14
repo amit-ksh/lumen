@@ -75,6 +75,47 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         "/api/v1/settings",
         body={"version": 0, "display_label": "Fictional reviewed wire workspace"},
     )
+    saved = call(
+        "POST",
+        "/api/v1/saved-filters",
+        body={
+            "name": "Fictional wire events",
+            "selection": {"resource": "events", "filters": {"origin_port": 0}},
+        },
+    )
+    filter_path = {"filter_id": saved["id"]}
+    call("GET", "/api/v1/saved-filters", query={"resource": "events"})
+    call("GET", "/api/v1/saved-filters/{filter_id}", path=filter_path)
+    call(
+        "PATCH",
+        "/api/v1/saved-filters/{filter_id}",
+        path=filter_path,
+        body={
+            "version": 1,
+            "name": "Reviewed wire events",
+            "selection": {"resource": "events", "filters": {"responder_port": 443}},
+        },
+    )
+    call("DELETE", "/api/v1/saved-filters/{filter_id}", path=filter_path, body={"version": 2})
+    for resource in ("alerts", "incidents"):
+        item = call(
+            "POST",
+            "/api/v1/saved-filters",
+            body={
+                "name": "Fictional wire " + resource,
+                "selection": {
+                    "resource": resource,
+                    "filters": {"kind": "sensor", "severity": "low"},
+                },
+            },
+        )
+        call("GET", "/api/v1/saved-filters", query={"resource": resource})
+        call(
+            "DELETE",
+            "/api/v1/saved-filters/{filter_id}",
+            path={"filter_id": item["id"]},
+            body={"version": 1},
+        )
     audit = call("GET", "/api/v1/audit-events", query={"limit": 1})
     call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": audit["items"][0]["id"]})
     call("GET", "/api/v1/audit/verify")
@@ -474,8 +515,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     }
     assert seen == expected
     sample_count = len(rows)
-    if sample_count != 150:
-        raise AssertionError(f"Expected 150 wire samples, received {sample_count}")
+    if sample_count != 172:
+        raise AssertionError(f"Expected 172 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -489,4 +530,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 150" in result.stdout
+    assert "wire_contracts_validated: 172" in result.stdout

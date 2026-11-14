@@ -33,6 +33,8 @@ def main() -> int:
             "scripts.secret_filters.is_package_integrity",
             "--filter",
             "scripts.secret_filters.is_fixture_checksum",
+            "--filter",
+            "scripts.secret_filters.is_review_identity",
             *paths,
         ],
         cwd=ROOT,

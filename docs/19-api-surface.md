@@ -2,7 +2,27 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 71 current operations are classified; the browser transport contains the 62 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 76 current operations are classified; the browser transport contains the 67 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+
+## Private saved filters
+
+Implemented server behavior and actual evidence are in
+[checkpoint97](97-private-saved-filter-api.md) and ADR-0038. The real saved-filter
+UI remains next under MG-097.
+
+- `GET /api/v1/saved-filters?resource=events|alerts|incidents`
+- `POST /api/v1/saved-filters`
+- `GET /api/v1/saved-filters/{filter_id}`
+- `PATCH /api/v1/saved-filters/{filter_id}`
+- `DELETE /api/v1/saved-filters/{filter_id}`
+
+All routes require current user authority and scope every object by tenant and
+owner. No administrator override. Events require analyst/admin; viewer alert/
+incident preferences remain available. Create accepts name and a discriminated
+resource/filter selection, without pagination/results. Replacement includes the
+expected version; deletion carries its expected version in a JSON body. Names,
+quota, canonical predicates, 8192-byte bodies, current Origin/CSRF, rate/SQL bounds
+and minimized transactional audit are enforced. No automatic mutation retry.
 
 ## Authentication
 

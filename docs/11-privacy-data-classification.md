@@ -16,6 +16,16 @@ Do not claim PHI is impossible in arbitrary captures. “No PHI” applies only 
 | Secrets | Sensor tokens, session secret, passwords, API keys | Never log; hash/tokenize; secret manager in deployment |
 | Restricted health/personal | PHI, patient identifiers, clinical records, linked personal metadata | Prohibited in demo; future use requires formal privacy/legal review and controls |
 
+## Private saved predicates
+
+[Checkpoint97](97-private-saved-filter-api.md) stores bounded named query
+predicates, which remain sensitive operational metadata. Access is private to
+the authenticated tenant/user and current resource role. No cached result,
+packet content, sharing or provider egress is introduced. Audit retains only
+changed field names and resource references, without names or predicate values.
+Explicit versioned deletion removes the preference row; it does not prove
+backup erasure or replace the retained MG-099 retention commitment.
+
 ## Collection minimization
 
 - `conn.log` only for MVP.

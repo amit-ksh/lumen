@@ -1,5 +1,14 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint97](97-private-saved-filter-api.md) implements the private saved-filter
+server under ADR-0038: tenant/user/resource ownership, 50/resource, closed reused
+predicates, versioned CRUD, migration0019 and minimized transactional audit.
+Final domain/foundation106 and all 200 native application cases pass. The broad
+regression records 651 passes and one schema-inventory failure corrected in the
+complete foundation rerun; no uninterrupted all-green broad run is claimed.
+MG-097 saved-filter UI and richer notes remain next; every release/P1/P2
+commitment remains. No whole issue, sprint, tier or application goal closes.
+
 [Checkpoint96](96-selected-metadata-csv-ui.md) passes 276 client cases, final
 format/types/lint/production build and all 200 actual application browser cases
 in 10.6m with zero retries and owned cleanup. Targeted CSV22 and lifecycle12

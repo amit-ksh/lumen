@@ -53,6 +53,9 @@ AuditAction = Literal[
     "audit.verified",
     "settings.updated",
     "export.prepared",
+    "saved_filter.created",
+    "saved_filter.updated",
+    "saved_filter.deleted",
 ]
 ResourceType = Literal[
     "tenant",
@@ -75,6 +78,7 @@ ResourceType = Literal[
     "audit",
     "workspace_settings",
     "metadata_export",
+    "saved_filter",
 ]
 
 

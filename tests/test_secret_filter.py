@@ -1,4 +1,6 @@
-from scripts.secret_filters import is_fixture_checksum, is_package_integrity
+import pytest
+
+from scripts.secret_filters import is_fixture_checksum, is_package_integrity, is_review_identity
 
 
 def test_only_pnpm_sha512_integrity_is_excluded() -> None:
@@ -18,3 +20,35 @@ def test_only_named_checksum_fields_in_the_exact_reviewed_manifest_are_excluded(
     assert not is_fixture_checksum(path, checksum.replace("input_sha256", "token"))
     assert not is_fixture_checksum(path, checksum + ' "token": "secret"')
     assert not is_fixture_checksum(path, checksum.replace("a" * 64, "a" * 63))
+
+
+@pytest.mark.parametrize(
+    "filename,key,width",
+    [
+        ("compile-input-candidate-review.json", "commit", 40),
+        ("embedded-sbom-candidate-review.json", "base_repository_commit", 40),
+        ("runtime-source-candidate-review.json", "input_sha256", 64),
+    ],
+)
+def test_only_named_public_identity_fields_in_exact_review_records_are_excluded(
+    filename, key, width
+):
+    path = "infra/zeek/" + filename
+    line = '  "' + key + '": "' + "a" * width + '",'
+    assert is_review_identity(path, line)
+    assert not is_review_identity("other/" + filename, line)
+    assert not is_review_identity(path, line.replace(key, "api_key"))
+    assert not is_review_identity(path, line.replace("a" * width, "a" * (width - 1)))
+    assert not is_review_identity(path, line + ' "token": "private"')
+
+
+def test_only_the_observed_public_source_filename_is_excluded():
+    # pragma: allowlist nextline secret -- exact public source filename fixture
+    line = '  "path": "zeek/auxil/prometheus-cpp/WORKSPACE",'
+    assert is_review_identity("infra/zeek/source.lock.json", line)
+    assert not is_review_identity("other/source.lock.json", line)
+    assert not is_review_identity("infra/zeek/source.lock.json", line.replace("path", "token"))
+    assert not is_review_identity(
+        "infra/zeek/source.lock.json", line.replace("WORKSPACE", "PRIVATE")
+    )
+    assert not is_review_identity("infra/zeek/source.lock.json", line + ' "token": "private"')

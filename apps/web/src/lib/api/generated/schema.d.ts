@@ -673,6 +673,43 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/saved-filters": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Saved Filters */
+    get: operations["saved_filters_api_v1_saved_filters_get"];
+    put?: never;
+    /** Create Saved Filter */
+    post: operations["create_saved_filter_api_v1_saved_filters_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/saved-filters/{filter_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Saved Filter */
+    get: operations["saved_filter_api_v1_saved_filters__filter_id__get"];
+    put?: never;
+    post?: never;
+    /** Delete Saved Filter */
+    delete: operations["delete_saved_filter_api_v1_saved_filters__filter_id__delete"];
+    options?: never;
+    head?: never;
+    /** Update Saved Filter */
+    patch: operations["update_saved_filter_api_v1_saved_filters__filter_id__patch"];
+    trace?: never;
+  };
   "/api/v1/sensor/heartbeat": {
     parameters: {
       query?: never;
@@ -983,6 +1020,23 @@ export interface components {
        */
       operation_id: string;
     };
+    /** AlertFilters */
+    AlertFilters: {
+      /** Created From */
+      created_from?: string | null;
+      /** Created Until */
+      created_until?: string | null;
+      /** Device Id */
+      device_id?: string | null;
+      /** Kind */
+      kind?: ("network" | "sensor") | null;
+      /** Rule Id */
+      rule_id?: ("NET-001" | "NET-002" | "NET-003" | "SYS-001") | null;
+      /** Sensor Id */
+      sensor_id?: string | null;
+      /** Severity */
+      severity?: ("low" | "medium") | null;
+    };
     /** AlertPage */
     AlertPage: {
       /** Items */
@@ -1005,6 +1059,15 @@ export interface components {
        * @enum {string}
        */
       kind: "network" | "sensor";
+    };
+    /** AlertSelection */
+    AlertSelection: {
+      filters: components["schemas"]["AlertFilters"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      resource: "alerts";
     };
     /** AlertTotals */
     AlertTotals: {
@@ -1176,7 +1239,10 @@ export interface components {
         | "incident.assigned"
         | "audit.verified"
         | "settings.updated"
-        | "export.prepared";
+        | "export.prepared"
+        | "saved_filter.created"
+        | "saved_filter.updated"
+        | "saved_filter.deleted";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1241,7 +1307,8 @@ export interface components {
         | "alert"
         | "audit"
         | "workspace_settings"
-        | "metadata_export";
+        | "metadata_export"
+        | "saved_filter";
       /** Sequence */
       sequence: string;
       /**
@@ -1860,12 +1927,50 @@ export interface components {
        */
       transport: "tcp" | "udp" | "icmp" | "unknown";
     };
+    /** EventFilters */
+    EventFilters: {
+      /** Capture Segment Id */
+      capture_segment_id?: string | null;
+      /** Device Id */
+      device_id?: string | null;
+      /** Identity Status */
+      identity_status?: ("resolved" | "unknown" | "ambiguous") | null;
+      /** Observed From */
+      observed_from?: string | null;
+      /** Observed Until */
+      observed_until?: string | null;
+      /** Origin Ip */
+      origin_ip?: string | null;
+      /** Origin Port */
+      origin_port?: number | null;
+      /** Responder Ip */
+      responder_ip?: string | null;
+      /** Responder Port */
+      responder_port?: number | null;
+      /** Sensor Id */
+      sensor_id?: string | null;
+      /** Source Session Id */
+      source_session_id?: string | null;
+      /** Time Quality */
+      time_quality?: ("normal" | "skew_suspected") | null;
+      /** Transport */
+      transport?: ("tcp" | "udp" | "icmp" | "unknown") | null;
+    };
     /** EventPage */
     EventPage: {
       /** Items */
       items: components["schemas"]["EventSummary"][];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /** EventSelection */
+    EventSelection: {
+      filters: components["schemas"]["EventFilters"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      resource: "events";
     };
     /** EventSummary */
     EventSummary: {
@@ -2457,6 +2562,25 @@ export interface components {
       /** Unknown */
       unknown: string;
     };
+    /** IncidentFilters */
+    IncidentFilters: {
+      /** Created From */
+      created_from?: string | null;
+      /** Created Until */
+      created_until?: string | null;
+      /** Device Id */
+      device_id?: string | null;
+      /** Kind */
+      kind?: ("network" | "sensor" | "manual") | null;
+      /** Rule Id */
+      rule_id?: ("NET-001" | "NET-002" | "NET-003" | "SYS-001") | null;
+      /** Sensor Id */
+      sensor_id?: string | null;
+      /** Severity */
+      severity?: ("low" | "medium") | null;
+      /** Status */
+      status?: ("open" | "under_review" | "resolved") | null;
+    };
     /** IncidentPage */
     IncidentPage: {
       /** Items */
@@ -2467,6 +2591,15 @@ export interface components {
       )[];
       /** Next Cursor */
       next_cursor: string | null;
+    };
+    /** IncidentSelection */
+    IncidentSelection: {
+      filters: components["schemas"]["IncidentFilters"];
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      resource: "incidents";
     };
     /** IncidentTotals */
     IncidentTotals: {
@@ -3306,6 +3439,105 @@ export interface components {
        * @enum {string}
        */
       outcome: "accepted" | "duplicate" | "rejected";
+    };
+    /** SavedFilterCreate */
+    SavedFilterCreate: {
+      /** Name */
+      name: string;
+      /** Selection */
+      selection:
+        | components["schemas"]["EventSelection"]
+        | components["schemas"]["AlertSelection"]
+        | components["schemas"]["IncidentSelection"];
+    };
+    /** SavedFilterDelete */
+    SavedFilterDelete: {
+      /** Version */
+      version: number;
+    };
+    /** SavedFilterDeleted */
+    SavedFilterDeleted: {
+      /** Deleted Version */
+      deleted_version: number;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Owner Id
+       * Format: uuid
+       */
+      owner_id: string;
+      /**
+       * Resource
+       * @enum {string}
+       */
+      resource: "events" | "alerts" | "incidents";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** SavedFilterList */
+    SavedFilterList: {
+      /** Items */
+      items: components["schemas"]["SavedFilterView"][];
+    };
+    /** SavedFilterPatch */
+    SavedFilterPatch: {
+      /** Name */
+      name: string;
+      /** Selection */
+      selection:
+        | components["schemas"]["EventSelection"]
+        | components["schemas"]["AlertSelection"]
+        | components["schemas"]["IncidentSelection"];
+      /** Version */
+      version: number;
+    };
+    /** SavedFilterView */
+    SavedFilterView: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Name */
+      name: string;
+      /**
+       * Owner Id
+       * Format: uuid
+       */
+      owner_id: string;
+      /**
+       * Schema Version
+       * @constant
+       */
+      schema_version: 1;
+      /** Selection */
+      selection:
+        | components["schemas"]["EventSelection"]
+        | components["schemas"]["AlertSelection"]
+        | components["schemas"]["IncidentSelection"];
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
     };
     /** SegmentCreate */
     SegmentCreate: {
@@ -4669,6 +4901,9 @@ export interface operations {
               | "audit.verified"
               | "settings.updated"
               | "export.prepared"
+              | "saved_filter.created"
+              | "saved_filter.updated"
+              | "saved_filter.deleted"
             )
           | null;
         resource_type?:
@@ -4693,6 +4928,7 @@ export interface operations {
               | "audit"
               | "workspace_settings"
               | "metadata_export"
+              | "saved_filter"
             )
           | null;
         resource_id?: string | null;
@@ -7766,8 +8002,6 @@ export interface operations {
   events_api_v1_events_get: {
     parameters: {
       query?: {
-        limit?: number;
-        after?: string | null;
         device_id?: string | null;
         sensor_id?: string | null;
         capture_segment_id?: string | null;
@@ -7781,6 +8015,8 @@ export interface operations {
         observed_until?: string | null;
         origin_port?: number | null;
         responder_port?: number | null;
+        limit?: number;
+        after?: string | null;
       };
       header?: never;
       path?: never;
@@ -9652,6 +9888,576 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AssigneesPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  saved_filters_api_v1_saved_filters_get: {
+    parameters: {
+      query: {
+        resource: "events" | "alerts" | "incidents";
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedFilterList"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_saved_filter_api_v1_saved_filters_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SavedFilterCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedFilterView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  saved_filter_api_v1_saved_filters__filter_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        filter_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedFilterView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  delete_saved_filter_api_v1_saved_filters__filter_id__delete: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        filter_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SavedFilterDelete"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedFilterDeleted"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_saved_filter_api_v1_saved_filters__filter_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        filter_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["SavedFilterPatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["SavedFilterView"];
         };
       };
       /** @description Bad Request */

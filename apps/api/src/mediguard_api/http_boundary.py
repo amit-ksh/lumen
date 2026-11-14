@@ -135,6 +135,10 @@ class ApiBoundary:
                 )
                 else 1_048_576
             )
+            if scope["path"].rstrip("/") == "/api/v1/saved-filters" or scope["path"].startswith(
+                "/api/v1/saved-filters/"
+            ):
+                limit = 8192
             if scope["path"].rstrip("/") == "/api/v1/exports":
                 limit = 16_384
             if scope["path"] == "/api/v1/incidents" or scope["path"].startswith(
