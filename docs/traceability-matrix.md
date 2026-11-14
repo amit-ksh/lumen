@@ -1,5 +1,13 @@
 # Traceability Matrix
 
+[Checkpoint96](96-selected-metadata-csv-ui.md) closes local FR-023/MG-082 CSV
+implementation acceptance under ADR-0037: current-page/role selection, ordered
+receipt and byte/hash guards, real file/audit readback, all incident kinds,
+corrupt-reply rejection, duplicate activation and late-context cancellation.
+FR-018/019 and NFR-005/006/007 retain native security/accessibility evidence.
+All 276 client and 200 application cases pass; MG-097 and every release/P1/P2
+commitment remain. R-030 and finite-browser/independent assurance risks stay open.
+
 [Checkpoint95](95-selected-metadata-csv-api.md) maps FR-023/MG-082, FR-018/019,
 NFR-002/003/006/012 and R-030 to ADR-0037, the selected metadata export endpoint,
 strict generated contracts, all-or-nothing tenant reads, literal CSV cells and

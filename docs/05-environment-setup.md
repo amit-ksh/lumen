@@ -87,8 +87,11 @@ configuration with random secrets and preserves existing .env/.env.test files.
 contain actual supported names. Input limits and heartbeat/rule thresholds follow
 the typed contracts and accepted ADRs, rather than the obsolete planning variables.
 
-Local web/API origins are http://127.0.0.1:3000 and http://127.0.0.1:8000. Run the
-API, continuous worker and web tasks in three terminals using the runbook. The
+The web task uses the validated WEB_ORIGIN from .env as its port authority;
+the fresh example defaults to http://127.0.0.1:3000. This checkout's verified
+configured origin is recorded in [implementation state](implementation-state.md).
+The API listens on http://127.0.0.1:8000. Run the API, continuous worker and web
+tasks in three terminals using the runbook. The
 finite worker command drains currently due work; worker-follow handles later
 queued work/timers. make dev displays this same three-terminal instruction.
 

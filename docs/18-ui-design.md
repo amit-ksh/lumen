@@ -112,3 +112,20 @@ announce loading. Keep the selected scope and policy/editor mounted while its
 independent choice list loads. A placeholder must not look like a verified empty
 list. Desktop/mobile actual-response regression and current acceptance belong in
 [checkpoint79](79-current-acceptance-refresh.md).
+
+## Selected metadata CSV
+
+[Checkpoint96](96-selected-metadata-csv-ui.md) adds current-page selection to the
+real Network events and Incidents tables for analysts/admins. Native labelled
+checkboxes, a mixed select-all state, explicit clear, 44px targets and a 24px
+Hugeicons download action retain the light reference direction. Selection resets
+on page/filter/refresh/record/session changes. Viewers retain approved incident
+reads without export controls; server authorization is independent.
+
+The file contains selected summaries at preparation time. Strict receipt,
+selection and UTF8 byte/hash checks precede a browser download request. Pending
+controls disable duplicate actions; closed views cancel work and late replies
+cannot download. Copy guidance explains preparation audit, local copies and text
+markers. Success directs users to browser downloads without asserting delivery.
+Audit details show minimized preparation counts/hashes with the existing local-
+assurance caveat. Actual final acceptance remains in implementation state.

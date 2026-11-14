@@ -1,5 +1,14 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint96](96-selected-metadata-csv-ui.md) passes 276 client cases, final
+format/types/lint/production build and all 200 actual application browser cases
+in 10.6m with zero retries and owned cleanup. Targeted CSV22 and lifecycle12
+cases include Axe/overflow and real byte/hash/audit/cancellation controls.
+Observed failures and the missed-notification red/green path remain recorded;
+no assertion, timeout, retry, rate limit or role/tenant check was weakened.
+Backend source is unchanged from checkpoint95's recorded 1,317-case coverage.
+Capacity, fresh scans, remote CI and independent release are not inferred.
+
 [Checkpoint95](95-selected-metadata-csv-api.md) retains exact operation coverage
 when adding the CSV API: both export resources and export audit reads now supply
 150 real request/response wire samples. Focused contract/client/quality/build

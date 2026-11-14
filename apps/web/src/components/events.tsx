@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
+import { CsvSelection } from "./csv-selection";
 import { ErrorPanel, Loading, PageHeading, Time, useResource } from "./ui";
 import {
   BackButton,
@@ -505,68 +506,106 @@ function AuthorizedEvents({ initialEvent, initialFilters }: EventsProps) {
         ) : (
           <>
             <p>
-              {query.data.items.length} records on this page
+              {query.data.items.length}
+              {query.data.items.length === 1 ? " record" : " records"} on this
+              page
               {query.data.next_cursor ? "; more pages available" : ""}. These
               are live pages; refresh from the first page for newly arrived
               records.
             </p>
             {query.data.items.length ? (
-              <div
-                className="table-scroll"
-                role="region"
-                aria-label="Normalized network events"
-                tabIndex={0}
+              <CsvSelection
+                key={query.dataUpdatedAt}
+                resource="events"
+                records={query.data.items.map((event) => ({
+                  kind: "event",
+                  id: event.id,
+                }))}
               >
-                <table>
-                  <thead>
-                    <tr>
-                      <th scope="col">Source / receive time</th>
-                      <th scope="col">Origin</th>
-                      <th scope="col">Responder</th>
-                      <th scope="col">Identity</th>
-                      <th scope="col">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {query.data.items.map((event) => (
-                      <tr key={event.id}>
-                        <td>
-                          <Time value={event.observed_at} />
-                          <span className="cell-subtitle">
-                            Received <Time value={event.received_at} />
-                          </span>
-                        </td>
-                        <td className="endpoint">
-                          {endpoint(event.origin_ip, event.origin_port)}
-                        </td>
-                        <td className="endpoint">
-                          {endpoint(event.responder_ip, event.responder_port)}
-                          <span className="cell-subtitle">
-                            {event.transport} ·{" "}
-                            {event.connection_state ?? "State not recorded"}
-                          </span>
-                        </td>
-                        <td>
-                          {event.identity_status}
-                          <span className="cell-subtitle">
-                            Identity confidence: {event.identity_confidence}
-                          </span>
-                        </td>
-                        <td>
-                          <button
-                            type="button"
-                            className="button secondary"
-                            onClick={() => setSelected(event.id)}
-                            aria-label={"Review event " + event.id}
-                          >
-                            Review event
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                {(csv) => (
+                  <div
+                    className="table-scroll"
+                    role="region"
+                    aria-label="Normalized network events"
+                    tabIndex={0}
+                  >
+                    <table>
+                      <thead>
+                        <tr>
+                          {csv && <th scope="col">Select</th>}
+                          <th scope="col">Source / receive time</th>
+                          <th scope="col">Origin</th>
+                          <th scope="col">Responder</th>
+                          <th scope="col">Identity</th>
+                          <th scope="col">Action</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {query.data.items.map((event) => (
+                          <tr key={event.id}>
+                            {csv && (
+                              <td>
+                                <label className="checkbox-label csv-row-choice">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={"Select event " + event.id}
+                                    checked={csv.checked({
+                                      kind: "event",
+                                      id: event.id,
+                                    })}
+                                    disabled={csv.busy}
+                                    onChange={() =>
+                                      csv.toggle({
+                                        kind: "event",
+                                        id: event.id,
+                                      })
+                                    }
+                                  />
+                                </label>
+                              </td>
+                            )}
+                            <td>
+                              <Time value={event.observed_at} />
+                              <span className="cell-subtitle">
+                                Received <Time value={event.received_at} />
+                              </span>
+                            </td>
+                            <td className="endpoint">
+                              {endpoint(event.origin_ip, event.origin_port)}
+                            </td>
+                            <td className="endpoint">
+                              {endpoint(
+                                event.responder_ip,
+                                event.responder_port,
+                              )}
+                              <span className="cell-subtitle">
+                                {event.transport} ·{" "}
+                                {event.connection_state ?? "State not recorded"}
+                              </span>
+                            </td>
+                            <td>
+                              {event.identity_status}
+                              <span className="cell-subtitle">
+                                Identity confidence: {event.identity_confidence}
+                              </span>
+                            </td>
+                            <td>
+                              <button
+                                type="button"
+                                className="button secondary"
+                                onClick={() => setSelected(event.id)}
+                                aria-label={"Review event " + event.id}
+                              >
+                                Review event
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </CsvSelection>
             ) : (
               <p>
                 No network events match this view. This does not establish

@@ -1136,3 +1136,21 @@ p {
     font-size: 32px;
   }
 }
+
+.csv-tools {
+  margin-bottom: 16px;
+}
+.csv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.csv-tools .checkbox-label {
+  font-size: 13px;
+  white-space: normal;
+}
+.csv-row-choice {
+  width: 44px;
+  justify-content: center;
+}

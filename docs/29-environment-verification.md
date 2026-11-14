@@ -1,5 +1,13 @@
 # Developer environment and verification
 
+[Checkpoint96](96-selected-metadata-csv-ui.md) restores the existing Docker engine
+and only missing API/worker/configured web tasks after an environment stop.
+The developer DB volume/private files remain unchanged, without migration/reset/
+reseed; external AI stays disabled. Public local API readback proves all 71
+operations and anonymous export HTTP401. All 13 actual doctor checks pass.
+The complete isolated application suite passes 200 cases with zero retries and
+owned cleanup; no authenticated test export is added to the developer DB.
+
 [Checkpoint95](95-selected-metadata-csv-api.md) reuses pinned dependencies and
 the existing isolated test Compose database. Thirteen initial and final local doctor checks pass. No developer DB reset, migration, reseed, private-file change or runtime
 activation occurs. The long-lived local API has not been reloaded for the new

@@ -253,3 +253,11 @@ never selected IDs or CSV content. Existing audit rows/replies/hash bytes remain
 unchanged; export rows alone require the additive export metadata leaf. Preparation
 is not proof of download, and explicit retries can create another audit record.
 Browser selection/download acceptance remains separate work under FR-023/MG-082.
+
+[The CSV workspace](96-selected-metadata-csv-ui.md) consumes this same preparation
+contract without adding routes. Current-page selection is cleared on scope or
+session changes. The client checks exact ordered references, resource/filename,
+row/UTF8 bytes, reviewed column header and SHA256 before requesting a download.
+Pending requests cancel on view close; duplicate activations do not prepare twice.
+The existing audit workspace projects only minimized preparation facts and does
+not treat preparation as delivery or independent integrity assurance.

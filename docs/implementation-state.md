@@ -1,6 +1,79 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint96: selected metadata CSV browser delivery
+
+FR-023/MG-082 selected CSV is locally implemented and accepted under
+[ADR-0037](adr/ADR-0037-selected-metadata-csv.md) and
+[checkpoint96](96-selected-metadata-csv-ui.md), following committed API a9fe88b.
+The full application goal remains active. No whole sprint, CP9/CP10 or retained
+tier is declared complete; MG-097 saved filters/richer notes are next.
+
+Analyst/admin event and incident pages now have labelled current-page selection,
+mixed select-all, clear and a 24px Hugeicons download control in the light UI.
+Selection resets on scope/session changes. Exact receipt/ordered references,
+UTF8 bytes/header/BOM and SHA256 are checked before a native file request.
+Pending controls and an immediate guard prevent duplicate activation. Synchronous
+unmount cancellation and a final session check reject late downloads. Viewers
+retain approved reads without export authority. Minimized export audit details
+remain separate from file delivery; R-030 for external copies/resaves stays open.
+
+Actual acceptance: all 200 complete Chromium desktop/mobile application cases
+pass in 10.6m with zero retries and owned resources cleaned. All 276 client cases,
+formatting, frontend types/lint and production build pass on the final source.
+Targeted CSV22 and session-lifecycle12 cases also pass. Axe/overflow, native
+keyboard, actual saved file bytes/hash, all incident kinds, minimized audit,
+roles, corrupted replies, duplicate activation and late navigation/sign-out are
+checked. Four screenshots were inspected and retained; final mobile count/layout
+was confirmed. Proofs: artifacts/checkpoint96-quality-proof.json,
+checkpoint96-full-app-proof.json and checkpoint96-full-app-confirmed.log.
+The final source snapshot still matches. All test jobs are terminal; no live
+full-suite handle should be resumed or duplicated.
+
+Observed failures remain archived. Three new-test selectors were corrected to
+use native disclosure/combobox/CSV-group semantics. The first full run passed
+28 cases before an existing new tab stayed Checking your session. Its original
+platform event ordering is unconfirmed; its original assertions are unchanged.
+The exact focused case and the same 29 preceding workflows pass; an excessive
+repeat probe correctly hits its unchanged setup-account login budget. No rate,
+retry, timeout or authorization was weakened. A deterministic additional path
+was then red before correction: initially hidden checking becomes visible without
+a notification and never starts a read. One checking-only timer now reuses the
+existing guarded/coalesced read-only restore and stops on terminal state/unmount.
+All 12 lifecycle cases pass, including a clock-controlled 5s no-retry proof for
+terminal unavailable. This fixes the proven path without claiming capture of the
+original platform event order. Temporary diagnostics are removed.
+
+Docker and local listeners stopped during continuation. Existing Docker Desktop
+and only missing API/worker/web tasks were restored with sanitized environments
+and AI disabled. The existing developer DB volume was preserved; private-file
+hashes are unchanged, with no reset/migration/reseed or unrelated app changes.
+The current web origin is http://127.0.0.1:3001. API public readback proves all 71
+operations including exports, plus anonymous HTTP401; all 13 doctor checks pass.
+No authenticated verification export was written to the developer DB. Launcher
+PIDs API26364/worker6304/web22032 and logs are recorded in
+artifacts/checkpoint96-local-services.json; revalidate actual processes before
+acting on a PID. Old API21392 is gone. Local user credentials remain only in the
+ignored data/generated/local-demo/credentials.json; never print or commit them.
+The setup guide now correctly uses WEB_ORIGIN rather than hardcoded port3000.
+
+No API/schema/dependency/lock/runtime/fixture change occurred in this increment.
+Backend functional coverage remains checkpoint95's 1,317 cases across its recorded
+segments; no unchanged full PostgreSQL or capacity rerun, fresh dependency/image
+scan, remote CI or independent/fresh-machine release is claimed. Final secret,
+inventory/link, staged-source and commit receipts are artifacts/checkpoint96-*.
+Preserve the user stash and ignored .env/.env.test/credentials. No push/deploy.
+
+Next ready: MG-097 tenant-scoped saved filters and richer safe notes, then every
+retained roadmap commitment. MG-107/064/065 SBOM/advisories/input retention,
+MG-070-075 optional AI/provider gates, MG-080/081/098 enrichment/rules, retention,
+integrations, enterprise identity, HA/DR and independent release remain. Keep
+external AI disabled and use no OpenAI credential from another repository/global
+location. The existing four-hour same-chat continuation automation remains
+active; it does not reset usage limits. This goal is unfinished.
+
 ## Completed checkpoint95: selected metadata CSV preparation API
+
+Historical server handoff; browser delivery is now accepted in checkpoint96 above.
 
 FR-023/MG-082 server contract is locally verified under
 [ADR-0037](adr/ADR-0037-selected-metadata-csv.md) and

@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+[Checkpoint96](96-selected-metadata-csv-ui.md) verifies selected CSV delivery and
+preserves R-030 for external copies/spreadsheet reinterpretation. R-027 and all
+existing deployment/independent risks stay open. A deterministic missed-visibility
+path is corrected under existing guards; 200 native cases pass, without claiming
+capture of the original intermittent platform event order or clinical safety.
+
 R-029 remains open after [Checkpoint94](94-reviewed-runtime-input-sbom.md): the enriched CycloneDX
 artifact preserves every scanner component/finding and binds runtime OCI index,
 manifest, config and 18 layer hashes. Unknown source versions and incomplete
@@ -512,8 +518,10 @@ Selected metadata exports retain network addresses and investigation summaries,
 which remain sensitive even in the synthetic lab. Tenant/object authorization,
 small explicit selections, bounded content and minimized transactional preparation
 audit reduce exposure under [ADR-0037](adr/ADR-0037-selected-metadata-csv.md).
-No export file is stored server-side. Browser delivery/selection acceptance is
-still pending; preparation does not prove receipt or deletion of a local copy.
+No export file is stored server-side. Browser selection/download is locally
+verified in [checkpoint96](96-selected-metadata-csv-ui.md); preparation does not
+prove receipt or deletion of a local copy. Current-page/session cancellation,
+strict byte/receipt guards and visible local-copy guidance reduce this exposure.
 
 Quote-all CSV, doubled quotes and an apostrophe before every recorded value
 preserve literal text on initial import. External tools may remove markers or

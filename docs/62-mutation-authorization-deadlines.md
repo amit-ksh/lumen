@@ -115,3 +115,22 @@ SQL lock deadline on the isolated test connection still makes the corrected
 test fail with HTTP200. Production authorization/deadline code and the original
 native evidence remain unchanged. This distinguishes scheduler startup from SQL
 lock wait; it does not promise a universal two-second request latency under load.
+
+## Checkpoint96 pending-session recovery
+
+The complete CSV application regression exposed an existing new-tab Checking
+your session failure after 28 passing cases. Original platform event ordering
+was not captured; the exact focused case and the same 29 preceding workflows
+subsequently pass. A repeated debug setup correctly reaches its unchanged login
+budget, which is retained. No original baseline assertion or timeout is changed.
+
+A deterministic native browser case proves a concrete additional path: access
+starts hidden, then becomes visible without a resume notification and remains
+stuck before a check. The new case fails against the original provider. One
+checking-only timer now invokes the existing guarded/coalesced read-only restore,
+and stops on ready/anonymous/unavailable/unmount. It cannot authorize hidden or
+remote-transition access, retry login/logout/domain writes, or extend server
+session authority. All 12 lifecycle cases pass in 43.0s, including a controlled
+5s clock advance proving no automatic retry after terminal failure. Full final
+acceptance is recorded in [checkpoint96](96-selected-metadata-csv-ui.md) and state.
+This fixes the reproduced path without claiming the original event order.

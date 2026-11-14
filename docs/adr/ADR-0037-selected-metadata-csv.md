@@ -1,6 +1,6 @@
 # ADR-0037: Bounded selected metadata CSV preparation
 
-- Status: Accepted; server verification recorded in checkpoint95; browser delivery pending
+- Status: Accepted; server verification in checkpoint95 and browser/application acceptance in checkpoint96
 - Issues: FR-023, MG-082; extends ADR-0007/0012/0034
 
 Develop the retained CSV feature against existing stable P0 application APIs.
@@ -30,7 +30,7 @@ Historical audit replies keep their exact original three fields. No DB migration
 is needed.
 Preparation does not claim file delivery; explicit retries can add another audit.
 
-Browser selection/download controls follow in the next increment with session-
+Browser selection/download controls are verified in checkpoint96 with session-
 change/unmount cancellation, current page/filter scope, accessibility and light
 Hugeicons design. Backend/contract completion alone does not complete FR-023 or
 MG-082. Test roles/tenant/object bounds, CSRF/Origin/bearer, duplicates/size/rates,

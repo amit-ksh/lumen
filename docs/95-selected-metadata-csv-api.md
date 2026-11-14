@@ -110,18 +110,17 @@ all 1,317 selected functional cases. Final segmented coverage passes;
 no uninterrupted full-suite pass is claimed. Core/test hashes bind the segments.
 Logs and exact coverage plan/proof are artifacts/checkpoint95-functional-*.
 
-## Remaining acceptance
+## Subsequent browser acceptance
 
-Next: FR-023/MG-082 browser selection/download controls, current-page/filter
-scope, session/unmount cancellation, matching receipt validation, literal-copy
-notice, light Hugeicons styling, keyboard/accessibility and real browser file
-acceptance, including export audit detail facts. MG-097 saved filters/richer
+[Checkpoint96](96-selected-metadata-csv-ui.md) verifies the planned current-page
+light Hugeicons selection/download UI, lifecycle/receipt guards, export audit
+details and actual browser/accessibility acceptance. MG-097 saved filters/richer
 notes remain separate retained work. Cached older browser bundles must refresh
 with the generated contract when the new action becomes available; strict old
-validators intentionally reject unknown actions rather than guessing their facts.
-Full capacity, remote CI, independent/fresh-machine release, existing Zeek
-SBOM/advisory/retention, provider/capture and every other P1/P2 gate remain open.
-No external AI or OpenAI credential is read or enabled by this increment.
+validators reject unknown actions rather than guessing their facts. Full capacity,
+remote CI, independent/fresh-machine release, Zeek SBOM/advisory/retention,
+provider/capture and every other P1/P2 gate remain open. No external AI or OpenAI
+credential from another repository/global location is used or enabled.
 
 
 Inspected: [requirements](02-requirements-and-acceptance.md),

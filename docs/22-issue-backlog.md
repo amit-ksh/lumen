@@ -1,5 +1,12 @@
 # 22 — Implementation Issue Backlog
 
+FR-023/MG-082 selected metadata CSV is locally implemented and verified in
+[checkpoint96](96-selected-metadata-csv-ui.md), including all incident kinds,
+real file bytes/audit, roles and lifecycle cancellation. MG-097 saved filters/
+richer notes remain next; CP9/CP10 release and all other P1/P2 work stay open.
+The existing MG-061/021 pending-session path has deterministic red/green and
+complete application regression evidence without relaxing authority guards.
+
 FR-023/MG-082 server preparation is implemented under
 [Checkpoint95](95-selected-metadata-csv-api.md) and ADR-0037; all 1,317 selected functional cases pass across recorded segments. Real browser selection/download acceptance is next,
 so MG-082 remains open. MG-097 saved filters and richer notes are separately
@@ -458,7 +465,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 |---|---|---|---|
 | MG-080 | P1 | DNS metadata with privacy review | Field allowlist/retention reviewed |
 | MG-081 | P1 | DHCP/ARP identity enrichment | Confidence/ambiguity tested |
-| MG-082 | P1 | CSV export | Tenant/auth/escaping/size tests |
+| MG-082 | P1 | CSV export | Local API/UI acceptance verified in checkpoint95/96; tenant/auth/escaping/size/file/audit/lifecycle tests; release gates retained |
 | MG-083 | P2 | OCSF/ECS adapter | Versioned mapping/schema tests |
 | MG-084 | P2 | SIEM integration | Protocol/auth documented |
 | MG-085 | P2 | CMMS/NAC/LLDP integration | Contract/security review |

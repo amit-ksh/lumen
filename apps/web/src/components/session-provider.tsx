@@ -26,6 +26,16 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const refresh = () => {
       if (mayRestore()) void session.refresh().catch(() => undefined);
     };
+    let pendingCheck: ReturnType<typeof setTimeout> | undefined;
+    // Recheck pending visibility when a foreground notification was lost.
+    const watchChecking = () => {
+      clearTimeout(pendingCheck);
+      if (!active || session.getSnapshot().status !== "checking") return;
+      pendingCheck = setTimeout(() => {
+        if (session.getSnapshot().status === "checking") refresh();
+        watchChecking();
+      }, 1_000);
+    };
     const hide = () => session.suspend();
     const visibility = () => {
       if (document.hidden) hide();
@@ -35,6 +45,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     // was missed. The controller coalesces checks and failures are terminal.
     const unsubscribe = session.subscribe(() => {
       if (session.getSnapshot().status === "checking") queueMicrotask(refresh);
+      watchChecking();
     });
     session.setNotifier((phase, id) => {
       try {
@@ -72,6 +83,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       };
     // Delay first restore one microtask so React's development effect rehearsal does not abort it.
     queueMicrotask(refresh);
+    watchChecking();
     window.addEventListener("focus", refresh);
     window.addEventListener("online", refresh);
     window.addEventListener("pageshow", refresh);
@@ -79,6 +91,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     document.addEventListener("visibilitychange", visibility);
     return () => {
       active = false;
+      clearTimeout(pendingCheck);
       unsubscribe();
       channel?.close();
       for (const timer of remote.values()) clearTimeout(timer);

@@ -1,5 +1,12 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint96](96-selected-metadata-csv-ui.md) completes local FR-023/MG-082
+selected CSV delivery with all 200 native application cases and 276 client cases
+passing. Saved filters/richer notes remain MG-097; every other P1/P2 commitment
+and existing CP9/CP10 release dependency remains. One checking-only guarded
+session recovery corrects a deterministically reproduced availability path.
+No whole sprint, tier or application goal closes from this increment.
+
 [Checkpoint95](95-selected-metadata-csv-api.md) implements the retained FR-023/
 MG-082 server CSV contract with all 1,317 selected functional cases passing across
 recorded segments. This is
@@ -399,7 +406,8 @@ and unfinished gates are in the state ledger; no full sprint is closed here.
 | Optional AI facts/hypotheses/checks/drafts | MG-070–075; CP10 | Off by default, minimized evidence, provider review, no model actions |
 | DNS metadata/SNI when observable; DNS rule | MG-080; CP10 | Retained; explicit new ADR/authorization for L7 payload inspection before implementation |
 | DHCP/ARP identity and identity-change signals | MG-081/098; CP10 | Passive approved adapter, ambiguity/time/segment tests |
-| CSV export, saved filters, richer notes | MG-082/097; CP10 | Bounded tenant exports, formula escaping and safe rich text |
+| Selected metadata CSV export | MG-082; CP10 | Locally verified checkpoint96; bounded tenant/role exports, literal cells; release gates retained |
+| Saved filters, richer notes | MG-097; CP10 | Retained next work: tenant-scoped persistence and safe rich text |
 | Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection |
 | Retention/deletion, observability, backup/restore | MG-066/067/093/099; CP9/10 | Evidence pinning/audit epochs; minimum local restore before P0 release |
 | OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Versioned mapping; explicit destination authorization |

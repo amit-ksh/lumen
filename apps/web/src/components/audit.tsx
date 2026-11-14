@@ -502,6 +502,40 @@ function AuditDetail({ id, back }: { id: string; back: () => void }) {
                 ],
               ]}
             />
+            {"export" in row.metadata && (
+              <>
+                <h2>Prepared metadata CSV</h2>
+                <Facts
+                  values={[
+                    ["Selected resource", row.metadata.export.resource],
+                    ["Selected rows", String(row.metadata.export.record_count)],
+                    [
+                      "Column version",
+                      String(row.metadata.export.columns_version),
+                    ],
+                    [
+                      "Selection hash",
+                      <Reference
+                        key="selection"
+                        value={row.metadata.export.selection_sha256}
+                      />,
+                    ],
+                    [
+                      "CSV content hash",
+                      <Reference
+                        key="csv"
+                        value={row.metadata.export.content_sha256}
+                      />,
+                    ],
+                  ]}
+                />
+                <p className="small">
+                  Preparation was recorded. This does not confirm delivery or
+                  deletion of a local file. Selected IDs and CSV content are not
+                  stored in this audit.
+                </p>
+              </>
+            )}
             <p className="small">
               Field names and reason codes describe the action. Original
               passwords, credentials, notes and request contents are not

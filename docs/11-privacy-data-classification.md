@@ -95,3 +95,13 @@ local deletion. Browser delivery remains pending. [R-030](12-risk-register.md)
 tracks copied-file handling and external spreadsheet reinterpretation. This flow
 does not authorize PHI, production captures, external AI egress or a future
 non-synthetic deployment; existing privacy/retention/release gates still apply.
+
+[The CSV UI](96-selected-metadata-csv-ui.md) keeps content in the preparation
+call's lifetime and an ephemeral Blob URL; it does not put CSV into query caches,
+component state, local storage or session storage. Current-page/session boundaries
+and canceled late replies prevent an earlier view from requesting a later file.
+The browser download creates a local copy outside application retention control.
+Labels and copy guidance preserve synthetic scope and text-marker limitations;
+R-030 remains open. Audit exposes only minimized counts/hashes and provenance,
+never selected IDs, CSV or original notes/credentials. No external AI, production
+traffic or additional collection is enabled.

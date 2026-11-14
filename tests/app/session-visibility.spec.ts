@@ -235,3 +235,69 @@ test("foreground transition during a delayed restore discards old authority and 
     await other.close();
   }
 });
+
+for (const unavailable of [false, true]) {
+  test(
+    "a visible session check recovers after a missed visibility notification" +
+      (unavailable ? " without retrying a terminal failure" : ""),
+    async ({ page }) => {
+      if (unavailable) {
+        await page.clock.install();
+        await page.route("**/api/v1/auth/me", (route) =>
+          route.fulfill({ status: 503, json: {} }),
+        );
+      }
+      let reads = 0;
+      page.on("request", (request) => {
+        if (new URL(request.url()).pathname === "/api/v1/auth/me") reads++;
+      });
+      await page.addInitScript(() => {
+        const state = window as Window & { testInitiallyHidden?: boolean };
+        state.testInitiallyHidden = true;
+        Object.defineProperty(document, "hidden", {
+          configurable: true,
+          get: () => state.testInitiallyHidden,
+        });
+        Object.defineProperty(document, "visibilityState", {
+          configurable: true,
+          get: () => (state.testInitiallyHidden ? "hidden" : "visible"),
+        });
+      });
+      await page.bringToFront();
+      await page.goto("/");
+      await page.waitForLoadState("networkidle");
+      await expect(
+        page.getByRole("heading", {
+          name: "Checking your session",
+          exact: true,
+        }),
+      ).toBeVisible();
+      expect(reads).toBe(0);
+      await page.evaluate(() => {
+        (
+          window as Window & { testInitiallyHidden?: boolean }
+        ).testInitiallyHidden = false;
+      });
+      if (unavailable) {
+        await expect(
+          page.getByRole("heading", {
+            name: "Session unavailable",
+            exact: true,
+          }),
+        ).toBeVisible();
+        await page.clock.fastForward(5_000);
+        await page.waitForLoadState("networkidle");
+        await expect(
+          page.getByRole("heading", {
+            name: "Session unavailable",
+            exact: true,
+          }),
+        ).toBeVisible();
+      } else
+        await expect(
+          page.getByLabel("Workspace", { exact: true }),
+        ).toBeVisible();
+      expect(reads).toBe(1);
+    },
+  );
+}

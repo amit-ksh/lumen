@@ -4,6 +4,7 @@ import { useState, type ComponentType, type FormEvent } from "react";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
+import { CsvSelection } from "./csv-selection";
 import { ErrorPanel, Icon, Loading, PageHeading, useResource } from "./ui";
 import { AlertRecord } from "./alert-record";
 import { IncidentRecord } from "./incident-record";
@@ -332,7 +333,9 @@ function InvestigationList({
         ) : (
           <>
             <p>
-              {query.data.items.length} records on this page
+              {query.data.items.length}
+              {query.data.items.length === 1 ? " record" : " records"} on this
+              page
               {query.data.next_cursor ? "; more pages available" : ""}. Live
               pages can change as records arrive; refresh from the first page
               for new records.
@@ -352,60 +355,91 @@ function InvestigationList({
             {mode === "incidents" && incidents.data && (
               <>
                 {incidents.data.items.length ? (
-                  <div
-                    className="table-scroll"
-                    role="region"
-                    aria-label="Human investigation records"
-                    tabIndex={0}
+                  <CsvSelection
+                    key={incidents.dataUpdatedAt}
+                    resource="incidents"
+                    records={incidents.data.items.map(({ kind, id }) => ({
+                      kind,
+                      id,
+                    }))}
                   >
-                    <table>
-                      <thead>
-                        <tr>
-                          <th scope="col">Investigation</th>
-                          <th scope="col">Human status</th>
-                          <th scope="col">Derived severity</th>
-                          <th scope="col">Original time basis</th>
-                          <th scope="col">Action</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {incidents.data.items.map((item) => (
-                          <tr key={item.kind + ":" + item.id}>
-                            <td>
-                              <strong>{item.title}</strong>
-                              <span className="cell-subtitle">
-                                {kindLabels[item.kind]} · {item.alert_count}{" "}
-                                recorded linked alerts
-                              </span>
-                            </td>
-                            <td>
-                              <Status value={item.status} />
-                            </td>
-                            <td>
-                              <Severity value={item.severity_max} />
-                            </td>
-                            <td>
-                              <SourcePeriod record={item} />
-                            </td>
-                            <td>
-                              <button
-                                type="button"
-                                className="button secondary"
-                                onClick={() =>
-                                  openCase({ kind: item.kind, id: item.id })
-                                }
-                                aria-label={
-                                  "Review investigation: " + item.title
-                                }
-                              >
-                                Review investigation
-                              </button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                    {(csv) => (
+                      <div
+                        className="table-scroll"
+                        role="region"
+                        aria-label="Human investigation records"
+                        tabIndex={0}
+                      >
+                        <table>
+                          <thead>
+                            <tr>
+                              {csv && <th scope="col">Select</th>}
+                              <th scope="col">Investigation</th>
+                              <th scope="col">Human status</th>
+                              <th scope="col">Derived severity</th>
+                              <th scope="col">Original time basis</th>
+                              <th scope="col">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {incidents.data.items.map((item) => (
+                              <tr key={item.kind + ":" + item.id}>
+                                {csv && (
+                                  <td>
+                                    <label className="checkbox-label csv-row-choice">
+                                      <input
+                                        type="checkbox"
+                                        aria-label={
+                                          "Select investigation " +
+                                          item.title +
+                                          " (" +
+                                          item.kind +
+                                          ")"
+                                        }
+                                        checked={csv.checked(item)}
+                                        disabled={csv.busy}
+                                        onChange={() => csv.toggle(item)}
+                                      />
+                                    </label>
+                                  </td>
+                                )}
+                                <td>
+                                  <strong>{item.title}</strong>
+                                  <span className="cell-subtitle">
+                                    {kindLabels[item.kind]} · {item.alert_count}{" "}
+                                    recorded linked alerts
+                                  </span>
+                                </td>
+                                <td>
+                                  <Status value={item.status} />
+                                </td>
+                                <td>
+                                  <Severity value={item.severity_max} />
+                                </td>
+                                <td>
+                                  <SourcePeriod record={item} />
+                                </td>
+                                <td>
+                                  <button
+                                    type="button"
+                                    className="button secondary"
+                                    onClick={() =>
+                                      openCase({ kind: item.kind, id: item.id })
+                                    }
+                                    aria-label={
+                                      "Review investigation: " + item.title
+                                    }
+                                  >
+                                    Review investigation
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </CsvSelection>
                 ) : (
                   <p>No investigations match this view.</p>
                 )}

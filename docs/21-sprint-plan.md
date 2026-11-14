@@ -1,5 +1,11 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint96](96-selected-metadata-csv-ui.md) completes local Sprint 8 FR-023/
+MG-082 selected CSV UI acceptance with 276 client and 200 native application cases,
+zero retries, accessible light Hugeicons controls and actual file/audit evidence.
+MG-097 saved filters/richer notes and every other retained feature remain. No
+whole sprint, CP9/CP10 or application goal closes; release gates are unchanged.
+
 [Checkpoint95](95-selected-metadata-csv-api.md) develops Sprint 8 FR-023/MG-082
 CSV preparation: bounded tenant selections, literal-text files and minimized
 transactional audit. All 1,317 selected functional cases pass across the recorded segments. Browser
