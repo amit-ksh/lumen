@@ -1,5 +1,17 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint101](101-prolonged-postgresql-outage.md) locally qualifies prolonged
+owned PostgreSQL outages using the existing installed API/worker/forwarder journey.
+All eight native cases pass in1916.93s driver: four original brief variants and
+four prolonged variants across NET-001/NET-003 and both admission interruption
+modes. Real prolonged observations span94.34-94.40s with nine probes each. Every
+original batch/evidence/human/session/tenant/audit assertion remains. Ruff/format
+and all13 readiness checks pass; all406 frozen source hashes match and owned
+containers/volumes are removed. Only test/documentation changes; no production,
+schema, dependency or policy change. Collection confirms four capacity cases,
+not a new full backend/capacity execution. Broader MG-099/resource/native/live,
+runtime/SBOM, independent release and all retained feature gates remain open.
+
 [Checkpoint100](100-safe-formatted-note-ui.md) locally verifies the safe
 formatted-note UI under ADR-0039. Plain text stays literal; explicit Markdown
 requires immutable canonical-source/preview review before save. All 309 client
@@ -450,7 +462,7 @@ and unfinished gates are in the state ledger; no full sprint is closed here.
 | DHCP/ARP identity and identity-change signals | MG-081/098; CP10 | Passive approved adapter, ambiguity/time/segment tests |
 | Selected metadata CSV export | MG-082; CP10 | Locally verified checkpoint96; bounded tenant/role exports, literal cells; release gates retained |
 | Saved filters, richer notes | MG-097; CP10 | Private saved-filter API locally accepted in checkpoint97; real saved-filter UI in checkpoint98; richer-note API/storage in checkpoint99; formatted composer/preview/rendering locally verified in checkpoint100 with all252 native cases passing; global release gates remain |
-| Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection |
+| Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection; checkpoint101 locally qualifies bounded prolonged owned-DB outages; broader gates remain |
 | Retention/deletion, observability, backup/restore | MG-066/067/093/099; CP9/10 | Evidence pinning/audit epochs; minimum local restore before P0 release |
 | OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Versioned mapping; explicit destination authorization |
 | CMMS/biomed, NAC, DNS/DHCP, LLDP integrations | MG-085/100; CP11 | Customer contracts/privacy/security and passive data |

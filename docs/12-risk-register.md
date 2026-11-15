@@ -1,5 +1,13 @@
 # 12 — Risk Register
 
+[Checkpoint101](101-prolonged-postgresql-outage.md) adds observed R-007/022/027
+controls for real94-second database outages: fail-closed protected reads, retained
+cookie, bounded worker outage log, automatic same-process recovery and preserved
+human/evidence/replay/audit/tenant state. All eight scoped native cases pass.
+This does not prove arbitrary outage endurance, host/physical storage durability,
+RPO/RTO or the cause of prior browser/socket events. Broader MG-099, R-029/runtime,
+retention/backup and independent release risks remain open.
+
 [Checkpoint100](100-safe-formatted-note-ui.md) verifies explicit format choice,
 immutable source review, safe rendering and canonical Unicode/cost bounds. All252
 native cases pass no-egress/XSS/Axe, authority, retry, keyboard and regression

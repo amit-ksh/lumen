@@ -1,5 +1,14 @@
 # Developer environment and verification
 
+[Checkpoint101](101-prolonged-postgresql-outage.md) runs eight real native
+recovery cases in newly owned labeled PostgreSQL labs; each existing fixture
+verifies image/port/volume ownership before fault and cleanup. All owned containers
+and volumes are gone after acceptance. Developer/shared test DBs, schema0020,
+API/worker/web3001, private configuration and user stash remain preserved. No
+installation, migration/reset/reseed or production-policy change. All13 actual
+post-run readiness checks pass in2.26s, AI disabled. Capacity collection4/1440 is
+inventory only, with1436 deselected; no new full backend/Linux profile is claimed.
+
 [Checkpoint100](100-safe-formatted-note-ui.md) pins react-markdown10.1.0 through
 the locked pnpm workspace, preserving every prior direct pin. Registry integrity
 matches the lock; the 536-dependency web audit has zero advisories. The existing

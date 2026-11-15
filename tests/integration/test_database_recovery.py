@@ -185,6 +185,7 @@ def database_lab(request, monkeypatch):
     ("fixture", "expected_records", "expected_rule", "expected_matches"),
     [("new-peer", 1, "NET-001", 1), ("failures", 6, "NET-003", 2)],
 )
+@pytest.mark.parametrize("outage_seconds", [0, 90], ids=["brief", "prolonged"])
 @pytest.mark.parametrize("interrupt_admission", [True, False], ids=["inflight", "committed"])
 def test_postgres_crash_preserves_installed_pipeline_and_human_state(
     database_lab,
@@ -195,6 +196,7 @@ def test_postgres_crash_preserves_installed_pipeline_and_human_state(
     expected_rule,
     expected_matches,
     interrupt_admission,
+    outage_seconds,
 ):
     port, crash, restart = database_lab
 
@@ -233,6 +235,31 @@ def test_postgres_crash_preserves_installed_pipeline_and_human_state(
             "continuous_worker_did_not_observe_database_outage",
         )
         assert worker_log.read_text().count("error: worker_unavailable") == 1
+        started = monotonic()
+        probes = 0
+        while monotonic() - started < outage_seconds:
+            assert api.poll() is None and worker.poll() is None
+            assert admin.get("/health/live").status_code == 200
+            readiness = admin.get("/health/ready")
+            assert readiness.status_code == 503 and readiness.json() == {
+                "status": "not_ready",
+                "stage": "schema",
+            }
+            unavailable = admin.get("/api/v1/auth/me")
+            assert unavailable.status_code == 503
+            assert unavailable.json()["error"]["code"] == "unavailable"
+            assert "set-cookie" not in unavailable.headers
+            assert admin.cookies.get(COOKIE) == cookie
+            assert worker_log.read_text().count("error: worker_unavailable") == 1
+            probes += 1
+            sleep(min(5, max(0, outage_seconds - (monotonic() - started))))
+        if outage_seconds:
+            elapsed = monotonic() - started
+            assert elapsed >= outage_seconds and probes >= 3
+            print(
+                "prolonged_database_outage:",
+                json.dumps({"seconds": round(elapsed, 2), "probes": probes}),
+            )
         assert api.poll() is None and worker.poll() is None
         restart()
         wait_until(

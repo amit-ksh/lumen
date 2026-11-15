@@ -1,5 +1,17 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint101](101-prolonged-postgresql-outage.md) locally qualifies prolonged
+owned PostgreSQL outages using the existing installed API/worker/forwarder journey.
+All eight native cases pass in1916.93s driver: four original brief variants and
+four prolonged variants across NET-001/NET-003 and both admission interruption
+modes. Real prolonged observations span94.34-94.40s with nine probes each. Every
+original batch/evidence/human/session/tenant/audit assertion remains. Ruff/format
+and all13 readiness checks pass; all406 frozen source hashes match and owned
+containers/volumes are removed. Only test/documentation changes; no production,
+schema, dependency or policy change. Collection confirms four capacity cases,
+not a new full backend/capacity execution. Broader MG-099/resource/native/live,
+runtime/SBOM, independent release and all retained feature gates remain open.
+
 [Checkpoint100](100-safe-formatted-note-ui.md) locally verifies the safe
 formatted-note UI under ADR-0039. Plain text stays literal; explicit Markdown
 requires immutable canonical-source/preview review before save. All 309 client
@@ -175,10 +187,10 @@ monitoring/workflow is further along than AI, enterprise and independent release
 | 0 - Audit/environment | Pinned local setup and restored configured API/worker/web; all13 readiness checks pass | Fresh-machine walkthrough and remote CI |
 | 1 - Domain/persistence | Schema0020; tenant domains, historical evidence, receipts, preferences and note formats; checkpoint99's1,432 functional cases pass | Retained later domains and full release |
 | 2 - Auth/inventory | Real session/roles, inventory/mappings, sensors and user administration covered by complete252-case native acceptance | Deployed/independent review and later-resource authorization |
-| 3 - Zeek/ingestion | Reviewed fixture pipeline, real CLI/API/worker, committed/in-flight DB recovery and bounded spool ENOSPC verified | Payload authorization/image hardening; prolonged outage, DB-disk/resource and remaining native/live qualification |
+| 3 - Zeek/ingestion | Reviewed fixture pipeline, real CLI/API/worker, committed/in-flight DB recovery and bounded spool ENOSPC verified | Payload authorization/image hardening; prolonged outage locally qualified in checkpoint101; broader DB-disk/host-resource/native/live qualification remains |
 | 4 - Baselines/detections | NET-001/002/003 and SYS-001, historical policy/event-time evidence, real approval UI and prior measured1000-record profile | Volume/identity rules, wider scenarios and remaining native/live qualification |
 | 5 - Dashboard/workflow | Light Hugeicons monitoring/administration plus CSV, private filters and safe formatted notes; all252 native cases pass | Full release and retained later interfaces |
-| 6 - Hardening/release | Current309 clients/252 browsers/static/build/web audit pass; prior1,432 functional/21 resource and local encrypted-restore evidence retained | Runtime/compiler/SBOM advisories, broader resource recovery, managed/off-host/fresh-machine DR and independent release |
+| 6 - Hardening/release | Current309 clients/252 browsers/static/build/web audit pass; checkpoint101 eight native outage cases plus prior1,432 functional/21 resource and local encrypted-restore evidence retained | Runtime/compiler/SBOM advisories, broader resource recovery, managed/off-host/fresh-machine DR and independent release |
 | 7 - AI | Planned; enablement fails closed; repository Gemini slot reserved without provider use | Evidence bundle, adapter/claim/injection/review UX; provider/data/region/retention approval before egress |
 | 8+ - Enrichment/enterprise | CSV/private filters/richer notes locally verified; full remaining scope retained | Identity/DNS/volume rules, retention, adapters/enterprise/appliance and their approval gates |
 

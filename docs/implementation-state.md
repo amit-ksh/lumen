@@ -7,6 +7,51 @@ Keep the full application goal and existing continuation automation active.
 Continue beyond checkpoint100 to the next ready authorized increment. Preserve
 all retained scope and external gates.
 
+## Completed checkpoint101: prolonged database-outage qualification
+
+[Checkpoint101](101-prolonged-postgresql-outage.md) extends MG-099/031/033/037/093
+with four prolonged cases while preserving all four brief variants. All eight
+native installed API/worker/forwarder journeys pass1911.90s pytest/1916.93s driver;
+JUnit has zero failures/errors/skips. Real outages measure94.40/94.37/94.36/94.34s,
+nine probes each, across NET-001/NET-003 and both admission interruption modes.
+Fail-closed reads, unchanged cookie, one bounded worker-unavailable log, automatic
+same-process/session recovery and every original data/evidence/human/tenant/audit
+assertion pass. No production code/policy/timeout/lease/budget change is required.
+
+Driver6284 is terminal; do not restart it. Result/log/JUnit: checkpoint101-native.*;
+acceptance proof checkpoint101-acceptance-proof.json; source ledger checkpoint101-
+source.json (406 hashes). Full Ruff0.24s and424-file format0.33s pass. Separate
+capacity collection4/1440,1436 deselected is inventory only; the stale strategy
+text is corrected to retain two throughput plus two ENOSPC cases and the guarded
+catalogue checks. No new full1436 functional, capacity, browser/type/build/image/
+dependency or remote execution is claimed; all product source matches checkpoint100.
+All eight journeys exercise the unchanged shared installed recovery helpers.
+
+Every owned recovery container/volume is removed. All13 actual developer readiness
+checks pass2.26s; schema0020 and configured API/worker/web3001 remain, AI off. Three
+private files and original user stash match the checkpoint101 baseline at5ebca06.
+No reset/reseed/migration, developer/shared-service restart, capture/provider/key
+use, unrelated application operation, push or deploy. All12 changed files pass
+secret scanning with zero findings in2.61s. Handoff verifies675 inventory paths,
+490 document links, eight unchanged protected inputs, three patch hashes and all
+source/private/stash fences. Final documentation delta scanning and scanned-index
+comparison precede the local commit; preserve actual receipts and source hashes.
+
+This finite94-second proof does not close broader MG-099/093 database-disk/host-
+resource/native/live or explain the earlier browser/socket events. R-029/MG-107/
+064/065 runtime/SBOM/advisories, MG-105 peer support, retention/backup, remote/fresh-
+machine/independent review and every retained P1/P2 feature remain required.
+
+Keep the full goal and existing four-hour continuation ACTIVE per do-not-stop.
+Next ready MG-070: plan/implement a bounded backend evidence allowlist and stable
+citation contract under ADR-0005/0008 and the AI/feature-plan skills. This is local
+provider-independent work, not provider enablement. Keep AI_ENABLED=true rejected;
+no real key read/use or outbound provider request until existing data/provider/
+region/retention and repository-credential gates pass. Then continue every retained
+roadmap issue, including the remaining MG-099 and security work. Checkpoint101
+scope is locally complete; overall retained capability remains approximately45%,
+Sprint8+ approximately20%, as rough feature-group estimates rather than release.
+
 ## Completed checkpoint100: safe formatted-note UI
 
 MG-097's retained saved-filter/richer-note workflows are locally implemented and

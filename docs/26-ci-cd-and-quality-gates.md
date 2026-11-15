@@ -1,5 +1,17 @@
 # 26 — CI/CD, Repository Governance and Quality Gates
 
+[Checkpoint101](101-prolonged-postgresql-outage.md) locally qualifies prolonged
+owned PostgreSQL outages using the existing installed API/worker/forwarder journey.
+All eight native cases pass in1916.93s driver: four original brief variants and
+four prolonged variants across NET-001/NET-003 and both admission interruption
+modes. Real prolonged observations span94.34-94.40s with nine probes each. Every
+original batch/evidence/human/session/tenant/audit assertion remains. Ruff/format
+and all13 readiness checks pass; all406 frozen source hashes match and owned
+containers/volumes are removed. Only test/documentation changes; no production,
+schema, dependency or policy change. Collection confirms four capacity cases,
+not a new full backend/capacity execution. Broader MG-099/resource/native/live,
+runtime/SBOM, independent release and all retained feature gates remain open.
+
 [Checkpoint100](100-safe-formatted-note-ui.md) locally verifies the safe
 formatted-note UI under ADR-0039. Plain text stays literal; explicit Markdown
 requires immutable canonical-source/preview review before save. All 309 client

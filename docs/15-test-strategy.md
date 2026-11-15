@@ -101,8 +101,10 @@ Capacity characterization and post-commit targets remain distinct release gates.
 ## Functional and capacity verification profiles
 
 The standard mg test/test-db commands select every non-capacity test. The
-capacity marker selects only the two measured1000-record cases. It changes no
-assertion, dataset, worker count, production limit or pass/fail threshold. Both
+capacity marker selects the two measured1000-record cases and the two real
+bounded Linux spool-ENOSPC cases. The guarded image also runs the reviewed fixture
+catalogue checks. This changes no assertion, dataset, worker count, production
+limit or pass/fail threshold. Both
 profiles are required: functional tests cover the complete application behavior;
 the pinned Linux image colocates the same API/worker source with the isolated
 PostgreSQL network namespace for hardware-dependent>=20 records/s and<=5s
@@ -113,8 +115,9 @@ qualification remain unverified until actual CI evidence exists.
 
 Direct functional command: uv run --locked --all-packages pytest --require-postgres
 -m "not capacity". Capacity command/image ownership and exact environment profile
-are in [checkpoint65](65-synthetic-pipeline-capacity.md). Plain pytest still
-collects both profiles; the marker does not silently skip tests.
+are in [checkpoint65](65-synthetic-pipeline-capacity.md) and the required bounded
+/spool mount and storage cases in [checkpoint75](75-forwarder-disk-full-recovery.md).
+Plain pytest still collects both profiles; the marker does not silently skip tests.
 
 ## Real loopback fixture forwarding
 
