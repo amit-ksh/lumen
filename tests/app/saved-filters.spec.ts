@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import type { APIResponse, Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, type Page } from "./fixture";
+import { openSignIn, test, expect, actorFor, type Page } from "./fixture";
 
 const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
@@ -11,8 +11,7 @@ async function signIn(
   role: "admin" | "analyst" | "viewer" = "analyst",
 ) {
   const actor = await actorFor(page, role);
-  await page.bringToFront();
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);

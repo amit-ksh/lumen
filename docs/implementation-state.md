@@ -1,5 +1,77 @@
 # Implementation state and continuation handoff
 
+## Latest user instruction: continue implementation
+
+The user explicitly says do not stop, revoking the prior stop-at-checkpoint request.
+Keep the full application goal and existing continuation automation active.
+Continue beyond checkpoint100 to the next ready authorized increment. Preserve
+all retained scope and external gates.
+
+## Completed checkpoint100: safe formatted-note UI
+
+MG-097's retained saved-filter/richer-note workflows are locally implemented and
+verified across checkpoints97-100. [Checkpoint100](100-safe-formatted-note-ui.md)
+and ADR-0039 record the actual light Hugeicons composer, explicit plain/Markdown
+choice, immutable canonical source/preview review and one allowlisted renderer.
+Old plain notes stay literal; original source/format, authority/version/history,
+receipts and unknown-outcome original-intent retry remain. No raw HTML/active
+URL/media egress, new telemetry, clinical action or provider enablement.
+
+All252 native Chromium cases pass in851.11s driver (126 desktop/126 mobile), zero
+retries, no failures/skips and owned cleanup. Driver74335 and every prior handle
+are terminal; do not restart completed jobs. All406 source hashes match the frozen
+checkpoint100-capture-source.json ledger. Six exact corrected repetitions pass
+in65.05s; all309 typed client cases pass4.91s and final format5.93s. Production
+static/type28.51s, format12.13s and build26.95s remain valid: only test setup changes
+after those gates. API/contracts/migrations/Python/runtime code is unchanged from
+checkpoint99. Exact renderer10.1.0 registry integrity matches the lock; every prior
+direct pin remains; web graph536 dependencies/zero advisories at observation.
+Four source/run-start-bound final screenshots are retained and actually inspected.
+
+Preserve all red/partial evidence in the checkpoint: missing format; source-box
+keyboard focus; fixture sign-out/shape/locator issues; Unicode count11 versus API8;
+linear edge trimming avoids observed2,248ms normalization/3,401ms editor stalls.
+Final bounded observations below1ms/116ms desktop/36ms mobile are not an SLA.
+Earlier complete244 passes precede Unicode correction. Later250 stops231-pass on
+ERR_NO_BUFFER_SPACE, confirmation117-pass on initial-session ECONNRESET, setup12-
+pass on Checking, pre-schema stopped test service, and recovered127-pass on a
+fixed ten-page assignee assumption all remain recorded. The corrected real mobile
+journey finds the analyst on page12 and passes. A later complete252 execution has
+251 passes/one visible notes network error;20 exact repetitions expose a distinct
+CDP response-cache assertion race (19 pass/one fail). Existing pre-delivery capture
+fixes that shared test assertion; bounded last40 public transport facts print only
+on failed cases. No automatic read/navigation/mutation retry or weakened business
+assertion is introduced. Original socket/read failure causes remain unproven and
+MG-099 resource qualification stays open despite the final complete green run.
+
+After host interruption, inspect and start only the existing stopped test DB and
+missing developer API/worker/configured web tasks. Schema0020, developer volume,
+private3 files and original user stash are preserved; no migration/reset/reseed or
+unrelated application operation. All13 restored readiness checks pass5.68s, web
+http://127.0.0.1:3001, API8000 and external AI disabled. Launcher PIDs25160/25172/
+28808 are historical receipt IDs, never authority for future process operations.
+Revalidate actual identity/liveness before operating on any process.
+
+Whole-source668/zero188.3s remains recorded; final33-file changed-content scan
+reports zero findings in8.26s. Handoff verifies674 inventory paths,558 document
+links, seven unchanged protected inputs plus the reviewed pnpm lock, three patch
+hashes,406 source hashes, private3 files and original stash. Final documentation
+delta receives its own scan; reviewed/scanned-index bytes are checked before the
+local checkpoint commit. Do not stage ignored artifacts/private files. All actual
+acceptance/source/image/service/scan/staging receipts use checkpoint100-*.
+No new complete backend/capacity/remote CI/fresh-machine/independent or production
+assurance is claimed. R-029/MG-107/064/065 runtime/SBOM/advisories, MG-105 ESLint
+peer support, retention/backup and every retained release/P1/P2 gate remain open.
+
+The latest do-not-stop instruction revokes the earlier conditional pause. Keep the
+full application goal and existing four-hour continuation ACTIVE. Next ready:
+MG-099 real prolonged database-outage recovery using the existing owned lab and
+installed pipeline; then continue all retained roadmap commitments. Do not push,
+deploy, enable capture/provider egress or reuse unrelated credentials. Sprint8+
+coverage is approximately20%, full retained scope approximately45%; checkpoint100
+scope is locally100%. These are feature-group planning estimates, not release or
+independent acceptance percentages.
+
 ## Completed checkpoint99: safe note format API
 
 MG-097 note-format storage/API dependency is locally accepted under

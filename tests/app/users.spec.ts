@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { request } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, captureJson, type Page } from "./fixture";
+import {
+  openSignIn,
+  test,
+  expect,
+  actorFor,
+  captureJson,
+  type Page,
+} from "./fixture";
 import type { UserRecord } from "../../apps/web/src/components/user-intent.ts";
 
 const accounts = JSON.parse(
@@ -19,8 +26,7 @@ async function headers(page: Page) {
 }
 async function signIn(page: Page, role = "admin") {
   const actor = await actorFor(page, role);
-  await page.bringToFront();
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);
@@ -610,4 +616,31 @@ test("failed current account reads cannot create a replacement draft and sign-ou
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await assertNoPasswordStorage(page, password);
   await other.close();
+});
+
+test("anonymous restore failure allows explicit fresh sign-in without retrying the read", async ({
+  page,
+}) => {
+  let checks = 0;
+  let logins = 0;
+  await page.route("**/api/v1/auth/me", async (route) => {
+    if (route.request().method() === "GET" && ++checks === 1)
+      await route.abort("connectionreset");
+    else await route.continue();
+  });
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === "/api/v1/auth/login"
+    )
+      logins++;
+  });
+  await signIn(page);
+  expect(checks).toBe(1);
+  expect(logins).toBe(1);
+  const identity = await read(page, "/api/v1/auth/me");
+  expect(identity.user.role).toBe("admin");
+  await expect(
+    page.getByRole("heading", { name: "Session unavailable", exact: true }),
+  ).toHaveCount(0);
 });

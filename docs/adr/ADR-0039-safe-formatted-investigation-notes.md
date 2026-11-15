@@ -54,3 +54,20 @@ upgrade/downgrade/rollback/concurrent-version evidence; unchanged receipt/audit
 encoding; generated strict contract/wire/client coverage. The UI additionally
 requires actual formatting/preview/plain-history, XSS/URL/media no-egress, unknown
 outcome/session/focus, keyboard/Axe/overflow and complete application regression.
+
+
+UI implementation reference: [checkpoint100](../100-safe-formatted-note-ui.md)
+pins react-markdown10.1.0 and its locked graph, with explicit plain/Markdown
+choice, immutable source review and a shared allowlisted renderer. Link nodes
+unwrap to their text; image nodes have no retained children; raw HTML is skipped.
+URL transformation returns no usable URL as an additional bound. No plugins are
+configured. All source heading levels map to h3 in recorded notes and h4 under
+the preview heading, preserving the host outline. Scrollable original-source
+boxes have keyboard focus. No browser acceptance is inferred from this design;
+actual results/failures remain in the checkpoint and state ledger.
+
+
+Local UI acceptance: checkpoint100 records all309 client and252 native cases
+passing, zero retries, current-source visual/accessibility/security and canonical
+Unicode verification. Historical failed runs and unresolved resource qualification
+remain recorded. This does not confer production or independent release approval.

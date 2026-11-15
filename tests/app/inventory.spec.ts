@@ -1,4 +1,4 @@
-import { expect, test, actorFor, type Page } from "./fixture";
+import { openSignIn, expect, test, actorFor, type Page } from "./fixture";
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 
@@ -7,7 +7,7 @@ const accounts = JSON.parse(
 ) as { workspace: string; passwords: Record<string, string> };
 async function signIn(page: Page, role: string) {
   const actor = await actorFor(page, role);
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);

@@ -2,7 +2,14 @@ import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { Route, APIResponse } from "@playwright/test";
 import * as validators from "../../apps/web/src/lib/api/generated/validators.cjs";
-import { test, expect, actorFor, captureJson, type Page } from "./fixture";
+import {
+  openSignIn,
+  test,
+  expect,
+  actorFor,
+  captureJson,
+  type Page,
+} from "./fixture";
 import type {
   AuditPage,
   AuditRecord,
@@ -20,8 +27,7 @@ async function fulfillJson(route: Route, response: APIResponse, body: unknown) {
 }
 async function signIn(page: Page, role = "admin") {
   const actor = await actorFor(page, role);
-  await page.bringToFront();
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);

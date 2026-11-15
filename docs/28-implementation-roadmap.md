@@ -1,5 +1,18 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint100](100-safe-formatted-note-ui.md) locally verifies the safe
+formatted-note UI under ADR-0039. Plain text stays literal; explicit Markdown
+requires immutable canonical-source/preview review before save. All 309 client
+cases and all 252 Chromium desktop/mobile cases pass, with zero browser retries
+and owned cleanup (851.11s driver). Final production static/type checks, format,
+build, the 536-dependency zero-advisory web audit and 13 restored readiness checks
+pass. All 406 tested source hashes match; four final screenshots were inspected.
+Earlier failed runs, Unicode/cost fixes and test setup/paging/response-cache fixes
+remain recorded. The original intermittent transport/resource cause is unproven
+and remains MG-099 qualification work. Saved filters and richer notes are locally
+implemented across checkpoints97-100; full release, sprint, tier and application
+acceptance remain open. Every retained feature and external gate is preserved.
+
 [Checkpoint99](99-safe-note-format-api.md) implements the richer-note API/storage
 dependency under ADR-0039: explicit persisted format, old plain-note/proof
 compatibility, additive migration0020 and guarded downgrade. All1,432 selected
@@ -436,7 +449,7 @@ and unfinished gates are in the state ledger; no full sprint is closed here.
 | DNS metadata/SNI when observable; DNS rule | MG-080; CP10 | Retained; explicit new ADR/authorization for L7 payload inspection before implementation |
 | DHCP/ARP identity and identity-change signals | MG-081/098; CP10 | Passive approved adapter, ambiguity/time/segment tests |
 | Selected metadata CSV export | MG-082; CP10 | Locally verified checkpoint96; bounded tenant/role exports, literal cells; release gates retained |
-| Saved filters, richer notes | MG-097; CP10 | Private saved-filter API locally accepted in checkpoint97; real saved-filter UI in checkpoint98; richer-note API/storage in checkpoint99; formatted composer/preview/rendering remain next |
+| Saved filters, richer notes | MG-097; CP10 | Private saved-filter API locally accepted in checkpoint97; real saved-filter UI in checkpoint98; richer-note API/storage in checkpoint99; formatted composer/preview/rendering locally verified in checkpoint100 with all252 native cases passing; global release gates remain |
 | Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection |
 | Retention/deletion, observability, backup/restore | MG-066/067/093/099; CP9/10 | Evidence pinning/audit epochs; minimum local restore before P0 release |
 | OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Versioned mapping; explicit destination authorization |

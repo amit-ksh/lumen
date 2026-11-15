@@ -1,5 +1,18 @@
 # Traceability Matrix
 
+[Checkpoint100](100-safe-formatted-note-ui.md) locally verifies the safe
+formatted-note UI under ADR-0039. Plain text stays literal; explicit Markdown
+requires immutable canonical-source/preview review before save. All 309 client
+cases and all 252 Chromium desktop/mobile cases pass, with zero browser retries
+and owned cleanup (851.11s driver). Final production static/type checks, format,
+build, the 536-dependency zero-advisory web audit and 13 restored readiness checks
+pass. All 406 tested source hashes match; four final screenshots were inspected.
+Earlier failed runs, Unicode/cost fixes and test setup/paging/response-cache fixes
+remain recorded. The original intermittent transport/resource cause is unproven
+and remains MG-099 qualification work. Saved filters and richer notes are locally
+implemented across checkpoints97-100; full release, sprint, tier and application
+acceptance remain open. Every retained feature and external gate is preserved.
+
 [Checkpoint99](99-safe-note-format-api.md) implements the richer-note API/storage
 dependency under ADR-0039: explicit persisted format, old plain-note/proof
 compatibility, additive migration0020 and guarded downgrade. All1,432 selected

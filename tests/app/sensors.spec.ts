@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { request } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, type Page } from "./fixture";
+import { openSignIn, test, expect, actorFor, type Page } from "./fixture";
 import type { Sensor } from "../../apps/web/src/components/sensor-intent.ts";
 import type { components } from "../../apps/web/src/lib/api/generated/schema.d.ts";
 
@@ -20,8 +20,7 @@ async function headers(page: Page) {
 }
 async function signIn(page: Page, role = "admin") {
   const actor = await actorFor(page, role);
-  await page.bringToFront();
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);

@@ -1,5 +1,15 @@
 # Developer environment and verification
 
+[Checkpoint100](100-safe-formatted-note-ui.md) pins react-markdown10.1.0 through
+the locked pnpm workspace, preserving every prior direct pin. Registry integrity
+matches the lock; the 536-dependency web audit has zero advisories. The existing
+stopped isolated test container and missing developer API/worker/web tasks were
+safely restored after host interruption. Developer schema0020, private files,
+volumes and the configured http://127.0.0.1:3001 origin are preserved, without
+migration/reset/reseed or unrelated application changes. All 13 actual restored
+readiness checks pass in5.68s, with AI disabled. All309 clients, static/type/format,
+production build26.95s and complete252 native cases pass. Full release remains.
+
 [Checkpoint99](99-safe-note-format-api.md) explicitly migrates the verified local
 developer database from0019 to0020 after full functional acceptance. All51 domain
 tables' prior rows compare exactly; the original note remains plain and its

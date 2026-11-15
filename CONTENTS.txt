@@ -242,6 +242,7 @@ apps/web/src/components/investigations.tsx
 apps/web/src/components/mapping-editor.tsx
 apps/web/src/components/mapping-panel.tsx
 apps/web/src/components/monitoring-app.tsx
+apps/web/src/components/note-content.tsx
 apps/web/src/components/overview.tsx
 apps/web/src/components/related-cases.tsx
 apps/web/src/components/saved-filter-intent.ts
@@ -307,6 +308,7 @@ docs/07-detection-and-correlation.md
 docs/08-sensor-zeek.md
 docs/09-simulator-scenarios.md
 docs/10-security-threat-model.md
+docs/100-safe-formatted-note-ui.md
 docs/11-privacy-data-classification.md
 docs/12-risk-register.md
 docs/13-ai-safety.md

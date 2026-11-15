@@ -31,6 +31,17 @@ export class DraftValidation extends Error {
   }
 }
 
+export function normalizeWorkflowText(input: string) {
+  // Preserve API whitespace semantics and avoid backtracking on long drafts.
+  const value = input.replace(/\r\n/g, "\n").normalize("NFC");
+  const whitespace = /\p{White_Space}/u;
+  let start = 0;
+  let end = value.length;
+  while (start < end && whitespace.test(value.charAt(start))) start++;
+  while (end > start && whitespace.test(value.charAt(end - 1))) end--;
+  return value.slice(start, end);
+}
+
 function text(
   form: FormData,
   field: string,
@@ -41,7 +52,7 @@ function text(
   const input = form.get(field);
   if (typeof input !== "string" || !input.isWellFormed())
     throw new DraftValidation(field, "Use valid plain text.");
-  const value = input.replace(/\r\n/g, "\n").normalize("NFC").trim();
+  const value = normalizeWorkflowText(input);
   const length = [...value].length;
   const controls = multiline
     ? /[\u0000-\u0008\u000B-\u001F\u007F]/
@@ -85,15 +96,26 @@ export function buildIntent(
   const path = { incident_id: target.id };
   const query = { kind: target.kind };
   const base = { operation_id: operationId, expected_version: target.version };
-  if (action.type === "note")
+  if (action.type === "note") {
+    const format = form.get("body_format") ?? "plain_text";
+    if (format !== "plain_text" && format !== "markdown")
+      throw new DraftValidation(
+        "body_format",
+        "Choose Plain text or Markdown.",
+      );
     return {
       operation: "add_note_api_v1_incidents__incident_id__notes_post",
       args: {
         path,
         query,
-        body: { ...base, body: text(form, "body", 1, 4000, true) },
+        body: {
+          ...base,
+          body: text(form, "body", 1, 4000, true),
+          ...(format === "markdown" ? { body_format: format } : {}),
+        },
       },
     };
+  }
   const rationale = text(form, "rationale", 10, 500);
   if (action.type === "attach") {
     if (target.kind !== "manual")

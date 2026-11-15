@@ -6,6 +6,7 @@ import {
   type APIResponse,
   type Page,
   type Route,
+  type Request,
 } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
@@ -83,6 +84,28 @@ export const test = base.extend<CaseFixtures, WorkerFixtures>({
   ],
   isolatedActors: [
     async ({ page, authority }, use, info) => {
+      const transportFailures: {
+        method: string;
+        path: string;
+        error: string;
+      }[] = [];
+      page.on("requestfailed", (request: Request) => {
+        const url = new URL(request.url());
+        if (url.origin !== origin || !url.pathname.startsWith("/api/v1/"))
+          return;
+        const error = request.failure()?.errorText ?? "unknown";
+        transportFailures.push({
+          method: request.method(),
+          path: url.pathname.replace(
+            /[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}/g,
+            ":id",
+          ),
+          error: /^net::ERR_[A-Z_]+$/.test(error)
+            ? error
+            : "other_transport_failure",
+        });
+        if (transportFailures.length > 40) transportFailures.shift();
+      });
       const actors = new Map<Role, Actor>();
       providers.set(page, async (role) => {
         const existing = actors.get(role);
@@ -112,11 +135,68 @@ export const test = base.extend<CaseFixtures, WorkerFixtures>({
         await use();
       } finally {
         providers.delete(page);
+        if (info.status !== info.expectedStatus)
+          console.log(
+            "browser_api_transport_failures:",
+            JSON.stringify(transportFailures),
+          );
       }
     },
     { auto: true },
   ],
 });
+
+export async function openSignIn(page: Page) {
+  await page.bringToFront();
+  await page.goto("/");
+  await page.bringToFront();
+  await expect
+    .poll(() => page.evaluate(() => document.visibilityState))
+    .toBe("visible");
+  const form = page.getByRole("heading", {
+    name: "Sign in to your workspace",
+    exact: true,
+  });
+  const unavailable = page.getByRole("heading", {
+    name: "Session unavailable",
+    exact: true,
+  });
+  try {
+    await expect(form.or(unavailable)).toBeVisible({ timeout: 30_000 });
+  } catch (error) {
+    // Public lifecycle/resource facts only; preserve the original setup failure.
+    const diagnostic = await page
+      .evaluate(() => ({
+        visibility: document.visibilityState,
+        focused: document.hasFocus(),
+        document: document.readyState,
+        heading: document.querySelector(".sign-in-panel h2")?.textContent,
+        resources: performance
+          .getEntriesByType("resource")
+          .filter(
+            (entry) =>
+              new URL(entry.name).pathname === "/api/v1/auth/me" ||
+              new URL(entry.name).pathname.startsWith("/_next/"),
+          )
+          .slice(-40)
+          .map((entry) => ({
+            path: new URL(entry.name).pathname,
+            duration: entry.duration,
+            status: (
+              entry as PerformanceResourceTiming & { responseStatus?: number }
+            ).responseStatus,
+          })),
+      }))
+      .catch(() => ({ unavailable: true }));
+    console.log("setup_sign_in_state:", JSON.stringify(diagnostic));
+    throw error;
+  }
+  if (await unavailable.isVisible()) {
+    console.log("setup_session_read_unavailable: explicit Sign in");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  }
+  await expect(form).toBeVisible();
+}
 
 export async function actorFor(page: Page, role: string): Promise<Actor> {
   if (role !== "admin" && role !== "analyst" && role !== "viewer")

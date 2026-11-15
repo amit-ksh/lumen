@@ -348,3 +348,106 @@ test("note contracts preserve omitted plain requests and require an explicit kno
       false,
     );
 });
+
+test("explicit Markdown intent binds format and normalized source", () => {
+  const result = buildIntent(
+    { type: "note" },
+    crypto.randomUUID(),
+    target,
+    form({
+      body: "  ## Cafe\u0301\r\n\r\n**Fictional** evidence  ",
+      body_format: "markdown",
+    }),
+  );
+  assert.equal(
+    result.operation,
+    "add_note_api_v1_incidents__incident_id__notes_post",
+  );
+  if (result.operation !== "add_note_api_v1_incidents__incident_id__notes_post")
+    throw new Error("Wrong operation");
+  assert.equal(result.args.query.kind, target.kind);
+  assert.equal(result.args.body.body_format, "markdown");
+  assert.equal(result.args.body.body, "## Café\n\n**Fictional** evidence");
+  assert.equal(result.args.body.expected_version, target.version);
+});
+
+test("note representation is a closed human choice and keeps the existing source bounds", () => {
+  for (const body_format of ["", "html", "MARKDOWN", "markdown "])
+    assert.throws(
+      () =>
+        buildIntent(
+          { type: "note" },
+          crypto.randomUUID(),
+          target,
+          form({ body: "Synthetic note", body_format }),
+        ),
+      (error: unknown) =>
+        error instanceof DraftValidation && error.field === "body_format",
+    );
+  for (const body_format of ["plain_text", "markdown"]) {
+    assert.doesNotThrow(() =>
+      buildIntent(
+        { type: "note" },
+        crypto.randomUUID(),
+        target,
+        form({ body: "😀".repeat(4000), body_format }),
+      ),
+    );
+    assert.throws(
+      () =>
+        buildIntent(
+          { type: "note" },
+          crypto.randomUUID(),
+          target,
+          form({ body: "😀".repeat(4001), body_format }),
+        ),
+      DraftValidation,
+    );
+    assert.throws(
+      () =>
+        buildIntent(
+          { type: "note" },
+          crypto.randomUUID(),
+          target,
+          form({ body: "a\u0000b", body_format }),
+        ),
+      DraftValidation,
+    );
+  }
+});
+
+test("workflow canonical whitespace preserves FEFF and agrees with API source bounds in both formats", () => {
+  for (const body_format of ["plain_text", "markdown"]) {
+    const intendedBody = (raw: string) => {
+      const result = buildIntent(
+        { type: "note" },
+        crypto.randomUUID(),
+        target,
+        form({ body: raw, body_format }),
+      );
+      if (
+        result.operation !==
+        "add_note_api_v1_incidents__incident_id__notes_post"
+      )
+        throw new Error("Wrong operation");
+      return result.args.body.body;
+    };
+    assert.equal(intendedBody("\u0085\u2003**Cafe\u0301**\u0085"), "**Café**");
+    assert.equal(
+      intendedBody("\uFEFF**Fictional**\uFEFF"),
+      "\uFEFF**Fictional**\uFEFF",
+    );
+    const full = "\uFEFF" + "a".repeat(3998) + "\uFEFF";
+    assert.equal(intendedBody(full), full);
+    assert.equal(intendedBody(" ".repeat(60000) + "a" + " ".repeat(5000)), "a");
+    assert.throws(
+      () => intendedBody("a" + " ".repeat(60000) + "b"),
+      DraftValidation,
+    );
+    assert.throws(() => intendedBody("\u0085"), DraftValidation);
+    assert.throws(
+      () => intendedBody("\uFEFF" + "a".repeat(3999) + "\uFEFF"),
+      DraftValidation,
+    );
+  }
+});

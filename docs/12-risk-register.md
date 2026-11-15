@@ -1,5 +1,15 @@
 # 12 — Risk Register
 
+[Checkpoint100](100-safe-formatted-note-ui.md) verifies explicit format choice,
+immutable source review, safe rendering and canonical Unicode/cost bounds. All252
+native cases pass no-egress/XSS/Axe, authority, retry, keyboard and regression
+checks. The pinned536-dependency web graph reports zero advisories at observation;
+this is not zero-defect or production assurance. Original source remains sensitive
+when presentation omits HTML/media. Earlier ERR_NO_BUFFER_SPACE and intermittent
+read failure causes remain unproven; preserve their evidence and MG-099 resource
+qualification. R-029/runtime advisories, retention/backup, independent review and
+all other existing release risks remain open.
+
 [Checkpoint99](99-safe-note-format-api.md) preserves R-003/006/014/024/026/027/028
 controls for richer-note source: bounded immutable representation, current
 ownership, legacy proof compatibility and explicit no-loss downgrade. Native

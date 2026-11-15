@@ -30,7 +30,10 @@ Statuses: Open, Under review, Resolved. Show status history, notes, actor and ti
 
 The richer-note storage/contract dependency is implemented in
 [checkpoint99](99-safe-note-format-api.md) under ADR-0039; it does not implement
-formatted composition/preview/rendering. The next UI increment must retain old
+formatted composition/preview/rendering. [Checkpoint100](100-safe-formatted-note-ui.md)
+locally verifies the dependent light composer/review/renderer with all252 native
+cases passing; complete release status remains in the state ledger.
+The UI must retain old
 plain notes literally, make new formatting an explicit human choice, preserve
 source/format through review and exact retries, and use one safe renderer for
 preview and recorded Markdown. Keep the light reference/Hugeicons direction,

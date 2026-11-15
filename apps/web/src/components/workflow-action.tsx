@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { NoteEditIcon, ViewIcon } from "@hugeicons/core-free-icons";
+import { NoteContent } from "./note-content";
 import { ApiFailure } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
-import { ActionError } from "./ui";
+import { ActionError, Icon } from "./ui";
 import {
   Reference,
   statusLabels,
@@ -15,6 +17,7 @@ import { AlertPicker, AssigneePicker, type Assignee } from "./workflow-pickers";
 import {
   buildIntent,
   DraftValidation,
+  normalizeWorkflowText,
   ReceiptMismatch,
   sendIntent,
   type WorkflowAction,
@@ -64,11 +67,7 @@ function PlainField({
     spellCheck: false,
     onChange: (
       event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) =>
-      setCount(
-        [...event.target.value.replace(/\r\n/g, "\n").normalize("NFC").trim()]
-          .length,
-      ),
+    ) => setCount([...normalizeWorkflowText(event.target.value)].length),
   };
   return (
     <div className="workflow-field">
@@ -117,7 +116,21 @@ export function WorkflowDialog({
   const [validation, setValidation] = useState<DraftValidation>();
   const [alert, setAlert] = useState<Alert>();
   const [assignee, setAssignee] = useState<Assignee | null | undefined>();
+  const [noteFormat, setNoteFormat] = useState<"plain_text" | "markdown">(
+    "plain_text",
+  );
+  const [noteReview, setNoteReview] = useState<{
+    body: string;
+    body_format: "markdown";
+  }>();
+  const reviewHeading = useRef<HTMLHeadingElement>(null);
+  const formatControl = useId();
+  const formatHint = useId();
+  const previewHeading = useId();
   const heading = useId();
+  useEffect(() => {
+    if (noteReview) reviewHeading.current?.focus();
+  }, [noteReview]);
   const uncertain = error instanceof ApiFailure && error.outcome === "unknown";
   const canEdit =
     error instanceof ApiFailure &&
@@ -166,7 +179,14 @@ export function WorkflowDialog({
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (locked.current || original.current) return;
+    if (locked.current || frozen) return;
+    if (original.current) {
+      if (noteReview) {
+        setFrozen(true);
+        void send(original.current);
+      }
+      return;
+    }
     setValidation(undefined);
     setError(undefined);
     try {
@@ -182,6 +202,14 @@ export function WorkflowDialog({
       );
       original.current = intent;
       setOperationReference(intent.args.body.operation_id);
+      if (
+        intent.operation ===
+          "add_note_api_v1_incidents__incident_id__notes_post" &&
+        intent.args.body.body_format === "markdown"
+      ) {
+        setNoteReview({ body: intent.args.body.body, body_format: "markdown" });
+        return;
+      }
       setFrozen(true);
       void send(intent);
     } catch (problem) {
@@ -248,7 +276,8 @@ export function WorkflowDialog({
       )}
       <form ref={form} onSubmit={submit} aria-busy={pending}>
         <fieldset
-          disabled={pending || frozen}
+          disabled={pending || frozen || !!noteReview}
+          hidden={!!noteReview}
           className="workflow-fields"
           aria-label="Action details"
         >
@@ -267,12 +296,41 @@ export function WorkflowDialog({
               />
             </>
           ) : action.type === "note" ? (
-            <PlainField
-              name="body"
-              label="Investigation note"
-              maximum={4000}
-              multiline
-            />
+            <>
+              <div className="workflow-field note-format">
+                <label htmlFor={formatControl}>
+                  <Icon icon={NoteEditIcon} />
+                  Note format
+                </label>
+                <select
+                  id={formatControl}
+                  name="body_format"
+                  value={noteFormat}
+                  aria-describedby={formatHint}
+                  onChange={(event) =>
+                    setNoteFormat(
+                      event.target.value === "markdown"
+                        ? "markdown"
+                        : "plain_text",
+                    )
+                  }
+                >
+                  <option value="plain_text">Plain text</option>
+                  <option value="markdown">Markdown</option>
+                </select>
+                <p id={formatHint} className="small muted">
+                  {noteFormat === "markdown"
+                    ? "Use headings, **bold**, *emphasis*, lists, quotes and `code`. Links display as text; HTML and images are hidden. Review before saving."
+                    : "Text is saved and displayed literally, including Markdown characters."}
+                </p>
+              </div>
+              <PlainField
+                name="body"
+                label="Investigation note"
+                maximum={4000}
+                multiline
+              />
+            </>
           ) : (
             <PlainField
               name="rationale"
@@ -285,6 +343,30 @@ export function WorkflowDialog({
             />
           )}
         </fieldset>
+        {noteReview && (
+          <div className="note-review">
+            <h3 ref={reviewHeading} tabIndex={-1}>
+              Review your note
+            </h3>
+            <p className="small">
+              Markdown · Immutable human annotation. Review this normalized
+              source and its presentation before saving.
+            </p>
+            <p className="small">
+              <strong>Original Markdown source</strong>
+            </p>
+            <pre className="note-source" tabIndex={0}>
+              {noteReview.body}
+            </pre>
+            <section aria-labelledby={previewHeading}>
+              <h3 id={previewHeading}>
+                <Icon icon={ViewIcon} />
+                Note preview
+              </h3>
+              <NoteContent {...noteReview} headingLevel={4} />
+            </section>
+          </div>
+        )}
         {action.type === "note" && (
           <p className="small">
             Saved notes retain their author and history and cannot be edited or
@@ -347,7 +429,7 @@ export function WorkflowDialog({
           >
             {frozen ? "Refresh and review" : "Cancel"}
           </button>
-          {canEdit && (
+          {(canEdit || (!!noteReview && !frozen)) && (
             <button
               type="button"
               className="button secondary"
@@ -356,14 +438,33 @@ export function WorkflowDialog({
                 original.current = undefined;
                 setOperationReference(null);
                 setFrozen(false);
+                setNoteReview(undefined);
                 setError(undefined);
+                requestAnimationFrame(() => {
+                  if (!mounted.current || session.getSnapshot().epoch !== epoch)
+                    return;
+                  const field = form.current?.elements.namedItem(
+                    action.type === "note"
+                      ? "body"
+                      : action.type === "create"
+                        ? "title"
+                        : "rationale",
+                  );
+                  if (field instanceof HTMLElement) field.focus();
+                });
               }}
             >
               Edit draft
             </button>
           )}
           <button type="submit" className="button" disabled={pending || frozen}>
-            {pending ? "Saving action…" : "Save human action"}
+            {pending
+              ? "Saving action…"
+              : noteReview
+                ? "Save reviewed note"
+                : action.type === "note" && noteFormat === "markdown"
+                  ? "Review note"
+                  : "Save human action"}
           </button>
         </div>
       </form>

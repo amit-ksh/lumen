@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, captureJson, type Page } from "./fixture";
+import {
+  openSignIn,
+  test,
+  expect,
+  actorFor,
+  captureJson,
+  type Page,
+} from "./fixture";
 import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
 
 const accounts = JSON.parse(
@@ -23,8 +30,7 @@ async function headers(page: Page) {
 async function signIn(page: Page, role: string) {
   const actor = await actorFor(page, role);
   // Model a user opening the tab. Hidden tabs intentionally defer session restore.
-  await page.bringToFront();
-  await page.goto("/");
+  await openSignIn(page);
   await expect
     .poll(() => page.evaluate(() => document.visibilityState))
     .toBe("visible");

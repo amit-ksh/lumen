@@ -135,3 +135,12 @@ Labels and copy guidance preserve synthetic scope and text-marker limitations;
 R-030 remains open. Audit exposes only minimized counts/hashes and provenance,
 never selected IDs, CSV or original notes/credentials. No external AI, production
 traffic or additional collection is enabled.
+
+
+The [formatted-note UI](100-safe-formatted-note-ui.md) retains the exact synthetic
+human source and explicit representation. Omitting HTML/images from presentation
+does not erase them from the original annotation; the source disclosure remains
+subject to the same authorized note read. Links become noninteractive text and
+media nodes do not fetch resources. There is no upload, external provider request,
+new telemetry/data class or retention exemption. The actual targeted browser
+no-egress/safe-rendering checks pass; production/privacy release gates remain.

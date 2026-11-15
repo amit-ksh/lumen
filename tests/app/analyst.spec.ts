@@ -1,5 +1,12 @@
 import { type Locator } from "@playwright/test";
-import { expect, test, actorFor, type Page } from "./fixture";
+import {
+  openSignIn,
+  expect,
+  test,
+  actorFor,
+  captureJson,
+  type Page,
+} from "./fixture";
 import { readFileSync, writeFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
@@ -81,7 +88,7 @@ async function signIn(
 ) {
   const actor =
     username && password ? { username, password } : await actorFor(page, role);
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);
@@ -142,6 +149,32 @@ async function read(page: Page, path: string) {
   const response = await page.request.get(path);
   expect(response.status()).toBe(200);
   return response.json();
+}
+async function reviewListedCase(
+  page: Page,
+  kind: string,
+  id: string,
+  title: string,
+) {
+  const detail = await captureJson(
+    page,
+    "GET",
+    (url) =>
+      url.pathname === `/api/v1/incidents/${id}` &&
+      url.searchParams.get("kind") === kind,
+    () =>
+      page
+        .getByRole("button", {
+          name: "Review investigation: " + title,
+          exact: true,
+        })
+        .first()
+        .click(),
+  );
+  expect(detail.status).toBe(200);
+  const record =
+    detail.body as Outputs["incident_detail_api_v1_incidents__incident_id__get"];
+  expect([record.id, record.kind]).toEqual([id, kind]);
 }
 async function assertAccessible(page: Page) {
   const report = await new AxeBuilder({ page }).analyze();
@@ -301,16 +334,32 @@ test("admin completes a manual human investigation and preserves safe immutable 
   const assignee = chooser.getByRole("radio", {
     name: /Fictional Demo Analyst/,
   });
-  for (let pages = 0; pages < 10; pages++) {
-    await expect(chooser.getByText(/people on this page/)).toBeVisible();
-    if (await assignee.count()) break;
-    await chooser
-      .getByRole("button", {
-        name: "Next page of assignee chooser",
-        exact: true,
-      })
-      .click();
+  await expect(chooser.getByText(/people on this page/)).toBeVisible();
+  let assigneePages = 1;
+  while (!(await assignee.count())) {
+    const next = chooser.getByRole("button", {
+      name: "Next page of assignee chooser",
+      exact: true,
+    });
+    await expect(next).toBeEnabled();
+    const result = await captureJson(
+      page,
+      "GET",
+      (url) => url.pathname === "/api/v1/investigation-assignees",
+      () => next.click(),
+    );
+    expect(result.status).toBe(200);
+    const people =
+      result.body as Outputs["investigation_assignees_api_v1_investigation_assignees_get"];
+    expect(people.items.length).toBeGreaterThan(0);
+    await expect(
+      chooser.locator(
+        'input[name="assignee"][value="' + people.items[0].id + '"]',
+      ),
+    ).toBeVisible();
+    assigneePages++;
   }
+  console.log("assignee_pages_reviewed:", assigneePages);
   await assignee.check();
   await reason(page);
   await page
@@ -580,68 +629,86 @@ test("light analyst views and keyboard dialogs are accessible without viewport o
   ).toBeFocused();
 });
 
-for (const change of ["role", "deactivate"] as const) {
-  test(`current ${change} revocation clears an unsent analyst draft`, async ({
-    page,
-    authority,
-  }, info) => {
-    const username = "e2e-" + crypto.randomUUID().slice(0, 8);
-    const password = crypto.randomUUID();
-    const created = await authority.client.post("/api/v1/users", {
-      headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
-      data: {
-        username,
-        password,
-        display_name: "Fictional authority boundary analyst",
-        role: "analyst",
-      },
-    });
-    expect(created.status()).toBe(201);
-    const person = await created.json();
-    await signIn(page, "analyst", username, password);
-    const title = `Synthetic current authority ${change} ${info.project.name}`;
-    await createCase(page, title);
-    await page.getByRole("button", { name: "Add note", exact: true }).click();
-    await page
-      .getByRole("dialog")
-      .getByLabel("Investigation note", { exact: true })
-      .fill("Unsent authority-bound synthetic draft");
-    const changed = await authority.client.patch(`/api/v1/users/${person.id}`, {
-      headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
-      data: {
-        version: 1,
-        ...(change === "role" ? { role: "viewer" } : { active: false }),
-      },
-    });
-    expect(changed.status()).toBe(200);
-    // Visibility revalidation is a real session check; the modal keeps background controls inert.
-    await page.evaluate(() =>
-      document.dispatchEvent(new Event("visibilitychange")),
-    );
-    await expect(
-      page.getByRole("heading", {
-        name: "Sign in to your workspace",
-        exact: true,
-      }),
-    ).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByText(title, { exact: true })).toHaveCount(0);
-    if (change === "role") {
-      await signIn(page, "viewer", username, password);
+for (const draftFormat of ["plain_text", "markdown"] as const) {
+  for (const change of ["role", "deactivate"] as const) {
+    test(`current ${change} revocation clears an unsent ${draftFormat} analyst draft`, async ({
+      page,
+      authority,
+    }, info) => {
+      const username = "e2e-" + crypto.randomUUID().slice(0, 8);
+      const password = crypto.randomUUID();
+      const created = await authority.client.post("/api/v1/users", {
+        headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
+        data: {
+          username,
+          password,
+          display_name: "Fictional authority boundary analyst",
+          role: "analyst",
+        },
+      });
+      expect(created.status()).toBe(201);
+      const person = await created.json();
+      await signIn(page, "analyst", username, password);
+      const title = `Synthetic current authority ${change} ${info.project.name}`;
+      await createCase(page, title);
+      await page.getByRole("button", { name: "Add note", exact: true }).click();
+      await page
+        .getByRole("dialog")
+        .getByLabel("Investigation note", { exact: true })
+        .fill("Unsent authority-bound synthetic draft");
+      if (draftFormat === "markdown") {
+        await page
+          .getByRole("dialog")
+          .getByLabel("Note format", { exact: true })
+          .selectOption("markdown");
+        await page
+          .getByRole("dialog")
+          .getByRole("button", { name: "Review note", exact: true })
+          .click();
+        await expect(
+          page.getByRole("heading", { name: "Review your note", exact: true }),
+        ).toBeVisible();
+      }
+      const changed = await authority.client.patch(
+        `/api/v1/users/${person.id}`,
+        {
+          headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
+          data: {
+            version: 1,
+            ...(change === "role" ? { role: "viewer" } : { active: false }),
+          },
+        },
+      );
+      expect(changed.status()).toBe(200);
+      // Visibility revalidation is a real session check; the modal keeps background controls inert.
+      await page.evaluate(() =>
+        document.dispatchEvent(new Event("visibilitychange")),
+      );
       await expect(
-        page
-          .getByRole("navigation", { name: "Main navigation" })
-          .getByRole("button", { name: "Network events", exact: true }),
-      ).toHaveCount(0);
-      await navigate(page, "Incidents");
-      await expect(
-        page.getByRole("button", {
-          name: "Create manual investigation",
+        page.getByRole("heading", {
+          name: "Sign in to your workspace",
           exact: true,
         }),
-      ).toHaveCount(0);
-    }
-  });
+      ).toBeVisible();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByText(title, { exact: true })).toHaveCount(0);
+      if (change === "role") {
+        await signIn(page, "viewer", username, password);
+        await expect(
+          page
+            .getByRole("navigation", { name: "Main navigation" })
+            .getByRole("button", { name: "Network events", exact: true }),
+        ).toHaveCount(0);
+        await navigate(page, "Incidents");
+        await expect(
+          page.getByRole("button", {
+            name: "Create manual investigation",
+            exact: true,
+          }),
+        ).toHaveCount(0);
+      }
+    });
+  }
 }
 
 test("a failed alert refresh hides cached records and recovers only through explicit retry", async ({
@@ -733,4 +800,475 @@ test("a late real alert response cannot restore records after sign-out", async (
       exact: true,
     }),
   ).toBeVisible();
+});
+
+test("formatted notes require human source review and persist safe presentation", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic formatted note " + info.project.name,
+  );
+  const plainSource =
+    "Literal **plain** [reference](https://example.invalid/plain) <img src=ignored>";
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  await page
+    .getByRole("dialog")
+    .getByLabel("Investigation note", { exact: true })
+    .fill(plainSource);
+  await save(page);
+  await expect(
+    page.locator(".note-body").filter({ hasText: plainSource }),
+  ).toBeVisible();
+  const writes: unknown[] = [];
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === `/api/v1/incidents/${id}/notes`
+    )
+      writes.push(request.postDataJSON());
+  });
+  const source =
+    "## Synthetic evidence\n\n**Observed** metadata and *human review*.\n\n- `Fictional peer`\n- [Reference](https://example.invalid/forbidden)\n\n> Review the original signal.\n\n![omitted](https://example.invalid/forbidden-image)\n\n<script>document.documentElement.dataset.unsafe='executed'</script>";
+  const external: string[] = [];
+  await page.route("https://example.invalid/**", async (route) => {
+    external.push(route.request().url());
+    await route.abort();
+  });
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Note format", { exact: true })).toHaveValue(
+    "plain_text",
+  );
+  await dialog
+    .getByLabel("Note format", { exact: true })
+    .selectOption("markdown");
+  await dialog.getByLabel("Investigation note", { exact: true }).fill(source);
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await expect(
+    dialog.getByRole("heading", { name: "Review your note", exact: true }),
+  ).toBeFocused();
+  await expect(dialog.locator(".note-source")).toHaveText(source);
+  const preview = dialog
+    .getByRole("region", {
+      name: "Note preview",
+      exact: true,
+    })
+    .locator(".formatted-note");
+  await expect(
+    preview.locator("strong").filter({ hasText: "Observed" }),
+  ).toBeVisible();
+  await expect(preview.locator("em")).toHaveText("human review");
+  await expect(preview.locator("blockquote")).toContainText(
+    "Review the original signal.",
+  );
+  await expect(
+    preview.locator("a, img, script, iframe, object, video, audio, svg"),
+  ).toHaveCount(0);
+  expect(writes).toHaveLength(0);
+  await assertAccessible(page);
+  await dialog.getByRole("button", { name: "Edit draft", exact: true }).click();
+  await expect(
+    dialog.getByLabel("Investigation note", { exact: true }),
+  ).toBeFocused();
+  await expect(
+    dialog.getByLabel("Investigation note", { exact: true }),
+  ).toHaveValue(source);
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await page.screenshot({ path: info.outputPath("formatted-note-review.png") });
+  await dialog
+    .getByRole("button", { name: "Save reviewed note", exact: true })
+    .click();
+  await expect(dialog).not.toBeVisible();
+  const recorded = page.getByRole("region", {
+    name: "Investigation notes",
+    exact: true,
+  });
+  await expect(
+    recorded.locator(".formatted-note strong").filter({ hasText: "Observed" }),
+  ).toBeVisible();
+  await expect(
+    recorded.locator(
+      ".formatted-note a, .formatted-note img, .formatted-note script",
+    ),
+  ).toHaveCount(0);
+  await recorded.getByText("Original Markdown source", { exact: true }).click();
+  await expect(recorded.locator(".note-source")).toHaveText(source);
+  expect(writes).toHaveLength(1);
+  const notes = await read(page, `/api/v1/incidents/${id}/notes?kind=manual`);
+  expect(notes.items).toHaveLength(2);
+  expect([notes.items[0].body, notes.items[0].body_format]).toEqual([
+    source,
+    "markdown",
+  ]);
+  expect([notes.items[1].body, notes.items[1].body_format]).toEqual([
+    plainSource,
+    "plain_text",
+  ]);
+  await expect(recorded.locator(".note-body")).toHaveText(plainSource);
+  expect(external).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.dataset.unsafe),
+  ).toBeUndefined();
+  await assertAccessible(page);
+  await page.screenshot({
+    path: info.outputPath("formatted-note-recorded.png"),
+  });
+});
+
+for (const role of ["admin", "analyst"] as const) {
+  for (const kind of ["manual", "network", "sensor"] as const) {
+    test(`formatted note ${role} ${kind} persists across reload for viewer review`, async ({
+      page,
+    }, info) => {
+      await signIn(page, role);
+      let id: string, title: string;
+      if (kind === "manual") {
+        title = `Synthetic formatted ${role} ${info.project.name}`;
+        id = await createCase(page, title);
+      } else {
+        const items = (
+          await read(page, `/api/v1/incidents?kind=${kind}&limit=1`)
+        ).items;
+        expect(items).toHaveLength(1);
+        ({ id, title } = items[0]);
+        await navigate(page, "Incidents");
+        await page
+          .getByRole("combobox", { name: "Record type", exact: true })
+          .selectOption(kind);
+        await applyFilters(page);
+        await reviewListedCase(page, kind, id, title);
+      }
+      const label = `Fictional ${kind} metadata - ${role} ${info.project.name} repeat ${info.repeatEachIndex}`;
+      const source = `### ${role} review\n\n**${label}**\n\n1. Observe the original evidence.\n2. Record a human decision.`;
+      await page.getByRole("button", { name: "Add note", exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog
+        .getByLabel("Note format", { exact: true })
+        .selectOption("markdown");
+      await dialog
+        .getByLabel("Investigation note", { exact: true })
+        .fill(source);
+      await dialog
+        .getByRole("button", { name: "Review note", exact: true })
+        .click();
+      await dialog
+        .getByRole("button", { name: "Save reviewed note", exact: true })
+        .click();
+      await expect(dialog).not.toBeVisible();
+      const notes = await read(
+        page,
+        `/api/v1/incidents/${id}/notes?kind=${kind}`,
+      );
+      const note = notes.items.find(
+        (value: { body: string }) => value.body === source,
+      );
+      expect(note.body_format).toBe("markdown");
+      await page.getByRole("button", { name: "Sign out", exact: true }).click();
+      await expect(
+        page.getByRole("heading", {
+          name: "Sign in to your workspace",
+          exact: true,
+        }),
+      ).toBeVisible();
+      await signIn(page, "viewer");
+      await page.reload();
+      await expect(
+        page.getByRole("heading", { name: "Overview", exact: true }),
+      ).toBeVisible();
+      await navigate(page, "Incidents");
+      await page
+        .getByRole("combobox", { name: "Record type", exact: true })
+        .selectOption(kind);
+      await applyFilters(page);
+      await reviewListedCase(page, kind, id, title);
+      const recorded = page.getByRole("region", {
+        name: "Investigation notes",
+        exact: true,
+      });
+      await expect(
+        recorded.locator(".formatted-note strong").filter({
+          hasText: label,
+        }),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("button", { name: "Add note", exact: true }),
+      ).toHaveCount(0);
+      await expect(recorded.locator(".formatted-note ol")).not.toHaveCount(0);
+    });
+  }
+}
+
+test("formatted note response loss preserves original reviewed source and format on retry", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic formatted retry " + info.project.name,
+  );
+  const attempts: unknown[] = [];
+  await page.route(
+    `**/api/v1/incidents/${id}/notes?kind=manual`,
+    async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      attempts.push(route.request().postDataJSON());
+      if (attempts.length === 1) {
+        const response = await route.fetch({ maxRetries: 0 });
+        expect(response.status()).toBe(200);
+        await route.abort("failed");
+      } else await route.continue();
+    },
+  );
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  const source = "## Frozen human review\n\n**Original** fictional annotation.";
+  await dialog
+    .getByLabel("Note format", { exact: true })
+    .selectOption("markdown");
+  await dialog.getByLabel("Investigation note", { exact: true }).fill(source);
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Save reviewed note", exact: true })
+    .click();
+  await expect(
+    dialog.getByRole("button", { name: "Retry original action", exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Edit draft", exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    dialog.getByLabel("Note format", { exact: true }),
+  ).toBeDisabled();
+  await expect(
+    dialog.getByLabel("Investigation note", { exact: true }),
+  ).toBeDisabled();
+  await expect(dialog.locator(".note-source")).toHaveText(source);
+  expect(attempts).toHaveLength(1);
+  await dialog
+    .getByLabel("Investigation note", { exact: true })
+    .evaluate((field: HTMLTextAreaElement) => {
+      field.value = "Unreviewed replacement";
+    });
+  await dialog
+    .getByRole("button", { name: "Retry original action", exact: true })
+    .click();
+  await expect(dialog).not.toBeVisible();
+  expect(attempts).toHaveLength(2);
+  expect(attempts[1]).toEqual(attempts[0]);
+  const notes = await read(page, `/api/v1/incidents/${id}/notes?kind=manual`);
+  expect(notes.items).toHaveLength(1);
+  expect([notes.items[0].body, notes.items[0].body_format]).toEqual([
+    source,
+    "markdown",
+  ]);
+  expect(
+    (await read(page, `/api/v1/incidents/${id}?kind=manual`)).version,
+  ).toBe(2);
+});
+
+test("formatted note bounds and keyboard source review preserve the full Unicode allowance", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic Unicode review " + info.project.name,
+  );
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel("Note format", { exact: true })
+    .selectOption("markdown");
+  const body = dialog.getByLabel("Investigation note", { exact: true });
+  await body.fill("😀".repeat(4001));
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await expect(dialog.getByRole("alert")).toContainText("4000 characters");
+  await expect(body).toBeFocused();
+  expect(
+    (await read(page, `/api/v1/incidents/${id}/notes?kind=manual`)).items,
+  ).toHaveLength(0);
+  const source = "😀".repeat(4000);
+  await body.fill(source);
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    dialog.getByRole("heading", { name: "Review your note", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dialog.locator(".note-source")).toBeFocused();
+  await page.keyboard.press("PageDown");
+  await expect
+    .poll(() =>
+      dialog.locator(".note-source").evaluate((element) => element.scrollTop),
+    )
+    .toBeGreaterThan(0);
+  await assertAccessible(page);
+  await dialog
+    .getByRole("button", { name: "Save reviewed note", exact: true })
+    .focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog).not.toBeVisible();
+  const notes = await read(page, `/api/v1/incidents/${id}/notes?kind=manual`);
+  expect(notes.items).toHaveLength(1);
+  expect([notes.items[0].body, notes.items[0].body_format]).toEqual([
+    source,
+    "markdown",
+  ]);
+  await assertAccessible(page);
+});
+
+for (const bodyFormat of ["plain_text", "markdown"] as const) {
+  test(`canonical whitespace ${bodyFormat} keeps review count and stored source identical`, async ({
+    page,
+  }, info) => {
+    await signIn(page, "analyst");
+    const id = await createCase(
+      page,
+      `Synthetic canonical ${bodyFormat} ${info.project.name}`,
+    );
+    const writes: unknown[] = [];
+    page.on("request", (request) => {
+      if (
+        request.method() === "POST" &&
+        new URL(request.url()).pathname === `/api/v1/incidents/${id}/notes`
+      )
+        writes.push(request.postDataJSON());
+    });
+    const full = "\uFEFF" + "a".repeat(3998) + "\uFEFF";
+    const samples = [
+      { input: "\u0085\u2003**Cafe\u0301**\u0085", expected: "**Café**" },
+      {
+        input: "\uFEFF**Fictional**\uFEFF",
+        expected: "\uFEFF**Fictional**\uFEFF",
+      },
+      { input: full, expected: full },
+    ];
+    for (const sample of samples) {
+      await page.getByRole("button", { name: "Add note", exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog
+        .getByLabel("Note format", { exact: true })
+        .selectOption(bodyFormat);
+      await dialog
+        .getByLabel("Investigation note", { exact: true })
+        .fill(sample.input);
+      await expect(
+        dialog.getByText(
+          `${[...sample.expected].length} / 4000 normalized characters`,
+          { exact: true },
+        ),
+      ).toBeVisible();
+      if (bodyFormat === "markdown") {
+        await dialog
+          .getByRole("button", { name: "Review note", exact: true })
+          .click();
+        expect(await dialog.locator(".note-source").textContent()).toBe(
+          sample.expected,
+        );
+        await dialog
+          .getByRole("button", { name: "Save reviewed note", exact: true })
+          .click();
+        await expect(dialog).not.toBeVisible();
+      } else await save(page);
+      const notes = await read(
+        page,
+        `/api/v1/incidents/${id}/notes?kind=manual`,
+      );
+      expect([notes.items[0].body, notes.items[0].body_format]).toEqual([
+        sample.expected,
+        bodyFormat,
+      ]);
+    }
+    expect(writes).toHaveLength(3);
+    for (const sample of [
+      { input: "\u0085", length: 0 },
+      { input: "\uFEFF" + "a".repeat(3999) + "\uFEFF", length: 4001 },
+    ]) {
+      await page.getByRole("button", { name: "Add note", exact: true }).click();
+      const dialog = page.getByRole("dialog");
+      await dialog
+        .getByLabel("Note format", { exact: true })
+        .selectOption(bodyFormat);
+      const field = dialog.getByLabel("Investigation note", { exact: true });
+      await field.fill(sample.input);
+      await expect(
+        dialog.getByText(`${sample.length} / 4000 normalized characters`, {
+          exact: true,
+        }),
+      ).toBeVisible();
+      await dialog
+        .getByRole("button", {
+          name: bodyFormat === "markdown" ? "Review note" : "Save human action",
+          exact: true,
+        })
+        .click();
+      await expect(dialog.getByRole("alert")).toContainText("4000 characters");
+      await expect(field).toBeFocused();
+      expect(writes).toHaveLength(3);
+      await assertAccessible(page);
+      await page.keyboard.press("Escape");
+      await expect(dialog).not.toBeVisible();
+    }
+    expect(
+      (await read(page, `/api/v1/incidents/${id}/notes?kind=manual`)).items,
+    ).toHaveLength(3);
+  });
+}
+
+test("bounded oversized Markdown draft stays local without changing its source", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic oversized draft " + info.project.name,
+  );
+  let writes = 0;
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === `/api/v1/incidents/${id}/notes`
+    )
+      writes++;
+  });
+  await page.getByRole("button", { name: "Add note", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog
+    .getByLabel("Note format", { exact: true })
+    .selectOption("markdown");
+  const field = dialog.getByLabel("Investigation note", { exact: true });
+  const source = "a" + " ".repeat(60000) + "b";
+  const start = performance.now();
+  await field.fill(source);
+  const fillMilliseconds = Math.round(performance.now() - start);
+  console.log("bounded_editor_fill_ms:", fillMilliseconds);
+  await info.attach("bounded-editor-latency", {
+    body: JSON.stringify({ rawScalars: source.length, fillMilliseconds }),
+    contentType: "application/json",
+  });
+  await expect(
+    dialog.getByText("60002 / 4000 normalized characters", { exact: true }),
+  ).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await expect(dialog.getByRole("alert")).toContainText("4000 characters");
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue(source);
+  expect(writes).toBe(0);
+  expect(
+    (await read(page, `/api/v1/incidents/${id}/notes?kind=manual`)).items,
+  ).toHaveLength(0);
 });

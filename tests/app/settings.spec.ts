@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { APIResponse, Route } from "@playwright/test";
-import { test, expect, actorFor, type Page } from "./fixture";
+import { openSignIn, test, expect, actorFor, type Page } from "./fixture";
 import type { WorkspaceSettings } from "../../apps/web/src/components/workspace-settings-intent.ts";
 import * as validators from "../../apps/web/src/lib/api/generated/validators.cjs";
 
@@ -12,8 +12,7 @@ const settingsUrl = "**/api/v1/settings";
 const contextUrl = "**/api/v1/workspace/context";
 async function signIn(page: Page, role = "admin") {
   const actor = await actorFor(page, role);
-  await page.bringToFront();
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, type Page } from "./fixture";
+import { openSignIn, test, expect, actorFor, type Page } from "./fixture";
 import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
 
 const accounts = JSON.parse(
@@ -10,7 +10,7 @@ const origin = "http://127.0.0.1:3100";
 type Device = Outputs["device_detail_api_v1_devices__device_id__get"];
 async function signIn(page: Page, role: string) {
   const actor = await actorFor(page, role);
-  await page.goto("/");
+  await openSignIn(page);
   await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
   await page.getByLabel("Username", { exact: true }).fill(actor.username);
   await page.getByLabel("Password", { exact: true }).fill(actor.password);

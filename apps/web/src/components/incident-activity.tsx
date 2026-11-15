@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { NoteContent } from "./note-content";
 import type { Outputs } from "../lib/api/client.ts";
 import { ErrorPanel, Loading, Time, useResource } from "./ui";
 import {
@@ -88,7 +89,15 @@ export function NotesPanel({
                     <Time value={note.created_at} />
                   </span>
                 </div>
-                <p className="note-body">{note.body}</p>
+                <NoteContent body={note.body} body_format={note.body_format} />
+                {note.body_format === "markdown" && (
+                  <details>
+                    <summary>Original Markdown source</summary>
+                    <pre className="note-source" tabIndex={0}>
+                      {note.body}
+                    </pre>
+                  </details>
+                )}
                 <details>
                   <summary>Note reference</summary>
                   <Reference value={note.id} />
