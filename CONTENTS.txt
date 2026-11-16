@@ -311,6 +311,7 @@ docs/10-security-threat-model.md
 docs/100-safe-formatted-note-ui.md
 docs/101-prolonged-postgresql-outage.md
 docs/102-postgresql-security-update.md
+docs/103-positive-evidence-integrity.md
 docs/11-privacy-data-classification.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
@@ -441,6 +442,7 @@ docs/adr/ADR-0038-private-saved-filters.md
 docs/adr/ADR-0039-safe-formatted-investigation-notes.md
 docs/implementation-state.md
 docs/superpowers/plans/2026-11-15-postgresql-security-update.md
+docs/superpowers/plans/2026-11-16-positive-evidence-integrity.md
 docs/traceability-matrix.md
 infra/compose/compose.yaml
 infra/compose/test.yaml

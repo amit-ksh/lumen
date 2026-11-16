@@ -583,21 +583,19 @@ comparisons and the same preserved named volume. That finite proof does
 not establish production safety, off-host/key-loss DR, retention or independent
 release acceptance. Keep the old recovery material and existing external gates.
 
-## R-032: Positive investigative evidence outside its original predicate (open)
+## R-032: Positive investigative evidence outside its original predicate (locally corrected; release gates remain)
 
-MG-110/P0 is confirmed by four actual authenticated HTTP/PostgreSQL owned-schema
-fault-injection cases during the local evidence-bundle work. A changed witness
-responder port, inactive witness policy, inactive anchor policy and inactive
-positive-match policy can return200 from existing selected evidence reads rather
-than evidence_unavailable503. The detector itself applies the original port and
-active-policy requirements; this is a read-validation gap, not evidence that the
-ordinary fixture detector produces those corrupt rows or that a compromise occurred.
+[Checkpoint103](103-positive-evidence-integrity.md) corrects the selected-read
+projection after real owned-schema HTTP/PostgreSQL reds: captured active-policy,
+exact witness port, typed high identity, original NET-003 TCP/S0/REJ and verified
+rule/version reason. A later policy retirement preserves original facts. The
+ordinary detector is unchanged; corruption tests are not evidence that fixture
+admission creates those invalid rows or that a compromise occurred.
 
-The minimal shared-read candidate passes all21 affected real API/read cases and
-strict checks in an isolated process. The production correction is not yet installed.
-Apply and verify the shared correction immediately after the maintenance checkpoint
-commit, before exposing MG-070; do not
-merely filter the new AI endpoint or consult current policy in place of historical
-snapshots. Preserve all original rule/role/tenant/time/window behavior and exact
-reds. Until installed-source verification, this remains an application P0 release
-gate alongside R-031/MG-109 image findings and all existing independent gates.
+Final132 native/50 analyst browser cases,309 clients, static/contract/package and
+all13 restored readiness checks pass. Both important fresh-review findings are
+fixed in one observed RED-to-GREEN pass. Preserve the prior failed/partial cases,
+minor assertion-breadth suggestion and scope rulings. Selected-field validation
+is not proof against arbitrary privileged DB rewrites, new rule versions or all
+future evidence resources. The unresolved login/resource/load variation remains
+MG-099; image R-031/MG-109 and all independent release gates remain open.

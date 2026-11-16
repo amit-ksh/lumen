@@ -127,16 +127,15 @@ async function createCase(page: Page, title: string) {
   await dialog
     .getByLabel("Human investigation summary", { exact: true })
     .fill("Human review of fictional lab metadata only.");
-  const response = page.waitForResponse(
-    (r) =>
-      r.request().method() === "POST" &&
-      new URL(r.url()).pathname === "/api/v1/incidents",
+  const result = await captureJson(
+    page,
+    "POST",
+    (url) => url.pathname === "/api/v1/incidents",
+    () => save(page),
   );
-  await save(page);
-  const result = await response;
-  expect(result.status()).toBe(200);
+  expect(result.status).toBe(200);
   const receipt =
-    (await result.json()) as Outputs["create_incident_api_v1_incidents_post"];
+    result.body as Outputs["create_incident_api_v1_incidents_post"];
   await expect(
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();

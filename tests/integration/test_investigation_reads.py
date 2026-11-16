@@ -5,6 +5,9 @@ import pytest
 from alembic import command
 from mediguard_api.audit.service import verify_chain
 from mediguard_api.auth.models import User
+from mediguard_api.baselines.models import Baseline
+from mediguard_api.baselines.schemas import BaselinePublish
+from mediguard_api.baselines.service import publish_baseline
 from mediguard_api.db import transaction
 from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapIncident
 from mediguard_api.detection.models import (
@@ -13,8 +16,10 @@ from mediguard_api.detection.models import (
     NetworkAlert,
     NetworkIncident,
     RuleDefinition,
+    RuleEvaluation,
 )
 from mediguard_api.detection.temporal_models import FailureWindowWitness
+from mediguard_api.ingestion.models import NetworkEvent
 from sqlalchemy import delete, event, inspect, select, text, update
 
 from tests.conftest import migration_config, revision_step
@@ -437,3 +442,190 @@ def test_shared_approved_read_budget_and_deadline_reset(sensor_env):
     assert env.auth.client.get(ALERTS).status_code == 200
     with env.auth.engine.connect() as connection:
         assert connection.scalar(text("SHOW statement_timeout")) == original
+
+
+@pytest.mark.parametrize(
+    "corruption",
+    ["witness_port", "witness_policy", "anchor_policy", "match_policy", "match_identity"],
+)
+def test_positive_evidence_rejects_contradictory_original_predicate(sensor_env, corruption):
+    env = sensor_env
+    source = window_prepare(env)
+    accept(env, source, records("failures"))
+    window_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id="NET-003")["items"][0]
+    path = ALERTS + "/" + alert["id"]
+    snapshots = fetch(env.auth.client, path + "/failure-snapshots", kind="network")["items"]
+    snapshot = snapshots[0]
+    anchor = UUID(snapshot["anchor"]["id"])
+    anchors = {UUID(item["anchor"]["id"]) for item in snapshots}
+    with transaction(env.auth.engine) as session:
+        witness = session.scalar(
+            select(FailureWindowWitness).where(
+                FailureWindowWitness.tenant_id == env.auth.scope.tenant_id,
+                FailureWindowWitness.snapshot_id == UUID(snapshot["id"]),
+                FailureWindowWitness.event_id.not_in(anchors),
+            )
+        )
+        assert witness is not None
+        target = witness.event_id if corruption.startswith("witness") else anchor
+        if corruption == "witness_port":
+            change = {"responder_port": 444}
+        elif corruption == "match_identity":
+            change = {"identity_confidence": "medium"}
+        else:
+            change = {"baseline_reason": "expired"}
+        session.execute(
+            update(NetworkEvent)
+            .where(
+                NetworkEvent.tenant_id == env.auth.scope.tenant_id,
+                NetworkEvent.id == target,
+            )
+            .values(**change)
+        )
+    suffix = "/evidence" if corruption.startswith("match") else "/failure-snapshots"
+    response = env.auth.client.get(path + suffix, params={"kind": "network"})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "evidence_unavailable"
+    assert response.headers["cache-control"] == "no-store"
+    for forbidden in ["NetworkEvent", "baseline_reason", str(target), env.token]:
+        assert forbidden not in response.text
+
+
+def test_current_policy_retirement_keeps_original_positive_snapshot_readable(sensor_env):
+    env = sensor_env
+    source = window_prepare(env)
+    accept(env, source, records("failures"))
+    window_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id="NET-003")["items"][0]
+    path = ALERTS + "/" + alert["id"]
+    before = {
+        suffix: fetch(env.auth.client, path + suffix, kind="network")
+        for suffix in ["/evidence", "/failure-snapshots"]
+    }
+    fact = before["/evidence"]["items"][0]["event"]
+    with transaction(env.auth.engine) as session:
+        baseline = session.scalar(
+            select(Baseline).where(
+                Baseline.tenant_id == env.auth.scope.tenant_id,
+                Baseline.id == UUID(fact["baseline_id"]),
+            )
+        )
+        assert baseline is not None
+        publish_baseline(
+            session,
+            env.auth.scope,
+            env.auth.ids["admin"],
+            baseline.device_id,
+            baseline.capture_segment_id,
+            BaselinePublish(
+                expected_version=baseline.version,
+                state="retired",
+                peers=[],
+                services=[],
+                rationale="Current synthetic policy retirement after captured evidence",
+            ),
+            env.auth.clock(),
+            uuid4(),
+        )
+    for suffix, original in before.items():
+        assert fetch(env.auth.client, path + suffix, kind="network") == original
+
+
+@pytest.mark.parametrize("suffix", ["/evidence", "/failure-snapshots"])
+def test_selected_net003_successful_state_is_not_positive_failure_evidence(sensor_env, suffix):
+    env = sensor_env
+    source = window_prepare(env)
+    accept(env, source, records("failures"))
+    window_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id="NET-003")["items"][0]
+    path = ALERTS + "/" + alert["id"]
+    anchor = fetch(env.auth.client, path + "/evidence", kind="network")["items"][0]["event"]
+    with transaction(env.auth.engine) as session:
+        session.execute(
+            update(NetworkEvent)
+            .where(
+                NetworkEvent.tenant_id == env.auth.scope.tenant_id,
+                NetworkEvent.id == UUID(anchor["id"]),
+            )
+            .values(connection_state="SF")
+        )
+    response = env.auth.client.get(path + suffix, params={"kind": "network"})
+    assert response.status_code == 503
+    assert set(response.json()) == {"error", "request_id"}
+    assert response.json()["error"] == {
+        "code": "evidence_unavailable",
+        "message": "Investigation evidence is incomplete",
+    }
+
+
+@pytest.mark.parametrize("rule_id", ["NET-001", "NET-002", "NET-003"])
+def test_selected_match_reason_agrees_with_its_verified_original_rule(sensor_env, rule_id):
+    env = sensor_env
+    if rule_id == "NET-003":
+        source = window_prepare(env)
+        accept(env, source, records("failures"))
+        window_drain(env)
+    else:
+        network_prepare(env)
+        network_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id=rule_id)["items"][0]
+    path = ALERTS + "/" + alert["id"] + "/evidence"
+    evaluation = fetch(env.auth.client, path, kind="network")["items"][0]["evaluation_id"]
+    wrong_reason = {
+        "NET-001": "port_transport_not_approved",
+        "NET-002": "failure_threshold",
+        "NET-003": "peer_not_approved",
+    }[rule_id]
+    with transaction(env.auth.engine) as session:
+        session.execute(
+            update(RuleEvaluation)
+            .where(
+                RuleEvaluation.tenant_id == env.auth.scope.tenant_id,
+                RuleEvaluation.id == UUID(evaluation),
+            )
+            .values(reason=wrong_reason)
+        )
+    response = env.auth.client.get(path, params={"kind": "network"})
+    assert response.status_code == 503
+    assert set(response.json()) == {"error", "request_id"}
+    assert response.json()["error"] == {
+        "code": "evidence_unavailable",
+        "message": "Investigation evidence is incomplete",
+    }
+
+
+def test_selected_net003_non_tcp_tuple_is_not_positive_failure_evidence(sensor_env):
+    env = sensor_env
+    source = window_prepare(env)
+    accept(env, source, records("failures"))
+    window_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id="NET-003")["items"][0]
+    path = ALERTS + "/" + alert["id"] + "/evidence"
+    selected = fetch(env.auth.client, path, kind="network")
+    assert len(selected["items"]) == selected["total_matches"]
+    events = [UUID(item["event"]["id"]) for item in selected["items"]]
+    with transaction(env.auth.engine) as session:
+        session.execute(
+            update(NetworkAlert)
+            .where(
+                NetworkAlert.tenant_id == env.auth.scope.tenant_id,
+                NetworkAlert.id == UUID(alert["id"]),
+            )
+            .values(transport="udp")
+        )
+        session.execute(
+            update(NetworkEvent)
+            .where(
+                NetworkEvent.tenant_id == env.auth.scope.tenant_id,
+                NetworkEvent.id.in_(events),
+            )
+            .values(transport="udp")
+        )
+    response = env.auth.client.get(path, params={"kind": "network"})
+    assert response.status_code == 503
+    assert set(response.json()) == {"error", "request_id"}
+    assert response.json()["error"] == {
+        "code": "evidence_unavailable",
+        "message": "Investigation evidence is incomplete",
+    }

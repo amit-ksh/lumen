@@ -7,6 +7,127 @@ Keep the full application goal and existing continuation automation active.
 Continue beyond checkpoint100 to the next ready authorized increment. Preserve
 all retained scope and external gates.
 
+
+## Parallel implementation and scheduled continuation,16 November2026
+
+The user explicitly requests one independent Sol High chat and simultaneous05:00
+resumption for both chats. Created user-owned thread01a1e598-827b-72e3-9cf5-
+0c9c0d1bc2ac, title MediGuard MG-083 OCSF/ECS adapters, gpt-6.1-sol/high. The
+prepared checkout C:\Users\<user>\.codex\worktrees\mediguard-ocsf-ecs\mediguard
+is attached to this primary chat, so the second chat's attach is rejected. This
+setup is not complete. The second chat has actual official-schema research/read
+progress but no implementation changes yet. It tried manual git worktree add,
+which could not write shared D:.git refs; it currently shows waitingOnApproval.
+A corrective followup directs it to use the app create_worktree tool from ITS OWN
+chat to create/register an owned checkout from c84f830. Do not bypass its pending
+approval or operate the primary tree there. The child automation now discovers
+its actual owned checkout instead of hardcoding the unusable prepared path.
+Never archive/delete the prepared checkout while another chat may read it.
+It is authorized to own only adapter modules/tests and adapter-specific docs plus
+docs/parallel/mg-083-state.md; no primary API/auth/storage/migrations/generated
+browser changes, DB/services/ports, credential reads or actual SIEM egress. Main
+chat continues MG-110 then MG-070. Integrate the independent adapter commits only
+after their real acceptance, preserving both sides' changes and shared ledgers.
+
+Automation resume-mediguard-implementation did not exist when an actual update
+was attempted (the view card alone was not existence proof). Recreated it and
+created resume-mediguard-adapters, both ACTIVE daily05:00 Asia/Calcutta targeting
+their respective chats. Prompts resume unfinished idle work without duplicating
+active runs, respect newer cancellation and stop changes when accepted. This
+cannot reset account limits or force execution while Codex is unavailable.
+Receipt: artifacts/parallel-session-mg083.json. No raw scheduler directives are
+part of the application. The primary chat MUST explicitly use D:\personal\apps\
+mediguard for every repository command even if its worktree attachment changes
+ambient context. Never edit/archive the side chat's active checkout here.
+
+## Completed checkpoint103: selected positive-evidence integrity
+
+[Checkpoint103](103-positive-evidence-integrity.md) locally corrects MG-110/P0/
+FR-014/R-032 under ADR-0009/0025. Base c84f830. Selected match/anchor/witness facts
+require their captured active policy and approved typed DTO; original witnesses
+match the anchor port; NET-003 facts require TCP/S0/REJ and selected reasons match
+the verified original rule/version. Historical captured-active evidence remains
+after current retirement. No query, schema0020, detector, API shape, dependency,
+provider or private configuration change. Test corruption is owned-schema only.
+
+Five tracked initial defects reproduce before source changes28.70s pytest/
+33.43s driver, with historical retirement succeeding. Preserve the earlier port
+selection result: its witness was another snapshot anchor and did not isolate
+the missing guard; the definitive test excludes ALL selected anchors. First23
+reads and103 related regressions pass, then one fresh review finds two important
+remaining contradictions and one minor assertion-breadth suggestion. Six added
+native cases give five failures/one existing safe snapshot path21.79s/27.27s.
+Both important findings are fixed in the ONE pass; no second reviewer cycle.
+All rulings and the deferred minor live in checkpoint103 and its plan.
+
+Final132 actual PostgreSQL/HTTP cases pass447.55s pytest/465.00s driver, clean
+JUnit/no skips: all29 reads plus103 window/snapshot/workflow/scenario/real-wire
+cases. Full Python lint/format/mypy, unchanged76/67 contracts and309 clients pass.
+Keep final-regression.json/xml/log, final-static.json and exact final-source.json.
+The earlier setup-failed final attempt is NOT acceptance: the test container was
+already cleanly stopped (exit0/non-OOM), who/why unknown. Preserve db-unavailable
+logs/receipts. Only its verified pytest tree was stopped; test service restarted
+same image/container/tmpfs2.47s and passed actual180007/TCP/role checks. No reset.
+
+First final50 browser has48 passes/two failures343.13s, retained with contexts:
+CDP loses createCase response after navigation, plus a login-transition deadline.
+The shared browser helper now uses existing captureJson before delivery. All
+assertions and mutation behavior remain; no retry or timeout relaxation. Twelve
+focused independent desktop/mobile executions pass97.28s, no pending public
+pre-timeout diagnostics. Temporary fixture instrumentation is restored exactly.
+Login delay root cause is unproven and remains MG-099. Complete final50 analyst
+cases then pass289.78s, zero retries/owned cleanup. Confirmation-source.json shows
+only the browser helper differs from native132 source; all production/other495
+inputs match. Do not mislabel earlier-source50 green or failed48 as final proof.
+
+API package builds offline4.26s;113-member wheel contains exact corrected service
+bytes and no private runtime files. Actual missing API/worker/web restore11.50s
+using the verified existing helper; all13 doctor checks pass, worker completes a
+successful zero-failure sweep and launchers are alive afterward. Source PG180007,
+original container0f16b1ae.../named volume, role digest/OID, schema0020,52 tables/
+520 pre-start rows, audit/model drift, private3 and stashb028c7e... are preserved.
+Main local web is http://127.0.0.1:3001. Logs reused from the old one-off helper
+have checkpoint102-restored prefixes with unique7dcaedeb... token; the actual
+checkpoint103-services-restored.json points to them. No migration/reset/reseed,
+provider/capture enablement or existing-service kill. Keep recovery materials.
+
+Final source/index/link/private/stash/secret gates and local commit are recorded
+in checkpoint103 final receipts/Git history. No full-root backend/whole-browser,
+production load, image-security or release acceptance is inferred from scoped
+132/50. Image MG-109/R-031 and Zeek MG-107/R-029, MG-099 and every original
+independent/remote/fresh-machine/off-host/live/provider and retained feature gate
+remain. Overall retained scope estimate remains roughly45%, not a release score.
+
+## Next increment: MG-070 local evidence bundle (checkpoint104)
+
+Continue the full evidence feature, then all retained application work. Existing
+ignored candidate directory artifacts/checkpoint103-candidate is historical
+staging, not the final checkpoint number. It has119 actual offline units (69
+contract/12 projection/8 proof-purpose/13 namespace/17 assembly),147-source strict
+typing,10-file lint/format/zero secrets, and three actual approved-HTTP DTO-to-
+composer role cases20.00s pytest/24.97s driver, audit unchanged/viewer raw denial.
+The real new-route404 red is retained; no bundle endpoint/provider is installed.
+
+Implement the complete accepted ADR0040/spec/plan, modules and bounded route using
+current corrected shared reads. Candidate files: evidence_contract/projection/
+proofs/aliases/assembly.py and tests; exact prior receipts in local-evidence-
+assembled-progress.json, assembly-native.* and evidence-bundle-draft.md. The old
+mixed-port66-case assumption is superseded by authoritative NET-003 TCP/peer/PORT/
+time/captured-active semantics; original anchor can be outside its five witnesses
+when count>5. Use the119-case corrected candidate and its hashes, not interim data.
+
+Finish real atomic authenticated/tenant/current-authority/role queries, original
+NET-003/SYS-001 and empty/mixed/large samples, scoped HMAC/collision/purpose,
+byte/graph/truncation, route-local transaction deadline/503+connection recovery,
+generated OpenAPI/client/wire and unchanged-app acceptance. Expected77/68 and180
+wire samples must be observed rather than hand-edited. Bound5 alerts/30 matches/
+105 events/15 windows/5 episodes/161 local refs/262144 UTF-8 bytes; actual maximum
+selected217934 bytes/156 refs. Minimized facts exclude human text/raw addresses/
+credentials, distinct local citation map never enters provider requests. No new
+secret/real key or provider call. External enablement remains independently gated.
+Preserve every retained feature and local checkpoint commits. Parallel MG-083
+must not touch the primary API/schema/DB/credentials or these modules.
+
 ## Completed checkpoint102: PostgreSQL security maintenance
 
 [Checkpoint102](102-postgresql-security-update.md) qualifies and applies the exact

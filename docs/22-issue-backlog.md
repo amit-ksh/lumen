@@ -1,5 +1,13 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint103](103-positive-evidence-integrity.md) locally corrects selected
+positive-evidence policy/port/type/TCP/state/reason contradictions while preserving
+historical facts. Final132 native,50 analyst browser and309 client checks pass;
+actual API/worker/web restoration passes all13 readiness checks without schema,
+query, detector, contract or dependency changes. Earlier failures and unresolved
+MG-099 resource/login variation remain recorded. Full release and retained scope
+remain open; MG-070 local evidence bundle is next.
+
 [Checkpoint102](102-postgresql-security-update.md) locally qualifies PostgreSQL18.7
 and preserves all52 tables/520 original rows, role authority, database OID, named
 volume/private files/stash and schema0020 during the actual33.40s developer
@@ -576,7 +584,7 @@ feature or existing payload/image/provider/release gate is removed.
 | MG-107 | P0 | Harden and assess the pinned Zeek runtime image | MG-030/064; triage the recorded 146 high/critical package findings, minimize/patch runtime, produce SBOM/provenance, re-scan and retain explicit release blockers; no self-waiver or hidden findings |
 | MG-108 | P0 | Qualify the PostgreSQL18.7 security maintenance update | Local checkpoint102 qualified; MG-002/064/067/099; exact coherent developer/test/CI/recovery pins, actual runtime floor, encrypted consistent backup, owned physical-upgrade and restore, exact row/schema/audit/index/authority checks, complete candidate regression, retained scanner findings and data-preserving developer maintenance under checkpoint102 |
 | MG-109 | P0 | Harden and assess the pinned PostgreSQL runtime image | MG-108/064/065/067; retain and triage all507 candidate package findings, including149 HIGH/two CRITICAL, new package findings and official Debian/Go dispositions; reviewed patch/minimization, exact source/component SBOM, data-preserving parity/restore and fresh scans before runtime release; no waiver or not-affected inference from local tests |
-| MG-110 | P0 | Reject positive evidence inconsistent with its original deterministic predicate | MG-043/045/053/070; four actual authenticated HTTP/PostgreSQL corruption cases currently return200 instead of evidence_unavailable503 for witness port and witness/anchor/match inactive policy; fix shared selected-fact/window reads, preserve immutable snapshots and all role/tenant/time/port semantics, rerun native affected evidence/scenario/wire/browser gates before AI integration; synthetic owned-schema fault injection only |
+| MG-110 | P0 | Reject positive evidence inconsistent with its original deterministic predicate | Local checkpoint103 qualified: original active/typed facts, witness port, NET-003 TCP/state and rule/version reason; five initial and five review reds,132 final native/50 browser/309 client cases and13 restored readiness checks pass; preserve historical reads and every independent release/load/image gate |
 
 MG-030/031 now have [header-only runtime/fixture evidence](41-zeek-header-verification.md), not full acceptance. Automatic approval review rejected the payload-sentinel action; it remains gated and was not executed. MG-107 tracks the failed image scan. Fixture ingestion/detection work remains independent and required. No feature was removed to make a completion claim.
 

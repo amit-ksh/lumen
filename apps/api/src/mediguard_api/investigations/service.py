@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from typing import cast
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from sqlalchemy import and_, func, or_, select, text
 from sqlalchemy.orm import InstrumentedAttribute
 from sqlalchemy.sql.elements import ColumnElement
@@ -65,6 +65,29 @@ def unavailable() -> ApiError:
 
 def deadline(context: AuthContext) -> None:
     context.session.execute(text("SET LOCAL statement_timeout = '3s'"))
+
+
+def positive_fact(event: NetworkEvent, rule_id: str) -> EvidenceFact:
+    if event.baseline_reason != "active" or (
+        rule_id == "NET-003"
+        and (event.transport != "tcp" or event.connection_state not in {"S0", "REJ"})
+    ):
+        raise unavailable()
+    try:
+        return EvidenceFact.model_validate(event)
+    except ValidationError:
+        raise unavailable() from None
+
+
+def positive_reason(evaluation: RuleEvaluation) -> str:
+    expected = {
+        ("NET-001", 1): "peer_not_approved",
+        ("NET-002", 1): "port_transport_not_approved",
+        ("NET-003", 1): "failure_threshold",
+    }.get((evaluation.rule_id, evaluation.rule_version))
+    if expected is None or evaluation.reason != expected:
+        raise unavailable()
+    return expected
 
 
 def values(item: object, schema: type[BaseModel]) -> dict[str, object]:
@@ -393,8 +416,8 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
             NetworkEvidence.model_validate(
                 {
                     "evaluation_id": evaluation.id,
-                    "reason": evaluation.reason,
-                    "event": EvidenceFact.model_validate(event),
+                    "reason": positive_reason(evaluation),
+                    "event": positive_fact(event, evaluation.rule_id),
                 }
             )
             for evaluation, event in rows[: query.limit]
@@ -503,6 +526,7 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
                 event.source_session_id != row.source_session_id
                 or event.device_id != row.device_id
                 or event.responder_ip != anchor.responder_ip
+                or event.responder_port != anchor.responder_port
                 or event.transport != "tcp"
                 or event.connection_state not in {"S0", "REJ"}
                 or not anchor.observed_at - timedelta(seconds=60)
@@ -514,8 +538,8 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             FailureSnapshotView.model_validate(
                 {
                     **values(row, FailureSnapshotView),
-                    "anchor": anchor,
-                    "witnesses": tuple(event for _, event in sample),
+                    "anchor": positive_fact(anchor, item.rule_id),
+                    "witnesses": tuple(positive_fact(event, item.rule_id) for _, event in sample),
                 }
             )
         )

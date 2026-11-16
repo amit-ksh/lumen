@@ -1,5 +1,13 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint103](103-positive-evidence-integrity.md) locally corrects selected
+positive-evidence policy/port/type/TCP/state/reason contradictions while preserving
+historical facts. Final132 native,50 analyst browser and309 client checks pass;
+actual API/worker/web restoration passes all13 readiness checks without schema,
+query, detector, contract or dependency changes. Earlier failures and unresolved
+MG-099 resource/login variation remain recorded. Full release and retained scope
+remain open; MG-070 local evidence bundle is next.
+
 [Checkpoint102](102-postgresql-security-update.md) locally qualifies PostgreSQL18.7
 and preserves all52 tables/520 original rows, role authority, database OID, named
 volume/private files/stash and schema0020 during the actual33.40s developer
