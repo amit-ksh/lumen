@@ -564,3 +564,40 @@ claim or control over copied files is made. Keep explicit synthetic labels and
 communicate local-copy handling in the download UI; test hostile cells, Unicode,
 newlines, tenant/role/size/rate failures and audit rollback. Reassess before any
 approved non-synthetic scope. This risk does not authorize production data.
+
+## R-031: PostgreSQL image security and maintenance (open)
+
+[Checkpoint102](102-postgresql-security-update.md) identifies507 package findings
+in the exact18.7 candidate, including149 HIGH/two CRITICAL. The same-snapshot18.6
+comparison removes two HIGH package findings and adds14 package findings,
+including two HIGH; totals alone are not a remediation decision. The database
+links affected libxml2 and the image includes a flagged Go standard library in
+gosu. Every finding remains open for MG-109/064/065 triage and reviewed runtime
+hardening, with source/component provenance, parity, restore and fresh scans.
+No reachability/not-affected or release waiver is inferred from synthetic tests.
+
+Local loopback-only developer maintenance is qualified in checkpoint102/MG-108,
+with actual180007 and exact original52-table/520-row authority preservation.
+It uses an encrypted consistent backup, exact row/schema/audit/index/authority
+comparisons and the same preserved named volume. That finite proof does
+not establish production safety, off-host/key-loss DR, retention or independent
+release acceptance. Keep the old recovery material and existing external gates.
+
+## R-032: Positive investigative evidence outside its original predicate (open)
+
+MG-110/P0 is confirmed by four actual authenticated HTTP/PostgreSQL owned-schema
+fault-injection cases during the local evidence-bundle work. A changed witness
+responder port, inactive witness policy, inactive anchor policy and inactive
+positive-match policy can return200 from existing selected evidence reads rather
+than evidence_unavailable503. The detector itself applies the original port and
+active-policy requirements; this is a read-validation gap, not evidence that the
+ordinary fixture detector produces those corrupt rows or that a compromise occurred.
+
+The minimal shared-read candidate passes all21 affected real API/read cases and
+strict checks in an isolated process. The production correction is not yet installed.
+Apply and verify the shared correction immediately after the maintenance checkpoint
+commit, before exposing MG-070; do not
+merely filter the new AI endpoint or consult current policy in place of historical
+snapshots. Preserve all original rule/role/tenant/time/window behavior and exact
+reds. Until installed-source verification, this remains an application P0 release
+gate alongside R-031/MG-109 image findings and all existing independent gates.

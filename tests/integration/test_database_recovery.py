@@ -50,7 +50,7 @@ def database_lab(request, monkeypatch):
     image = yaml.safe_load((ROOT / "infra/compose/test.yaml").read_text(encoding="utf-8"))[
         "services"
     ]["db-test"]["image"]
-    assert image.startswith("postgres:18.6@sha256:") and len(image.rsplit(":", 1)[1]) == 64
+    assert image.startswith("postgres:18.7@sha256:") and len(image.rsplit(":", 1)[1]) == 64
 
     def docker(*arguments):
         return subprocess.run(

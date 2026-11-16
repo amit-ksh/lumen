@@ -1,5 +1,13 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint102](102-postgresql-security-update.md) locally qualifies PostgreSQL18.7
+and preserves all52 tables/520 original rows, role authority, database OID, named
+volume/private files/stash and schema0020 during the actual33.40s developer
+upgrade. All1437 backend,252 browser,309 client and fresh21-case capacity checks
+pass; thirteen restored readiness checks and a completed worker sweep pass.
+The original shared capacity failure, image507 findings and all retained release/
+feature gates remain open. Next: confirmed shared-read MG-110, then MG-070.
+
 [Checkpoint101](101-prolonged-postgresql-outage.md) locally qualifies prolonged
 owned PostgreSQL outages using the existing installed API/worker/forwarder journey.
 All eight native cases pass in1916.93s driver: four original brief variants and

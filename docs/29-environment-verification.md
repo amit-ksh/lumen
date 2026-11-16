@@ -1,5 +1,13 @@
 # Developer environment and verification
 
+[Checkpoint102](102-postgresql-security-update.md) locally qualifies PostgreSQL18.7
+and preserves all52 tables/520 original rows, role authority, database OID, named
+volume/private files/stash and schema0020 during the actual33.40s developer
+upgrade. All1437 backend,252 browser,309 client and fresh21-case capacity checks
+pass; thirteen restored readiness checks and a completed worker sweep pass.
+The original shared capacity failure, image507 findings and all retained release/
+feature gates remain open. Next: confirmed shared-read MG-110, then MG-070.
+
 [Checkpoint101](101-prolonged-postgresql-outage.md) runs eight real native
 recovery cases in newly owned labeled PostgreSQL labs; each existing fixture
 verifies image/port/volume ownership before fault and cleanup. All owned containers
@@ -156,7 +164,7 @@ image. Its zero selected HIGH/CRITICAL scan is insufficient: cross-vendor HIGH a
 SBOM findings, embedded assessment and reproducible build inputs remain open. Continue
 using the maintained pinned setup below.
 
-Current developer schema is **0018_workspace_settings**, from
+Historical checkpoint60 developer schema was **0018_workspace_settings**, from
 [checkpoint60](60-workspace-settings-contract.md). Its additive owned upgrade
 retains all 50 prior tables and preserves 509 non-revision rows by counts,
 45 non-secret fact-table digests, the private bundle and audit validity. Native
@@ -184,13 +192,13 @@ state ledger; older paragraphs below are historical checkpoint records.
 
 The [Zeek header checkpoint](41-zeek-header-verification.md) adds `python scripts/mg.py zeek-verify` / `zeek-replay`. First pull the exact reference from `infra/zeek/runtime.json`; normal verification uses `--pull never`. It runs only fixed generated headers in non-root, networkless, capability-free, read-only/bounded containers and retains metadata proof. It has no host capture/input-path CLI. Payload-sentinel authorization and the failed image security scan (MG-107) remain gates; the runtime is not accepted for release or live capture. The scanner ran separately against a public image without application credentials/data or a Docker socket.
 
-Current additive migration is `0008_source_sessions`: [reviewed fixture source evidence](40-reviewed-source-sessions.md). It preserves the existing seed/credentials and adds no dependency. Exact reviewed catalog resources ship in the contracts wheel, rather than depending on a developer checkout path. After verified upgrade the normal loopback API was restarted as launcher 22520; readiness, live schema parity and authenticated catalog/register/retry/detail passed with the existing private synthetic sensor credential. Registration does not ingest events or update contact. Older checkpoint paragraphs below retain their historical evidence.
+Historical checkpoint40 additive migration was `0008_source_sessions`: [reviewed fixture source evidence](40-reviewed-source-sessions.md). It preserves the existing seed/credentials and adds no dependency. Exact reviewed catalog resources ship in the contracts wheel, rather than depending on a developer checkout path. After verified upgrade the normal loopback API was restarted as launcher 22520; readiness, live schema parity and authenticated catalog/register/retry/detail passed with the existing private synthetic sensor credential. Registration does not ingest events or update contact. Older checkpoint paragraphs below retain their historical evidence.
 
-The [live workspace checkpoint](39-live-inventory-workspace.md) adds `pnpm test:app` / `python scripts/mg.py test-app`: a coordinator-owned random schema in the separate loopback test DB, current migrations/fictional seed, private ephemeral account delivery, loopback API and Next port 3100/separate build directory. Run `python scripts/mg.py infra-test-up` first. Production rejects the test proxy setting. Test services stop before only owned schema/files are removed; no developer data is reset. Traces/video and automatic failure screenshots are disabled for this credentialed suite. CI configures the same gate, but remote/Linux execution remains unverified. Normal local API/web ports remain 8000/3000 and use the existing private lab seed.
+The [live workspace checkpoint](39-live-inventory-workspace.md) adds `pnpm test:app` / `python scripts/mg.py test-app`: a coordinator-owned random schema in the separate loopback test DB, current migrations/fictional seed, private ephemeral account delivery, loopback API and Next port 3100/separate build directory. Run `python scripts/mg.py infra-test-up` first. Production rejects the test proxy setting. Test services stop before only owned schema/files are removed; no developer data is reset. Traces/video and automatic failure screenshots are disabled for this credentialed suite. CI configures the same gate, but remote/Linux execution remains unverified. Normal API remains8000; web uses the configured WEB_ORIGIN (currently3001). The existing private lab seed is preserved.
 
 Initial supported route: native Windows/PowerShell at this repository, Docker Desktop Linux engine, Node 24.22.2, pnpm 10.33.4, Python 3.13.18 and uv 0.13.7. WSL2 Ubuntu 26.04.1 is available for later sensor work. Existing global defaults are preserved; project Volta pins select Node locally. Dependencies resolve into committed `pnpm-lock.yaml` and `uv.lock`. Source evidence and actual checks are in [state](implementation-state.md).
 
-PostgreSQL image: `postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81`. Docker readiness and both API health endpoints were exercised successfully. `.env` is ignored and contains generated local-only secrets. Use `pnpm exec node --version` to confirm the script runtime: pnpm's launcher may report the user's global Node 22, while `useNodeVersion` selects 24.22.2 for project scripts.
+Historical environment-verification image was `postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81`. Current intended pins and qualified maintenance are recorded in [checkpoint102](102-postgresql-security-update.md); this old receipt is not an instruction to downgrade. Docker readiness and both API health endpoints were exercised successfully. `.env` is ignored and contains generated local-only secrets. Use `pnpm exec node --version` to confirm the script runtime: pnpm's launcher may report the user's global Node 22, while `useNodeVersion` selects 24.22.2 for project scripts.
 
 ESLint 9.39.5 is temporarily retained because the current Next React/accessibility/import plugins do not declare ESLint 10 compatibility. This deprecated development-tool constraint is tracked as MG-105; it must be revisited before release. A moderate minimatch advisory found during setup was fixed with a narrow `@typescript-eslint/typescript-estree>minimatch` override to 11.0.1. Lint/types and the dependency scan were rerun; no known JavaScript vulnerabilities remained. Python locked dependencies also passed pip-audit. No scanner proves absence of vulnerabilities.
 
@@ -200,7 +208,9 @@ Secret scanning uses detect-secrets 1.5.0 on Git-tracked and nonignored source. 
 
 This is the current runbook; older checkpoint paragraphs elsewhere record
 history. Supported host: native Windows/PowerShell and Docker Desktop Linux
-engine. WSL is optional for this app route. Current schema is0018_workspace_settings.
+engine. WSL is optional for this app route. Current schema is0020_note_formats,
+from [checkpoint99](99-safe-note-format-api.md). The checked contract has76 total/
+67 browser operations; no contract change is made by database maintenance.
 No medical hardware, QNX image, cloud service or OpenAI API key is required.
 
 | Prerequisite | Repository pin / use |
@@ -209,12 +219,13 @@ No medical hardware, QNX image, cloud service or OpenAI API key is required.
 | pnpm |10.33.4; frozen pnpm-lock.yaml|
 | Python |3.13.18; .python-version and uv-managed runtime|
 | uv |0.13.7; frozen uv.lock for all workspace packages|
-| Docker Desktop |Linux engine/Compose; PostgreSQL18.6 pinned by digest|
+| Docker Desktop |Linux engine/Compose; PostgreSQL18.7 pinned by digest; existing-data maintenance in checkpoint102|
 | Git |Repository/checkpoint and source-secret inventory|
 | Chromium |Install through the pinned Playwright CLI for browser tests|
 
-On this workstation the current API/web/worker already run; open
-http://127.0.0.1:3000 and run the doctor before starting duplicate processes.
+Inspect actual API/web/worker liveness and run the doctor before starting
+duplicate processes. Open WEB_ORIGIN from the local .env, currently
+http://127.0.0.1:3001 on this workstation. Consult the state ledger during maintenance.
 For a fresh checkout/install, first install Git, Docker Desktop, the pinned Node/
 pnpm and a Python bootstrap interpreter from official distributions. Project-local
 uv can be installed without replacing global tools:
@@ -229,6 +240,11 @@ pnpm install --frozen-lockfile
 .venv/Scripts/python.exe scripts/mg.py db-migrate
 .venv/Scripts/python.exe scripts/mg.py seed-demo
 ```
+
+For an existing populated database, follow the encrypted backup, qualified
+rehearsal and data-preserving image-maintenance procedure in
+[checkpoint102](102-postgresql-security-update.md) before replacing its container.
+The fresh-install commands above do not replace that maintenance procedure.
 
 Skip reinstalling project uv when it already exists. uv sync installs the pinned
 Python runtime when required and all Python packages/dev checks; frozen pnpm
@@ -279,7 +295,9 @@ Check actual health/schema/toolchain with:
 pnpm exec node --version
 ```
 
-Current health/ready requires schema0018 and returns503 for missing/wrong schema.
+Current health/ready requires schema0020_note_formats and returns503 for missing/
+wrong schema. Readiness is a schema/dependency check, not image-security, clinical
+or release acceptance; the separate runtime-version test and image review remain.
 The web proxies /api/v1 to the API. Continuous worker is required for queued
 results and sensor timers; the finite worker task only drains currently due work.
 To exercise the reviewed synthetic path while API/worker run:

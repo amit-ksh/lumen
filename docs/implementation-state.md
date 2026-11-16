@@ -7,6 +7,110 @@ Keep the full application goal and existing continuation automation active.
 Continue beyond checkpoint100 to the next ready authorized increment. Preserve
 all retained scope and external gates.
 
+## Completed checkpoint102: PostgreSQL security maintenance
+
+[Checkpoint102](102-postgresql-security-update.md) qualifies and applies the exact
+PostgreSQL18.7 upstream patch under MG-108/ADR-0011. Base HEAD a6ecd2e. Developer,
+test, CI and recovery pins agree. Actual native180006 red and180007 green are
+recorded. The complete native backend passes1437/4 deselected in5890.91s pytest/
+5939.15s driver, clean JUnit. Two earlier interrupted runs are NOT acceptance;
+retain interrupted-20261115/16-* and all original logs/source ledgers.
+
+Full desktop/mobile browser passes252 with zero retries and owned cleanup in
+1086.75s. All309 clients, lint133.31s, typing22.73s, format14.60s and production
+build53.62s pass; contract drift remains76 total/67 browser operations. One
+runner-only cp1252 checkmark-print failure occurs after successful typing; its
+partial results are retained and the remaining checks resume without rerunning
+passed work. All496 frozen maintenance app inputs match after final checks.
+
+Capacity: preserve the original shared18.7 failure (19 pass/two fail,19.956/
+19.234 records/s below20). Data/replay/completion/audit pass first; later latency
+assert is not reached. Exact owned container is absent; original cleanup=false
+is a case-sensitive Docker-message guard defect, not a remaining container.
+A controlled identical21-case image/profile then passes on fresh18.6 and18.7
+unique tmpfs labs, all original assertions intact, no concurrent heavy tests.
+Old:143.05s pytest/153.08s driver,21.071/20.518 records/s,max4.078/4.407s.
+New:139.86s/150.61s,21.047/21.952,max4.407/3.969s. Both owned labs removed.
+Ruling: fresh187 receipt is the scoped candidate gate; retain the shared failure
+and unidentified variation under MG-099, without a production/saturation claim,
+threshold change, source optimization or falsely rewritten failed receipt.
+
+Actual developer maintenance passes33.40s. Before service restart, all52 tables/
+520 rows, sequences,188 indexes, extensions, schema0020, database OID, cluster
+role digest and collation2.41 compare exactly with the original rehearsal and
+post-interruption receipts. Original named volume mediguard_mediguard_pgdata is
+preserved; new container0f16b1ae... runs180007. Reindex/supported pg_amcheck,
+model drift and audit validation pass. Three private files and user stash
+b028c7e... are unchanged. Actual configured API/worker/web3001 restart and all13
+doctor checks pass, with a complete successful worker sweep and new exclusive
+logs. No reset/reseed/migration or provider/capture enablement.
+
+Retain fresh same-user DPAPI logical archive and the verified offline71,085,409-
+byte full-cluster copy mg-pg-cold-05458e966e50404992a386ecad76ddc1 on this Docker
+engine, plus the old exact image. The local cold copy is NOT encrypted/off-host
+DR; its source was cleanly stopped, with actual pg_control and exact fingerprint
+proof. Keep these recovery materials. Final rehearsals prove failed boot26.98s
+and changed data/role30.55s both restore original role/OID/data/audit, with three
+role journeys and owned cleanup. Fresh-review four findings are addressed, with
+nine actual guard cases8.99s. Primary receipts: checkpoint102-developer-upgrade,
+web-quality, browser, functional, capacity-fresh-{186,187}, cold-rollback-*.
+
+Security limits remain explicit: PostgreSQL image507 package findings/149 HIGH/
+two CRITICAL,219 unique IDs and154-component SBOM. MG-109/P0/R-031 and original
+Zeek MG-107/R-029 remain release blockers. The local patch is not a waiver or
+reachability/exploitation determination. Locked74 Python and536 web packages have
+zero audit findings; this does not waive image findings. Independent release,
+non-amd64/fresh-machine/remote CI, off-host recovery, broader MG-099/native/live,
+provider governance and every retained feature still apply. Full goal and the
+existing continuation automation remain active; no whole sprint/tier closes.
+
+Final maintenance review: inventory678 paths/481 local links, protected7 inputs
+and3 patch hashes pass; exact CI delta matches only the approved image replacement.
+Final15-file delta secret scan has zero findings3.53s; frozen496 app inputs,
+private3 files and original stash match. Final staged normalization/scan and
+local checkpoint commit follow; preserve every failure/limit above.
+
+## Next increment: MG-110 selected positive-evidence integrity, then MG-070
+
+Four actual owned-schema authenticated HTTP/PostgreSQL corruption cases confirm
+MG-110/P0/R-032: witness port and inactive witness/anchor/match policy return200
+instead of evidence_unavailable503. Ordinary deterministic detection is correct;
+this is shared-read validation. Original NET-003 support_query requires exact
+peer PORT and active original policy. The interim mixed-port draft was wrong;
+preserve its superseded66-case receipt, not as acceptance. An anchor outside
+its original five witnesses when count>5 remains valid.
+
+Apply artifacts/checkpoint103-candidate/investigation_service.py as the FIRST
+next code correction. Candidate SHA3ad3319a6cb03535422ea5d5910fd93f3c7dc1c0b47d4fe29b8b312f7ac22953;
+original SHA5ed07c3139c969f15ff322df86db43200380c4c84193e2888c90a2b94b161307.
+It shares active original-policy/typed positive_fact validation and exact witness
+port checking, adds no query/current-policy lookup/schema/dependency/detector
+change. Its isolated-process21 API/read cases pass121.89s pytest/129.04s driver,
+clean JUnit/no assertion-rewrite warning. Preserve setup failures and prior
+warning-green separately. It is NOT installed yet. Move the four regressions
+into tracked tests and run affected installed-source native/scenario/wire/browser
+checks before accepting the fix. Do not change private configuration or replay
+past data to repair the synthetic corruption tests.
+
+MG-070 scratch is under artifacts/checkpoint103-candidate, not activated. Its
+real missing-route red returns404 for a viewer-owned empty manual case. Complete
+119 offline units pass1.88s (69 contract/12 projection/8 proof/13 namespace/17
+assembly),147-source typing,10-file lint/format and zero secrets3.27s. Original
+auth-proof prefix and all496 frozen app inputs match. Minimized allowlist,
+case/tenant/kind-scoped HMAC, exact receipt/time/confidence/original witness facts,
+complete local-only citation graph, conflicting/duplicate rejection and explicit
+truncation are implemented in scratch. Maximum valid selected bundle217934 bytes,
+105 events/30 matches/15 windows/156 local references, bound262144. Preserve all
+actual reds and the initial invalid dummy-cursor fixture result. All three real-role
+HTTP DTO-to-composer cases pass20.00s pytest/24.97s driver, clean JUnit, using
+actual approved network/original NET-003/sensor/empty/mixed manual reads for
+admin/analyst/viewer, with audit unchanged and viewer raw-event denial retained.
+Receipts: checkpoint103-assembly-native.{json,log,xml}. These are NOT new endpoint
+or atomic-auth/deadline acceptance. No real/provider key
+or egress. After MG-110, install the reviewed ADR/spec/modules and complete native
+tenant/current-authority/deadline/serialization/wire/client/API gates for MG-070.
+Continue every retained feature, no scope reduction, and commit each checkpoint.
+
 ## Completed checkpoint101: prolonged database-outage qualification
 
 [Checkpoint101](101-prolonged-postgresql-outage.md) extends MG-099/031/033/037/093

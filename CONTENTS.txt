@@ -310,6 +310,7 @@ docs/09-simulator-scenarios.md
 docs/10-security-threat-model.md
 docs/100-safe-formatted-note-ui.md
 docs/101-prolonged-postgresql-outage.md
+docs/102-postgresql-security-update.md
 docs/11-privacy-data-classification.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
@@ -439,6 +440,7 @@ docs/adr/ADR-0037-selected-metadata-csv.md
 docs/adr/ADR-0038-private-saved-filters.md
 docs/adr/ADR-0039-safe-formatted-investigation-notes.md
 docs/implementation-state.md
+docs/superpowers/plans/2026-11-15-postgresql-security-update.md
 docs/traceability-matrix.md
 infra/compose/compose.yaml
 infra/compose/test.yaml
@@ -643,6 +645,7 @@ tests/integration/test_monitoring_reads.py
 tests/integration/test_mutation_authorization_deadlines.py
 tests/integration/test_note_formats.py
 tests/integration/test_pipeline_capacity.py
+tests/integration/test_postgres_runtime.py
 tests/integration/test_process_recovery.py
 tests/integration/test_safe_test_diagnostics.py
 tests/integration/test_saved_filter_constraints.py
