@@ -1,0 +1,12 @@
+ocsf-network-1.6.0.json:
+  schema_version: "1.6.0"
+  source_tag: "1.6.0"
+  source_commit: d0cd8a0fef198bf93086044e33fda6d80c74b9ef # pragma: allowlist secret - public OCSF commit
+  url: https://schema.ocsf.io/schema/1.6.0/classes/network_activity?profiles=
+  sha256: 0a7f5cabc5fb25f783fe313f43d25ab1cf6d811e01faae5b3d3c2e51b2d81174 # pragma: allowlist secret - public schema hash
+ecs-flat-9.2.0.yml:
+  schema_version: "9.2.0"
+  source_tag: v9.2.0
+  source_commit: 6d26a0bd05cef01a4e820d0c630ea388a40c013d # pragma: allowlist secret - public ECS commit
+  url: https://raw.githubusercontent.com/elastic/ecs/v9.2.0/generated/ecs/ecs_flat.yml
+  sha256: 347a98454b99ce0906176005d8a0a3c59c0b2bb7ee3966c2e4c8040247e608fa # pragma: allowlist secret - public schema hash

@@ -1,5 +1,43 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint105: integrated local OCSF/ECS adapters
+
+[Checkpoint105](105-ocsf-ecs-integration.md) integrates accepted independent tip
+8ce91a8 on primary base a8296d3. Exact14-file child delta preserves its bytes and
+all507 old source inputs outside the intentional pyproject/uv dev wiring. No
+shared API/auth/detection/ingestion/storage/UI source or schema0020 change.
+
+Actual primary853 functional cases pass116.61s pytest/119.57s driver,895 native/
+capacity cases explicitly deselected, zero failures/errors/skips/warnings. Whole
+Python lint/format274 files, strict151-source typing and unchanged77/68 API/client
+contracts pass. Exact519 frozen inputs match. Three packages build offline.
+The122-member current API wheel contains119 exact source modules, no private
+runtime files and both checkpoint104 and adapter code. All114 adapter cases pass
+from the extracted API source archive using installed wheels and Python-I, root
+conftest excluded, actual installed adapter path/hash checked:7.29s pytest/12.33s
+driver,19.44s complete isolated environment verification. No fresh-machine claim.
+
+Python audit79 packages/zero findings/zero skips10.61s. Existing81 package
+identities and80 non-workspace package records are unchanged. The workspace dev
+declaration adds only pinned jsonschema; five new schema-test packages are absent
+from production. No dependency update outside the reviewed schema-test closure.
+
+ADR-0041 adopts the documented supported-field mapping: deterministic16KiB local
+bytes, original clocks/counters/nullable facts, no ICMP port/IANA guesses. Trusted
+SourceContext agreement is not authorization. Standard projection retains sensitive
+identifiers and is not the minimized AI BundleFacts type. MG-084 requires actual
+consumer auth/audit/destination/egress acceptance; no SIEM delivery is enabled.
+
+Final519-source/private3/stash checks pass,711 inventory paths/517 local links,
+7 protected inputs/3 Zeek patch hashes and13 readiness checks pass.23 changed text
+files scan with0 secret findings4.00s, plus final documentation confirmation. The
+normalized25-file staged scope and checkpoint commit are recorded in Git history.
+Current native/browser/capacity/production web build
+are not rerun for this pure local module/dev setup; earlier evidence remains only
+for its exact source/scope. Every final release gate still applies. Next MG-071-
+075, MG-084 and all retained commitments remain; image MG-109/R-031, Zeek MG-107/
+R-029, broader MG-099 and independent/provider/customer gates remain open.
+
 ## Completed checkpoint104: local MG-070 evidence bundle
 
 [Checkpoint104](104-local-evidence-bundle.md), ADR-0040 and the dated design/plan
@@ -64,8 +102,9 @@ is attached to this primary chat, so the second chat's initial attach was reject
 Its initial manual git worktree attempt also could not write shared D:.git refs.
 Those setup failures are historical. The latest actual commands use its separate
 mg083-worktree under its16November visualization workspace, on an isolated branch.
-It reports114 adapter tests,543 broader local tests and extracted-source-distribution
-E2E passing; final checks/commits are still in progress, not integrated acceptance.
+Its local E2E goal is complete, clean and committed through8ce91a8;543 local and
+114 installed/archive passes are its scoped evidence. Primary integration and
+its additional853/114 acceptance are recorded in checkpoint105 above.
 The user separately approved its test-only dev manifest/lock integration there.
 Do not operate its checkout or alter primary dependencies to mirror unfinished
 work. Its automation discovers the actual checkout instead of hardcoding the

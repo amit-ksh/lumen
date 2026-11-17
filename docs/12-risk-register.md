@@ -617,3 +617,21 @@ Security limits, UI mutation behavior and all assertions remain unchanged.
 Do not mislabel pre-review60 native as final post-fix acceptance. Exact positive-
 worker/bundle concurrent pairing stays a deferred MG-099 test; content hashing is
 not independent provenance. All image/runtime/provider/independent gates remain.
+
+
+### MG-083 standards and disclosure boundary
+
+[Checkpoint105](105-ocsf-ecs-integration.md) controls R-003/006/014/024 through
+explicit selected metadata, exact retained facts, original clock/confidence
+semantics, trusted source-context agreement, atomic16KiB bounds and hash-pinned
+upstream validation.853 primary functional and114 installed source-archive cases
+pass, with zero skips/warnings. Existing81 package identities remain,79 public
+Python dependencies audit with zero findings and no skipped package. Those results
+are local observations, not complete certification, destination acceptance,
+anonymization or an authority/disclosure mechanism. No process/payload/clinical
+facts are inferred; exact ICMP semantics remain unknown when absent upstream.
+
+MG-084 destination/consumer auth/audit and explicit egress authorization remain.
+Provider, broader MG-099, Zeek MG-107/R-029, database-image MG-109/R-031 and all
+independent release risks stay open. No severity/risk waiver or complete
+application acceptance follows from this isolated foundation increment.

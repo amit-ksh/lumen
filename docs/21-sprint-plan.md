@@ -1,5 +1,15 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint105](105-ocsf-ecs-integration.md) locally integrates the independent
+MG-083 OCSF1.6.0/ECS9.2.0 adapter on top of checkpoint104. Primary853 functional
+cases and114 installed-wheel/source-archive adapter cases pass, zero skips or
+warnings. Whole Python static checks,151-source typing, unchanged77/68 contracts,
+three package builds and79-package zero-advisory audit pass. All81 existing package
+identities remain; five test packages are absent from production. Delivery and
+external destination authorization remain MG-084. Final preservation,13 readiness
+checks and23-file zero-finding secret scan pass. The local checkpoint commit is
+identified in Git history; no sprint/tier/release acceptance is inferred.
+
 [Checkpoint104](104-local-evidence-bundle.md) locally verifies the bounded MG-070
 evidence bundle and original selected-fact integrity:1630 backend tests,50 analyst
 browser cases with zero retries,309 clients, static/contracts/package/build and

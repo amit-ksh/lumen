@@ -1,0 +1,2 @@
+# Test-only JSON Schema validator for the official pinned OCSF schema.
+jsonschema==4.26.0

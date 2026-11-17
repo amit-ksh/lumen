@@ -144,3 +144,15 @@ subject to the same authorized note read. Links become noninteractive text and
 media nodes do not fetch resources. There is no upload, external provider request,
 new telemetry/data class or retention exemption. The actual targeted browser
 no-egress/safe-rendering checks pass; production/privacy release gates remain.
+
+
+## Local standards projections
+
+[Checkpoint105](105-ocsf-ecs-integration.md) adds local OCSF/ECS conversion of
+reviewed synthetic canonical metadata. The retained namespace preserves original
+addresses and tenant/sensor/source/event/configuration references. Its sensitivity
+is unchanged: a standard format is neither anonymization nor permission to
+forward data. It is not the minimized AI BundleFacts interface. No payload,
+patient data, credentials or unrestricted human text is added. MG-084 must apply
+actual tenant selection, disclosure/destination approval, audit and retention
+controls before delivery; provider governance remains a separate requirement.

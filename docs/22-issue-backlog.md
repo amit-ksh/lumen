@@ -1,5 +1,15 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint105](105-ocsf-ecs-integration.md) locally integrates the independent
+MG-083 OCSF1.6.0/ECS9.2.0 adapter on top of checkpoint104. Primary853 functional
+cases and114 installed-wheel/source-archive adapter cases pass, zero skips or
+warnings. Whole Python static checks,151-source typing, unchanged77/68 contracts,
+three package builds and79-package zero-advisory audit pass. All81 existing package
+identities remain; five test packages are absent from production. Delivery and
+external destination authorization remain MG-084. Final preservation,13 readiness
+checks and23-file zero-finding secret scan pass. The local checkpoint commit is
+identified in Git history; no sprint/tier/release acceptance is inferred.
+
 [Checkpoint104](104-local-evidence-bundle.md) locally verifies the bounded MG-070
 evidence bundle and original selected-fact integrity:1630 backend tests,50 analyst
 browser cases with zero retries,309 clients, static/contracts/package/build and
@@ -547,7 +557,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 | MG-080 | P1 | DNS metadata with privacy review | Field allowlist/retention reviewed |
 | MG-081 | P1 | DHCP/ARP identity enrichment | Confidence/ambiguity tested |
 | MG-082 | P1 | CSV export | Local API/UI acceptance verified in checkpoint95/96; tenant/auth/escaping/size/file/audit/lifecycle tests; release gates retained |
-| MG-083 | P2 | OCSF/ECS adapter | Versioned mapping/schema tests |
+| MG-083 | P2 | OCSF/ECS adapter | Locally integrated checkpoint105: pinned mapping/schema and exact-fact tests,853 primary functional/114 installed archive passes; no delivery or standards-certification claim |
 | MG-084 | P2 | SIEM integration | Protocol/auth documented |
 | MG-085 | P2 | CMMS/NAC/LLDP integration | Contract/security review |
 | MG-086 | P2 | Enterprise SSO/MFA | Threat/authorization tests |

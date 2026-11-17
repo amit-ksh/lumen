@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+[Checkpoint105](105-ocsf-ecs-integration.md) locally integrates the independent
+MG-083 OCSF1.6.0/ECS9.2.0 adapter on top of checkpoint104. Primary853 functional
+cases and114 installed-wheel/source-archive adapter cases pass, zero skips or
+warnings. Whole Python static checks,151-source typing, unchanged77/68 contracts,
+three package builds and79-package zero-advisory audit pass. All81 existing package
+identities remain; five test packages are absent from production. Delivery and
+external destination authorization remain MG-084. Final preservation,13 readiness
+checks and23-file zero-finding secret scan pass. The local checkpoint commit is
+identified in Git history; no sprint/tier/release acceptance is inferred.
+
 [Checkpoint104](104-local-evidence-bundle.md) locally verifies the bounded MG-070
 evidence bundle and original selected-fact integrity:1630 backend tests,50 analyst
 browser cases with zero retries,309 clients, static/contracts/package/build and
@@ -626,3 +636,19 @@ Generated client evidence: [checkpoint](38-browser-contract-and-client.md) cover
 | FR-021, TH-009/010 | AI evidence service | Injection, hallucination, egress/fail-closed | `13-ai-safety` |
 | NFR-001, R-012 | Dev environment | Clean clone setup | `05-environment-setup` |
 | NFR-010, NFR-012 | CI/supply chain/audit | Lockfile, SBOM, scan and hash checks | `16-operations-observability`, `17-deployment-and-release` |
+
+
+MG-083 local adapter evidence: [checkpoint105](105-ocsf-ecs-integration.md),
+[ADR-0041](adr/ADR-0041-local-network-metadata-adapters.md) and
+[exact mappings](parallel/mg-083-adapter.md) extend FR-007/019/020 and
+NFR-003/004/006/010. Tests cover source/receive UTC microseconds, full supported
+range, exact int64 counters/decimal durations, null/zero/unknown distinctions,
+source-context mismatches, invalid copied models, synthetic catalog provenance,
+strict field allowlists, closed unknowns and atomic output bounds. Primary853
+functional cases pass;114 pass from the extracted source archive using actual
+installed wheels and Python-I, with root test setup excluded and adapter path/hash
+verified. Official OCSF complete JSON Schema and ECS complete flat definitions are
+hash-pinned/offline; ECS field validation is not an event-level JSON Schema or
+standards certification. No new endpoint or object authorization is claimed;
+trusted context remains the future authorized caller's responsibility. MG-084
+requires its own scoped consumer/auth/audit/delivery and destination acceptance.

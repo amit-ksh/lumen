@@ -1,5 +1,15 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint105](105-ocsf-ecs-integration.md) locally integrates the independent
+MG-083 OCSF1.6.0/ECS9.2.0 adapter on top of checkpoint104. Primary853 functional
+cases and114 installed-wheel/source-archive adapter cases pass, zero skips or
+warnings. Whole Python static checks,151-source typing, unchanged77/68 contracts,
+three package builds and79-package zero-advisory audit pass. All81 existing package
+identities remain; five test packages are absent from production. Delivery and
+external destination authorization remain MG-084. Final preservation,13 readiness
+checks and23-file zero-finding secret scan pass. The local checkpoint commit is
+identified in Git history; no sprint/tier/release acceptance is inferred.
+
 [Checkpoint104](104-local-evidence-bundle.md) locally verifies the bounded MG-070
 evidence bundle and original selected-fact integrity:1630 backend tests,50 analyst
 browser cases with zero retries,309 clients, static/contracts/package/build and
@@ -491,7 +501,7 @@ and unfinished gates are in the state ledger; no full sprint is closed here.
 | Saved filters, richer notes | MG-097; CP10 | Private saved-filter API locally accepted in checkpoint97; real saved-filter UI in checkpoint98; richer-note API/storage in checkpoint99; formatted composer/preview/rendering locally verified in checkpoint100 with all252 native cases passing; global release gates remain |
 | Volume rules, additional scenarios, load/resilience | MG-098/099; CP10 | Deterministic threshold versions and failure injection; checkpoint101 locally qualifies bounded prolonged owned-DB outages; broader gates remain |
 | Retention/deletion, observability, backup/restore | MG-066/067/093/099; CP9/10 | Evidence pinning/audit epochs; minimum local restore before P0 release |
-| OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Versioned mapping; explicit destination authorization |
+| OCSF/ECS adapter and SIEM | MG-083/084; CP11 | Local versioned adapter integrated checkpoint105; MG-084 delivery, explicit destination authorization and downstream consumer acceptance remain |
 | CMMS/biomed, NAC, DNS/DHCP, LLDP integrations | MG-085/100; CP11 | Customer contracts/privacy/security and passive data |
 | Managed multi-tenant onboarding/admin | MG-089; CP11 | DB/API isolation already required in CP5 |
 | Customer Linux appliance, HA/fleet/packaging | MG-101; CP11 | Capture approvals, signed updates, capacity/DR proof |
