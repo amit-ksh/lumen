@@ -14,6 +14,7 @@ import {
 import { WorkflowDialog } from "./workflow-action";
 import type { WorkflowAction } from "./workflow-intent";
 import { HistoryPanel, NotesPanel } from "./incident-activity";
+import { AssistancePanel } from "./assistance-panel";
 import {
   AlertTable,
   BackButton,
@@ -160,6 +161,7 @@ export function IncidentRecord({
   const [editing, setEditing] = useState<{
     action: WorkflowAction;
     target: Incident;
+    initialNote?: string;
   }>();
   const [ack, setAck] = useState<Receipt>();
   const [observed, setObserved] = useState(0);
@@ -194,6 +196,21 @@ export function IncidentRecord({
     setEditing(undefined);
     setAck(receipt);
     refresh();
+  }
+  function reviewDraft(draft: string, version: number) {
+    const current = session.getSnapshot();
+    if (
+      item &&
+      writable &&
+      item.version === version &&
+      current.status === "ready" &&
+      current.epoch === state.epoch
+    )
+      setEditing({
+        action: { type: "note" },
+        target: item,
+        initialNote: draft,
+      });
   }
   return (
     <>
@@ -417,6 +434,14 @@ export function IncidentRecord({
               />
             </div>
             <MembersPanel target={target} openAlert={openAlert} />
+            {writable && (
+              <AssistancePanel
+                key={`${item.kind}:${item.id}:${item.version}:${state.epoch}`}
+                target={item}
+                reviewDraft={reviewDraft}
+                refreshTarget={refresh}
+              />
+            )}
             <div className="activity-grid">
               <NotesPanel target={target} observe={observe} />
               <HistoryPanel
@@ -435,6 +460,7 @@ export function IncidentRecord({
           saved={saved}
           close={() => setEditing(undefined)}
           review={review}
+          initialNote={editing.initialNote}
         />
       )}
     </>

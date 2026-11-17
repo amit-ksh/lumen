@@ -207,6 +207,320 @@ async function attach(page: Page, kind: "network" | "sensor") {
   await reason(page);
 }
 
+test("local assistance requires edited source review and explicit human note save", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic assistance review " + info.project.name,
+  );
+  const writes: unknown[] = [];
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname === `/api/v1/incidents/${id}/notes`
+    )
+      writes.push(request.postDataJSON());
+  });
+  const panel = page.getByRole("region", {
+    name: "Investigation assistance",
+    exact: true,
+  });
+  const prepared = await captureJson(
+    page,
+    "POST",
+    (url) => url.pathname === `/api/v1/incidents/${id}/assistance`,
+    () =>
+      panel
+        .getByRole("button", {
+          name: "Prepare investigation draft",
+          exact: true,
+        })
+        .click(),
+  );
+  expect(prepared.status).toBe(200);
+  const output =
+    prepared.body as Outputs["investigation_assistance_api_v1_incidents__incident_id__assistance_post"];
+  expect(output.analysis.mode).toBe("deterministic");
+  await expect(
+    panel.getByRole("heading", {
+      name: "Prepared investigation explanation",
+      exact: true,
+    }),
+  ).toBeFocused();
+  await expect(
+    panel.getByText("Local deterministic explanation", { exact: true }),
+  ).toBeVisible();
+  expect(writes).toEqual([]);
+  expect(
+    (await read(page, `/api/v1/incidents/${id}?kind=manual`)).version,
+  ).toBe(1);
+  expect(
+    (await read(page, `/api/v1/incidents/${id}/notes?kind=manual`)).items,
+  ).toEqual([]);
+  await assertAccessible(page);
+  await panel
+    .getByRole("button", { name: "Review and edit as note", exact: true })
+    .evaluate((element) => element.closest("section")?.scrollIntoView());
+  await page.screenshot({ path: info.outputPath("assistance-prepared.png") });
+  await panel
+    .getByRole("button", { name: "Review and edit as note", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByLabel("Note format", { exact: true })).toHaveValue(
+    "plain_text",
+  );
+  await expect(
+    dialog.getByLabel("Investigation note", { exact: true }),
+  ).toHaveValue(output.analysis.draft);
+  const edited = "Human reviewed synthetic case.\n" + output.analysis.draft;
+  await dialog.getByLabel("Investigation note", { exact: true }).fill(edited);
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await expect(
+    dialog.getByRole("heading", { name: "Review your note", exact: true }),
+  ).toBeFocused();
+  await expect(dialog.locator(".note-source")).toHaveText(edited);
+  expect(
+    await dialog
+      .getByRole("region", { name: "Note preview", exact: true })
+      .locator(".note-body")
+      .innerText(),
+  ).toBe(edited);
+  expect(writes).toEqual([]);
+  await assertAccessible(page);
+  await page.screenshot({
+    path: info.outputPath("assistance-source-review.png"),
+  });
+  await dialog
+    .getByRole("button", { name: "Save reviewed note", exact: true })
+    .click();
+  await expect(dialog).not.toBeVisible();
+  await expect(
+    page.getByText("Human version 2", { exact: true }),
+  ).toBeVisible();
+  expect(writes).toHaveLength(1);
+  const notes = await read(page, `/api/v1/incidents/${id}/notes?kind=manual`);
+  expect(notes.items[0].body).toBe(edited);
+  expect(notes.items[0].body_format).toBe("plain_text");
+  const current = await read(page, `/api/v1/incidents/${id}?kind=manual`);
+  expect(current.status).toBe("open");
+  expect(current.version).toBe(2);
+});
+
+test("cited sources retain the same prepared draft during evidence review", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  await createCase(page, "Synthetic cited assistance " + info.project.name);
+  await attach(page, "network");
+  const panel = page.getByRole("region", {
+    name: "Investigation assistance",
+    exact: true,
+  });
+  let preparations = 0;
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      new URL(request.url()).pathname.endsWith("/assistance")
+    )
+      preparations++;
+  });
+  await panel
+    .getByRole("button", { name: "Prepare investigation draft", exact: true })
+    .click();
+  await expect(
+    panel.getByRole("button", { name: "Review and edit as note", exact: true }),
+  ).toBeVisible();
+  const source = await panel
+    .getByRole("region", { name: "Prepared explanation text" })
+    .innerText();
+  await panel.locator(".assistance-structure > summary").click();
+  for (const summary of await panel
+    .locator(".assistance-citations > summary")
+    .all())
+    await summary.click();
+  await panel
+    .getByRole("button", { name: "Open network alert evidence", exact: true })
+    .first()
+    .click();
+  await expect(panel).toBeVisible();
+  await page
+    .getByRole("button", { name: "Back to prepared draft", exact: true })
+    .click();
+  await expect(
+    panel.getByRole("region", { name: "Prepared explanation text" }),
+  ).toHaveText(source);
+  expect(preparations).toBe(1);
+  await panel
+    .getByRole("button", { name: "Review and edit as note", exact: true })
+    .click();
+  await expect(
+    page.getByRole("dialog").getByLabel("Investigation note", { exact: true }),
+  ).not.toBeEmpty();
+});
+
+test("stale assistance offers explicit current investigation refresh", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic stale assistance " + info.project.name,
+  );
+  let stale = true;
+  let preparations = 0;
+  await page.route(`**/api/v1/incidents/${id}/assistance?*`, async (route) => {
+    preparations++;
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    const data = await response.json();
+    if (stale) data.bundle.minimized_evidence.case.version++;
+    await route.fulfill({ response, json: data });
+  });
+  const panel = page.getByRole("region", {
+    name: "Investigation assistance",
+    exact: true,
+  });
+  await panel
+    .getByRole("button", { name: "Prepare investigation draft", exact: true })
+    .click();
+  await panel
+    .getByRole("button", { name: "Refresh investigation", exact: true })
+    .click();
+  expect(preparations).toBe(1);
+  stale = false;
+  await panel
+    .getByRole("button", { name: "Prepare investigation draft", exact: true })
+    .click();
+  await expect(
+    panel.getByRole("button", { name: "Review and edit as note", exact: true }),
+  ).toBeVisible();
+  expect(preparations).toBe(2);
+});
+
+test("long assistance drafts are preserved and require human editing before review", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic long assistance " + info.project.name,
+  );
+  const long = "x".repeat(4001);
+  await page.route(`**/api/v1/incidents/${id}/assistance?*`, async (route) => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    const data = await response.json();
+    data.analysis.draft = long;
+    await route.fulfill({ response, json: data });
+  });
+  const panel = page.getByRole("region", {
+    name: "Investigation assistance",
+    exact: true,
+  });
+  await panel
+    .getByRole("button", { name: "Prepare investigation draft", exact: true })
+    .click();
+  await panel
+    .getByRole("button", { name: "Review and edit as note", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const source = dialog.getByLabel("Investigation note", { exact: true });
+  await expect(source).toHaveValue(long);
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await expect(source).toBeFocused();
+  await expect(
+    dialog.getByRole("heading", { name: "Review your note", exact: true }),
+  ).toHaveCount(0);
+  expect(
+    (await read(page, `/api/v1/incidents/${id}/notes?kind=manual`)).items,
+  ).toEqual([]);
+  await source.fill("Human review of the selected synthetic evidence.");
+  await dialog
+    .getByRole("button", { name: "Review note", exact: true })
+    .click();
+  await expect(dialog.locator(".note-source")).toHaveText(
+    "Human review of the selected synthetic evidence.",
+  );
+  await assertAccessible(page);
+  await dialog.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(dialog).not.toBeVisible();
+  expect(
+    (await read(page, `/api/v1/incidents/${id}?kind=manual`)).version,
+  ).toBe(1);
+});
+
+test("cancelled assistance ignores a late real response and saves no note", async ({
+  page,
+}, info) => {
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic cancelled assistance " + info.project.name,
+  );
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  let captured!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    captured = resolve;
+  });
+  let delivered!: () => void;
+  const delivery = new Promise<void>((resolve) => {
+    delivered = resolve;
+  });
+  await page.route(`**/api/v1/incidents/${id}/assistance?*`, async (route) => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    captured();
+    await held;
+    try {
+      await route.fulfill({ response });
+    } catch {
+      /* Explicit cancellation may discard this interception. */
+    } finally {
+      delivered();
+    }
+  });
+  const panel = page.getByRole("region", {
+    name: "Investigation assistance",
+    exact: true,
+  });
+  try {
+    await panel
+      .getByRole("button", { name: "Prepare investigation draft", exact: true })
+      .click();
+    await ready;
+    await panel
+      .getByRole("button", { name: "Cancel preparation", exact: true })
+      .click();
+  } finally {
+    release();
+  }
+  await delivery;
+  await expect(
+    panel.getByRole("button", {
+      name: "Prepare investigation draft",
+      exact: true,
+    }),
+  ).toBeFocused();
+  await expect(
+    panel.getByRole("button", { name: "Review and edit as note", exact: true }),
+  ).toHaveCount(0);
+  expect(
+    (await read(page, `/api/v1/incidents/${id}/notes?kind=manual`)).items,
+  ).toEqual([]);
+  expect(
+    (await read(page, `/api/v1/incidents/${id}?kind=manual`)).version,
+  ).toBe(1);
+});
+
 test("viewer reviews actual overview, peers, typed rule witnesses and related cases", async ({
   page,
 }, info) => {

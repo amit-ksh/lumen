@@ -296,11 +296,13 @@ export function AlertRecord({
   back,
   openEvent,
   relatedCases,
+  backLabel = "Back to alerts",
 }: {
   target: AlertRef;
   back: () => void;
   openEvent?: (id: string) => void;
   relatedCases: ReactNode;
+  backLabel?: string;
 }) {
   const { session, state } = useSession();
   const query = useResource("alert_detail_api_v1_alerts__alert_id__get", {
@@ -316,7 +318,7 @@ export function AlertRecord({
   }
   return (
     <>
-      <BackButton label="Back to alerts" back={back} />
+      <BackButton label={backLabel} back={back} />
       {query.isPending || query.isFetching ? (
         <Loading text="Loading the current investigative signal…" />
       ) : query.isError ? (

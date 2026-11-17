@@ -4,6 +4,7 @@ import { ApiFailure, BrowserApi } from "../../apps/web/src/lib/api/client.ts";
 import type { FailureCode } from "../../apps/web/src/lib/api/client.ts";
 import {
   deferred,
+  assistanceDraft,
   eventMetadata,
   devices,
   fakeFetch,
@@ -21,6 +22,82 @@ import {
   workflowReceipt,
   session,
 } from "./fixtures.mts";
+
+const assistance =
+  "investigation_assistance_api_v1_incidents__incident_id__assistance_post";
+
+test("local assistance uses the current CSRF session and submits no evidence or provider", async () => {
+  const fixture = assistanceDraft();
+  const fake = fakeFetch((_, __, index) =>
+    json(index === 0 ? session() : fixture),
+  );
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request(login, loginArgs());
+  const result = await api.request(assistance, {
+    path: { incident_id: id },
+    query: { kind: "manual" },
+  });
+  assert.equal(result.analysis.mode, "deterministic");
+  assert.equal(result.analysis.draft, fixture.analysis.draft);
+  assert.equal(result.bundle.minimized_evidence.case.version, 1);
+  assert.equal(
+    fake.calls[1].url,
+    `/api/v1/incidents/${id}/assistance?kind=manual`,
+  );
+  assert.equal(fake.calls[1].init.method, "POST");
+  assert.equal(fake.calls[1].init.body, undefined);
+  assert.equal(
+    new Headers(fake.calls[1].init.headers).get("x-csrf-token"),
+    session().csrf_token,
+  );
+});
+
+test("assistance rejects submitted evidence, tenant or provider before dispatch", async () => {
+  const fake = fakeFetch(() => json(session()));
+  const api = new BrowserApi({ fetch: fake.fetcher });
+  await api.request(login, loginArgs());
+  for (const changes of [
+    { body: { evidence: "untrusted" } },
+    { query: { kind: "manual", tenant_id: id } },
+    { query: { kind: "manual", provider: "unreviewed" } },
+  ]) {
+    await assert.rejects(
+      api.request(assistance, {
+        path: { incident_id: id },
+        query: { kind: "manual" },
+        ...changes,
+      } as never),
+      failure("invalid_request", "not_sent"),
+    );
+  }
+  assert.equal(fake.calls.length, 1);
+});
+
+for (const changes of [
+  { mode: "confirmed_compromise" },
+  { reason: "invented_provider_reason" },
+  { raw_notes: "untrusted narrative" },
+]) {
+  test("assistance rejects malformed response variants and extra narrative", async () => {
+    const fixture = assistanceDraft();
+    const fake = fakeFetch((_, __, index) =>
+      json(
+        index === 0
+          ? session()
+          : { ...fixture, analysis: { ...fixture.analysis, ...changes } },
+      ),
+    );
+    const api = new BrowserApi({ fetch: fake.fetcher });
+    await api.request(login, loginArgs());
+    await assert.rejects(
+      api.request(assistance, {
+        path: { incident_id: id },
+        query: { kind: "manual" },
+      }),
+      failure("invalid_response"),
+    );
+  });
+}
 
 function failure(code: FailureCode, outcome?: string) {
   return (error: unknown) => {

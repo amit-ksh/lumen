@@ -1,5 +1,14 @@
 # 12 — Risk Register
 
+[Checkpoint108](108-assistance-api.md) and [checkpoint109](109-assistance-review-ui.md)
+add executed authority/evidence and explicit human-review controls. Native scope
+passes across runs. Three source-review findings are reproduced and fixed with
+scoped desktop/mobile confirmation. Retained citation context, literal preview
+and explicit stale refresh address observed risks. Docker recovery restores
+readiness and the encrypted point-in-time snapshot; later unbacked changes are
+not recovered by that proof. Keep MG-075/099/107/109, independent/full release and
+all original risks open. No finite test set establishes zero error.
+
 [Checkpoint106](106-evidence-grounded-assistance.md) extends AI hallucination,
 prompt-injection and privacy controls through exact closed claims, original-rule
 coverage, cited application rendering, bounded explicit HTTP, credential placement

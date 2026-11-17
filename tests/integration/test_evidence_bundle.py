@@ -47,6 +47,7 @@ def test_bundle_native_empty_mixed_windows_and_sensor_cases(sensor_env, role):
     from uuid import UUID
 
     from mediguard_api.ai.schemas import EvidenceBundle, canonical_facts
+    from mediguard_api.ai.workflow import Assistance
     from mediguard_api.audit.service import verify_chain
     from mediguard_api.db import transaction
 
@@ -80,7 +81,7 @@ def test_bundle_native_empty_mixed_windows_and_sensor_cases(sensor_env, role):
             kind="manual",
         )
         assert response.status_code == 200, response.text
-    signin(env.auth, role)
+    info = signin(env.auth, role)
     with transaction(env.auth.engine) as session:
         before = verify_chain(session, env.auth.scope)
     cases = fetch(env.auth.client, INCIDENTS)["items"]
@@ -139,6 +140,23 @@ def test_bundle_native_empty_mixed_windows_and_sensor_cases(sensor_env, role):
             ),
         }
         bundles[UUID(case["id"])] = bundle
+        response = env.auth.client.post(
+            INCIDENTS + "/" + case["id"] + "/assistance",
+            params={"kind": case["kind"]},
+            headers=mutation_headers(info),
+        )
+        if role == "viewer":
+            assert response.status_code == 403
+            assert "analysis" not in response.json()
+        else:
+            assert response.status_code == 200, response.text
+            assisted = Assistance.model_validate_json(response.content)
+            assert assisted.analysis.mode == "deterministic"
+            assert assisted.analysis.reason == "disabled"
+            assert assisted.bundle.facts_sha256 == bundle.facts_sha256
+            assert len(assisted.analysis.explanations) == len(facts.alerts)
+            assert "ignore previous" not in assisted.analysis.summary
+            assert "<script>" not in assisted.analysis.draft
     assert bundles[UUID(empty["incident_id"])].minimized_evidence.case.severity_max is None
     original = bundles[UUID(mixed["incident_id"])]
     assert len(original.minimized_evidence.alerts) == 2

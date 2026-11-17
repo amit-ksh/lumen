@@ -1,5 +1,13 @@
 # 11 — Privacy and Data Classification
 
+[Checkpoint108](108-assistance-api.md) and [checkpoint109](109-assistance-review-ui.md)
+locally verify analyst/admin Origin/CSRF, tenant/actor and fresh-evidence checks
+around provider-free preparation. Citation maps stay local. The UI retains the
+draft during source inspection and requires explicit human review/edit/save
+through the ordinary note workflow. No raw packet data or human narrative is
+forwarded; no stored key is read. Finite native/browser proof does not approve
+provider disclosure or full release. Synthetic-only/minimization reviews remain.
+
 ## Local structured assistance boundary
 
 [Checkpoint106](106-evidence-grounded-assistance.md) accepts only exact minimized
@@ -10,8 +18,8 @@ It rejects credentials duplicated into its URL/body and bounds all bytes/time.
 Synthetic HTTP tests do not approve actual disclosure. All minimized metadata
 still requires MG-075 intended-use/provider/tier/location/retention and explicit
 repository-key review before egress. Settings remains disabled; no actual key,
-patient traffic or live provider request is used. Future MG-074 must reauthorize
-and compare fresh facts after remote waiting; drafts require human review.
+patient traffic or live provider request is used. MG-074 reauthorizes
+and compares fresh facts after waiting; drafts require human review.
 
 ## Privacy posture
 

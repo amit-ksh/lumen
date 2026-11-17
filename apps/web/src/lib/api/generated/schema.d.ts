@@ -570,6 +570,23 @@ export interface paths {
     patch: operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"];
     trace?: never;
   };
+  "/api/v1/incidents/{incident_id}/assistance": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Investigation Assistance */
+    post: operations["investigation_assistance_api_v1_incidents__incident_id__assistance_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/incidents/{incident_id}/evidence-bundle": {
     parameters: {
       query?: never;
@@ -1107,6 +1124,47 @@ export interface components {
       /** Total */
       total: string;
     };
+    /** Analysis */
+    Analysis: {
+      /** Draft */
+      draft: string;
+      /** Explanations */
+      explanations: components["schemas"]["CitedText"][];
+      /** Facts Sha256 */
+      facts_sha256: string;
+      /** Hypotheses */
+      hypotheses: components["schemas"]["CitedText"][];
+      /** Missing Evidence */
+      missing_evidence: components["schemas"]["CitedText"][];
+      /**
+       * Mode
+       * @enum {string}
+       */
+      mode: "ai_assisted" | "deterministic";
+      /** Model Version */
+      model_version: string | null;
+      /** Observed Facts */
+      observed_facts: components["schemas"]["CitedText"][];
+      /** Reason */
+      reason:
+        | (
+            | "disabled"
+            | "invalid_configuration"
+            | "timeout"
+            | "rate_limited"
+            | "unavailable"
+            | "invalid_output"
+            | "blocked"
+            | "too_large"
+            | "unsupported_claim"
+            | "stale_evidence"
+          )
+        | null;
+      /** Recommended Checks */
+      recommended_checks: components["schemas"]["CitedText"][];
+      /** Summary */
+      summary: string;
+    };
     /** ApprovedFixture */
     ApprovedFixture: {
       /** Content Sha256 */
@@ -1196,6 +1254,16 @@ export interface components {
     /** AssignmentView */
     AssignmentView: {
       assignee: components["schemas"]["AssignedUserView"] | null;
+    };
+    /** Assistance */
+    Assistance: {
+      analysis: components["schemas"]["Analysis"];
+      bundle: components["schemas"]["EvidenceBundle"];
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number;
     };
     /** Attach */
     Attach: {
@@ -1625,6 +1693,13 @@ export interface components {
       updated_at: string;
       /** Version */
       version: number;
+    };
+    /** CitedText */
+    CitedText: {
+      /** References */
+      references: string[];
+      /** Text */
+      text: string;
     };
     /** CompletionView */
     CompletionView: {
@@ -9557,6 +9632,120 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReceiptView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  investigation_assistance_api_v1_incidents__incident_id__assistance_post: {
+    parameters: {
+      query: {
+        kind: "network" | "sensor" | "manual";
+      };
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Assistance"];
         };
       };
       /** @description Bad Request */

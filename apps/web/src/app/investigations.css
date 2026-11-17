@@ -102,7 +102,7 @@
   flex-direction: column;
   gap: 6px;
 }
-.panel .note-body {
+.note-body {
   font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -472,4 +472,59 @@
 }
 .formatted-note pre code {
   padding: 0;
+}
+
+.assistance-panel,
+.assistance-result {
+  min-width: 0;
+}
+.assistance-source {
+  margin-block: 20px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.assistance-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 32rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--canvas);
+  padding: 16px;
+  line-height: 1.7;
+}
+.assistance-structure {
+  margin-block: 20px;
+}
+.assistance-structure h4 {
+  margin-block: 20px 8px;
+  font-size: 15px;
+}
+.assistance-items {
+  padding-left: 20px;
+}
+.assistance-items > li {
+  padding-block: 8px;
+}
+.assistance-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistance-citations {
+  font-size: 13px;
+  color: var(--secondary);
+}
+.assistance-citations ul {
+  padding-left: 20px;
+}
+.assistance-citations li {
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+.assistance-citations .button {
+  margin-top: 8px;
+  display: flex;
+  white-space: normal;
 }

@@ -48,15 +48,19 @@ function PlainField({
   label,
   maximum,
   multiline = false,
+  initial = "",
 }: {
   name: string;
   label: string;
   maximum: number;
   multiline?: boolean;
+  initial?: string;
 }) {
   const hint = useId();
   const control = useId();
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(
+    () => [...normalizeWorkflowText(initial)].length,
+  );
   const common = {
     id: control,
     name,
@@ -65,6 +69,7 @@ function PlainField({
     "aria-describedby": hint,
     autoComplete: "off",
     spellCheck: false,
+    defaultValue: initial,
     onChange: (
       event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
     ) => setCount([...normalizeWorkflowText(event.target.value)].length),
@@ -93,12 +98,14 @@ export function WorkflowDialog({
   saved,
   close,
   review,
+  initialNote,
 }: {
   action: WorkflowAction;
   target?: Incident;
   saved: (receipt: Receipt) => void;
   close: () => void;
   review: () => void;
+  initialNote?: string;
 }) {
   const { session, state } = useSession();
   const epoch = state.epoch;
@@ -121,7 +128,7 @@ export function WorkflowDialog({
   );
   const [noteReview, setNoteReview] = useState<{
     body: string;
-    body_format: "markdown";
+    body_format: "plain_text" | "markdown";
   }>();
   const reviewHeading = useRef<HTMLHeadingElement>(null);
   const formatControl = useId();
@@ -205,9 +212,13 @@ export function WorkflowDialog({
       if (
         intent.operation ===
           "add_note_api_v1_incidents__incident_id__notes_post" &&
-        intent.args.body.body_format === "markdown"
+        (intent.args.body.body_format === "markdown" ||
+          initialNote !== undefined)
       ) {
-        setNoteReview({ body: intent.args.body.body, body_format: "markdown" });
+        setNoteReview({
+          body: intent.args.body.body,
+          body_format: intent.args.body.body_format ?? "plain_text",
+        });
         return;
       }
       setFrozen(true);
@@ -329,6 +340,7 @@ export function WorkflowDialog({
                 label="Investigation note"
                 maximum={4000}
                 multiline
+                initial={initialNote}
               />
             </>
           ) : (
@@ -349,11 +361,18 @@ export function WorkflowDialog({
               Review your note
             </h3>
             <p className="small">
-              Markdown · Immutable human annotation. Review this normalized
-              source and its presentation before saving.
+              {noteReview.body_format === "markdown"
+                ? "Markdown"
+                : "Plain text"}{" "}
+              · Immutable human annotation. Review this normalized source and
+              its presentation before saving.
             </p>
             <p className="small">
-              <strong>Original Markdown source</strong>
+              <strong>
+                {noteReview.body_format === "markdown"
+                  ? "Original Markdown source"
+                  : "Original plain-text source"}
+              </strong>
             </p>
             <pre className="note-source" tabIndex={0}>
               {noteReview.body}
@@ -462,7 +481,8 @@ export function WorkflowDialog({
               ? "Saving action…"
               : noteReview
                 ? "Save reviewed note"
-                : action.type === "note" && noteFormat === "markdown"
+                : action.type === "note" &&
+                    (noteFormat === "markdown" || initialNote !== undefined)
                   ? "Review note"
                   : "Save human action"}
           </button>

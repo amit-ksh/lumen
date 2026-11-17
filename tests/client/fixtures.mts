@@ -8,6 +8,65 @@ export const rotate = "rotate_route_api_v1_auth_rotate_session_post";
 export const logout = "logout_route_api_v1_auth_logout_post";
 export const devices = "devices_api_v1_devices_get";
 
+export function assistanceDraft(): components["schemas"]["Assistance"] {
+  // Schema fixture only; the native wire suite validates actual backend values.
+  const ref = "case:" + "a".repeat(64);
+  const digest = "0".repeat(64);
+  return {
+    schema_version: 1,
+    bundle: {
+      schema_version: 1,
+      prepared_at: "2026-11-05T12:00:00Z",
+      facts_sha256: digest,
+      minimized_evidence: {
+        data_class: "synthetic_network_metadata",
+        interpretation: "investigative_signals_require_human_review",
+        case: {
+          ref,
+          kind: "manual",
+          human_status: "open",
+          version: 1,
+          severity_max: null,
+          total_alerts: 0,
+          time_basis: "human_record_time",
+          created_at: "2026-11-05T12:00:00Z",
+          updated_at: "2026-11-05T12:00:00Z",
+          alerts_truncated: false,
+        },
+        alerts: [],
+        events: [],
+        matches: [],
+        windows: [],
+        episodes: [],
+      },
+      local_references: [
+        {
+          ref,
+          resource: "incident",
+          record_id: id,
+          kind: "manual",
+          parent_alert_id: null,
+        },
+      ],
+    },
+    analysis: {
+      mode: "deterministic",
+      reason: "disabled",
+      model_version: null,
+      facts_sha256: digest,
+      observed_facts: [],
+      explanations: [],
+      hypotheses: [],
+      missing_evidence: [
+        { text: "No selected rule alerts.", references: [ref] },
+      ],
+      recommended_checks: [],
+      summary: "Local synthetic evidence explanation; cause remains unknown.",
+      draft: "Draft for human review and editing. No selected rule alerts.",
+    },
+  };
+}
+
 export function monitoringSummary(): components["schemas"]["MonitoringSummary"] {
   return {
     scope: "retained_synthetic_metadata",

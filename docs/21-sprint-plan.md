@@ -1,5 +1,17 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint108](108-assistance-api.md) and [checkpoint109](109-assistance-review-ui.md)
+locally implement MG-074: authenticated prepare/wait/fresh authorization, cited
+provider-free explanation, retained source inspection, human draft editing and
+explicit ordinary note save. Native scope is50 initial passes plus the corrected
+wire case (182 samples/69 operations), not one51-green run.996 non-PostgreSQL and
+337 client cases pass. Broader analyst56 passes precede three reproduced review
+findings; scoped post-fix10 desktop/mobile journeys pass. Final pinned build,
+static/security/preservation evidence is recorded in checkpoint109. AI remains
+disabled. MG-075, MG-084 integration, MG-099/107/109 and every retained P1/P2,
+capture/independent release gate remain. Docker restores a point-in-time backup,
+not later unbacked changes.
+
 [Checkpoint106](106-evidence-grounded-assistance.md) implements the local MG-071/
 072/073 backend under ADR-0042: exact minimized claims, verified cited rendering,
 optional bounded Gemini transport and atomic deterministic fallback. Final978

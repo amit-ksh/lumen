@@ -294,6 +294,124 @@
         "title": "AlertTotals",
         "type": "object"
       },
+      "Analysis": {
+        "additionalProperties": false,
+        "properties": {
+          "draft": {
+            "maxLength": 65536,
+            "title": "Draft",
+            "type": "string"
+          },
+          "explanations": {
+            "items": {
+              "$ref": "#/components/schemas/CitedText"
+            },
+            "maxItems": 5,
+            "title": "Explanations",
+            "type": "array"
+          },
+          "facts_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Facts Sha256",
+            "type": "string"
+          },
+          "hypotheses": {
+            "items": {
+              "$ref": "#/components/schemas/CitedText"
+            },
+            "maxItems": 5,
+            "title": "Hypotheses",
+            "type": "array"
+          },
+          "missing_evidence": {
+            "items": {
+              "$ref": "#/components/schemas/CitedText"
+            },
+            "maxItems": 20,
+            "title": "Missing Evidence",
+            "type": "array"
+          },
+          "mode": {
+            "enum": [
+              "ai_assisted",
+              "deterministic"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "model_version": {
+            "anyOf": [
+              {
+                "maxLength": 96,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Version"
+          },
+          "observed_facts": {
+            "items": {
+              "$ref": "#/components/schemas/CitedText"
+            },
+            "maxItems": 20,
+            "title": "Observed Facts",
+            "type": "array"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "disabled",
+                  "invalid_configuration",
+                  "timeout",
+                  "rate_limited",
+                  "unavailable",
+                  "invalid_output",
+                  "blocked",
+                  "too_large",
+                  "unsupported_claim",
+                  "stale_evidence"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "recommended_checks": {
+            "items": {
+              "$ref": "#/components/schemas/CitedText"
+            },
+            "maxItems": 5,
+            "title": "Recommended Checks",
+            "type": "array"
+          },
+          "summary": {
+            "maxLength": 65536,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode",
+          "reason",
+          "model_version",
+          "facts_sha256",
+          "observed_facts",
+          "explanations",
+          "hypotheses",
+          "missing_evidence",
+          "recommended_checks",
+          "summary",
+          "draft"
+        ],
+        "title": "Analysis",
+        "type": "object"
+      },
       "ApprovedFixture": {
         "additionalProperties": false,
         "properties": {
@@ -513,6 +631,31 @@
           "assignee"
         ],
         "title": "AssignmentView",
+        "type": "object"
+      },
+      "Assistance": {
+        "additionalProperties": false,
+        "properties": {
+          "analysis": {
+            "$ref": "#/components/schemas/Analysis"
+          },
+          "bundle": {
+            "$ref": "#/components/schemas/EvidenceBundle"
+          },
+          "schema_version": {
+            "default": 1,
+            "maximum": 1.0,
+            "minimum": 1.0,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "bundle",
+          "analysis"
+        ],
+        "title": "Assistance",
         "type": "object"
       },
       "Attach": {
@@ -1372,6 +1515,33 @@
           "alerts_truncated"
         ],
         "title": "CaseFact",
+        "type": "object"
+      },
+      "CitedText": {
+        "additionalProperties": false,
+        "properties": {
+          "references": {
+            "items": {
+              "pattern": "^(?:case|alert|event|match|window|episode):[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "title": "References",
+            "type": "array"
+          },
+          "text": {
+            "maxLength": 2048,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "references"
+        ],
+        "title": "CitedText",
         "type": "object"
       },
       "CompletionView": {
@@ -15732,6 +15902,158 @@
         "summary": "Assign Incident",
         "tags": [
           "human investigation workflow"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}/assistance": {
+      "post": {
+        "operationId": "investigation_assistance_api_v1_incidents__incident_id__assistance_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "network",
+                "sensor",
+                "manual"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assistance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Investigation Assistance",
+        "tags": [
+          "local evidence preparation"
         ],
         "x-mediguard-client": {
           "browser": true,

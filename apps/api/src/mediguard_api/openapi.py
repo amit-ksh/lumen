@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 
+from mediguard_api.ai.workflow import prepare_assistance
 from mediguard_api.auth.dependencies import authenticated
 
 
@@ -20,7 +21,9 @@ def mark_client_operations(router: APIRouter) -> None:
     for route in router.routes:
         if not isinstance(route, APIRoute) or not route.include_in_schema:
             continue
-        cookie = authenticated in dependencies(route.dependant)
+        cookie = any(
+            call in (authenticated, prepare_assistance) for call in dependencies(route.dependant)
+        )
         methods = route.methods or {"GET"}
         login = route.path == "/api/v1/auth/login" and methods == {"POST"}
         browser = cookie or login

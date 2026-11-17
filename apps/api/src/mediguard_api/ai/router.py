@@ -3,9 +3,11 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.engine import Engine
+from starlette.concurrency import run_in_threadpool
 
-from mediguard_api.ai import service
+from mediguard_api.ai import assistant, service
 from mediguard_api.ai.schemas import EvidenceBundle
+from mediguard_api.ai.workflow import Assistance, Prepared, finish_assistance, prepare_assistance
 from mediguard_api.auth.dependencies import Authenticated
 from mediguard_api.auth.rate_limits import consume_budgets
 from mediguard_api.auth.router import ERROR_RESPONSES
@@ -44,3 +46,19 @@ def evidence_bundle(
         context.runtime.clock(),
     )
     return service.prepare(context, query.kind, incident_id)
+
+
+@router.post(
+    "/incidents/{incident_id}/assistance",
+    response_model=Assistance,
+    dependencies=[Depends(query_only)],
+)
+async def investigation_assistance(
+    request: Request,
+    prepared: Annotated[Prepared, Depends(prepare_assistance)],
+) -> Assistance:
+    try:
+        analysis = await assistant.assist(prepared.bundle.minimized_evidence)
+        return await run_in_threadpool(finish_assistance, request, prepared, analysis)
+    except ValueError:
+        raise ApiError(503, "unavailable", "Investigation assistance is unavailable") from None

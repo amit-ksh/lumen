@@ -6,7 +6,10 @@ P1 optional. Core ingestion, detection and incident workflow must work with AI d
 
 Current implementation includes a locally tested structured Gemini adapter under
 [checkpoint106](106-evidence-grounded-assistance.md) and [ADR-0042](adr/ADR-0042-evidence-grounded-assistance.md).
-It has no public caller or provider enablement approval. `AI_ENABLED=true`
+[Checkpoint108](108-assistance-api.md) and [checkpoint109](109-assistance-review-ui.md)
+locally verify analyst/admin preparation, fresh authorization/evidence, cited
+source review and explicit ordinary human note save. No provider/stored key used.
+`AI_ENABLED=true`
 fails configuration validation in every environment until the existing
 enablement review is satisfied; see [credential checkpoint](49-ai-credential-boundary.md)
 and [ADR-0008](adr/ADR-0008-ai-external-egress-disabled-by-default.md).
@@ -34,8 +37,9 @@ actions, automatic incident writes, SDK or ambient credential discovery.
 Actual978 non-PostgreSQL regression cases and153 scoped assistance/configuration
 cases pass, including synthetic complete HTTP journeys and failure/injection/
 deadline/cancellation tests. Mock transport does not establish live model support,
-legal applicability or provider approval. MG-074 authenticated prepare/wait/fresh-
-authorization integration and accessible human review/edit/save remain required.
+legal applicability or provider approval. MG-074 local authenticated prepare/wait/fresh-
+authorization and human review/edit/save are verified in108/109; complete release
+qualification and the enabled external path remain required.
 MG-075 must record reviewed intended use, model identity, tier, location, retention,
 disclosure and explicit repository credential source before any external request.
 

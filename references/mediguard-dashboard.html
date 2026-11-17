@@ -1233,6 +1233,36 @@
             strokeWidth="1.5"
           />
         </symbol>
+        <symbol id="NoteEditIcon" viewBox="0 0 24 24">
+          <path
+            d="M15.5 2V5M6.5 2V5M11 2V5"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M19 12V10.5C19 7.20017 19 5.55025 17.9749 4.52512C16.9497 3.5 15.2998 3.5 12 3.5H10C6.70017 3.5 5.05025 3.5 4.02513 4.52513C3 5.55025 3 7.20017 3 10.5V15C3 18.2998 3 19.9497 4.02513 20.9749C5.05025 22 6.70017 22 10 22H11"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M7 15H11M7 11H15"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M15.7367 21.6527L14 22L14.3473 20.2633C14.4179 19.9106 14.5913 19.5866 14.8456 19.3323L18.9111 15.2668C19.2668 14.9111 19.8437 14.9111 20.1995 15.2668L20.7332 15.8005C21.0889 16.1563 21.0889 16.7332 20.7332 17.0889L16.6677 21.1544C16.4134 21.4087 16.0894 21.5821 15.7367 21.6527Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
         <symbol id="Cancel01Icon" viewBox="0 0 24 24">
           <path
             d="M18.9991 19L5 5.00098"
@@ -1765,6 +1795,51 @@
               </p>
             </section>
           </div>
+          <section
+            class="panel"
+            aria-label="Investigation assistance preview"
+            style="margin-top: 24px"
+          >
+            <div class="panelhead">
+              <h2>
+                <span
+                  data-icon="NoteEditIcon"
+                  style="width: 36px; height: 36px"
+                ></span>
+                Investigation assistance
+              </h2>
+              <span class="badge neutral">Static design preview</span>
+            </div>
+            <p class="sub">
+              Prepare a cited explanation, review the source evidence, then edit
+              your own note.
+            </p>
+            <p class="small muted">
+              The live workspace prepares a local deterministic draft. External
+              AI remains disabled pending review. This preview does not call the
+              API.
+            </p>
+            <div class="scope-note">
+              <strong>Local deterministic explanation</strong>
+              <p>
+                NET-001 compared a fictional observed peer with the original
+                approved baseline. This investigative signal does not establish
+                cause or compromise.
+              </p>
+              <p>
+                Review the original match, identity confidence and capture
+                limitations before recording a human decision.
+              </p>
+            </div>
+            <button class="btn" type="button" disabled>
+              Review and edit as note in live workspace
+            </button>
+            <p class="small muted">
+              Assisted drafts require source review and explicit save. Long
+              drafts remain intact for editing to the 4,000-character note
+              limit.
+            </p>
+          </section>
         </section>
         <section
           id="view-baselines"

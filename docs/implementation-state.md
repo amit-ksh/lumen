@@ -1,5 +1,150 @@
 # Implementation state and continuation handoff
 
+## Current: Docker recovery and local MG-074 implementation verified
+
+Read [recovery110](110-docker-reinstallation-recovery.md),
+[API108](108-assistance-api.md) and [human UI109](109-assistance-review-ui.md).
+Recovery docs committed6b917c7. Combined108/109 code is locally verified and ready
+for its checkpoint commit after final preservation/secret checks. Preserve private
+files and stashb028c7e8638ff20f31f87d51c31b10e93ebe0857. Use Git for the next actual
+checkpoint commit; do not assume an older HEAD.
+
+New Docker29.9.3 has healthy pinned PostgreSQL18.7 developer/test containers.
+Developer ID5f6d7f8a989221f54597c9c060e00d3419467c68075063a6dcaf0e6aa7526de6;
+test starts a2bc268b60b4. Encrypted checkpoint102 backup restores exact52 tables/
+520 rows, schema0020, audit and no drift. Point-in-time only; later unbacked
+changes and original physical identity are not recovered. Private config stays.
+API8000/worker/web3001 run normally; recovery13 service checks, real three-role
+access and local analyst assistance pass. Old container identities are historical.
+
+The native51-case run yields50 passes/one wire-count failure180 vs182. First fix
+misses a second literal although validators already accept182. Both expectations
+now182; final wire passes23.70s driver with complete69-operation coverage. Thus50
+initial native passes plus corrected wire, not one51-green run. All15 new cases
+pass including real tenant/auth/role/CSRF, wait-time evidence/authority change,
+commit/budget/lock and failure paths. Fresh backend source review0 defects and
+installed-package proof retained. No live provider or automatic domain writes.
+
+UI first6 desktop/mobile journeys pass101.34s; broader analyst56 pass278.33s,
+zero retries/owned cleanup. Fresh review finds0 Critical/1 Important/2 Minor.
+Three actual desktop REDs reproduce lost citation draft, collapsed preview and
+stale retry. One fix pass retains the read-only alert in place, shares literal
+CSS and exposes explicit refresh. Post-fix10 pass66.38s; final nested pinned
+Node24.22.2 confirmation10 pass70.11s, zero retries/owned cleanup. Desktop/mobile
+screenshots inspected. Axe/focus/overflow checks pass in prepared/edit/review
+journeys. This is not a final60-case or complete-application browser execution.
+
+All337 clients, web type/lint/format, maintained78/69 contracts and pinned
+production build18.59s pass. First prebuild exposes missing mockup NoteEditIcon;
+generate from installed package. An earlier successful build warns nested Node22
+because of Windows Path/PATH collision; normalize runtime-only PATH and rerun
+actual nested24.22.2 browser/static/build. Both results retained. Whole996 non-
+PostgreSQL cases pass151.17s driver, Python lint/format and CI155-source types
+pass. Full723-file secret gate zero175.88s precedes final delta scan. Fresh
+unchanged Python/web dependency audits find no known vulnerabilities. No tests,
+scanner, validator, deadline or permissions weakened; no dependency pins changed.
+Current source fence checkpoint109-final-source.json supersedes historical528-
+input snapshots. Final preservation, service readiness, links/inventory and staging
+evidence are recorded in checkpoint109 artifacts. No private files enter Git.
+
+## Next ready work and retained requirements
+
+Commit completed combined108/109 after final gates, then integrate separate
+MG-084 code1a8b174 with relevant review/tests. Side Sol High chat owns approved
+local Elasticsearch receiver provisioning/delivery; do not duplicate it or infer
+receiver qualification from recovered Docker. MG-075 intended-use/model/tier/
+region/retention/disclosure/credential and deadline review precede enablement.
+AI_ENABLED=true still fails validation; no repository/global/other-repo key use.
+MG-099 load/availability, MG-107 Zeek, MG-109 image security, payload-sentinel
+authorization and all retained P1/P2/native/full-browser/fresh-machine/independent/
+customer release gates remain. Finite tests cannot guarantee zero error.
+No push/deploy or new boundary approval.
+
+## Historical execution records
+
+Earlier pending/host-unavailable statements below describe their original time
+and are superseded by current observations above.
+
+## Checkpoint108 in progress: authenticated assistance API
+
+Current committed HEAD9332b9d, clean before this increment. Uncommitted scope is
+[checkpoint108](108-assistance-api.md), ADR-0044, new ai/workflow.py and tests,
+router/OpenAPI browser eligibility, maintained generated contracts, five client
+cases/schema fixture and existing native wire coverage. No migrations or dependency
+changes. The broad528-input source is checkpoint108-verification-source.json; current
+native snapshot is checkpoint108-native-verification-source.json (only a later
+existing native-test extension differs,527 other inputs unchanged).
+Do not commit/accept this backend until the required remaining gates are observed.
+MG-074 human UI/review/edit/save remains separate, retained subsequent work.
+
+Two actual missing-feature REDs precede implementation (missing POST and envelope).
+They then pass. Expanded18 HTTP/unit cases pass15.50s pytest/17.62s driver; test
+harness replaces auth/DB to verify orchestration only. Missing content-type caused
+two expected422 assertions to receive415; explicit JSON headers fix the test and
+a separate415 boundary case remains. No product boundary or assertion weakening.
+Full996 non-PostgreSQL tests pass147.33s pytest/150.63s driver, zero failures/skips,
+910 native/capacity cases explicitly deselected. All314 client tests pass, zero
+fail/skip/cancel. Whole lint/format and exact CI types including scripts155 pass;
+initial narrower type invocation was incomplete, not a source type fix. Maintained
+OpenAPI/client generation and drift checks pass:78 total operations/69 browser.
+
+POST accepts kind/path only, no body/evidence/provider/tenant/actor. Dedicated
+committed5/user50/tenant budgets reuse existing infrastructure. Non-yielding
+preparation adapts the unchanged authenticated generator and role policy; its
+transaction exits before async assistance. A new transaction reauthenticates,
+checks original actor/tenant and fresh digest/local map, then exits before success.
+Current production always calls assist(facts) with no provider. No stored keys,
+AI enablement, domain/audit writes, clinical/control advice or automatic notes.
+Envelope max512KiB fits the existing1MiB client limit. External live conformance,
+credential/egress governance and10s-client/20s-provider deadline reconciliation
+remain MG-075 before enablement.
+
+Native tests in tests/integration/test_assistance_api.py are authored but NOT RUN:
+real admin/analyst, denied viewer/foreign/anonymous/CSRF/Origin, second-transaction
+head-lock acquisition during synthetic waiting, actual concurrent human status
+change, role/inactive/revoked/expired checks, committed budget/reset and failed
+commit/pool recovery. Real native wire test now calls the operation. Neither
+mock HTTP nor the unit Session harness establishes these PostgreSQL gates.
+
+One fresh read-only checkpoint108_review finds zero source defects, with six
+explicit executor rulings/wrong-call costs in108 and the review artifact. No
+independent runtime execution or second reviewer/cycle. All three packages build
+offline. API wheel126 members/123 exact modules, SHA12b4405957874c89d27c40934430ad
+128739ac51a814c6471e3aed713bc1a400. Fresh API-only production venv proves installed
+module bytes, valid/mismatched envelopes, synthetic-provider envelope and actual
+protected78-operation route/schema, no pytest/jsonschema.16.72s proof/20.05s total;
+not native auth or live provider proof. Full unchanged secret-check command passes
+718 files/zero findings226.92s. Native15 assistance cases collect; existing real bundle coverage now also calls
+the POST for empty/mixed/NET-003/sensor facts and denies viewers. Combined new API,
+existing bundle and real browser-wire gate collects51 cases, zero executed.
+Current runtime/native/wire/browser/release and final preservation/staging/commit
+remain. No checkpoint108 acceptance follows from passing local tests.
+
+Shared host: latest C544,079,872 free bytes, D40,584,851,456; Docker Linux engine
+pipe absent in an actual read-only check. User intends to free at least5GB; that
+headroom is not yet observed. Side owns its explicitly approved non-forced
+uv prune attempt, cancelled after actual live cache holders blocked it. No force,
+unrelated uv stops, cache removal, Docker/WSL restart or data deletion. Docker
+failed during the ES pull; earlier13-pass readiness does not prove current runtime.
+Never restart/pull without verified safe capacity and verified resource ownership.
+Continue independent implementation, preserve all private data and old evidence.
+
+Separate Sol High chat committed MG-084 code checkpoint1a8b174 on codex/mg084-siem
+from f1c754b, clean,8-file guarded fixture-only operator sender/mapping/tests/docs.
+Its reported132 combined/18 final cases and static/secret evidence are child-scope
+only. Integration is pending; do not cherry-pick over this uncommitted primary
+work or claim receiver/delivery/MG-084 complete. Its named document carries actual
+TLS/API-key receiver/readback/security/image gates. Primary owns app-wide release.
+All retained features and MG-075/099/107/109/capture/provider/independent gates stay.
+
+Current preservation:724 inventory paths/533 local links,8 protected inputs/3
+Zeek patches pass. Full718-file secret gate and later21 changed-handwritten files
+are zero findings; generated5 unchanged. Current native-source528/private3/stash
+match, index empty. Developer API was not restarted for108; its actual served
+schema must be observed after owned recovery. Do not confuse package proof with
+that existing process. Next UI reuses session epoch/current case fences and
+WorkflowDialog review/edit/save, preserving note bounds and unknown-outcome rules.
+
 ## Follow-up to checkpoint106: CI fixture fixed; host capacity incident open
 
 Checkpoint106 committed fe97ca8ce43726ed3b2332cd70c9e02f324f7989. The follow-up's
