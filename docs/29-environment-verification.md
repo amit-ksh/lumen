@@ -1,5 +1,13 @@
 # Developer environment and verification
 
+[Checkpoint110](110-docker-reinstallation-recovery.md) recreates the pinned
+developer/test PostgreSQL containers after the user's Docker reinstallation.
+The encrypted point-in-time backup restores52 tables/520 rows exactly, with
+schema0020, valid audit and no migration drift. API/worker/web3001 and all13
+readiness checks pass; real three-role logins and viewer event denial pass.
+Later unbacked changes are not claimed recovered. Native implementation work
+has resumed; complete UI and existing image/release gates remain open.
+
 [Checkpoint105](105-ocsf-ecs-integration.md) locally integrates the independent
 MG-083 OCSF1.6.0/ECS9.2.0 adapter on top of checkpoint104. Primary853 functional
 cases and114 installed-wheel/source-archive adapter cases pass, zero skips or
