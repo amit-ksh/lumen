@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import os
+import secrets
 import subprocess
 import sys
 
@@ -370,9 +371,9 @@ print(json.dumps({'explicit_key_only':True,'proxy_not_used':True}))
     installation = os.environ.get("SystemRoot") if os.name == "nt" else None
     environment = {"SystemRoot": installation} if installation else {}
     environment.update(
-        GEMINI_API_KEY="fictional-ambient-gemini",
-        GOOGLE_API_KEY="fictional-ambient-google",
-        OPENAI_API_KEY="fictional-ambient-openai",
+        GEMINI_API_KEY=secrets.token_urlsafe(24),
+        GOOGLE_API_KEY=secrets.token_urlsafe(24),
+        OPENAI_API_KEY=secrets.token_urlsafe(24),
         HTTPS_PROXY="http://127.0.0.1:1",
         SSL_CERT_FILE=str(tmp_path / "nonexistent.pem"),
     )

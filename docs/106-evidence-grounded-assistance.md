@@ -315,3 +315,34 @@ lock generator while preserving old package identities. Keep all checkpoint103/
 model or external service is enabled to undo. Next: MG-074 real human workflow,
 MG-075 provider review, root MG-099/107/109 and separate-chat MG-084. All original
 features remain committed; no sprint/full-app/release completion is inferred.
+
+## CI-fixture correction after fe97ca8
+
+The earlier three-findings disposition accurately identifies fictional inputs,
+but is insufficient for scripts/check_secrets.py: that existing CI command exits
+nonzero on any finding. The executor initially missed that acceptance detail.
+The fixture now follows the existing configuration-suite pattern, generating
+three token_urlsafe(24) ambient values for the isolated child process. No stored
+key is read, no detector/filter/allowlist changes and no production source changes.
+All524 other tested source inputs remain identical to the earlier978-case run.
+
+Changed-file lint/format pass. The first source archive build exits2 because C
+has no space to create uv's temporary environment. After side-chat cleanup of
+only its regenerable owned scratch, measured C capacity rises from zero to about
+45MB; the ordinary offline build then succeeds3.70s. The API wheel's SHA256 is
+identical to the accepted production wheel above. The rebuilt source archive
+contains the exact corrected fixture. All77 Gemini/configuration tests pass
+against installed wheels with Python-I and root conftest excluded:45.91s JUnit/
+49.06s driver, zero failures/errors/skips. Whole correction verification53.79s.
+This is affected-test confirmation, not a second full978-case run.
+
+The host incident remains open: C had only23,748,608 free bytes on first successful
+measurement and about45MB later; D has about40.7GB. Docker Desktop reports unable
+to start following the image pull. No receiver/container/volume was created.
+The parent measures uv's regenerable cache and tries standard offline pruning
+without force. It waits on actual running uv cache holders; only the parent's
+verified waiting prune process is stopped. No cache is forced/pruned, no unrelated
+process is stopped and no Docker/WSL restart or data deletion is performed. API
+readiness's earlier13-pass result predates this incident and cannot prove current
+runtime availability. Host capacity recovery remains necessary for real release
+and new native/browser qualification. Source work can continue independently.

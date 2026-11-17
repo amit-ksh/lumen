@@ -1,5 +1,43 @@
 # Implementation state and continuation handoff
 
+## Follow-up to checkpoint106: CI fixture fixed; host capacity incident open
+
+Checkpoint106 committed fe97ca8ce43726ed3b2332cd70c9e02f324f7989. The follow-up's
+checkpoint commit is in Git history after its final scan/staged checks. The
+previous three fictional-string findings are not actual credentials, but their
+disposition alone does not satisfy scripts/check_secrets.py, which rejects any
+finding. test_ai_gemini.py now generates its three synthetic ambient inputs using
+secrets.token_urlsafe(24), matching the existing configuration suite. No real key,
+production logic, detector, filter or allowlist changes. All524 other tested
+inputs match the earlier978-case frozen source. Changed-file lint/format pass.
+
+Initial source archive build exits2: uv cannot copy its launcher into a temporary
+environment because C is full. Failed log retained. After actual capacity improves
+to about45MB, the normal offline build succeeds3.70s. Production API wheel hash
+remains c8bc49c497a18e0362a9f60be07527ec4688d91066509f8a12e6df48c8545b12.
+All77 affected Gemini/configuration cases pass from the corrected source archive
+against installed wheels with Python-I/no root conftest:45.91s JUnit/49.06s driver,
+zero failures/errors/skips; total53.79s. This is not a repeated full backend run.
+Read artifacts/checkpoint106-ci-fixture-confirmed.json for actual results. The
+failed first driver's later steps never ran; do not infer their acceptance.
+
+Shared host incident: C initially full, then23.7MB and about45MB free after only
+side-owned regenerable cleanup; D about40.7GB free. Docker Desktop stopped during
+the official Elasticsearch pull and its log explicitly says disk full. No SIEM
+container/volume or accepted receiver. Earlier API13-pass readiness predates this
+failure. Parent measured the uv cache and tried normal offline prune; actual uv
+holders blocked it. Only its verified waiting prune was stopped. No force, global
+cache deletion, unrelated process stop, Docker restart, WSL shutdown or database
+volume/private-backup changes. Some shell tools work with normal approval again.
+Do not claim host recovery, current Docker readiness, image remediation or DR.
+
+Next: final corrected-file/document scan, preserve source/private/stash and commit
+the small follow-up. Continue MG-074 independently where possible and recover host
+capacity through a verified safe path before new native/browser/release checks.
+Side Sol High chat owns MG-084 and receiver resources; it uses mg084-named docs.
+Avoid its requested ADR-0043; primary may use ADR-0044/checkpoint108 for MG-074.
+All original features, approval gates and full application objective stay active.
+
 ## Checkpoint106: locally verified grounded optional assistance
 
 Base f1c754b; checkpoint commit is recorded in Git history after final acceptance.
