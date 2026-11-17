@@ -1,5 +1,14 @@
 # Developer environment and verification
 
+[Checkpoint112](112-local-siem-receiver.md) adds the approved loopback-only Elastic
+fixture receiver and [Compose startup](../infra/siem/compose.yml). Actual TLS/key/
+exact create/readback/replay/permission checks and data-preserving Compose
+recreation pass. Credentials/CA stay outside Git; Linux0400 secret files avoid
+Windows bind-mode777 rejection. Client key7-day and certificate30-day expiry
+require deliberate private rotation. Actual image scan retains16 HIGH/12 MEDIUM findings;
+MG-111/R-033 block image/full release. Existing API8000/web3001 and both PostgreSQL services
+are preserved; no AI or general application-data forwarding is enabled.
+
 [Checkpoint110](110-docker-reinstallation-recovery.md) recreates the pinned
 developer/test PostgreSQL containers after the user's Docker reinstallation.
 The encrypted point-in-time backup restores52 tables/520 rows exactly, with

@@ -666,3 +666,36 @@ the application tenant audit chain. Source/unit proof cannot qualify a real TLS
 receiver, limited key or image. Docker now runs after reinstallation, so the old
 disk/engine blocker is historical; actual receiver/image/delivery and general
 SIEM application-export requirements remain open. No egress/privacy risk waived.
+
+### MG-084 actual local receiver qualification
+
+[Checkpoint112](112-local-siem-receiver.md) adds actual TLS/401/bad-key/untrusted-CA,
+create/readback/replay/indexed-clocks/counters/one-document and403 privilege evidence.
+The7-day key is confined to create_doc/read on the exact synthetic index. The
+sender reads only its limited API key and public CA, not the bootstrap password
+or CA private key. Same-user filesystem access is not process isolation. Windows
+bind777 is rejected; dedicated Linux0400 secrets are verified and read-only.
+Data-preserving Compose recreation keeps key authority and the exact document.
+These controls are finite local lab proof. A standard dedicated bridge permits
+host publication and does not establish outbound denial. Key/certificate expiry
+needs deliberate private rotation; managed/production secret recovery remains.
+Actual scans retain16 HIGH/12 MEDIUM findings; R-033/MG-111 blocks image release.
+Retain all image, general
+application-data export/privacy/audit, MG-075/099/107/109 and independent gates.
+
+## R-033: Local SIEM receiver vulnerable dependency closure (open)
+
+Observed High under MG-084/064/065/111. [Checkpoint112](112-local-siem-receiver.md)
+scans the actual pinned Wolfi9.5.6 image:16 HIGH/12 MEDIUM occurrences,10 CVE IDs,
+0 CRITICAL. Actual CycloneDX1030 components validates and retains every ID.
+Reported affected closure includes Guava, Jackson core/databind, OpenTelemetry,
+Commons Lang, Log4j, JLine and six glibc packages. Full reports/hashes retained.
+Vendor patch versions are researched but compatible receiver remediation and
+reachability are unproven. No not-affected claim or risk waiver is recorded.
+
+Loopback HTTPS, strict limited key, immutable fixture, native403 negatives and
+private0400 files reduce lab exposure but do not close advisory findings. The
+image is not release accepted. MG-111 must preserve full feature/module coverage,
+qualify supported patches or reproducible compatible builds, re-scan the same DB
+and re-run real key/TLS/replay/data-preservation gates before promotion. This risk
+does not waive Zeek R-029, PostgreSQL R-031 or the independent/full release gates.

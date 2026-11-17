@@ -586,7 +586,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 | MG-081 | P1 | DHCP/ARP identity enrichment | Confidence/ambiguity tested |
 | MG-082 | P1 | CSV export | Local API/UI acceptance verified in checkpoint95/96; tenant/auth/escaping/size/file/audit/lifecycle tests; release gates retained |
 | MG-083 | P2 | OCSF/ECS adapter | Locally integrated checkpoint105: pinned mapping/schema and exact-fact tests,853 primary functional/114 installed archive passes; no delivery or standards-certification claim |
-| MG-084 | P2 | SIEM integration | Independent fixture-only sender integrated checkpoint111;132 sender/adapter passes; approved Elastic ECS HTTPS localhost9200/API-key provisioning and actual delivery remain pending, no receiver inferred |
+| MG-084 | P2 | SIEM integration | Local approved fixture receiver and201/409/exact readback/limited-key negatives verified checkpoint112; Compose preserves data/key; image16 HIGH/12 MEDIUM findings block release under MG-111; general application export and full release remain |
 | MG-085 | P2 | CMMS/NAC/LLDP integration | Contract/security review |
 | MG-086 | P2 | Enterprise SSO/MFA | Threat/authorization tests |
 | MG-087 | P2 | mTLS/customer PKI sensor identity | Enrollment/rotation/revocation tested |
@@ -634,6 +634,8 @@ feature or existing payload/image/provider/release gate is removed.
 | MG-108 | P0 | Qualify the PostgreSQL18.7 security maintenance update | Local checkpoint102 qualified; MG-002/064/067/099; exact coherent developer/test/CI/recovery pins, actual runtime floor, encrypted consistent backup, owned physical-upgrade and restore, exact row/schema/audit/index/authority checks, complete candidate regression, retained scanner findings and data-preserving developer maintenance under checkpoint102 |
 | MG-109 | P0 | Harden and assess the pinned PostgreSQL runtime image | MG-108/064/065/067; retain and triage all507 candidate package findings, including149 HIGH/two CRITICAL, new package findings and official Debian/Go dispositions; reviewed patch/minimization, exact source/component SBOM, data-preserving parity/restore and fresh scans before runtime release; no waiver or not-affected inference from local tests |
 | MG-110 | P0 | Reject positive evidence inconsistent with its original deterministic predicate | Local checkpoint103 qualified: original active/typed facts, witness port, NET-003 TCP/state and rule/version reason; five initial and five review reds,132 final native/50 browser/309 client cases and13 restored readiness checks pass; preserve historical reads and every independent release/load/image gate |
+
+| MG-111 | P0 | Remediate and qualify the approved local SIEM image | MG-084/064/065; retain all28 observed findings (16 HIGH/12 MEDIUM),1030-component SBOM and exact9.5.6 manifest/config/layer evidence; supported compatible patch/build, no feature deletion, same-DB scans and actual TLS/key/replay/preservation before image release; R-033 remains open |
 
 MG-030/031 now have [header-only runtime/fixture evidence](41-zeek-header-verification.md), not full acceptance. Automatic approval review rejected the payload-sentinel action; it remains gated and was not executed. MG-107 tracks the failed image scan. Fixture ingestion/detection work remains independent and required. No feature was removed to make a completion claim.
 

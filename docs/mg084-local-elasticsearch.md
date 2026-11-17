@@ -1,11 +1,31 @@
 # MG-084: local synthetic Elasticsearch delivery
 
-Status: fixture sender integrated in the primary checkout; real receiver and
-live delivery/release qualification pending.
+Status: approved local fixture delivery and Compose recreation verified in
+checkpoint112; image/full release and general application-data export remain.
 This branch starts from checkpoint105, commit f1c754b. The primary chat owns
 application integration and the complete local demo release gates.
 
-## Current primary integration after host recovery
+## Current actual local receiver
+
+[Checkpoint112](112-local-siem-receiver.md) provisions the explicitly approved
+loopback Elastic/ECS endpoint with dedicated verified TLS and a private limited
+API key. Actual201/readback,409/replay, one stored record, exact indexed clocks/
+counters, private receipts and real403 permission negatives pass27.86s. Standard
+Compose recreation preserves external data/secret volumes and key authority,
+with a further exact replay105.53s. The former no-receiver and Docker-blocked
+statements below are historical. Primary now owns this increment because the
+independent chat is inactive; do not provision a duplicate receiver.
+
+Windows password bind permissions777 are correctly rejected. Required runtime
+files use an owned Linux volume,0400/UID1000, mounted read-only. Host client key/CA
+remain owner-protected outside Git. Only127.0.0.1:9200 is published; transport is
+loopback with full TLS. A standard dedicated bridge is required for this Docker
+Desktop host publication and is not an outbound-denial claim. The API key
+expires after seven days, CA/server after30. No key/secret value is in Git/chat.
+Actual scan retains16 HIGH/12 MEDIUM occurrences, no CRITICAL;1030-component
+CycloneDX validates. MG-111/R-033 block image release, with no waiver.
+
+## Historical primary integration after host recovery
 
 [Checkpoint111](111-synthetic-siem-sender-integration.md) imports the independent
 sender, tests and mapping with exact code bytes. Current132 sender/adapter cases,
@@ -81,10 +101,10 @@ uv run --locked --offline --all-packages python -m scripts.siem_demo `
 ```
 
 The example path is a placeholder, not a created directory or a credential.
-The actual protected credential directory for this isolated run is outside the
-checkout. No API key has yet been generated because no receiver is running.
+The actual protected client directory is outside the checkout; checkpoint112
+records its path and private provisioning. No raw key belongs in source or chat.
 
-## Provisioning and real receiver acceptance still required
+## Provisioning method and actual receiver acceptance criteria
 
 Use the existing Docker Desktop engine; never reset/prune unrelated containers,
 volumes or disk files. Reserve only loopback9200. Use a distinct owned container,

@@ -1,6 +1,71 @@
 # Implementation state and continuation handoff
 
-## Current: recovered environment, committed MG-074 and integrated SIEM sender
+## Current checkpoint112: actual local receiver verified, image gate failed
+
+Primary sequentially owns112/MG-111 after observing the side chat inactive.
+[Checkpoint112](112-local-siem-receiver.md) and its artifacts record the actual
+approved Elastic/ECS fixture endpoint, fixed index, limited private key, TLS and
+Compose setup. Identify its exact local commit in Git after025fa7b; do not repeat
+provisioning. Current receiver ID8f4cbb11c71156b9eb8aa3447a3b887f5358ae0fc760e6b89feaddfc37a505e1,
+project mediguard-siem-demo, host127.0.0.1:9200 only, HTTP/transport TLS, immutable
+Wolfi9.5.6,1GiB/one CPU, dropped capabilities/no-new-privileges and read-only
+Linux0400 secrets. Actual credential-free verified-TLS/auth probe is Docker-
+healthy97.04s after the last data-preserving Compose recreation. Both external
+volumes and the existing key/document remain; final read-only proof is recorded.
+
+Actual first/replay qualification27.86s:201+exact readback,409+exact readback,
+one document, indexed clocks/counters, limited effective privileges, bad-key/
+unauthenticated401, untrusted-CA failure and overwrite/delete/other-index-create/
+cluster-monitor403. Two durable private receipt pairs verified. Previous Compose
+recreation105.53s preserves key/data/image/limits and a third exact replay/pair.
+Client directoryD:/personal/mediguard-siem-private-112 is outside Git, owner ACLs;
+key7-day/cert30-day expiry requires deliberate rotation. No key value is displayed.
+
+Final vulnerability/SBOM scans both exit0/OOM-false,978.69s, exact same fresh DB
+hashes and network-none.16 HIGH/12 MEDIUM occurrences,10 IDs,0 CRITICAL. The image
+release gate FAILS: new MG-111/R-033 remains open, no reachability/VEX/risk waiver.
+CycloneDX1.7 has1030 components/all10 IDs; unchanged four official schemas pass
+actual artifact and reject the missing-name control1.71s. Exact archive manifest
+chain binds runtime manifest592bd996... to configf19c129a... and19 ordered layers;
+SBOM unordered layer properties preserve the complete multiset. See scan-image-
+identity.json, sbom-validation.json, siem-triage.json and scan-retry.json in112
+artifacts. Docker manifest ID and configuration ID are distinct valid identities.
+
+Retain setup/verification failures: bind777 rejected, root post-chown verifier
+cannot traverse0700 though actual UID1000 verifies all exact bytes/modes;
+internal bridge inside-TLS401 but host timeout, resolved by dedicated standard
+bridge (no outbound-denial claim); initial scan660s timeout/no report; Java index
+1GiB tmpfs ENOSPC resolved with owned disk temp; wrong operational memory/config
+identity/order expectations corrected against actual representations, no relaxed
+schema or permission. Original slow scan actually progresses with30GB archive
+reads and finishes before any stop. Independent Linux copy preserves archive and
+both DB hashes for next candidate, with no claimed performance result yet.
+
+All five owned terminal scanner/helper containers have archived logs/state and
+are removed, as is the public temp volume. No scan/controller remains running.
+Verified public Linux input volume mediguard-siem-scan-112-input is retained;
+source report/cache/archive directory is checkpoint112-siem-scan-28563c7273994fe9b59a06f30f7f2ed1.
+App/private/source/stash/protected inputs stay unchanged.13 core readiness checks
+pass during scan; final refresh recorded. Worker6284/child22956 live; log failed0,
+coverage explicitlypartial. Both05:00 Asia/Calcutta resumptions remain ACTIVE,
+same cadence/targets; prompts now prevent duplicate receiver/scan work and retain
+separate branch ownership. Use current Git/Docker evidence, not historical handles.
+
+## Next ready work
+
+Finish final112 preservation/link/secret checks and local commit if not already
+present in Git. Then MG-111: exact affected package locations, supported vendor
+patch or compatible reproducible build, full module/features retained, same-DB
+scan/SBOM and real key/TLS/replay/data preservation before promotion. FasterXML
+advisories confirm2.22.3 fixes and Google release notes33.7.2-jre; these do not
+prove Elastic binary compatibility or runtime reachability. Primary owns actual
+receiver/image mutations; side may independently plan/test remaining MG-084
+contracts and must read this state first. General application-data export has no
+new disclosure approval. Keep every original feature, MG-075/099/107/109,
+payload-sentinel, complete native/browser/capacity/fresh-machine/remote/independent/
+customer gate. No goal completion, external AI, production deployment or push.
+
+## Latest completed application state
 
 Read [recovery110](110-docker-reinstallation-recovery.md),
 [API108](108-assistance-api.md) and [human UI109](109-assistance-review-ui.md).
@@ -53,10 +118,9 @@ Combined108/109 is committed2ecf854. Checkpoint111 now integrates the separate
 MG-084 code1a8b174 with132 passing sender/adapter cases,1014 complete non-
 PostgreSQL regressions135.86s pytest/138.69s driver and156-source typing;
 910 native/capacity cases are explicitly deselected, no hidden skips. Final
-docs/security/preservation and checkpoint commit follow; read checkpoint111.
-Side Sol High chat owns approved
-local Elasticsearch receiver provisioning/delivery; do not duplicate it or infer
-receiver qualification from recovered Docker. MG-075 intended-use/model/tier/
+docs/security/preservation pass and111 is committed025fa7b. Primary now owns
+receiver112 after observing the side chat inactive; see its live qualification
+and pending scanner evidence at the top. Never duplicate it from an older handoff. MG-075 intended-use/model/tier/
 region/retention/disclosure/credential and deadline review precede enablement.
 AI_ENABLED=true still fails validation; no repository/global/other-repo key use.
 MG-099 load/availability, MG-107 Zeek, MG-109 image security, payload-sentinel

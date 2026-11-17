@@ -352,6 +352,7 @@ docs/109-assistance-review-ui.md
 docs/11-privacy-data-classification.md
 docs/110-docker-reinstallation-recovery.md
 docs/111-synthetic-siem-sender-integration.md
+docs/112-local-siem-receiver.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
@@ -496,6 +497,7 @@ infra/compose/compose.yaml
 infra/compose/test.yaml
 infra/docker/capacity.Dockerfile
 infra/docker/zeek-security.Dockerfile
+infra/siem/compose.yml
 infra/siem/ecs-demo-index.json
 infra/zeek/Broker.CMakeLists.txt
 infra/zeek/Dockerfile.builder

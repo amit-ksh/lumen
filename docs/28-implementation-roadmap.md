@@ -1,5 +1,14 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint112](112-local-siem-receiver.md) now verifies actual approved local
+Elastic/ECS fixture delivery: trusted TLS, private create_doc/read key,201/exact
+readback,409/replay, one document, indexed clocks/counters and401/403/CA negatives.
+Compose recreation preserves data/key authority and another exact replay. The
+receiver stays on127.0.0.1:9200 with read-only Linux0400 secrets. Image assessment
+retains16 HIGH/12 MEDIUM findings, blocking release under MG-111/R-033; actual
+CycloneDX1030 components validates. No image/full-release acceptance. General authenticated
+application-data SIEM export and every retained gate remain required.
+
 [Checkpoint111](111-synthetic-siem-sender-integration.md) integrates the independent
 MG-084 fixture-only sender from1a8b174 into the current primary application. Fixed
 HTTPS loopback9200, private API-key/CA, durable intent/result and create-only exact

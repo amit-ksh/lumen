@@ -1,0 +1,71 @@
+name: mediguard-siem-demo
+
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch-wolfi:9.5.6@sha256:592bd996ac90ef6386646821ae38970c31fb82c670b31b5f181520f82d27dd9b
+    container_name: mediguard-siem-demo-112
+    hostname: mediguard-siem-demo-112
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1
+    pids_limit: 256
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:9200:9200"
+    labels:
+      com.mediguard.scope: synthetic-lab
+      com.mediguard.checkpoint: "112"
+    environment:
+      ELASTIC_PASSWORD_FILE: /usr/share/elasticsearch/config/private-lab/bootstrap-password.txt
+      discovery.type: single-node
+      cluster.name: mediguard-synthetic-lab
+      node.name: mediguard-siem-demo-112
+      network.host: 127.0.0.1
+      http.host: 0.0.0.0
+      xpack.security.enabled: "true"
+      xpack.security.autoconfiguration.enabled: "false"
+      xpack.security.enrollment.enabled: "false"
+      xpack.security.http.ssl.enabled: "true"
+      xpack.security.http.ssl.key: private-lab/receiver.key
+      xpack.security.http.ssl.certificate: private-lab/receiver.crt
+      xpack.security.http.ssl.supported_protocols: TLSv1.3,TLSv1.2
+      xpack.security.transport.ssl.enabled: "true"
+      xpack.security.transport.ssl.key: private-lab/receiver.key
+      xpack.security.transport.ssl.certificate: private-lab/receiver.crt
+      xpack.security.transport.ssl.certificate_authorities: private-lab/http-ca.crt
+      xpack.security.transport.ssl.verification_mode: full
+      xpack.ml.enabled: "false"
+      ingest.geoip.downloader.enabled: "false"
+      xpack.license.self_generated.type: basic
+    volumes:
+      - data:/usr/share/elasticsearch/data
+      - secrets:/usr/share/elasticsearch/config/private-lab:ro
+    networks: [receiver]
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "2"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - test "$$(curl --silent --show-error --max-time 5 --cacert /usr/share/elasticsearch/config/private-lab/http-ca.crt --output /dev/null --write-out '%{http_code}' https://127.0.0.1:9200/)" = 401
+      interval: 10s
+      timeout: 7s
+      start_period: 120s
+      retries: 3
+
+# Provision these dedicated resources before startup; Compose never deletes them.
+volumes:
+  data:
+    external: true
+    name: mediguard-siem-demo-112-data
+  secrets:
+    external: true
+    name: mediguard-siem-demo-112-secrets
+
+networks:
+  receiver:
+    external: true
+    name: mediguard-siem-demo-112-net

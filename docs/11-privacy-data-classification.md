@@ -177,3 +177,21 @@ forward data. It is not the minimized AI BundleFacts interface. No payload,
 patient data, credentials or unrestricted human text is added. MG-084 must apply
 actual tenant selection, disclosure/destination approval, audit and retention
 controls before delivery; provider governance remains a separate requirement.
+
+## Approved local synthetic SIEM copy
+
+[Checkpoint112](112-local-siem-receiver.md) actually sends only the packaged
+reviewed metadata-v1-normal fixture to the user-approved HTTPS127.0.0.1:9200
+index. No application-database/customer/patient data or packet payload is selected.
+The copied addresses/times/identifiers remain sensitive operational metadata,
+not anonymized data. Exact source readback and indexed clocks/counters, limited
+create_doc/read scope, real401/403/CA negatives and idempotent replay are verified.
+
+The client reads named private key/CA files outside Git; no bootstrap password
+or CA private key is read by the sender. Same-user ACLs do not isolate processes.
+Private durable intent/result receipts contain hashes/counts/clocks/outcome, no
+body/key. Runtime0400 Linux secret files are read-only. A7-day API key and30-day
+certificate require deliberate rotation. Local Docker index/volume and operator
+receipts are separate copies: application retention does not prove their erasure.
+Full MG-066/102/103 lifecycle, general MG-084 tenant-authorized application export,
+MG-111/R-033 image remediation and independent release gates remain. No live AI.
