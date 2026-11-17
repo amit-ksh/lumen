@@ -1,5 +1,75 @@
 # Implementation state and continuation handoff
 
+## Checkpoint106: locally verified grounded optional assistance
+
+Base f1c754b; checkpoint commit is recorded in Git history after final acceptance.
+[Checkpoint106](106-evidence-grounded-assistance.md) and ADR-0042 contain the scope,
+design, actual RED/fix history, one whole-feature review and eight explicit review
+rulings with wrong-call costs. No second reviewer cycle. The review is independent
+source inspection, not independent runtime proof. An executor's two synthetic
+credential-placement REDs were fixed after review; final scoped153 cases pass.
+
+Final525 frozen source inputs:978 non-PostgreSQL cases pass130.43s pytest/135.24s
+driver,895 PostgreSQL/capacity cases explicitly deselected, zero failures/skips,
+warnings as errors. Whole Python lint/format280 files, strict154-source types and
+unchanged77/68 contracts pass. One wrong client script name failed before checking;
+corrected pinned Node generation passes. Three packages build offline,79-package
+Python audit has zero findings/skips7.36s. Existing86 dependency identities and85
+other records match; API runtime declares already-pinned httpx0.28.1 only.
+
+The125-member API wheel contains122 exact source modules and the new transport.
+All153 AI/configuration tests pass from its extracted source archive against
+installed wheels, Python-I/no root conftest:52.72s pytest/60.48s driver. Actual
+installed module identity/hash is checked. A separate API-only production venv
+without pytest/jsonschema proves imports, immediate deterministic no-client and
+complete mixed-rule mock HTTP assistance12.07s. Whole package gate87.81s. These
+are local isolation checks, not a fresh machine, native DB or live provider proof.
+
+Readiness initially failed12/13: API live200 but schema503, exact owned developer
+and test PostgreSQL containers had exited0 at06:03UTC. Only the verified developer
+container was started on its original volume, exact pinned18.7 image and loopback
+binding. No recreation, migration, reseed or API restart; readiness recovered2.19s.
+All13 read-only doctor checks then pass2.54s. Test container remains stopped and
+must be deliberately restored/qualified before new native tests. Cable/other
+containers are untouched. This is not image remediation or DR acceptance.
+
+Only exact minimized facts enter the explicit provider. No full UUID map, human
+text/raw metadata, stored/ambient key, SDK/default model or domain action. Exact
+claims and original explanations render verified facts, labelled hypotheses and
+read-only checks. Default/no-provider and invalid replies fall back atomically;
+invalid evidence fails closed and cancellation propagates. Limits: network20s,
+request512KiB, wire64KiB, candidate32KiB, complete result128KiB.
+
+Settings still rejects AI_ENABLED=true in every environment. MG-074 is next:
+actual authenticated/tenant/CSRF API and accessible human review/edit/save. Prepare
+under existing authority, wait outside SQL, then reauthorize and compare fresh
+facts; no manual dependency commit or duplicated auth. MG-075 provider intended-
+use/model/tier/location/retention/credential and audited-egress review remains.
+Never inspect/use stored keys or make a live request from this local checkpoint.
+
+The separate Sol High chat owns MG-084 on codex/mg084-siem from f1c754b. User chose
+local synthetic-lab demo and dedicated Elastic/Elasticsearch ECS over HTTPS at
+https://127.0.0.1:9200 with API-key authentication, locally stored credentials.
+It is a proposed receiver, not a running/accepted service. Side owns provisioning,
+real synthetic readback, local TLS/auth and acceptance; primary must not duplicate
+MG-084 or operate its resources. Primary owns AI and app-wide MG-099/107/109 and
+other release gates. All retained P1/P2 features and independent/customer/capture
+approvals stay. No pilot/production/compliance claim follows from local demo.
+
+Both restored automation records are verified ACTIVE, daily05:00 Asia/Calcutta:
+resume-mediguard-implementation targets primary01a1a7ed-895a-7510-be12-8d5a24a66616;
+resume-mediguard-adapters targets side01a1e598-827b-72e3-9cf5-0c9c0d1bc2ac and now
+reflects MG-084. Idle/unfinished only, no duplicate active run, respect later stop.
+Schedules do not reset usage limits or guarantee execution. Earlier packaging was
+rejected before execution by automatic usage review; normal approval succeeded
+after the actual clock passed reset, with no bypass. Continue independent work.
+
+Final719 inventory paths/527 local links,7 protected inputs/3 Zeek patches and
+525 source/private3/stash checks pass. Standard19-file secret scan3.82s reports
+three reviewed fictional ambient-key fixture strings, zero actual credentials;
+raw findings/disposition retained, detectors unchanged. Final documentation and
+normalized19-file staged checks precede checkpoint commit. No full-app claim.
+
 ## Completed checkpoint105: integrated local OCSF/ECS adapters
 
 [Checkpoint105](105-ocsf-ecs-integration.md) integrates accepted independent tip

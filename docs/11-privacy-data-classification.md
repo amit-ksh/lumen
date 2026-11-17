@@ -1,5 +1,18 @@
 # 11 — Privacy and Data Classification
 
+## Local structured assistance boundary
+
+[Checkpoint106](106-evidence-grounded-assistance.md) accepts only exact minimized
+BundleFacts. Full local UUID navigation, raw addresses, notes, human names,
+credentials, ORM records and OCSF/ECS standard output are not eligible input.
+The explicit transport sends no ambient key, cookies, files, tools or history.
+It rejects credentials duplicated into its URL/body and bounds all bytes/time.
+Synthetic HTTP tests do not approve actual disclosure. All minimized metadata
+still requires MG-075 intended-use/provider/tier/location/retention and explicit
+repository-key review before egress. Settings remains disabled; no actual key,
+patient traffic or live provider request is used. Future MG-074 must reauthorize
+and compare fresh facts after remote waiting; drafts require human review.
+
 ## Privacy posture
 
 MVP uses synthetic lab traffic only. MediGuard collects connection metadata rather than packet payloads, but metadata is not automatically non-sensitive: IPs, device names, DNS queries, hostnames, timestamps and communication patterns can reveal people, facility or operational details.

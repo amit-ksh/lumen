@@ -1,0 +1,306 @@
+"""Closed, cited assistance claims; model prose is never verified evidence."""
+
+import hashlib
+import json
+import math
+from typing import Annotated, Literal, cast
+
+from pydantic import Field, ValidationError
+
+from mediguard_api.ai.schemas import (
+    MAX_BUNDLE_BYTES,
+    AlertRef,
+    BundleFacts,
+    CaseFact,
+    Digest,
+    EpisodeFact,
+    EventFact,
+    FactRef,
+    MatchFact,
+    NetworkAlertFact,
+    One,
+    SensorAlertFact,
+    View,
+    WindowFact,
+    canonical_facts,
+)
+
+MAX_CANDIDATE_BYTES = 32_768
+ClaimCode = Literal["invalid_evidence", "invalid_output", "unsupported_claim", "stale_evidence"]
+HypothesisKind = Literal["peer_context", "port_context", "connection_path", "sensor_contact_path"]
+GapKind = Literal[
+    "no_alerts",
+    "alerts_sampled",
+    "matches_sampled",
+    "windows_sampled",
+    "contact_not_coverage",
+    "identity_unknown",
+    "human_context_not_included",
+    "cause_not_established",
+]
+CheckKind = Literal[
+    "review_case_context",
+    "verify_peer_owner",
+    "review_baseline_approval",
+    "review_source_timing",
+    "review_capture_scope",
+    "review_sensor_contact",
+]
+Scalar = Annotated[str, Field(max_length=256)] | int | bool | None
+
+
+class ClaimError(ValueError):
+    def __init__(self, code: ClaimCode):
+        self.code = code
+        super().__init__(code)
+
+
+class Observation(View):
+    ref: FactRef
+    field: str = Field(min_length=1, max_length=64, pattern=r"^[a-z][a-z0-9_]*$")
+    value: Scalar
+
+
+class Hypothesis(View):
+    kind: HypothesisKind
+    alert_ref: AlertRef
+
+
+class Gap(View):
+    kind: GapKind
+    ref: FactRef
+
+
+class Check(View):
+    kind: CheckKind
+    ref: FactRef
+
+
+class Candidate(View):
+    schema_version: One
+    facts_sha256: Digest
+    observed_facts: tuple[Observation, ...] = Field(max_length=20)
+    explanations: tuple[FactRef, ...] = Field(max_length=5)
+    hypotheses: tuple[Hypothesis, ...] = Field(max_length=5)
+    missing_evidence: tuple[Gap, ...] = Field(max_length=5)
+    recommended_checks: tuple[Check, ...] = Field(max_length=5)
+
+
+def decode_json(data: bytes, maximum: int) -> object:
+    if type(data) is not bytes or not 0 < len(data) <= maximum:
+        raise ClaimError("invalid_output")
+
+    def unique(pairs: list[tuple[str, object]]) -> dict[str, object]:
+        result: dict[str, object] = {}
+        for key, value in pairs:
+            if key in result:
+                raise ClaimError("invalid_output")
+            result[key] = value
+        return result
+
+    def finite(value: str) -> float:
+        number = float(value)
+        if not math.isfinite(number):
+            raise ClaimError("invalid_output")
+        return number
+
+    def constant(value: str) -> None:
+        raise ClaimError("invalid_output")
+
+    try:
+        return cast(
+            object,
+            json.loads(
+                data.decode("utf-8"),
+                object_pairs_hook=unique,
+                parse_float=finite,
+                parse_constant=constant,
+            ),
+        )
+    except (ValueError, UnicodeError, RecursionError, OverflowError):
+        raise ClaimError("invalid_output") from None
+
+
+def checked_facts(facts: BundleFacts) -> BundleFacts:
+    if type(facts) is not BundleFacts or set(facts.__dict__) != set(BundleFacts.model_fields):
+        raise ClaimError("invalid_evidence")
+    groups = (
+        ((facts.case,), 1, (CaseFact,)),
+        (facts.alerts, 5, (NetworkAlertFact, SensorAlertFact)),
+        (facts.events, 105, (EventFact,)),
+        (facts.matches, 30, (MatchFact,)),
+        (facts.windows, 15, (WindowFact,)),
+        (facts.episodes, 5, (EpisodeFact,)),
+    )
+    for items, maximum, classes in groups:
+        if type(items) is not tuple or len(items) > maximum:
+            raise ClaimError("invalid_evidence")
+        for item in items:
+            if type(item) not in classes or set(item.__dict__) != set(type(item).model_fields):
+                raise ClaimError("invalid_evidence")
+    try:
+        result = BundleFacts.model_validate(facts.model_dump(warnings=False), strict=True)
+        if len(canonical_facts(result)) > MAX_BUNDLE_BYTES:
+            raise ClaimError("invalid_evidence")
+        return result
+    except (ValueError, TypeError, OverflowError, RecursionError):
+        raise ClaimError("invalid_evidence") from None
+
+
+def fact_index(facts: BundleFacts) -> dict[str, View]:
+    return {
+        item.ref: item
+        for group in (
+            (facts.case,),
+            facts.alerts,
+            facts.events,
+            facts.matches,
+            facts.windows,
+            facts.episodes,
+        )
+        for item in group
+    }
+
+
+def available_gaps(facts: BundleFacts) -> tuple[Gap, ...]:
+    gaps = [
+        Gap(kind="human_context_not_included", ref=facts.case.ref),
+        Gap(kind="cause_not_established", ref=facts.case.ref),
+    ]
+    if facts.case.total_alerts == 0:
+        gaps.append(Gap(kind="no_alerts", ref=facts.case.ref))
+    if facts.case.alerts_truncated:
+        gaps.append(Gap(kind="alerts_sampled", ref=facts.case.ref))
+    for alert in facts.alerts:
+        if isinstance(alert, NetworkAlertFact):
+            if alert.matches_truncated:
+                gaps.append(Gap(kind="matches_sampled", ref=alert.ref))
+            if alert.windows_truncated:
+                gaps.append(Gap(kind="windows_sampled", ref=alert.ref))
+        else:
+            gaps.extend(
+                (
+                    Gap(kind="identity_unknown", ref=alert.ref),
+                    Gap(kind="contact_not_coverage", ref=alert.episode_ref),
+                )
+            )
+    return tuple(gaps)
+
+
+def available_checks(facts: BundleFacts) -> tuple[Check, ...]:
+    checks = [Check(kind="review_case_context", ref=facts.case.ref)]
+    for alert in facts.alerts:
+        if isinstance(alert, NetworkAlertFact):
+            checks.extend(
+                (
+                    Check(kind="verify_peer_owner", ref=alert.ref),
+                    Check(kind="review_baseline_approval", ref=alert.ref),
+                )
+            )
+        else:
+            checks.extend(
+                (
+                    Check(kind="review_sensor_contact", ref=alert.episode_ref),
+                    Check(kind="review_capture_scope", ref=alert.episode_ref),
+                )
+            )
+    checks.extend(Check(kind="review_source_timing", ref=item.ref) for item in facts.events)
+    checks.extend(Check(kind="review_capture_scope", ref=item.ref) for item in facts.events)
+    return tuple(checks)
+
+
+def explained_alerts(ref: str, facts: BundleFacts, index: dict[str, View]) -> set[str]:
+    item = index.get(ref)
+    if isinstance(item, MatchFact):
+        alert = index[item.alert_ref]
+        if isinstance(alert, NetworkAlertFact) and alert.rule_id in {"NET-001", "NET-002"}:
+            return {alert.ref}
+    elif isinstance(item, WindowFact):
+        return {item.alert_ref}
+    elif isinstance(item, EpisodeFact):
+        return {
+            alert.ref
+            for alert in facts.alerts
+            if isinstance(alert, SensorAlertFact) and alert.episode_ref == item.ref
+        }
+    raise ClaimError("unsupported_claim")
+
+
+def validate_candidate(data: bytes, evidence: BundleFacts) -> Candidate:
+    facts = checked_facts(evidence)
+    decode_json(data, MAX_CANDIDATE_BYTES)
+    try:
+        candidate = Candidate.model_validate_json(data, strict=True)
+    except ValidationError:
+        raise ClaimError("invalid_output") from None
+    if candidate.facts_sha256 != hashlib.sha256(canonical_facts(facts)).hexdigest():
+        raise ClaimError("stale_evidence")
+    index = fact_index(facts)
+    keys = [(item.ref, item.field) for item in candidate.observed_facts]
+    if len(keys) != len(set(keys)):
+        raise ClaimError("unsupported_claim")
+    for item in candidate.observed_facts:
+        fact = index.get(item.ref)
+        values = fact.model_dump(mode="json") if fact is not None else {}
+        if item.field not in values:
+            raise ClaimError("unsupported_claim")
+        actual = values[item.field]
+        if type(actual) is not type(item.value) or actual != item.value:
+            raise ClaimError("unsupported_claim")
+    covered: set[str] = set()
+    for ref in candidate.explanations:
+        described = explained_alerts(ref, facts, index)
+        if not described or covered & described:
+            raise ClaimError("unsupported_claim")
+        covered.update(described)
+    if covered != {alert.ref for alert in facts.alerts}:
+        raise ClaimError("unsupported_claim")
+    rules: dict[HypothesisKind, str] = {
+        "peer_context": "NET-001",
+        "port_context": "NET-002",
+        "connection_path": "NET-003",
+        "sensor_contact_path": "SYS-001",
+    }
+    pairs = [(item.kind, item.alert_ref) for item in candidate.hypotheses]
+    if len(pairs) != len(set(pairs)):
+        raise ClaimError("unsupported_claim")
+    for hypothesis in candidate.hypotheses:
+        alert = index.get(hypothesis.alert_ref)
+        if not isinstance(alert, (NetworkAlertFact, SensorAlertFact)) or (
+            alert.rule_id != rules[hypothesis.kind]
+        ):
+            raise ClaimError("unsupported_claim")
+    for requested, permitted in (
+        (candidate.missing_evidence, available_gaps(facts)),
+        (candidate.recommended_checks, available_checks(facts)),
+    ):
+        selections = [(item.kind, item.ref) for item in requested]
+        if len(selections) != len(set(selections)) or not set(selections) <= {
+            (item.kind, item.ref) for item in permitted
+        }:
+            raise ClaimError("unsupported_claim")
+    return candidate
+
+
+def fallback_candidate(facts: BundleFacts) -> Candidate:
+    refs = []
+    for alert in facts.alerts:
+        if isinstance(alert, SensorAlertFact):
+            refs.append(alert.episode_ref)
+        elif alert.rule_id == "NET-003":
+            refs.append(next(item.ref for item in facts.windows if item.alert_ref == alert.ref))
+        else:
+            refs.append(next(item.ref for item in facts.matches if item.alert_ref == alert.ref))
+    result = Candidate(
+        schema_version=1,
+        facts_sha256=hashlib.sha256(canonical_facts(facts)).hexdigest(),
+        observed_facts=(
+            Observation(ref=facts.case.ref, field="human_status", value=facts.case.human_status),
+            Observation(ref=facts.case.ref, field="total_alerts", value=facts.case.total_alerts),
+        ),
+        explanations=tuple(dict.fromkeys(refs)),
+        hypotheses=(),
+        missing_evidence=available_gaps(facts)[:5],
+        recommended_checks=available_checks(facts)[:5],
+    )
+    return validate_candidate(result.model_dump_json().encode(), facts)

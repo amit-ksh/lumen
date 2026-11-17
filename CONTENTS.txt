@@ -64,6 +64,9 @@ apps/api/src/mediguard_api/adapters/network.py
 apps/api/src/mediguard_api/ai/__init__.py
 apps/api/src/mediguard_api/ai/aliases.py
 apps/api/src/mediguard_api/ai/assembly.py
+apps/api/src/mediguard_api/ai/assistant.py
+apps/api/src/mediguard_api/ai/claims.py
+apps/api/src/mediguard_api/ai/gemini.py
 apps/api/src/mediguard_api/ai/projection.py
 apps/api/src/mediguard_api/ai/router.py
 apps/api/src/mediguard_api/ai/schemas.py
@@ -185,7 +188,10 @@ apps/api/tests/adapters/schemas/ecs-flat-9.2.0.yml.gz
 apps/api/tests/adapters/schemas/ocsf-network-1.6.0.json.gz
 apps/api/tests/adapters/schemas/sources.yml
 apps/api/tests/adapters/test_metadata_adapter.py
+apps/api/tests/test_ai_assistant.py
+apps/api/tests/test_ai_claims.py
 apps/api/tests/test_ai_configuration.py
+apps/api/tests/test_ai_gemini.py
 apps/api/tests/test_app_scenario_boundary.py
 apps/api/tests/test_audit_contracts.py
 apps/api/tests/test_auth_settings.py
@@ -336,6 +342,7 @@ docs/102-postgresql-security-update.md
 docs/103-positive-evidence-integrity.md
 docs/104-local-evidence-bundle.md
 docs/105-ocsf-ecs-integration.md
+docs/106-evidence-grounded-assistance.md
 docs/11-privacy-data-classification.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
@@ -466,6 +473,7 @@ docs/adr/ADR-0038-private-saved-filters.md
 docs/adr/ADR-0039-safe-formatted-investigation-notes.md
 docs/adr/ADR-0040-local-evidence-bundle.md
 docs/adr/ADR-0041-local-network-metadata-adapters.md
+docs/adr/ADR-0042-evidence-grounded-assistance.md
 docs/implementation-state.md
 docs/parallel/mg-083-adapter.md
 docs/parallel/mg-083-state.md

@@ -1,5 +1,16 @@
 # 12 — Risk Register
 
+[Checkpoint106](106-evidence-grounded-assistance.md) extends AI hallucination,
+prompt-injection and privacy controls through exact closed claims, original-rule
+coverage, cited application rendering, bounded explicit HTTP, credential placement
+rejection and deterministic fallback. Zero changes to severity, status or devices
+are possible through this module. 978 functional and153 installed archive cases
+pass; this is finite local evidence, not zero-error or live-provider assurance.
+All existing risks remain, especially source-authority versus digest agreement,
+MG-074 post-wait authorization and human workflow, MG-075 disclosure/terms review,
+MG-099 availability and MG-107/109 vulnerable runtime images. See the checkpoint's
+eight explicit review rulings and wrong-call costs. No risk is self-waived.
+
 [Checkpoint101](101-prolonged-postgresql-outage.md) adds observed R-007/022/027
 controls for real94-second database outages: fail-closed protected reads, retained
 cookie, bounded worker outage log, automatic same-process recovery and preserved

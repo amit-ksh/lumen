@@ -4,7 +4,9 @@
 
 P1 optional. Core ingestion, detection and incident workflow must work with AI disabled.
 
-Current implementation has no reviewed provider adapter. `AI_ENABLED=true`
+Current implementation includes a locally tested structured Gemini adapter under
+[checkpoint106](106-evidence-grounded-assistance.md) and [ADR-0042](adr/ADR-0042-evidence-grounded-assistance.md).
+It has no public caller or provider enablement approval. `AI_ENABLED=true`
 fails configuration validation in every environment until the existing
 enablement review is satisfied; see [credential checkpoint](49-ai-credential-boundary.md)
 and [ADR-0008](adr/ADR-0008-ai-external-egress-disabled-by-default.md).
@@ -16,9 +18,26 @@ the provider/data/region/retention review below.
 The user also requests a Gemini credential slot. Local .env and new developer
 bootstrap configurations reserve GEMINI_API_KEY; the example leaves it blank.
 An existing local value is preserved without printing or using it. No Gemini
-adapter/key field is implemented yet: adding this entry does not enable AI or
+runtime key field or credential loader is implemented: adding this entry does not enable AI or
 satisfy provider/data/region/retention review. Only explicitly supplied MediGuard
-credentials may be used by the future adapter; tests use generated dummy values.
+credentials may be used by an enabled integration; tests use generated dummy values.
+
+The local adapter accepts explicit minimized BundleFacts and a manually supplied
+test provider object. Strict closed claims require exact digest/reference/scalar
+agreement and original rule-explanation coverage. The renderer supplies verified
+facts, labelled unverified hypotheses, actual evidence gaps, read-only checks and
+human-editable drafts. Raw model prose is never displayed as verified evidence.
+Invalid model output and transport failures atomically fall back; invalid evidence
+fails closed. The default path constructs no provider client. There are no tools,
+actions, automatic incident writes, SDK or ambient credential discovery.
+
+Actual978 non-PostgreSQL regression cases and153 scoped assistance/configuration
+cases pass, including synthetic complete HTTP journeys and failure/injection/
+deadline/cancellation tests. Mock transport does not establish live model support,
+legal applicability or provider approval. MG-074 authenticated prepare/wait/fresh-
+authorization integration and accessible human review/edit/save remain required.
+MG-075 must record reviewed intended use, model identity, tier, location, retention,
+disclosure and explicit repository credential source before any external request.
 
 ## Allowed tasks
 

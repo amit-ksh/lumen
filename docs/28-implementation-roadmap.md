@@ -1,5 +1,21 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint106](106-evidence-grounded-assistance.md) implements the local MG-071/
+072/073 backend under ADR-0042: exact minimized claims, verified cited rendering,
+optional bounded Gemini transport and atomic deterministic fallback. Final978
+non-PostgreSQL regressions and153 installed-wheel/source-archive AI/configuration
+cases pass with zero failures/skips. Python lint/format280 files, strict154-source
+types, unchanged77/68 contracts, three offline packages and79-package zero-finding
+Python audit pass. API-only production dependencies support the actual synthetic
+HTTP journey without pytest/jsonschema. All86 dependency identities remain.
+MG-074 public auth/tenant/CSRF/prepare-wait-revalidate and human review/edit/save,
+MG-075 reviewed enablement and full release gates remain. AI is disabled, no
+stored credential is read, and no live provider request is made. The separate
+Sol High chat owns MG-084; primary owns AI and application-wide qualification.
+Local synthetic-lab demo is the release target, not full retained-feature or
+pilot/production acceptance. Final preservation/secret/readiness/commit evidence
+is recorded in the checkpoint and continuation ledger.
+
 [Checkpoint105](105-ocsf-ecs-integration.md) locally integrates the independent
 MG-083 OCSF1.6.0/ECS9.2.0 adapter on top of checkpoint104. Primary853 functional
 cases and114 installed-wheel/source-archive adapter cases pass, zero skips or
