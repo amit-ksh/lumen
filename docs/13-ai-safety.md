@@ -42,6 +42,23 @@ credentials may be used by the future adapter; tests use generated dummy values.
 
 Use one bounded backend-generated bundle: selected event fields, rule output, baseline version and sensor coverage context. Never include packet payloads, credentials, sessions, PHI or unrestricted DB rows. Include stable evidence IDs.
 
+## Locally verified bundle, checkpoint104
+
+[Checkpoint104](104-local-evidence-bundle.md) implements the local authenticated
+incident evidence-bundle read under [ADR-0040](adr/ADR-0040-local-evidence-bundle.md).
+Full1630 backend/50 analyst browser cases,309 clients and build/package checks pass;
+all13 restored readiness checks and a real synthetic viewer bundle read pass.
+Original intermittent rate-limit/load qualification remains MG-099.
+The minimized BundleFacts type contains only closed approved evidence facts and
+case/tenant-scoped aliases; EvidenceBundle also includes a LOCAL-ONLY UUID citation
+map. A future reviewed provider adapter must accept the minimized facts type only,
+never the enclosing local navigation map, unrestricted source DTOs or human text.
+The route works with AI off and confers no provider enablement or new viewer raw-
+event privileges. Read the actual source/received/snapshot/window times and sampling
+flags literally; neither a telemetry gap nor a deterministic match proves compromise.
+All provider, claim-validation, injection/fallback and human-review UX commitments
+remain, with existing data/provider/region/retention authorization gates unchanged.
+
 ## Claim validation
 
 Factual statements cite evidence IDs. Validate each named device/IP/port/time against evidence. Unknowns remain unknown. Separate `observed_fact`, `hypothesis` and `recommended_check`. Confidence is categorical with reasons, never an invented probability. Reject malformed output and fall back to deterministic explanation.

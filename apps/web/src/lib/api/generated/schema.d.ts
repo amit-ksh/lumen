@@ -570,6 +570,23 @@ export interface paths {
     patch: operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"];
     trace?: never;
   };
+  "/api/v1/incidents/{incident_id}/evidence-bundle": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Evidence Bundle */
+    get: operations["evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/incidents/{incident_id}/history": {
     parameters: {
       query?: never;
@@ -1519,6 +1536,35 @@ export interface components {
        */
       theme: "light";
     };
+    /** BundleFacts */
+    BundleFacts: {
+      /** Alerts */
+      alerts: (
+        | components["schemas"]["NetworkAlertFact"]
+        | components["schemas"]["SensorAlertFact"]
+      )[];
+      case: components["schemas"]["CaseFact"];
+      /**
+       * Data Class
+       * @default synthetic_network_metadata
+       * @constant
+       */
+      data_class: "synthetic_network_metadata";
+      /** Episodes */
+      episodes: components["schemas"]["EpisodeFact"][];
+      /** Events */
+      events: components["schemas"]["EventFact"][];
+      /**
+       * Interpretation
+       * @default investigative_signals_require_human_review
+       * @constant
+       */
+      interpretation: "investigative_signals_require_human_review";
+      /** Matches */
+      matches: components["schemas"]["MatchFact"][];
+      /** Windows */
+      windows: components["schemas"]["WindowFact"][];
+    };
     /** Candidate */
     Candidate: {
       /**
@@ -1542,6 +1588,44 @@ export interface components {
      * @enum {string}
      */
     CaptureMode: "fixture" | "pcap_replay" | "live";
+    /** CaseFact */
+    CaseFact: {
+      /** Alerts Truncated */
+      alerts_truncated: boolean;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Human Status
+       * @enum {string}
+       */
+      human_status: "open" | "under_review" | "resolved";
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "network" | "sensor" | "manual";
+      /** Ref */
+      ref: string;
+      /** Severity Max */
+      severity_max: ("low" | "medium") | null;
+      /**
+       * Time Basis
+       * @enum {string}
+       */
+      time_basis: "source_event_time" | "server_time" | "human_record_time";
+      /** Total Alerts */
+      total_alerts: number;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+    };
     /** CompletionView */
     CompletionView: {
       /** Accepted Count */
@@ -1760,6 +1844,67 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** EpisodeFact */
+    EpisodeFact: {
+      /**
+       * Basis At
+       * Format: date-time
+       */
+      basis_at: string;
+      /** Basis Heartbeat Ref */
+      basis_heartbeat_ref: string | null;
+      /** Basis Sequence */
+      basis_sequence: string;
+      /**
+       * Capture Mode
+       * @enum {string}
+       */
+      capture_mode: "fixture" | "pcap_replay" | "live";
+      /**
+       * Capture Mode Basis
+       * @constant
+       */
+      capture_mode_basis: "recorded_episode_declaration";
+      /** Capture Segment Ref */
+      capture_segment_ref: string;
+      /**
+       * Detected At
+       * Format: date-time
+       */
+      detected_at: string;
+      /**
+       * Enrolled At
+       * Format: date-time
+       */
+      enrolled_at: string;
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "never_seen_overdue" | "heartbeat_overdue";
+      /** Recovery At */
+      recovery_at: string | null;
+      /** Recovery Heartbeat Ref */
+      recovery_heartbeat_ref: string | null;
+      /** Recovery Sequence */
+      recovery_sequence: string | null;
+      /** Ref */
+      ref: string;
+      /** Sensor Ref */
+      sensor_ref: string;
+      /**
+       * Started At
+       * Format: date-time
+       */
+      started_at: string;
+      /**
+       * Strictly Greater
+       * @constant
+       */
+      strictly_greater: true;
+      /** Threshold Seconds */
+      threshold_seconds: number;
+    };
     /** ErrorDetail */
     ErrorDetail: {
       /** Code */
@@ -1922,6 +2067,109 @@ export interface components {
       source_type: "fixture";
       /** Stable Record Key */
       stable_record_key: string;
+      /**
+       * Time Quality
+       * @enum {string}
+       */
+      time_quality: "normal" | "skew_suspected";
+      /**
+       * Transport
+       * @enum {string}
+       */
+      transport: "tcp" | "udp" | "icmp" | "unknown";
+    };
+    /** EventFact */
+    EventFact: {
+      /**
+       * Baseline Reason
+       * @constant
+       */
+      baseline_reason: "active";
+      /** Baseline Ref */
+      baseline_ref: string;
+      /** Baseline Revision Ref */
+      baseline_revision_ref: string;
+      /** Capture Segment Ref */
+      capture_segment_ref: string;
+      /**
+       * Clock Basis
+       * @constant
+       */
+      clock_basis: "registered_fixture";
+      /** Connection State */
+      connection_state:
+        | (
+            | "S0"
+            | "S1"
+            | "SF"
+            | "REJ"
+            | "S2"
+            | "S3"
+            | "RSTO"
+            | "RSTR"
+            | "RSTOS0"
+            | "RSTRH"
+            | "SH"
+            | "SHR"
+            | "OTH"
+            | "unrecognized"
+          )
+        | null;
+      /** Device Ref */
+      device_ref: string;
+      /** Fixture Ref */
+      fixture_ref: string;
+      /**
+       * Identity Confidence
+       * @constant
+       */
+      identity_confidence: "high";
+      /**
+       * Identity Method
+       * @constant
+       */
+      identity_method: "static_ip";
+      /**
+       * Identity Status
+       * @constant
+       */
+      identity_status: "resolved";
+      /** Mapping Ref */
+      mapping_ref: string;
+      /** Mapping Revision Ref */
+      mapping_revision_ref: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /** Origin Ref */
+      origin_ref: string;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /** Ref */
+      ref: string;
+      /** Responder Port */
+      responder_port: number;
+      /** Responder Ref */
+      responder_ref: string;
+      /** Sensor Ref */
+      sensor_ref: string;
+      /**
+       * Snapshot At
+       * Format: date-time
+       */
+      snapshot_at: string;
+      /** Source Ref */
+      source_ref: string;
+      /**
+       * Source Type
+       * @constant
+       */
+      source_type: "fixture";
       /**
        * Time Quality
        * @enum {string}
@@ -2098,6 +2346,24 @@ export interface components {
       skew_suspected: string;
       /** Unknown Identity */
       unknown_identity: string;
+    };
+    /** EvidenceBundle */
+    EvidenceBundle: {
+      /** Facts Sha256 */
+      facts_sha256: string;
+      /** Local References */
+      local_references: components["schemas"]["LocalReference"][];
+      minimized_evidence: components["schemas"]["BundleFacts"];
+      /**
+       * Prepared At
+       * Format: date-time
+       */
+      prepared_at: string;
+      /**
+       * Schema Version
+       * @default 1
+       */
+      schema_version: number;
     };
     /**
      * EvidenceFact
@@ -2775,6 +3041,34 @@ export interface components {
        */
       token: string;
     };
+    /** LocalReference */
+    LocalReference: {
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "network" | "sensor" | "manual";
+      /** Parent Alert Id */
+      parent_alert_id: string | null;
+      /**
+       * Record Id
+       * Format: uuid
+       */
+      record_id: string;
+      /** Ref */
+      ref: string;
+      /**
+       * Resource
+       * @enum {string}
+       */
+      resource:
+        | "incident"
+        | "alert"
+        | "event"
+        | "evaluation"
+        | "failure_snapshot"
+        | "sensor_episode";
+    };
     /** LoginRequest */
     LoginRequest: {
       /**
@@ -2922,6 +3216,23 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** MatchFact */
+    MatchFact: {
+      /** Alert Ref */
+      alert_ref: string;
+      /** Event Ref */
+      event_ref: string;
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason:
+        | "peer_not_approved"
+        | "port_transport_not_approved"
+        | "failure_threshold";
+      /** Ref */
+      ref: string;
+    };
     /** MonitoringSummary */
     MonitoringSummary: {
       alerts: components["schemas"]["AlertTotals"];
@@ -2946,6 +3257,87 @@ export interface components {
        */
       scope: "retained_synthetic_metadata";
       sensors: components["schemas"]["SensorTotals"];
+    };
+    /** NetworkAlertFact */
+    NetworkAlertFact: {
+      /**
+       * Bucket At
+       * Format: date-time
+       */
+      bucket_at: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Device Ref */
+      device_ref: string;
+      /**
+       * Evidence Confidence
+       * @constant
+       */
+      evidence_confidence: "high";
+      /**
+       * First Seen At
+       * Format: date-time
+       */
+      first_seen_at: string;
+      /**
+       * Identity Confidence
+       * @constant
+       */
+      identity_confidence: "high";
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "network";
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /** Matches Truncated */
+      matches_truncated: boolean;
+      /** Ref */
+      ref: string;
+      /** Responder Port */
+      responder_port: number;
+      /** Responder Ref */
+      responder_ref: string;
+      /**
+       * Rule Id
+       * @enum {string}
+       */
+      rule_id: "NET-001" | "NET-002" | "NET-003";
+      /** Rule Version */
+      rule_version: number;
+      /**
+       * Severity
+       * @constant
+       */
+      severity: "medium";
+      /** Spec Sha256 */
+      spec_sha256: string;
+      /**
+       * Time Basis
+       * @constant
+       */
+      time_basis: "source_event_time";
+      /** Total Matches */
+      total_matches: number;
+      /**
+       * Transport
+       * @enum {string}
+       */
+      transport: "tcp" | "udp" | "icmp" | "unknown";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Windows Truncated */
+      windows_truncated: boolean;
     };
     /** NetworkAlertView */
     NetworkAlertView: {
@@ -3590,6 +3982,57 @@ export interface components {
        */
       tenant_id: string;
     };
+    /** SensorAlertFact */
+    SensorAlertFact: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Episode Ref */
+      episode_ref: string;
+      /**
+       * Evidence Confidence
+       * @constant
+       */
+      evidence_confidence: "high";
+      /**
+       * Identity Confidence
+       * @constant
+       */
+      identity_confidence: "unknown";
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "sensor";
+      /** Ref */
+      ref: string;
+      /**
+       * Rule Id
+       * @constant
+       */
+      rule_id: "SYS-001";
+      /** Rule Version */
+      rule_version: number;
+      /**
+       * Severity
+       * @constant
+       */
+      severity: "low";
+      /** Spec Sha256 */
+      spec_sha256: string;
+      /**
+       * Time Basis
+       * @constant
+       */
+      time_basis: "server_time";
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
     /** SensorAlertView */
     SensorAlertView: {
       /**
@@ -4143,6 +4586,34 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+    };
+    /** WindowFact */
+    WindowFact: {
+      /** Alert Ref */
+      alert_ref: string;
+      /** Anchor Ref */
+      anchor_ref: string;
+      /** Device Ref */
+      device_ref: string;
+      /** Match Ref */
+      match_ref: string;
+      /** Qualifying Count */
+      qualifying_count: number;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /** Ref */
+      ref: string;
+      /** Source Ref */
+      source_ref: string;
+      /** Threshold */
+      threshold: number;
+      /** Window Seconds */
+      window_seconds: number;
+      /** Witness Refs */
+      witness_refs: string[];
     };
     /** WorkspaceContext */
     WorkspaceContext: {
@@ -9086,6 +9557,120 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReceiptView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get: {
+    parameters: {
+      query: {
+        kind: "network" | "sensor" | "manual";
+      };
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["EvidenceBundle"];
         };
       };
       /** @description Bad Request */

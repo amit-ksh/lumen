@@ -343,6 +343,14 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         path=incident_path,
         query={"kind": "network"},
     )
+    bundle = call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/evidence-bundle",
+        path=incident_path,
+        query={"kind": "network"},
+    )
+    assert bundle["minimized_evidence"]["windows"]
+    assert bundle["local_references"]
     manual = call(
         "POST",
         "/api/v1/incidents",
@@ -542,8 +550,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     }
     assert seen == expected
     sample_count = len(rows)
-    if sample_count != 178:
-        raise AssertionError(f"Expected 178 wire samples, received {sample_count}")
+    if sample_count != 180:
+        raise AssertionError(f"Expected 180 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -557,4 +565,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 178" in result.stdout
+    assert "wire_contracts_validated: 180" in result.stdout

@@ -231,6 +231,12 @@ export function request_assign_incident_api_v1_incidents__incident_id__assignmen
 export function response_assign_incident_api_v1_incidents__incident_id__assignment_patch(
   value: unknown,
 ): boolean;
+export function request_evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get(
+  value: unknown,
+): boolean;
+export function response_evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get(
+  value: unknown,
+): boolean;
 export function request_incident_history_api_v1_incidents__incident_id__history_get(
   value: unknown,
 ): boolean;

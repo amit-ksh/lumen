@@ -629,3 +629,120 @@ def test_selected_net003_non_tcp_tuple_is_not_positive_failure_evidence(sensor_e
         "code": "evidence_unavailable",
         "message": "Investigation evidence is incomplete",
     }
+
+
+def test_original_snapshot_anchor_validates_persisted_reason_outside_match_page(sensor_env):
+    env = sensor_env
+    source = window_prepare(env)
+    accept(env, source, records("failures"))
+    window_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id="NET-003")["items"][0]
+    path = ALERTS + "/" + alert["id"]
+    match = fetch(env.auth.client, path + "/evidence", kind="network", limit=1)
+    snapshots = fetch(env.auth.client, path + "/failure-snapshots", kind="network", limit=3)
+    represented = {item["evaluation_id"] for item in match["items"]}
+    anchor = next(item for item in snapshots["items"] if item["evaluation_id"] not in represented)
+    with transaction(env.auth.engine) as session:
+        session.execute(
+            update(RuleEvaluation)
+            .where(
+                RuleEvaluation.tenant_id == env.auth.scope.tenant_id,
+                RuleEvaluation.id == UUID(anchor["evaluation_id"]),
+            )
+            .values(reason="peer_not_approved")
+        )
+    assert fetch(env.auth.client, path + "/evidence", kind="network", limit=1) == match
+    response = env.auth.client.get(
+        path + "/failure-snapshots", params={"kind": "network", "limit": 3}
+    )
+    assert response.status_code == 503
+    assert set(response.json()) == {"error", "request_id"}
+    assert response.json()["error"] == {
+        "code": "evidence_unavailable",
+        "message": "Investigation evidence is incomplete",
+    }
+    for forbidden in ["peer_not_approved", "RuleEvaluation", anchor["evaluation_id"], env.token]:
+        assert forbidden not in response.text
+
+
+@pytest.mark.parametrize(
+    "corruption", ["anchor_admission", "witness_admission", "missing_admission", "count_five"]
+)
+def test_original_snapshot_requires_eligible_admissions_and_five_anchor(sensor_env, corruption):
+    from mediguard_api.detection.temporal_models import FailureWindowSnapshot, WindowAdmission
+
+    env = sensor_env
+    source = window_prepare(env)
+    accept(env, source, records("failures"))
+    window_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id="NET-003")["items"][0]
+    path = ALERTS + "/" + alert["id"] + "/failure-snapshots"
+    snapshots = fetch(env.auth.client, path, kind="network", limit=3)["items"]
+    snapshot = next(item for item in snapshots if item["qualifying_count"] == 6)
+    assert snapshot["anchor"]["id"] not in {item["id"] for item in snapshot["witnesses"]}
+    anchor_ids = {item["anchor"]["id"] for item in snapshots}
+    target = (
+        snapshot["anchor"]["id"]
+        if corruption == "anchor_admission"
+        else next(item["id"] for item in snapshot["witnesses"] if item["id"] not in anchor_ids)
+    )
+    with transaction(env.auth.engine) as session:
+        if corruption == "count_five":
+            session.execute(
+                update(FailureWindowSnapshot)
+                .where(
+                    FailureWindowSnapshot.tenant_id == env.auth.scope.tenant_id,
+                    FailureWindowSnapshot.id == UUID(snapshot["id"]),
+                )
+                .values(qualifying_count=5)
+            )
+        elif corruption == "missing_admission":
+            session.execute(
+                delete(WindowAdmission).where(
+                    WindowAdmission.tenant_id == env.auth.scope.tenant_id,
+                    WindowAdmission.event_id == UUID(target),
+                )
+            )
+        else:
+            session.execute(
+                update(WindowAdmission)
+                .where(
+                    WindowAdmission.tenant_id == env.auth.scope.tenant_id,
+                    WindowAdmission.event_id == UUID(target),
+                )
+                .values(status="late_excluded")
+            )
+    response = env.auth.client.get(path, params={"kind": "network", "limit": 3})
+    assert response.status_code == 503
+    assert response.json()["error"] == {
+        "code": "evidence_unavailable",
+        "message": "Investigation evidence is incomplete",
+    }
+    assert target not in response.text
+
+
+def test_selected_net003_match_requires_original_eligible_admission(sensor_env):
+    from mediguard_api.detection.temporal_models import WindowAdmission
+
+    env = sensor_env
+    source = window_prepare(env)
+    accept(env, source, records("failures"))
+    window_drain(env)
+    alert = fetch(env.auth.client, ALERTS, rule_id="NET-003")["items"][0]
+    path = ALERTS + "/" + alert["id"] + "/evidence"
+    fact = fetch(env.auth.client, path, kind="network")["items"][0]["event"]
+    with transaction(env.auth.engine) as session:
+        session.execute(
+            update(WindowAdmission)
+            .where(
+                WindowAdmission.tenant_id == env.auth.scope.tenant_id,
+                WindowAdmission.event_id == UUID(fact["id"]),
+            )
+            .values(status="late_excluded")
+        )
+    result = env.auth.client.get(path, params={"kind": "network"})
+    assert result.status_code == 503
+    assert result.json()["error"] == {
+        "code": "evidence_unavailable",
+        "message": "Investigation evidence is incomplete",
+    }

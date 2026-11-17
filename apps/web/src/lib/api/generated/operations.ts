@@ -295,6 +295,13 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get: {
+    path: "/api/v1/incidents/{incident_id}/evidence-bundle",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   incident_history_api_v1_incidents__incident_id__history_get: {
     path: "/api/v1/incidents/{incident_id}/history",
     method: "GET",
@@ -727,6 +734,14 @@ export interface Inputs {
       operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"]["requestBody"]
     >["content"]["application/json"];
   };
+  evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get: {
+    path: NonNullable<
+      operations["evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get"]["parameters"]["query"]
+    >;
+  };
   incident_history_api_v1_incidents__incident_id__history_get: {
     path: NonNullable<
       operations["incident_history_api_v1_incidents__incident_id__history_get"]["parameters"]["path"]
@@ -930,6 +945,7 @@ export interface Outputs {
   attach_alert_api_v1_incidents__incident_id__alerts_post: operations["attach_alert_api_v1_incidents__incident_id__alerts_post"]["responses"][200]["content"]["application/json"];
   incident_assignment_api_v1_incidents__incident_id__assignment_get: operations["incident_assignment_api_v1_incidents__incident_id__assignment_get"]["responses"][200]["content"]["application/json"];
   assign_incident_api_v1_incidents__incident_id__assignment_patch: operations["assign_incident_api_v1_incidents__incident_id__assignment_patch"]["responses"][200]["content"]["application/json"];
+  evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get: operations["evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get"]["responses"][200]["content"]["application/json"];
   incident_history_api_v1_incidents__incident_id__history_get: operations["incident_history_api_v1_incidents__incident_id__history_get"]["responses"][200]["content"]["application/json"];
   incident_notes_api_v1_incidents__incident_id__notes_get: operations["incident_notes_api_v1_incidents__incident_id__notes_get"]["responses"][200]["content"]["application/json"];
   add_note_api_v1_incidents__incident_id__notes_post: operations["add_note_api_v1_incidents__incident_id__notes_post"]["responses"][200]["content"]["application/json"];

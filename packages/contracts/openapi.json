@@ -1160,6 +1160,92 @@
         "title": "BoundaryFacts",
         "type": "object"
       },
+      "BundleFacts": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "network": "#/components/schemas/NetworkAlertFact",
+                  "sensor": "#/components/schemas/SensorAlertFact"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/NetworkAlertFact"
+                },
+                {
+                  "$ref": "#/components/schemas/SensorAlertFact"
+                }
+              ]
+            },
+            "maxItems": 5,
+            "title": "Alerts",
+            "type": "array"
+          },
+          "case": {
+            "$ref": "#/components/schemas/CaseFact"
+          },
+          "data_class": {
+            "const": "synthetic_network_metadata",
+            "default": "synthetic_network_metadata",
+            "title": "Data Class",
+            "type": "string"
+          },
+          "episodes": {
+            "items": {
+              "$ref": "#/components/schemas/EpisodeFact"
+            },
+            "maxItems": 5,
+            "title": "Episodes",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventFact"
+            },
+            "maxItems": 105,
+            "title": "Events",
+            "type": "array"
+          },
+          "interpretation": {
+            "const": "investigative_signals_require_human_review",
+            "default": "investigative_signals_require_human_review",
+            "title": "Interpretation",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/MatchFact"
+            },
+            "maxItems": 30,
+            "title": "Matches",
+            "type": "array"
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/WindowFact"
+            },
+            "maxItems": 15,
+            "title": "Windows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data_class",
+          "interpretation",
+          "case",
+          "alerts",
+          "events",
+          "matches",
+          "windows",
+          "episodes"
+        ],
+        "title": "BundleFacts",
+        "type": "object"
+      },
       "Candidate": {
         "additionalProperties": false,
         "properties": {
@@ -1195,6 +1281,98 @@
         ],
         "title": "CaptureMode",
         "type": "string"
+      },
+      "CaseFact": {
+        "additionalProperties": false,
+        "properties": {
+          "alerts_truncated": {
+            "title": "Alerts Truncated",
+            "type": "boolean"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "human_status": {
+            "enum": [
+              "open",
+              "under_review",
+              "resolved"
+            ],
+            "title": "Human Status",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "network",
+              "sensor",
+              "manual"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^case:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "severity_max": {
+            "anyOf": [
+              {
+                "enum": [
+                  "low",
+                  "medium"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Severity Max"
+          },
+          "time_basis": {
+            "enum": [
+              "source_event_time",
+              "server_time",
+              "human_record_time"
+            ],
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "total_alerts": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Total Alerts",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "human_status",
+          "version",
+          "severity_max",
+          "total_alerts",
+          "time_basis",
+          "created_at",
+          "updated_at",
+          "alerts_truncated"
+        ],
+        "title": "CaseFact",
+        "type": "object"
       },
       "CompletionView": {
         "additionalProperties": false,
@@ -1718,6 +1896,155 @@
         "title": "Disposition",
         "type": "object"
       },
+      "EpisodeFact": {
+        "additionalProperties": false,
+        "properties": {
+          "basis_at": {
+            "format": "date-time",
+            "title": "Basis At",
+            "type": "string"
+          },
+          "basis_heartbeat_ref": {
+            "anyOf": [
+              {
+                "pattern": "^heartbeat:[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basis Heartbeat Ref"
+          },
+          "basis_sequence": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Basis Sequence",
+            "type": "string"
+          },
+          "capture_mode": {
+            "enum": [
+              "fixture",
+              "pcap_replay",
+              "live"
+            ],
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "capture_mode_basis": {
+            "const": "recorded_episode_declaration",
+            "title": "Capture Mode Basis",
+            "type": "string"
+          },
+          "capture_segment_ref": {
+            "pattern": "^segment:[a-f0-9]{64}$",
+            "title": "Capture Segment Ref",
+            "type": "string"
+          },
+          "detected_at": {
+            "format": "date-time",
+            "title": "Detected At",
+            "type": "string"
+          },
+          "enrolled_at": {
+            "format": "date-time",
+            "title": "Enrolled At",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "never_seen_overdue",
+              "heartbeat_overdue"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "recovery_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery At"
+          },
+          "recovery_heartbeat_ref": {
+            "anyOf": [
+              {
+                "pattern": "^heartbeat:[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Heartbeat Ref"
+          },
+          "recovery_sequence": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recovery Sequence"
+          },
+          "ref": {
+            "pattern": "^episode:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "sensor_ref": {
+            "pattern": "^sensor:[a-f0-9]{64}$",
+            "title": "Sensor Ref",
+            "type": "string"
+          },
+          "started_at": {
+            "format": "date-time",
+            "title": "Started At",
+            "type": "string"
+          },
+          "strictly_greater": {
+            "const": true,
+            "title": "Strictly Greater",
+            "type": "boolean"
+          },
+          "threshold_seconds": {
+            "maximum": 180.0,
+            "minimum": 180.0,
+            "title": "Threshold Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ref",
+          "sensor_ref",
+          "capture_segment_ref",
+          "capture_mode",
+          "capture_mode_basis",
+          "enrolled_at",
+          "basis_heartbeat_ref",
+          "basis_sequence",
+          "basis_at",
+          "reason",
+          "started_at",
+          "detected_at",
+          "recovery_heartbeat_ref",
+          "recovery_sequence",
+          "recovery_at",
+          "threshold_seconds",
+          "strictly_greater"
+        ],
+        "title": "EpisodeFact",
+        "type": "object"
+      },
       "ErrorDetail": {
         "properties": {
           "code": {
@@ -2211,6 +2538,196 @@
         "title": "EventDetail",
         "type": "object"
       },
+      "EventFact": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_reason": {
+            "const": "active",
+            "title": "Baseline Reason",
+            "type": "string"
+          },
+          "baseline_ref": {
+            "pattern": "^baseline:[a-f0-9]{64}$",
+            "title": "Baseline Ref",
+            "type": "string"
+          },
+          "baseline_revision_ref": {
+            "pattern": "^baseline_revision:[a-f0-9]{64}$",
+            "title": "Baseline Revision Ref",
+            "type": "string"
+          },
+          "capture_segment_ref": {
+            "pattern": "^segment:[a-f0-9]{64}$",
+            "title": "Capture Segment Ref",
+            "type": "string"
+          },
+          "clock_basis": {
+            "const": "registered_fixture",
+            "title": "Clock Basis",
+            "type": "string"
+          },
+          "connection_state": {
+            "anyOf": [
+              {
+                "enum": [
+                  "S0",
+                  "S1",
+                  "SF",
+                  "REJ",
+                  "S2",
+                  "S3",
+                  "RSTO",
+                  "RSTR",
+                  "RSTOS0",
+                  "RSTRH",
+                  "SH",
+                  "SHR",
+                  "OTH",
+                  "unrecognized"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Connection State"
+          },
+          "device_ref": {
+            "pattern": "^device:[a-f0-9]{64}$",
+            "title": "Device Ref",
+            "type": "string"
+          },
+          "fixture_ref": {
+            "pattern": "^fixture:[a-f0-9]{64}$",
+            "title": "Fixture Ref",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "const": "high",
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "const": "static_ip",
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "identity_status": {
+            "const": "resolved",
+            "title": "Identity Status",
+            "type": "string"
+          },
+          "mapping_ref": {
+            "pattern": "^mapping:[a-f0-9]{64}$",
+            "title": "Mapping Ref",
+            "type": "string"
+          },
+          "mapping_revision_ref": {
+            "pattern": "^mapping_revision:[a-f0-9]{64}$",
+            "title": "Mapping Revision Ref",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "origin_ref": {
+            "pattern": "^address:[a-f0-9]{64}$",
+            "title": "Origin Ref",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^event:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "responder_ref": {
+            "pattern": "^address:[a-f0-9]{64}$",
+            "title": "Responder Ref",
+            "type": "string"
+          },
+          "sensor_ref": {
+            "pattern": "^sensor:[a-f0-9]{64}$",
+            "title": "Sensor Ref",
+            "type": "string"
+          },
+          "snapshot_at": {
+            "format": "date-time",
+            "title": "Snapshot At",
+            "type": "string"
+          },
+          "source_ref": {
+            "pattern": "^source:[a-f0-9]{64}$",
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "source_type": {
+            "const": "fixture",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp",
+              "icmp",
+              "unknown"
+            ],
+            "title": "Transport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "observed_at",
+          "received_at",
+          "snapshot_at",
+          "source_ref",
+          "sensor_ref",
+          "capture_segment_ref",
+          "source_type",
+          "clock_basis",
+          "fixture_ref",
+          "time_quality",
+          "origin_ref",
+          "responder_ref",
+          "responder_port",
+          "transport",
+          "connection_state",
+          "identity_status",
+          "identity_method",
+          "identity_confidence",
+          "device_ref",
+          "mapping_ref",
+          "mapping_revision_ref",
+          "baseline_ref",
+          "baseline_revision_ref",
+          "baseline_reason"
+        ],
+        "title": "EventFact",
+        "type": "object"
+      },
       "EventFilters": {
         "additionalProperties": false,
         "properties": {
@@ -2698,6 +3215,48 @@
           "latest_received_at"
         ],
         "title": "EventTotals",
+        "type": "object"
+      },
+      "EvidenceBundle": {
+        "additionalProperties": false,
+        "properties": {
+          "facts_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Facts Sha256",
+            "type": "string"
+          },
+          "local_references": {
+            "items": {
+              "$ref": "#/components/schemas/LocalReference"
+            },
+            "maxItems": 161,
+            "title": "Local References",
+            "type": "array"
+          },
+          "minimized_evidence": {
+            "$ref": "#/components/schemas/BundleFacts"
+          },
+          "prepared_at": {
+            "format": "date-time",
+            "title": "Prepared At",
+            "type": "string"
+          },
+          "schema_version": {
+            "default": 1,
+            "maximum": 1.0,
+            "minimum": 1.0,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "schema_version",
+          "prepared_at",
+          "facts_sha256",
+          "minimized_evidence",
+          "local_references"
+        ],
+        "title": "EvidenceBundle",
         "type": "object"
       },
       "EvidenceFact": {
@@ -4314,6 +4873,63 @@
         "title": "IssuedCredentialView",
         "type": "object"
       },
+      "LocalReference": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "network",
+              "sensor",
+              "manual"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "parent_alert_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent Alert Id"
+          },
+          "record_id": {
+            "format": "uuid",
+            "title": "Record Id",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^(?:case|alert|event|match|window|episode):[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "resource": {
+            "enum": [
+              "incident",
+              "alert",
+              "event",
+              "evaluation",
+              "failure_snapshot",
+              "sensor_episode"
+            ],
+            "title": "Resource",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "resource",
+          "record_id",
+          "kind",
+          "parent_alert_id"
+        ],
+        "title": "LocalReference",
+        "type": "object"
+      },
       "LoginRequest": {
         "additionalProperties": false,
         "properties": {
@@ -4686,6 +5302,43 @@
         "title": "MappingView",
         "type": "object"
       },
+      "MatchFact": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_ref": {
+            "pattern": "^alert:[a-f0-9]{64}$",
+            "title": "Alert Ref",
+            "type": "string"
+          },
+          "event_ref": {
+            "pattern": "^event:[a-f0-9]{64}$",
+            "title": "Event Ref",
+            "type": "string"
+          },
+          "reason": {
+            "enum": [
+              "peer_not_approved",
+              "port_transport_not_approved",
+              "failure_threshold"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^match:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "alert_ref",
+          "event_ref",
+          "reason"
+        ],
+        "title": "MatchFact",
+        "type": "object"
+      },
       "MonitoringSummary": {
         "additionalProperties": false,
         "properties": {
@@ -4733,6 +5386,151 @@
           "events"
         ],
         "title": "MonitoringSummary",
+        "type": "object"
+      },
+      "NetworkAlertFact": {
+        "additionalProperties": false,
+        "properties": {
+          "bucket_at": {
+            "format": "date-time",
+            "title": "Bucket At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "device_ref": {
+            "pattern": "^device:[a-f0-9]{64}$",
+            "title": "Device Ref",
+            "type": "string"
+          },
+          "evidence_confidence": {
+            "const": "high",
+            "title": "Evidence Confidence",
+            "type": "string"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "const": "high",
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "kind": {
+            "const": "network",
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "matches_truncated": {
+            "title": "Matches Truncated",
+            "type": "boolean"
+          },
+          "ref": {
+            "pattern": "^alert:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "responder_ref": {
+            "pattern": "^address:[a-f0-9]{64}$",
+            "title": "Responder Ref",
+            "type": "string"
+          },
+          "rule_id": {
+            "enum": [
+              "NET-001",
+              "NET-002",
+              "NET-003"
+            ],
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_version": {
+            "maximum": 1.0,
+            "minimum": 1.0,
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "severity": {
+            "const": "medium",
+            "title": "Severity",
+            "type": "string"
+          },
+          "spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Spec Sha256",
+            "type": "string"
+          },
+          "time_basis": {
+            "const": "source_event_time",
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "total_matches": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Total Matches",
+            "type": "integer"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp",
+              "icmp",
+              "unknown"
+            ],
+            "title": "Transport",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "windows_truncated": {
+            "title": "Windows Truncated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ref",
+          "rule_version",
+          "spec_sha256",
+          "evidence_confidence",
+          "created_at",
+          "updated_at",
+          "kind",
+          "rule_id",
+          "severity",
+          "identity_confidence",
+          "time_basis",
+          "device_ref",
+          "responder_ref",
+          "responder_port",
+          "transport",
+          "bucket_at",
+          "first_seen_at",
+          "last_seen_at",
+          "total_matches",
+          "matches_truncated",
+          "windows_truncated"
+        ],
+        "title": "NetworkAlertFact",
         "type": "object"
       },
       "NetworkAlertView": {
@@ -6052,6 +6850,88 @@
         "title": "SegmentView",
         "type": "object"
       },
+      "SensorAlertFact": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "episode_ref": {
+            "pattern": "^episode:[a-f0-9]{64}$",
+            "title": "Episode Ref",
+            "type": "string"
+          },
+          "evidence_confidence": {
+            "const": "high",
+            "title": "Evidence Confidence",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "const": "unknown",
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "kind": {
+            "const": "sensor",
+            "title": "Kind",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^alert:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "rule_id": {
+            "const": "SYS-001",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_version": {
+            "maximum": 1.0,
+            "minimum": 1.0,
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "severity": {
+            "const": "low",
+            "title": "Severity",
+            "type": "string"
+          },
+          "spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Spec Sha256",
+            "type": "string"
+          },
+          "time_basis": {
+            "const": "server_time",
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "rule_version",
+          "spec_sha256",
+          "evidence_confidence",
+          "created_at",
+          "updated_at",
+          "kind",
+          "rule_id",
+          "severity",
+          "identity_confidence",
+          "time_basis",
+          "episode_ref"
+        ],
+        "title": "SensorAlertFact",
+        "type": "object"
+      },
       "SensorAlertView": {
         "additionalProperties": false,
         "properties": {
@@ -7319,6 +8199,89 @@
           "failure_code"
         ],
         "title": "VerifiedAudit",
+        "type": "object"
+      },
+      "WindowFact": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_ref": {
+            "pattern": "^alert:[a-f0-9]{64}$",
+            "title": "Alert Ref",
+            "type": "string"
+          },
+          "anchor_ref": {
+            "pattern": "^event:[a-f0-9]{64}$",
+            "title": "Anchor Ref",
+            "type": "string"
+          },
+          "device_ref": {
+            "pattern": "^device:[a-f0-9]{64}$",
+            "title": "Device Ref",
+            "type": "string"
+          },
+          "match_ref": {
+            "pattern": "^match:[a-f0-9]{64}$",
+            "title": "Match Ref",
+            "type": "string"
+          },
+          "qualifying_count": {
+            "maximum": 10000.0,
+            "minimum": 5.0,
+            "title": "Qualifying Count",
+            "type": "integer"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^window:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "source_ref": {
+            "pattern": "^source:[a-f0-9]{64}$",
+            "title": "Source Ref",
+            "type": "string"
+          },
+          "threshold": {
+            "maximum": 5.0,
+            "minimum": 5.0,
+            "title": "Threshold",
+            "type": "integer"
+          },
+          "window_seconds": {
+            "maximum": 60.0,
+            "minimum": 60.0,
+            "title": "Window Seconds",
+            "type": "integer"
+          },
+          "witness_refs": {
+            "items": {
+              "pattern": "^event:[a-f0-9]{64}$",
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 5,
+            "title": "Witness Refs",
+            "type": "array"
+          }
+        },
+        "required": [
+          "ref",
+          "alert_ref",
+          "match_ref",
+          "source_ref",
+          "device_ref",
+          "qualifying_count",
+          "recorded_at",
+          "threshold",
+          "window_seconds",
+          "anchor_ref",
+          "witness_refs"
+        ],
+        "title": "WindowFact",
         "type": "object"
       },
       "WorkspaceContext": {
@@ -14773,6 +15736,158 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}/evidence-bundle": {
+      "get": {
+        "operationId": "evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "network",
+                "sensor",
+                "manual"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EvidenceBundle"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Evidence Bundle",
+        "tags": [
+          "local evidence preparation"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
           "session": "none"
         }
       }

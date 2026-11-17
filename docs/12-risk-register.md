@@ -599,3 +599,21 @@ minor assertion-breadth suggestion and scope rulings. Selected-field validation
 is not proof against arbitrary privileged DB rewrites, new rule versions or all
 future evidence resources. The unresolved login/resource/load variation remains
 MG-099; image R-031/MG-109 and all independent release gates remain open.
+
+
+### R-032 checkpoint104 locally verified
+
+[Checkpoint104](104-local-evidence-bundle.md) extends original selected-fact checks
+after actual new reason/admission/exact-five reds and one whole-change review.
+Selected matches/anchors now agree with their alert interval and existing grouping
+bucket; every selected positive match/anchor/witness cites an actual ACTIVE pinned
+revision effective at source event time. No current-policy lookup or rule rerun.
+Two pure/11 native review reds and3 isolated retired-state reds precede corrections;
+140 final units and12 native review/retirement-preservation cases pass. Full backend
+1630, final50 analyst browser, build/package and13 restored readiness checks pass
+on509 unchanged source inputs. The earlier49/1 browser rate-limit failure did not
+recur under observation; its exact bucket/load cause remains unproven in MG-099.
+Security limits, UI mutation behavior and all assertions remain unchanged.
+Do not mislabel pre-review60 native as final post-fix acceptance. Exact positive-
+worker/bundle concurrent pairing stays a deferred MG-099 test; content hashing is
+not independent provenance. All image/runtime/provider/independent gates remain.

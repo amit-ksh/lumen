@@ -63,3 +63,8 @@ class SessionProofs:
         if len(content) > 65_536:
             raise ValueError("intent_bounds")
         return self._mac(b"investigation-intent-v1", content).hex()
+
+    def evidence_reference(self, content: bytes) -> str:
+        if type(content) is not bytes or not 1 <= len(content) <= 1024:
+            raise ValueError("evidence_reference_bounds")
+        return self._mac(b"ai-evidence-ref-v1", content).hex()

@@ -13,6 +13,7 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from mediguard_api import pagination
 from mediguard_api.auth.dependencies import AuthContext
+from mediguard_api.baselines.models import BaselineRevision, BaselineState
 from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
 from mediguard_api.detection.models import (
     AlertMatch,
@@ -21,8 +22,12 @@ from mediguard_api.detection.models import (
     NetworkIncident,
     RuleEvaluation,
 )
-from mediguard_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
-from mediguard_api.detection.worker import definition
+from mediguard_api.detection.temporal_models import (
+    FailureWindowSnapshot,
+    FailureWindowWitness,
+    WindowAdmission,
+)
+from mediguard_api.detection.worker import bucket, definition
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import ManualIncident
@@ -67,16 +72,48 @@ def deadline(context: AuthContext) -> None:
     context.session.execute(text("SET LOCAL statement_timeout = '3s'"))
 
 
-def positive_fact(event: NetworkEvent, rule_id: str) -> EvidenceFact:
+def positive_fact(context: AuthContext, event: NetworkEvent, rule_id: str) -> EvidenceFact:
     if event.baseline_reason != "active" or (
         rule_id == "NET-003"
         and (event.transport != "tcp" or event.connection_state not in {"S0", "REJ"})
+    ):
+        raise unavailable()
+    if event.baseline_id is None or event.baseline_revision_id is None:
+        raise unavailable()
+    revisions = cast(
+        dict[UUID, BaselineRevision], context.session.info.setdefault("positive_revisions", {})
+    )
+    if event.baseline_revision_id not in revisions:
+        revision = context.session.scalar(
+            select(BaselineRevision).where(
+                BaselineRevision.tenant_id == context.identity.scope.tenant_id,
+                BaselineRevision.id == event.baseline_revision_id,
+            )
+        )
+        if revision is None:
+            raise unavailable()
+        revisions[revision.id] = revision
+    revision = revisions[event.baseline_revision_id]
+    if (
+        revision.baseline_id != event.baseline_id
+        or revision.state is not BaselineState.ACTIVE
+        or revision.effective_from > event.observed_at
+        or (revision.effective_until is not None and event.observed_at >= revision.effective_until)
     ):
         raise unavailable()
     try:
         return EvidenceFact.model_validate(event)
     except ValidationError:
         raise unavailable() from None
+
+
+def positive_match(context: AuthContext, event: NetworkEvent, alert: NetworkAlert) -> EvidenceFact:
+    if (
+        not alert.first_seen_at <= event.observed_at <= alert.last_seen_at
+        or bucket(event.observed_at) != alert.bucket_at
+    ):
+        raise unavailable()
+    return positive_fact(context, event, alert.rule_id)
 
 
 def positive_reason(evaluation: RuleEvaluation) -> str:
@@ -394,6 +431,16 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
             NetworkEvent.transport == item.transport,
         )
     )
+    if item.rule_id == "NET-003":
+        statement = statement.join(
+            WindowAdmission,
+            and_(
+                WindowAdmission.tenant_id == tenant,
+                WindowAdmission.event_id == NetworkEvent.id,
+                WindowAdmission.source_session_id == NetworkEvent.source_session_id,
+                WindowAdmission.status == "eligible",
+            ),
+        )
     count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
     if count != item.match_count:
         raise unavailable()
@@ -417,7 +464,7 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
                 {
                     "evaluation_id": evaluation.id,
                     "reason": positive_reason(evaluation),
-                    "event": positive_fact(event, evaluation.rule_id),
+                    "event": positive_match(context, event, item),
                 }
             )
             for evaluation, event in rows[: query.limit]
@@ -497,8 +544,41 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
         ).all()
         for witness, event in entries:
             witnesses[witness.snapshot_id].append((witness.position, event))
+    evaluations = {
+        evaluation.id: evaluation
+        for evaluation in context.session.scalars(
+            select(RuleEvaluation).where(
+                RuleEvaluation.tenant_id == tenant,
+                RuleEvaluation.id.in_([row.evaluation_id for row in selected]),
+            )
+        )
+    }
+    event_ids = {row.anchor_event_id for row in selected}
+    event_ids.update(event.id for sample in witnesses.values() for _, event in sample)
+    eligible = set(
+        context.session.execute(
+            select(WindowAdmission.event_id, WindowAdmission.source_session_id).where(
+                WindowAdmission.tenant_id == tenant,
+                WindowAdmission.source_session_id.in_([row.source_session_id for row in selected]),
+                WindowAdmission.event_id.in_(event_ids),
+                WindowAdmission.status == "eligible",
+            )
+        ).all()
+    )
     result = []
     for row in selected:
+        evaluation = evaluations.get(row.evaluation_id)
+        if (
+            evaluation is None
+            or evaluation.event_id != row.anchor_event_id
+            or evaluation.device_id != row.device_id
+            or evaluation.rule_id != item.rule_id
+            or evaluation.rule_version != item.rule_version
+            or evaluation.spec_sha256 != item.spec_sha256
+            or evaluation.outcome != "matched"
+            or positive_reason(evaluation) != "failure_threshold"
+        ):
+            raise unavailable()
         anchor = context.session.scalar(
             select(NetworkEvent).where(
                 NetworkEvent.tenant_id == tenant,
@@ -512,6 +592,9 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             anchor is None
             or [n for n, _ in sample] != list(range(5))
             or len({e.id for _, e in sample}) != 5
+            or (anchor.id, row.source_session_id) not in eligible
+            or any((event.id, row.source_session_id) not in eligible for _, event in sample)
+            or (row.qualifying_count == 5 and anchor.id not in {event.id for _, event in sample})
         ):
             raise unavailable()
         if (
@@ -538,8 +621,10 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             FailureSnapshotView.model_validate(
                 {
                     **values(row, FailureSnapshotView),
-                    "anchor": positive_fact(anchor, item.rule_id),
-                    "witnesses": tuple(positive_fact(event, item.rule_id) for _, event in sample),
+                    "anchor": positive_match(context, anchor, item),
+                    "witnesses": tuple(
+                        positive_fact(context, event, item.rule_id) for _, event in sample
+                    ),
                 }
             )
         )

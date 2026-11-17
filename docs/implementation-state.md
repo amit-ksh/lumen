@@ -1,5 +1,51 @@
 # Implementation state and continuation handoff
 
+## Completed checkpoint104: local MG-070 evidence bundle
+
+[Checkpoint104](104-local-evidence-bundle.md), ADR-0040 and the dated design/plan
+record the full local bounded evidence API plus shared original-fact integrity.
+Base d8d0fd3; the checkpoint commit is identified in Git history. Primary D:
+checkout only. No schema, dependency, provider or private configuration change.
+
+Actual full locked offline backend:1630 passed,4 capacity deselected,0 failures,
+errors or skips,4942.63s pytest/4977.45s driver. All509 source inputs match. Final
+50 desktop/mobile analyst browser cases pass299.89s with zero retries and owned
+cleanup. All309 clients,149-source typing, Python/web lint/format,77/68 generated
+contracts,180 real wire samples, offline API package/isolated wheel import and
+production web build pass. Fresh74 Python/536 web dependency audits:zero findings.
+
+Retain first browser49/1 failure236.45s: the mobile create dialog showed a60s
+rate-limit rejection and safely retained its draft. Sanitized observation during
+the complete50-case run records no budget rejection. Exact original bucket/load
+cause remains unproven under MG-099, not fixed by a later green run. No timeout,
+security-limit, clock, UI retry or test-assertion relaxation. Preserve original
+failure context/read counts, pre-test unsupported screenshot-flag cleanup receipt
+and successful build's separate cp1252 log-printing wrapper failure.
+
+Fresh ownership checks precede narrow API/Next process-tree stops. Normal api/web
+launches restore services12.05s; all13 doctor checks pass. Actual schema77 and new
+bundle route are served; anonymous read401. Existing synthetic viewer login/read/
+logout succeed200: mixed manual bundle2 alerts/5 events/1 window/11 references,
+13929 bytes with typed digest validation. Main web http://127.0.0.1:3001. Database,
+worker, schema0020, named volume, private3 and stash remain untouched; no reseed.
+
+One fresh whole-change review found2 Important issues, fixed in one observed
+RED-to-GREEN pass: selected match interval/bucket and actual original pinned
+baseline state/effective interval. Full evidence/rulings live in104 and its ledger.
+Minor deferred: exact positive-worker/bundle concurrent pairing, retained MG-099.
+Rollback must preserve shared evidence-integrity fixes. No independent provenance,
+provider, sprint or release acceptance follows from the local bundle.
+
+Final preservation:697 inventory paths/493 local links,8 protected inputs/3 Zeek
+patch hashes,509 tested source files, private3 and stash all match. The prior
+full691-file secret scan reports0 findings. A redundant full repeat was stopped
+only after fresh ownership checks; unchanged source plus the final13-file changed-
+document scan supplies final coverage. Preserve the interrupted repeat receipt.
+
+Next MG-071-075 and every original retained feature/gate remain. PostgreSQL image
+MG-109/R-031, Zeek MG-107/R-029, broader MG-099 and independent/remote/fresh-machine/
+off-host/live/provider review remain open. Keep the full goal active.
+
 ## Latest user instruction: continue implementation
 
 The user explicitly says do not stop, revoking the prior stop-at-checkpoint request.
@@ -14,25 +60,29 @@ The user explicitly requests one independent Sol High chat and simultaneous05:00
 resumption for both chats. Created user-owned thread01a1e598-827b-72e3-9cf5-
 0c9c0d1bc2ac, title MediGuard MG-083 OCSF/ECS adapters, gpt-6.1-sol/high. The
 prepared checkout C:\Users\<user>\.codex\worktrees\mediguard-ocsf-ecs\mediguard
-is attached to this primary chat, so the second chat's attach is rejected. This
-setup is not complete. The second chat has actual official-schema research/read
-progress but no implementation changes yet. It tried manual git worktree add,
-which could not write shared D:.git refs; it currently shows waitingOnApproval.
-A corrective followup directs it to use the app create_worktree tool from ITS OWN
-chat to create/register an owned checkout from c84f830. Do not bypass its pending
-approval or operate the primary tree there. The child automation now discovers
-its actual owned checkout instead of hardcoding the unusable prepared path.
+is attached to this primary chat, so the second chat's initial attach was rejected.
+Its initial manual git worktree attempt also could not write shared D:.git refs.
+Those setup failures are historical. The latest actual commands use its separate
+mg083-worktree under its16November visualization workspace, on an isolated branch.
+It reports114 adapter tests,543 broader local tests and extracted-source-distribution
+E2E passing; final checks/commits are still in progress, not integrated acceptance.
+The user separately approved its test-only dev manifest/lock integration there.
+Do not operate its checkout or alter primary dependencies to mirror unfinished
+work. Its automation discovers the actual checkout instead of hardcoding the
+unusable prepared path.
 Never archive/delete the prepared checkout while another chat may read it.
 It is authorized to own only adapter modules/tests and adapter-specific docs plus
 docs/parallel/mg-083-state.md; no primary API/auth/storage/migrations/generated
 browser changes, DB/services/ports, credential reads or actual SIEM egress. Main
-chat continues MG-110 then MG-070. Integrate the independent adapter commits only
+chat has locally verified MG-110/MG-070 and continues MG-071-075. Integrate the independent adapter commits only
 after their real acceptance, preserving both sides' changes and shared ledgers.
 
-Automation resume-mediguard-implementation did not exist when an actual update
-was attempted (the view card alone was not existence proof). Recreated it and
-created resume-mediguard-adapters, both ACTIVE daily05:00 Asia/Calcutta targeting
-their respective chats. Prompts resume unfinished idle work without duplicating
+A view card alone is not existence proof. The primary automation was recreated
+after an earlier missing-id result. Final direct saved-file inspection on17November
+found the second automation absent despite its earlier card/receipt. It was then
+actually created through automation_update, and both saved automation.toml records
+were verified ACTIVE daily05:00 Asia/Calcutta with their exact respective chat IDs.
+Prompts resume unfinished idle work without duplicating
 active runs, respect newer cancellation and stop changes when accepted. This
 cannot reset account limits or force execution while Codex is unavailable.
 Receipt: artifacts/parallel-session-mg083.json. No raw scheduler directives are
@@ -98,35 +148,25 @@ production load, image-security or release acceptance is inferred from scoped
 independent/remote/fresh-machine/off-host/live/provider and retained feature gate
 remain. Overall retained scope estimate remains roughly45%, not a release score.
 
-## Next increment: MG-070 local evidence bundle (checkpoint104)
+## Next increment: MG-071-075 optional assistance
 
-Continue the full evidence feature, then all retained application work. Existing
-ignored candidate directory artifacts/checkpoint103-candidate is historical
-staging, not the final checkpoint number. It has119 actual offline units (69
-contract/12 projection/8 proof-purpose/13 namespace/17 assembly),147-source strict
-typing,10-file lint/format/zero secrets, and three actual approved-HTTP DTO-to-
-composer role cases20.00s pytest/24.97s driver, audit unchanged/viewer raw denial.
-The real new-route404 red is retained; no bundle endpoint/provider is installed.
+MG-070 is locally verified above; its old119-case scratch candidate and404 red
+are historical evidence, not instructions to reinstall it. Continue the optional
+provider adapter, schema/claim validator, injection/fallback tests and explicit
+human-review UX, preserving every retained feature and authorization gate.
 
-Implement the complete accepted ADR0040/spec/plan, modules and bounded route using
-current corrected shared reads. Candidate files: evidence_contract/projection/
-proofs/aliases/assembly.py and tests; exact prior receipts in local-evidence-
-assembled-progress.json, assembly-native.* and evidence-bundle-draft.md. The old
-mixed-port66-case assumption is superseded by authoritative NET-003 TCP/peer/PORT/
-time/captured-active semantics; original anchor can be outside its five witnesses
-when count>5. Use the119-case corrected candidate and its hashes, not interim data.
+Read AI safety/ADR-0005/0008/0040 and inspect the actual BundleFacts interface.
+The local-only citation map must never enter provider requests. Never await a
+provider HTTP request while holding the bundle's5s domain transaction and its
+authority/head locks. Review the ignored checkpoint105-provider-transaction-notes
+before selecting the smallest existing transaction/auth pattern. No provider,
+model/region/retention approval or key use is inferred; external AI stays disabled.
+The user's Gemini preference and repository-only credential boundary remain.
 
-Finish real atomic authenticated/tenant/current-authority/role queries, original
-NET-003/SYS-001 and empty/mixed/large samples, scoped HMAC/collision/purpose,
-byte/graph/truncation, route-local transaction deadline/503+connection recovery,
-generated OpenAPI/client/wire and unchanged-app acceptance. Expected77/68 and180
-wire samples must be observed rather than hand-edited. Bound5 alerts/30 matches/
-105 events/15 windows/5 episodes/161 local refs/262144 UTF-8 bytes; actual maximum
-selected217934 bytes/156 refs. Minimized facts exclude human text/raw addresses/
-credentials, distinct local citation map never enters provider requests. No new
-secret/real key or provider call. External enablement remains independently gated.
-Preserve every retained feature and local checkpoint commits. Parallel MG-083
-must not touch the primary API/schema/DB/credentials or these modules.
+Independent MG-083 stays in the user-owned Sol High chat, with its own checkout,
+acceptance and commits. Integrate only accepted commits after inspecting their
+actual diff, package/dependency effects and compatibility with current primary
+source. No shared-service or primary-source edits from that chat are assumed.
 
 ## Completed checkpoint102: PostgreSQL security maintenance
 

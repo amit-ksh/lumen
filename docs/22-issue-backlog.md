@@ -1,5 +1,16 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint104](104-local-evidence-bundle.md) locally verifies the bounded MG-070
+evidence bundle and original selected-fact integrity:1630 backend tests,50 analyst
+browser cases with zero retries,309 clients, static/contracts/package/build and
+fresh74-Python/536-web zero-advisory audits pass on unchanged509 source inputs.
+The actual API/web reload passes13 readiness checks and an authenticated viewer
+reads a typed mixed bundle from the preserved synthetic developer data. The first
+49/1 browser failure is retained; its rate-limit rejection did not recur under
+sanitized observation, so its exact budget cause remains MG-099. Final staged
+checks and the checkpoint commit follow. MG-071-075, every retained feature and
+all independent/provider/image/Zeek/load release gates remain open.
+
 [Checkpoint103](103-positive-evidence-integrity.md) locally corrects selected
 positive-evidence policy/port/type/TCP/state/reason contradictions while preserving
 historical facts. Final132 native,50 analyst browser and309 client checks pass;
@@ -522,7 +533,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 
 | ID | Priority | Issue | Acceptance |
 |---|---|---|---|
-| MG-070 | P1 | Build evidence bundle | Allowlisted fields and bounded count |
+| MG-070 | P1 | Build evidence bundle | Locally verified checkpoint104: allowlisted bounded facts, local-only citations, original evidence/authority and budgets;1630 backend/50 analyst browser passes, real developer viewer read; retained release gates apply |
 | MG-071 | P1 | Provider adapter behind disabled flag | Core works with AI off |
 | MG-072 | P1 | Response schema and claim validator | Unsupported fact rejected |
 | MG-073 | P1 | Prompt-injection test suite | Untrusted metadata cannot override policy |
