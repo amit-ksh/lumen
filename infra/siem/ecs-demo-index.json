@@ -1,0 +1,39 @@
+{
+  "settings": {"number_of_shards": 1, "number_of_replicas": 0},
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "@timestamp": {"type": "date_nanos"},
+      "ecs": {"properties": {"version": {"type": "keyword"}}},
+      "event": {
+        "properties": {
+          "id": {"type": "keyword"},
+          "kind": {"type": "keyword"},
+          "category": {"type": "keyword"},
+          "type": {"type": "keyword"},
+          "created": {"type": "date_nanos"},
+          "duration": {"type": "long"}
+        }
+      },
+      "source": {
+        "properties": {
+          "ip": {"type": "ip"},
+          "port": {"type": "long"},
+          "bytes": {"type": "long"},
+          "packets": {"type": "long"}
+        }
+      },
+      "destination": {
+        "properties": {
+          "ip": {"type": "ip"},
+          "port": {"type": "long"},
+          "bytes": {"type": "long"},
+          "packets": {"type": "long"}
+        }
+      },
+      "network": {"properties": {"transport": {"type": "keyword"}}},
+      "observer": {"properties": {"type": {"type": "keyword"}}},
+      "MediGuard": {"type": "object", "enabled": false}
+    }
+  }
+}

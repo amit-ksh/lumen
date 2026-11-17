@@ -8,7 +8,7 @@ wire case (182 samples/69 operations), not one51-green run.996 non-PostgreSQL an
 337 client cases pass. Broader analyst56 passes precede three reproduced review
 findings; scoped post-fix10 desktop/mobile journeys pass. Final pinned build,
 static/security/preservation evidence is recorded in checkpoint109. AI remains
-disabled. MG-075, MG-084 integration, MG-099/107/109 and every retained P1/P2,
+disabled. MG-075, MG-084 live delivery, MG-099/107/109 and every retained P1/P2,
 capture/independent release gate remain. Docker restores a point-in-time backup,
 not later unbacked changes.
 
@@ -573,7 +573,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 |---|---|---|---|
 | MG-070 | P1 | Build evidence bundle | Locally verified checkpoint104: allowlisted bounded facts, local-only citations, original evidence/authority and budgets;1630 backend/50 analyst browser passes, real developer viewer read; retained release gates apply |
 | MG-071 | P1 | Provider adapter behind disabled flag | Local checkpoint106 explicit Gemini transport/fallback verified, settings still fail closed; live reviewed configuration/conformance and API integration remain |
-| MG-072 | P1 | Response schema and claim validator | Local checkpoint106 exact digest/graph/scalar and original explanation validation verified, unsupported output rejected atomically; actual UI integration remains |
+| MG-072 | P1 | Response schema and claim validator | Local checkpoint106 strict claim validation/fallback and108/109 human UI verified; reviewed live provider conformance and release remain |
 | MG-073 | P1 | Prompt-injection test suite | Local checkpoint106 synthetic HTTP and injection/control/clinical/fabricated/stale output tests verified; real reviewed provider conformance remains |
 | MG-074 | P1 | AI UX with review/accept/edit | Local workflow verified checkpoints108/109; native scope across runs,996 functional/337 client,56 broader then10 post-fix browser cases; provider enablement and full release remain |
 | MG-075 | P1 | Provider egress/retention documentation | Provider review before enablement |
@@ -586,7 +586,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 | MG-081 | P1 | DHCP/ARP identity enrichment | Confidence/ambiguity tested |
 | MG-082 | P1 | CSV export | Local API/UI acceptance verified in checkpoint95/96; tenant/auth/escaping/size/file/audit/lifecycle tests; release gates retained |
 | MG-083 | P2 | OCSF/ECS adapter | Locally integrated checkpoint105: pinned mapping/schema and exact-fact tests,853 primary functional/114 installed archive passes; no delivery or standards-certification claim |
-| MG-084 | P2 | SIEM integration | Separate isolated Sol High chat owns implementation; Elastic ECS HTTPS localhost9200/API-key receiver chosen; provisioning and real delivery acceptance pending, no existing receiver inferred |
+| MG-084 | P2 | SIEM integration | Independent fixture-only sender integrated checkpoint111;132 sender/adapter passes; approved Elastic ECS HTTPS localhost9200/API-key provisioning and actual delivery remain pending, no receiver inferred |
 | MG-085 | P2 | CMMS/NAC/LLDP integration | Contract/security review |
 | MG-086 | P2 | Enterprise SSO/MFA | Threat/authorization tests |
 | MG-087 | P2 | mTLS/customer PKI sensor identity | Enrollment/rotation/revocation tested |

@@ -351,6 +351,7 @@ docs/108-assistance-api.md
 docs/109-assistance-review-ui.md
 docs/11-privacy-data-classification.md
 docs/110-docker-reinstallation-recovery.md
+docs/111-synthetic-siem-sender-integration.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
@@ -483,6 +484,7 @@ docs/adr/ADR-0041-local-network-metadata-adapters.md
 docs/adr/ADR-0042-evidence-grounded-assistance.md
 docs/adr/ADR-0044-assistance-authorization-phases.md
 docs/implementation-state.md
+docs/mg084-local-elasticsearch.md
 docs/parallel/mg-083-adapter.md
 docs/parallel/mg-083-state.md
 docs/superpowers/plans/2026-11-15-postgresql-security-update.md
@@ -494,6 +496,7 @@ infra/compose/compose.yaml
 infra/compose/test.yaml
 infra/docker/capacity.Dockerfile
 infra/docker/zeek-security.Dockerfile
+infra/siem/ecs-demo-index.json
 infra/zeek/Broker.CMakeLists.txt
 infra/zeek/Dockerfile.builder
 infra/zeek/Dockerfile.builder.dockerignore
@@ -617,6 +620,7 @@ scripts/mg.py
 scripts/prepare_zeek_source.py
 scripts/repackage_zeek_util_linux.py
 scripts/secret_filters.py
+scripts/siem_demo.py
 scripts/sync_prototype.mjs
 scripts/synthetic_pcap.py
 scripts/zeek_verify.py
@@ -714,6 +718,7 @@ tests/integration/test_workspace_settings.py
 tests/integration/window_support.py
 tests/libpcap_regression.c
 tests/nsenter_fd_regression.c
+tests/siem/test_demo.py
 tests/sqlite_regression.c
 tests/sqlite_regression.zeek
 tests/test_local_tasks.py

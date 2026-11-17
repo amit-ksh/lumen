@@ -1,11 +1,11 @@
 # Implementation state and continuation handoff
 
-## Current: Docker recovery and local MG-074 implementation verified
+## Current: recovered environment, committed MG-074 and integrated SIEM sender
 
 Read [recovery110](110-docker-reinstallation-recovery.md),
 [API108](108-assistance-api.md) and [human UI109](109-assistance-review-ui.md).
-Recovery docs committed6b917c7. Combined108/109 code is locally verified and ready
-for its checkpoint commit after final preservation/secret checks. Preserve private
+Recovery docs committed6b917c7; combined108/109 code committed2ecf854 after final
+preservation/secret checks. The worktree was clean at that checkpoint. Preserve private
 files and stashb028c7e8638ff20f31f87d51c31b10e93ebe0857. Use Git for the next actual
 checkpoint commit; do not assume an older HEAD.
 
@@ -49,8 +49,12 @@ evidence are recorded in checkpoint109 artifacts. No private files enter Git.
 
 ## Next ready work and retained requirements
 
-Commit completed combined108/109 after final gates, then integrate separate
-MG-084 code1a8b174 with relevant review/tests. Side Sol High chat owns approved
+Combined108/109 is committed2ecf854. Checkpoint111 now integrates the separate
+MG-084 code1a8b174 with132 passing sender/adapter cases,1014 complete non-
+PostgreSQL regressions135.86s pytest/138.69s driver and156-source typing;
+910 native/capacity cases are explicitly deselected, no hidden skips. Final
+docs/security/preservation and checkpoint commit follow; read checkpoint111.
+Side Sol High chat owns approved
 local Elasticsearch receiver provisioning/delivery; do not duplicate it or infer
 receiver qualification from recovered Docker. MG-075 intended-use/model/tier/
 region/retention/disclosure/credential and deadline review precede enablement.

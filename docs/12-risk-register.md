@@ -655,3 +655,14 @@ MG-084 destination/consumer auth/audit and explicit egress authorization remain.
 Provider, broader MG-099, Zeek MG-107/R-029, database-image MG-109/R-031 and all
 independent release risks stay open. No severity/risk waiver or complete
 application acceptance follows from this isolated foundation increment.
+
+### MG-084 integrated local fixture disclosure boundary
+
+[Checkpoint111](111-synthetic-siem-sender-integration.md) imports the reviewed
+fixture-only sender with fixed HTTPS loopback, explicit invocation, private CA/
+API-key, durable intent/result and bounded exact create/readback. No application
+tenant data is selected. Local receipts are not an independent audit anchor or
+the application tenant audit chain. Source/unit proof cannot qualify a real TLS
+receiver, limited key or image. Docker now runs after reinstallation, so the old
+disk/engine blocker is historical; actual receiver/image/delivery and general
+SIEM application-export requirements remain open. No egress/privacy risk waived.
