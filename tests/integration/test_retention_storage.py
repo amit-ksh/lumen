@@ -195,7 +195,8 @@ def snapshot(connection):
     return {
         table.name: connection.execute(select(table).order_by(*table.primary_key.columns)).all()
         for table in Base.metadata.sorted_tables
-        if table.name not in {"retention_policy_revisions", "retention_runs"}
+        if table.name
+        not in {"retention_policy_revisions", "retention_runs", "session_retention_runs"}
     }
 
 

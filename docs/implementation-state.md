@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint128 - Recover later retention approvals through WAL
+## Current checkpoint129 - Expired browser session retention
+
+[Checkpoint129](129-browser-session-retention.md) adds an opt-in administrator API for one bounded batch of expired browser sessions. The latest of expiry and revocation determines eligibility. Deletion, its durable receipt and audit commit together, and previous login audit references remain available. Schema0023 passed 94 Python tests and eight source-retention browser cases. The 342 client tests, accessibility assertions, static checks and package builds passed. The shared developer app still uses schema0022, with API and dashboard reporting HTTP 200.
+
+Next MG-066: add the Settings workflow and verify receipt recovery before coordinated promotion, then continue the remaining entity classes. MG-067/103 managed archive custody and the external and release gates remain open.
+
+## Prior checkpoint128 - Recover later retention approvals through WAL
 
 [Checkpoint128](128-retention-wal-recovery.md) rehearses PostgreSQL recovery after the base backup
 predates the source approval. With the primary stopped, a base-only candidate

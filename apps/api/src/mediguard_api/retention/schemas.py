@@ -3,7 +3,15 @@
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.events.schemas import CounterText, EventQuery
@@ -15,8 +23,17 @@ RetentionDays = Annotated[int, Field(strict=True, ge=1, le=3650)]
 
 class RetentionPolicyPatch(RequestContract):
     version: int = Field(strict=True, ge=0, le=2**31 - 1)
-    completed_source_days: RetentionDays | None
+    completed_source_days: RetentionDays | None = None
+    expired_session_days: RetentionDays | None = None
     rationale: Annotated[Rationale, AfterValidator(no_controls)]
+
+    @model_validator(mode="after")
+    def has_change(self) -> "RetentionPolicyPatch":
+        if not self.model_fields_set.intersection(
+            {"completed_source_days", "expired_session_days"}
+        ):
+            raise ValueError("At least one retention duration is required")
+        return self
 
 
 class RetentionRunRequest(RequestContract):
@@ -46,6 +63,7 @@ class RetentionPolicyView(RetentionView):
     tenant_id: UUID
     version: int = Field(ge=0, le=2**31 - 1)
     completed_source_days: RetentionDays | None
+    expired_session_days: RetentionDays | None
     approved_at: AwareDatetime | None
     approved_by: UUID | None
     rationale: str | None = Field(max_length=500)
@@ -126,3 +144,27 @@ class RetentionRunView(RetentionView):
     attempts: int = Field(ge=0, le=10)
     error_code: Literal["evaluation_failed", "lease_attempts_exhausted"] | None
     counts: RetentionCounts
+
+
+class SessionRetentionRequest(RequestContract):
+    operation_id: UUID
+    policy_version: int = Field(strict=True, ge=1, le=2**31 - 1)
+
+
+class SessionRetentionPreview(RetentionView):
+    tenant_id: UUID
+    policy_version: int = Field(ge=0, le=2**31 - 1)
+    cutoff_at: AwareDatetime | None
+    eligible_in_next_batch: int = Field(ge=0, le=100)
+    more_eligible: bool
+
+
+class SessionRetentionRunView(RetentionView):
+    tenant_id: UUID
+    id: UUID
+    policy_version: int = Field(ge=1, le=2**31 - 1)
+    retention_days: RetentionDays
+    approved_by: UUID
+    executed_at: AwareDatetime
+    cutoff_at: AwareDatetime
+    sessions_removed: int = Field(ge=0, le=100)

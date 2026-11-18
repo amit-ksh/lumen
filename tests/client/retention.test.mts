@@ -24,6 +24,7 @@ const policy: Policy = {
   tenant_id: id,
   version: 0,
   completed_source_days: null,
+  expired_session_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,

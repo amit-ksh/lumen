@@ -82,6 +82,12 @@ class BrowserSession(Base):
         ),
         Index("ix_browser_sessions_tenant_user", "tenant_id", "user_id", "created_at"),
         Index("ix_browser_sessions_expiry", "expires_at"),
+        Index(
+            "ix_browser_sessions_retention",
+            "tenant_id",
+            text("greatest(expires_at, revoked_at)"),
+            "id",
+        ),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))

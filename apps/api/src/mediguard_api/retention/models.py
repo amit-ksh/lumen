@@ -27,6 +27,13 @@ class RetentionPolicyRevision(Base):
         UniqueConstraint(
             "tenant_id", "version", "completed_source_days", name="uq_retention_policy_duration"
         ),
+        UniqueConstraint(
+            "tenant_id", "version", "expired_session_days", name="uq_retention_policy_session_days"
+        ),
+        CheckConstraint(
+            "expired_session_days IS NULL OR expired_session_days BETWEEN 1 AND 3650",
+            name="session_duration",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "approved_by"],
             ["users.tenant_id", "users.id"],
@@ -49,6 +56,7 @@ class RetentionPolicyRevision(Base):
     )
     version: Mapped[int] = mapped_column(Integer, primary_key=True)
     completed_source_days: Mapped[int | None] = mapped_column(Integer)
+    expired_session_days: Mapped[int | None] = mapped_column(Integer)
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -141,3 +149,39 @@ class RetentionRun(LeaseFields, Base):
     jobs_removed: Mapped[int] = mapped_column(BigInteger, default=0, server_default=text("0"))
     batches_removed: Mapped[int] = mapped_column(BigInteger, default=0, server_default=text("0"))
     events_removed: Mapped[int] = mapped_column(BigInteger, default=0, server_default=text("0"))
+
+
+class SessionRetentionRun(Base):
+    __tablename__ = "session_retention_runs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "retention_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.expired_session_days",
+            ],
+            name="fk_session_retention_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approved_by"],
+            ["users.tenant_id", "users.id"],
+            name="fk_session_retention_actor",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("sessions_removed BETWEEN 0 AND 100", name="batch_size"),
+        CheckConstraint(
+            "cutoff_at = executed_at - retention_days * INTERVAL '24 hours'",
+            name="cutoff_clock",
+        ),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    policy_version: Mapped[int]
+    retention_days: Mapped[int]
+    approved_by: Mapped[UUID]
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    sessions_removed: Mapped[int]

@@ -31,6 +31,7 @@ def test_policy_uses_current_browser_authority_and_updates_workspace_fact(auth_e
         "tenant_id": str(env.scope.tenant_id),
         "version": 0,
         "completed_source_days": None,
+        "expired_session_days": None,
         "approved_by": None,
         "approved_at": None,
         "rationale": None,

@@ -321,6 +321,24 @@ export function request_retry_retention_run_api_v1_retention_runs__run_id__retry
 export function response_retry_retention_run_api_v1_retention_runs__run_id__retry_post(
   value: unknown,
 ): boolean;
+export function request_start_session_retention_run_api_v1_retention_session_runs_post(
+  value: unknown,
+): boolean;
+export function response_start_session_retention_run_api_v1_retention_session_runs_post(
+  value: unknown,
+): boolean;
+export function request_session_retention_run_api_v1_retention_session_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function response_session_retention_run_api_v1_retention_session_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function request_session_retention_preview_api_v1_retention_sessions_get(
+  value: unknown,
+): boolean;
+export function response_session_retention_preview_api_v1_retention_sessions_get(
+  value: unknown,
+): boolean;
 export function request_saved_filters_api_v1_saved_filters_get(
   value: unknown,
 ): boolean;

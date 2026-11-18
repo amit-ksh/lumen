@@ -102,6 +102,10 @@ validating a lease before processing or rescheduling. The producer still has
 to acquire its writer and work-row locks and recompute eligibility.
 [Checkpoint119](../119-source-expiry-read-and-worker-guards.md)
 
+## Browser session lifecycle
+
+[Checkpoint129](../129-browser-session-retention.md) adds the optional `expired_session_days` duration to the tenant policy. The existing version serializes edits to both durations. Session cleanup has its own bounded synchronous receipt. It preserves login audit references as historical IDs and leaves the older source-run fence semantics intact.
+
 ## Transactional retention approval
 
 Current tenant administrators approve immutable expected-version policies.

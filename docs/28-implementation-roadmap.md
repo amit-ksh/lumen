@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint129](129-browser-session-retention.md) implements opt-in, audited browser-session retention on the retention branch. Settings, receipt recovery and the remaining MG-066 classes stay open.
+
 [Checkpoint128](128-retention-wal-recovery.md) verifies PostgreSQL recovery through source expiry
 approved after a base backup. A separately retained WAL archive recovers
 the exact named target while the original database is unavailable.

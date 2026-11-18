@@ -26,6 +26,7 @@ def policy_view(tenant: UUID, row: RetentionPolicyRevision | None) -> RetentionP
         tenant_id=tenant,
         version=0,
         completed_source_days=None,
+        expired_session_days=None,
         approved_at=None,
         approved_by=None,
         rationale=None,

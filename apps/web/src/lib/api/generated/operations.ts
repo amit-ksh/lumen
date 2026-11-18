@@ -400,6 +400,27 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  start_session_retention_run_api_v1_retention_session_runs_post: {
+    path: "/api/v1/retention-session-runs",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  session_retention_run_api_v1_retention_session_runs__run_id__get: {
+    path: "/api/v1/retention-session-runs/{run_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  session_retention_preview_api_v1_retention_sessions_get: {
+    path: "/api/v1/retention-sessions",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   saved_filters_api_v1_saved_filters_get: {
     path: "/api/v1/saved-filters",
     method: "GET",
@@ -894,6 +915,20 @@ export interface Inputs {
       operations["retry_retention_run_api_v1_retention_runs__run_id__retry_post"]["requestBody"]
     >["content"]["application/json"];
   };
+  start_session_retention_run_api_v1_retention_session_runs_post: {
+    body: NonNullable<
+      operations["start_session_retention_run_api_v1_retention_session_runs_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  session_retention_run_api_v1_retention_session_runs__run_id__get: {
+    path: NonNullable<
+      operations["session_retention_run_api_v1_retention_session_runs__run_id__get"]["parameters"]["path"]
+    >;
+  };
+  session_retention_preview_api_v1_retention_sessions_get: Record<
+    string,
+    never
+  >;
   saved_filters_api_v1_saved_filters_get: {
     query: NonNullable<
       operations["saved_filters_api_v1_saved_filters_get"]["parameters"]["query"]
@@ -1058,6 +1093,9 @@ export interface Outputs {
   start_retention_run_api_v1_retention_runs_post: operations["start_retention_run_api_v1_retention_runs_post"]["responses"][200]["content"]["application/json"];
   retention_run_api_v1_retention_runs__run_id__get: operations["retention_run_api_v1_retention_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   retry_retention_run_api_v1_retention_runs__run_id__retry_post: operations["retry_retention_run_api_v1_retention_runs__run_id__retry_post"]["responses"][200]["content"]["application/json"];
+  start_session_retention_run_api_v1_retention_session_runs_post: operations["start_session_retention_run_api_v1_retention_session_runs_post"]["responses"][200]["content"]["application/json"];
+  session_retention_run_api_v1_retention_session_runs__run_id__get: operations["session_retention_run_api_v1_retention_session_runs__run_id__get"]["responses"][200]["content"]["application/json"];
+  session_retention_preview_api_v1_retention_sessions_get: operations["session_retention_preview_api_v1_retention_sessions_get"]["responses"][200]["content"]["application/json"];
   saved_filters_api_v1_saved_filters_get: operations["saved_filters_api_v1_saved_filters_get"]["responses"][200]["content"]["application/json"];
   create_saved_filter_api_v1_saved_filters_post: operations["create_saved_filter_api_v1_saved_filters_post"]["responses"][201]["content"]["application/json"];
   delete_saved_filter_api_v1_saved_filters__filter_id__delete: operations["delete_saved_filter_api_v1_saved_filters__filter_id__delete"]["responses"][200]["content"]["application/json"];

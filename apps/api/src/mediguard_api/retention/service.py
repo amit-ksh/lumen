@@ -31,7 +31,25 @@ def update_policy(
     if payload.version != version:
         raise ApiError(409, "version_conflict", "The retention policy changed; refresh and review")
     current_days = previous.completed_source_days if previous is not None else None
-    if payload.completed_source_days == current_days:
+    current_session_days = previous.expired_session_days if previous is not None else None
+    changes = payload.model_dump(
+        exclude_unset=True,
+        include={
+            "completed_source_days",
+            "expired_session_days",
+        },
+    )
+    days = changes.get("completed_source_days", current_days)
+    session_days = changes.get("expired_session_days", current_session_days)
+    fields = tuple(
+        name
+        for name, changed in (
+            ("completed_source_days", days != current_days),
+            ("expired_session_days", session_days != current_session_days),
+        )
+        if changed
+    )
+    if not fields:
         return previous
     if version == 2**31 - 1:
         raise ApiError(409, "version_limit", "Retention policy requires version maintenance")
@@ -41,7 +59,8 @@ def update_policy(
     approved = RetentionPolicyRevision(
         tenant_id=scope.tenant_id,
         version=version + 1,
-        completed_source_days=payload.completed_source_days,
+        completed_source_days=days,
+        expired_session_days=session_days,
         rationale=payload.rationale,
         approved_by=context.identity.user.id,
         approved_at=now,
@@ -56,7 +75,7 @@ def update_policy(
         resource_type="retention_policy",
         resource_id=scope.tenant_id,
         request_id=request_id,
-        metadata=AuditMetadata(fields_changed=("version", "completed_source_days")),
+        metadata=AuditMetadata(fields_changed=("version", *fields)),
     )
     return approved
 
