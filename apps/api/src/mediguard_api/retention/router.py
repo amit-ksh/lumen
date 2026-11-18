@@ -1,0 +1,94 @@
+"""Browser administrator controls for reviewed source retention."""
+
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Query, Request
+
+from mediguard_api.auth.dependencies import (
+    Administrator,
+    admin_mutation_budget,
+    investigation_read_budget,
+)
+from mediguard_api.auth.router import ERROR_RESPONSES, request_id
+from mediguard_api.errors import ApiError
+from mediguard_api.retention import reads, service
+from mediguard_api.retention.eligibility import current_policy
+from mediguard_api.retention.schemas import (
+    RetentionCandidatePage,
+    RetentionCandidateQuery,
+    RetentionEligibilityView,
+    RetentionPolicyPatch,
+    RetentionPolicyView,
+    RetentionRetry,
+    RetentionRunRequest,
+    RetentionRunView,
+)
+from mediguard_api.workspace.router import no_query
+
+router = APIRouter(prefix="/api/v1", tags=["source retention"], responses=ERROR_RESPONSES)
+
+
+@router.get("/retention-policy")
+def retention_policy(context: Administrator, request: Request) -> RetentionPolicyView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    scope = context.identity.scope
+    return reads.policy_view(scope.tenant_id, current_policy(context.session, scope))
+
+
+@router.patch("/retention-policy")
+def update_retention_policy(
+    payload: RetentionPolicyPatch, context: Administrator, request: Request
+) -> RetentionPolicyView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return reads.policy_view(
+        context.identity.scope.tenant_id,
+        service.update_policy(context, payload, request_id(request)),
+    )
+
+
+@router.get("/retention-candidates")
+def retention_candidates(
+    query: Annotated[RetentionCandidateQuery, Query()], context: Administrator, request: Request
+) -> RetentionCandidatePage:
+    names = [name for name, _ in request.query_params.multi_items()]
+    if len(names) != len(set(names)):
+        raise ApiError(422, "invalid_request", "Request could not be validated")
+    investigation_read_budget(request, context)
+    return reads.candidates(context, query)
+
+
+@router.get("/retention-candidates/{source_id}")
+def retention_eligibility(
+    source_id: UUID, context: Administrator, request: Request
+) -> RetentionEligibilityView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return reads.eligibility(context, source_id)
+
+
+@router.post("/retention-runs")
+def start_retention_run(
+    payload: RetentionRunRequest, context: Administrator, request: Request
+) -> RetentionRunView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return reads.run_view(service.approve_run(context, payload, request_id(request)))
+
+
+@router.get("/retention-runs/{run_id}")
+def retention_run(run_id: UUID, context: Administrator, request: Request) -> RetentionRunView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return reads.run_view(service.run_for_admin(context, run_id))
+
+
+@router.post("/retention-runs/{run_id}/retry")
+def retry_retention_run(
+    run_id: UUID, payload: RetentionRetry, context: Administrator, request: Request
+) -> RetentionRunView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return reads.run_view(service.retry_run(context, run_id, payload, request_id(request)))

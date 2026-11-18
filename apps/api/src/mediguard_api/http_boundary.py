@@ -125,6 +125,7 @@ class ApiBoundary:
                         "/api/v1/auth",
                         "/api/v1/users",
                         "/api/v1/settings",
+                        "/api/v1/retention-",
                         "/api/v1/devices",
                         "/api/v1/capture-segments",
                         "/api/v1/device-mappings",

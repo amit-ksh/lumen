@@ -50,7 +50,7 @@ def test_follow_rotates_per_complete_traversal_and_suppresses_unchanged_idle_pag
 
     def sleep(seconds):
         sleeps.append(seconds)
-        if len(sleeps) == 4:
+        if len(sleeps) == 6:
             raise KeyboardInterrupt
 
     monkeypatch.setattr(cli, "run_batch", batch)
@@ -64,10 +64,12 @@ def test_follow_rotates_per_complete_traversal_and_suppresses_unchanged_idle_pag
             poll_seconds=1,
             sleep=sleep,
         )
-    assert visits == [(after, offset) for offset in range(4) for after in [None, *ids[:3]]]
+    assert visits == [
+        (after, offset) for offset in (0, 1, 2, 3, 4, 0) for after in [None, *ids[:3]]
+    ]
     output = capsys.readouterr().out
     assert output.count("status: idle_supported") == 1
-    assert "scheduled_timers: 4" in output and sleeps == [1] * 4
+    assert "scheduled_timers: 4" in output and sleeps == [1] * 6
 
 
 def test_follow_infrastructure_retry_preserves_cursor_uses_bounded_backoff_and_redacts(

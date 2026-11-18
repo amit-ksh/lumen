@@ -1,6 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
-Status: reviewed implementation plan, not an implemented retention feature.
+Status: source retention API and worker implemented in the development branch.
+Settings acceptance and later lifecycle classes remain open.
 Date: 2026-11-18. Source baseline bc6c094. Priority P1.
 Requirements: NFR-011; FR-006/007/014/018/019; NFR-003/004/006/009/012.
 Dependencies: existing source completion, deterministic worker finalization,
@@ -235,7 +236,7 @@ outcome, keyboard/mobile, denied/stale/pinned/failure states and no content leak
 
 ## Operational and remaining gates
 
-No deletion is executed by this plan. Current retention remains not_configured.
+The running developer deployment remains on its accepted schema with retention unconfigured.
 Actual developer purge requires a deliberate configured policy and an explicit
 operator action with reviewed impact, and any destructive operation outside the
 authorized synthetic test scope needs its existing approval. No real traffic,
@@ -280,3 +281,10 @@ Checkpoint121 adds the internal lease-checked purge and explicit administrator
 retry. It records exact chunk counts and preserves replay parents and evidence.
 Worker scheduling, public routes, settings and coordinated rollout remain next.
 [Checkpoint121](121-bounded-retention-purge.md)
+
+Checkpoint122 adds tenant-scoped administrator policy and run routes with a
+bounded candidate page and detailed selected-source eligibility. The existing
+worker shares its action budget across the four detection queues and retention.
+The settings UI and affected desktop/mobile/accessibility acceptance are next.
+The developer runtime keeps the accepted schema and data. All later lifecycle
+classes remain required. [Checkpoint122](122-retention-admin-api-and-scheduling.md)

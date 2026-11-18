@@ -1,4 +1,4 @@
-"""Bounded operator drain and explicit continuous processing of durable rule work."""
+"""Bounded operator drain and continuous processing of durable tenant work."""
 
 import argparse
 import time
@@ -18,11 +18,16 @@ from mediguard_api.detection.models import RuleTask
 from mediguard_api.detection.rules import SUPPORTED
 from mediguard_api.detection.worker import run_one
 from mediguard_api.ingestion.models import EvaluationJob
+from mediguard_api.retention.models import RetentionRun
+from mediguard_api.retention.purge import run_one as run_retention
 from mediguard_api.sensors.models import Sensor  # noqa: F401 — register referenced FK tables
 from mediguard_api.settings import Settings
 from mediguard_api.sources.models import SourceCompletion  # noqa: F401 — referenced FK tables
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope
+
+RETENTION_QUEUE = 4
+QUEUE_COUNT = RETENTION_QUEUE + 1
 
 
 @dataclass(frozen=True)
@@ -46,7 +51,11 @@ def run_batch(
     after: UUID | None = None,
     queue_offset: int = 0,
 ) -> BatchResult:
-    if not 1 <= max_jobs <= 10_000 or not 1 <= max_tenants <= 1000 or not 0 <= queue_offset < 4:
+    if (
+        not 1 <= max_jobs <= 10_000
+        or not 1 <= max_tenants <= 1000
+        or not 0 <= queue_offset < QUEUE_COUNT
+    ):
         raise ValueError("worker_bounds")
     with transaction(engine) as session:
         if session.scalar(text("SELECT version_num FROM alembic_version")) != MIGRATION_HEAD:
@@ -70,10 +79,18 @@ def run_batch(
                 next_after = tenants[index - 1]
                 break
             visited.add(tenant_id)
-            outcome = run_one(
-                engine, TenantScope(tenant_id), clock, queue_offset=offsets[tenant_id]
-            )
-            offsets[tenant_id] = (offsets[tenant_id] + 1) % 4
+            scope = TenantScope(tenant_id)
+            offset = offsets[tenant_id]
+            outcome: str
+            if offset == RETENTION_QUEUE:
+                outcome = run_retention(engine, scope, clock)
+                if outcome == "idle":
+                    outcome = run_one(engine, scope, clock)
+            else:
+                outcome = run_one(engine, scope, clock, queue_offset=offset)
+                if outcome == "idle":
+                    outcome = run_retention(engine, scope, clock)
+            offsets[tenant_id] = (offset + 1) % QUEUE_COUNT
             if outcome != "idle":
                 actions += 1
                 progress = True
@@ -86,7 +103,7 @@ def run_batch(
             if tenant_id not in visited:
                 continue
             supported = RuleTask.rule_id.in_(SUPPORTED) & (RuleTask.rule_version == 1)
-            for model in (EvaluationJob, RuleTask, HeartbeatGapJob, SensorGapTimer):
+            for model in (EvaluationJob, RuleTask, HeartbeatGapJob, SensorGapTimer, RetentionRun):
                 totals["failed"] += (
                     session.scalar(
                         select(func.count())
@@ -236,7 +253,7 @@ def follow(
             sweep.clear()
             # Rotate once per complete traversal, not per page. Otherwise the
             # page count and queue count can synchronize and starve a queue.
-            offset = (offset + 1) % 4
+            offset = (offset + 1) % QUEUE_COUNT
             sleep(poll_seconds)
 
 
@@ -252,7 +269,9 @@ class SafeParser(argparse.ArgumentParser):
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = SafeParser(description="Process durable network rules and sensor visibility episodes.")
+    parser = SafeParser(
+        description="Process detection, sensor visibility and approved source retention work."
+    )
     parser.add_argument("--max-jobs", type=int, default=1000)
     parser.add_argument("--max-tenants", type=int, default=100)
     parser.add_argument("--after-tenant", type=UUID)

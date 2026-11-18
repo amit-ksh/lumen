@@ -195,7 +195,7 @@ function SettingsWorkspace() {
               not create an approval.
             </p>
           </section>
-          <BoundaryPanel />
+          <BoundaryPanel retention={current.data.boundaries.retention} />
         </>
       )}
       {editing && (
@@ -211,7 +211,17 @@ function SettingsWorkspace() {
     </>
   );
 }
-function BoundaryPanel() {
+const retentionLabels = {
+  not_configured: "Not configured",
+  source_retention_disabled: "Completed-source retention disabled",
+  source_retention_enabled: "Completed-source retention enabled",
+} satisfies Record<WorkspaceSettings["boundaries"]["retention"], string>;
+
+function BoundaryPanel({
+  retention,
+}: {
+  retention: WorkspaceSettings["boundaries"]["retention"];
+}) {
   return (
     <section className="panel" aria-label="Read-only application boundaries">
       <h2>Application boundaries</h2>
@@ -223,7 +233,7 @@ function BoundaryPanel() {
           ["Source registration", "Reviewed fixtures only"],
           ["DNS and SNI", "Unavailable pending boundary review"],
           ["Theme", "Light"],
-          ["Retention policy", "Not configured"],
+          ["Retention policy", retentionLabels[retention]],
         ]}
       />
       <p className="small">

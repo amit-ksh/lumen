@@ -1,5 +1,10 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint122](122-retention-admin-api-and-scheduling.md) connects the source-retention API and the bounded
+worker on the isolated MG-066 branch. Administrator policy, candidate, approval,
+status and retry use the browser session and tenant authority. The settings
+workflow and coordinated rollout remain open.
+
 Checkpoint118 adds tenant-scoped completed-source eligibility, exact reviewed
 work coverage, evidence pins, UTC age and source indexes. Rollout waits for the
 remaining read and worker fences, audited purge, retry and admin API/UI.

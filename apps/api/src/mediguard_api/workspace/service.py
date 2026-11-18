@@ -9,9 +9,11 @@ from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.errors import ApiError
+from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.workspace.models import WorkspaceSettings
 from mediguard_api.workspace.schemas import (
+    BoundaryFacts,
     ConfiguredWorkspace,
     InheritedWorkspace,
     WorkspaceContext,
@@ -35,6 +37,14 @@ def owned_row(context: AuthContext) -> WorkspaceSettings | None:
 
 def projection(context: AuthContext, row: WorkspaceSettings | None) -> WorkspaceResult:
     scope = context.identity.scope
+    policy = current_policy(context.session, scope)
+    boundaries = BoundaryFacts(
+        retention="not_configured"
+        if policy is None
+        else "source_retention_disabled"
+        if policy.completed_source_days is None
+        else "source_retention_enabled",
+    )
     try:
         if row is not None:
             return ConfiguredWorkspace.model_validate(
@@ -44,12 +54,15 @@ def projection(context: AuthContext, row: WorkspaceSettings | None) -> Workspace
                     "version": row.version,
                     "updated_at": row.updated_at,
                     "updated_by": row.updated_by,
+                    "boundaries": boundaries,
                 }
             )
         tenant = context.session.scalar(select(Tenant).where(Tenant.id == scope.tenant_id))
         if tenant is None:
             raise ApiError(503, "workspace_unavailable", "Workspace context is unavailable")
-        return InheritedWorkspace(tenant_id=scope.tenant_id, display_label=tenant.display_name)
+        return InheritedWorkspace(
+            tenant_id=scope.tenant_id, display_label=tenant.display_name, boundaries=boundaries
+        )
     except ValidationError:
         raise ApiError(503, "workspace_unavailable", "Workspace context is unavailable") from None
 
@@ -62,7 +75,11 @@ def read(context: AuthContext) -> WorkspaceResult:
 def minimal_context(context: AuthContext) -> WorkspaceContext:
     current = read(context)
     # Public-to-the-tenant context excludes administrator approval metadata.
-    return WorkspaceContext(tenant_id=current.tenant_id, display_label=current.display_label)
+    return WorkspaceContext(
+        tenant_id=current.tenant_id,
+        display_label=current.display_label,
+        boundaries=current.boundaries,
+    )
 
 
 def update(context: AuthContext, payload: WorkspacePatch, request_id: UUID) -> WorkspaceResult:

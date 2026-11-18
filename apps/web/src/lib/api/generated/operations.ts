@@ -351,6 +351,55 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  retention_candidates_api_v1_retention_candidates_get: {
+    path: "/api/v1/retention-candidates",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  retention_eligibility_api_v1_retention_candidates__source_id__get: {
+    path: "/api/v1/retention-candidates/{source_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  retention_policy_api_v1_retention_policy_get: {
+    path: "/api/v1/retention-policy",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_retention_policy_api_v1_retention_policy_patch: {
+    path: "/api/v1/retention-policy",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  start_retention_run_api_v1_retention_runs_post: {
+    path: "/api/v1/retention-runs",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  retention_run_api_v1_retention_runs__run_id__get: {
+    path: "/api/v1/retention-runs/{run_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  retry_retention_run_api_v1_retention_runs__run_id__retry_post: {
+    path: "/api/v1/retention-runs/{run_id}/retry",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
   saved_filters_api_v1_saved_filters_get: {
     path: "/api/v1/saved-filters",
     method: "GET",
@@ -811,6 +860,40 @@ export interface Inputs {
       operations["investigation_assignees_api_v1_investigation_assignees_get"]["parameters"]["query"]
     >;
   };
+  retention_candidates_api_v1_retention_candidates_get: {
+    query?: NonNullable<
+      operations["retention_candidates_api_v1_retention_candidates_get"]["parameters"]["query"]
+    >;
+  };
+  retention_eligibility_api_v1_retention_candidates__source_id__get: {
+    path: NonNullable<
+      operations["retention_eligibility_api_v1_retention_candidates__source_id__get"]["parameters"]["path"]
+    >;
+  };
+  retention_policy_api_v1_retention_policy_get: Record<string, never>;
+  update_retention_policy_api_v1_retention_policy_patch: {
+    body: NonNullable<
+      operations["update_retention_policy_api_v1_retention_policy_patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  start_retention_run_api_v1_retention_runs_post: {
+    body: NonNullable<
+      operations["start_retention_run_api_v1_retention_runs_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  retention_run_api_v1_retention_runs__run_id__get: {
+    path: NonNullable<
+      operations["retention_run_api_v1_retention_runs__run_id__get"]["parameters"]["path"]
+    >;
+  };
+  retry_retention_run_api_v1_retention_runs__run_id__retry_post: {
+    path: NonNullable<
+      operations["retry_retention_run_api_v1_retention_runs__run_id__retry_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["retry_retention_run_api_v1_retention_runs__run_id__retry_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   saved_filters_api_v1_saved_filters_get: {
     query: NonNullable<
       operations["saved_filters_api_v1_saved_filters_get"]["parameters"]["query"]
@@ -968,6 +1051,13 @@ export interface Outputs {
   reopen_incident_api_v1_incidents__incident_id__reopen_post: operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["responses"][200]["content"]["application/json"];
   change_status_api_v1_incidents__incident_id__status_patch: operations["change_status_api_v1_incidents__incident_id__status_patch"]["responses"][200]["content"]["application/json"];
   investigation_assignees_api_v1_investigation_assignees_get: operations["investigation_assignees_api_v1_investigation_assignees_get"]["responses"][200]["content"]["application/json"];
+  retention_candidates_api_v1_retention_candidates_get: operations["retention_candidates_api_v1_retention_candidates_get"]["responses"][200]["content"]["application/json"];
+  retention_eligibility_api_v1_retention_candidates__source_id__get: operations["retention_eligibility_api_v1_retention_candidates__source_id__get"]["responses"][200]["content"]["application/json"];
+  retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
+  update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
+  start_retention_run_api_v1_retention_runs_post: operations["start_retention_run_api_v1_retention_runs_post"]["responses"][200]["content"]["application/json"];
+  retention_run_api_v1_retention_runs__run_id__get: operations["retention_run_api_v1_retention_runs__run_id__get"]["responses"][200]["content"]["application/json"];
+  retry_retention_run_api_v1_retention_runs__run_id__retry_post: operations["retry_retention_run_api_v1_retention_runs__run_id__retry_post"]["responses"][200]["content"]["application/json"];
   saved_filters_api_v1_saved_filters_get: operations["saved_filters_api_v1_saved_filters_get"]["responses"][200]["content"]["application/json"];
   create_saved_filter_api_v1_saved_filters_post: operations["create_saved_filter_api_v1_saved_filters_post"]["responses"][201]["content"]["application/json"];
   delete_saved_filter_api_v1_saved_filters__filter_id__delete: operations["delete_saved_filter_api_v1_saved_filters__filter_id__delete"]["responses"][200]["content"]["application/json"];

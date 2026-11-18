@@ -4,22 +4,25 @@ import json
 import shutil
 import subprocess
 from datetime import timedelta
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import pytest
 from mediguard_api.audit.models import AuditHead
 from mediguard_api.db import transaction
+from mediguard_api.detection.__main__ import run_batch
+from mediguard_api.retention.models import RetentionRun
 from mediguard_contracts.fixture_catalog import approved_fixtures
 
 from scripts.app_e2e import browser_environment
 from tests.conftest import ROOT
-from tests.integration.auth_support import mutation_headers
+from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.sensor_support import SensorEnvironment
 from tests.integration.test_failure_windows import accept, records
 from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
 from tests.integration.test_ingestion import body as ingest_body
 from tests.integration.test_sensor_gaps import drain as gap_drain
+from tests.integration.test_source_completion import complete, ready
 
 pytestmark = pytest.mark.postgres
 
@@ -518,6 +521,9 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         },
     )
     assert selected["items"]
+    retained = ready(wire_sensor, simulation_run_id=str(uuid4()))
+    assert complete(wire_sensor, retained).status_code == 200
+    assert window_drain(wire_sensor)
     call("GET", "/api/v1/sensors", query={"limit": 1})
     call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
     sensor = call(
@@ -544,6 +550,46 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         path=device_path,
         body={"version": device["version"], "rationale": "Fictional wire inventory archive"},
     )
+    env.auth.clock.now += timedelta(days=30)
+    info = signin(env.auth)
+    assert call("GET", "/api/v1/retention-policy")["version"] == 0
+    policy = call(
+        "PATCH",
+        "/api/v1/retention-policy",
+        body={
+            "version": 0,
+            "completed_source_days": 30,
+            "rationale": "Reviewed synthetic wire retention",
+        },
+    )
+    call("GET", "/api/v1/retention-candidates", query={"limit": 2})
+    eligibility = call(
+        "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
+    )
+    assert eligibility["reason"] == "eligible"
+    run = call(
+        "POST",
+        "/api/v1/retention-runs",
+        body={
+            "operation_id": str(uuid4()),
+            "source_session_id": retained["id"],
+            "policy_version": policy["version"],
+        },
+    )
+    with transaction(env.auth.engine) as db_session:
+        row = db_session.get(RetentionRun, (env.auth.scope.tenant_id, UUID(run["id"])))
+        row.attempts = 10
+    assert run_batch(env.auth.engine, env.auth.clock, max_jobs=1, queue_offset=4).failed == 1
+    run_path = {"run_id": run["id"]}
+    failed = call("GET", "/api/v1/retention-runs/{run_id}", path=run_path)
+    assert failed["state"] == "failed"
+    retry = call(
+        "POST",
+        "/api/v1/retention-runs/{run_id}/retry",
+        path=run_path,
+        body={"expected_version": failed["version"]},
+    )
+    assert retry["state"] == "pending"
     # Real owned-schema corruption also exercises the third strict response variant.
     with transaction(env.auth.engine) as db_session:
         head = db_session.get(AuditHead, env.auth.scope.tenant_id)
@@ -559,8 +605,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     }
     assert seen == expected
     sample_count = len(rows)
-    if sample_count != 182:
-        raise AssertionError(f"Expected 182 wire samples, received {sample_count}")
+    if sample_count != 196:
+        raise AssertionError(f"Expected 196 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -574,4 +620,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 182" in result.stdout
+    assert "wire_contracts_validated: 196" in result.stdout

@@ -1,5 +1,10 @@
 # Traceability Matrix
 
+[Checkpoint122](122-retention-admin-api-and-scheduling.md) connects the source-retention API and the bounded
+worker on the isolated MG-066 branch. Administrator policy, candidate, approval,
+status and retry use the browser session and tenant authority. The settings
+workflow and coordinated rollout remain open.
+
 Checkpoint121 implements internal bounded source deletion, audited progress,
 lease checks and explicit administrator retry. Public routes, worker scheduling,
 settings and rollout remain open. [Checkpoint121](121-bounded-retention-purge.md)

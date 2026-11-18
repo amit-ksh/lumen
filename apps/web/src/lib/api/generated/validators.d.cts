@@ -279,6 +279,48 @@ export function request_investigation_assignees_api_v1_investigation_assignees_g
 export function response_investigation_assignees_api_v1_investigation_assignees_get(
   value: unknown,
 ): boolean;
+export function request_retention_candidates_api_v1_retention_candidates_get(
+  value: unknown,
+): boolean;
+export function response_retention_candidates_api_v1_retention_candidates_get(
+  value: unknown,
+): boolean;
+export function request_retention_eligibility_api_v1_retention_candidates__source_id__get(
+  value: unknown,
+): boolean;
+export function response_retention_eligibility_api_v1_retention_candidates__source_id__get(
+  value: unknown,
+): boolean;
+export function request_retention_policy_api_v1_retention_policy_get(
+  value: unknown,
+): boolean;
+export function response_retention_policy_api_v1_retention_policy_get(
+  value: unknown,
+): boolean;
+export function request_update_retention_policy_api_v1_retention_policy_patch(
+  value: unknown,
+): boolean;
+export function response_update_retention_policy_api_v1_retention_policy_patch(
+  value: unknown,
+): boolean;
+export function request_start_retention_run_api_v1_retention_runs_post(
+  value: unknown,
+): boolean;
+export function response_start_retention_run_api_v1_retention_runs_post(
+  value: unknown,
+): boolean;
+export function request_retention_run_api_v1_retention_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function response_retention_run_api_v1_retention_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function request_retry_retention_run_api_v1_retention_runs__run_id__retry_post(
+  value: unknown,
+): boolean;
+export function response_retry_retention_run_api_v1_retention_runs__run_id__retry_post(
+  value: unknown,
+): boolean;
 export function request_saved_filters_api_v1_saved_filters_get(
   value: unknown,
 ): boolean;

@@ -1,11 +1,12 @@
 """Closed approval and single-source intent contracts; no caller authority or clocks."""
 
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AfterValidator, Field, field_validator
+from pydantic import AfterValidator, AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from mediguard_api.auth.schemas import RequestContract
+from mediguard_api.events.schemas import CounterText, EventQuery
 from mediguard_api.inventory.schemas import Rationale
 from mediguard_api.workspace.schemas import no_controls
 
@@ -33,3 +34,95 @@ class RetentionRetry(RequestContract):
         if int(value) > 2**63 - 1:
             raise ValueError("Run version is out of range")
         return value
+
+
+class RetentionView(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid", frozen=True, json_schema_serialization_defaults_required=True
+    )
+
+
+class RetentionPolicyView(RetentionView):
+    tenant_id: UUID
+    version: int = Field(ge=0, le=2**31 - 1)
+    completed_source_days: RetentionDays | None
+    approved_at: AwareDatetime | None
+    approved_by: UUID | None
+    rationale: str | None = Field(max_length=500)
+
+
+class RetentionCandidateQuery(RequestContract):
+    limit: int = Field(default=25, ge=1, le=100)
+    after: UUID | None = None
+
+    @field_validator("limit", mode="before")
+    @classmethod
+    def page_limit(cls, value: object) -> object:
+        return EventQuery.page_limit(value)
+
+
+class RetentionCandidate(RetentionView):
+    source_session_id: UUID
+    fixture_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9_.:-]+$")
+    completed_at: AwareDatetime | None
+    run_id: UUID | None
+
+
+class RetentionCandidatePage(RetentionView):
+    tenant_id: UUID
+    items: tuple[RetentionCandidate, ...] = Field(max_length=100)
+    next_after: UUID | None
+
+
+EligibilityReason = Literal[
+    "eligible",
+    "disabled",
+    "source_incomplete",
+    "work_incomplete",
+    "evidence_pinned",
+    "already_expired",
+    "too_recent",
+]
+
+
+class RetentionEligibilityView(RetentionView):
+    tenant_id: UUID
+    source_session_id: UUID
+    policy_version: int = Field(ge=0, le=2**31 - 1)
+    reason: EligibilityReason
+    completion_id: UUID | None
+    source_ready_at: AwareDatetime | None
+    eligible_after: AwareDatetime | None
+
+
+class RetentionCounts(RetentionView):
+    anchors_removed: CounterText
+    evaluations_removed: CounterText
+    tasks_removed: CounterText
+    results_removed: CounterText
+    admissions_removed: CounterText
+    candidates_removed: CounterText
+    jobs_removed: CounterText
+    batches_removed: CounterText
+    events_removed: CounterText
+
+
+class RetentionRunView(RetentionView):
+    tenant_id: UUID
+    id: UUID
+    source_session_id: UUID
+    completion_id: UUID
+    version: str = Field(max_length=19, pattern=r"^[1-9][0-9]{0,18}$")
+    policy_version: int = Field(ge=1, le=2**31 - 1)
+    retention_days: RetentionDays
+    approved_by: UUID
+    fenced_at: AwareDatetime
+    source_ready_at: AwareDatetime
+    eligible_after: AwareDatetime
+    finished_at: AwareDatetime | None
+    available_at: AwareDatetime
+    state: Literal["pending", "leased", "done", "failed"]
+    phase: int = Field(ge=0, le=9)
+    attempts: int = Field(ge=0, le=10)
+    error_code: Literal["evaluation_failed", "lease_attempts_exhausted"] | None
+    counts: RetentionCounts

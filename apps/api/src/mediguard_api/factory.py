@@ -32,6 +32,7 @@ from mediguard_api.investigations.router import router as investigations_router
 from mediguard_api.investigations.workflow_router import router as workflow_router
 from mediguard_api.monitoring.router import router as monitoring_router
 from mediguard_api.openapi import mark_client_operations
+from mediguard_api.retention.router import router as retention_router
 from mediguard_api.saved_filters.router import router as saved_filters_router
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sensors.router import router as sensors_router
@@ -159,6 +160,7 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         monitoring_router,
         audit_router,
         workspace_router,
+        retention_router,
     ):
         mark_client_operations(router)
         api.include_router(router)

@@ -235,15 +235,40 @@ override. No-op preserves version and provenance; stale/concurrent changes retur
 409. Mutation and minimized `settings.updated` audit commit together. Responses
 are no-store; reads share the120/user,600/tenant budget and writes30/admin/minute.
 SQL/lock deadlines and authorization use existing tenant/session rules. Immutable
-boundary facts report current readiness; no endpoint edits secrets, runtime
-configuration, external AI enablement, sources, retention or feature switches.
-Their retained implementations and original review gates remain required.
+boundary facts report current readiness. Settings update accepts only workspace
+label and version. The separate administrator retention routes are described below.
+Other runtime configuration and enablement gates remain in effect.
 
 [Settings UI/shared header](61-workspace-settings-ui.md) consumes these contracts
 without changing the API. Tenant/scope/provenance validation precedes caching;
 approval binds a fresh version and exact acknowledgement plus both readbacks.
 Unconfirmed writes never retry. All-role header caches contain minimal context
 only, with no administrator approval metadata. Actual acceptance is in state.
+
+## Completed synthetic source retention
+
+[Checkpoint122](122-retention-admin-api-and-scheduling.md) implements the following tenant administrator
+operations on the isolated branch. All responses use the standard no-store
+browser boundary and minimized error envelope.
+
+| Method and path | Contract |
+|---|---|
+| GET /api/v1/retention-policy | Current approval or version 0 with a null period and approval details |
+| PATCH /api/v1/retention-policy | Expected version, explicit 1 to 3650 days or null, reviewed rationale |
+| GET /api/v1/retention-candidates | Up to 100 tenant sources, UUID keyset cursor, completion time and associated run ID |
+| GET /api/v1/retention-candidates/{source_id} | Current eligibility reason, policy version and available completion and age evidence |
+| POST /api/v1/retention-runs | Approved source intent with an operation UUID and the reviewed policy version |
+| GET /api/v1/retention-runs/{run_id} | Scoped run phase, status, version, timestamps and observed deletion counters |
+| POST /api/v1/retention-runs/{run_id}/retry | Explicit retry of a failed run with the current exact version |
+
+Reads share the investigation budget of 120 per user and 600 per tenant per
+minute. Mutations share the 30 per administrator per minute budget and require
+Origin and CSRF checks. Mutation bodies have a 4096-byte cap. Versioned run
+recovery and bigint counters use canonical decimal strings. The worker keeps
+lease credentials internal. Workspace context reports the policy state without
+administrator approval details. A configured period allows explicit review.
+The worker advances only an approved run. Later retention domains and
+developer rollout remain open.
 
 ## Optional AI
 

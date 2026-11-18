@@ -3,7 +3,6 @@
 import hmac
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import select
@@ -22,6 +21,7 @@ from mediguard_api.detection.worker import definition
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
+from mediguard_api.retention.schemas import EligibilityReason
 from mediguard_api.sources.completion import facts_digest
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.tenancy.repository import TenantScope
@@ -31,15 +31,7 @@ from mediguard_api.tenancy.repository import TenantScope
 class SourceEligibility:
     source_session_id: UUID
     policy_version: int
-    reason: Literal[
-        "eligible",
-        "disabled",
-        "source_incomplete",
-        "work_incomplete",
-        "evidence_pinned",
-        "already_expired",
-        "too_recent",
-    ]
+    reason: EligibilityReason
     completion_id: UUID | None = None
     source_ready_at: datetime | None = None
     eligible_after: datetime | None = None

@@ -41,7 +41,9 @@ class BoundaryFacts(WorkspaceView):
     source_registration: Literal["reviewed_fixtures_only"] = "reviewed_fixtures_only"
     dns_sni: Literal["unavailable_pending_boundary_review"] = "unavailable_pending_boundary_review"
     theme: Literal["light"] = "light"
-    retention: Literal["not_configured"] = "not_configured"
+    retention: Literal[
+        "not_configured", "source_retention_disabled", "source_retention_enabled"
+    ] = "not_configured"
 
 
 class WorkspaceContext(WorkspaceView):

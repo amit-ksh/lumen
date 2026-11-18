@@ -114,11 +114,26 @@ def advance_version(row: RetentionRun) -> None:
     row.version += 1
 
 
-def _lock(session: Session, scope: TenantScope) -> None:
+def _set_timeouts(session: Session) -> None:
     session.execute(text("SET LOCAL statement_timeout = '3s'"))
     session.execute(text("SET LOCAL lock_timeout = '1s'"))
     session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+
+
+def _lock(session: Session, scope: TenantScope) -> None:
+    _set_timeouts(session)
     lock_tenant(session, scope, write=True)
+
+
+def _due(scope: TenantScope, now: datetime) -> ColumnElement[bool]:
+    return (
+        (RetentionRun.tenant_id == scope.tenant_id)
+        & (RetentionRun.fenced_at <= now)
+        & or_(
+            (RetentionRun.state == "pending") & (RetentionRun.available_at <= now),
+            (RetentionRun.state == "leased") & (RetentionRun.lease_until <= now),
+        )
+    )
 
 
 def _failure_audit(session: Session, scope: TenantScope, row: RetentionRun) -> None:
@@ -141,18 +156,17 @@ def claim(
     engine: Engine, scope: TenantScope, clock: Callable[[], datetime]
 ) -> PurgeLease | Literal["attempts_exhausted"] | None:
     with transaction(engine) as session:
-        _lock(session, scope)
+        _set_timeouts(session)
+        # Idle tenants need no writer lock. Recheck after acquiring the lock.
+        if not session.scalar(
+            select(select(RetentionRun.id).where(_due(scope, server_time(clock()))).exists())
+        ):
+            return None
+        lock_tenant(session, scope, write=True)
         now = server_time(clock())
         row = session.scalar(
             select(RetentionRun)
-            .where(
-                RetentionRun.tenant_id == scope.tenant_id,
-                RetentionRun.fenced_at <= now,
-                or_(
-                    (RetentionRun.state == "pending") & (RetentionRun.available_at <= now),
-                    (RetentionRun.state == "leased") & (RetentionRun.lease_until <= now),
-                ),
-            )
+            .where(_due(scope, now))
             .order_by(RetentionRun.available_at, RetentionRun.fenced_at, RetentionRun.id)
             .limit(1)
             .with_for_update(skip_locked=True)
