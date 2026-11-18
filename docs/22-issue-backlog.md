@@ -647,3 +647,9 @@ failure tests and the [application-source proposal](mg084-application-export-pla
 Exact valid fixture replay is verified; general application-data export approval,
 transaction/revocation/completion-audit contract and native acceptance remain.
 MG-111/R-033 image findings and all retained issue commitments remain open.
+
+MG-066/NFR-011: [MG-066-D1](mg066-retention-plan.md) defines the full lifecycle and
+first source-expiry vertical slice after actual FK/consumer review in
+[checkpoint 115](115-retention-plan-and-native-qualification.md). This is a plan,
+not configured retention or deletion acceptance. Existing gate session92270 must
+finish before another complete native run. All later entity classes remain.

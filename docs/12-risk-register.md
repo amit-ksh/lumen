@@ -709,3 +709,13 @@ comparisons pass, but no isolated image is built/promoted. Reports are not proof
 of actual Elastic runtime breakage or a not-affected disposition. Retain every
 finding and require coherent supported source/dependency/consumer validation.
 No module is removed, no scanner/ABI failure suppressed and no exception added.
+
+### R-014 retention design, no deletion assurance yet
+
+[MG-066-D1](mg066-retention-plan.md) identifies the actual event/receipt/task/
+evidence references and replay-resurrection hazards. Explicit source expiry,
+server clocks including terminal work, evidence pins, bounded transactional
+cleanup and verified residual counts are required. Resolved incidents still pin
+evidence. Audit epochs, other entity classes and backup/external-copy lifecycles
+remain full commitments. No cleanup is implemented or enabled by this plan;
+R-014 and replay/history/integrity risks remain open pending actual acceptance.

@@ -1,5 +1,14 @@
 # Traceability Matrix
 
+[Checkpoint 115](115-retention-plan-and-native-qualification.md) records the
+[retention implementation plan](mg066-retention-plan.md): actual 51-table/131-FK
+source review, expiry/replay fencing, evidence pins, server clocks, bounded work
+and the complete entity lifecycle. Retention is not implemented or enabled.
+A mandatory full PostgreSQL/API gate is running from bc6c094 in existing owned
+test schemas; its exact session and evidence paths are in the checkpoint. Do not
+restart a live gate or claim a pass from the earlier non-PostgreSQL result.
+All image, external-disclosure and full retained acceptance gates remain open.
+
 [Checkpoint 114](114-siem-cli-disclosure-boundary.md) fixes rejected CLI argument
 value disclosure using strict standard-library parsing and fixed error output.
 The independent 0e84539 proposal/boundary increment is integrated without enabling

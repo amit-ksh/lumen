@@ -355,6 +355,7 @@ docs/111-synthetic-siem-sender-integration.md
 docs/112-local-siem-receiver.md
 docs/113-siem-guava-remediation-candidate.md
 docs/114-siem-cli-disclosure-boundary.md
+docs/115-retention-plan-and-native-qualification.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
@@ -487,6 +488,7 @@ docs/adr/ADR-0041-local-network-metadata-adapters.md
 docs/adr/ADR-0042-evidence-grounded-assistance.md
 docs/adr/ADR-0044-assistance-authorization-phases.md
 docs/implementation-state.md
+docs/mg066-retention-plan.md
 docs/mg084-application-export-plan.md
 docs/mg084-local-elasticsearch.md
 docs/parallel/mg-083-adapter.md

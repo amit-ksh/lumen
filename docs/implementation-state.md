@@ -1,6 +1,31 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint 114: strict fixture CLI and integrated disclosure boundaries
+## Current checkpoint 115: retention design and live mandatory native gate
+
+Base bc6c094. [Checkpoint 115](115-retention-plan-and-native-qualification.md) and
+[MG-066-D1](mg066-retention-plan.md) record actual 51-table/131-FK review and the
+first coherent source-retention slice, with complete later entity commitments.
+No source/schema/dependency/private setting change; retention stays unconfigured.
+Source expiry must fence replay, preserve pinned evidence, include terminal-work
+server clocks, bound deletion, audit observed results and update all consumers.
+A plan is not NFR-011 acceptance; no data is deleted or implicit policy enabled.
+Final inventory742/links608/protected8/Zeek patches3 verify. Nine changed files
+have zero secret findings; three private hashes and the user stash are unchanged.
+
+LIVE exec session92270 runs exact full --require-postgres -m "not capacity" gate
+from bc6c094 against the existing isolated test DB and owned random schemas.
+Initial doctor passes. Last actual poll confirms92270 still live. Use write_stdin
+on92270; do not restart based on silence or
+observation timeout. Controller writes artifacts/checkpoint115-native.{json,log}
+and checkpoint115-native.xml on terminal completion. Capacity/browser not included.
+Read actual status/results before the next change; no current full-gate pass is
+claimed. Prior1040 non-PostgreSQL passes are not this native acceptance.
+
+Next finish that same gate, fix any actual failure, implement MG-066-D1 with all
+consumers/owned-data acceptance, and preserve MG-111/075/084 and every full retained
+feature/release requirement. Existing image failures and egress gates stay open.
+
+## Prior checkpoint 114: strict fixture CLI and integrated disclosure boundaries
 
 Base b230bcb. Read [checkpoint 114](114-siem-cli-disclosure-boundary.md) and the
 [application export proposal](mg084-application-export-plan.md). Reviewed independent
