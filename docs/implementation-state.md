@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint131 - Browser-session receipt recovery
+## Current checkpoint132 - Schema0023 cutover rehearsal
+
+[Checkpoint132](132-schema0023-cutover-rehearsal.md) restored the developer synthetic database in a disposable clone. All 54 tables, 537 rows and 198 historical indexes matched. Schema0023 passed additive upgrade, exact pre-approval rollback, default-disabled policy, API and worker readiness, all-role access, receipt replay and guarded post-approval rollback. The clone was removed and all 13 shared developer readiness checks passed.
+
+Next MG-066: integrate the developer testing guide, validate a fresh quiesced backup, promote schema0023 and verify the live Settings workflow with cleanup disabled. Later retention classes, MG-067/103 managed recovery and broader release gates remain open.
+
+## Prior checkpoint131 - Browser-session receipt recovery
 
 [Checkpoint131](131-browser-session-receipt-recovery.md) adds exact receipt, policy and audit coverage to the offline checker and portable version 2 record. A legacy record qualifies only with the complete captured audit and no session receipts. All 44 native regression cases and the API build passed. Two PostgreSQL WAL rehearsals accepted the exact recovered receipt with the reference offline and rejected older and altered candidates.
 

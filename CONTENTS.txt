@@ -393,6 +393,7 @@ docs/128-retention-wal-recovery.md
 docs/129-browser-session-retention.md
 docs/130-browser-session-retention-settings.md
 docs/131-browser-session-receipt-recovery.md
+docs/132-schema0023-cutover-rehearsal.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md

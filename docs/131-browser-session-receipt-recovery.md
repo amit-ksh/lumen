@@ -50,4 +50,4 @@ The shared API and dashboard each returned HTTP 200.
 
 ## Next
 
-Rehearse coordinated deployment of schema0023 and the Settings workspace, then promote it to the shared developer demo when its isolated cutover checks pass. MG-066's other entity classes, managed archive custody under MG-067/103, and broader integration and release gates remain open.
+[Checkpoint132](132-schema0023-cutover-rehearsal.md) rehearsed the schema0023 cutover in an exact developer clone. Coordinated promotion to the shared demo is next. MG-066's other entity classes, managed archive custody under MG-067/103, and broader integration and release gates remain open.
