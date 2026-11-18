@@ -380,6 +380,7 @@ docs/121-bounded-retention-purge.md
 docs/122-retention-admin-api-and-scheduling.md
 docs/123-retention-settings.md
 docs/124-source-retention-deployment-rehearsal.md
+docs/125-source-retention-local-promotion.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md

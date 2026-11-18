@@ -1,5 +1,10 @@
 # 12 — Risk Register
 
+[Checkpoint125](125-source-retention-local-promotion.md) promotes the verified source-retention workflow
+to the local developer app on schema0022. Its exact protected backup, historical
+row and index preservation, disabled default, live authority and readiness
+are verified. Later retention policies and full release gates remain open.
+
 [Checkpoint124](124-source-retention-deployment-rehearsal.md) verifies the isolated source-retention schema
 cutover and recovery of an approved partial purge. A post-approval backup
 preserves the expiry fence, and the worker finishes the same run after

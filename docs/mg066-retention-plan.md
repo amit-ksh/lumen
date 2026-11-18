@@ -1,8 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
-Status: source retention API, worker and Settings workflow implemented in the
-development branch. Isolated deployment rehearsal passes. Developer promotion
-and later classes remain open.
+Status: completed-source retention is available in the local developer app.
+Policy is unconfigured. Older-backup reconciliation and later classes remain open.
 Date: 2026-11-18. Source baseline bc6c094. Priority P1.
 Requirements: NFR-011; FR-006/007/014/018/019; NFR-003/004/006/009/012.
 Dependencies: existing source completion, deterministic worker finalization,
@@ -237,7 +236,7 @@ outcome, keyboard/mobile, denied/stale/pinned/failure states and no content leak
 
 ## Operational and remaining gates
 
-The running developer deployment remains on its accepted schema with retention unconfigured.
+The developer deployment runs schema0022 with retention unconfigured.
 Actual developer purge requires a deliberate configured policy and an explicit
 operator action with reviewed impact, and any destructive operation outside the
 authorized synthetic test scope needs its existing approval. No real traffic,
@@ -302,3 +301,7 @@ rollback, exact restored rows and an active run that finishes with the
 original replay fence. An archive captured before approval still needs
 reconciliation before access or replay after restore.
 [Checkpoint124](124-source-retention-deployment-rehearsal.md)
+
+Checkpoint125 promotes the rehearsed source, API, worker and Settings to
+the local developer application. The cutover preserves the existing synthetic
+records and leaves source retention disabled. [Checkpoint125](125-source-retention-local-promotion.md)

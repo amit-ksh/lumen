@@ -1,6 +1,23 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint124 - Source retention deployment rehearsal
+## Current checkpoint125 - Source retention on the local developer app
+
+The developer checkout at D:/personal/apps/mediguard is ready on schema0022.
+Read [checkpoint125](125-source-retention-local-promotion.md), [ADR-0045](adr/ADR-0045-source-retention-state.md)
+and [MG-066-D1](mg066-retention-plan.md). The exact 52-table encrypted backup
+restores successfully and the additive upgrade preserves prior application
+records and indexes. Local API8000, dashboard3001 and worker are ready.
+
+Administrator Settings opens the retention review with version 0 and a
+null period. A viewer receives HTTP403. Live keyboard and Axe checks pass.
+The development work now uses the integrated main baseline. Private files,
+original Docker services and the stash are preserved. The first-render
+timeout and recovery are recorded under artifacts/checkpoint125-*.
+
+Next MG-066: carry forward older-backup reconciliation and the later entity
+lifecycle policies. MG-075/084/099/107/109/111 and full release gates remain open.
+
+## Prior checkpoint124 - Source retention deployment rehearsal
 
 Continue on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit 49b6ebd1d5970007af5d5047eed126baf54089d2.

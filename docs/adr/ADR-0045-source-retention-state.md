@@ -1,6 +1,6 @@
 # ADR-0045: Source retention state and disabled rollout
 
-- Status: Accepted isolated source retention implementation through administrator Settings. Rollout disabled.
+- Status: Accepted local source retention implementation. Tenant policy defaults to disabled.
 - Date: 2026-11-18
 - Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012
 - Extends: ADR-0009/0012/0022/0025/0035/0036
@@ -160,12 +160,13 @@ source runs; preserve replay parents; pass empty/prior upgrades without model
 drift; and refuse populated/concurrent rollback without data loss. Closed input
 contracts must reject caller scope, authority, clocks and malformed periods.
 
-Isolated UI and browser acceptance is recorded. Coordinated source-retention
-rehearsal and broader release testing remain required before rollout.
+Isolated UI, cutover and restore acceptance is recorded. The local
+developer deployment leaves retention disabled. [Checkpoint125](../125-source-retention-local-promotion.md)
+Broader release testing remains required.
 All later entity classes, audit epochs/anchors, backup and external-copy policies
 in MG-066-D1 remain required. Synthetic-only/agentless/no-payload and human-
 investigation boundaries stay unchanged. No provider or external disclosure.
 
 [Checkpoint116](../116-retention-storage-foundation.md) records actual native,
 static and package evidence, preserved initial failure and all pending consumers.
-The current main application is not migrated or enabled by this branch checkpoint.
+The initial storage checkpoint left the developer app on its prior schema.

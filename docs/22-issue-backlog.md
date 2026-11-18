@@ -1,5 +1,10 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint125](125-source-retention-local-promotion.md) promotes the verified source-retention workflow
+to the local developer app on schema0022. Its exact protected backup, historical
+row and index preservation, disabled default, live authority and readiness
+are verified. Later retention policies and full release gates remain open.
+
 [Checkpoint123](123-retention-settings.md) adds the light Hugeicons administrator workflow for
 reviewing source policy and eligibility, approving expiry and resuming a
 failed run. Isolated deployment rehearsal and all later retention classes
