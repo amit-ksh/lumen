@@ -5,7 +5,7 @@ import secrets
 from dataclasses import dataclass
 from importlib.resources import files
 from typing import cast
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -14,8 +14,10 @@ from mediguard_api.auth.dependencies import AuthRuntime
 from mediguard_api.auth.models import Role
 from mediguard_api.auth.service import provision_user
 from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import TENANT_ID, SeedBundle
+from mediguard_api.demo.bundle import TENANT_ID, TENANT_SLUG, SeedBundle
 from mediguard_api.detection.__main__ import run_batch
+from mediguard_api.retention import purge
+from mediguard_api.retention.models import RetentionRun
 from mediguard_api.tenancy.repository import TenantScope
 from mediguard_contracts.fixture_catalog import MAX_FIXTURE_BYTES, reviewed_input
 from pydantic import SecretStr
@@ -36,10 +38,10 @@ class ScenarioPreparation:
     completed_sources: int
     worker_actions: int
     authorities: dict[str, BrowserAuthority]
+    retention_sources: tuple[str, ...]
 
 
-def prepare(app: FastAPI, engine: Engine, bundle: SeedBundle) -> ScenarioPreparation:
-    """Actual machine API admission/replay/completion and actual fenced rule work."""
+def _owned_runtime(app: FastAPI, engine: Engine) -> AuthRuntime:
     target = engine.url
     runtime = cast(AuthRuntime, app.state.auth)
     now = runtime.clock()
@@ -62,10 +64,22 @@ def prepare(app: FastAPI, engine: Engine, bundle: SeedBundle) -> ScenarioPrepara
             r"mg_(?:app_e2e|test)_[a-f0-9]{32}", schema
         ):
             raise ValueError("owned_application_schema_required")
+    return runtime
+
+
+def prepare(
+    app: FastAPI, engine: Engine, bundle: SeedBundle, *, retention: bool = False
+) -> ScenarioPreparation:
+    """Actual machine API admission/replay/completion and actual fenced rule work."""
+    runtime = _owned_runtime(app, engine)
     events = replayed = completions = 0
+    retention_sources: list[str] = []
+    scenarios: tuple[str, ...] = ("failures", "peer-edges")
+    if retention:
+        scenarios += ("normal",) * 4
     with TestClient(app, base_url="http://127.0.0.1") as client:
         headers = {"Authorization": "Bearer " + bundle.sensor_token.get_secret_value()}
-        for name in ("failures", "peer-edges"):
+        for name in scenarios:
             descriptor, reviewed = reviewed_input("metadata-v1-" + name)
             resource = files("mediguard_contracts").joinpath(
                 "fixtures", "metadata-v1", name + ".jsonl"
@@ -78,6 +92,7 @@ def prepare(app: FastAPI, engine: Engine, bundle: SeedBundle) -> ScenarioPrepara
                 {"stable_record_key": key, "zeek_json": raw.decode("utf-8")}
                 for (key, _), raw in zip(reviewed, content.splitlines(), strict=True)
             ]
+            source_options = {"simulation_run_id": str(uuid4())} if name == "normal" else {}
             registered = client.post(
                 "/api/v1/sensor/source-sessions",
                 headers=headers,
@@ -86,11 +101,14 @@ def prepare(app: FastAPI, engine: Engine, bundle: SeedBundle) -> ScenarioPrepara
                     "fixture_id": descriptor.fixture_id,
                     "manifest_sha256": descriptor.manifest_sha256,
                     "content_sha256": descriptor.content_sha256,
+                    **source_options,
                 },
             )
             if registered.status_code != 200:
                 raise ValueError("application_scenario_registration_failed")
             identifier = registered.json()["source"]["id"]
+            if name == "normal":
+                retention_sources.append(identifier)
             for repetition in range(2):
                 response = client.post(
                     "/api/v1/ingest/zeek/connections",
@@ -147,4 +165,68 @@ def prepare(app: FastAPI, engine: Engine, bundle: SeedBundle) -> ScenarioPrepara
                 request_id=uuid4(),
             )
             authorities[project] = authority
-    return ScenarioPreparation(events, replayed, completions, result.actions, authorities)
+    return ScenarioPreparation(
+        events, replayed, completions, result.actions, authorities, tuple(retention_sources)
+    )
+
+
+def prepare_retention(
+    app: FastAPI, engine: Engine, bundle: SeedBundle, scenario: ScenarioPreparation
+) -> dict[str, dict[str, str]]:
+    """Prepare exact failed runs in the already-validated owned browser schema."""
+    if len(scenario.retention_sources) != 4:
+        raise ValueError("owned_retention_sources_required")
+    scope = TenantScope(TENANT_ID)
+    runtime = _owned_runtime(app, engine)
+    origin = runtime.settings.web_origin
+    if origin != "http://127.0.0.1:3100":
+        raise ValueError("owned_retention_origin_required")
+    cases: dict[str, dict[str, str]] = {}
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        login = client.post(
+            "/api/v1/auth/login",
+            headers={"Origin": origin},
+            json={
+                "tenant_slug": TENANT_SLUG,
+                "username": "admin",
+                "password": bundle.passwords[Role.ADMIN].get_secret_value(),
+            },
+        )
+        if login.status_code != 200:
+            raise ValueError("owned_retention_signin_failed")
+        headers = {"Origin": origin, "X-CSRF-Token": login.json()["csrf_token"]}
+        policy = client.patch(
+            "/api/v1/retention-policy",
+            headers=headers,
+            json={
+                "version": 0,
+                "completed_source_days": 1,
+                "rationale": "Synthetic browser retention fixture setup",
+            },
+        )
+        if policy.status_code != 200 or policy.json()["version"] != 1:
+            raise ValueError("owned_retention_policy_failed")
+        identifiers = iter(scenario.retention_sources)
+        for project in ("desktop", "mobile"):
+            available, failed = next(identifiers), next(identifiers)
+            run_id = uuid4()
+            initiated = client.post(
+                "/api/v1/retention-runs",
+                headers=headers,
+                json={
+                    "operation_id": str(run_id),
+                    "source_session_id": failed,
+                    "policy_version": 1,
+                },
+            )
+            if initiated.status_code != 200:
+                raise ValueError("owned_retention_approval_failed")
+            with transaction(engine) as session:
+                row = session.get(RetentionRun, (scope.tenant_id, run_id))
+                if row is None or row.source_session_id != UUID(failed):
+                    raise ValueError("owned_retention_run_required")
+                row.attempts = purge.ATTEMPT_LIMIT
+            if purge.run_one(engine, scope, runtime.clock) != "attempts_exhausted":
+                raise ValueError("owned_retention_failure_required")
+            cases[project] = {"eligible": available, "failed": failed, "run": str(run_id)}
+    return cases

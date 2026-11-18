@@ -1,7 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
-Status: source retention API and worker implemented in the development branch.
-Settings acceptance and later lifecycle classes remain open.
+Status: source retention API, worker and Settings workflow implemented in the
+development branch. Coordinated deployment rehearsal and later classes remain open.
 Date: 2026-11-18. Source baseline bc6c094. Priority P1.
 Requirements: NFR-011; FR-006/007/014/018/019; NFR-003/004/006/009/012.
 Dependencies: existing source completion, deterministic worker finalization,
@@ -288,3 +288,10 @@ worker shares its action budget across the four detection queues and retention.
 The settings UI and affected desktop/mobile/accessibility acceptance are next.
 The developer runtime keeps the accepted schema and data. All later lifecycle
 classes remain required. [Checkpoint122](122-retention-admin-api-and-scheduling.md)
+
+Checkpoint123 implements administrator Settings using the generated contracts,
+review dialogs, separate policy and run approvals, source eligibility reasons,
+and exact run reads after uncertain outcomes. Desktop and mobile acceptance
+includes real source expiry and version-checked retry in the disposable lab.
+The developer deployment still uses its accepted schema. The deployment
+rehearsal and every later lifecycle class are next. [Checkpoint123](123-retention-settings.md)

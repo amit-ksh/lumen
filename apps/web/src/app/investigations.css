@@ -528,3 +528,36 @@
   display: flex;
   white-space: normal;
 }
+
+.retention-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.retention-heading > svg {
+  color: var(--green);
+}
+
+.retention-sources {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+}
+
+.retention-sources li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.retention-sources li > div {
+  display: grid;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  gap: 4px;
+}

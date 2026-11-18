@@ -96,10 +96,11 @@ export function useConfigurationFlow<T, R>(
   gate: ConfigurationGate,
   send: (intent: T) => Promise<R>,
   saved: (result: R) => void,
+  initial?: T,
 ) {
   const { session, state } = useSession();
   const epoch = state.epoch;
-  const [intent, setIntent] = useState<T>();
+  const [intent, setIntent] = useState<T | undefined>(initial);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<unknown>();
   const [validation, setValidation] = useState<string>();
@@ -166,7 +167,7 @@ export function ConfigurationConsent({
   pending: boolean;
   error: unknown;
   label: string;
-  edit: () => void;
+  edit?: () => void;
   gate: ConfigurationGate;
   approvalLabel?: string;
 }) {
@@ -188,14 +189,16 @@ export function ConfigurationConsent({
         </button>
         {!error && (
           <>
-            <button
-              type="button"
-              className="button secondary"
-              disabled={pending}
-              onClick={edit}
-            >
-              Edit draft
-            </button>
+            {edit && (
+              <button
+                type="button"
+                className="button secondary"
+                disabled={pending}
+                onClick={edit}
+              >
+                Edit draft
+              </button>
+            )}
             <button className="button" disabled={pending}>
               {pending ? "Saving…" : label}
             </button>

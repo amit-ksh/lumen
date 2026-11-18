@@ -1,0 +1,258 @@
+import { readFileSync } from "node:fs";
+import AxeBuilder from "@axe-core/playwright";
+import { actorFor, openSignIn, test, expect, type Page } from "./fixture";
+
+type Scenario = { eligible: string; failed: string; run: string };
+const accounts = JSON.parse(
+  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+) as { workspace: string; retention_cases: Record<string, Scenario> };
+
+const policyPath = "/api/v1/retention-policy";
+const runPath = "/api/v1/retention-runs";
+
+async function signIn(page: Page, role: "admin" | "viewer" = "admin") {
+  const actor = await actorFor(page, role);
+  await openSignIn(page);
+  await page.getByLabel("Workspace", { exact: true }).fill(accounts.workspace);
+  await page.getByLabel("Username", { exact: true }).fill(actor.username);
+  await page.getByLabel("Password", { exact: true }).fill(actor.password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Overview", exact: true }),
+  ).toBeVisible();
+}
+async function settings(page: Page) {
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Settings", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Settings", exact: true }),
+  ).toBeVisible();
+}
+async function accessible(page: Page) {
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+}
+
+test("retention settings and browser API require administrator authority", async ({
+  page,
+}) => {
+  await signIn(page, "viewer");
+  await expect(
+    page.getByRole("button", { name: "Settings", exact: true }),
+  ).toHaveCount(0);
+  expect((await page.request.get(policyPath)).status()).toBe(403);
+  expect(
+    (await page.request.get("/api/v1/retention-candidates")).status(),
+  ).toBe(403);
+});
+
+test("retention policy review binds approval and handles a competing change", async ({
+  page,
+  authority,
+}) => {
+  await signIn(page);
+  await settings(page);
+  const edit = page.getByRole("button", {
+    name: "Edit retention policy",
+    exact: true,
+  });
+  const dialog = page.getByRole("dialog", {
+    name: "Edit retention policy",
+    exact: true,
+  });
+
+  async function draft(days: number) {
+    await edit.click();
+    await dialog.getByLabel("Enable completed-source retention").check();
+    await dialog.getByLabel("Retention period in days").fill(String(days));
+    await dialog
+      .getByLabel("Approval rationale")
+      .fill("Fictional reviewed retention period");
+    await dialog
+      .getByRole("button", { name: "Review policy change", exact: true })
+      .click();
+    await expect(
+      dialog.getByRole("heading", { name: "Review policy change" }),
+    ).toBeFocused();
+  }
+  async function approve() {
+    await dialog.getByLabel("I approve this retention policy.").check();
+    await dialog
+      .getByRole("button", { name: "Approve retention policy", exact: true })
+      .click();
+  }
+  const before = await (await page.request.get(policyPath)).json();
+  const proposed = before.completed_source_days === 1 ? 2 : 1;
+  await draft(proposed);
+  await accessible(page);
+  const competing = await authority.client.patch(policyPath, {
+    headers: {
+      Origin: "http://127.0.0.1:3100",
+      "X-CSRF-Token": authority.csrf,
+    },
+    data: {
+      version: before.version,
+      completed_source_days: proposed,
+      rationale: "Fictional competing approval",
+    },
+  });
+  expect(competing.status()).toBe(200);
+  await approve();
+  await expect(dialog.getByText("The change was not accepted.")).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "Refresh and review", exact: true })
+    .click();
+  await expect(dialog).toHaveCount(0);
+  await draft(proposed === 1 ? 2 : 1);
+  await approve();
+  await expect(
+    page.getByText(
+      "Retention policy confirmed at version " + (before.version + 2) + ".",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Completed-source retention enabled", { exact: true }),
+  ).toBeVisible();
+});
+
+test("source approval reconciles the original reference after a lost response", async ({
+  page,
+}, info) => {
+  const lab = accounts.retention_cases[info.project.name];
+  test.skip(!lab, "Use the owned --retention-scenarios lab for live cleanup.");
+  await signIn(page);
+  await settings(page);
+  const sources = page.getByRole("region", { name: "Synthetic source review" });
+  await sources
+    .getByRole("button", { name: /Review source metadata-v1-failures/ })
+    .click();
+  await expect(
+    sources.getByText("Retained evidence protects this source"),
+  ).toBeVisible();
+  await expect(
+    sources.getByRole("button", { name: "Review source cleanup" }),
+  ).toHaveCount(0);
+  await sources
+    .getByRole("button", {
+      name: "Review source metadata-v1-normal " + lab.eligible,
+      exact: true,
+    })
+    .click();
+  await expect(
+    sources.getByRole("heading", { name: "Source eligibility" }),
+  ).toBeFocused();
+  await sources
+    .getByRole("button", { name: "Review source cleanup", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Approve source cleanup" });
+  await expect(dialog.getByText(lab.eligible, { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByText(/immediately and permanently expires/),
+  ).toBeVisible();
+  let posts = 0;
+  let originalId = "";
+  await page.route("**" + runPath, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    posts += 1;
+    originalId = route.request().postDataJSON().operation_id;
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    await route.abort("failed");
+  });
+  await dialog
+    .getByRole("button", { name: "Approve cleanup", exact: true })
+    .click();
+  expect(posts).toBe(0);
+  await dialog
+    .getByLabel("I approve permanent expiry and cleanup for this source.")
+    .check();
+  await dialog
+    .getByRole("button", { name: "Approve cleanup", exact: true })
+    .click();
+  await expect(
+    dialog.getByText("The response was not confirmed."),
+  ).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "Refresh and review", exact: true })
+    .click();
+  await expect(
+    sources.getByText("Awaiting worker", { exact: true }),
+  ).toBeVisible();
+  await expect(sources.getByText(originalId, { exact: true })).toBeVisible();
+  await expect(sources.getByText("0 of 9", { exact: true })).toBeVisible();
+  await expect(
+    sources.getByText("Rows removed", { exact: true }),
+  ).toBeVisible();
+  expect(posts).toBe(1);
+  const observed = await page.request.get(
+    "/api/v1/retention-candidates/" + lab.eligible,
+  );
+  expect((await observed.json()).reason).toBe("already_expired");
+  await accessible(page);
+});
+
+test("failed source retry verifies the version and preserves the prior expiry", async ({
+  page,
+}, info) => {
+  const lab = accounts.retention_cases[info.project.name];
+  test.skip(!lab, "Use the owned --retention-scenarios lab for live retry.");
+  await signIn(page);
+  await settings(page);
+  const sources = page.getByRole("region", { name: "Synthetic source review" });
+  await sources
+    .getByRole("button", {
+      name: "View retention run for metadata-v1-normal " + lab.failed,
+      exact: true,
+    })
+    .click();
+  await expect(
+    sources.getByText("The worker reached its attempt limit.", {
+      exact: false,
+    }),
+  ).toBeVisible();
+  const before = await (await page.request.get(runPath + "/" + lab.run)).json();
+  await sources
+    .getByRole("button", { name: "Review retry", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", {
+    name: "Retry source cleanup",
+    exact: true,
+  });
+  await expect(dialog.getByText(lab.run, { exact: true })).toBeVisible();
+  await dialog.getByLabel("I approve retrying this failed run.").check();
+  const accepted = page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === runPath + "/" + lab.run + "/retry",
+  );
+  await dialog
+    .getByRole("button", { name: "Retry cleanup", exact: true })
+    .click();
+  const response = await accepted;
+  expect(response.status()).toBe(200);
+  const after = await response.json();
+  expect(response.request().postDataJSON()).toEqual({
+    expected_version: before.version,
+  });
+  expect(after.fenced_at).toBe(before.fenced_at);
+  expect(after.counts).toEqual(before.counts);
+  await expect(
+    sources.getByText("Awaiting worker", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    sources.getByRole("button", { name: "Review retry", exact: true }),
+  ).toHaveCount(0);
+  await sources
+    .getByRole("button", { name: "Return to sources", exact: true })
+    .click();
+  await expect(
+    sources.getByRole("heading", { name: "Synthetic sources", exact: true }),
+  ).toBeFocused();
+});

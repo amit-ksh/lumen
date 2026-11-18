@@ -1,6 +1,28 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint122 - Source retention administrator API and scheduling
+## Current checkpoint123 - Source retention Settings
+
+Continue on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+Read [checkpoint123](123-retention-settings.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md). The light Hugeicons workflow supports
+policy review, bounded source choice, exact eligibility, explicit expiry,
+current run status and reviewed retry. An unconfirmed approval can be
+reconciled by the original run ID.
+
+8 retention and 20 existing Settings journeys pass across desktop
+and mobile in disposable schemas. 33 affected native and 342 client cases
+pass, with Python and TypeScript checks, generated contracts, production
+build and source scan. The developer API was restored and all 13 doctor
+checks pass on the accepted schema. Proof is under artifacts/checkpoint123-*.
+
+Next MG-066: rehearse the coordinated release on an isolated copy with
+migration, rollback and restore, replay and active worker acceptance.
+Later MG-066 classes, external MG-075/084 enablement, MG-099/107/109/111
+and full release gates remain open.
+
+## Prior checkpoint122 - Source retention administrator API and scheduling
 
 Continue on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.

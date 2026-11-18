@@ -1,6 +1,6 @@
 # ADR-0045: Source retention state and disabled rollout
 
-- Status: Accepted isolated source retention implementation through admin API and worker. Rollout disabled.
+- Status: Accepted isolated source retention implementation through administrator Settings. Rollout disabled.
 - Date: 2026-11-18
 - Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012
 - Extends: ADR-0009/0012/0022/0025/0035/0036
@@ -141,6 +141,17 @@ approved runs are included in the worker summary. Workspace context discloses
 only the source-retention policy state, with approval details kept on the
 administrator API. [Checkpoint122](../122-retention-admin-api-and-scheduling.md)
 
+## Administrator Settings
+
+The browser validates tenant, source, completion, policy and run identity when
+opening a review or acknowledging a write. A reviewed policy change and a
+single-source cleanup are independent approvals. The latter records a unique
+request UUID and explains the irreversible fence before consent. A missing
+acknowledgement leaves the proposed run ID available for a targeted read.
+After an uncertain or rejected operation, the browser requests current records.
+Any later write requires a fresh review. Counters and run revisions remain as
+decimal strings. [Checkpoint123](../123-retention-settings.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
@@ -149,8 +160,8 @@ source runs; preserve replay parents; pass empty/prior upgrades without model
 drift; and refuse populated/concurrent rollback without data loss. Closed input
 contracts must reject caller scope, authority, clocks and malformed periods.
 
-Light Hugeicons UI, browser/mobile/accessibility and coordinated source-retention
-acceptance remain required before rollout. Broader release testing remains open.
+Isolated UI and browser acceptance is recorded. Coordinated source-retention
+rehearsal and broader release testing remain required before rollout.
 All later entity classes, audit epochs/anchors, backup and external-copy policies
 in MG-066-D1 remain required. Synthetic-only/agentless/no-payload and human-
 investigation boundaries stay unchanged. No provider or external disclosure.

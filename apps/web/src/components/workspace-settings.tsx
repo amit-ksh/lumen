@@ -8,6 +8,7 @@ import type { SessionState } from "../lib/session.ts";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, PageHeading, Time } from "./ui";
 import { Facts, Reference } from "./investigation-common";
+import { RetentionSettings } from "./retention-settings";
 import {
   ConfigurationConsent,
   ConfigurationDialog,
@@ -86,7 +87,7 @@ export function WorkspaceLabel() {
 export function WorkspaceSettingsScreen() {
   const { state } = useSession();
   return state.user?.role === "admin" ? (
-    <SettingsWorkspace />
+    <SettingsWorkspace key={state.epoch} />
   ) : (
     <p className="form-notice" role="alert">
       Administrator access is required for workspace settings.
@@ -127,7 +128,8 @@ function SettingsWorkspace() {
           </button>
         }
       >
-        Review the workspace label and current application boundaries.
+        Review the workspace label, source retention, and application
+        boundaries.
       </PageHeading>
       <div className="visibility-note">
         <Icon icon={Settings01Icon} size={40} />
@@ -198,6 +200,16 @@ function SettingsWorkspace() {
           <BoundaryPanel retention={current.data.boundaries.retention} />
         </>
       )}
+      <RetentionSettings
+        refreshBoundary={() => {
+          void session.queries.invalidateQueries({
+            queryKey: key(state, contextOperation),
+          });
+          void session.queries.invalidateQueries({
+            queryKey: key(state, settingsOperation),
+          });
+        }}
+      />
       {editing && (
         <ConfigurationDialog
           title="Edit workspace label"

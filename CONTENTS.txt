@@ -289,6 +289,8 @@ apps/web/src/components/monitoring-app.tsx
 apps/web/src/components/note-content.tsx
 apps/web/src/components/overview.tsx
 apps/web/src/components/related-cases.tsx
+apps/web/src/components/retention-intent.ts
+apps/web/src/components/retention-settings.tsx
 apps/web/src/components/saved-filter-intent.ts
 apps/web/src/components/saved-filters.tsx
 apps/web/src/components/segment-editor.tsx
@@ -376,6 +378,7 @@ docs/12-risk-register.md
 docs/120-transactional-retention-approval.md
 docs/121-bounded-retention-purge.md
 docs/122-retention-admin-api-and-scheduling.md
+docs/123-retention-settings.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -662,6 +665,7 @@ tests/app/csv.spec.ts
 tests/app/fixture.ts
 tests/app/identity.spec.ts
 tests/app/inventory.spec.ts
+tests/app/retention.spec.ts
 tests/app/saved-filters.spec.ts
 tests/app/sensors.spec.ts
 tests/app/session-visibility.spec.ts
@@ -679,6 +683,7 @@ tests/client/client.test.mts
 tests/client/csv.test.mts
 tests/client/fixtures.mts
 tests/client/identity.test.mts
+tests/client/retention.test.mts
 tests/client/saved-filters.test.mts
 tests/client/sensor.test.mts
 tests/client/session.test.mts

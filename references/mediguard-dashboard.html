@@ -547,6 +547,11 @@
         background: #edf4ec;
         border-color: #d5e2d3;
       }
+      .retention-preview-icon svg {
+        width: 40px;
+        height: 40px;
+        color: var(--green);
+      }
       .scope h2 {
         margin: 8px 0 10px;
       }
@@ -1955,11 +1960,36 @@
               <dd>Light</dd>
             </div>
           </dl>
-          <p class="sub">
-            Retention, user management and credential controls will use
-            authorized API workflows. No real credentials are issued by this
-            mockup.
-          </p>
+          <section class="scope" aria-label="Source retention preview">
+            <span
+              data-icon="Settings01Icon"
+              class="retention-preview-icon"
+            ></span>
+            <div>
+              <h3>Source retention</h3>
+              <dl>
+                <div>
+                  <dt>Period</dt>
+                  <dd>Disabled</dd>
+                </div>
+                <div>
+                  <dt>Policy version</dt>
+                  <dd>0</dd>
+                </div>
+                <div>
+                  <dt>Synthetic source review</dt>
+                  <dd>
+                    Completed source · Retained evidence protects this source
+                  </dd>
+                </div>
+              </dl>
+              <p class="sub">
+                Example only. An administrator reviews a period, checks a
+                source, then separately approves permanent expiry. Existing runs
+                remain authorized after a policy change.
+              </p>
+            </div>
+          </section>
         </section>
       </main>
       <footer class="footbar">

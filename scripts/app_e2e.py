@@ -33,6 +33,7 @@ from sqlalchemy.pool import NullPool
 from sqlalchemy.schema import CreateSchema, DropSchema
 
 from scripts.app_scenarios import prepare as prepare_scenarios
+from scripts.app_scenarios import prepare_retention
 from scripts.export_openapi import SchemaSettings
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -81,6 +82,8 @@ def browser_environment() -> dict[str, str]:
 
 
 def run() -> int:
+    retention = "--retention-scenarios" in sys.argv[1:]
+    browser_args = [arg for arg in sys.argv[1:] if arg != "--retention-scenarios"]
     raw = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env.test").get(
         "TEST_DATABASE_URL"
     )
@@ -137,6 +140,7 @@ def run() -> int:
             api_allowed_hosts=["127.0.0.1", "localhost"],
         )
         assert settings.sensor_token_pepper is not None
+        lab_time = datetime.now(UTC) - timedelta(days=3 if retention else 0)
         with transaction(engine) as session:
             seed_with_delivery(
                 session,
@@ -144,16 +148,25 @@ def run() -> int:
                 SensorProofs(settings.sensor_token_pepper.get_secret_value()),
                 Passwords(),
                 secrets.token_hex(32),
-                datetime.now(UTC) - timedelta(seconds=181),
+                lab_time - timedelta(seconds=181),
             )
         bundle = decode_bundle(read_private(delivery))
         app = create_app(settings, engine=engine)
-        scenario = prepare_scenarios(app, engine, bundle)
+        clock = app.state.auth.clock
+        if retention:
+            app.state.auth.clock = lambda: lab_time
+        try:
+            scenario = prepare_scenarios(app, engine, bundle, retention=retention)
+        finally:
+            app.state.auth.clock = clock
+        retention_cases = prepare_retention(app, engine, bundle, scenario) if retention else {}
+
         write_private_once(
             credentials,
             json.dumps(
                 {
                     "workspace": TENANT_SLUG,
+                    "retention_cases": retention_cases,
                     "passwords": {
                         role.value: bundle.passwords[role].get_secret_value() for role in Role
                     },
@@ -212,7 +225,7 @@ def run() -> int:
                 "test",
                 "--config",
                 "playwright.app.config.ts",
-                *sys.argv[1:],
+                *browser_args,
             ],
             cwd=ROOT,
             env=env,
