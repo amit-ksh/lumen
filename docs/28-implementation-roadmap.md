@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint124](124-source-retention-deployment-rehearsal.md) verifies the isolated source-retention schema
+cutover and recovery of an approved partial purge. A post-approval backup
+preserves the expiry fence, and the worker finishes the same run after
+restore. Developer promotion, older-backup reconciliation and all later
+retention classes remain open.
+
 [Checkpoint123](123-retention-settings.md) adds the light Hugeicons administrator workflow for
 reviewing source policy and eligibility, approving expiry and resuming a
 failed run. Isolated deployment rehearsal and all later retention classes

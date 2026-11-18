@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+[Checkpoint124](124-source-retention-deployment-rehearsal.md) verifies the isolated source-retention schema
+cutover and recovery of an approved partial purge. A post-approval backup
+preserves the expiry fence, and the worker finishes the same run after
+restore. Developer promotion, older-backup reconciliation and all later
+retention classes remain open.
+
 [Checkpoint123](123-retention-settings.md) adds operator reviews to R-006/007/014/023 controls.
 The interface pairs the exact source, completion, policy revision and run ID
 with consent for irreversible expiry. Recorded-run reads reconcile missing

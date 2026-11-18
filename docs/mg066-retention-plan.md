@@ -1,7 +1,8 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
 Status: source retention API, worker and Settings workflow implemented in the
-development branch. Coordinated deployment rehearsal and later classes remain open.
+development branch. Isolated deployment rehearsal passes. Developer promotion
+and later classes remain open.
 Date: 2026-11-18. Source baseline bc6c094. Priority P1.
 Requirements: NFR-011; FR-006/007/014/018/019; NFR-003/004/006/009/012.
 Dependencies: existing source completion, deterministic worker finalization,
@@ -295,3 +296,9 @@ and exact run reads after uncertain outcomes. Desktop and mobile acceptance
 includes real source expiry and version-checked retry in the disposable lab.
 The developer deployment still uses its accepted schema. The deployment
 rehearsal and every later lifecycle class are next. [Checkpoint123](123-retention-settings.md)
+
+Checkpoint124 verifies rollout readiness at the schema boundary, guarded
+rollback, exact restored rows and an active run that finishes with the
+original replay fence. An archive captured before approval still needs
+reconciliation before access or replay after restore.
+[Checkpoint124](124-source-retention-deployment-rehearsal.md)
