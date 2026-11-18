@@ -172,6 +172,13 @@ loss of the reference database. The proof applies through the selected capture.
 Any later approval and remaining cutover authority require independent evidence.
 [Checkpoint127](../127-retention-recovery-record.md)
 
+An older physical base backup can recover a later source approval by replaying
+a separately retained PostgreSQL WAL archive through a trusted named target.
+This preserves the original approval, source identity and audit row together.
+Missing WAL must prevent promotion. The portable record checks the resulting
+fence before the existing recovery access and service checks.
+[Checkpoint128](../128-retention-wal-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

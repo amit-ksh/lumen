@@ -1,6 +1,24 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint127 - Portable retention recovery record
+## Current checkpoint128 - Recover later retention approvals through WAL
+
+[Checkpoint128](128-retention-wal-recovery.md) rehearses PostgreSQL recovery after the base backup
+predates the source approval. With the primary stopped, a base-only candidate
+fails fence coverage and an incomplete archive fails its named target.
+The independent archive restores the original approval, audit and partial
+run. The worker resumes from phase 3 to phase 9, and exact replay stays expired.
+
+Both full rehearsals and all 24 related native cases pass. Developer API and
+dashboard remain ready on schema0022. Evidence is under artifacts/checkpoint128-*
+in the retention worktree. The separate end-to-end guide chat owns its draft
+in the developer checkout.
+
+Next MG-066: continue the later entity policies, starting with protected
+expired sessions and their references. MG-067/103 managed archive custody,
+external MG-075/084 enablement, MG-099/107/109/111 and full release gates
+remain open.
+
+## Prior checkpoint127 - Portable retention recovery record
 
 [Checkpoint127](127-retention-recovery-record.md) adds private capture and independent
 verification of a selected recovery record. A separately trusted fingerprint

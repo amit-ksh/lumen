@@ -318,3 +318,9 @@ fence and audit sequence. Verification uses the fingerprint from independent
 trusted custody and can proceed without connecting to the original reference.
 Approved fences outside the capture and reconstruction of a missing fence
 remain requirements. [Checkpoint127](127-retention-recovery-record.md)
+
+Checkpoint128 recovers an approval accepted after the physical base backup
+by replaying WAL from a separate archive to a named target. The original
+database is unavailable during validation. The restored worker finishes the
+same fenced run and exact replay remains expired. Managed archive continuity
+and later classes remain required. [Checkpoint128](128-retention-wal-recovery.md)

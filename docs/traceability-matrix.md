@@ -1,5 +1,10 @@
 # Traceability Matrix
 
+[Checkpoint128](128-retention-wal-recovery.md) verifies PostgreSQL recovery through source expiry
+approved after a base backup. A separately retained WAL archive recovers
+the exact named target while the original database is unavailable.
+Managed archive custody, scheduling and broader release gates remain open.
+
 [Checkpoint127](127-retention-recovery-record.md) adds a portable record for offline fence verification
 when the reference database is unavailable. An independently trusted
 fingerprint authenticates the selected capture. Later approval reconciliation,

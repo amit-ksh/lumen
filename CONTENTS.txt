@@ -385,6 +385,7 @@ docs/124-source-retention-deployment-rehearsal.md
 docs/125-source-retention-local-promotion.md
 docs/126-retention-recovery-coverage.md
 docs/127-retention-recovery-record.md
+docs/128-retention-wal-recovery.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md

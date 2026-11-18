@@ -157,3 +157,11 @@ fence coverage and audit lineage through the selected record. Confirm that
 the handoff accounts for any approvals accepted after capture before
 reopening. Use the established access review and other cutover checks.
 [Checkpoint127](127-retention-recovery-record.md)
+
+## Recovering an approval after the base backup
+
+Use a separately retained PostgreSQL write-ahead log archive when the base
+backup predates a required approval. The portable recovery record identifies
+the fence and audit history to verify before reopening. Missing archive
+segments keep the restored instance offline. The named-target procedure and
+actual local test are in [checkpoint128](128-retention-wal-recovery.md).
