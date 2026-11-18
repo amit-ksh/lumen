@@ -79,7 +79,9 @@ provider, capture or arbitrary runtime setting is editable here.
 
 Proposed API: admin GET/PATCH /api/v1/retention-policy; bounded admin GET
 /api/v1/retention-candidates; admin POST /api/v1/retention-runs; admin GET
-/api/v1/retention-runs/{id}. Freeze the exact typed contracts before generation.
+/api/v1/retention-runs/{id}. Also provide explicit admin POST /api/v1/retention-runs/{id}/retry with expected
+run revision, so exhausted or corrected failures can resume under fresh review.
+Freeze the exact typed contracts before generation.
 Reuse current session/Origin/CSRF, admin rate/read budgets, tenant predicates,
 error envelopes and expected-version/unknown-outcome behavior. Reject every
 unknown query/body field, caller clock, tenant, table, WHERE clause or raw SQL.
@@ -170,7 +172,7 @@ Claim races, delayed workers and invalid positive hints need real PostgreSQL
 barriers, not a mocked idle assertion. No new reprocessing can enter an expired
 source; future reprocessing APIs must keep this guard.
 
-A durable source-run row stores phase, safe status, counters and the existing
+A durable source-run row stores a monotonic revision, phase, safe status, counters and the existing
 opaque lease token/deadline/attempt pattern. This is justified by the observed
 unbounded number of retry batches. Process at most 500 selected leaf rows per
 transaction, one reviewed phase at a time; index every tenant/source/phase scan.
@@ -195,6 +197,9 @@ when any model changes; RESTRICT remains the final guard. Any unexpected FK,
 missing evidence, lease loss or query failure rolls back its current chunk and
 reports a safe failed/retry state. Never call partially purged data fully deleted.
 The committed fence remains, and prior chunk counters cannot be applied twice.
+Finite retry exhaustion needs explicit admin recovery with current run revision,
+current authority and transactional audit; never use a resettable attempt count
+or a repeated phase as the optimistic revision. No automatic browser retries.
 
 Deletion, phase/counter advancement and minimized retention progress audit share
 the same transaction. Final done requires verified zero residual target rows,

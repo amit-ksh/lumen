@@ -653,3 +653,9 @@ first source-expiry vertical slice after actual FK/consumer review in
 [checkpoint 115](115-retention-plan-and-native-qualification.md). This is a plan,
 not configured retention or deletion acceptance. Existing gate session92270 must
 finish before another complete native run. All later entity classes remain.
+
+MG-066/NFR-011: [checkpoint116](116-retention-storage-foundation.md) qualifies the
+isolated storage/request layer, not enabled retention. Source bindings, explicit
+policy, monotonic run state and guarded migration pass56 native/request cases.
+The coherent eligibility/fence/worker/audit/API/UI/retry slice and every later
+entity class remain required before full acceptance; no new main migration yet.

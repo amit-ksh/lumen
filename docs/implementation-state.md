@@ -1,6 +1,54 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint 115: retention design and live mandatory native gate
+## Current checkpoint116: isolated source-retention storage foundation
+
+Qualified storage commit e43d04f (base3c9a7b3); continue implementation branch
+codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard. This managed checkout
+has its own locked venv and no copied .env, .env.test or developer credentials.
+Read [checkpoint116](116-retention-storage-foundation.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md) before continuing. Migration0021 and the
+isolated MIGRATION_HEAD21 add immutable policy approvals and tenant/source/
+completion/duration-bound run state, bounded clocks/counters/leases and monotonic
+run revision; closed requests deny caller authority/clocks/scope. No producer,
+router, worker, read/replay fence or UI cleanup switch is enabled. Retention is
+not operational or complete; the developer/main schema remains20.
+
+Locked sync succeeds20.60s after offline mypy cache miss; pre-change64 cases pass.
+Initial native53 pass/one wrong SQLSTATE expectation is retained. Strengthened55
+pass; final revision-aware56 pass50.08s (driver55.62s), zero skips/failures. Final
+scope is28 request and28 actual PostgreSQL cases, all51 old-table row snapshots,
+exact model drift, same-source completion, enabled policy, clocks/DST, unique
+runs/RESTRICT parents, progress/lease/revision and populated/concurrent rollback.
+Three owned dynamic-loopback/tmpfs DB instances are removed after evidence; no
+existing container/data/private setting is changed. Final source hashes match.
+Full Python lint/format290 and strict159-source types pass; four OpenAPI cases
+retain78/69 operations. Offline API wheel129/source archive match current code
+and new migration. Final package hashes and preserved reports are in checkpoint.
+Final inventory750/links624/protected8/patches3 pass;20 changed files have zero
+secret findings. Three main private hashes/stash are unchanged; original3 Docker
+IDs/mounts remain healthy and all13 main checks pass2.40s, source stillhead20.
+No retained test instance remains; filtered Docker inventory confirms all3 absent.
+
+INDEPENDENT LIVE original full functional gate: exec92270, sourcebc6c094, cwd
+D:/personal/apps/mediguard, owned mediguard_test schemas. Same handle still live
+at last actual poll; use write_stdin92270 and inspect actual terminal results.
+Known matching native process snapshot: launcher4068 (parent14488), child22260,
+created2026-11-18T07:42:07.745717+05:30 and07:42:07.759694+05:30 respectively.
+If the tool handle is missing after a session reset, verify exact executable,
+start time and current process status before declaring it stopped. Never kill a
+reused PID. Never restart from silence or an observation timeout. Its artifacts are in the
+D checkout; the retention profile artifacts are in this C checkout. That old
+baseline gate does not qualify the new retention component or full app completion.
+
+Next finish that exact native gate and continue this branch: actual eligibility,
+all source/read/export/worker fences, bounded purge/audit, checked explicit retry,
+complete admin API/generated client and light Hugeicons Settings UI. No merge or
+main developer migration until the coherent slice is qualified. Keep all later
+MG-066 entities, MG-111/107/109, MG-075/084 and full retained release gates open.
+
+## Prior checkpoint 115: retention design and live mandatory native gate
 
 Base bc6c094. [Checkpoint 115](115-retention-plan-and-native-qualification.md) and
 [MG-066-D1](mg066-retention-plan.md) record actual 51-table/131-FK review and the
