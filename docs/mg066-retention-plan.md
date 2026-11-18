@@ -269,3 +269,9 @@ investigation evidence, snapshots and derived bundles, and worker claims and
 lease validation. The authorized producer must still serialize eligibility,
 commit a fence and audit together, and provide bounded purge and checked
 recovery before rollout. [Checkpoint119](119-source-expiry-read-and-worker-guards.md)
+
+Checkpoint120 adds the internal policy revision and run approval transaction.
+It proves bounded work locking, same-intent reconciliation and atomic audit
+and fence insertion. Bounded purge and explicit recovery are next, followed
+by the admin routes and settings.
+[Checkpoint120](120-transactional-retention-approval.md)
