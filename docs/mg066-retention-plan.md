@@ -275,3 +275,8 @@ It proves bounded work locking, same-intent reconciliation and atomic audit
 and fence insertion. Bounded purge and explicit recovery are next, followed
 by the admin routes and settings.
 [Checkpoint120](120-transactional-retention-approval.md)
+
+Checkpoint121 adds the internal lease-checked purge and explicit administrator
+retry. It records exact chunk counts and preserves replay parents and evidence.
+Worker scheduling, public routes, settings and coordinated rollout remain next.
+[Checkpoint121](121-bounded-retention-purge.md)
