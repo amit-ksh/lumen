@@ -1,6 +1,8 @@
 # Traceability Matrix
 
-[Checkpoint129](129-browser-session-retention.md) adds NFR-011 evidence for a bounded browser-session cleanup with explicit policy, tenant authority, a durable receipt and preserved audit history. Browser controls and promotion still need verification.
+[Checkpoint130](130-browser-session-retention-settings.md) adds NFR-011 browser evidence for independent browser-session retention, separately approved cleanup and receipt reconciliation. Restore and promotion evidence remain required.
+
+[Checkpoint129](129-browser-session-retention.md) adds NFR-011 evidence for a bounded browser-session cleanup with explicit policy, tenant authority, a durable receipt and preserved audit history. Browser verification is tracked in checkpoint130. Promotion still needs verification.
 
 [Checkpoint128](128-retention-wal-recovery.md) verifies PostgreSQL recovery through source expiry
 approved after a base backup. A separately retained WAL archive recovers

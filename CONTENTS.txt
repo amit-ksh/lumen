@@ -294,6 +294,7 @@ apps/web/src/components/note-content.tsx
 apps/web/src/components/overview.tsx
 apps/web/src/components/related-cases.tsx
 apps/web/src/components/retention-intent.ts
+apps/web/src/components/retention-query.ts
 apps/web/src/components/retention-settings.tsx
 apps/web/src/components/saved-filter-intent.ts
 apps/web/src/components/saved-filters.tsx
@@ -302,6 +303,7 @@ apps/web/src/components/sensor-editor.tsx
 apps/web/src/components/sensor-intent.ts
 apps/web/src/components/sensors.tsx
 apps/web/src/components/session-provider.tsx
+apps/web/src/components/session-retention-settings.tsx
 apps/web/src/components/ui.tsx
 apps/web/src/components/user-editor.tsx
 apps/web/src/components/user-intent.ts
@@ -389,6 +391,7 @@ docs/126-retention-recovery-coverage.md
 docs/127-retention-recovery-record.md
 docs/128-retention-wal-recovery.md
 docs/129-browser-session-retention.md
+docs/130-browser-session-retention-settings.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md

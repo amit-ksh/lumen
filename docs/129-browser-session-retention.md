@@ -38,4 +38,4 @@
 
 ## Next
 
-Add the Settings controls and verify the administrator journey in the browser, then rehearse application and database promotion with a recovery check for session-retention receipts. Revoked sensor credentials, heartbeats, rate-bucket policy, derived evidence, closed investigations, historical configuration, saved predicates and audit lifecycle remain in MG-066. Managed archive custody remains MG-067/103.
+The [Settings checkpoint](130-browser-session-retention-settings.md) implements the administrator browser journey. Application and database promotion still require a recovery check for session-retention receipts. Revoked sensor credentials, heartbeats, rate-bucket policy, derived evidence, closed investigations, historical configuration, saved predicates and audit lifecycle remain in MG-066. Managed archive custody remains MG-067/103.

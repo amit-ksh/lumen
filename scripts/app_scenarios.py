@@ -3,6 +3,7 @@
 import re
 import secrets
 from dataclasses import dataclass
+from datetime import timedelta
 from importlib.resources import files
 from typing import cast
 from uuid import UUID, uuid4
@@ -11,7 +12,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from mediguard_api.audit.service import AuditActor
 from mediguard_api.auth.dependencies import AuthRuntime
-from mediguard_api.auth.models import Role
+from mediguard_api.auth.models import BrowserSession, Role, User
 from mediguard_api.auth.service import provision_user
 from mediguard_api.db import transaction
 from mediguard_api.demo.bundle import TENANT_ID, TENANT_SLUG, SeedBundle
@@ -21,7 +22,7 @@ from mediguard_api.retention.models import RetentionRun
 from mediguard_api.tenancy.repository import TenantScope
 from mediguard_contracts.fixture_catalog import MAX_FIXTURE_BYTES, reviewed_input
 from pydantic import SecretStr
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.engine import Engine
 
 
@@ -229,4 +230,27 @@ def prepare_retention(
             if purge.run_one(engine, scope, runtime.clock) != "attempts_exhausted":
                 raise ValueError("owned_retention_failure_required")
             cases[project] = {"eligible": available, "failed": failed, "run": str(run_id)}
+        with transaction(engine) as session:
+            viewer = session.scalar(
+                select(User)
+                .where(User.tenant_id == scope.tenant_id, User.role == Role.VIEWER)
+                .order_by(User.id)
+                .limit(1)
+            )
+            if viewer is None:
+                raise ValueError("owned_retention_viewer_required")
+            expires = runtime.clock() - timedelta(days=2)
+            login_time = expires - timedelta(minutes=30)
+            session.add_all(
+                BrowserSession(
+                    tenant_id=scope.tenant_id,
+                    user_id=viewer.id,
+                    token_hash=secrets.token_hex(32),
+                    user_version=viewer.version,
+                    created_at=login_time,
+                    authenticated_at=login_time,
+                    expires_at=expires,
+                )
+                for _ in range(101)
+            )
     return cases

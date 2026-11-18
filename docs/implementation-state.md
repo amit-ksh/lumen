@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint129 - Expired browser session retention
+## Current checkpoint130 - Browser session retention in Settings
+
+[Checkpoint130](130-browser-session-retention-settings.md) adds period review, eligible counts and a separate batch approval to the light Settings workspace. An unconfirmed result keeps its original reference through Settings navigation. Administrators can look up a receipt by reference after a full reload. The final full Settings and retention run passed 30 browser cases, 46 PostgreSQL cases and 344 client cases. The web production build passed.
+
+Next MG-066: verify session-retention receipt continuity during restore and rehearse coordinated schema, API and web promotion. The shared developer app remains on schema0022. MG-067/103, later retention classes and the full release gates remain open.
+
+## Prior checkpoint129 - Expired browser session retention
 
 [Checkpoint129](129-browser-session-retention.md) adds an opt-in administrator API for one bounded batch of expired browser sessions. The latest of expiry and revocation determines eligibility. Deletion, its durable receipt and audit commit together, and previous login audit references remain available. Schema0023 passed 94 Python tests and eight source-retention browser cases. The 342 client tests, accessibility assertions, static checks and package builds passed. The shared developer app still uses schema0022, with API and dashboard reporting HTTP 200.
 

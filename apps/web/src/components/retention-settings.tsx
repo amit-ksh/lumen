@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { Archive01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
-import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client.ts";
+import { ApiFailure } from "../lib/api/client.ts";
 import {
   ConfigurationConsent,
   ConfigurationDialog,
@@ -27,20 +26,18 @@ import {
   type Candidate,
   type Eligibility,
   type Policy,
+  type PolicyField,
   type RetentionIntent,
   type Run,
   type RunReference,
 } from "./retention-intent";
 import { useSession } from "./session-provider";
+import { useRetentionRead } from "./retention-query";
+import { SessionRetentionSettings } from "./session-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
 
-type ReadOperation =
-  | typeof policyRead
-  | typeof candidateRead
-  | typeof eligibilityRead
-  | typeof runRead;
 type RunIntent = Exclude<RetentionIntent, { kind: "policy" }>;
-type Dialog = "policy" | RunIntent;
+type Dialog = "policy" | "session-policy" | RunIntent;
 type Receipt = Awaited<ReturnType<typeof sendRetentionIntent>>;
 
 const PAGE_SIZE = 25;
@@ -70,36 +67,6 @@ const countLabels: Record<keyof Run["counts"], string> = {
   batches_removed: "Ingestion batches",
   events_removed: "Network events",
 };
-
-function useRetentionRead<K extends ReadOperation>(
-  operation: K,
-  args: Inputs[NoInfer<K>],
-  check: (value: Outputs[K], tenant: string) => Outputs[K],
-  enabled = true,
-  scope = "retention",
-) {
-  const { session, state } = useSession();
-  return useQuery<Outputs[K], ApiFailure>({
-    queryKey: [
-      state.epoch,
-      state.user?.tenant_id,
-      state.user?.id,
-      scope,
-      operation,
-      args,
-    ],
-    queryFn: async ({ signal }) => {
-      if (state.status !== "ready" || state.user?.role !== "admin")
-        throw new ApiFailure("forbidden", "not_sent");
-      return check(
-        await session.request(operation, args, signal),
-        state.user.tenant_id,
-      );
-    },
-    enabled:
-      enabled && state.status === "ready" && state.user?.role === "admin",
-  });
-}
 
 function period(days: number | null) {
   return days === null ? "Disabled" : days + (days === 1 ? " day" : " days");
@@ -287,15 +254,15 @@ export function RetentionSettings({
               ["Period", period(policy.data.completed_source_days)],
               ["Policy version", policy.data.version],
               [
-                "Approved by",
+                "Revision approved by",
                 <Reference key="actor" value={policy.data.approved_by} />,
               ],
               [
-                "Approved at",
+                "Revision approved at",
                 <Time key="approved" value={policy.data.approved_at} />,
               ],
               [
-                "Rationale",
+                "Revision rationale",
                 policy.data.rationale && <bdi>{policy.data.rationale}</bdi>,
               ],
             ]}
@@ -319,6 +286,15 @@ export function RetentionSettings({
           </p>
         </details>
       </section>
+
+      <SessionRetentionSettings
+        policy={currentPolicy}
+        refreshPolicy={() => void policy.refetch()}
+        editPolicy={() => {
+          setNotice("");
+          setDialog("session-policy");
+        }}
+      />
 
       <section className="panel" aria-label="Synthetic source review">
         <div className="panel-heading">
@@ -529,8 +505,10 @@ export function RetentionSettings({
       {dialog && (
         <ConfigurationDialog
           title={
-            dialog === "policy"
-              ? "Edit retention policy"
+            typeof dialog === "string"
+              ? dialog === "policy"
+                ? "Edit retention policy"
+                : "Edit browser-session policy"
               : dialog.kind === "start"
                 ? "Approve source cleanup"
                 : "Retry source cleanup"
@@ -539,8 +517,16 @@ export function RetentionSettings({
           close={dismiss}
           reconcile={reconcile}
         >
-          {dialog === "policy" ? (
-            <PolicyLoader send={send} saved={confirm} />
+          {typeof dialog === "string" ? (
+            <PolicyLoader
+              field={
+                dialog === "policy"
+                  ? "completed_source_days"
+                  : "expired_session_days"
+              }
+              send={send}
+              saved={confirm}
+            />
           ) : (
             <RetentionReview initial={dialog} send={send} saved={confirm} />
           )}
@@ -608,7 +594,7 @@ type ReviewProps = {
   saved: (result: Receipt) => void;
 };
 
-function PolicyLoader(props: ReviewProps) {
+function PolicyLoader(props: ReviewProps & { field: PolicyField }) {
   const current = useRetentionRead(
     policyRead,
     {},
@@ -639,7 +625,12 @@ function RetentionReview({
   saved,
   initial,
   policy,
-}: ReviewProps & { initial?: RunIntent; policy?: Policy }) {
+  field = "completed_source_days",
+}: ReviewProps & {
+  initial?: RunIntent;
+  policy?: Policy;
+  field?: PolicyField;
+}) {
   const gate = useConfigurationGate();
   const flow = useConfigurationFlow<RetentionIntent, Receipt>(
     gate,
@@ -647,10 +638,8 @@ function RetentionReview({
     saved,
     initial,
   );
-  const [enabled, setEnabled] = useState(policy?.completed_source_days != null);
-  const [days, setDays] = useState(
-    policy?.completed_source_days?.toString() ?? "",
-  );
+  const [enabled, setEnabled] = useState(policy?.[field] != null);
+  const [days, setDays] = useState(policy?.[field]?.toString() ?? "");
   const [rationale, setRationale] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -674,7 +663,7 @@ function RetentionReview({
             <Facts
               values={[
                 ["Policy version", intent.source.version],
-                ["Current period", period(intent.source.completed_source_days)],
+                ["Current period", period(intent.source[intent.field])],
                 ["Requested period", period(intent.days)],
                 [
                   "Proposed rationale",
@@ -683,8 +672,9 @@ function RetentionReview({
               ]}
             />
             <p>
-              Disabling or lengthening retention leaves previously approved runs
-              in effect. Each new cleanup requires separate approval.
+              {field === "expired_session_days"
+                ? "The policy sets eligibility for expired browser sessions. Each batch requires separate approval."
+                : "Disabling or lengthening retention leaves previously approved runs in effect. Each new cleanup requires separate approval."}
             </p>
           </>
         ) : (
@@ -770,7 +760,7 @@ function RetentionReview({
     <form
       onSubmit={(event) =>
         flow.prepare(event, () =>
-          policyIntent(policy, enabled, days, rationale),
+          policyIntent(policy, enabled, days, rationale, field),
         )
       }
     >
@@ -780,7 +770,9 @@ function RetentionReview({
           checked={enabled}
           onChange={(event) => setEnabled(event.target.checked)}
         />
-        Enable completed-source retention
+        {field === "expired_session_days"
+          ? "Enable expired browser-session retention"
+          : "Enable completed-source retention"}
       </label>
       {enabled && (
         <label>

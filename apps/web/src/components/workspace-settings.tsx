@@ -128,7 +128,7 @@ function SettingsWorkspace() {
           </button>
         }
       >
-        Review the workspace label, source retention, and application
+        Review the workspace label, retention policies, and application
         boundaries.
       </PageHeading>
       <div className="visibility-note">

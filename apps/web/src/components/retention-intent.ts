@@ -11,7 +11,24 @@ export const eligibilityRead =
   "retention_eligibility_api_v1_retention_candidates__source_id__get";
 export const runRead = "retention_run_api_v1_retention_runs__run_id__get";
 
+export const sessionPreviewRead =
+  "session_retention_preview_api_v1_retention_sessions_get";
+export const sessionRunRead =
+  "session_retention_run_api_v1_retention_session_runs__run_id__get";
+
 export type Policy = Outputs[typeof policyRead];
+export type PolicyField = "completed_source_days" | "expired_session_days";
+export type SessionPreview = Outputs[typeof sessionPreviewRead];
+export type SessionRun = Outputs[typeof sessionRunRead];
+export type SessionRunReference = Pick<
+  SessionRun,
+  "id" | "policy_version" | "retention_days" | "approved_by"
+> & { preview_cutoff_at: string };
+export type SessionCleanupIntent = {
+  kind: "session-cleanup";
+  source: SessionPreview;
+  reference: SessionRunReference;
+};
 export type CandidatePage = Outputs[typeof candidateRead];
 export type Candidate = CandidatePage["items"][number];
 export type Eligibility = Outputs[typeof eligibilityRead];
@@ -25,7 +42,13 @@ export type RunReference = Pick<Run, "id" | "source_session_id"> &
   >;
 
 export type RetentionIntent =
-  | { kind: "policy"; source: Policy; days: number | null; rationale: string }
+  | {
+      kind: "policy";
+      source: Policy;
+      field: PolicyField;
+      days: number | null;
+      rationale: string;
+    }
   | { kind: "start"; source: Eligibility; days: number; id: string }
   | { kind: "retry"; source: Run };
 
@@ -46,6 +69,7 @@ export function checkedPolicy(value: Policy, tenant: string): Policy {
   if (
     value.version === 0
       ? value.completed_source_days !== null ||
+        value.expired_session_days !== null ||
         value.approved_by !== null ||
         value.approved_at !== null ||
         value.rationale !== null
@@ -129,6 +153,7 @@ export function policyIntent(
   enabled: boolean,
   rawDays: string,
   rawRationale: string,
+  field: PolicyField = "completed_source_days",
 ): RetentionIntent {
   const text = rawDays.trim();
   const days = enabled ? Number(text) : null;
@@ -136,7 +161,7 @@ export function policyIntent(
     throw new ConfigurationValidation(
       "Use a whole number of days from 1 to 3650.",
     );
-  if (days === source.completed_source_days)
+  if (days === source[field])
     throw new ConfigurationValidation(
       "Choose a different retention period or policy state.",
     );
@@ -149,7 +174,7 @@ export function policyIntent(
     throw new ConfigurationValidation(
       "Use a rationale without control characters.",
     );
-  return { kind: "policy", source, days, rationale };
+  return { kind: "policy", source, field, days, rationale };
 }
 
 export function runReference(
@@ -175,19 +200,25 @@ export function runReference(
       };
 }
 
+function retentionActor(session: SessionController, tenant: string) {
+  const authority = session.getSnapshot();
+  if (authority.status !== "ready" || !authority.user)
+    throw new ApiFailure("session_required", "not_sent");
+  const actor = authority.user;
+  if (actor.role !== "admin") throw new ApiFailure("forbidden", "not_sent");
+  if (tenant !== actor.tenant_id)
+    throw new ApiFailure("session_changed", "not_sent");
+
+  return actor;
+}
+
 export async function sendRetentionIntent(
   session: SessionController,
   intent: RetentionIntent,
 ): Promise<
   { kind: "policy"; policy: Policy } | { kind: "start" | "retry"; run: Run }
 > {
-  const authority = session.getSnapshot();
-  if (authority.status !== "ready" || !authority.user)
-    throw new ApiFailure("session_required", "not_sent");
-  const actor = authority.user;
-  if (actor.role !== "admin") throw new ApiFailure("forbidden", "not_sent");
-  if (intent.source.tenant_id !== actor.tenant_id)
-    throw new ApiFailure("session_changed", "not_sent");
+  const actor = retentionActor(session, intent.source.tenant_id);
 
   if (intent.kind === "policy") {
     const policy = checkedPolicy(
@@ -196,7 +227,7 @@ export async function sendRetentionIntent(
         {
           body: {
             version: intent.source.version,
-            completed_source_days: intent.days,
+            [intent.field]: intent.days,
             rationale: intent.rationale,
           },
         },
@@ -205,7 +236,11 @@ export async function sendRetentionIntent(
     );
     if (
       policy.version !== intent.source.version + 1 ||
-      policy.completed_source_days !== intent.days ||
+      policy[intent.field] !== intent.days ||
+      (intent.field === "completed_source_days"
+        ? policy.expired_session_days !== intent.source.expired_session_days
+        : policy.completed_source_days !==
+          intent.source.completed_source_days) ||
       policy.rationale !== intent.rationale ||
       policy.approved_by !== actor.id
     )
@@ -276,4 +311,76 @@ export async function sendRetentionIntent(
   )
     invalid();
   return { kind: intent.kind, run };
+}
+
+export function checkedSessionPreview(value: SessionPreview, tenant: string) {
+  owned(value, tenant);
+  if (
+    (value.cutoff_at === null &&
+      (value.eligible_in_next_batch !== 0 || value.more_eligible)) ||
+    (value.cutoff_at !== null && value.policy_version === 0) ||
+    (value.more_eligible && value.eligible_in_next_batch !== 100)
+  )
+    invalid();
+  return value;
+}
+
+export function checkedSessionRun(
+  value: SessionRun,
+  tenant: string,
+  reference: SessionRunReference,
+) {
+  checkedSessionReceipt(value, tenant, reference.id);
+  if (
+    value.policy_version !== reference.policy_version ||
+    value.retention_days !== reference.retention_days ||
+    value.approved_by !== reference.approved_by ||
+    Date.parse(value.cutoff_at) < Date.parse(reference.preview_cutoff_at)
+  )
+    invalid();
+  return value;
+}
+
+export function checkedSessionReceipt(
+  value: SessionRun,
+  tenant: string,
+  reference: string,
+) {
+  owned(value, tenant);
+  if (
+    value.id !== reference ||
+    Date.parse(value.executed_at) - Date.parse(value.cutoff_at) !==
+      value.retention_days * 86_400_000
+  )
+    invalid();
+  return value;
+}
+
+export async function sendSessionCleanup(
+  session: SessionController,
+  intent: SessionCleanupIntent,
+) {
+  const actor = retentionActor(session, intent.source.tenant_id);
+  const reference = intent.reference;
+  if (
+    reference.approved_by !== actor.id ||
+    intent.source.policy_version !== reference.policy_version ||
+    intent.source.cutoff_at !== reference.preview_cutoff_at ||
+    !intent.source.eligible_in_next_batch
+  )
+    throw new ApiFailure("invalid_request", "not_sent");
+  const run = checkedSessionRun(
+    await session.request(
+      "start_session_retention_run_api_v1_retention_session_runs_post",
+      {
+        body: {
+          operation_id: reference.id,
+          policy_version: reference.policy_version,
+        },
+      },
+    ),
+    actor.tenant_id,
+    reference,
+  );
+  return run;
 }

@@ -1,0 +1,51 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client";
+import { useSession } from "./session-provider";
+import {
+  candidateRead,
+  eligibilityRead,
+  policyRead,
+  runRead,
+  sessionPreviewRead,
+  sessionRunRead,
+} from "./retention-intent";
+
+type ReadOperation =
+  | typeof policyRead
+  | typeof candidateRead
+  | typeof eligibilityRead
+  | typeof runRead
+  | typeof sessionPreviewRead
+  | typeof sessionRunRead;
+
+export function useRetentionRead<K extends ReadOperation>(
+  operation: K,
+  args: Inputs[NoInfer<K>],
+  check: (value: Outputs[K], tenant: string) => Outputs[K],
+  enabled = true,
+  scope = "retention",
+) {
+  const { session, state } = useSession();
+  return useQuery<Outputs[K], ApiFailure>({
+    queryKey: [
+      state.epoch,
+      state.user?.tenant_id,
+      state.user?.id,
+      scope,
+      operation,
+      args,
+    ],
+    queryFn: async ({ signal }) => {
+      if (state.status !== "ready" || state.user?.role !== "admin")
+        throw new ApiFailure("forbidden", "not_sent");
+      return check(
+        await session.request(operation, args, signal),
+        state.user.tenant_id,
+      );
+    },
+    enabled:
+      enabled && state.status === "ready" && state.user?.role === "admin",
+  });
+}

@@ -176,3 +176,7 @@ An unconfirmed approval reads the known run ID. Retry and policy conflicts
 require current records and fresh consent. Loading, unavailable and protected
 states do not enable a write. The reference HTML labels its retention example
 as static. Real desktop and mobile acceptance uses an isolated synthetic lab.
+
+## Browser session retention
+
+[Checkpoint130](130-browser-session-retention-settings.md) documents the administrator preview, explicit approval and receipt workflow in light Settings. The cutoff and bounded count appear before consent. An uncertain request keeps its reference and can only be reviewed as the same operation until the receipt or a superseding policy is confirmed. Receipt lookup accepts a known reference after a reload.

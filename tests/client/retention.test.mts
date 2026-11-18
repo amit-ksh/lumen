@@ -6,6 +6,13 @@ import {
   checkedEligibility,
   checkedPage,
   checkedRun,
+  checkedPolicy,
+  checkedSessionPreview,
+  checkedSessionRun,
+  sendSessionCleanup,
+  type SessionCleanupIntent,
+  type SessionPreview,
+  type SessionRun,
   policyIntent,
   sendRetentionIntent,
   type Eligibility,
@@ -71,7 +78,7 @@ const approved: Run = {
 const unconfirmed = (error: unknown) =>
   error instanceof ApiFailure && error.outcome === "unknown";
 
-function harness(result: Policy | Run, role = "admin") {
+function harness(result: Policy | Run | SessionRun, role = "admin") {
   const calls: unknown[] = [];
   const session = {
     getSnapshot: () => ({
@@ -265,5 +272,111 @@ test("retry preserves integer precision, phase, fence and observed counts", asyn
         source_session_id: source,
       }),
     unconfirmed,
+  );
+});
+
+test("session policy updates preserve the other duration and bind acknowledgement", async () => {
+  const current = {
+    ...policy,
+    version: 3,
+    completed_source_days: 30,
+    approved_at: ready,
+    approved_by: actor,
+    rationale: "Fictional existing policy",
+  };
+  const intent = policyIntent(
+    current,
+    true,
+    "7",
+    "Fictional browser session policy",
+    "expired_session_days",
+  );
+  const reply: Policy = {
+    ...current,
+    version: 4,
+    expired_session_days: 7,
+    rationale: "Fictional browser session policy",
+  };
+  const accepted = harness(reply);
+  await sendRetentionIntent(accepted.session, intent);
+  assert.deepEqual(accepted.calls, [
+    {
+      body: { version: 3, expired_session_days: 7, rationale: reply.rationale },
+    },
+  ]);
+  await assert.rejects(
+    sendRetentionIntent(
+      harness({ ...reply, completed_source_days: null }).session,
+      intent,
+    ),
+    unconfirmed,
+  );
+  assert.throws(
+    () => checkedPolicy({ ...policy, expired_session_days: 1 }, id),
+    unconfirmed,
+  );
+});
+
+test("session cleanup uses one reference and rejects inconsistent receipts and previews", async () => {
+  const preview: SessionPreview = {
+    tenant_id: id,
+    policy_version: 2,
+    cutoff_at: ready,
+    eligible_in_next_batch: 100,
+    more_eligible: true,
+  };
+  const intent: SessionCleanupIntent = {
+    kind: "session-cleanup",
+    source: checkedSessionPreview(preview, id),
+    reference: {
+      id: identifier,
+      approved_by: actor,
+      policy_version: 2,
+      retention_days: 1,
+      preview_cutoff_at: ready,
+    },
+  };
+  const reply: SessionRun = {
+    tenant_id: id,
+    id: identifier,
+    approved_by: actor,
+    policy_version: 2,
+    retention_days: 1,
+    cutoff_at: ready,
+    executed_at: deadline,
+    sessions_removed: 100,
+  };
+  const accepted = harness(reply);
+  assert.deepEqual(await sendSessionCleanup(accepted.session, intent), reply);
+  assert.deepEqual(accepted.calls, [
+    { body: { operation_id: identifier, policy_version: 2 } },
+  ]);
+  for (const change of [
+    { tenant_id: actor },
+    { id: actor },
+    { approved_by: identifier },
+    { policy_version: 3 },
+    { retention_days: 2 },
+    { executed_at: ready },
+    { cutoff_at: "2026-11-09T00:00:00Z", executed_at: ready },
+  ]) {
+    assert.throws(
+      () => checkedSessionRun({ ...reply, ...change }, id, intent.reference),
+      unconfirmed,
+    );
+  }
+  assert.throws(
+    () => checkedSessionPreview({ ...preview, cutoff_at: null }, id),
+    unconfirmed,
+  );
+  assert.throws(
+    () => checkedSessionPreview({ ...preview, eligible_in_next_batch: 99 }, id),
+    unconfirmed,
+  );
+  await assert.rejects(
+    sendSessionCleanup(harness(reply, "viewer").session, intent),
+    {
+      code: "forbidden",
+    },
   );
 });

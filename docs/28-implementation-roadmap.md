@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint130](130-browser-session-retention-settings.md) adds the administrator browser workflow for session retention. Restore and promotion verification and the remaining MG-066 classes stay open.
+
 [Checkpoint129](129-browser-session-retention.md) implements opt-in, audited browser-session retention on the retention branch. Settings, receipt recovery and the remaining MG-066 classes stay open.
 
 [Checkpoint128](128-retention-wal-recovery.md) verifies PostgreSQL recovery through source expiry
