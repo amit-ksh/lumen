@@ -195,3 +195,14 @@ certificate require deliberate rotation. Local Docker index/volume and operator
 receipts are separate copies: application retention does not prove their erasure.
 Full MG-066/102/103 lifecycle, general MG-084 tenant-authorized application export,
 MG-111/R-033 image remediation and independent release gates remain. No live AI.
+
+## Rejected CLI values and application export
+
+[Checkpoint 114](114-siem-cli-disclosure-boundary.md) prevents rejected argument
+values from appearing in the fixture sender's CLI error output. Full documented
+flags are required. Its existing credential-file and reviewed-fixture restrictions
+remain; no key, metadata body or application selector is accepted in arguments.
+The [application export proposal](mg084-application-export-plan.md) identifies
+stored synthetic events as a distinct source requiring explicit field/tenant/
+consumer/destination/retention approval. CSV permissions and local protocol tests
+do not provide this authority. No application data is disclosed by this change.

@@ -640,3 +640,10 @@ feature or existing payload/image/provider/release gate is removed.
 MG-030/031 now have [header-only runtime/fixture evidence](41-zeek-header-verification.md), not full acceptance. Automatic approval review rejected the payload-sentinel action; it remains gated and was not executed. MG-107 tracks the failed image scan. Fixture ingestion/detection work remains independent and required. No feature was removed to make a completion claim.
 
 Each issue needs stable ID, scope, requirement links, dependencies, acceptance criteria, test approach, data/security impact, UI copy impact and ADRs. Any new data collection, external egress, device control or regulatory claim requires privacy/security/regulatory review before implementation.
+
+MG-063/084: [checkpoint 114](114-siem-cli-disclosure-boundary.md) fixes the actual
+fixture CLI's rejected-value echo and integrates independent disclosure/receipt
+failure tests and the [application-source proposal](mg084-application-export-plan.md).
+Exact valid fixture replay is verified; general application-data export approval,
+transaction/revocation/completion-audit contract and native acceptance remain.
+MG-111/R-033 image findings and all retained issue commitments remain open.

@@ -1,5 +1,15 @@
 # Traceability Matrix
 
+[Checkpoint 114](114-siem-cli-disclosure-boundary.md) fixes rejected CLI argument
+value disclosure using strict standard-library parsing and fixed error output.
+The independent 0e84539 proposal/boundary increment is integrated without enabling
+stored application-data egress. All 186 affected cases, repository Python static
+checks and 157-file strict typing pass. Actual approved fixture CLI replay returns
+verified_existing, retains one exact original document and adds one private receipt
+pair; all 13 service checks pass. Full regression evidence is in the checkpoint.
+MG-111 image remediation, MG-084 application-source approval and every retained
+feature/release gate remain open.
+
 [Checkpoint113](113-siem-guava-remediation-candidate.md) verifies publisher inputs
 and rejects an uncoordinated Guava replacement at its strict binary-API gate:
 32.0.1-jre reports37 incompatible classes,33.4.0-jre35; both failureaccess upgrades

@@ -140,10 +140,13 @@ def run(directory: Path, *, authorize: bool) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, exit_on_error=False, allow_abbrev=False)
     parser.add_argument("--private-dir", type=Path, required=True)
     parser.add_argument("--authorize-local-synthetic", action="store_true")
-    args = parser.parse_args()
+    try:
+        args = parser.parse_args()
+    except argparse.ArgumentError:
+        parser.exit(2, "error: invalid_arguments; use --help for supported options\n")
     try:
         outcome = run(args.private_dir, authorize=args.authorize_local_synthetic)
     except DeliveryError as error:

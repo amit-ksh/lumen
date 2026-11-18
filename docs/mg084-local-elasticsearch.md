@@ -170,3 +170,13 @@ Live SIEM delivery, image acceptance and every applicable release gate remain
 open. Parent-owned application build/browser/native/capacity/recovery evidence,
 Zeek MG-107/R-029, PostgreSQL MG-109/R-031, MG-099 and independent gates are not
 waived by this local fixture work. No pilot/production/compliance claim is made.
+
+## CLI output and application-source boundary
+
+[Checkpoint 114](114-siem-cli-disclosure-boundary.md) rejects unsupported,
+malformed and abbreviated options with a fixed error message; supplied values
+are omitted. Use the full documented flags and keep credentials in the private
+directory. The [application export proposal](mg084-application-export-plan.md)
+requires distinct source/field/consumer approval before stored application data
+can be sent. The fixture command does not accept event/tenant IDs, destination
+overrides, document files or API keys in command arguments.

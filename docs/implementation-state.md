@@ -1,6 +1,27 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint113: direct replacement rejected, original environment resumed
+## Current checkpoint 114: strict fixture CLI and integrated disclosure boundaries
+
+Base b230bcb. Read [checkpoint 114](114-siem-cli-disclosure-boundary.md) and the
+[application export proposal](mg084-application-export-plan.md). Reviewed independent
+0e84539 contributes only that proposal and tests/siem/test_disclosure_boundary.py.
+Primary adds the reproduced CLI leak fix and edge cases. Ten real subprocess
+cases fail on the old parser; the fixed standard parser emits constant errors,
+rejects abbreviations, keeps help/valid flags and cannot accept scope overrides.
+All 186 affected cases, Python lint/format284 and strict157-file types pass.
+Actual fixed CLI replay returns verified_existing, exact original source/count1,
+one new private intent/result pair. Doctor's 13 readiness checks pass2.40s.
+Complete functional selection passes1040,910 PostgreSQL/capacity deselected, zero
+failures/skips in165.87s (driver168.80s). Exact validation logs remain in114 artifacts.
+Final full secret scan734 files/zero findings; inventory740/links590/protected8/
+patches3 verify. Original3 container IDs/mounts/health,3 private hashes and stash
+match. Final documentation delta and staged-byte checks precede checkpoint commit.
+No API/DB/schema/migration/dependency/UI/image/private setting changes. AI remains
+disabled and the general stored application-source approval remains pending.
+Next MG-111 coherent supported remediation and MG-084 approved-source/completion-
+audit review; every retained P1/P2, native/capacity/recovery/independent gate remains.
+
+## Prior checkpoint113: direct replacement rejected, original environment resumed
 
 Read [checkpoint113](113-siem-guava-remediation-candidate.md). Base8722457 is the
 committed receiver checkpoint. Public Guava/failureaccess/japicmp bytes are locked
