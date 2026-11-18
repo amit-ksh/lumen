@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint137](137-schema0024-cutover-rehearsal.md) verifies the isolated schema0024 restore, upgrade and rollback boundaries before local promotion.
+
 [Checkpoint136](136-revoked-sensor-proof-settings.md) connects the credential retention policy, explicit approval and receipt reconciliation in Settings. Coordinated schema0024 promotion remains pending.
 
 [Checkpoint135](135-revoked-sensor-proof-recovery.md) adds exact sensor credential erasure recovery coverage.

@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint136 - Revoked sensor proof Settings
+## Current checkpoint137 - Schema0024 cutover rehearsal
+
+[Checkpoint137](137-schema0024-cutover-rehearsal.md) restored the synthetic developer snapshot exactly and verified the schema0024 upgrade, pre-approval rollback, three human roles, one cloned proof erasure, exact receipt replay, unchanged heartbeat lineage and rollback refusal after approval. The 55 baseline tables, 549 rows and 201 indexes were preserved. The shared developer app remains on schema0023.
+
+Next MG-066: coordinated local promotion with the policy disabled and post-start verification. Heartbeats, rate buckets, other retention classes, MG-067/103 managed recovery and broader release gates remain open.
+
+## Prior checkpoint136 - Revoked sensor proof Settings
 
 [Checkpoint136](136-revoked-sensor-proof-settings.md) adds the administrator UI for the independent disabled-by-default policy, current eligibility preview, bounded consent and reconciliation by approval reference. All 32 desktop/mobile Settings and retention cases, four prototype checks, 344 typed client tests and the pinned web production build passed in the isolated candidate. The shared developer API and web still returned HTTP 200 on schema0023.
 

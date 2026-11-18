@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint137](137-schema0024-cutover-rehearsal.md) adds NFR-009 and NFR-011 pre-promotion evidence for exact restore, data-preserving upgrade, guarded rollback and retained historical lineage after proof erasure.
+
 [Checkpoint136](136-revoked-sensor-proof-settings.md) adds NFR-011 administrator Settings evidence for an independent credential retention period, explicit bounded approval, same-reference reconciliation and durable receipt lookup.
 
 [Checkpoint135](135-revoked-sensor-proof-recovery.md) adds NFR-009 and NFR-011 recovery evidence for credential erasure receipt identity, retained markers, absent proofs and the original audit and policy binding.

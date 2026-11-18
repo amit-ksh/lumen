@@ -400,6 +400,7 @@ docs/133-browser-session-retention-local-promotion.md
 docs/134-revoked-sensor-proof-retention.md
 docs/135-revoked-sensor-proof-recovery.md
 docs/136-revoked-sensor-proof-settings.md
+docs/137-schema0024-cutover-rehearsal.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md

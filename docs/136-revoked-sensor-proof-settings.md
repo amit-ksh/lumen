@@ -24,4 +24,4 @@ The light Settings panel and static HTML reference use a 40px key Hugeicon. The 
 
 ## Next
 
-MG-066 coordinated schema0024 promotion follows an owned restore and migration rehearsal. Heartbeats, rate buckets and other lifecycle classes remain required. MG-067/103 managed recovery and broader integration and release gates remain open.
+[Checkpoint137](137-schema0024-cutover-rehearsal.md) verified the owned restore and migration rehearsal. Coordinated schema0024 promotion is next. Heartbeats, rate buckets and other lifecycle classes remain required. MG-067/103 managed recovery and broader integration and release gates remain open.
