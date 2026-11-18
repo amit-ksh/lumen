@@ -516,6 +516,7 @@ docs/adr/ADR-0041-local-network-metadata-adapters.md
 docs/adr/ADR-0042-evidence-grounded-assistance.md
 docs/adr/ADR-0044-assistance-authorization-phases.md
 docs/adr/ADR-0045-source-retention-state.md
+docs/e2e-testing-guide.md
 docs/implementation-state.md
 docs/mg066-retention-plan.md
 docs/mg084-application-export-plan.md

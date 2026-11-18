@@ -16,6 +16,9 @@ remaining release/retained-feature gates.
 
 ## Start here
 
+Use the [end-to-end testing guide](docs/e2e-testing-guide.md) to walk through
+the running demo and test state-changing features in a disposable lab.
+
 The supported local route is Windows/PowerShell with Docker Desktop's Linux
 engine. Pins: Node 24.22.2, pnpm 10.33.4, Python 3.13.18 and uv 0.13.7. PostgreSQL 18.6
 is digest-pinned in Compose. Frozen installs supply the application and test
