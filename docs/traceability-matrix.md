@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint133](133-browser-session-retention-local-promotion.md) adds NFR-009 and NFR-011 shared-developer evidence for the protected cutover, preserved data, disabled default, read-only administrator inspection and viewer denial.
+
 [Checkpoint132](132-schema0023-cutover-rehearsal.md) adds NFR-009 and NFR-011 evidence for a protected developer snapshot, additive schema upgrade, exact pre-approval rollback and preserved receipt authority. Shared promotion still needs verification.
 
 [Checkpoint131](131-browser-session-receipt-recovery.md) adds NFR-009 and NFR-011 recovery evidence for browser-session receipts, their policy binding, tenant scope and audit lineage. Coordinated promotion still needs verification.

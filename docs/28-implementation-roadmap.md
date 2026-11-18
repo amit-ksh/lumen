@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint133](133-browser-session-retention-local-promotion.md) promotes the verified browser-session workflow to the shared developer demo on schema0023. Its cleanup policy is disabled. Remaining MG-066 classes and broader release gates stay open.
+
 [Checkpoint132](132-schema0023-cutover-rehearsal.md) rehearses schema0023 cutover on an exact clone of the developer database. The shared developer rollout and later MG-066 classes remain open.
 
 [Checkpoint131](131-browser-session-receipt-recovery.md) adds browser-session receipt coverage to direct and portable retention recovery checks. Coordinated promotion and later MG-066 classes remain open.

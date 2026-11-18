@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint132 - Schema0023 cutover rehearsal
+## Current checkpoint133 - Browser session retention on the developer demo
+
+[Checkpoint133](133-browser-session-retention-local-promotion.md) promoted schema0023 and the browser-session Settings workflow to the shared developer application. The quiesced encrypted backup restored exactly. Migration preserved all 537 historical rows and 198 indexes. The API, worker, dashboard and all 13 readiness checks passed. Live desktop and mobile checks verified a disabled policy, viewer denial, keyboard focus, accessibility and zero retention mutations. Audit coverage passed again after the browser check.
+
+Next MG-066: implement the revoked sensor credential policy after reviewing all historical references, then continue the remaining entity classes. MG-067/103 managed recovery and broader integration and release gates remain open.
+
+## Prior checkpoint132 - Schema0023 cutover rehearsal
 
 [Checkpoint132](132-schema0023-cutover-rehearsal.md) restored the developer synthetic database in a disposable clone. All 54 tables, 537 rows and 198 historical indexes matched. Schema0023 passed additive upgrade, exact pre-approval rollback, default-disabled policy, API and worker readiness, all-role access, receipt replay and guarded post-approval rollback. The clone was removed and all 13 shared developer readiness checks passed.
 

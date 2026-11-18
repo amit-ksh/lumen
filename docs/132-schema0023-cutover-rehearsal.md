@@ -14,4 +14,4 @@ The rehearsal took 13.7 seconds and removed the owned database by verified ident
 
 ## Next
 
-Integrate the existing developer testing-guide commit with the retention branch. Before promotion, quiesce only the verified developer processes, verify a fresh protected backup against the quiesced snapshot, apply schema0023, and confirm the live API, worker and browser with session cleanup disabled. Verify that the shared policy, receipts, private credentials and existing Docker volumes match their expected state. MG-066's later entity classes, MG-067/103 managed recovery and broader release gates remain open.
+[Checkpoint133](133-browser-session-retention-local-promotion.md) records the protected developer promotion, including the live API, worker and browser verification with cleanup disabled. MG-066's later entity classes, MG-067/103 managed recovery and broader release gates remain open.
