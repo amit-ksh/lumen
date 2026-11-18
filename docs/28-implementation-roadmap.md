@@ -1,5 +1,11 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint126](126-retention-recovery-coverage.md) adds an offline check for retention fence coverage
+against a trusted current database. It rejects an older restore that lacks
+an approved fence and checks audit lineage, tenant scope and immutable
+source and completion bindings. Managed recovery and later retention
+policies remain open.
+
 [Checkpoint125](125-source-retention-local-promotion.md) promotes the verified source-retention workflow
 to the local developer app on schema0022. Its exact protected backup, historical
 row and index preservation, disabled default, live authority and readiness

@@ -1,6 +1,24 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint125 - Source retention on the local developer app
+## Current checkpoint126 - Retention recovery coverage
+
+[Checkpoint126](126-retention-recovery-coverage.md) adds the offline restore coverage check.
+A trusted current reference and candidate are checked in independent readonly
+snapshots. The checker verifies tenant sets, audit lineage and all approved
+source fences. A pre-approval restore is blocked even when its own audit
+chain is valid. The command reports aggregate counts or a safe refusal.
+
+The final 48 native cases and one physical PostgreSQL archive test pass.
+Both contract generators and offline API packages pass. The local developer
+API and dashboard remain ready on schema0022. Recovery evidence is under
+artifacts/checkpoint126-* in the retention worktree.
+
+Next MG-066 and MG-067: independent continuity authority when the trusted
+current reference is missing, reconciliation of subsequent approvals and
+later retention classes. MG-075/084/099/107/109/111 and full release gates
+remain open.
+
+## Prior checkpoint125 - Source retention on the local developer app
 
 The developer checkout at D:/personal/apps/mediguard is ready on schema0022.
 Read [checkpoint125](125-source-retention-local-promotion.md), [ADR-0045](adr/ADR-0045-source-retention-state.md)

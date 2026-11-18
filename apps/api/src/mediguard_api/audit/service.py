@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent, AuditHead
@@ -237,17 +237,28 @@ def list_audit_events(
 
 
 def verify_chain(
-    session: Session, scope: TenantScope, *, max_entries: int = 10_000
+    session: Session,
+    scope: TenantScope,
+    *,
+    max_entries: int = 10_000,
+    read_only_snapshot: bool = False,
 ) -> Verification:
     if not 1 <= max_entries <= 10_000:
         raise ValueError("Verification limit must be between 1 and 10000")
-    # Readers hold a shared head lock so appends cannot change the claimed end during verification.
-    head = session.scalar(
-        select(AuditHead)
-        .where(AuditHead.tenant_id == scope.tenant_id)
-        .with_for_update(read=True)
-        .execution_options(populate_existing=True)
-    )
+    query = select(AuditHead).where(AuditHead.tenant_id == scope.tenant_id)
+    if read_only_snapshot:
+        state = session.execute(
+            text(
+                "SELECT current_setting('transaction_read_only'), "
+                "current_setting('transaction_isolation')"
+            )
+        ).one()
+        if tuple(state) != ("on", "repeatable read"):
+            raise ValueError("Audit verification requires a read-only repeatable-read snapshot")
+    else:
+        # A normal reader needs a shared head lock for a stable verification end.
+        query = query.with_for_update(read=True)
+    head = session.scalar(query.execution_options(populate_existing=True))
     if head is None:
         return Verification(valid=False, checked_count=0, failure_code="missing_head")
     if head.last_sequence > max_entries:

@@ -152,6 +152,18 @@ After an uncertain or rejected operation, the browser requests current records.
 Any later write requires a fresh review. Counters and run revisions remain as
 decimal strings. [Checkpoint123](../123-retention-settings.md)
 
+## Restore coverage
+
+An older database may lack an accepted source fence. Before reopening a
+restored instance, operators compare it to a trusted current reference while
+both runtimes are offline. The checker verifies complete bounded audit
+chains, equal tenant scope, audit prefix lineage and matching immutable
+source approval and completion bindings. It uses separate read-only
+repeatable-read snapshots and emits only a reason or aggregate counts.
+Fence coverage is a recovery prerequisite alongside existing authority
+review and readiness. A missing fence requires newer authoritative recovery
+material. [Checkpoint126](../126-retention-recovery-coverage.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

@@ -108,3 +108,22 @@ from tracked paths and staged bytes checked before this checkpoint's commit.
 Next: MG-031/093/099 repeated1000-record synthetic ingestion, deduplication and
 measured pipeline latency/capacity, then the complete retained release/P1/P2
 ledger. MG-067/103 managed recovery and all external gates remain open.
+
+## Retention coverage before reopening
+
+The operator keeps API and worker access offline on the reference and restore
+candidate while checking a trusted current recovery point. Bring the candidate
+to the supported schema offline. Provide the two distinct loopback DSNs
+through the operator environment keys MEDIGUARD_RECOVERY_REFERENCE_URL and
+MEDIGUARD_RECOVERY_CANDIDATE_URL, then run the checker from the repository root.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.check_retention_recovery
+```
+
+A nonzero exit blocks retention recovery. If the candidate lacks an approved
+fence, use a newer trusted backup or recover forward through a trusted
+independent history before checking again. A zero exit proves fence coverage
+against the selected reference snapshot and only at that observation point.
+The normal readiness, access review, restore integrity and operator cutover
+checks still apply. [Checkpoint126](126-retention-recovery-coverage.md)

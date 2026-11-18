@@ -305,3 +305,10 @@ reconciliation before access or replay after restore.
 Checkpoint125 promotes the rehearsed source, API, worker and Settings to
 the local developer application. The cutover preserves the existing synthetic
 records and leaves source retention disabled. [Checkpoint125](125-source-retention-local-promotion.md)
+
+Checkpoint126 adds the offline, read-only comparison of a trusted current
+database to a candidate restore. A missing expiry fence blocks the recovery
+check even when the candidate audit chain verifies. The test uses actual
+pre- and post-approval PostgreSQL archives. Independently retained continuity
+evidence and recovery when no current trusted reference survives remain
+required. [Checkpoint126](126-retention-recovery-coverage.md)
