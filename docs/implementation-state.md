@@ -3,7 +3,7 @@
 ## Current checkpoint124 - Source retention deployment rehearsal
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit 49b6ebd1d5970007af5d5047eed126baf54089d2.
 Read [checkpoint124](124-source-retention-deployment-rehearsal.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md).
@@ -24,7 +24,7 @@ gates remain open.
 ## Prior checkpoint123 - Source retention Settings
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit f98851cfd555291fad9ee9970fb70027e20b0d67.
 Read [checkpoint123](123-retention-settings.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). The light Hugeicons workflow supports
@@ -46,7 +46,7 @@ and full release gates remain open.
 ## Prior checkpoint122 - Source retention administrator API and scheduling
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit 223aabfaa139e7297ff8974e40bff426927d1868.
 Read [checkpoint122](122-retention-admin-api-and-scheduling.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). Seven tenant administrator routes cover
@@ -70,7 +70,7 @@ MG-075/084 enablement, MG-099/107/109/111 and full release gates remain open.
 ## Prior checkpoint121 - Bounded source retention purge
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit a5f3dcc896521bdab6c8bc316bd6a4e2716d97e1.
 Read [checkpoint121](121-bounded-retention-purge.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). Approved runs now have an internal
@@ -95,7 +95,7 @@ external enablement, and full browser, capacity and release gates remain open.
 ## Prior checkpoint120 - Transactional retention approval
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit d5f1d3bd3e1c46eea6447dac76f1ea52e8473e7f.
 Read [checkpoint120](120-transactional-retention-approval.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). The internal approval service adds
@@ -120,7 +120,7 @@ full release gates remain required.
 ## Prior checkpoint119 - Source expiry across reads and workers
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit cb6b8021ce3f1025e0e2d2130fd09f9ceb351bea.
 Read [checkpoint119](119-source-expiry-read-and-worker-guards.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). A persisted run filters event reads,
@@ -146,7 +146,7 @@ full release gates remain required.
 ## Prior checkpoint118 - Completed source retention eligibility
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit f2af5fd2e23e200924724367667dbd504f31d5d0.
 Read [checkpoint118](118-source-retention-eligibility.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). The internal eligibility read verifies
@@ -176,7 +176,7 @@ external enablement and broader release gates remain required.
 ## Prior checkpoint117: Docker verified, machine expiry guards
 
 Implementation stays on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, based e43d04f.
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, qualified at 7f9165f86473cb5a95441ae2696399577f790fa0 (base e43d04f).
 Read [checkpoint117](117-source-expiry-machine-guards.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). Five source-bound machine operations now
@@ -225,7 +225,8 @@ migrate the developer app before the coherent slice is qualified.
 
 ## Prior checkpoint116: isolated source-retention storage foundation
 
-Base3c9a7b3; implementation branch codex/mg066-retention at
+Qualified storage commit e43d04f (base3c9a7b3); continue implementation branch
+codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard. This managed checkout
 has its own locked venv and no copied .env, .env.test or developer credentials.
 Read [checkpoint116](116-retention-storage-foundation.md),
@@ -256,7 +257,11 @@ No retained test instance remains; filtered Docker inventory confirms all3 absen
 INDEPENDENT LIVE original full functional gate: exec92270, sourcebc6c094, cwd
 D:/personal/apps/mediguard, owned mediguard_test schemas. Same handle still live
 at last actual poll; use write_stdin92270 and inspect actual terminal results.
-Never restart from silence or an observation timeout. Its artifacts are in the
+Known matching native process snapshot: launcher4068 (parent14488), child22260,
+created2026-11-18T07:42:07.745717+05:30 and07:42:07.759694+05:30 respectively.
+If the tool handle is missing after a session reset, verify exact executable,
+start time and current process status before declaring it stopped. Never kill a
+reused PID. Never restart from silence or an observation timeout. Its artifacts are in the
 D checkout; the retention profile artifacts are in this C checkout. That old
 baseline gate does not qualify the new retention component or full app completion.
 
