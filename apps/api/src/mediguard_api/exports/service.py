@@ -17,6 +17,7 @@ from mediguard_api.events.schemas import EventSummary
 from mediguard_api.exports.schemas import MAX_CSV_BYTES, ExportFile, ExportSelection
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import ManualIncident
+from mediguard_api.retention.guards import source_is_active
 
 EVENT_COLUMNS = (
     "data_scope",
@@ -92,7 +93,11 @@ def selected_rows(context: AuthContext, selection: ExportSelection) -> list[dict
         identifiers = [row.id for row in selection.records]
         rows = context.session.scalars(
             select(NetworkEvent)
-            .where(NetworkEvent.tenant_id == tenant, NetworkEvent.id.in_(identifiers))
+            .where(
+                NetworkEvent.tenant_id == tenant,
+                NetworkEvent.id.in_(identifiers),
+                source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
+            )
             .limit(len(identifiers))
         ).all()
         found = {

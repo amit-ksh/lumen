@@ -44,6 +44,7 @@ from mediguard_api.detection.rules import (
 )
 from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
 from mediguard_api.investigations.registry import register as register_investigation
+from mediguard_api.retention.guards import source_is_active
 from mediguard_api.tenancy.repository import TenantScope
 
 type QueueName = Literal["dispatch", "rule", "sensor_heartbeat", "sensor_timer"]
@@ -95,6 +96,8 @@ def _claim_statement(queue: QueueName) -> Update:
             and_(model.state == "leased", model.lease_until <= now),
         ),
     )
+    if model is EvaluationJob or model is RuleTask:
+        statement = statement.where(source_is_active(model.tenant_id, model.source_session_id))
     if model is RuleTask:
         statement = statement.where(
             windows.claimable_rules(),
@@ -149,14 +152,10 @@ def _claim(
 
 def leased(session: Session, lease: Lease, now: datetime) -> QueueRow:
     model = queue_model(lease.queue)
-    row = cast(
-        QueueRow | None,
-        session.scalar(
-            select(model)
-            .where(model.tenant_id == lease.scope.tenant_id, model.id == lease.id)
-            .with_for_update()
-        ),
-    )
+    statement = select(model).where(model.tenant_id == lease.scope.tenant_id, model.id == lease.id)
+    if model is EvaluationJob or model is RuleTask:
+        statement = statement.where(source_is_active(model.tenant_id, model.source_session_id))
+    row = cast(QueueRow | None, session.scalar(statement.with_for_update()))
     if (
         row is None
         or row.state != "leased"

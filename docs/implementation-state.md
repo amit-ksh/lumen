@@ -1,6 +1,32 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint118 - Completed source retention eligibility
+## Current checkpoint119 - Source expiry across reads and workers
+
+Continue on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+Read [checkpoint119](119-source-expiry-read-and-worker-guards.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md). A persisted run filters event reads,
+dashboard events, observed peers and CSV. A fence that conflicts with positive
+evidence fails evidence, snapshots and bundles closed. Workers skip fenced
+dispatch and rule claims and reject stale leases before processing or retry.
+Retention remains disabled while run creation and cleanup are implemented.
+
+
+The final scoped regression passes 315 in 1186.92 seconds. A separate
+successful PostgreSQL lock test proves a waiting reader sees the committed fence.
+Initial reproductions recorded seven browser API and four worker failures. PostgreSQL,
+static, offline wheel/archive and generated contract evidence is under
+artifacts/checkpoint119-*. The developer checkout passes 13 readiness checks.
+Three containers are healthy. The demo remains on accepted schema20.
+
+Next MG-066: authorized transactional run creation, job/task row locks and
+eligibility recheck, atomic audit, bounded purge, checked explicit retry, admin
+contracts and light Hugeicons Settings UI. All later retention entities,
+MG-111/107/109 image, MG-075/084 external enablement, and browser, capacity and
+full release gates remain required.
+
+## Prior checkpoint118 - Completed source retention eligibility
 
 Continue on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.

@@ -21,6 +21,7 @@ from mediguard_api.monitoring.schemas import (
     MonitoringSummary,
     SensorTotals,
 )
+from mediguard_api.retention.guards import source_is_active
 from mediguard_api.sensors.models import Sensor, SensorCredential
 
 
@@ -170,7 +171,10 @@ def events(context: AuthContext) -> EventTotals:
                 )
             )
             .label("unsupported_profile"),
-        ).where(NetworkEvent.tenant_id == context.identity.scope.tenant_id)
+        ).where(
+            NetworkEvent.tenant_id == context.identity.scope.tenant_id,
+            source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
+        )
     ).one()
     values = dict(row._mapping)
     if values.pop("unsupported_profile"):

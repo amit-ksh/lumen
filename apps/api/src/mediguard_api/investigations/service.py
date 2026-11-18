@@ -59,6 +59,7 @@ from mediguard_api.investigations.schemas import (
     TypedPageQuery,
 )
 from mediguard_api.investigations.workflow_schemas import IncidentPageQuery
+from mediguard_api.retention.guards import source_is_active
 
 Alert = NetworkAlert | SensorGapAlert
 Incident = NetworkIncident | SensorGapIncident | ManualIncident
@@ -429,6 +430,7 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
             NetworkEvent.responder_ip == item.responder_ip,
             NetworkEvent.responder_port == item.responder_port,
             NetworkEvent.transport == item.transport,
+            source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
         )
     )
     if item.rule_id == "NET-003":
@@ -497,6 +499,9 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             FailureWindowSnapshot.tenant_id == tenant,
             AlertMatch.alert_id == item.id,
             FailureWindowSnapshot.device_id == item.device_id,
+            source_is_active(
+                FailureWindowSnapshot.tenant_id, FailureWindowSnapshot.source_session_id
+            ),
         )
     )
     # Every positive match needs at least one original positive snapshot.

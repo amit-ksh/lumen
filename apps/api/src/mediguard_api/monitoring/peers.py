@@ -15,6 +15,7 @@ from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.inventory.service import find_device, find_segment
 from mediguard_api.investigations.service import deadline
 from mediguard_api.monitoring.schemas import ObservedPeer, ObservedPeerPage, PeerPosition, PeerQuery
+from mediguard_api.retention.guards import source_is_active
 
 
 def unavailable() -> ApiError:
@@ -92,6 +93,7 @@ def page(context: AuthContext, identifier: UUID, query: PeerQuery) -> ObservedPe
     ).where(
         NetworkEvent.tenant_id == scope.tenant_id,
         NetworkEvent.device_id == identifier,
+        source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
     )
     if query.capture_segment_id is not None:
         statement = statement.where(NetworkEvent.capture_segment_id == query.capture_segment_id)

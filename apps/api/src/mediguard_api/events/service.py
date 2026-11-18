@@ -8,6 +8,7 @@ from mediguard_api.errors import ApiError
 from mediguard_api.events.schemas import Candidate, EventDetail, EventPage, EventQuery, EventSummary
 from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
 from mediguard_api.inventory.models import DeviceMapping, MappingRevision
+from mediguard_api.retention.guards import source_is_active
 
 
 def page(context: AuthContext, query: EventQuery) -> EventPage:
@@ -18,7 +19,10 @@ def page(context: AuthContext, query: EventQuery) -> EventPage:
     binding = pagination.binding(
         proofs, scope.tenant_id, context.identity.user.id, "events-v1", filters
     )
-    statement = select(NetworkEvent).where(NetworkEvent.tenant_id == scope.tenant_id)
+    statement = select(NetworkEvent).where(
+        NetworkEvent.tenant_id == scope.tenant_id,
+        source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
+    )
     for name in (
         "device_id",
         "sensor_id",
@@ -72,6 +76,7 @@ def detail(context: AuthContext, identifier: UUID) -> EventDetail:
         select(NetworkEvent).where(
             NetworkEvent.tenant_id == scope.tenant_id,
             NetworkEvent.id == identifier,
+            source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
         )
     )
     if item is None:

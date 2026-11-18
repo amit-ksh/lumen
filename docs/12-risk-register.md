@@ -741,3 +741,8 @@ server clock deadlines and positive evidence pins before a source can qualify.
 Run creation must recompute under the required locks. Read and worker fences,
 purge recovery, access controls and later entity classes remain open.
 [Checkpoint118](118-source-retention-eligibility.md)
+
+R-014 visibility now respects persisted expiry across event reads and exports,
+positive evidence and its derived bundles, and source worker claims or leases.
+The producer, deletion consistency, retry and rollout risks remain open.
+[Checkpoint119](119-source-expiry-read-and-worker-guards.md)
