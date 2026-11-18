@@ -1,6 +1,27 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint123 - Source retention Settings
+## Current checkpoint124 - Source retention deployment rehearsal
+
+Continue on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit 49b6ebd1d5970007af5d5047eed126baf54089d2.
+Read [checkpoint124](124-source-retention-deployment-rehearsal.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md).
+
+The current API and worker refuse schema0020 and resume after isolated
+upgrade to schema0022. All 51 historical tables and 47 records match.
+The disposed restore rehearsal verifies 54 tables and 53 records, rejects
+a truncated archive and populated rollback, resumes phase 3 to phase 9,
+and returns source_expired HTTP410 on exact replay before and after
+completion. 76 affected native tests and two separate rehearsals pass.
+
+The developer dashboard and API are ready on the previously accepted
+runtime. Next MG-066: prepare a controlled local promotion with verified
+backup and an absent retention policy. Older-backup reconciliation,
+later MG-066 policies, MG-075/084/099/107/109/111 and all full release
+gates remain open.
+
+## Prior checkpoint123 - Source retention Settings
 
 Continue on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit f98851cfd555291fad9ee9970fb70027e20b0d67.
