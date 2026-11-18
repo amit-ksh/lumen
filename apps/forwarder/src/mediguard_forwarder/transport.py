@@ -73,6 +73,8 @@ class Transport:
             ) as response:
                 if response.status_code in {401, 403}:
                     raise ForwarderError("authentication_halted")
+                if response.status_code == 410:
+                    raise ForwarderError("source_expired")
                 if response.status_code == 413:
                     raise SplitBatch("body_too_large")
                 if response.status_code == 404:

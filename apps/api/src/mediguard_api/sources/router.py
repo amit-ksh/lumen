@@ -4,6 +4,7 @@ from fastapi import APIRouter, Request
 from mediguard_contracts.fixture_catalog import approved_fixtures
 
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
+from mediguard_api.errors import ErrorEnvelope
 from mediguard_api.sensors.dependencies import AuthenticatedSensor
 from mediguard_api.sources.completion import complete_source, completion_detail
 from mediguard_api.sources.schemas import (
@@ -24,7 +25,9 @@ def source_inputs(context: AuthenticatedSensor) -> SourceCatalog:
     return SourceCatalog(inputs=approved_fixtures())
 
 
-@router.post("/source-sessions", response_model=RegistrationResult)
+@router.post(
+    "/source-sessions", response_model=RegistrationResult, responses={410: {"model": ErrorEnvelope}}
+)
 def register(
     payload: SourceRegister, context: AuthenticatedSensor, request: Request
 ) -> RegistrationResult:
@@ -33,12 +36,20 @@ def register(
     )
 
 
-@router.get("/source-sessions/{source_id}", response_model=SourceView)
+@router.get(
+    "/source-sessions/{source_id}",
+    response_model=SourceView,
+    responses={410: {"model": ErrorEnvelope}},
+)
 def detail(source_id: UUID, context: AuthenticatedSensor) -> SourceView:
     return SourceView.model_validate(owned_source(context.session, context.identity, source_id))
 
 
-@router.post("/source-sessions/{source_id}/complete", response_model=CompletionView)
+@router.post(
+    "/source-sessions/{source_id}/complete",
+    response_model=CompletionView,
+    responses={410: {"model": ErrorEnvelope}},
+)
 def complete(
     source_id: UUID,
     payload: SourceComplete,
@@ -55,6 +66,10 @@ def complete(
     )
 
 
-@router.get("/source-sessions/{source_id}/completion", response_model=CompletionView)
+@router.get(
+    "/source-sessions/{source_id}/completion",
+    response_model=CompletionView,
+    responses={410: {"model": ErrorEnvelope}},
+)
 def completion(source_id: UUID, context: AuthenticatedSensor) -> CompletionView:
     return completion_detail(context.session, context.identity, source_id)

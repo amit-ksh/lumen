@@ -94,3 +94,26 @@ def test_new_anonymous_or_sensor_routes_do_not_become_browser_authority():
     mark_client_operations(router)
     assert router.routes[0].openapi_extra["x-mediguard-client"]["browser"] is False
     assert router.routes[1].openapi_extra["x-mediguard-client"]["browser"] is True
+
+
+def test_machine_expiry_is_documented_only_on_source_bound_operations():
+    schema = json.loads(export_openapi.schema_bytes())
+    expected = {
+        ("/api/v1/sensor/source-sessions", "post"),
+        ("/api/v1/sensor/source-sessions/{source_id}", "get"),
+        ("/api/v1/sensor/source-sessions/{source_id}/complete", "post"),
+        ("/api/v1/sensor/source-sessions/{source_id}/completion", "get"),
+        ("/api/v1/ingest/zeek/connections", "post"),
+    }
+    actual = {
+        (path, method)
+        for path, entries in schema["paths"].items()
+        for method, operation in entries.items()
+        if "410" in operation["responses"]
+    }
+    assert actual == expected
+    for path, method in expected:
+        response = schema["paths"][path][method]["responses"]["410"]
+        assert response["content"]["application/json"]["schema"] == {
+            "$ref": "#/components/schemas/ErrorEnvelope"
+        }

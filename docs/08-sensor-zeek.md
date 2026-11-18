@@ -51,3 +51,15 @@ MVP uses static origin IP-to-simulator mapping. IP is not durable hardware ident
 Current implemented exercise: `python scripts/mg.py zeek-verify` (or `zeek-replay`) uses digest-pinned 9.0.1 on linux/amd64 and only its fixed header-only synthetic input. [Evidence](41-zeek-header-verification.md) records native output, analyzer controls, fresh-UID equivalence, CI command and limits. It accepts no external PCAP/interface argument and does not ingest events. Payload-sentinel authorization, runtime image hardening (MG-107) and live/PCAP source lifecycle remain open. Source registration is still fixture-only.
 
 Pin exact release/container digest and keep source fixtures from that version. Treat log schema changes as compatibility changes. Run parser tests before upgrade. Use versioned Zeek docs. Zeek `uid` associates related Zeek logs; app idempotency still uses its own fingerprint scoped by sensor/source.
+
+## Persisted source expiry
+
+[Checkpoint117](117-source-expiry-machine-guards.md) and
+[ADR-0045](adr/ADR-0045-source-retention-state.md) bound receipt lifetime: a
+persisted tenant/source run returns fixed HTTP410 source_expired from the five
+source-bound machine operations after current authentication and ownership.
+Run state or a regressed clock cannot reactivate it. Before expiry, original
+ACKs remain valid. Forwarder stops and preserves pending/checkpoint bytes without
+quarantine or automatic re-registration. Explicit new simulation IDs remain
+separate sources. This isolated guard adds no cleanup producer, public policy
+switch or developer expiry; all read/worker consumers remain required.

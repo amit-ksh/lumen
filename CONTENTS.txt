@@ -156,6 +156,7 @@ apps/api/src/mediguard_api/monitoring/schemas.py
 apps/api/src/mediguard_api/openapi.py
 apps/api/src/mediguard_api/pagination.py
 apps/api/src/mediguard_api/retention/__init__.py
+apps/api/src/mediguard_api/retention/guards.py
 apps/api/src/mediguard_api/retention/models.py
 apps/api/src/mediguard_api/retention/schemas.py
 apps/api/src/mediguard_api/saved_filters/__init__.py
@@ -362,6 +363,7 @@ docs/113-siem-guava-remediation-candidate.md
 docs/114-siem-cli-disclosure-boundary.md
 docs/115-retention-plan-and-native-qualification.md
 docs/116-retention-storage-foundation.md
+docs/117-source-expiry-machine-guards.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
@@ -716,6 +718,7 @@ tests/integration/test_note_formats.py
 tests/integration/test_pipeline_capacity.py
 tests/integration/test_postgres_runtime.py
 tests/integration/test_process_recovery.py
+tests/integration/test_retention_source_guards.py
 tests/integration/test_retention_storage.py
 tests/integration/test_safe_test_diagnostics.py
 tests/integration/test_saved_filter_constraints.py

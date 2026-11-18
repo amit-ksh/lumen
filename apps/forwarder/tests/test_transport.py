@@ -195,3 +195,30 @@ def test_cli_rejects_invalid_local_port_before_reading_credentials(monkeypatch, 
     output = capsys.readouterr()
     assert "private-port-sentinel" not in output.err + output.out
     assert "invalid_arguments" in output.err or "invalid_api_port" in output.out
+
+
+def test_expired_source_halts_once_without_reading_error_body_or_retrying():
+    calls = []
+
+    class UnreadableBody(httpx.SyncByteStream):
+        def __iter__(self):
+            raise AssertionError("expired-source response body must not be consumed")
+
+    def handler(req):
+        calls.append(req)
+        return httpx.Response(410, stream=UnreadableBody())
+
+    transport = Transport(
+        "http://127.0.0.1:8000",
+        SecretStr("fictional-bearer"),
+        client=httpx.Client(transport=httpx.MockTransport(handler)),
+    )
+    try:
+        with pytest.raises(ForwarderError, match="^source_expired$"):
+            retry(
+                lambda: transport.ingest(request()),
+                sleep=lambda _: pytest.fail("expiry must not back off"),
+            )
+        assert len(calls) == 1
+    finally:
+        transport.close()

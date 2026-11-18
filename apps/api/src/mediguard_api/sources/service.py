@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.errors import ApiError
+from mediguard_api.retention.guards import require_active_source
 from mediguard_api.sensors.models import CaptureMode
 from mediguard_api.sensors.service import SensorIdentity
 from mediguard_api.sources.models import SourceSession
@@ -24,6 +25,7 @@ def owned_source(session: Session, identity: SensorIdentity, source_id: UUID) ->
     )
     if source is None:
         raise ApiError(404, "not_found", "Resource not found")
+    require_active_source(session, identity.scope, source.id)
     return source
 
 
@@ -47,6 +49,7 @@ def register_source(
         )
     )
     if previous is not None:
+        require_active_source(session, scope, previous.id)
         if not (
             hmac.compare_digest(previous.manifest_sha256, payload.manifest_sha256)
             and hmac.compare_digest(previous.content_sha256, payload.content_sha256)

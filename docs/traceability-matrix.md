@@ -1,5 +1,14 @@
 # Traceability Matrix
 
+[Checkpoint117](117-source-expiry-machine-guards.md) verifies the restored
+Docker/app environment and finishes the original main native gate:1946 pass,
+4 capacity deselected. The isolated retention branch now fences all five
+source-bound machine operations on persisted expiry; auth/tenant ordering,
+Forwarder halt and exact pre-expiry receipts are preserved. No producer or
+retention switch is enabled; all read/worker consumers, eligibility, cleanup,
+admin API/UI and every later MG-066 entity remain required. Developer schema20
+and data stay unchanged. Complete feature/image/egress/release gates remain open.
+
 [Checkpoint116](116-retention-storage-foundation.md) qualifies the isolated
 MG-066 storage/request foundation under [ADR-0045](adr/ADR-0045-source-retention-state.md).
 Final56 cases pass on a separate owned PostgreSQL instance; all51 old-table rows
