@@ -353,6 +353,7 @@ docs/11-privacy-data-classification.md
 docs/110-docker-reinstallation-recovery.md
 docs/111-synthetic-siem-sender-integration.md
 docs/112-local-siem-receiver.md
+docs/113-siem-guava-remediation-candidate.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md

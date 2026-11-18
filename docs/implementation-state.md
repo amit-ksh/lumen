@@ -1,6 +1,40 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint112: actual local receiver verified, image gate failed
+## Current checkpoint113: direct replacement rejected, original environment resumed
+
+Read [checkpoint113](113-siem-guava-remediation-candidate.md). Base8722457 is the
+committed receiver checkpoint. Public Guava/failureaccess/japicmp bytes are locked
+with strong hashes/signatures bound to maintainer public profile fingerprints.
+GPG public-only verification disables agent autostart in an isolated home; no
+global/private keyring or provider credential is read. The first approval-review
+usage-limit failure executes no action; later approved retry proceeds normally.
+
+Actual strict japicmp checks: Guava32 ->33.7.2 fails37 classes/exit1,33.4 ->33.7.2
+fails35/exit1. failureaccess1.0.1 and1.0.2 ->1.0.3 both pass/exit0. All4 terminal,
+OOM-false, no missing-class ignores. All13 old files map to the4 byte-distinct
+artifacts tested. Preserve full XML/logs, API proof and input signature receipts.
+No candidate image built, no live module/library/pin changed. This rejects a
+simple swap, not proof of actual Elastic breakage. MG-111/R-033 and28 advisories
+remain. Coherent supported source/module/consumer compatibility work is required.
+
+Observed old containers stopped17:14-17:15Z17Nov. Only original three MediGuard
+containers restart, same IDs/volumes, healthy81.99s; no reset/reseed/restore.
+Cable Mongo stays stopped. Old native PIDs/listeners absent and doctor API/web
+fails; normal hidden API/worker-follow/web commands restart with pinned runtimes.
+All13 checks pass37.09s. New parent PIDs API17480/worker15336/web21680 in checkpoint113-
+native-services.json; revalidate before stopping. Developer private files stay.
+
+Side chat completes0e84539 (two new MG-084 planning/boundary-test files) on isolated
+branch, with no receiver/image changes. Review/integrate after this checkpoint.
+Actual generated-canary CLI probe exposes unknown argument-value echo; fix next
+with strict sanitized parsing and E2E regression, preserving original disclosure
+scope. Final original receiver key/source/count1 and allthree private hashes/stash
+verify; four exited comparison containers are removed after preserving proof.
+Inventory737/links549/protected8/patches3 verify; seven changed files have zero
+secret findings. Source is still unchanged at this checkpoint. Do not close general SIEM
+export or destination/source approval from a local fixture or CSV permission.
+
+## Prior checkpoint112: actual local receiver verified, image gate failed
 
 Primary sequentially owns112/MG-111 after observing the side chat inactive.
 [Checkpoint112](112-local-siem-receiver.md) and its artifacts record the actual

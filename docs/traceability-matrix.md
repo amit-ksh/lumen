@@ -1,5 +1,14 @@
 # Traceability Matrix
 
+[Checkpoint113](113-siem-guava-remediation-candidate.md) verifies publisher inputs
+and rejects an uncoordinated Guava replacement at its strict binary-API gate:
+32.0.1-jre reports37 incompatible classes,33.4.0-jre35; both failureaccess upgrades
+pass. No candidate/image pin/library/module changes. Authenticity is not runtime
+compatibility and these reports do not prove an actual receiver failure. Full
+MG-111/R-033 remediation and all original findings remain open. Actual same-ID
+MediGuard containers/native services are restored after observed stop;13 readiness
+checks pass. The independent disclosure work and actual CLI-leak fix are next.
+
 [Checkpoint112](112-local-siem-receiver.md) now verifies actual approved local
 Elastic/ECS fixture delivery: trusted TLS, private create_doc/read key,201/exact
 readback,409/replay, one document, indexed clocks/counters and401/403/CA negatives.

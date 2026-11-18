@@ -699,3 +699,13 @@ image is not release accepted. MG-111 must preserve full feature/module coverage
 qualify supported patches or reproducible compatible builds, re-scan the same DB
 and re-run real key/TLS/replay/data-preservation gates before promotion. This risk
 does not waive Zeek R-029, PostgreSQL R-031 or the independent/full release gates.
+
+### R-033 compatibility rejection under checkpoint113
+
+[Checkpoint113](113-siem-guava-remediation-candidate.md) rejects a simple binary
+library upgrade:37/35 reported incompatible public/protected classes across the
+two Guava versions. Publisher artifacts/signatures verify and failureaccess
+comparisons pass, but no isolated image is built/promoted. Reports are not proof
+of actual Elastic runtime breakage or a not-affected disposition. Retain every
+finding and require coherent supported source/dependency/consumer validation.
+No module is removed, no scanner/ABI failure suppressed and no exception added.
