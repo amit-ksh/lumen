@@ -1333,7 +1333,9 @@ export interface components {
         | "export.prepared"
         | "saved_filter.created"
         | "saved_filter.updated"
-        | "saved_filter.deleted";
+        | "saved_filter.deleted"
+        | "retention.policy_updated"
+        | "retention.started";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1399,7 +1401,9 @@ export interface components {
         | "audit"
         | "workspace_settings"
         | "metadata_export"
-        | "saved_filter";
+        | "saved_filter"
+        | "retention_policy"
+        | "retention_run";
       /** Sequence */
       sequence: string;
       /**
@@ -5461,6 +5465,8 @@ export interface operations {
               | "saved_filter.created"
               | "saved_filter.updated"
               | "saved_filter.deleted"
+              | "retention.policy_updated"
+              | "retention.started"
             )
           | null;
         resource_type?:
@@ -5486,6 +5492,8 @@ export interface operations {
               | "workspace_settings"
               | "metadata_export"
               | "saved_filter"
+              | "retention_policy"
+              | "retention_run"
             )
           | null;
         resource_id?: string | null;

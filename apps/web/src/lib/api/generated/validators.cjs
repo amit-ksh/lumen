@@ -15522,6 +15522,8 @@ const schema46 = {
                 "saved_filter.created",
                 "saved_filter.updated",
                 "saved_filter.deleted",
+                "retention.policy_updated",
+                "retention.started",
               ],
               type: "string",
             },
@@ -15554,6 +15556,8 @@ const schema46 = {
                 "workspace_settings",
                 "metadata_export",
                 "saved_filter",
+                "retention_policy",
+                "retention_run",
               ],
               type: "string",
             },
@@ -15879,7 +15883,9 @@ function validate100(
                         data3 === "export.prepared" ||
                         data3 === "saved_filter.created" ||
                         data3 === "saved_filter.updated" ||
-                        data3 === "saved_filter.deleted"
+                        data3 === "saved_filter.deleted" ||
+                        data3 === "retention.policy_updated" ||
+                        data3 === "retention.started"
                       )) {
                         const err7 = {
                           instancePath: instancePath + "/query/action",
@@ -15992,7 +15998,9 @@ function validate100(
                           data4 === "audit" ||
                           data4 === "workspace_settings" ||
                           data4 === "metadata_export" ||
-                          data4 === "saved_filter"
+                          data4 === "saved_filter" ||
+                          data4 === "retention_policy" ||
+                          data4 === "retention_run"
                         )) {
                           const err11 = {
                             instancePath: instancePath + "/query/resource_type",
@@ -16367,6 +16375,8 @@ const schema49 = {
         "saved_filter.created",
         "saved_filter.updated",
         "saved_filter.deleted",
+        "retention.policy_updated",
+        "retention.started",
       ],
       title: "Action",
       type: "string",
@@ -16429,6 +16439,8 @@ const schema49 = {
         "workspace_settings",
         "metadata_export",
         "saved_filter",
+        "retention_policy",
+        "retention_run",
       ],
       title: "Resource Type",
       type: "string",
@@ -17568,7 +17580,9 @@ function validate103(
               data0 === "export.prepared" ||
               data0 === "saved_filter.created" ||
               data0 === "saved_filter.updated" ||
-              data0 === "saved_filter.deleted"
+              data0 === "saved_filter.deleted" ||
+              data0 === "retention.policy_updated" ||
+              data0 === "retention.started"
             )) {
               validate103.errors = [
                 {
@@ -18128,7 +18142,9 @@ function validate103(
                                     data11 === "audit" ||
                                     data11 === "workspace_settings" ||
                                     data11 === "metadata_export" ||
-                                    data11 === "saved_filter"
+                                    data11 === "saved_filter" ||
+                                    data11 === "retention_policy" ||
+                                    data11 === "retention_run"
                                   )) {
                                     validate103.errors = [
                                       {
@@ -18889,7 +18905,9 @@ function validate114(
               data0 === "export.prepared" ||
               data0 === "saved_filter.created" ||
               data0 === "saved_filter.updated" ||
-              data0 === "saved_filter.deleted"
+              data0 === "saved_filter.deleted" ||
+              data0 === "retention.policy_updated" ||
+              data0 === "retention.started"
             )) {
               validate114.errors = [
                 {
@@ -19449,7 +19467,9 @@ function validate114(
                                     data11 === "audit" ||
                                     data11 === "workspace_settings" ||
                                     data11 === "metadata_export" ||
-                                    data11 === "saved_filter"
+                                    data11 === "saved_filter" ||
+                                    data11 === "retention_policy" ||
+                                    data11 === "retention_run"
                                   )) {
                                     validate114.errors = [
                                       {

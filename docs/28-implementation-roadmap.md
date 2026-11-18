@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+Checkpoint120 adds expected-version policy approval and transactional,
+tenant-owned run and audit creation with locked eligibility and safe retry
+of approval. The cleanup worker, explicit recovery and admin settings remain
+open. [Checkpoint120](120-transactional-retention-approval.md)
+
 Checkpoint119 enforces source expiry for event reads and aggregates, event
 export, positive evidence and bundles, and dispatch and rule workers. Authorized
 run creation, audited deletion, explicit recovery and admin settings remain open.

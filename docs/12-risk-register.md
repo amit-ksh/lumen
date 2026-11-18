@@ -746,3 +746,8 @@ R-014 visibility now respects persisted expiry across event reads and exports,
 positive evidence and its derived bundles, and source worker claims or leases.
 The producer, deletion consistency, retry and rollout risks remain open.
 [Checkpoint119](119-source-expiry-read-and-worker-guards.md)
+
+R-014 now covers current tenant administrator approval, locked eligibility,
+operation reconciliation and atomic fence/audit insertion. The bounded purge,
+retry and deployment review remain open.
+[Checkpoint120](120-transactional-retention-approval.md)

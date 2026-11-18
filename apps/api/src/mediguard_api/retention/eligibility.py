@@ -54,7 +54,7 @@ def current_policy(session: Session, scope: TenantScope) -> RetentionPolicyRevis
     )
 
 
-def _clock(value: datetime | None) -> datetime:
+def server_time(value: datetime | None) -> datetime:
     try:
         if value is not None and value.tzinfo is not None and value.utcoffset() is not None:
             return value.astimezone(UTC)
@@ -93,7 +93,7 @@ def _pinned(session: Session, scope: TenantScope, source_id: UUID) -> bool:
 
 
 def source_eligibility(
-    session: Session, scope: TenantScope, source_id: UUID, now: datetime
+    session: Session, scope: TenantScope, source_id: UUID, now: datetime, *, lock_work: bool = False
 ) -> SourceEligibility:
     source = session.scalar(
         select(SourceSession).where(
@@ -102,7 +102,7 @@ def source_eligibility(
     )
     if source is None:
         raise ApiError(404, "not_found", "Resource not found")
-    now = _clock(now)
+    now = server_time(now)
     policy = current_policy(session, scope)
     version = policy.version if policy is not None else 0
     if (
@@ -117,7 +117,7 @@ def source_eligibility(
         return SourceEligibility(source_id, version, "already_expired")
     if policy is None or policy.completed_source_days is None:
         return SourceEligibility(source_id, version, "disabled")
-    if _clock(policy.approved_at) > now:
+    if server_time(policy.approved_at) > now:
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     completion = session.scalar(
         select(SourceCompletion).where(
@@ -175,14 +175,18 @@ def source_eligibility(
         raise ApiError(
             503, "retention_source_unavailable", "Source retention evidence is unavailable"
         )
-    jobs = session.scalars(
+    job_query = (
         select(EvaluationJob)
         .where(
             EvaluationJob.tenant_id == scope.tenant_id,
             EvaluationJob.source_session_id == source_id,
         )
+        .order_by(EvaluationJob.id)
         .limit(source.record_count + 2)
-    ).all()
+    )
+    if lock_work:
+        job_query = job_query.with_for_update().execution_options(populate_existing=True)
+    jobs = session.scalars(job_query).all()
     event_jobs = {row.event_id: row.id for row in jobs if row.kind == "event_ingested"}
     completion_jobs = [row for row in jobs if row.kind == "source_completed"]
     if (
@@ -216,11 +220,15 @@ def source_eligibility(
             "finalize_source",
         )
     )
-    tasks = session.scalars(
+    task_query = (
         select(RuleTask)
         .where(RuleTask.tenant_id == scope.tenant_id, RuleTask.source_session_id == source_id)
+        .order_by(RuleTask.id)
         .limit(len(expected_tasks) + 1)
-    ).all()
+    )
+    if lock_work:
+        task_query = task_query.with_for_update().execution_options(populate_existing=True)
+    tasks = session.scalars(task_query).all()
     if (
         len(tasks) != len(expected_tasks)
         or {
@@ -311,27 +319,27 @@ def source_eligibility(
             503, "retention_source_unavailable", "Source retention evidence is unavailable"
         )
     clocks = [
-        _clock(source.created_at),
-        _clock(completion.completed_at),
-        _clock(clock.finalized_at),
-        _clock(latest_batch),
+        server_time(source.created_at),
+        server_time(completion.completed_at),
+        server_time(clock.finalized_at),
+        server_time(latest_batch),
     ]
     work: list[EvaluationJob | RuleTask] = [*jobs, *tasks]
     for row in work:
-        finished = _clock(row.finished_at)
-        if finished < max(_clock(row.created_at), _clock(row.available_at)):
+        finished = server_time(row.finished_at)
+        if finished < max(server_time(row.created_at), server_time(row.available_at)):
             raise ApiError(503, "clock_not_ready", "Server clock is not ready")
         clocks.append(finished)
-    clocks.extend(_clock(row.received_at) for row in events)
-    clocks.extend(_clock(row.snapshot_at) for row in events)
-    clocks.extend(_clock(row.evaluated_at) for row in evaluations)
-    clocks.extend(_clock(row.admitted_at) for row in admissions)
-    clocks.extend(_clock(row.evaluated_at) for row in anchors)
-    clocks.extend(_clock(row.finalized_at) for row in anchors)
+    clocks.extend(server_time(row.received_at) for row in events)
+    clocks.extend(server_time(row.snapshot_at) for row in events)
+    clocks.extend(server_time(row.evaluated_at) for row in evaluations)
+    clocks.extend(server_time(row.admitted_at) for row in admissions)
+    clocks.extend(server_time(row.evaluated_at) for row in anchors)
+    clocks.extend(server_time(row.finalized_at) for row in anchors)
     if (
-        min(clocks) < _clock(source.created_at)
+        min(clocks) < server_time(source.created_at)
         or max(clocks) > now
-        or (_clock(clock.finalized_at) < _clock(completion.completed_at))
+        or (server_time(clock.finalized_at) < server_time(completion.completed_at))
     ):
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     ready_at = max(clocks)

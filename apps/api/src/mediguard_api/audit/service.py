@@ -56,6 +56,8 @@ AuditAction = Literal[
     "saved_filter.created",
     "saved_filter.updated",
     "saved_filter.deleted",
+    "retention.policy_updated",
+    "retention.started",
 ]
 ResourceType = Literal[
     "tenant",
@@ -79,6 +81,8 @@ ResourceType = Literal[
     "workspace_settings",
     "metadata_export",
     "saved_filter",
+    "retention_policy",
+    "retention_run",
 ]
 
 

@@ -746,7 +746,9 @@
               "export.prepared",
               "saved_filter.created",
               "saved_filter.updated",
-              "saved_filter.deleted"
+              "saved_filter.deleted",
+              "retention.policy_updated",
+              "retention.started"
             ],
             "title": "Action",
             "type": "string"
@@ -843,7 +845,9 @@
               "audit",
               "workspace_settings",
               "metadata_export",
-              "saved_filter"
+              "saved_filter",
+              "retention_policy",
+              "retention_run"
             ],
             "title": "Resource Type",
             "type": "string"
@@ -9840,7 +9844,9 @@
                     "export.prepared",
                     "saved_filter.created",
                     "saved_filter.updated",
-                    "saved_filter.deleted"
+                    "saved_filter.deleted",
+                    "retention.policy_updated",
+                    "retention.started"
                   ],
                   "type": "string"
                 },
@@ -9879,7 +9885,9 @@
                     "audit",
                     "workspace_settings",
                     "metadata_export",
-                    "saved_filter"
+                    "saved_filter",
+                    "retention_policy",
+                    "retention_run"
                   ],
                   "type": "string"
                 },

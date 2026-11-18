@@ -102,6 +102,18 @@ validating a lease before processing or rescheduling. The producer still has
 to acquire its writer and work-row locks and recompute eligibility.
 [Checkpoint119](../119-source-expiry-read-and-worker-guards.md)
 
+## Transactional retention approval
+
+Current tenant administrators approve immutable expected-version policies.
+Approval of a run locks the owned sensor and source after the tenant writer
+head, then checks the bounded job and task rows under locks during eligibility.
+The same transaction inserts the tenant/source run and its audit entry. A
+scoped operation UUID allows safe reconciliation after a lost response.
+A retry can return the original accepted run after the policy is disabled.
+An audit or lock failure rolls back the fence. Public approval waits for a
+bounded purge worker and explicit recovery.
+[Checkpoint120](../120-transactional-retention-approval.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

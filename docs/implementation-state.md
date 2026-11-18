@@ -1,6 +1,31 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint119 - Source expiry across reads and workers
+## Current checkpoint120 - Transactional retention approval
+
+Continue on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+Read [checkpoint120](120-transactional-retention-approval.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md). The internal approval service adds
+expected-version administrator policies and atomic run/audit creation.
+Run approval locks the tenant writer head, owned sensor/source and bounded
+job/task rows to verify fresh eligibility. The same operation and intent
+reconcile against the stored run. The existing audit API can read the new
+typed actions. Approval does not delete metadata.
+
+The scoped native regression passes 189 in 719.77 seconds. One
+additional native test verifies rollback after PostgreSQL rejects COMMIT.
+All 337 client tests, generated contracts, pinned Node 24.22.2 build,
+static checks and offline API packaging pass. The developer runtime passes
+13 readiness checks and remains on schema20. No public retention route or
+purge is enabled. Evidence is in artifacts/checkpoint120-*.
+
+Next MG-066: bounded audited purge, lease and version checked progress,
+explicit retry, admin API and Hugeicons settings acceptance. All later
+retention entities, MG-111/107/109 image, MG-075/084 external enablement and
+full release gates remain required.
+
+## Prior checkpoint119 - Source expiry across reads and workers
 
 Continue on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
