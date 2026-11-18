@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint137 - Schema0024 cutover rehearsal
+## Current checkpoint138 - Revoked sensor proof local promotion
+
+[Checkpoint138](138-revoked-sensor-proof-local-promotion.md) promotes schema0024 with the policy disabled. A verified encrypted backup restored all 55 original tables, 549 rows and 201 indexes. The upgrade preserved historical data, all 13 readiness checks passed, and live desktop/mobile role, focus, icon and accessibility checks sent zero retention mutations. Version 3 audit and retention verification passed after the browser checks. The expanded E2E guide includes the live inspection and lab-only approval paths.
+
+Next MG-066: design and implement heartbeat receipt and authentication rate-bucket retention with authority and evidence dependencies. Other lifecycle classes, managed recovery under MG-067/103 and broader release gates remain open.
+
+## Prior checkpoint137 - Schema0024 cutover rehearsal
 
 [Checkpoint137](137-schema0024-cutover-rehearsal.md) restored the synthetic developer snapshot exactly and verified the schema0024 upgrade, pre-approval rollback, three human roles, one cloned proof erasure, exact receipt replay, unchanged heartbeat lineage and rollback refusal after approval. The 55 baseline tables, 549 rows and 201 indexes were preserved. The shared developer app remains on schema0023.
 

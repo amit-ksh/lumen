@@ -12,4 +12,4 @@ The first run used the locking audit verifier in a read-only transaction and sto
 
 ## Next
 
-MG-066 coordinated local promotion with the policy disabled is ready after verifying the current developer service identities and taking a fresh quiesced backup. Heartbeats, rate buckets, other retained entity classes and managed recovery under MG-067/103 remain open.
+[Checkpoint138](138-revoked-sensor-proof-local-promotion.md) verifies the coordinated local promotion with the policy disabled after a fresh quiesced backup. Heartbeats, rate buckets, other retained entity classes and managed recovery under MG-067/103 remain open.

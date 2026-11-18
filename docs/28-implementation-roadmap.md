@@ -1,12 +1,14 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint138](138-revoked-sensor-proof-local-promotion.md) promotes schema0024 and verifies the disabled sensor proof Settings workflow on the shared developer app. MG-066's heartbeat and rate-bucket lifecycles follow.
+
 [Checkpoint137](137-schema0024-cutover-rehearsal.md) verifies the isolated schema0024 restore, upgrade and rollback boundaries before local promotion.
 
-[Checkpoint136](136-revoked-sensor-proof-settings.md) connects the credential retention policy, explicit approval and receipt reconciliation in Settings. Coordinated schema0024 promotion remains pending.
+[Checkpoint136](136-revoked-sensor-proof-settings.md) connects the credential retention policy, explicit approval and receipt reconciliation in Settings. Checkpoint138 records coordinated schema0024 promotion.
 
 [Checkpoint135](135-revoked-sensor-proof-recovery.md) adds exact sensor credential erasure recovery coverage.
 
-[Checkpoint134](134-revoked-sensor-proof-retention.md) implements opt-in revoked sensor proof retention on the isolated branch while retaining credential lineage. Checkpoint135 verifies restore coverage and checkpoint136 verifies Settings on the isolated candidate. Shared developer use awaits promotion.
+[Checkpoint134](134-revoked-sensor-proof-retention.md) implements opt-in revoked sensor proof retention on the isolated branch while retaining credential lineage. Checkpoint135 verifies restore coverage and checkpoint136 verifies Settings on the isolated candidate. Checkpoint138 records shared developer use with the policy disabled.
 
 [Checkpoint133](133-browser-session-retention-local-promotion.md) promotes the verified browser-session workflow to the shared developer demo on schema0023. Its cleanup policy is disabled. Remaining MG-066 classes and broader release gates stay open.
 

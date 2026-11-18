@@ -162,7 +162,7 @@ reopening. Use the established access review and other cutover checks.
 
 On schema0023 the checker also compares browser-session receipt counts,
 policy bindings and audit linkage. The report includes
-`session_receipt_count`. A portable capture now writes version 2, which
+`session_receipt_count`. The schema0023 checker wrote version 2, which
 commits the receipt counts and digests independently of source fences.
 A version 1 record is sufficient only with an exact capture-wide audit
 match and zero session receipts. For a shorter prefix or an existing
@@ -181,7 +181,7 @@ schema when the complete captured audit matches and there are zero
 credential erasure receipts. To recover an approved erasure after a
 base backup, recover forward through trusted archived WAL and verify
 against a version 3 record before opening the application.
-[Checkpoint135](135-revoked-sensor-proof-recovery.md)
+[Checkpoint135](135-revoked-sensor-proof-recovery.md) · [Developer promotion](138-revoked-sensor-proof-local-promotion.md)
 
 ## Recovering an approval after the base backup
 
