@@ -44,7 +44,7 @@ def test_record_roundtrip_binds_exact_bytes_to_supplied_fingerprint():
 
 @pytest.mark.parametrize("case", ["duplicate", "unknown", "partial_hash", "unordered", "version"])
 def test_record_rejects_noncanonical_or_invalid_scope_even_with_matching_digest(case):
-    payload = valid_record().model_dump(mode="json")
+    payload = json.loads(valid_record().canonical_bytes())
     if case == "duplicate":
         data = valid_record().canonical_bytes().replace(b'"version":1', b'"version":1,"version":1')
     else:
@@ -58,5 +58,40 @@ def test_record_rejects_noncanonical_or_invalid_scope_even_with_matching_digest(
         else:
             payload["version"] = 2
         data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
+    with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
+        read_record(data, sha256(data).hexdigest())
+
+
+def test_version_two_round_trip_requires_bounded_receipts_for_every_tenant():
+    payload = json.loads(valid_record().canonical_bytes())
+    payload["version"] = 2
+    tenant = payload["tenants"][0]
+    tenant.update(audit_hashes=DIGEST * 2, session_receipt_count=1, session_receipt_sha256=DIGEST)
+    record = RecoveryRecord.model_validate_json(json.dumps(payload))
+    data = record.canonical_bytes()
+    assert read_record(data, sha256(data).hexdigest()) == record
+    assert record.tenants[0].session_receipt_count == 1
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["missing_digest", "legacy_with_bindings", "excess_count", "boolean_count", "null_count"],
+)
+def test_receipt_fields_cannot_understate_or_downgrade_the_record(case):
+    payload = json.loads(valid_record().canonical_bytes())
+    payload["version"] = 2
+    tenant = payload["tenants"][0]
+    tenant.update(audit_hashes=DIGEST * 2, session_receipt_count=1, session_receipt_sha256=DIGEST)
+    if case == "missing_digest":
+        tenant.pop("session_receipt_sha256")
+    elif case == "legacy_with_bindings":
+        payload["version"] = 1
+    elif case == "excess_count":
+        tenant["session_receipt_count"] = 2
+    elif case == "boolean_count":
+        tenant["session_receipt_count"] = True
+    else:
+        tenant["session_receipt_count"] = None
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
     with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
         read_record(data, sha256(data).hexdigest())

@@ -31,20 +31,26 @@ class TenantRecord(BaseModel):
     )
     fence_count: int = Field(ge=0, le=FENCE_LIMIT)
     binding_sha256: Hash
+    session_receipt_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
+    session_receipt_sha256: Hash | None = None
 
     @model_validator(mode="after")
     def validate_hashes(self) -> Self:
         if len(self.audit_hashes) % AUDIT_HASH_LENGTH:
             raise ValueError("Invalid audit hash sequence")
-        if self.fence_count > len(self.audit_hashes) // AUDIT_HASH_LENGTH:
-            raise ValueError("Fence approvals must be represented in the audit sequence")
+        if (self.session_receipt_count is None) != (self.session_receipt_sha256 is None):
+            raise ValueError("Session receipt count and digest must appear together")
+        if self.fence_count + (self.session_receipt_count or 0) > (
+            len(self.audit_hashes) // AUDIT_HASH_LENGTH
+        ):
+            raise ValueError("Retention approvals must be represented in the audit sequence")
         return self
 
 
 class RecoveryRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    version: Literal[1]
+    version: Literal[1, 2]
     tenants: tuple[TenantRecord, ...] = Field(min_length=1, max_length=TENANT_LIMIT)
 
     @model_validator(mode="after")
@@ -52,6 +58,11 @@ class RecoveryRecord(BaseModel):
         tenants = [entry.tenant_id for entry in self.tenants]
         if tenants != sorted(set(tenants)):
             raise ValueError("Invalid recovery tenant scope")
+        if any(
+            (entry.session_receipt_count is not None) != (self.version == 2)
+            for entry in self.tenants
+        ):
+            raise ValueError("Receipt coverage does not match the recovery record version")
         if (
             sum(len(entry.audit_hashes) for entry in self.tenants)
             > RECORD_AUDIT_LIMIT * AUDIT_HASH_LENGTH
@@ -61,7 +72,7 @@ class RecoveryRecord(BaseModel):
 
     def canonical_bytes(self) -> bytes:
         return json.dumps(
-            self.model_dump(mode="json"),
+            self.model_dump(mode="json", exclude_none=True),
             sort_keys=True,
             ensure_ascii=True,
             separators=(",", ":"),

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint131](131-browser-session-receipt-recovery.md) adds NFR-009 and NFR-011 recovery evidence for browser-session receipts, their policy binding, tenant scope and audit lineage. Coordinated promotion still needs verification.
+
 [Checkpoint130](130-browser-session-retention-settings.md) adds NFR-011 browser evidence for independent browser-session retention, separately approved cleanup and receipt reconciliation. Restore and promotion evidence remain required.
 
 [Checkpoint129](129-browser-session-retention.md) adds NFR-011 evidence for a bounded browser-session cleanup with explicit policy, tenant authority, a durable receipt and preserved audit history. Browser verification is tracked in checkpoint130. Promotion still needs verification.

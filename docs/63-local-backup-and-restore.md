@@ -158,6 +158,18 @@ the handoff accounts for any approvals accepted after capture before
 reopening. Use the established access review and other cutover checks.
 [Checkpoint127](127-retention-recovery-record.md)
 
+## Browser-session cleanup receipts
+
+On schema0023 the checker also compares browser-session receipt counts,
+policy bindings and audit linkage. The report includes
+`session_receipt_count`. A portable capture now writes version 2, which
+commits the receipt counts and digests independently of source fences.
+A version 1 record is sufficient only with an exact capture-wide audit
+match and zero session receipts. For a shorter prefix or an existing
+receipt, use a trusted version 2 capture or the two-database comparison.
+A missing or altered receipt blocks cutover.
+[Checkpoint131](131-browser-session-receipt-recovery.md)
+
 ## Recovering an approval after the base backup
 
 Use a separately retained PostgreSQL write-ahead log archive when the base

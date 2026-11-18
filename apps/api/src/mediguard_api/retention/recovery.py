@@ -15,7 +15,11 @@ from sqlalchemy.orm import Session
 from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import ZERO_HASH, verify_chain
 from mediguard_api.db import MIGRATION_HEAD
-from mediguard_api.retention.models import RetentionRun
+from mediguard_api.retention.models import (
+    RetentionPolicyRevision,
+    RetentionRun,
+    SessionRetentionRun,
+)
 from mediguard_api.retention.recovery_record import (
     AUDIT_ENTRY_LIMIT,
     AUDIT_HASH_LENGTH,
@@ -35,6 +39,7 @@ from mediguard_api.tenancy.repository import TenantScope
 class RecoveryCoverage:
     tenant_count: int
     fence_count: int
+    session_receipt_count: int = 0
 
 
 @contextmanager
@@ -146,12 +151,71 @@ def _fences(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
     return fences
 
 
+def _session_receipts(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
+    rows = session.execute(
+        select(SessionRetentionRun, RetentionPolicyRevision)
+        .outerjoin(
+            RetentionPolicyRevision,
+            (RetentionPolicyRevision.tenant_id == SessionRetentionRun.tenant_id)
+            & (RetentionPolicyRevision.version == SessionRetentionRun.policy_version)
+            & (RetentionPolicyRevision.expired_session_days == SessionRetentionRun.retention_days),
+        )
+        .where(SessionRetentionRun.tenant_id == tenant)
+        .order_by(SessionRetentionRun.id)
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    if len(rows) > AUDIT_ENTRY_LIMIT:
+        raise RecoveryBlocked("session_retention_receipt_limit")
+    receipts: dict[UUID, tuple[object, ...]] = {}
+    approvers: dict[UUID, UUID] = {}
+    for receipt, policy in rows:
+        if policy is None or policy.approved_at > receipt.executed_at:
+            raise RecoveryBlocked("session_retention_policy_mismatch")
+        approvers[receipt.id] = receipt.approved_by
+        receipts[receipt.id] = (
+            receipt.id,
+            receipt.policy_version,
+            receipt.retention_days,
+            receipt.approved_by,
+            receipt.executed_at,
+            receipt.cutoff_at,
+            receipt.sessions_removed,
+            policy.approved_by,
+            policy.approved_at,
+            policy.rationale,
+            policy.completed_source_days,
+        )
+
+    action, resource = "retention.sessions_removed", "session_retention_run"
+    events = session.execute(
+        select(
+            AuditEvent.resource_id,
+            AuditEvent.user_actor_id,
+            AuditEvent.action,
+            AuditEvent.resource_type,
+        )
+        .where(
+            AuditEvent.tenant_id == tenant,
+            (AuditEvent.action == action) | (AuditEvent.resource_type == resource),
+        )
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    if any(row.action != action or row.resource_type != resource for row in events):
+        raise RecoveryBlocked("session_retention_audit_mismatch")
+    audited = {row.resource_id: row.user_actor_id for row in events}
+    if audited.keys() - receipts.keys():
+        raise RecoveryBlocked("missing_session_retention_receipt")
+    if len(events) != len(receipts) or audited != approvers:
+        raise RecoveryBlocked("session_retention_audit_mismatch")
+    return receipts
+
+
 def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     """Compare two read-only restore snapshots while both runtimes are quiesced."""
     tenants = _tenant_ids(reference)
     if not tenants or _tenant_ids(candidate) != tenants:
         raise RecoveryBlocked("tenant_coverage_mismatch")
-    fence_count = 0
+    fence_count = session_receipt_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
@@ -162,7 +226,14 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         if expected != found:
             raise RecoveryBlocked("retention_fence_mismatch")
         fence_count += len(found)
-    return RecoveryCoverage(len(tenants), fence_count)
+        expected_receipts = _session_receipts(reference, tenant)
+        found_receipts = _session_receipts(candidate, tenant)
+        if expected_receipts.keys() - found_receipts.keys():
+            raise RecoveryBlocked("missing_session_retention_receipt")
+        if expected_receipts != found_receipts:
+            raise RecoveryBlocked("session_retention_receipt_mismatch")
+        session_receipt_count += len(found_receipts)
+    return RecoveryCoverage(len(tenants), fence_count, session_receipt_count)
 
 
 def _binding_value(value: object) -> str | int | None:
@@ -175,9 +246,9 @@ def _binding_value(value: object) -> str | int | None:
     raise RecoveryBlocked("retention_fence_mismatch")
 
 
-def _binding_digest(fences: dict[UUID, tuple[object, ...]]) -> str:
+def _binding_digest(bindings: dict[UUID, tuple[object, ...]]) -> str:
     facts = [
-        [_binding_value(value) for value in fences[identifier]] for identifier in sorted(fences)
+        [_binding_value(value) for value in bindings[identifier]] for identifier in sorted(bindings)
     ]
     encoded = json.dumps(facts, ensure_ascii=True, separators=(",", ":")).encode("ascii")
     return sha256(encoded).hexdigest()
@@ -202,22 +273,25 @@ def capture_record(reference: Session) -> RecoveryRecord:
         ).all()
         assert len(hashes) == head.last_sequence
         fences = _fences(reference, tenant)
+        receipts = _session_receipts(reference, tenant)
         records.append(
             TenantRecord(
                 tenant_id=tenant,
                 audit_hashes="".join(hashes),
                 fence_count=len(fences),
                 binding_sha256=_binding_digest(fences),
+                session_receipt_count=len(receipts),
+                session_receipt_sha256=_binding_digest(receipts),
             )
         )
-    return RecoveryRecord(version=1, tenants=tuple(records))
+    return RecoveryRecord(version=2, tenants=tuple(records))
 
 
 def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
     tenants = _tenant_ids(candidate)
     if tenants != [entry.tenant_id for entry in record.tenants]:
         raise RecoveryBlocked("tenant_coverage_mismatch")
-    fence_count = 0
+    fence_count = session_receipt_count = 0
     for entry in record.tenants:
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
@@ -232,4 +306,18 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         if len(fences) != entry.fence_count or _binding_digest(fences) != entry.binding_sha256:
             raise RecoveryBlocked("retention_fence_mismatch")
         fence_count += len(fences)
-    return RecoveryCoverage(len(tenants), fence_count)
+        receipts = _session_receipts(candidate, entry.tenant_id)
+        if entry.session_receipt_count is None:
+            # A legacy record cannot prove receipt absence in its unseen audit suffix.
+            if receipts or end != len(entry.audit_hashes):
+                raise RecoveryBlocked("session_retention_record_required")
+        else:
+            if len(receipts) < entry.session_receipt_count:
+                raise RecoveryBlocked("missing_session_retention_receipt")
+            if (
+                len(receipts) != entry.session_receipt_count
+                or _binding_digest(receipts) != entry.session_receipt_sha256
+            ):
+                raise RecoveryBlocked("session_retention_receipt_mismatch")
+        session_receipt_count += len(receipts)
+    return RecoveryCoverage(len(tenants), fence_count, session_receipt_count)

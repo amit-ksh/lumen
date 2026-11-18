@@ -22,6 +22,10 @@ history is a prefix and all the recorded fences still match. The record
 supports at most 100 tenants, 10,000 audit entries per tenant and 30,000 audit
 entries total within the 2 MiB private file limit.
 
+[Checkpoint131](131-browser-session-receipt-recovery.md) describes the
+current version 2 format for source fences and session receipts and the
+conditions for using a version 1 file on schema0023.
+
 ## Evidence
 
 The first 22 focused tests pass. The real archive rehearsal creates a private

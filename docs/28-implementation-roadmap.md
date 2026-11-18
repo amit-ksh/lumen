@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint131](131-browser-session-receipt-recovery.md) adds browser-session receipt coverage to direct and portable retention recovery checks. Coordinated promotion and later MG-066 classes remain open.
+
 [Checkpoint130](130-browser-session-retention-settings.md) adds the administrator browser workflow for session retention. Restore and promotion verification and the remaining MG-066 classes stay open.
 
 [Checkpoint129](129-browser-session-retention.md) implements opt-in, audited browser-session retention on the retention branch. Settings, receipt recovery and the remaining MG-066 classes stay open.

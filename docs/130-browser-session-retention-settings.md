@@ -44,4 +44,4 @@ The active HTML mockup shows the disabled state and bounded approval description
 
 ## Next
 
-Verify receipt continuity through restore and rehearse coordinated schema, API and web promotion. MG-066 still includes revoked sensor credentials, heartbeats, rate buckets, derived evidence, closed investigations, historical configuration, saved predicates and audit lifecycle. MG-067/103 managed recovery and the remaining integration and release gates stay open.
+[Checkpoint131](131-browser-session-receipt-recovery.md) verifies receipt recovery. Rehearse coordinated schema, API and web promotion next. MG-066 still includes revoked sensor credentials, heartbeats, rate buckets, derived evidence, closed investigations, historical configuration, saved predicates and audit lifecycle. MG-067/103 managed recovery and the remaining integration and release gates stay open.

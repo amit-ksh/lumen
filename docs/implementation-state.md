@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint130 - Browser session retention in Settings
+## Current checkpoint131 - Browser-session receipt recovery
+
+[Checkpoint131](131-browser-session-receipt-recovery.md) adds exact receipt, policy and audit coverage to the offline checker and portable version 2 record. A legacy record qualifies only with the complete captured audit and no session receipts. All 44 native regression cases and the API build passed. Two PostgreSQL WAL rehearsals accepted the exact recovered receipt with the reference offline and rejected older and altered candidates.
+
+Next MG-066: rehearse and verify the coordinated schema0023, API and web cutover before promotion to the shared developer demo. Later retention classes, MG-067/103 managed archive custody and broader release gates remain open.
+
+## Prior checkpoint130 - Browser session retention in Settings
 
 [Checkpoint130](130-browser-session-retention-settings.md) adds period review, eligible counts and a separate batch approval to the light Settings workspace. An unconfirmed result keeps its original reference through Settings navigation. Administrators can look up a receipt by reference after a full reload. The final full Settings and retention run passed 30 browser cases, 46 PostgreSQL cases and 344 client cases. The web production build passed.
 

@@ -183,6 +183,13 @@ Missing WAL must prevent promotion. The portable record checks the resulting
 fence before the existing recovery access and service checks.
 [Checkpoint128](../128-retention-wal-recovery.md)
 
+The browser-session cleanup receipt has its own immutable coverage binding
+to the audit actor and original policy revision. Portable version 2 records
+include this count and digest separately from the original source fences.
+Legacy records require exact audit coverage and zero session receipts. The
+same offline tool checks both retention classes without reopening the
+application. [Checkpoint131](../131-browser-session-receipt-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
