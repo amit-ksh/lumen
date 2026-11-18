@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint134](134-revoked-sensor-proof-retention.md) adds NFR-011 evidence for tenant-bound erasure of revoked sensor proof material, preserving credential lineage and active sensor authority. Recovered receipt coverage and the administrator browser flow remain required.
+
 [Checkpoint133](133-browser-session-retention-local-promotion.md) adds NFR-009 and NFR-011 shared-developer evidence for the protected cutover, preserved data, disabled default, read-only administrator inspection and viewer denial.
 
 [Checkpoint132](132-schema0023-cutover-rehearsal.md) adds NFR-009 and NFR-011 evidence for a protected developer snapshot, additive schema upgrade, exact pre-approval rollback and preserved receipt authority. Shared promotion still needs verification.

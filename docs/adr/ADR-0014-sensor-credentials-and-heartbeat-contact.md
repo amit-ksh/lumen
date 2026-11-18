@@ -12,6 +12,12 @@ Each sensor has at most one unrevoked credential, enforced by a partial unique P
 
 Creation and rotation return a raw token once, after commit, with no-store. Secret-wrapped internal values prevent accidental repr logging. Rotation atomically revokes the old credential, issues a new one and increments sensor version without changing sensor identity or last heartbeat. Revoke records actor/time/bounded reason and increments version; repeat revoke at the current version is a no-op. Stale mutation versions conflict. Tokens cannot be retrieved later; response loss requires refreshing registry/version and explicit new rotation. Pepper rotation invalidates old proofs; summaries distinguish missing/mismatched key from usable credentials. Managed key recovery/rotation remains the retained production access work.
 
+An explicitly approved retention batch can erase both stored proof fields
+of a revoked credential with an eligible revocation age. Stable credential
+identity and the composite foreign keys remain, preserving sensor and
+evidence history. The receipt and audit are bound to the same tenant and
+commit with the erasure. [Checkpoint134](../134-revoked-sensor-proof-retention.md)
+
 ## Heartbeat semantics
 
 `POST /api/v1/sensor/heartbeat` requires the sensor bearer token; cookie CSRF/Origin authority does not apply to this machine endpoint. A required client-generated `heartbeat_id` is an idempotency key scoped by authenticated tenant/sensor. Only reviewed optional version strings, capture-state label and bounded drop/backlog counters are accepted. All are explicitly reported diagnostics, not verified packet coverage. Client clock, tenant/sensor IDs, payloads and arbitrary extensions are rejected.

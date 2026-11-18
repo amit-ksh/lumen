@@ -16,6 +16,7 @@ from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import ZERO_HASH, verify_chain
 from mediguard_api.db import MIGRATION_HEAD
 from mediguard_api.retention.models import (
+    CredentialRetentionRun,
     RetentionPolicyRevision,
     RetentionRun,
     SessionRetentionRun,
@@ -54,6 +55,9 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
+            # A receipt class must have a recovery binding before the verifier can accept it.
+            if session.scalar(select(CredentialRetentionRun.id).limit(1)) is not None:
+                raise RecoveryBlocked("credential_retention_recovery_required")
             yield session
 
 

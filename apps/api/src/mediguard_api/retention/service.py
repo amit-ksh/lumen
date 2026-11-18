@@ -12,6 +12,7 @@ from mediguard_api.retention.eligibility import current_policy, server_time, sou
 from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
 from mediguard_api.retention.purge import advance_version
 from mediguard_api.retention.schemas import (
+    POLICY_DURATIONS,
     RetentionPolicyPatch,
     RetentionRetry,
     RetentionRunRequest,
@@ -30,25 +31,9 @@ def update_policy(
     version = previous.version if previous is not None else 0
     if payload.version != version:
         raise ApiError(409, "version_conflict", "The retention policy changed; refresh and review")
-    current_days = previous.completed_source_days if previous is not None else None
-    current_session_days = previous.expired_session_days if previous is not None else None
-    changes = payload.model_dump(
-        exclude_unset=True,
-        include={
-            "completed_source_days",
-            "expired_session_days",
-        },
-    )
-    days = changes.get("completed_source_days", current_days)
-    session_days = changes.get("expired_session_days", current_session_days)
-    fields = tuple(
-        name
-        for name, changed in (
-            ("completed_source_days", days != current_days),
-            ("expired_session_days", session_days != current_session_days),
-        )
-        if changed
-    )
+    current = {name: getattr(previous, name, None) for name in POLICY_DURATIONS}
+    durations = current | payload.model_dump(exclude_unset=True, include=set(POLICY_DURATIONS))
+    fields = tuple(name for name in POLICY_DURATIONS if durations[name] != current[name])
     if not fields:
         return previous
     if version == 2**31 - 1:
@@ -59,11 +44,10 @@ def update_policy(
     approved = RetentionPolicyRevision(
         tenant_id=scope.tenant_id,
         version=version + 1,
-        completed_source_days=days,
-        expired_session_days=session_days,
         rationale=payload.rationale,
         approved_by=context.identity.user.id,
         approved_at=now,
+        **durations,
     )
     session.add(approved)
     session.flush()

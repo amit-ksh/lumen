@@ -193,10 +193,19 @@ def test_valid_expiry_state_is_unique_and_keeps_its_replay_parents(source_storag
 
 def snapshot(connection):
     return {
-        table.name: connection.execute(select(table).order_by(*table.primary_key.columns)).all()
+        table.name: connection.execute(
+            select(*(col for col in table.c if col.name != "proof_erasure_run_id")).order_by(
+                *table.primary_key.columns
+            )
+        ).all()
         for table in Base.metadata.sorted_tables
         if table.name
-        not in {"retention_policy_revisions", "retention_runs", "session_retention_runs"}
+        not in {
+            "retention_policy_revisions",
+            "retention_runs",
+            "session_retention_runs",
+            "credential_retention_runs",
+        }
     }
 
 

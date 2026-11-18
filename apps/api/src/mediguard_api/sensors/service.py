@@ -104,7 +104,8 @@ def project_sensor(
             if proofs is None
             else (
                 "active"
-                if hmac.compare_digest(credential.key_id, proofs.key_id)
+                if credential.key_id is not None
+                and hmac.compare_digest(credential.key_id, proofs.key_id)
                 else "rotation_required"
             )
         )
@@ -348,6 +349,8 @@ def authenticate_sensor(
     if (
         credential is None
         or credential.revoked_at is not None
+        or credential.key_id is None
+        or credential.token_hash is None
         or not hmac.compare_digest(credential.key_id, proofs.key_id)
         or not hmac.compare_digest(credential.token_hash, proofs.stored_hash(raw))
     ):

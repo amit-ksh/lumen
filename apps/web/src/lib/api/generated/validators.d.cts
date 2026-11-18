@@ -291,6 +291,24 @@ export function request_retention_eligibility_api_v1_retention_candidates__sourc
 export function response_retention_eligibility_api_v1_retention_candidates__source_id__get(
   value: unknown,
 ): boolean;
+export function request_start_credential_retention_run_api_v1_retention_credential_runs_post(
+  value: unknown,
+): boolean;
+export function response_start_credential_retention_run_api_v1_retention_credential_runs_post(
+  value: unknown,
+): boolean;
+export function request_credential_retention_run_api_v1_retention_credential_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function response_credential_retention_run_api_v1_retention_credential_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function request_credential_retention_preview_api_v1_retention_credentials_get(
+  value: unknown,
+): boolean;
+export function response_credential_retention_preview_api_v1_retention_credentials_get(
+  value: unknown,
+): boolean;
 export function request_retention_policy_api_v1_retention_policy_get(
   value: unknown,
 ): boolean;

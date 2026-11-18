@@ -12,9 +12,10 @@ from mediguard_api.auth.dependencies import (
 )
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.errors import ApiError
-from mediguard_api.retention import reads, service, sessions
+from mediguard_api.retention import credentials, reads, service, sessions
 from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.retention.schemas import (
+    CredentialRetentionRunView,
     RetentionCandidatePage,
     RetentionCandidateQuery,
     RetentionEligibilityView,
@@ -123,4 +124,35 @@ def session_retention_run(
     investigation_read_budget(request, context)
     return SessionRetentionRunView.model_validate(
         sessions.receipt(context, run_id), from_attributes=True
+    )
+
+
+@router.get("/retention-credentials")
+def credential_retention_preview(
+    context: Administrator, request: Request
+) -> SessionRetentionPreview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return credentials.preview(context)
+
+
+@router.post("/retention-credential-runs")
+def start_credential_retention_run(
+    payload: SessionRetentionRequest, context: Administrator, request: Request
+) -> CredentialRetentionRunView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return CredentialRetentionRunView.model_validate(
+        credentials.run(context, payload, request_id(request)), from_attributes=True
+    )
+
+
+@router.get("/retention-credential-runs/{run_id}")
+def credential_retention_run(
+    run_id: UUID, context: Administrator, request: Request
+) -> CredentialRetentionRunView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return CredentialRetentionRunView.model_validate(
+        credentials.receipt(context, run_id), from_attributes=True
     )

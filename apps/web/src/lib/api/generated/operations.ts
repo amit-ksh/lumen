@@ -365,6 +365,27 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  start_credential_retention_run_api_v1_retention_credential_runs_post: {
+    path: "/api/v1/retention-credential-runs",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  credential_retention_run_api_v1_retention_credential_runs__run_id__get: {
+    path: "/api/v1/retention-credential-runs/{run_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  credential_retention_preview_api_v1_retention_credentials_get: {
+    path: "/api/v1/retention-credentials",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   retention_policy_api_v1_retention_policy_get: {
     path: "/api/v1/retention-policy",
     method: "GET",
@@ -891,6 +912,20 @@ export interface Inputs {
       operations["retention_eligibility_api_v1_retention_candidates__source_id__get"]["parameters"]["path"]
     >;
   };
+  start_credential_retention_run_api_v1_retention_credential_runs_post: {
+    body: NonNullable<
+      operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  credential_retention_run_api_v1_retention_credential_runs__run_id__get: {
+    path: NonNullable<
+      operations["credential_retention_run_api_v1_retention_credential_runs__run_id__get"]["parameters"]["path"]
+    >;
+  };
+  credential_retention_preview_api_v1_retention_credentials_get: Record<
+    string,
+    never
+  >;
   retention_policy_api_v1_retention_policy_get: Record<string, never>;
   update_retention_policy_api_v1_retention_policy_patch: {
     body: NonNullable<
@@ -1088,6 +1123,9 @@ export interface Outputs {
   investigation_assignees_api_v1_investigation_assignees_get: operations["investigation_assignees_api_v1_investigation_assignees_get"]["responses"][200]["content"]["application/json"];
   retention_candidates_api_v1_retention_candidates_get: operations["retention_candidates_api_v1_retention_candidates_get"]["responses"][200]["content"]["application/json"];
   retention_eligibility_api_v1_retention_candidates__source_id__get: operations["retention_eligibility_api_v1_retention_candidates__source_id__get"]["responses"][200]["content"]["application/json"];
+  start_credential_retention_run_api_v1_retention_credential_runs_post: operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["responses"][200]["content"]["application/json"];
+  credential_retention_run_api_v1_retention_credential_runs__run_id__get: operations["credential_retention_run_api_v1_retention_credential_runs__run_id__get"]["responses"][200]["content"]["application/json"];
+  credential_retention_preview_api_v1_retention_credentials_get: operations["credential_retention_preview_api_v1_retention_credentials_get"]["responses"][200]["content"]["application/json"];
   retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
   update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
   start_retention_run_api_v1_retention_runs_post: operations["start_retention_run_api_v1_retention_runs_post"]["responses"][200]["content"]["application/json"];

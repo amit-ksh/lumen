@@ -70,6 +70,7 @@ export function checkedPolicy(value: Policy, tenant: string): Policy {
     value.version === 0
       ? value.completed_source_days !== null ||
         value.expired_session_days !== null ||
+        value.revoked_credential_days !== null ||
         value.approved_by !== null ||
         value.approved_at !== null ||
         value.rationale !== null
@@ -237,6 +238,8 @@ export async function sendRetentionIntent(
     if (
       policy.version !== intent.source.version + 1 ||
       policy[intent.field] !== intent.days ||
+      policy.revoked_credential_days !==
+        intent.source.revoked_credential_days ||
       (intent.field === "completed_source_days"
         ? policy.expired_session_days !== intent.source.expired_session_days
         : policy.completed_source_days !==

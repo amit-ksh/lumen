@@ -34,6 +34,16 @@ class RetentionPolicyRevision(Base):
             "expired_session_days IS NULL OR expired_session_days BETWEEN 1 AND 3650",
             name="session_duration",
         ),
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "revoked_credential_days",
+            name="uq_retention_policy_credential_days",
+        ),
+        CheckConstraint(
+            "revoked_credential_days IS NULL OR revoked_credential_days BETWEEN 1 AND 3650",
+            name="credential_duration",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "approved_by"],
             ["users.tenant_id", "users.id"],
@@ -57,6 +67,7 @@ class RetentionPolicyRevision(Base):
     version: Mapped[int] = mapped_column(Integer, primary_key=True)
     completed_source_days: Mapped[int | None] = mapped_column(Integer)
     expired_session_days: Mapped[int | None] = mapped_column(Integer)
+    revoked_credential_days: Mapped[int | None] = mapped_column(Integer)
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -185,3 +196,38 @@ class SessionRetentionRun(Base):
     executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     sessions_removed: Mapped[int]
+
+
+class CredentialRetentionRun(Base):
+    __tablename__ = "credential_retention_runs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "retention_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.revoked_credential_days",
+            ],
+            name="fk_credential_retention_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approved_by"],
+            ["users.tenant_id", "users.id"],
+            name="fk_credential_retention_actor",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("proofs_erased BETWEEN 0 AND 100", name="batch_size"),
+        CheckConstraint(
+            "cutoff_at = executed_at - retention_days * INTERVAL '24 hours'",
+            name="cutoff_clock",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    policy_version: Mapped[int]
+    retention_days: Mapped[int]
+    approved_by: Mapped[UUID]
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    proofs_erased: Mapped[int]

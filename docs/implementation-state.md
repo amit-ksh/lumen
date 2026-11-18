@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint133 - Browser session retention on the developer demo
+## Current checkpoint134 - Revoked sensor proof retention API
+
+[Checkpoint134](134-revoked-sensor-proof-retention.md) adds an opt-in policy and bounded administrator approval on schema0024 in the retention branch. It erases the obsolete HMAC and key fingerprint from a revoked credential while preserving its historical references. The 202-case PostgreSQL suite and an additional deferred commit failure test passed. Ten existing browser retention cases and both builds passed. The shared developer demo remains on schema0023.
+
+Next MG-066: verify recovery of credential erasure receipts and the retained proof-erasure markers, add Settings, and rehearse promotion. Heartbeats, rate buckets, later entity classes and existing release gates remain open.
+
+## Prior checkpoint133 - Browser session retention on the developer demo
 
 [Checkpoint133](133-browser-session-retention-local-promotion.md) promoted schema0023 and the browser-session Settings workflow to the shared developer application. The quiesced encrypted backup restored exactly. Migration preserved all 537 historical rows and 198 indexes. The API, worker, dashboard and all 13 readiness checks passed. Live desktop and mobile checks verified a disabled policy, viewer denial, keyboard focus, accessibility and zero retention mutations. Audit coverage passed again after the browser check.
 

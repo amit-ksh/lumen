@@ -102,8 +102,25 @@ class SensorCredential(Base):
             name="fk_sensor_credentials_tenant_revoker",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["tenant_id", "proof_erasure_run_id"],
+            ["credential_retention_runs.tenant_id", "credential_retention_runs.id"],
+            name="fk_sensor_credentials_proof_erasure",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint(
-            "token_hash ~ '^[a-f0-9]{64}$' AND key_id ~ '^[a-f0-9]{64}$'", name="proof_hash_format"
+            "(proof_erasure_run_id IS NULL AND token_hash IS NOT NULL AND key_id IS NOT NULL "
+            "AND token_hash ~ '^[a-f0-9]{64}$' AND key_id ~ '^[a-f0-9]{64}$') OR "
+            "(proof_erasure_run_id IS NOT NULL AND revoked_at IS NOT NULL "
+            "AND token_hash IS NULL AND key_id IS NULL)",
+            name="proof_hash_format",
+        ),
+        Index(
+            "ix_sensor_credentials_erasable",
+            "tenant_id",
+            "revoked_at",
+            "id",
+            postgresql_where=text("proof_erasure_run_id IS NULL AND revoked_at IS NOT NULL"),
         ),
         CheckConstraint(
             "(revoked_at IS NULL AND revoked_by_user_id IS NULL AND revocation_reason IS NULL) OR "
@@ -124,8 +141,9 @@ class SensorCredential(Base):
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
     sensor_id: Mapped[UUID]
-    token_hash: Mapped[str] = mapped_column(String(64))
-    key_id: Mapped[str] = mapped_column(String(64))
+    token_hash: Mapped[str | None] = mapped_column(String(64))
+    key_id: Mapped[str | None] = mapped_column(String(64))
+    proof_erasure_run_id: Mapped[UUID | None] = mapped_column(deferred=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_by_user_id: Mapped[UUID]
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

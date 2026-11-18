@@ -32,6 +32,7 @@ const policy: Policy = {
   version: 0,
   completed_source_days: null,
   expired_session_days: null,
+  revoked_credential_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,
@@ -307,6 +308,13 @@ test("session policy updates preserve the other duration and bind acknowledgemen
   await assert.rejects(
     sendRetentionIntent(
       harness({ ...reply, completed_source_days: null }).session,
+      intent,
+    ),
+    unconfirmed,
+  );
+  await assert.rejects(
+    sendRetentionIntent(
+      harness({ ...reply, revoked_credential_days: 10 }).session,
       intent,
     ),
     unconfirmed,
