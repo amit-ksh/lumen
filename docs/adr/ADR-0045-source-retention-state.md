@@ -114,6 +114,16 @@ An audit or lock failure rolls back the fence. Public approval waits for a
 bounded purge worker and explicit recovery.
 [Checkpoint120](../120-transactional-retention-approval.md)
 
+## Bounded purge and version-checked recovery
+
+One transaction removes up to 500 fixed-phase source-owned leaves under a
+current worker lease. Delete return values drive the durable counters. Audit,
+phase and counters commit with deletion. Final phase and done status are
+stored together after the residual check. An immutable accepted approval and
+the replay fence survive a failed attempt or later policy change. A retry
+requires current admin authority, a failed run and its exact positive bigint
+version as a canonical decimal string. [Checkpoint121](../121-bounded-retention-purge.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

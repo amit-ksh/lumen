@@ -1,5 +1,9 @@
 # Implementation roadmap and retained feature ledger
 
+Checkpoint121 implements internal bounded source deletion, audited progress,
+lease checks and explicit administrator retry. Public routes, worker scheduling,
+settings and rollout remain open. [Checkpoint121](121-bounded-retention-purge.md)
+
 Checkpoint120 adds expected-version policy approval and transactional,
 tenant-owned run and audit creation with locked eligibility and safe retry
 of approval. The cleanup worker, explicit recovery and admin settings remain

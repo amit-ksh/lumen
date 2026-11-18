@@ -1335,7 +1335,12 @@ export interface components {
         | "saved_filter.updated"
         | "saved_filter.deleted"
         | "retention.policy_updated"
-        | "retention.started";
+        | "retention.started"
+        | "retention.progress"
+        | "retention.completed"
+        | "retention.failed"
+        | "retention.retry_scheduled"
+        | "retention.retried";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1439,7 +1444,8 @@ export interface components {
         | "synthetic_test"
         | "invalid_credentials"
         | "access_changed"
-        | "deterministic_rule";
+        | "deterministic_rule"
+        | "retention_approved";
     };
     /** AuditPage */
     AuditPage: {
@@ -2625,7 +2631,8 @@ export interface components {
         | "synthetic_test"
         | "invalid_credentials"
         | "access_changed"
-        | "deterministic_rule";
+        | "deterministic_rule"
+        | "retention_approved";
     };
     /** ExportFile */
     ExportFile: {
@@ -5467,6 +5474,11 @@ export interface operations {
               | "saved_filter.deleted"
               | "retention.policy_updated"
               | "retention.started"
+              | "retention.progress"
+              | "retention.completed"
+              | "retention.failed"
+              | "retention.retry_scheduled"
+              | "retention.retried"
             )
           | null;
         resource_type?:

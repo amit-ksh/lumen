@@ -15524,6 +15524,11 @@ const schema46 = {
                 "saved_filter.deleted",
                 "retention.policy_updated",
                 "retention.started",
+                "retention.progress",
+                "retention.completed",
+                "retention.failed",
+                "retention.retry_scheduled",
+                "retention.retried",
               ],
               type: "string",
             },
@@ -15885,7 +15890,12 @@ function validate100(
                         data3 === "saved_filter.updated" ||
                         data3 === "saved_filter.deleted" ||
                         data3 === "retention.policy_updated" ||
-                        data3 === "retention.started"
+                        data3 === "retention.started" ||
+                        data3 === "retention.progress" ||
+                        data3 === "retention.completed" ||
+                        data3 === "retention.failed" ||
+                        data3 === "retention.retry_scheduled" ||
+                        data3 === "retention.retried"
                       )) {
                         const err7 = {
                           instancePath: instancePath + "/query/action",
@@ -16377,6 +16387,11 @@ const schema49 = {
         "saved_filter.deleted",
         "retention.policy_updated",
         "retention.started",
+        "retention.progress",
+        "retention.completed",
+        "retention.failed",
+        "retention.retry_scheduled",
+        "retention.retried",
       ],
       title: "Action",
       type: "string",
@@ -16506,6 +16521,7 @@ const schema50 = {
         "invalid_credentials",
         "access_changed",
         "deterministic_rule",
+        "retention_approved",
       ],
       title: "Reason Code",
       type: "string",
@@ -16728,7 +16744,8 @@ function validate104(
                   data3 === "synthetic_test" ||
                   data3 === "invalid_credentials" ||
                   data3 === "access_changed" ||
-                  data3 === "deterministic_rule"
+                  data3 === "deterministic_rule" ||
+                  data3 === "retention_approved"
                 )) {
                   validate104.errors = [
                     {
@@ -16805,6 +16822,7 @@ const schema51 = {
         "invalid_credentials",
         "access_changed",
         "deterministic_rule",
+        "retention_approved",
       ],
       title: "Reason Code",
       type: "string",
@@ -17417,7 +17435,8 @@ function validate106(
                     data4 === "synthetic_test" ||
                     data4 === "invalid_credentials" ||
                     data4 === "access_changed" ||
-                    data4 === "deterministic_rule"
+                    data4 === "deterministic_rule" ||
+                    data4 === "retention_approved"
                   )) {
                     validate106.errors = [
                       {
@@ -17582,7 +17601,12 @@ function validate103(
               data0 === "saved_filter.updated" ||
               data0 === "saved_filter.deleted" ||
               data0 === "retention.policy_updated" ||
-              data0 === "retention.started"
+              data0 === "retention.started" ||
+              data0 === "retention.progress" ||
+              data0 === "retention.completed" ||
+              data0 === "retention.failed" ||
+              data0 === "retention.retry_scheduled" ||
+              data0 === "retention.retried"
             )) {
               validate103.errors = [
                 {
@@ -18907,7 +18931,12 @@ function validate114(
               data0 === "saved_filter.updated" ||
               data0 === "saved_filter.deleted" ||
               data0 === "retention.policy_updated" ||
-              data0 === "retention.started"
+              data0 === "retention.started" ||
+              data0 === "retention.progress" ||
+              data0 === "retention.completed" ||
+              data0 === "retention.failed" ||
+              data0 === "retention.retry_scheduled" ||
+              data0 === "retention.retried"
             )) {
               validate114.errors = [
                 {

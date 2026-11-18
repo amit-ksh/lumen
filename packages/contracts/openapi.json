@@ -748,7 +748,12 @@
               "saved_filter.updated",
               "saved_filter.deleted",
               "retention.policy_updated",
-              "retention.started"
+              "retention.started",
+              "retention.progress",
+              "retention.completed",
+              "retention.failed",
+              "retention.retry_scheduled",
+              "retention.retried"
             ],
             "title": "Action",
             "type": "string"
@@ -919,7 +924,8 @@
               "synthetic_test",
               "invalid_credentials",
               "access_changed",
-              "deterministic_rule"
+              "deterministic_rule",
+              "retention_approved"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -3770,7 +3776,8 @@
               "synthetic_test",
               "invalid_credentials",
               "access_changed",
-              "deterministic_rule"
+              "deterministic_rule",
+              "retention_approved"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -9846,7 +9853,12 @@
                     "saved_filter.updated",
                     "saved_filter.deleted",
                     "retention.policy_updated",
-                    "retention.started"
+                    "retention.started",
+                    "retention.progress",
+                    "retention.completed",
+                    "retention.failed",
+                    "retention.retry_scheduled",
+                    "retention.retried"
                   ],
                   "type": "string"
                 },

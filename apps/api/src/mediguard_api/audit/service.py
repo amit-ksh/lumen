@@ -58,6 +58,11 @@ AuditAction = Literal[
     "saved_filter.deleted",
     "retention.policy_updated",
     "retention.started",
+    "retention.progress",
+    "retention.completed",
+    "retention.failed",
+    "retention.retry_scheduled",
+    "retention.retried",
 ]
 ResourceType = Literal[
     "tenant",
@@ -111,6 +116,7 @@ class AuditMetadataBase(BaseModel):
         "invalid_credentials",
         "access_changed",
         "deterministic_rule",
+        "retention_approved",
     ] = "user_requested"
 
 

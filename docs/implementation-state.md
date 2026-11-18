@@ -1,6 +1,31 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint120 - Transactional retention approval
+## Current checkpoint121 - Bounded source retention purge
+
+Continue on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+Read [checkpoint121](121-bounded-retention-purge.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md). Approved runs now have an internal
+lease-checked worker, nine bounded leaf phases, observed counters and atomic
+progress/completion audit. Failed runs can be retried by a current tenant
+administrator with the exact version. Expiry survives retry and policy disable,
+and all replay parents remain. The first finalization constraint failure and
+corrected gate are recorded.
+
+The final scoped PostgreSQL run passes 179 tests in 498.41 seconds.
+A separate case verifies audit failure rolls back all nine phase transactions.
+Static, API packaging, generated contracts, 337 clients, pinned web build and
+changed source secret scan pass. The local developer dashboard is ready with
+all 13 checks and uses accepted schema20. The worker is internal and rollout
+stays disabled. Proof is under artifacts/checkpoint121-*.
+
+Next MG-066: wire bounded scheduling and typed public admin policy, candidate,
+approval, status and retry controls, then build and verify the light Hugeicons
+settings workflow. Later retention entities, MG-111/107/109 image, MG-075/084
+external enablement, and full browser, capacity and release gates remain open.
+
+## Prior checkpoint120 - Transactional retention approval
 
 Continue on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.

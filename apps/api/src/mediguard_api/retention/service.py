@@ -10,7 +10,12 @@ from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.errors import ApiError
 from mediguard_api.retention.eligibility import current_policy, server_time, source_eligibility
 from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
-from mediguard_api.retention.schemas import RetentionPolicyPatch, RetentionRunRequest
+from mediguard_api.retention.purge import advance_version
+from mediguard_api.retention.schemas import (
+    RetentionPolicyPatch,
+    RetentionRetry,
+    RetentionRunRequest,
+)
 from mediguard_api.sensors.models import Sensor
 from mediguard_api.sources.models import SourceSession
 
@@ -141,5 +146,41 @@ def approve_run(
         resource_type="retention_run",
         resource_id=row.id,
         request_id=request_id,
+    )
+    return row
+
+
+def retry_run(
+    context: AuthContext, identifier: UUID, payload: RetentionRetry, request_id: UUID
+) -> RetentionRun:
+    require_admin(context)
+    session, scope = context.session, context.identity.scope
+    lock_tenant(session, scope, write=True)
+    row = session.get(
+        RetentionRun, (scope.tenant_id, identifier), with_for_update=True, populate_existing=True
+    )
+    if row is None:
+        raise ApiError(404, "not_found", "Resource not found")
+    if str(row.version) != payload.expected_version:
+        raise ApiError(409, "version_conflict", "The retention run changed; refresh and review")
+    if row.state != "failed":
+        raise ApiError(409, "retry_unavailable", "Only a failed retention run can be retried")
+    now = server_time(context.runtime.clock())
+    if now < max(server_time(row.fenced_at), server_time(row.available_at)):
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    advance_version(row)
+    row.state, row.attempts, row.available_at = "pending", 0, now
+    row.error_code = None
+    append_audit(
+        session,
+        scope,
+        actor=AuditActor(actor_type="user", user_id=context.identity.user.id),
+        action="retention.retried",
+        resource_type="retention_run",
+        resource_id=row.id,
+        request_id=request_id,
+        metadata=AuditMetadata(
+            fields_changed=("state", "attempts", "version", "error_code", "available_at")
+        ),
     )
     return row

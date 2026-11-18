@@ -751,3 +751,8 @@ R-014 now covers current tenant administrator approval, locked eligibility,
 operation reconciliation and atomic fence/audit insertion. The bounded purge,
 retry and deployment review remain open.
 [Checkpoint120](120-transactional-retention-approval.md)
+
+R-014 now has scoped PostgreSQL evidence for bounded deletion, FK failure,
+commit rollback, stale leases and administrator retry. Scheduling, public
+settings, integration and later entity risks remain open.
+[Checkpoint121](121-bounded-retention-purge.md)

@@ -63,7 +63,7 @@ def server_time(value: datetime | None) -> datetime:
     raise ApiError(503, "clock_not_ready", "Server clock is not ready")
 
 
-def _pinned(session: Session, scope: TenantScope, source_id: UUID) -> bool:
+def has_evidence_pin(session: Session, scope: TenantScope, source_id: UUID) -> bool:
     events = select(NetworkEvent.id).where(
         NetworkEvent.tenant_id == scope.tenant_id, NetworkEvent.source_session_id == source_id
     )
@@ -128,7 +128,7 @@ def source_eligibility(
     )
     if completion is None:
         return SourceEligibility(source_id, version, "source_incomplete")
-    if _pinned(session, scope, source_id):
+    if has_evidence_pin(session, scope, source_id):
         return SourceEligibility(source_id, version, "evidence_pinned", completion.id)
     clock = session.scalar(
         select(SourceWindowClock).where(
