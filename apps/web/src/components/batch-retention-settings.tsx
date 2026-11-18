@@ -2,7 +2,11 @@
 
 import { useRef, useState } from "react";
 import { skipToken, useQuery } from "@tanstack/react-query";
-import { Clock01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
+import {
+  Clock01Icon,
+  Key01Icon,
+  RefreshIcon,
+} from "@hugeicons/core-free-icons";
 import { ApiFailure } from "../lib/api/client";
 import {
   ConfigurationConsent,
@@ -12,58 +16,112 @@ import {
 } from "./configuration-dialog";
 import { Facts, Reference } from "./investigation-common";
 import {
-  checkedSessionPreview,
-  checkedSessionReceipt,
-  checkedSessionRun,
-  sendSessionCleanup,
+  checkedBatchPreview,
+  checkedBatchReceipt,
+  checkedBatchRun,
+  credentialPreviewRead,
+  credentialRunRead,
+  sendBatchCleanup,
   sessionPreviewRead,
   sessionRunRead,
   type Policy,
-  type SessionCleanupIntent,
-  type SessionRun,
+  type BatchCleanupIntent,
+  type BatchKind,
+  type BatchRun,
 } from "./retention-intent";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, Time } from "./ui";
 
-export function SessionRetentionSettings({
+const batchCopy = {
+  session: {
+    field: "expired_session_days",
+    preview: sessionPreviewRead,
+    run: sessionRunRead,
+    icon: Clock01Icon,
+    heading: "Browser session retention",
+    edit: "Edit browser-session policy",
+    description:
+      "Cleanup preserves active browser sessions and login audit history.",
+    checking: "Checking eligible browser sessions…",
+    empty: "No expired sessions are eligible.",
+    refresh: "Refresh session preview",
+    review: "Review session cleanup",
+    approve: "Approve session cleanup",
+    reviewDescription:
+      "Review one batch of expired browser sessions for this workspace.",
+    effect:
+      "The server checks eligibility again and permanently removes up to 100 expired browser sessions.",
+    consent: "I approve permanent removal of this batch of expired sessions.",
+    receipt: "Session cleanup receipt",
+    lookup: "Find a cleanup receipt",
+  },
+  credential: {
+    field: "revoked_credential_days",
+    preview: credentialPreviewRead,
+    run: credentialRunRead,
+    icon: Key01Icon,
+    heading: "Revoked sensor proof retention",
+    edit: "Edit sensor proof policy",
+    description:
+      "Erasure preserves active sensor credentials, revocation history and evidence references.",
+    checking: "Checking eligible revoked sensor proofs…",
+    empty: "No revoked sensor proofs are eligible.",
+    refresh: "Refresh sensor proof preview",
+    review: "Review sensor proof erasure",
+    approve: "Approve sensor proof erasure",
+    reviewDescription:
+      "Review one batch of revoked sensor credentials for this workspace.",
+    effect:
+      "The server checks eligibility again and permanently erases the stored token hashes and key fingerprints from up to 100 revoked credentials.",
+    consent:
+      "I approve permanent erasure of this batch of revoked credential proofs.",
+    receipt: "Sensor proof erasure receipt",
+    lookup: "Find a proof erasure receipt",
+  },
+} as const;
+
+export function BatchRetentionSettings({
+  kind,
   policy,
   refreshPolicy,
   editPolicy,
 }: {
+  kind: BatchKind;
   policy: Policy | undefined;
   refreshPolicy: () => void;
   editPolicy: () => void;
 }) {
   const { session, state } = useSession();
-  const [dialog, setDialog] = useState<SessionCleanupIntent>();
+  const copy = batchCopy[kind];
+  const [dialog, setDialog] = useState<BatchCleanupIntent>();
   const resultHeading = useRef<HTMLHeadingElement>(null);
   const approvalKey = [
     state.epoch,
     state.user?.tenant_id,
     state.user?.id,
-    "browser-session-cleanup-approval",
+    kind + "-retention-approval",
   ];
   // Keep only the current reference in memory across Settings navigation.
   // The session controller clears this cache when authority changes.
-  const approval = useQuery<SessionCleanupIntent | null>({
+  const approval = useQuery<BatchCleanupIntent | null>({
     queryKey: approvalKey,
     queryFn: skipToken,
     gcTime: Infinity,
   }).data;
   const previewQuery = useRetentionRead(
-    sessionPreviewRead,
+    copy.preview,
     {},
-    checkedSessionPreview,
+    checkedBatchPreview,
     !!policy,
-    "session-preview:" + (policy?.version ?? "loading"),
+    kind + "-preview:" + (policy?.version ?? "loading"),
   );
   const receipt = useRetentionRead(
-    sessionRunRead,
+    copy.run,
     { path: { run_id: approval?.reference.id ?? "" } },
     (value, tenant) => {
       if (!approval) throw new ApiFailure("invalid_response", "unknown");
-      return checkedSessionRun(value, tenant, approval.reference);
+      return checkedBatchRun(value, tenant, kind, approval.reference);
     },
     !!approval && !dialog,
   );
@@ -74,7 +132,7 @@ export function SessionRetentionSettings({
   const recorded =
     !receipt.isFetching && !receipt.isError ? receipt.data : undefined;
   const missing = !receipt.isFetching && receipt.error?.code === "not_found";
-  const days = policy?.expired_session_days;
+  const days = policy?.[copy.field];
   const current =
     policy &&
     preview?.policy_version === policy.version &&
@@ -94,11 +152,11 @@ export function SessionRetentionSettings({
     void previewQuery.refetch();
   }
 
-  async function send(intent: SessionCleanupIntent) {
+  async function send(intent: BatchCleanupIntent) {
     const prior = approval;
     session.queries.setQueryData(approvalKey, intent);
     try {
-      return await sendSessionCleanup(session, intent);
+      return await sendBatchCleanup(session, intent);
     } catch (error) {
       if (
         error instanceof ApiFailure &&
@@ -124,7 +182,7 @@ export function SessionRetentionSettings({
       outdated &&
       result.error?.code === "not_found" &&
       session.getSnapshot().epoch === state.epoch &&
-      session.queries.getQueryData<SessionCleanupIntent>(approvalKey)?.reference
+      session.queries.getQueryData<BatchCleanupIntent>(approvalKey)?.reference
         .id === reference
     ) {
       session.queries.setQueryData(approvalKey, null);
@@ -132,20 +190,17 @@ export function SessionRetentionSettings({
   }
 
   return (
-    <section className="panel" aria-label="Browser session retention">
+    <section className="panel" aria-label={copy.heading}>
       <div className="panel-heading">
         <div className="retention-heading">
-          <Icon icon={Clock01Icon} size={40} />
-          <h2>Browser session retention</h2>
+          <Icon icon={copy.icon} size={40} />
+          <h2>{copy.heading}</h2>
         </div>
         <button className="button" disabled={!policy} onClick={editPolicy}>
-          Edit browser-session policy
+          {copy.edit}
         </button>
       </div>
-      <p>
-        Cleanup preserves active browser sessions and login audit history. Each
-        batch requires a separate approval.
-      </p>
+      <p>{copy.description} Each batch requires a separate approval.</p>
       {policy && (
         <Facts
           values={[
@@ -160,7 +215,7 @@ export function SessionRetentionSettings({
         />
       )}
       {previewQuery.isPending || previewQuery.isFetching ? (
-        <Loading text="Checking eligible browser sessions…" />
+        <Loading text={copy.checking} />
       ) : previewQuery.isError ? (
         <ErrorPanel error={previewQuery.error} retry={refresh} />
       ) : current && preview?.cutoff_at ? (
@@ -175,11 +230,9 @@ export function SessionRetentionSettings({
             ]}
           />
           {preview.more_eligible && (
-            <p>More eligible sessions remain after this batch.</p>
+            <p>More eligible records remain after this batch.</p>
           )}
-          {preview.eligible_in_next_batch === 0 && (
-            <p>No expired sessions are eligible.</p>
-          )}
+          {preview.eligible_in_next_batch === 0 && <p>{copy.empty}</p>}
         </>
       ) : policy && !current ? (
         <p className="form-notice">
@@ -192,7 +245,7 @@ export function SessionRetentionSettings({
           onClick={refresh}
           disabled={previewQuery.isFetching}
         >
-          <Icon icon={RefreshIcon} size={18} /> Refresh session preview
+          <Icon icon={RefreshIcon} size={18} /> {copy.refresh}
         </button>
         {(!approval || recorded) &&
           current &&
@@ -204,7 +257,7 @@ export function SessionRetentionSettings({
               className="button"
               onClick={() =>
                 setDialog({
-                  kind: "session-cleanup",
+                  kind,
                   source: preview,
                   reference: {
                     id: crypto.randomUUID(),
@@ -216,7 +269,7 @@ export function SessionRetentionSettings({
                 })
               }
             >
-              Review session cleanup
+              {copy.review}
             </button>
           )}
       </div>
@@ -224,7 +277,7 @@ export function SessionRetentionSettings({
       {approval && (
         <div>
           <h3 ref={resultHeading} tabIndex={-1}>
-            Session cleanup receipt
+            {copy.receipt}
           </h3>
           <p>
             Approval reference <Reference value={approval.reference.id} />
@@ -267,16 +320,16 @@ export function SessionRetentionSettings({
         </div>
       )}
 
-      <SessionReceiptLookup />
+      <ReceiptLookup kind={kind} />
 
       {dialog && (
         <ConfigurationDialog
-          title="Approve session cleanup"
-          description="Review one batch of expired browser sessions for this workspace."
+          title={copy.approve}
+          description={copy.reviewDescription}
           close={() => setDialog(undefined)}
           reconcile={reviewReceipt}
         >
-          <SessionCleanupReview
+          <BatchCleanupReview
             intent={dialog}
             send={send}
             saved={reviewReceipt}
@@ -287,18 +340,19 @@ export function SessionRetentionSettings({
   );
 }
 
-function SessionCleanupReview({
+function BatchCleanupReview({
   intent,
   send,
   saved,
 }: {
-  intent: SessionCleanupIntent;
-  send: (intent: SessionCleanupIntent) => Promise<SessionRun>;
+  intent: BatchCleanupIntent;
+  send: (intent: BatchCleanupIntent) => Promise<BatchRun>;
   saved: () => void;
 }) {
   const gate = useConfigurationGate();
   const flow = useConfigurationFlow(gate, send, saved, intent);
   const { reference, source } = intent;
+  const copy = batchCopy[intent.kind];
   return (
     <form onSubmit={(event) => void flow.publish(event)}>
       <Facts
@@ -317,13 +371,10 @@ function SessionCleanupReview({
           ["Eligible at preview", source.eligible_in_next_batch],
         ]}
       />
-      <p>
-        The server checks eligibility again and permanently removes up to 100
-        expired browser sessions. The receipt records the cutoff and count used.
-      </p>
+      <p>{copy.effect} The receipt records the cutoff and count used.</p>
       <ConfigurationConsent
-        approvalLabel="I approve permanent removal of this batch of expired sessions."
-        label="Approve session cleanup"
+        approvalLabel={copy.consent}
+        label={copy.approve}
         pending={flow.pending}
         error={flow.error}
         gate={gate}
@@ -332,11 +383,13 @@ function SessionCleanupReview({
   );
 }
 
-function ReceiptFacts({ value }: { value: SessionRun }) {
+function ReceiptFacts({ value }: { value: BatchRun }) {
   return (
     <Facts
       values={[
-        ["Sessions removed", value.sessions_removed],
+        "proofs_erased" in value
+          ? ["Credential proofs erased", value.proofs_erased]
+          : ["Sessions removed", value.sessions_removed],
         ["Policy version", value.policy_version],
         ["Approved by", <Reference key="actor" value={value.approved_by} />],
         ["Cutoff used", <Time key="cutoff" value={value.cutoff_at} />],
@@ -346,18 +399,19 @@ function ReceiptFacts({ value }: { value: SessionRun }) {
   );
 }
 
-function SessionReceiptLookup() {
+function ReceiptLookup({ kind }: { kind: BatchKind }) {
+  const copy = batchCopy[kind];
   const [reference, setReference] = useState("");
   const lookup = useRetentionRead(
-    sessionRunRead,
+    copy.run,
     { path: { run_id: reference } },
-    (value, tenant) => checkedSessionReceipt(value, tenant, reference),
+    (value, tenant) => checkedBatchReceipt(value, tenant, kind, reference),
     !!reference,
-    "session-receipt-lookup",
+    "batch-receipt-lookup",
   );
   return (
     <details>
-      <summary>Find a cleanup receipt</summary>
+      <summary>{copy.lookup}</summary>
       <p>
         Check an unconfirmed approval reference before approving another batch.
       </p>

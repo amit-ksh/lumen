@@ -7,12 +7,12 @@ import {
   checkedPage,
   checkedRun,
   checkedPolicy,
-  checkedSessionPreview,
-  checkedSessionRun,
-  sendSessionCleanup,
-  type SessionCleanupIntent,
-  type SessionPreview,
-  type SessionRun,
+  checkedBatchPreview,
+  checkedBatchRun,
+  sendBatchCleanup,
+  type BatchCleanupIntent,
+  type BatchPreview,
+  type BatchRun,
   policyIntent,
   sendRetentionIntent,
   type Eligibility,
@@ -79,7 +79,7 @@ const approved: Run = {
 const unconfirmed = (error: unknown) =>
   error instanceof ApiFailure && error.outcome === "unknown";
 
-function harness(result: Policy | Run | SessionRun, role = "admin") {
+function harness(result: Policy | Run | BatchRun, role = "admin") {
   const calls: unknown[] = [];
   const session = {
     getSnapshot: () => ({
@@ -326,16 +326,16 @@ test("session policy updates preserve the other duration and bind acknowledgemen
 });
 
 test("session cleanup uses one reference and rejects inconsistent receipts and previews", async () => {
-  const preview: SessionPreview = {
+  const preview: BatchPreview = {
     tenant_id: id,
     policy_version: 2,
     cutoff_at: ready,
     eligible_in_next_batch: 100,
     more_eligible: true,
   };
-  const intent: SessionCleanupIntent = {
-    kind: "session-cleanup",
-    source: checkedSessionPreview(preview, id),
+  const intent: BatchCleanupIntent = {
+    kind: "session",
+    source: checkedBatchPreview(preview, id),
     reference: {
       id: identifier,
       approved_by: actor,
@@ -344,7 +344,7 @@ test("session cleanup uses one reference and rejects inconsistent receipts and p
       preview_cutoff_at: ready,
     },
   };
-  const reply: SessionRun = {
+  const reply: BatchRun = {
     tenant_id: id,
     id: identifier,
     approved_by: actor,
@@ -354,8 +354,19 @@ test("session cleanup uses one reference and rejects inconsistent receipts and p
     executed_at: deadline,
     sessions_removed: 100,
   };
+  const { sessions_removed, ...facts } = reply;
+  const credentialReply = { ...facts, proofs_erased: sessions_removed };
+  const credentialIntent = { ...intent, kind: "credential" } as const;
+  assert.deepEqual(
+    await sendBatchCleanup(harness(credentialReply).session, credentialIntent),
+    credentialReply,
+  );
+  await assert.rejects(
+    sendBatchCleanup(harness(reply).session, credentialIntent),
+    unconfirmed,
+  );
   const accepted = harness(reply);
-  assert.deepEqual(await sendSessionCleanup(accepted.session, intent), reply);
+  assert.deepEqual(await sendBatchCleanup(accepted.session, intent), reply);
   assert.deepEqual(accepted.calls, [
     { body: { operation_id: identifier, policy_version: 2 } },
   ]);
@@ -366,23 +377,34 @@ test("session cleanup uses one reference and rejects inconsistent receipts and p
     { policy_version: 3 },
     { retention_days: 2 },
     { executed_at: ready },
+    { executed_at: "2026-11-11T00:00:00.123455Z" },
+    {
+      cutoff_at: "2026-11-10T00:00:00.123455Z",
+      executed_at: "2026-11-11T00:00:00.123455Z",
+    },
     { cutoff_at: "2026-11-09T00:00:00Z", executed_at: ready },
   ]) {
     assert.throws(
-      () => checkedSessionRun({ ...reply, ...change }, id, intent.reference),
+      () =>
+        checkedBatchRun(
+          { ...reply, ...change },
+          id,
+          intent.kind,
+          intent.reference,
+        ),
       unconfirmed,
     );
   }
   assert.throws(
-    () => checkedSessionPreview({ ...preview, cutoff_at: null }, id),
+    () => checkedBatchPreview({ ...preview, cutoff_at: null }, id),
     unconfirmed,
   );
   assert.throws(
-    () => checkedSessionPreview({ ...preview, eligible_in_next_batch: 99 }, id),
+    () => checkedBatchPreview({ ...preview, eligible_in_next_batch: 99 }, id),
     unconfirmed,
   );
   await assert.rejects(
-    sendSessionCleanup(harness(reply, "viewer").session, intent),
+    sendBatchCleanup(harness(reply, "viewer").session, intent),
     {
       code: "forbidden",
     },

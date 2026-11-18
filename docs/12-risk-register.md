@@ -751,6 +751,8 @@ No module is removed, no scanner/ABI failure suppressed and no exception added.
 
 ### R-014 retention design, no deletion assurance yet
 
+[Checkpoint136](136-revoked-sensor-proof-settings.md) checks distinct administrator approval, cutoff and same-operation receipt reconciliation for the typed credential proof erasure. [Checkpoint135](135-revoked-sensor-proof-recovery.md) verifies a restore against separately retained erasure evidence. Archived copies, managed recovery and other retention schedules remain open.
+
 [MG-066-D1](mg066-retention-plan.md) identifies the actual event/receipt/task/
 evidence references and replay-resurrection hazards. Explicit source expiry,
 server clocks including terminal work, evidence pins, bounded transactional

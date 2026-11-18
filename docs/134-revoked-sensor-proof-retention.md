@@ -43,4 +43,4 @@ The corrected full PostgreSQL run passed all 202 cases in 459.06 seconds. A sepa
 
 ## Next
 
-[Checkpoint135](135-revoked-sensor-proof-recovery.md) verifies receipt and retained credential recovery. Add Settings and rehearse coordinated schema0024 promotion next. Heartbeat and rate-bucket retention, the other MG-066 lifecycle classes, MG-067/103 managed recovery, and broader integration and release gates remain required.
+[Checkpoint135](135-revoked-sensor-proof-recovery.md) verifies receipt and retained credential recovery. [Checkpoint136](136-revoked-sensor-proof-settings.md) adds Settings. Rehearse coordinated schema0024 promotion next. Heartbeat and rate-bucket retention, the other MG-066 lifecycle classes, MG-067/103 managed recovery, and broader integration and release gates remain required.

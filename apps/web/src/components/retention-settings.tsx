@@ -33,12 +33,36 @@ import {
 } from "./retention-intent";
 import { useSession } from "./session-provider";
 import { useRetentionRead } from "./retention-query";
-import { SessionRetentionSettings } from "./session-retention-settings";
+import { BatchRetentionSettings } from "./batch-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
 
 type RunIntent = Exclude<RetentionIntent, { kind: "policy" }>;
-type Dialog = "policy" | "session-policy" | RunIntent;
+type Dialog = PolicyField | RunIntent;
 type Receipt = Awaited<ReturnType<typeof sendRetentionIntent>>;
+
+const policyCopy = {
+  completed_source_days: {
+    edit: "Edit retention policy",
+    enable: "Enable completed-source retention",
+    review:
+      "Disabling or lengthening retention leaves previously approved runs in effect. Each new cleanup requires separate approval.",
+  },
+  expired_session_days: {
+    edit: "Edit browser-session policy",
+    enable: "Enable expired browser-session retention",
+    review:
+      "The policy sets eligibility for expired browser sessions. Each batch requires separate approval.",
+  },
+  revoked_credential_days: {
+    edit: "Edit sensor proof policy",
+    enable: "Enable revoked sensor proof retention",
+    review:
+      "The policy sets eligibility by recorded revocation time. Each batch of proof erasure requires separate approval.",
+  },
+} satisfies Record<
+  PolicyField,
+  { edit: string; enable: string; review: string }
+>;
 
 const PAGE_SIZE = 25;
 const reasons: Record<Eligibility["reason"], string> = {
@@ -231,7 +255,7 @@ export function RetentionSettings({
             disabled={!currentPolicy}
             onClick={() => {
               setNotice("");
-              setDialog("policy");
+              setDialog("completed_source_days");
             }}
           >
             Edit retention policy
@@ -287,12 +311,22 @@ export function RetentionSettings({
         </details>
       </section>
 
-      <SessionRetentionSettings
+      <BatchRetentionSettings
+        kind="session"
         policy={currentPolicy}
         refreshPolicy={() => void policy.refetch()}
         editPolicy={() => {
           setNotice("");
-          setDialog("session-policy");
+          setDialog("expired_session_days");
+        }}
+      />
+      <BatchRetentionSettings
+        kind="credential"
+        policy={currentPolicy}
+        refreshPolicy={() => void policy.refetch()}
+        editPolicy={() => {
+          setNotice("");
+          setDialog("revoked_credential_days");
         }}
       />
 
@@ -506,9 +540,7 @@ export function RetentionSettings({
         <ConfigurationDialog
           title={
             typeof dialog === "string"
-              ? dialog === "policy"
-                ? "Edit retention policy"
-                : "Edit browser-session policy"
+              ? policyCopy[dialog].edit
               : dialog.kind === "start"
                 ? "Approve source cleanup"
                 : "Retry source cleanup"
@@ -518,15 +550,7 @@ export function RetentionSettings({
           reconcile={reconcile}
         >
           {typeof dialog === "string" ? (
-            <PolicyLoader
-              field={
-                dialog === "policy"
-                  ? "completed_source_days"
-                  : "expired_session_days"
-              }
-              send={send}
-              saved={confirm}
-            />
+            <PolicyLoader field={dialog} send={send} saved={confirm} />
           ) : (
             <RetentionReview initial={dialog} send={send} saved={confirm} />
           )}
@@ -671,11 +695,7 @@ function RetentionReview({
                 ],
               ]}
             />
-            <p>
-              {field === "expired_session_days"
-                ? "The policy sets eligibility for expired browser sessions. Each batch requires separate approval."
-                : "Disabling or lengthening retention leaves previously approved runs in effect. Each new cleanup requires separate approval."}
-            </p>
+            <p>{policyCopy[intent.field].review}</p>
           </>
         ) : (
           <>
@@ -770,9 +790,7 @@ function RetentionReview({
           checked={enabled}
           onChange={(event) => setEnabled(event.target.checked)}
         />
-        {field === "expired_session_days"
-          ? "Enable expired browser-session retention"
-          : "Enable completed-source retention"}
+        {policyCopy[field].enable}
       </label>
       {enabled && (
         <label>

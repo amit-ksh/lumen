@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint136](136-revoked-sensor-proof-settings.md) adds NFR-011 administrator Settings evidence for an independent credential retention period, explicit bounded approval, same-reference reconciliation and durable receipt lookup.
+
 [Checkpoint135](135-revoked-sensor-proof-recovery.md) adds NFR-009 and NFR-011 recovery evidence for credential erasure receipt identity, retained markers, absent proofs and the original audit and policy binding.
 
 [Checkpoint134](134-revoked-sensor-proof-retention.md) adds NFR-011 evidence for tenant-bound erasure of revoked sensor proof material, preserving credential lineage and active sensor authority. Recovered receipt coverage and the administrator browser flow remain required.

@@ -5,6 +5,8 @@ import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client";
 import { useSession } from "./session-provider";
 import {
   candidateRead,
+  credentialPreviewRead,
+  credentialRunRead,
   eligibilityRead,
   policyRead,
   runRead,
@@ -14,6 +16,8 @@ import {
 
 type ReadOperation =
   | typeof policyRead
+  | typeof credentialPreviewRead
+  | typeof credentialRunRead
   | typeof candidateRead
   | typeof eligibilityRead
   | typeof runRead

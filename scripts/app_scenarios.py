@@ -19,6 +19,7 @@ from mediguard_api.demo.bundle import TENANT_ID, TENANT_SLUG, SeedBundle
 from mediguard_api.detection.__main__ import run_batch
 from mediguard_api.retention import purge
 from mediguard_api.retention.models import RetentionRun
+from mediguard_api.sensors.models import SensorCredential
 from mediguard_api.tenancy.repository import TenantScope
 from mediguard_contracts.fixture_catalog import MAX_FIXTURE_BYTES, reviewed_input
 from pydantic import SecretStr
@@ -250,6 +251,31 @@ def prepare_retention(
                     created_at=login_time,
                     authenticated_at=login_time,
                     expires_at=expires,
+                )
+                for _ in range(101)
+            )
+            current = session.scalar(
+                select(SensorCredential)
+                .where(
+                    SensorCredential.tenant_id == scope.tenant_id,
+                    SensorCredential.revoked_at.is_(None),
+                )
+                .order_by(SensorCredential.id)
+                .limit(1)
+            )
+            if current is None:
+                raise ValueError("owned_retention_sensor_required")
+            session.add_all(
+                SensorCredential(
+                    tenant_id=scope.tenant_id,
+                    sensor_id=current.sensor_id,
+                    token_hash=secrets.token_hex(32),
+                    key_id=secrets.token_hex(32),
+                    created_at=login_time,
+                    created_by_user_id=current.created_by_user_id,
+                    revoked_at=expires,
+                    revoked_by_user_id=current.created_by_user_id,
+                    revocation_reason="Fictional browser retention fixture",
                 )
                 for _ in range(101)
             )

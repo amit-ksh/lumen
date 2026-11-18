@@ -53,6 +53,9 @@ test("retention settings and browser API require administrator authority", async
   expect((await page.request.get("/api/v1/retention-sessions")).status()).toBe(
     403,
   );
+  expect(
+    (await page.request.get("/api/v1/retention-credentials")).status(),
+  ).toBe(403);
 });
 
 test("retention policy review binds approval and handles a competing change", async ({
@@ -260,125 +263,157 @@ test("failed source retry verifies the version and preserves the prior expiry", 
   ).toBeFocused();
 });
 
-test("cleans expired browser sessions through one reviewed reference and confirms its receipt", async ({
-  page,
-}, info) => {
-  test.skip(
-    !accounts.retention_cases[info.project.name],
-    "Use the owned retention lab for cleanup.",
-  );
-  await signIn(page);
-  await settings(page);
-  const panel = page.getByRole("region", { name: "Browser session retention" });
-  const before = await (await page.request.get(policyPath)).json();
-  if (before.expired_session_days === null) {
-    await panel
-      .getByRole("button", { name: "Edit browser-session policy" })
-      .click();
-    const editor = page.getByRole("dialog", {
-      name: "Edit browser-session policy",
-    });
-    await editor.getByLabel("Enable expired browser-session retention").check();
-    await editor.getByLabel("Retention period in days").fill("1");
-    await editor
-      .getByLabel("Approval rationale")
-      .fill("Fictional reviewed session lifetime");
-    await editor.getByRole("button", { name: "Review policy change" }).click();
-    await expect(
-      editor.getByRole("heading", { name: "Review policy change" }),
-    ).toBeFocused();
-    await editor.getByLabel("I approve this retention policy.").check();
-    await editor
-      .getByRole("button", { name: "Approve retention policy" })
-      .click();
-    await expect(editor).toHaveCount(0);
-  }
-  const after = await (await page.request.get(policyPath)).json();
-  expect(after.completed_source_days).toBe(before.completed_source_days);
-  expect(after.expired_session_days).toBe(1);
-  const preview = await (
-    await page.request.get("/api/v1/retention-sessions")
-  ).json();
-  expect(preview.eligible_in_next_batch).toBeGreaterThan(0);
+const batchCases = [
+  {
+    subject: "expired browser sessions",
+    panel: "Browser session retention",
+    editor: "Edit browser-session policy",
+    enable: "Enable expired browser-session retention",
+    field: "expired_session_days",
+    preview: "/api/v1/retention-sessions",
+    runs: "/api/v1/retention-session-runs",
+    review: "Review session cleanup",
+    approve: "Approve session cleanup",
+    consent: "I approve permanent removal of this batch of expired sessions.",
+    receipt: "Session cleanup receipt",
+    lookup: "Find a cleanup receipt",
+    count: "Sessions removed",
+    countField: "sessions_removed",
+  },
+  {
+    subject: "revoked sensor proofs",
+    panel: "Revoked sensor proof retention",
+    editor: "Edit sensor proof policy",
+    enable: "Enable revoked sensor proof retention",
+    field: "revoked_credential_days",
+    preview: "/api/v1/retention-credentials",
+    runs: "/api/v1/retention-credential-runs",
+    review: "Review sensor proof erasure",
+    approve: "Approve sensor proof erasure",
+    consent:
+      "I approve permanent erasure of this batch of revoked credential proofs.",
+    receipt: "Sensor proof erasure receipt",
+    lookup: "Find a proof erasure receipt",
+    count: "Credential proofs erased",
+    countField: "proofs_erased",
+  },
+] as const;
 
-  const attempts: string[] = [];
-  await page.route("**/api/v1/retention-session-runs", async (route) => {
-    if (route.request().method() !== "POST") return route.continue();
-    attempts.push(route.request().postDataJSON().operation_id);
-    if (attempts.length > 1) {
-      const response = await route.fetch();
-      expect(response.status()).toBe(200);
+for (const batch of batchCases) {
+  test(`clears ${batch.subject} through one reviewed reference and confirms its receipt`, async ({
+    page,
+  }, info) => {
+    test.skip(
+      !accounts.retention_cases[info.project.name],
+      "Use the owned retention lab for cleanup.",
+    );
+    await signIn(page);
+    await settings(page);
+    const panel = page.getByRole("region", { name: batch.panel });
+    const before = await (await page.request.get(policyPath)).json();
+    if (before[batch.field] === null) {
+      await panel.getByRole("button", { name: batch.editor }).click();
+      const editor = page.getByRole("dialog", {
+        name: batch.editor,
+      });
+      await editor.getByLabel(batch.enable).check();
+      await editor.getByLabel("Retention period in days").fill("1");
+      await editor
+        .getByLabel("Approval rationale")
+        .fill("Fictional reviewed retention period");
+      await editor
+        .getByRole("button", { name: "Review policy change" })
+        .click();
+      await expect(
+        editor.getByRole("heading", { name: "Review policy change" }),
+      ).toBeFocused();
+      await editor.getByLabel("I approve this retention policy.").check();
+      await editor
+        .getByRole("button", { name: "Approve retention policy" })
+        .click();
+      await expect(editor).toHaveCount(0);
     }
-    await route.abort("failed");
-  });
-  const review = panel.getByRole("button", {
-    name: "Review session cleanup",
-    exact: true,
-  });
-  await review.click();
-  const dialog = page.getByRole("dialog", { name: "Approve session cleanup" });
-  const approve = dialog.getByRole("button", {
-    name: "Approve session cleanup",
-    exact: true,
-  });
-  await approve.click();
-  expect(attempts).toHaveLength(0);
-  await accessible(page);
+    const after = await (await page.request.get(policyPath)).json();
+    for (const field of [
+      "completed_source_days",
+      "expired_session_days",
+      "revoked_credential_days",
+    ]) {
+      if (field !== batch.field) expect(after[field]).toBe(before[field]);
+    }
+    expect(after[batch.field]).toBe(1);
+    const preview = await (await page.request.get(batch.preview)).json();
+    expect(preview.eligible_in_next_batch).toBeGreaterThan(0);
 
-  async function approveAndReconcile() {
-    await dialog
-      .getByLabel(
-        "I approve permanent removal of this batch of expired sessions.",
-      )
-      .check();
+    const attempts: string[] = [];
+    await page.route("**" + batch.runs, async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      attempts.push(route.request().postDataJSON().operation_id);
+      if (attempts.length > 1) {
+        const response = await route.fetch();
+        expect(response.status()).toBe(200);
+      }
+      await route.abort("failed");
+    });
+    const review = panel.getByRole("button", {
+      name: batch.review,
+      exact: true,
+    });
+    await review.click();
+    const dialog = page.getByRole("dialog", { name: batch.approve });
+    const approve = dialog.getByRole("button", {
+      name: batch.approve,
+      exact: true,
+    });
     await approve.click();
+    expect(attempts).toHaveLength(0);
+    await accessible(page);
+
+    async function approveAndReconcile() {
+      await dialog.getByLabel(batch.consent).check();
+      await approve.click();
+      await expect(
+        dialog.getByText("The response was not confirmed."),
+      ).toBeVisible();
+      await dialog.getByRole("button", { name: "Refresh and review" }).click();
+    }
+    await approveAndReconcile();
+    await expect(panel.getByText(/no recorded receipt yet/)).toBeVisible();
+    await expect(review).toHaveCount(0);
+    expect(attempts).toHaveLength(1);
+
+    await page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("button", { name: "Overview", exact: true })
+      .click();
+    await settings(page);
+    await expect(panel.getByText(attempts[0], { exact: true })).toBeVisible();
+    await panel.getByRole("button", { name: "Review same approval" }).click();
+    await expect(dialog.getByText(attempts[0], { exact: true })).toBeVisible();
+    await approveAndReconcile();
     await expect(
-      dialog.getByText("The response was not confirmed."),
-    ).toBeVisible();
-    await dialog.getByRole("button", { name: "Refresh and review" }).click();
-  }
-  await approveAndReconcile();
-  await expect(panel.getByText(/no recorded receipt yet/)).toBeVisible();
-  await expect(review).toHaveCount(0);
-  expect(attempts).toHaveLength(1);
+      panel.getByRole("heading", { name: batch.receipt }),
+    ).toBeFocused();
+    await expect(panel.getByText(batch.count, { exact: true })).toBeVisible();
+    const observed = await page.request.get(batch.runs + "/" + attempts[0]);
+    expect(observed.status()).toBe(200);
+    expect((await observed.json())[batch.countField]).toBe(
+      preview.eligible_in_next_batch,
+    );
+    expect(attempts).toEqual([attempts[0], attempts[0]]);
+    expect((await page.request.get("/api/v1/auth/me")).status()).toBe(200);
+    await accessible(page);
 
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("button", { name: "Overview", exact: true })
-    .click();
-  await settings(page);
-  await expect(panel.getByText(attempts[0], { exact: true })).toBeVisible();
-  await panel.getByRole("button", { name: "Review same approval" }).click();
-  await expect(dialog.getByText(attempts[0], { exact: true })).toBeVisible();
-  await approveAndReconcile();
-  await expect(
-    panel.getByRole("heading", { name: "Session cleanup receipt" }),
-  ).toBeFocused();
-  await expect(
-    panel.getByText("Sessions removed", { exact: true }),
-  ).toBeVisible();
-  const observed = await page.request.get(
-    "/api/v1/retention-session-runs/" + attempts[0],
-  );
-  expect(observed.status()).toBe(200);
-  expect((await observed.json()).sessions_removed).toBe(
-    preview.eligible_in_next_batch,
-  );
-  expect(attempts).toEqual([attempts[0], attempts[0]]);
-  expect((await page.request.get("/api/v1/auth/me")).status()).toBe(200);
-  await accessible(page);
-
-  await page.reload();
-  await settings(page);
-  await panel.getByText("Find a cleanup receipt", { exact: true }).click();
-  await panel.getByLabel("Cleanup approval reference").fill(attempts[0]);
-  await panel
-    .getByRole("button", { name: "Look up receipt", exact: true })
-    .click();
-  await expect(panel.getByText(attempts[0], { exact: true })).toBeVisible();
-  await expect(
-    panel.getByText("Sessions removed", { exact: true }),
-  ).toBeVisible();
-  expect(attempts).toHaveLength(2);
-  await accessible(page);
-});
+    await page.reload();
+    await settings(page);
+    await panel.getByText(batch.lookup, { exact: true }).click();
+    await panel.getByLabel("Cleanup approval reference").fill(attempts[0]);
+    await panel
+      .getByRole("button", { name: "Look up receipt", exact: true })
+      .click();
+    await expect(panel.getByText(attempts[0], { exact: true })).toBeVisible();
+    await expect(panel.getByText(batch.count, { exact: true })).toBeVisible();
+    expect(attempts).toHaveLength(2);
+    await accessible(page);
+  });
+}

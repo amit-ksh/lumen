@@ -37,6 +37,11 @@ from scripts.app_scenarios import prepare_retention
 from scripts.export_openapi import SchemaSettings
 
 ROOT = Path(__file__).resolve().parents[1]
+PRIVATE_HEADER = re.compile(
+    r"^([ \t-]*(?:authorization|cookie|set-cookie|x-csrf-token):)[^\r\n]*",
+    re.IGNORECASE,
+)
+
 
 RUNTIME_ENVIRONMENT = (
     "PATH",
@@ -79,6 +84,10 @@ def browser_environment() -> dict[str, str]:
         "NEXT_TELEMETRY_DISABLED": "1",
         "AI_ENABLED": "false",
     }
+
+
+def redact_browser_line(line: str) -> str:
+    return PRIVATE_HEADER.sub(r"\1 [redacted]", line)
 
 
 def run() -> int:
@@ -216,8 +225,11 @@ def run() -> int:
         executable = shutil.which("pnpm")
         if executable is None:
             raise RuntimeError("pnpm_required")
+        # Playwright can include request headers in a failed API call log.
+        env.pop("FORCE_COLOR", None)
+        env["NO_COLOR"] = "1"
         print("app_e2e: isolated services ready", flush=True)
-        return subprocess.run(
+        with subprocess.Popen(
             [
                 executable,
                 "exec",
@@ -229,8 +241,15 @@ def run() -> int:
             ],
             cwd=ROOT,
             env=env,
-            check=False,
-        ).returncode
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            encoding="utf-8",
+            errors="replace",
+        ) as process:
+            assert process.stdout is not None
+            for line in process.stdout:
+                print(redact_browser_line(line), end="", flush=True)
+            return process.wait()
     finally:
         if server is not None:
             server.should_exit = True

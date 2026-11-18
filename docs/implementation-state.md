@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint135 - Revoked sensor proof erasure recovery
+## Current checkpoint136 - Revoked sensor proof Settings
+
+[Checkpoint136](136-revoked-sensor-proof-settings.md) adds the administrator UI for the independent disabled-by-default policy, current eligibility preview, bounded consent and reconciliation by approval reference. All 32 desktop/mobile Settings and retention cases, four prototype checks, 344 typed client tests and the pinned web production build passed in the isolated candidate. The shared developer API and web still returned HTTP 200 on schema0023.
+
+Next MG-066: rehearse the schema0024 cutover on an owned clone, verify preserved rows and indexes, then promote the candidate and check the disabled policy in the shared developer app. Heartbeats, rate buckets, later retention classes, MG-067/103 managed recovery and broader release gates remain open.
+
+## Prior checkpoint135 - Revoked sensor proof erasure recovery
 
 [Checkpoint135](135-revoked-sensor-proof-recovery.md) binds each approved credential erasure receipt to its exact retained credential markers, absent proofs, policy and audit. The direct verifier and version 3 record checked schema0024 in 63 native tests and a physical PostgreSQL WAL rehearsal. Shared developer schema0023 remains in service.
 

@@ -1,8 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
-[Checkpoint135](135-revoked-sensor-proof-recovery.md) adds exact sensor credential erasure recovery coverage. Settings and coordinated promotion still need verification.
+[Checkpoint136](136-revoked-sensor-proof-settings.md) connects the credential retention policy, explicit approval and receipt reconciliation in Settings. Coordinated schema0024 promotion remains pending.
 
-[Checkpoint134](134-revoked-sensor-proof-retention.md) implements opt-in revoked sensor proof retention on the isolated branch while retaining credential lineage. Checkpoint135 verifies restore coverage. Settings and promotion remain prerequisites to shared developer use.
+[Checkpoint135](135-revoked-sensor-proof-recovery.md) adds exact sensor credential erasure recovery coverage.
+
+[Checkpoint134](134-revoked-sensor-proof-retention.md) implements opt-in revoked sensor proof retention on the isolated branch while retaining credential lineage. Checkpoint135 verifies restore coverage and checkpoint136 verifies Settings on the isolated candidate. Shared developer use awaits promotion.
 
 [Checkpoint133](133-browser-session-retention-local-promotion.md) promotes the verified browser-session workflow to the shared developer demo on schema0023. Its cleanup policy is disabled. Remaining MG-066 classes and broader release gates stay open.
 

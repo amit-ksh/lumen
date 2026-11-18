@@ -81,16 +81,21 @@ test("navigation, baseline history, accessibility and responsive light layout", 
     await page.getByRole("button", { name, exact: true }).click();
     await expect(page.locator("#page-title")).toBeFocused();
     if (name === "Settings") {
-      const retention = page.getByRole("region", {
-        name: "Browser session retention preview",
-      });
-      await expect(
-        retention.getByRole("heading", { name: "Browser session retention" }),
-      ).toBeVisible();
-      await expect(
-        retention.getByText("Disabled", { exact: true }),
-      ).toBeVisible();
-      await expect(retention.locator("svg")).toHaveCSS("width", "40px");
+      for (const title of [
+        "Browser session retention",
+        "Revoked sensor proof retention",
+      ]) {
+        const retention = page.getByRole("region", {
+          name: title + " preview",
+        });
+        await expect(
+          retention.getByRole("heading", { name: title }),
+        ).toBeVisible();
+        await expect(
+          retention.getByText("Disabled", { exact: true }),
+        ).toBeVisible();
+        await expect(retention.locator("svg")).toHaveCSS("width", "40px");
+      }
       expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
       expect(
         await page.evaluate(

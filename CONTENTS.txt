@@ -275,6 +275,7 @@ apps/web/src/components/audit.tsx
 apps/web/src/components/baseline-draft.ts
 apps/web/src/components/baseline-editor.tsx
 apps/web/src/components/baselines.tsx
+apps/web/src/components/batch-retention-settings.tsx
 apps/web/src/components/configuration-dialog.tsx
 apps/web/src/components/configuration-values.ts
 apps/web/src/components/csv-file.ts
@@ -305,7 +306,6 @@ apps/web/src/components/sensor-editor.tsx
 apps/web/src/components/sensor-intent.ts
 apps/web/src/components/sensors.tsx
 apps/web/src/components/session-provider.tsx
-apps/web/src/components/session-retention-settings.tsx
 apps/web/src/components/ui.tsx
 apps/web/src/components/user-editor.tsx
 apps/web/src/components/user-intent.ts
@@ -399,6 +399,7 @@ docs/132-schema0023-cutover-rehearsal.md
 docs/133-browser-session-retention-local-promotion.md
 docs/134-revoked-sensor-proof-retention.md
 docs/135-revoked-sensor-proof-recovery.md
+docs/136-revoked-sensor-proof-settings.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -790,6 +791,7 @@ tests/siem/test_demo.py
 tests/siem/test_disclosure_boundary.py
 tests/sqlite_regression.c
 tests/sqlite_regression.zeek
+tests/test_app_e2e_output.py
 tests/test_local_tasks.py
 tests/test_process_support.py
 tests/test_retention_recovery_cli.py

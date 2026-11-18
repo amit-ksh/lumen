@@ -16,18 +16,30 @@ export const sessionPreviewRead =
 export const sessionRunRead =
   "session_retention_run_api_v1_retention_session_runs__run_id__get";
 
+export const credentialPreviewRead =
+  "credential_retention_preview_api_v1_retention_credentials_get";
+export const credentialRunRead =
+  "credential_retention_run_api_v1_retention_credential_runs__run_id__get";
+
 export type Policy = Outputs[typeof policyRead];
-export type PolicyField = "completed_source_days" | "expired_session_days";
-export type SessionPreview = Outputs[typeof sessionPreviewRead];
-export type SessionRun = Outputs[typeof sessionRunRead];
-export type SessionRunReference = Pick<
-  SessionRun,
+const policyFields = [
+  "completed_source_days",
+  "expired_session_days",
+  "revoked_credential_days",
+] as const;
+export type PolicyField = (typeof policyFields)[number];
+export type BatchKind = "session" | "credential";
+export type BatchPreview = Outputs[typeof sessionPreviewRead];
+export type BatchRun = Outputs[
+  typeof sessionRunRead | typeof credentialRunRead];
+export type BatchRunReference = Pick<
+  BatchRun,
   "id" | "policy_version" | "retention_days" | "approved_by"
 > & { preview_cutoff_at: string };
-export type SessionCleanupIntent = {
-  kind: "session-cleanup";
-  source: SessionPreview;
-  reference: SessionRunReference;
+export type BatchCleanupIntent = {
+  kind: BatchKind;
+  source: BatchPreview;
+  reference: BatchRunReference;
 };
 export type CandidatePage = Outputs[typeof candidateRead];
 export type Candidate = CandidatePage["items"][number];
@@ -238,12 +250,10 @@ export async function sendRetentionIntent(
     if (
       policy.version !== intent.source.version + 1 ||
       policy[intent.field] !== intent.days ||
-      policy.revoked_credential_days !==
-        intent.source.revoked_credential_days ||
-      (intent.field === "completed_source_days"
-        ? policy.expired_session_days !== intent.source.expired_session_days
-        : policy.completed_source_days !==
-          intent.source.completed_source_days) ||
+      policyFields.some(
+        (field) =>
+          field !== intent.field && policy[field] !== intent.source[field],
+      ) ||
       policy.rationale !== intent.rationale ||
       policy.approved_by !== actor.id
     )
@@ -316,7 +326,7 @@ export async function sendRetentionIntent(
   return { kind: intent.kind, run };
 }
 
-export function checkedSessionPreview(value: SessionPreview, tenant: string) {
+export function checkedBatchPreview(value: BatchPreview, tenant: string) {
   owned(value, tenant);
   if (
     (value.cutoff_at === null &&
@@ -328,43 +338,56 @@ export function checkedSessionPreview(value: SessionPreview, tenant: string) {
   return value;
 }
 
-export function checkedSessionRun(
-  value: SessionRun,
+function micros(value: string) {
+  const milliseconds = Date.parse(value);
+  if (!Number.isFinite(milliseconds)) invalid();
+  const fraction = /\.(\d{1,6})(?:Z|[+-]\d\d:\d\d)$/.exec(value)?.[1] ?? "";
+  return (
+    BigInt(milliseconds) * BigInt(1000) +
+    BigInt(fraction.padEnd(6, "0").slice(3))
+  );
+}
+
+export function checkedBatchRun(
+  value: BatchRun,
   tenant: string,
-  reference: SessionRunReference,
+  kind: BatchKind,
+  reference: BatchRunReference,
 ) {
-  checkedSessionReceipt(value, tenant, reference.id);
+  checkedBatchReceipt(value, tenant, kind, reference.id);
   if (
     value.policy_version !== reference.policy_version ||
     value.retention_days !== reference.retention_days ||
     value.approved_by !== reference.approved_by ||
-    Date.parse(value.cutoff_at) < Date.parse(reference.preview_cutoff_at)
+    micros(value.cutoff_at) < micros(reference.preview_cutoff_at)
   )
     invalid();
   return value;
 }
 
-export function checkedSessionReceipt(
-  value: SessionRun,
+export function checkedBatchReceipt(
+  value: BatchRun,
   tenant: string,
+  kind: BatchKind,
   reference: string,
 ) {
   owned(value, tenant);
   if (
     value.id !== reference ||
-    Date.parse(value.executed_at) - Date.parse(value.cutoff_at) !==
-      value.retention_days * 86_400_000
+    "proofs_erased" in value !== (kind === "credential") ||
+    micros(value.executed_at) - micros(value.cutoff_at) !==
+      BigInt(value.retention_days) * BigInt(86_400_000_000)
   )
     invalid();
   return value;
 }
 
-export async function sendSessionCleanup(
+export async function sendBatchCleanup(
   session: SessionController,
-  intent: SessionCleanupIntent,
+  intent: BatchCleanupIntent,
 ) {
   const actor = retentionActor(session, intent.source.tenant_id);
-  const reference = intent.reference;
+  const { kind, reference } = intent;
   if (
     reference.approved_by !== actor.id ||
     intent.source.policy_version !== reference.policy_version ||
@@ -372,9 +395,11 @@ export async function sendSessionCleanup(
     !intent.source.eligible_in_next_batch
   )
     throw new ApiFailure("invalid_request", "not_sent");
-  const run = checkedSessionRun(
+  return checkedBatchRun(
     await session.request(
-      "start_session_retention_run_api_v1_retention_session_runs_post",
+      kind === "credential"
+        ? "start_credential_retention_run_api_v1_retention_credential_runs_post"
+        : "start_session_retention_run_api_v1_retention_session_runs_post",
       {
         body: {
           operation_id: reference.id,
@@ -383,7 +408,7 @@ export async function sendSessionCleanup(
       },
     ),
     actor.tenant_id,
+    kind,
     reference,
   );
-  return run;
 }

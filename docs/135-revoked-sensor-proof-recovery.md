@@ -19,4 +19,4 @@ On schema0024 the checker accepts a version 1 or 2 record for credential coverag
 
 ## Next
 
-Add the credential policy, explicit approval and receipt reconciliation to Settings, then rehearse coordinated promotion. MG-066 heartbeat and rate-bucket retention, other lifecycle classes, MG-067/103 managed recovery, and broader integration and release gates remain open.
+[Checkpoint136](136-revoked-sensor-proof-settings.md) adds the Settings policy, explicit approval and receipt reconciliation. Rehearse coordinated promotion next. MG-066 heartbeat and rate-bucket retention, other lifecycle classes, MG-067/103 managed recovery, and broader integration and release gates remain open.

@@ -180,3 +180,7 @@ as static. Real desktop and mobile acceptance uses an isolated synthetic lab.
 ## Browser session retention
 
 [Checkpoint130](130-browser-session-retention-settings.md) documents the administrator preview, explicit approval and receipt workflow in light Settings. The cutoff and bounded count appear before consent. An uncertain request keeps its reference and can only be reviewed as the same operation until the receipt or a superseding policy is confirmed. Receipt lookup accepts a known reference after a reload.
+
+## Revoked sensor proof retention
+
+[Checkpoint136](136-revoked-sensor-proof-settings.md) adds a 40px key Hugeicon to the administrator Settings panel and reference mockup. The panel shows the period, shared revision, eligibility cutoff and bounded count. Review, consent and readback bind one erasure reference. The receipt shows the actual count and preserves the distinction between obsolete proof material and the historical credential referenced by evidence.
