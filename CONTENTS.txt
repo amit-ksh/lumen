@@ -163,6 +163,7 @@ apps/api/src/mediguard_api/retention/models.py
 apps/api/src/mediguard_api/retention/purge.py
 apps/api/src/mediguard_api/retention/reads.py
 apps/api/src/mediguard_api/retention/recovery.py
+apps/api/src/mediguard_api/retention/recovery_record.py
 apps/api/src/mediguard_api/retention/router.py
 apps/api/src/mediguard_api/retention/schemas.py
 apps/api/src/mediguard_api/retention/service.py
@@ -383,6 +384,7 @@ docs/123-retention-settings.md
 docs/124-source-retention-deployment-rehearsal.md
 docs/125-source-retention-local-promotion.md
 docs/126-retention-recovery-coverage.md
+docs/127-retention-recovery-record.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -773,6 +775,7 @@ tests/sqlite_regression.zeek
 tests/test_local_tasks.py
 tests/test_process_support.py
 tests/test_retention_recovery_cli.py
+tests/test_retention_recovery_record.py
 tests/test_secret_filter.py
 tests/test_zeek_builder.py
 tests/test_zeek_compile_inputs.py

@@ -312,3 +312,9 @@ check even when the candidate audit chain verifies. The test uses actual
 pre- and post-approval PostgreSQL archives. Independently retained continuity
 evidence and recovery when no current trusted reference survives remain
 required. [Checkpoint126](126-retention-recovery-coverage.md)
+
+Checkpoint127 retains a compact, privately stored witness for the current
+fence and audit sequence. Verification uses the fingerprint from independent
+trusted custody and can proceed without connecting to the original reference.
+Approved fences outside the capture and reconstruction of a missing fence
+remain requirements. [Checkpoint127](127-retention-recovery-record.md)

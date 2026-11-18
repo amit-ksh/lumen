@@ -1,8 +1,11 @@
 """Compare a restored database against a trusted retention recovery reference."""
 
+import json
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import UTC, datetime
+from hashlib import sha256
 from uuid import UUID
 
 from sqlalchemy import select, text
@@ -10,19 +13,22 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import verify_chain
+from mediguard_api.audit.service import ZERO_HASH, verify_chain
 from mediguard_api.db import MIGRATION_HEAD
 from mediguard_api.retention.models import RetentionRun
+from mediguard_api.retention.recovery_record import (
+    AUDIT_ENTRY_LIMIT,
+    AUDIT_HASH_LENGTH,
+    FENCE_LIMIT,
+    RECORD_AUDIT_LIMIT,
+    TENANT_LIMIT,
+    RecoveryBlocked,
+    RecoveryRecord,
+    TenantRecord,
+)
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope
-
-TENANT_LIMIT = 100
-FENCE_LIMIT = 10_000
-
-
-class RecoveryBlocked(Exception):
-    """A closed failure code for the offline retention recovery check."""
 
 
 @dataclass(frozen=True)
@@ -54,7 +60,9 @@ def _tenant_ids(session: Session) -> list[UUID]:
 
 
 def _head(session: Session, tenant: UUID) -> AuditHead:
-    if not verify_chain(session, TenantScope(tenant), read_only_snapshot=True).valid:
+    if not verify_chain(
+        session, TenantScope(tenant), read_only_snapshot=True, max_entries=AUDIT_ENTRY_LIMIT
+    ).valid:
         raise RecoveryBlocked("audit_verification_failed")
     head = session.get(AuditHead, tenant)
     assert head is not None
@@ -68,7 +76,7 @@ def _check_prefix(reference: Session, current: AuditHead, restored: AuditHead) -
     if restored.last_sequence == current.last_sequence:
         prefix_hash = current.last_hash
     elif restored.last_sequence == 0:
-        prefix_hash = "0" * 64
+        prefix_hash = ZERO_HASH
     else:
         prefix_hash = reference.scalar(
             select(AuditEvent.entry_hash).where(
@@ -154,4 +162,74 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         if expected != found:
             raise RecoveryBlocked("retention_fence_mismatch")
         fence_count += len(found)
+    return RecoveryCoverage(len(tenants), fence_count)
+
+
+def _binding_value(value: object) -> str | int | None:
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, datetime) and value.utcoffset() is not None:
+        return value.astimezone(UTC).isoformat(timespec="microseconds")
+    if value is None or isinstance(value, (str, int)):
+        return value
+    raise RecoveryBlocked("retention_fence_mismatch")
+
+
+def _binding_digest(fences: dict[UUID, tuple[object, ...]]) -> str:
+    facts = [
+        [_binding_value(value) for value in fences[identifier]] for identifier in sorted(fences)
+    ]
+    encoded = json.dumps(facts, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    return sha256(encoded).hexdigest()
+
+
+def capture_record(reference: Session) -> RecoveryRecord:
+    tenants = _tenant_ids(reference)
+    if not tenants:
+        raise RecoveryBlocked("tenant_coverage_mismatch")
+    total_entries = 0
+    records: list[TenantRecord] = []
+    for tenant in tenants:
+        head = _head(reference, tenant)
+        total_entries += head.last_sequence
+        if total_entries > RECORD_AUDIT_LIMIT:
+            raise RecoveryBlocked("recovery_record_limit")
+        hashes = reference.scalars(
+            select(AuditEvent.entry_hash)
+            .where(AuditEvent.tenant_id == tenant)
+            .order_by(AuditEvent.sequence)
+            .limit(AUDIT_ENTRY_LIMIT + 1)
+        ).all()
+        assert len(hashes) == head.last_sequence
+        fences = _fences(reference, tenant)
+        records.append(
+            TenantRecord(
+                tenant_id=tenant,
+                audit_hashes="".join(hashes),
+                fence_count=len(fences),
+                binding_sha256=_binding_digest(fences),
+            )
+        )
+    return RecoveryRecord(version=1, tenants=tuple(records))
+
+
+def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
+    tenants = _tenant_ids(candidate)
+    if tenants != [entry.tenant_id for entry in record.tenants]:
+        raise RecoveryBlocked("tenant_coverage_mismatch")
+    fence_count = 0
+    for entry in record.tenants:
+        head = _head(candidate, entry.tenant_id)
+        end = head.last_sequence * AUDIT_HASH_LENGTH
+        if end > len(entry.audit_hashes):
+            raise RecoveryBlocked("audit_lineage_mismatch")
+        expected_hash = entry.audit_hashes[end - AUDIT_HASH_LENGTH : end] if end else ZERO_HASH
+        if expected_hash != head.last_hash:
+            raise RecoveryBlocked("audit_lineage_mismatch")
+        fences = _fences(candidate, entry.tenant_id)
+        if len(fences) < entry.fence_count:
+            raise RecoveryBlocked("missing_retention_fence")
+        if len(fences) != entry.fence_count or _binding_digest(fences) != entry.binding_sha256:
+            raise RecoveryBlocked("retention_fence_mismatch")
+        fence_count += len(fences)
     return RecoveryCoverage(len(tenants), fence_count)

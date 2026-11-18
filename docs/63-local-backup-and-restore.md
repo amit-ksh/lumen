@@ -127,3 +127,33 @@ independent history before checking again. A zero exit proves fence coverage
 against the selected reference snapshot and only at that observation point.
 The normal readiness, access review, restore integrity and operator cutover
 checks still apply. [Checkpoint126](126-retention-recovery-coverage.md)
+
+## Retention verification without a surviving reference database
+
+While the trusted reference is available and writers are stopped, set
+MEDIGUARD_RECOVERY_REFERENCE_URL and MEDIGUARD_RECOVERY_RECORD_PATH. The record
+path is a new absolute path in a private directory. Use an ignored path if it
+is inside the repository. Capture the record with the existing recovery tool.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.check_retention_recovery capture-record
+```
+
+Keep the file separately from the database archive. Preserve the returned
+SHA-256 in a separate trusted handoff that identifies the current accepted
+capture. The record contains sensitive retention metadata and needs private
+custody. It has no database connection information.
+
+When checking an offline candidate, set MEDIGUARD_RECOVERY_CANDIDATE_URL,
+MEDIGUARD_RECOVERY_RECORD_PATH and MEDIGUARD_RECOVERY_RECORD_SHA256. Obtain the
+fingerprint from that independently trusted handoff.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.check_retention_recovery check-record
+```
+
+A failed check keeps the candidate offline. A successful check establishes
+fence coverage and audit lineage through the selected record. Confirm that
+the handoff accounts for any approvals accepted after capture before
+reopening. Use the established access review and other cutover checks.
+[Checkpoint127](127-retention-recovery-record.md)

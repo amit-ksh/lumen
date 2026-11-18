@@ -1,6 +1,23 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint126 - Retention recovery coverage
+## Current checkpoint127 - Portable retention recovery record
+
+[Checkpoint127](127-retention-recovery-record.md) adds private capture and independent
+verification of a selected recovery record. A separately trusted fingerprint
+binds the exact bytes. Verified audit prefixes and immutable fence bindings
+let the offline tool check the candidate without the original reference.
+
+The final 30 native tests and one real PostgreSQL archive rehearsal pass.
+The rehearsal removes the reference, rejects pre-approval recovery and a wrong
+fingerprint, accepts the covered archive and leaves database rows unchanged.
+The API package and generated contracts verify. Evidence is under
+artifacts/checkpoint127-* in the retention worktree.
+
+Next MG-066 and MG-067: cover approvals after the last trusted capture and
+reconcile missing fences, then continue later entity policies and the
+remaining release gates. The developer app remains on schema0022.
+
+## Prior checkpoint126 - Retention recovery coverage
 
 [Checkpoint126](126-retention-recovery-coverage.md) adds the offline restore coverage check.
 A trusted current reference and candidate are checked in independent readonly

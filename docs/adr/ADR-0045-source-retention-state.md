@@ -164,6 +164,14 @@ Fence coverage is a recovery prerequisite alongside existing authority
 review and readiness. A missing fence requires newer authoritative recovery
 material. [Checkpoint126](../126-retention-recovery-coverage.md)
 
+A portable alternative captures verified audit prefix hashes and a canonical
+digest of each tenant's immutable retention bindings. The accepted fingerprint
+is retained separately from the record and both are protected before recovery.
+With the exact accepted fingerprint, the checker can verify a candidate after
+loss of the reference database. The proof applies through the selected capture.
+Any later approval and remaining cutover authority require independent evidence.
+[Checkpoint127](../127-retention-recovery-record.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

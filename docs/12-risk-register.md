@@ -1,5 +1,10 @@
 # 12 — Risk Register
 
+[Checkpoint127](127-retention-recovery-record.md) adds a portable record for offline fence verification
+when the reference database is unavailable. An independently trusted
+fingerprint authenticates the selected capture. Later approval reconciliation,
+managed recovery and the remaining retention policies stay open.
+
 [Checkpoint126](126-retention-recovery-coverage.md) adds an offline check for retention fence coverage
 against a trusted current database. It rejects an older restore that lacks
 an approved fence and checks audit lineage, tenant scope and immutable

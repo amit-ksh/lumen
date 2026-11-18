@@ -38,3 +38,27 @@ def test_recovery_cli_rejects_invalid_targets_before_connecting(
     captured = capsys.readouterr()
     assert captured.err == "" and value not in captured.out
     assert json.loads(captured.out) == {"status": "blocked", "reason": reason}
+
+
+@pytest.mark.parametrize(
+    ("mode", "values", "reason"),
+    [
+        ("check-record", {}, "trusted_recovery_digest_required"),
+        ("capture-record", {"RECORD_PATH": "relative.json"}, "private_recovery_path_required"),
+        ("unexpected", {}, "invalid_recovery_arguments"),
+    ],
+)
+def test_record_cli_requires_an_independent_fingerprint_and_private_path(
+    monkeypatch, capsys, mode, values, reason
+):
+    for name in ("RECORD_PATH", "RECORD_SHA256"):
+        monkeypatch.delenv("MEDIGUARD_RECOVERY_" + name, raising=False)
+    for name, value in values.items():
+        monkeypatch.setenv("MEDIGUARD_RECOVERY_" + name, value)
+
+    def forbidden(*args):
+        pytest.fail("Invalid record configuration must never access a database")
+
+    monkeypatch.setattr(cli, "database_engine", forbidden)
+    assert cli.main([mode]) == 1
+    assert json.loads(capsys.readouterr().out) == {"status": "blocked", "reason": reason}

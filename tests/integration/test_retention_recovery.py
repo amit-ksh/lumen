@@ -111,3 +111,36 @@ def test_recovery_refuses_a_schema_without_the_current_fence_tables(auth_env):
     with pytest.raises(recovery.RecoveryBlocked, match="migration_required"):
         with recovery.snapshot(auth_env.engine):
             pytest.fail("A pre-retention schema must not enter the comparison")
+
+
+def test_saved_record_detects_missing_fence_without_reference_session(mature_source):
+    env, source, _ = mature_source
+    signin(env.auth)
+    with recovery.snapshot(env.auth.engine) as prior:
+        run = approve(env, request(source))
+        with recovery.snapshot(env.auth.engine) as current:
+            record = recovery.capture_record(current)
+        with pytest.raises(recovery.RecoveryBlocked, match="missing_retention_fence"):
+            recovery.check_record(record, prior)
+        with recovery.snapshot(env.auth.engine) as approved:
+            until_phase(env, run, 9)
+            with recovery.snapshot(env.auth.engine) as finished:
+                after_cleanup = recovery.capture_record(finished)
+                assert after_cleanup.canonical_bytes() != record.canonical_bytes()
+                with pytest.raises(recovery.RecoveryBlocked, match="audit_lineage_mismatch"):
+                    recovery.check_record(record, finished)
+            assert recovery.check_record(after_cleanup, approved) == recovery.RecoveryCoverage(2, 1)
+
+
+def test_saved_record_refuses_same_approval_with_altered_source_binding(mature_source):
+    env, source, _ = mature_source
+    signin(env.auth)
+    approve(env, request(source))
+    with recovery.snapshot(env.auth.engine) as reference:
+        record = recovery.capture_record(reference)
+    with transaction(env.auth.engine) as session:
+        row = session.get(SourceSession, UUID(source["id"]))
+        row.content_sha256 = "f" * 64
+    with recovery.snapshot(env.auth.engine) as candidate:
+        with pytest.raises(recovery.RecoveryBlocked, match="retention_fence_mismatch"):
+            recovery.check_record(record, candidate)
