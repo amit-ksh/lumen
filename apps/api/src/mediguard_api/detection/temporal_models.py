@@ -125,6 +125,7 @@ class FailureWindowAnchor(Base):
 class FailureWindowSnapshot(Base):
     __tablename__ = "failure_window_snapshots"
     __table_args__ = (
+        Index("ix_failure_snapshots_source", "tenant_id", "source_session_id", "id"),
         UniqueConstraint(
             "tenant_id", "anchor_event_id", "qualifying_count", name="uq_failure_snapshot_count"
         ),
@@ -186,6 +187,13 @@ class FailureWindowSnapshot(Base):
 class FailureWindowWitness(Base):
     __tablename__ = "failure_window_witnesses"
     __table_args__ = (
+        Index(
+            "ix_failure_witnesses_source",
+            "tenant_id",
+            "source_session_id",
+            "snapshot_id",
+            "position",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "snapshot_id", "source_session_id", "device_id"],
             [

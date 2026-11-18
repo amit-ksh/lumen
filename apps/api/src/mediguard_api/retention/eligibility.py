@@ -1,0 +1,349 @@
+"""Bounded source eligibility; callers must serialize and recompute before fencing."""
+
+import hmac
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Literal
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from mediguard_api.detection.models import AlertMatch, RuleEvaluation, RuleTask
+from mediguard_api.detection.rules import SUPPORTED
+from mediguard_api.detection.temporal_models import (
+    FailureWindowAnchor,
+    FailureWindowSnapshot,
+    FailureWindowWitness,
+    SourceWindowClock,
+    WindowAdmission,
+)
+from mediguard_api.detection.worker import definition
+from mediguard_api.errors import ApiError
+from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
+from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
+from mediguard_api.sources.completion import facts_digest
+from mediguard_api.sources.models import SourceCompletion, SourceSession
+from mediguard_api.tenancy.repository import TenantScope
+
+
+@dataclass(frozen=True)
+class SourceEligibility:
+    source_session_id: UUID
+    policy_version: int
+    reason: Literal[
+        "eligible",
+        "disabled",
+        "source_incomplete",
+        "work_incomplete",
+        "evidence_pinned",
+        "already_expired",
+        "too_recent",
+    ]
+    completion_id: UUID | None = None
+    source_ready_at: datetime | None = None
+    eligible_after: datetime | None = None
+
+
+def current_policy(session: Session, scope: TenantScope) -> RetentionPolicyRevision | None:
+    return session.scalar(
+        select(RetentionPolicyRevision)
+        .where(RetentionPolicyRevision.tenant_id == scope.tenant_id)
+        .order_by(RetentionPolicyRevision.version.desc())
+        .limit(1)
+    )
+
+
+def _clock(value: datetime | None) -> datetime:
+    try:
+        if value is not None and value.tzinfo is not None and value.utcoffset() is not None:
+            return value.astimezone(UTC)
+    except (ValueError, OverflowError):
+        pass
+    raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+
+
+def _pinned(session: Session, scope: TenantScope, source_id: UUID) -> bool:
+    events = select(NetworkEvent.id).where(
+        NetworkEvent.tenant_id == scope.tenant_id, NetworkEvent.source_session_id == source_id
+    )
+    evaluations = select(RuleEvaluation.id).where(
+        RuleEvaluation.tenant_id == scope.tenant_id, RuleEvaluation.event_id.in_(events)
+    )
+    queries = [
+        evaluations.where(RuleEvaluation.outcome == "matched"),
+        select(AlertMatch.evaluation_id).where(
+            AlertMatch.tenant_id == scope.tenant_id, AlertMatch.evaluation_id.in_(evaluations)
+        ),
+        select(FailureWindowSnapshot.id).where(
+            FailureWindowSnapshot.tenant_id == scope.tenant_id,
+            FailureWindowSnapshot.source_session_id == source_id,
+        ),
+        select(FailureWindowWitness.snapshot_id).where(
+            FailureWindowWitness.tenant_id == scope.tenant_id,
+            FailureWindowWitness.source_session_id == source_id,
+        ),
+        select(FailureWindowAnchor.event_id).where(
+            FailureWindowAnchor.tenant_id == scope.tenant_id,
+            FailureWindowAnchor.source_session_id == source_id,
+            FailureWindowAnchor.qualifying_count >= 5,
+        ),
+    ]
+    return any(session.scalar(select(query.exists())) for query in queries)
+
+
+def source_eligibility(
+    session: Session, scope: TenantScope, source_id: UUID, now: datetime
+) -> SourceEligibility:
+    source = session.scalar(
+        select(SourceSession).where(
+            SourceSession.tenant_id == scope.tenant_id, SourceSession.id == source_id
+        )
+    )
+    if source is None:
+        raise ApiError(404, "not_found", "Resource not found")
+    now = _clock(now)
+    policy = current_policy(session, scope)
+    version = policy.version if policy is not None else 0
+    if (
+        session.scalar(
+            select(RetentionRun.id).where(
+                RetentionRun.tenant_id == scope.tenant_id,
+                RetentionRun.source_session_id == source_id,
+            )
+        )
+        is not None
+    ):
+        return SourceEligibility(source_id, version, "already_expired")
+    if policy is None or policy.completed_source_days is None:
+        return SourceEligibility(source_id, version, "disabled")
+    if _clock(policy.approved_at) > now:
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    completion = session.scalar(
+        select(SourceCompletion).where(
+            SourceCompletion.tenant_id == scope.tenant_id,
+            SourceCompletion.sensor_id == source.sensor_id,
+            SourceCompletion.source_session_id == source_id,
+        )
+    )
+    if completion is None:
+        return SourceEligibility(source_id, version, "source_incomplete")
+    if _pinned(session, scope, source_id):
+        return SourceEligibility(source_id, version, "evidence_pinned", completion.id)
+    clock = session.scalar(
+        select(SourceWindowClock).where(
+            SourceWindowClock.tenant_id == scope.tenant_id,
+            SourceWindowClock.source_session_id == source_id,
+        )
+    )
+    if clock is None or clock.finalized_at is None:
+        return SourceEligibility(source_id, version, "work_incomplete", completion.id)
+    if (
+        clock.completion_id != completion.id
+        or clock.watermark_at != completion.watermark_at
+        or clock.max_observed_at != source.synthetic_end_at
+        or completion.accepted_count != source.record_count
+    ):
+        raise ApiError(
+            503, "retention_source_unavailable", "Source retention evidence is unavailable"
+        )
+    events = session.execute(
+        select(
+            NetworkEvent.id,
+            NetworkEvent.stable_record_key,
+            NetworkEvent.record_hash,
+            NetworkEvent.observed_at,
+            NetworkEvent.received_at,
+            NetworkEvent.snapshot_at,
+        )
+        .where(
+            NetworkEvent.tenant_id == scope.tenant_id,
+            NetworkEvent.sensor_id == source.sensor_id,
+            NetworkEvent.source_session_id == source_id,
+        )
+        .limit(source.record_count + 1)
+    ).all()
+    if (
+        len(events) != source.record_count
+        or min(row.observed_at for row in events) != source.synthetic_start_at
+        or max(row.observed_at for row in events) != source.synthetic_end_at
+        or not hmac.compare_digest(
+            completion.facts_sha256,
+            facts_digest(source, ((row.stable_record_key, row.record_hash) for row in events)),
+        )
+    ):
+        raise ApiError(
+            503, "retention_source_unavailable", "Source retention evidence is unavailable"
+        )
+    jobs = session.scalars(
+        select(EvaluationJob)
+        .where(
+            EvaluationJob.tenant_id == scope.tenant_id,
+            EvaluationJob.source_session_id == source_id,
+        )
+        .limit(source.record_count + 2)
+    ).all()
+    event_jobs = {row.event_id: row.id for row in jobs if row.kind == "event_ingested"}
+    completion_jobs = [row for row in jobs if row.kind == "source_completed"]
+    if (
+        len(jobs) != source.record_count + 1
+        or set(event_jobs) != {row.id for row in events}
+        or len(completion_jobs) != 1
+        or completion_jobs[0].completion_id != completion.id
+        or any(row.state != "dispatched" for row in jobs)
+    ):
+        return SourceEligibility(source_id, version, "work_incomplete", completion.id)
+    try:
+        definitions = [definition(session, rule_id, 1) for rule_id in SUPPORTED]
+    except ValueError:
+        raise ApiError(
+            503, "retention_source_unavailable", "Source retention evidence is unavailable"
+        ) from None
+    expected_tasks: set[tuple[UUID, UUID | None, UUID | None, str, int, str, str]] = {
+        (job_id, event_id, None, item.rule_id, item.version, item.spec_sha256, "event")
+        for event_id, job_id in event_jobs.items()
+        for item in definitions
+    }
+    final = next(item for item in definitions if item.rule_id == "NET-003")
+    expected_tasks.add(
+        (
+            completion_jobs[0].id,
+            None,
+            completion.id,
+            final.rule_id,
+            final.version,
+            final.spec_sha256,
+            "finalize_source",
+        )
+    )
+    tasks = session.scalars(
+        select(RuleTask)
+        .where(RuleTask.tenant_id == scope.tenant_id, RuleTask.source_session_id == source_id)
+        .limit(len(expected_tasks) + 1)
+    ).all()
+    if (
+        len(tasks) != len(expected_tasks)
+        or {
+            (
+                row.parent_job_id,
+                row.event_id,
+                row.completion_id,
+                row.rule_id,
+                row.rule_version,
+                row.spec_sha256,
+                row.kind,
+            )
+            for row in tasks
+        }
+        != expected_tasks
+        or any(row.state != "done" for row in tasks)
+    ):
+        return SourceEligibility(source_id, version, "work_incomplete", completion.id)
+    evaluations = session.scalars(
+        select(RuleEvaluation)
+        .join(
+            RuleTask,
+            (RuleTask.tenant_id == RuleEvaluation.tenant_id)
+            & (RuleTask.id == RuleEvaluation.task_id),
+        )
+        .where(
+            RuleEvaluation.tenant_id == scope.tenant_id,
+            RuleTask.tenant_id == scope.tenant_id,
+            RuleTask.source_session_id == source_id,
+        )
+        .limit(source.record_count * len(SUPPORTED) + 1)
+    ).all()
+    expected_evaluations = {
+        (row.id, row.event_id, row.rule_id, row.rule_version, row.spec_sha256)
+        for row in tasks
+        if row.kind == "event"
+    }
+    if (
+        len(evaluations) != len(expected_evaluations)
+        or {
+            (row.task_id, row.event_id, row.rule_id, row.rule_version, row.spec_sha256)
+            for row in evaluations
+        }
+        != expected_evaluations
+    ):
+        return SourceEligibility(source_id, version, "work_incomplete", completion.id)
+    admissions = session.scalars(
+        select(WindowAdmission)
+        .where(
+            WindowAdmission.tenant_id == scope.tenant_id,
+            WindowAdmission.source_session_id == source_id,
+        )
+        .limit(source.record_count + 1)
+    ).all()
+    anchors = session.scalars(
+        select(FailureWindowAnchor)
+        .where(
+            FailureWindowAnchor.tenant_id == scope.tenant_id,
+            FailureWindowAnchor.source_session_id == source_id,
+        )
+        .limit(source.record_count + 1)
+    ).all()
+    expected_anchors = {
+        (row.event_id, row.id)
+        for row in evaluations
+        if row.rule_id == "NET-003" and row.reason == "below_failure_threshold"
+    }
+    if (
+        len(admissions) != source.record_count
+        or {row.event_id for row in admissions} != {row.id for row in events}
+        or len(anchors) != len(expected_anchors)
+        or {(row.event_id, row.evaluation_id) for row in anchors} != expected_anchors
+        or any(row.finalized_at is None for row in anchors)
+    ):
+        return SourceEligibility(source_id, version, "work_incomplete", completion.id)
+    latest_batch = session.scalar(
+        select(IngestBatch.received_at)
+        .where(
+            IngestBatch.tenant_id == scope.tenant_id,
+            IngestBatch.sensor_id == source.sensor_id,
+            IngestBatch.source_session_id == source_id,
+        )
+        .order_by(IngestBatch.received_at.desc())
+        .limit(1)
+    )
+    if latest_batch is None:
+        raise ApiError(
+            503, "retention_source_unavailable", "Source retention evidence is unavailable"
+        )
+    clocks = [
+        _clock(source.created_at),
+        _clock(completion.completed_at),
+        _clock(clock.finalized_at),
+        _clock(latest_batch),
+    ]
+    work: list[EvaluationJob | RuleTask] = [*jobs, *tasks]
+    for row in work:
+        finished = _clock(row.finished_at)
+        if finished < max(_clock(row.created_at), _clock(row.available_at)):
+            raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+        clocks.append(finished)
+    clocks.extend(_clock(row.received_at) for row in events)
+    clocks.extend(_clock(row.snapshot_at) for row in events)
+    clocks.extend(_clock(row.evaluated_at) for row in evaluations)
+    clocks.extend(_clock(row.admitted_at) for row in admissions)
+    clocks.extend(_clock(row.evaluated_at) for row in anchors)
+    clocks.extend(_clock(row.finalized_at) for row in anchors)
+    if (
+        min(clocks) < _clock(source.created_at)
+        or max(clocks) > now
+        or (_clock(clock.finalized_at) < _clock(completion.completed_at))
+    ):
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    ready_at = max(clocks)
+    try:
+        eligible_after = ready_at + timedelta(days=policy.completed_source_days)
+    except OverflowError:
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready") from None
+    return SourceEligibility(
+        source_id,
+        version,
+        "eligible" if now >= eligible_after else "too_recent",
+        completion.id,
+        ready_at,
+        eligible_after,
+    )

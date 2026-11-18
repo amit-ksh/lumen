@@ -257,3 +257,9 @@ eligibility, bounded cleanup/audit, checked retry and full API/UI requirement.
 The original main native baseline is now1946 pass; branch acceptance remains
 separate. No source is expired in the developer application and no cleanup
 producer or setting is enabled.
+
+Checkpoint118 implements the internal eligibility decision and source indexes.
+An authorized producer still needs a fresh transaction, serialized recomputation
+and atomic audit and fence creation. Read and worker fencing, bounded cleanup,
+explicit recovery and admin API/UI acceptance remain required.
+[Checkpoint118](118-source-retention-eligibility.md)

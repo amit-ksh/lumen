@@ -1,6 +1,6 @@
 # ADR-0045: Source retention state and disabled rollout
 
-- Status: Accepted isolated storage and machine source-expiry guards; rollout disabled
+- Status: Accepted isolated storage, machine source-expiry guards and eligibility. Rollout disabled.
 - Date: 2026-11-18
 - Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012
 - Extends: ADR-0009/0012/0022/0025/0035/0036
@@ -79,6 +79,18 @@ those guards and bounded worker exist. Positive evaluations, snapshots/witnesses
 alerts and retained human history pin source data even for resolved incidents.
 No device action, incident closure or rule change can be used to make it eligible.
 
+## Completed-source eligibility
+
+The internal eligibility read checks the latest tenant policy, stable completion
+digest and finalized watermark. It compares actual event, job, task, evaluation,
+admission and negative-anchor coverage against the bounded reviewed source.
+Pinned positive evidence survives closed investigations and missing alert links.
+All age calculations use UTC server facts and an inclusive deadline. Latest
+batch receive time includes new duplicate batches. The eventual authorized
+producer must recompute under the transaction and lock order before inserting a
+fence. Migration 0022 supplies tenant/source indexes for the scan and deletion
+paths. [Checkpoint118](../118-source-retention-eligibility.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
@@ -87,7 +99,7 @@ source runs; preserve replay parents; pass empty/prior upgrades without model
 drift; and refuse populated/concurrent rollback without data loss. Closed input
 contracts must reject caller scope, authority, clocks and malformed periods.
 
-Full source eligibility, runtime fences, durable cleanup/audit, authorized API,
+Read and worker fences, durable cleanup/audit, authorized API,
 light Hugeicons UI, browser/mobile/accessibility, crash/replay and full acceptance
 remain the next coherent implementation. Retention is not enabled or complete.
 All later entity classes, audit epochs/anchors, backup and external-copy policies

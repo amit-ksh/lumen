@@ -1,6 +1,7 @@
 import hashlib
 import hmac
 import json
+from collections.abc import Iterable
 from datetime import datetime
 from uuid import UUID
 
@@ -14,6 +15,12 @@ from mediguard_api.sensors.service import SensorIdentity
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.sources.schemas import CompletionView, SourceComplete
 from mediguard_api.sources.service import owned_source
+
+
+def facts_digest(source: SourceSession, rows: Iterable[tuple[str, str]]) -> str:
+    # ASCII key ordering keeps the original receipt independent of database collation.
+    facts = [1, source.manifest_sha256, source.content_sha256, sorted(rows)]
+    return hashlib.sha256(json.dumps(facts, separators=(",", ":")).encode("ascii")).hexdigest()
 
 
 def find_completion(session: Session, source: SourceSession) -> SourceCompletion | None:
@@ -80,17 +87,7 @@ def complete_source(
         source.created_at, identity.credential.created_at, *(row.received_at for row in rows)
     ):
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
-    # Python's ASCII key order avoids database-collation-dependent digest changes.
-    facts = [
-        1,
-        source.manifest_sha256,
-        source.content_sha256,
-        [
-            [row.stable_record_key, row.record_hash]
-            for row in sorted(rows, key=lambda row: row.stable_record_key)
-        ],
-    ]
-    digest = hashlib.sha256(json.dumps(facts, separators=(",", ":")).encode("ascii")).hexdigest()
+    digest = facts_digest(source, ((row.stable_record_key, row.record_hash) for row in rows))
     completed = SourceCompletion(
         tenant_id=source.tenant_id,
         sensor_id=source.sensor_id,

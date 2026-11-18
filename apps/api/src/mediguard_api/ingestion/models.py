@@ -284,6 +284,7 @@ class EventIdentityCandidate(Base):
 class IngestBatch(Base):
     __tablename__ = "ingest_batches"
     __table_args__ = (
+        Index("ix_batches_source_received", "tenant_id", "source_session_id", "received_at"),
         UniqueConstraint("tenant_id", "id", "source_session_id", name="uq_batches_source_id"),
         UniqueConstraint(
             "tenant_id", "sensor_id", "source_session_id", "batch_key", name="uq_batches_retry_key"
@@ -310,6 +311,7 @@ class IngestBatch(Base):
 class IngestResult(Base):
     __tablename__ = "ingest_results"
     __table_args__ = (
+        Index("ix_results_source", "tenant_id", "source_session_id", "batch_id", "index"),
         ForeignKeyConstraint(
             ["tenant_id", "batch_id", "source_session_id"],
             ["ingest_batches.tenant_id", "ingest_batches.id", "ingest_batches.source_session_id"],
@@ -343,6 +345,7 @@ class IngestResult(Base):
 class EvaluationJob(LeaseFields, Base):
     __tablename__ = "evaluation_jobs"
     __table_args__ = (
+        Index("ix_jobs_source", "tenant_id", "source_session_id", "id"),
         UniqueConstraint("tenant_id", "id", "source_session_id", name="uq_jobs_source_binding"),
         UniqueConstraint(
             "tenant_id", "id", "source_session_id", "event_id", name="uq_jobs_event_binding"

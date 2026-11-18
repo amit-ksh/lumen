@@ -1,6 +1,36 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint117: Docker verified, machine expiry guards
+## Current checkpoint118 - Completed source retention eligibility
+
+Continue on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard.
+Read [checkpoint118](118-source-retention-eligibility.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md). The internal eligibility read verifies
+current tenant policy, source completion receipt, finalized window, exact
+reviewed detection work, evidence pins and the server-clock deadline.
+Migration 0022 adds bounded tenant/source index paths. Source retention stays
+disabled pending the remaining expiry consumers and cleanup workflow.
+
+The final scoped regression passes 198 cases in 758.01 seconds.
+The reviewed 1,000-event fixture passes ingestion, all 4,002 work actions and
+eligibility. Its eligibility read took 1.198 seconds. The earlier 47
+and 14 cases remain recorded. The first wider process lost its handle and its
+replacement is terminal successful. Read artifacts/checkpoint118-native-resumed.*
+in the retention checkout. Python lint, format295, strict161, API package and
+both generator checks pass.
+
+The main checkout stays on schema20, with 13 readiness checks and three original
+healthy containers. Private files and stash match. The older 1,946-test main
+baseline passed separately. Retention code and migration remain on the branch.
+
+Next MG-066: fence all event, monitoring, export, investigation and worker
+consumers, then complete authorized atomic fence/audit creation, bounded purge
+and explicit recovery, followed by admin API/contracts and the light Hugeicons
+Settings UI. All later retention entities, MG-111/107/109 image, MG-075/084
+external enablement and broader release gates remain required.
+
+## Prior checkpoint117: Docker verified, machine expiry guards
 
 Implementation stays on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, based e43d04f.
