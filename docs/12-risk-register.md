@@ -735,3 +735,9 @@ This does not establish eligibility, pin safety, all read/worker filtering,
 purging or physical/backup erasure. Producer/UI remain disabled; R-014/007/019/
 021/022/024 and all prior image/egress gates remain open. The recovered local
 containers and developer schema20/private settings remain unchanged.
+
+R-014 eligibility now checks exact detection-work coverage, completion integrity,
+server clock deadlines and positive evidence pins before a source can qualify.
+Run creation must recompute under the required locks. Read and worker fences,
+purge recovery, access controls and later entity classes remain open.
+[Checkpoint118](118-source-retention-eligibility.md)

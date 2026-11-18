@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+Checkpoint118 adds tenant-scoped completed-source eligibility, exact reviewed
+work coverage, evidence pins, UTC age and source indexes. Rollout waits for the
+remaining read and worker fences, audited purge, retry and admin API/UI.
+[Checkpoint118](118-source-retention-eligibility.md)
+
 [Checkpoint117](117-source-expiry-machine-guards.md) verifies the restored
 Docker/app environment and finishes the original main native gate:1946 pass,
 4 capacity deselected. The isolated retention branch now fences all five

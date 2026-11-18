@@ -358,6 +358,7 @@ docs/114-siem-cli-disclosure-boundary.md
 docs/115-retention-plan-and-native-qualification.md
 docs/116-retention-storage-foundation.md
 docs/117-source-expiry-machine-guards.md
+docs/118-source-retention-eligibility.md
 docs/12-risk-register.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
