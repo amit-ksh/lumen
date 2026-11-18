@@ -158,3 +158,21 @@ cannot download. Copy guidance explains preparation audit, local copies and text
 markers. Success directs users to browser downloads without asserting delivery.
 Audit details show minimized preparation counts/hashes with the existing local-
 assurance caveat. Actual final acceptance remains in implementation state.
+
+## Source retention
+
+[Checkpoint123](123-retention-settings.md) adds a Settings panel with a 40px Hugeicon and a
+separate paginated list of synthetic sources. Policy review shows the old
+and requested period, current version and rationale. Source review shows
+server readiness and eligible times, the source and completion references,
+and the recorded eligibility reason. An administrator reviews and explicitly
+accepts irreversible expiry for one source. The status view shows the linked
+run, policy revision, phase, available and completed times, and observed
+row counts. A failed run requires another explicit review of its current
+revision before it can resume.
+
+Current session, tenant and source/run identity checks apply before presentation.
+An unconfirmed approval reads the known run ID. Retry and policy conflicts
+require current records and fresh consent. Loading, unavailable and protected
+states do not enable a write. The reference HTML labels its retention example
+as static. Real desktop and mobile acceptance uses an isolated synthetic lab.

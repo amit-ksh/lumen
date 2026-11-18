@@ -1,5 +1,10 @@
 # Traceability Matrix
 
+[Checkpoint123](123-retention-settings.md) adds the light Hugeicons administrator workflow for
+reviewing source policy and eligibility, approving expiry and resuming a
+failed run. Isolated deployment rehearsal and all later retention classes
+remain open.
+
 [Checkpoint122](122-retention-admin-api-and-scheduling.md) connects the source-retention API and the bounded
 worker on the isolated MG-066 branch. Administrator policy, candidate, approval,
 status and retry use the browser session and tenant authority. The settings

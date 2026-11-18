@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+[Checkpoint123](123-retention-settings.md) adds operator reviews to R-006/007/014/023 controls.
+The interface pairs the exact source, completion, policy revision and run ID
+with consent for irreversible expiry. Recorded-run reads reconcile missing
+responses and the interface treats evidence pins as a block. Release, backup
+and subsequent retention classes still require separate acceptance.
+
 [Checkpoint122](122-retention-admin-api-and-scheduling.md) extends R-006/007/014/023 controls with tenant
 administrator authority for retention review, explicit approval per source,
 and bounded, audited worker processing. The developer runtime remains
