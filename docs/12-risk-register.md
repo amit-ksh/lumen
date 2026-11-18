@@ -719,3 +719,11 @@ cleanup and verified residual counts are required. Resolved incidents still pin
 evidence. Audit epochs, other entity classes and backup/external-copy lifecycles
 remain full commitments. No cleanup is implemented or enabled by this plan;
 R-014 and replay/history/integrity risks remain open pending actual acceptance.
+
+R-014 storage update: [checkpoint116](116-retention-storage-foundation.md) verifies
+actual tenant/source/completion/approval, expiry-clock, progress/revision and
+downgrade protections in an isolated branch. These DB checks do not establish
+eligibility, runtime fencing, purging, UI approval or backup/copy erasure. No
+policy is enabled in the developer app. R-014/007/019/021/022/024 stay open for
+complete source lifecycle and all later retained entities; image/egress gates
+are unchanged. Preserve the initial wrong-SQLSTATE assertion failure and fixes.

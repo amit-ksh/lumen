@@ -1,5 +1,15 @@
 # 21 - Sprint Plan (No Calendar Dates)
 
+[Checkpoint116](116-retention-storage-foundation.md) qualifies the isolated
+MG-066 storage/request foundation under [ADR-0045](adr/ADR-0045-source-retention-state.md).
+Final56 cases pass on a separate owned PostgreSQL instance; all51 old-table rows
+survive migration, tenant/completion/approval and expiry/lease/version constraints
+hold, and guarded rollback/pinned parents/DST checks pass. Static159-source,
+format290, unchanged78/69 OpenAPI and API package/archive checks pass. Runtime
+eligibility/fences/worker/API/UI and full retention remain unimplemented. Main
+stays on accepted schema20 while full native session92270 continues; all retained
+feature/image/egress/release commitments remain open.
+
 [Checkpoint 115](115-retention-plan-and-native-qualification.md) records the
 [retention implementation plan](mg066-retention-plan.md): actual 51-table/131-FK
 source review, expiry/replay fencing, evidence pins, server clocks, bounded work

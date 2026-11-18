@@ -1,0 +1,96 @@
+# ADR-0045: Source retention state and disabled rollout
+
+- Status: Accepted isolated storage design;56 local request/PostgreSQL cases verified
+- Date: 2026-11-18
+- Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012
+- Extends: ADR-0009/0012/0022/0025/0035/0036
+- Plan: [MG-066-D1](../mg066-retention-plan.md)
+
+## Decision
+
+Introduce additive immutable RetentionPolicyRevision rows and durable
+RetentionRun rows in the isolated implementation branch. Missing policy means
+disabled. No migration creates an approval, run, default retention period or
+background cleanup. The current API exposes no retention mutation and the
+current worker cannot delete through this foundation alone. Keep the existing
+workspace retention fact unconfigured until all consumers are implemented.
+
+Policy revisions bind tenant, version, explicit optional 1..3650-day source
+period, bounded readable rationale, approving same-tenant user and server time.
+A null period explicitly disables future expiry. The duration is an engineering
+input range, not a legal sufficiency claim. The shared RequestContract rejects
+caller authority/clocks/scope and hides rejected values; reuse existing rationale
+and Unicode-control validators.
+
+A run binds exactly one owned source, its actual same-source completion, an
+immutable enabled policy/duration and a same-tenant approver. The non-null period
+participates in the policy FK, preventing a disabled approval from authorizing a
+run. Unique tenant/source identity prevents a second independent expiry intent;
+composite tenant/run identity supports tenant-scoped operation reconciliation.
+The stored ready/deadline/fence clocks obey an exact duration in 24-hour units,
+independent of daylight-saving calendar days. Real eligibility must additionally
+validate server clocks, finalized coverage, terminal work and every evidence pin.
+DB storage shape alone does not establish those domain facts.
+
+Store a positive monotonic run revision for explicit expected-version recovery.
+Retry attempts may reset and a phase may remain unchanged through failures, so
+neither is an adequate revision; do not substitute a wall-clock timestamp. The
+worker and explicit retry operation must advance this revision transactionally
+with state/counters and audit. A stale retry must conflict, not restart a newly
+failed run without fresh review. That consumer remains required before enablement.
+
+Reuse existing LeaseFields and bounded lease-shape checks. Keep nine nonnegative
+observed deletion counters and an explicit phase; done requires final phase and
+finish time. Worker implementation still must prove atomic lease/phase/counter/
+audit advancement and zero residual rows, not infer it from these checks. Keep
+safe house error codes and the existing finite retry model. No arbitrary table,
+SQL selector, data body, key or transport appears in a retention request.
+
+Add the Alembic model imports and advance only the isolated runtime schema head.
+The current main checkout and developer schema stay on their accepted revision
+until the coherent feature is ready. Existing migration tests check the new head
+rather than hardcoding a superseded head in rollback-failure assertions. Historical
+successful target revisions retain their original literal assertions.
+
+Downgrade takes bounded exclusive locks on the two new tables and refuses if any
+policy or run exists. This protects both approval history and an eventual replay
+expiry fence from being silently discarded, including a concurrent approval.
+Empty-table downgrade is allowed and preserves existing tables/data. These locks
+are migration-only, not a new application lock mode or runtime table lock.
+
+## Source-expiry protocol reserved for the coherent next increment
+
+[ADR-0022](ADR-0022-fixture-completion-and-final-watermark.md) currently returns
+original completion/batch receipts on valid retries without a retention boundary.
+Before actual expiry is enabled, amend that lifetime explicitly: exact retries
+remain unchanged before expiry; after authorized expiry the same owned source
+returns fixed source_expired HTTP410 from registration/read/complete/ingestion.
+Retain source/completion identity and never recreate events or simulation IDs
+implicitly. The Forwarder must halt without ACK/checkpoint/quarantine advancement.
+This paragraph defines the required implementation, not existing endpoint behavior.
+
+The run becomes an authoritative source fence only when registration/ingestion/
+completion, event/monitoring/export/investigation reads and workers all enforce it.
+The current storage increment must not expose a policy switch or run API before
+those guards and bounded worker exist. Positive evaluations, snapshots/witnesses,
+alerts and retained human history pin source data even for resolved incidents.
+No device action, incident closure or rule change can be used to make it eligible.
+
+## Required evidence and limits
+
+Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
+period, early or invented deadlines, invalid leases/counters/progress and duplicate
+source runs; preserve replay parents; pass empty/prior upgrades without model
+drift; and refuse populated/concurrent rollback without data loss. Closed input
+contracts must reject caller scope, authority, clocks and malformed periods.
+
+Full source eligibility, runtime fences, durable cleanup/audit, authorized API,
+light Hugeicons UI, browser/mobile/accessibility, crash/replay and full acceptance
+remain the next coherent implementation. Retention is not enabled or complete.
+All later entity classes, audit epochs/anchors, backup and external-copy policies
+in MG-066-D1 remain required. Synthetic-only/agentless/no-payload and human-
+investigation boundaries stay unchanged. No provider or external disclosure.
+
+[Checkpoint116](../116-retention-storage-foundation.md) records actual native,
+static and package evidence, preserved initial failure and all pending consumers.
+The current main application is not migrated or enabled by this branch checkpoint.

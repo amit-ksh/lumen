@@ -4,7 +4,7 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
+from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.investigations.models import InvestigationNote, InvestigationReceipt
 from sqlalchemy import event, select, text, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -180,10 +180,7 @@ def test_markdown_downgrade_refuses_loss_of_interpretation_and_rolls_back(sensor
         with env.auth.engine.begin() as connection:
             command.downgrade(migration_config(connection), "0019_saved_filters")
     with env.auth.engine.begin() as connection:
-        assert (
-            connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0020_note_formats"
-        )
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         command.check(migration_config(connection))
     assert fetch(env.auth.client, path, kind="manual") == before
 
