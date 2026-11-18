@@ -1,6 +1,56 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint116: isolated source-retention storage foundation
+## Current checkpoint117: Docker verified, machine expiry guards
+
+Implementation stays on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, qualified at 7f9165f86473cb5a95441ae2696399577f790fa0 (base e43d04f).
+Read [checkpoint117](117-source-expiry-machine-guards.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md). Five source-bound machine operations now
+check persisted expiry after current authentication/ownership. Any run state
+fences without a current clock/policy dependency; fixed410 halts Forwarder with
+checkpoint/pending preservation and no implicit new simulation ID. Original
+ACKs remain before expiry. No producer/policy API/read-worker filtering/purge/UI
+is enabled; retention stays unconfigured and the developer schema stays20.
+
+The user reports Docker reinstallation. Actual inspection confirms previously
+recreated developer/test PostgreSQL and approved SIEM containers are already
+healthy with the original three IDs/mounts. No duplication/reset/reseed is
+needed. All13 doctor checks pass2.33s, API8000 and web3001 ready. Private hashes,
+stash and accepted main source bc6c094 remain unchanged; external AI disabled.
+Current environment evidence is in D artifacts/checkpoint117-environment.json.
+
+IMPORTANT: original full native gate92270 is TERMINAL SUCCESS, not live.
+D artifacts/checkpoint115-native.{json,log,xml}:1946 pass,4 capacity deselected,
+5267.36s pytest/5305.77s driver. This is main bc6c094, not new retention or
+capacity/browser/full release. Do not restart it from older historical sections.
+
+Branch evidence: original15 red machine cases, then65 pass/one missing-parent
+fixture failure, preserved. Fixed actual TCP/CLI confirmation passes29.66s.
+Broader302-case selection:300 pass/two historical producer setup failures.
+The legacy0011 producer now explicitly emulates its pre-retention behavior only
+when the table is absent; production still fails503 on missing expiry state.
+Final41-case confirmation passes129.72s pytest/137.15s driver, zero skips or
+failures: all six legacy callers plus35 current guards, including actual missing
+table503 and recovery200. Reports preserve both earlier failures. Results are
+300 initial passes plus41 confirmations, not a single302-green run. No native
+job remains running for this checkpoint; read saved terminal reports.
+CI Python lint/format292/strict160 sources, five OpenAPI cases, generators,
+337 clients, web lint/type/format and explicit Node24.22.2 build pass. Pnpm's
+initial nested Node22 warning is preserved; exact pinned build passes6.51s.
+Offline API/Forwarder wheels and archives build and source bytes match.
+Inventory753/links602/protected8/patches3 verify. Complete746-file secret scan
+has zero findings; final25-file changed scan/staged-byte proof precedes commit.
+No copied private config; tests own random isolated mediguard_test schemas.
+
+Next MG-066: actual finalized/terminal/evidence-pin eligibility and server
+clocks, all event/monitoring/export/investigation/worker fences, bounded durable
+purge/audit, monotonic explicit retry, complete admin contracts/API and light
+Hugeicons Settings UI. Keep every later entity class and MG-111/107/109 image,
+MG-075/084 disclosure and full retained acceptance gates open. Do not merge or
+migrate the developer app before the coherent slice is qualified.
+
+## Prior checkpoint116: isolated source-retention storage foundation
 
 Qualified storage commit e43d04f (base3c9a7b3); continue implementation branch
 codex/mg066-retention at

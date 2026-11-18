@@ -1,6 +1,6 @@
 # ADR-0045: Source retention state and disabled rollout
 
-- Status: Accepted isolated storage design;56 local request/PostgreSQL cases verified
+- Status: Accepted isolated storage and machine source-expiry guards; rollout disabled
 - Date: 2026-11-18
 - Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012
 - Extends: ADR-0009/0012/0022/0025/0035/0036
@@ -58,19 +58,22 @@ expiry fence from being silently discarded, including a concurrent approval.
 Empty-table downgrade is allowed and preserves existing tables/data. These locks
 are migration-only, not a new application lock mode or runtime table lock.
 
-## Source-expiry protocol reserved for the coherent next increment
+## Source-expiry protocol
 
-[ADR-0022](ADR-0022-fixture-completion-and-final-watermark.md) currently returns
-original completion/batch receipts on valid retries without a retention boundary.
-Before actual expiry is enabled, amend that lifetime explicitly: exact retries
-remain unchanged before expiry; after authorized expiry the same owned source
-returns fixed source_expired HTTP410 from registration/read/complete/ingestion.
-Retain source/completion identity and never recreate events or simulation IDs
-implicitly. The Forwarder must halt without ACK/checkpoint/quarantine advancement.
-This paragraph defines the required implementation, not existing endpoint behavior.
+[Checkpoint117](../117-source-expiry-machine-guards.md) amends
+[ADR-0022](ADR-0022-fixture-completion-and-final-watermark.md): exact retries remain
+unchanged before expiry; a persisted tenant/source RetentionRun makes owned
+registration/read/complete/ingestion return fixed source_expired HTTP410. Any run
+state fences access, including pending or failed cleanup, independently of the
+current clock or policy. Authentication and source ownership precede the lookup;
+lookup failure remains unavailable, never active. Retain source/completion
+identity. Forwarder halts without ACK/checkpoint/quarantine advancement and never
+creates a new simulation ID implicitly. An explicitly chosen new simulation ID
+remains a separate reviewed source. Per-operation OpenAPI responses document the
+five source-bound machine operations; browser authority is unchanged.
 
-The run becomes an authoritative source fence only when registration/ingestion/
-completion, event/monitoring/export/investigation reads and workers all enforce it.
+Enablement requires event/monitoring/export/investigation reads and workers to
+enforce the same persisted fence in addition to these machine operations.
 The current storage increment must not expose a policy switch or run API before
 those guards and bounded worker exist. Positive evaluations, snapshots/witnesses,
 alerts and retained human history pin source data even for resolved incidents.

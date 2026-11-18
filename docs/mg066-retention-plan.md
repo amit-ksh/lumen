@@ -249,3 +249,11 @@ work; it is not complete retention/release acceptance. No migration/ADR number i
 reserved here. Next MG-066 increment must implement the first vertical slice and
 its consumers, not expose a nonfunctional cleanup switch or claim the whole
 requirement from a source-only test.
+
+Implementation update: [checkpoint117](117-source-expiry-machine-guards.md)
+qualifies the five machine expiry guards and Forwarder halt on the isolated
+branch, after checkpoint116 storage. This preserves every remaining consumer,
+eligibility, bounded cleanup/audit, checked retry and full API/UI requirement.
+The original main native baseline is now1946 pass; branch acceptance remains
+separate. No source is expired in the developer application and no cleanup
+producer or setting is enabled.

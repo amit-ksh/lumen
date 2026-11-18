@@ -262,3 +262,15 @@ preserved, and all rows carry synthetic_lab provenance. Export audit facts add
 only resource/count/column version and selection/content hashes. Existing audit
 storage, wire replies and hash encoding remain unchanged for historical records.
 No database migration, durable export object or additional collection is added.
+
+## Persisted source expiry
+
+[Checkpoint117](117-source-expiry-machine-guards.md) and
+[ADR-0045](adr/ADR-0045-source-retention-state.md) bound receipt lifetime: a
+persisted tenant/source run returns fixed HTTP410 source_expired from the five
+source-bound machine operations after current authentication and ownership.
+Run state or a regressed clock cannot reactivate it. Before expiry, original
+ACKs remain valid. Forwarder stops and preserves pending/checkpoint bytes without
+quarantine or automatic re-registration. Explicit new simulation IDs remain
+separate sources. This isolated guard adds no cleanup producer, public policy
+switch or developer expiry; all read/worker consumers remain required.

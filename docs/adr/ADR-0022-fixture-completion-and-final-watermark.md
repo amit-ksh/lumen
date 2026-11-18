@@ -39,3 +39,18 @@ Workers may consume completion only when real rule/finalization consequences can
 commit atomically. No job is marked done and no evaluation is invented here.
 MG-091/043, forwarder recovery, more scenarios, live/PCAP authorization and image
 release gates remain required.
+
+## Receipt lifetime amendment
+
+[ADR-0045](ADR-0045-source-retention-state.md) and
+[checkpoint117](../117-source-expiry-machine-guards.md) preserve the original
+receipts before an explicit source expiry. Once a tenant/source RetentionRun is
+persisted, owned registration, source/completion reads, completion retries and
+ingestion return fixed HTTP410 source_expired, including for an old batch key.
+Authentication and ownership still precede expiry disclosure. Pending, failed
+and completed cleanup all fence the identity, independent of clock regression
+or later policy changes. Forwarder preserves checkpoint/pending bytes and stops
+without automatic re-registration or a new simulation ID. A deliberately new
+simulation ID remains distinct. Retention production stays disabled until all
+read/worker consumers and bounded audited cleanup are qualified. No existing
+developer source is expired by this amendment or its tests.

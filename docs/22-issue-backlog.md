@@ -1,5 +1,14 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint117](117-source-expiry-machine-guards.md) verifies the restored
+Docker/app environment and finishes the original main native gate:1946 pass,
+4 capacity deselected. The isolated retention branch now fences all five
+source-bound machine operations on persisted expiry; auth/tenant ordering,
+Forwarder halt and exact pre-expiry receipts are preserved. No producer or
+retention switch is enabled; all read/worker consumers, eligibility, cleanup,
+admin API/UI and every later MG-066 entity remain required. Developer schema20
+and data stay unchanged. Complete feature/image/egress/release gates remain open.
+
 [Checkpoint108](108-assistance-api.md) and [checkpoint109](109-assistance-review-ui.md)
 locally implement MG-074: authenticated prepare/wait/fresh authorization, cited
 provider-free explanation, retained source inspection, human draft editing and

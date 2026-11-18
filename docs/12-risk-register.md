@@ -727,3 +727,11 @@ eligibility, runtime fencing, purging, UI approval or backup/copy erasure. No
 policy is enabled in the developer app. R-014/007/019/021/022/024 stay open for
 complete source lifecycle and all later retained entities; image/egress gates
 are unchanged. Preserve the initial wrong-SQLSTATE assertion failure and fixes.
+
+R-014 replay update: [checkpoint117](117-source-expiry-machine-guards.md) adds
+persisted machine source-expiry guards and Forwarder410 halt after current
+authentication/ownership, with no clock-based resurrection or ACK advancement.
+This does not establish eligibility, pin safety, all read/worker filtering,
+purging or physical/backup erasure. Producer/UI remain disabled; R-014/007/019/
+021/022/024 and all prior image/egress gates remain open. The recovered local
+containers and developer schema20/private settings remain unchanged.
