@@ -263,3 +263,9 @@ An authorized producer still needs a fresh transaction, serialized recomputation
 and atomic audit and fence creation. Read and worker fencing, bounded cleanup,
 explicit recovery and admin API/UI acceptance remain required.
 [Checkpoint118](118-source-retention-eligibility.md)
+
+Checkpoint119 guards live event reads, observed aggregates, event export,
+investigation evidence, snapshots and derived bundles, and worker claims and
+lease validation. The authorized producer must still serialize eligibility,
+commit a fence and audit together, and provide bounded purge and checked
+recovery before rollout. [Checkpoint119](119-source-expiry-read-and-worker-guards.md)

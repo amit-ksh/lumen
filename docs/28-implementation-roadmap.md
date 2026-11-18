@@ -1,5 +1,10 @@
 # Implementation roadmap and retained feature ledger
 
+Checkpoint119 enforces source expiry for event reads and aggregates, event
+export, positive evidence and bundles, and dispatch and rule workers. Authorized
+run creation, audited deletion, explicit recovery and admin settings remain open.
+[Checkpoint119](119-source-expiry-read-and-worker-guards.md)
+
 Checkpoint118 adds tenant-scoped completed-source eligibility, exact reviewed
 work coverage, evidence pins, UTC age and source indexes. Rollout waits for the
 remaining read and worker fences, audited purge, retry and admin API/UI.

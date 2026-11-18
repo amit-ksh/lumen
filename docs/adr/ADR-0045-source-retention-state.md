@@ -91,6 +91,17 @@ producer must recompute under the transaction and lock order before inserting a
 fence. Migration 0022 supplies tenant/source indexes for the scan and deletion
 paths. [Checkpoint118](../118-source-retention-eligibility.md)
 
+## Read and worker expiry guards
+
+The persisted tenant/source run removes event rows from live queries, event
+aggregates and CSV selection. A conflict with retained positive evidence makes
+the whole evidence response unavailable, including the existing evidence bundle
+and assistance readers. Snapshot anchors and witnesses bind the same source in
+PostgreSQL. Dispatch and rule claims exclude fenced sources and check again when
+validating a lease before processing or rescheduling. The producer still has
+to acquire its writer and work-row locks and recompute eligibility.
+[Checkpoint119](../119-source-expiry-read-and-worker-guards.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
@@ -99,7 +110,7 @@ source runs; preserve replay parents; pass empty/prior upgrades without model
 drift; and refuse populated/concurrent rollback without data loss. Closed input
 contracts must reject caller scope, authority, clocks and malformed periods.
 
-Read and worker fences, durable cleanup/audit, authorized API,
+Durable cleanup/audit, authorized API,
 light Hugeicons UI, browser/mobile/accessibility, crash/replay and full acceptance
 remain the next coherent implementation. Retention is not enabled or complete.
 All later entity classes, audit epochs/anchors, backup and external-copy policies
