@@ -19,7 +19,12 @@ from mediguard_api.inventory.schemas import Rationale
 from mediguard_api.workspace.schemas import no_controls
 
 RetentionDays = Annotated[int, Field(strict=True, ge=1, le=3650)]
-POLICY_DURATIONS = ("completed_source_days", "expired_session_days", "revoked_credential_days")
+POLICY_DURATIONS = (
+    "completed_source_days",
+    "expired_session_days",
+    "revoked_credential_days",
+    "heartbeat_diagnostics_days",
+)
 
 
 class RetentionPolicyPatch(RequestContract):
@@ -27,6 +32,7 @@ class RetentionPolicyPatch(RequestContract):
     completed_source_days: RetentionDays | None = None
     expired_session_days: RetentionDays | None = None
     revoked_credential_days: RetentionDays | None = None
+    heartbeat_diagnostics_days: RetentionDays | None = None
     rationale: Annotated[Rationale, AfterValidator(no_controls)]
 
     @model_validator(mode="after")
@@ -65,6 +71,7 @@ class RetentionPolicyView(RetentionView):
     completed_source_days: RetentionDays | None
     expired_session_days: RetentionDays | None
     revoked_credential_days: RetentionDays | None
+    heartbeat_diagnostics_days: RetentionDays | None
     approved_at: AwareDatetime | None
     approved_by: UUID | None
     rationale: str | None = Field(max_length=500)
@@ -180,3 +187,14 @@ class CredentialRetentionRunView(RetentionView):
     executed_at: AwareDatetime
     cutoff_at: AwareDatetime
     proofs_erased: int = Field(ge=0, le=100)
+
+
+class HeartbeatRetentionRunView(RetentionView):
+    tenant_id: UUID
+    id: UUID
+    policy_version: int = Field(ge=1, le=2**31 - 1)
+    retention_days: RetentionDays
+    approved_by: UUID
+    executed_at: AwareDatetime
+    cutoff_at: AwareDatetime
+    diagnostics_erased: int = Field(ge=0, le=100)

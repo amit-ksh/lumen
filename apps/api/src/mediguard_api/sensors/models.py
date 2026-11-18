@@ -8,6 +8,7 @@ from sqlalchemy import (
     CheckConstraint,
     DateTime,
     Enum,
+    FetchedValue,
     ForeignKey,
     ForeignKeyConstraint,
     Index,
@@ -153,6 +154,8 @@ class SensorCredential(Base):
 
 class SensorHeartbeat(Base):
     __tablename__ = "sensor_heartbeats"
+    # New receipts use the database's implicit NULL without writing the erasure marker.
+    __mapper_args__ = {"eager_defaults": False}
     __table_args__ = (
         UniqueConstraint(
             "tenant_id",
@@ -193,6 +196,26 @@ class SensorHeartbeat(Base):
             "pending_records IS NULL OR pending_records BETWEEN 0 AND 1000000",
             name="backlog_bounds",
         ),
+        ForeignKeyConstraint(
+            ["tenant_id", "diagnostic_erasure_run_id"],
+            ["heartbeat_retention_runs.tenant_id", "heartbeat_retention_runs.id"],
+            name="fk_sensor_heartbeats_diagnostic_erasure",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "(diagnostic_erasure_run_id IS NULL AND reported_capture_state IS NOT NULL) OR "
+            "(diagnostic_erasure_run_id IS NOT NULL AND reported_capture_state IS NULL "
+            "AND forwarder_version IS NULL AND zeek_version IS NULL "
+            "AND capture_drops IS NULL AND pending_records IS NULL)",
+            name="diagnostic_erasure",
+        ),
+        Index(
+            "ix_sensor_heartbeats_erasable",
+            "tenant_id",
+            "received_at",
+            "id",
+            postgresql_where=text("diagnostic_erasure_run_id IS NULL"),
+        ),
         Index(
             "ix_sensor_heartbeats_tenant_sensor_time", "tenant_id", "sensor_id", "received_at", "id"
         ),
@@ -208,7 +231,10 @@ class SensorHeartbeat(Base):
     previous_received_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     forwarder_version: Mapped[str | None] = mapped_column(String(32))
     zeek_version: Mapped[str | None] = mapped_column(String(32))
-    reported_capture_state: Mapped[ReportedCaptureState] = mapped_column(
+    diagnostic_erasure_run_id: Mapped[UUID | None] = mapped_column(
+        deferred=True, server_default=FetchedValue()
+    )
+    reported_capture_state: Mapped[ReportedCaptureState | None] = mapped_column(
         Enum(
             ReportedCaptureState,
             native_enum=False,

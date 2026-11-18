@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint140](140-heartbeat-diagnostic-retention.md) adds NFR-011 heartbeat diagnostic cleanup evidence with FR-003 replay and FR-013 SYS-001 evidence preservation.
+
 [Checkpoint139](139-auth-rate-bucket-retention.md) adds NFR-011 evidence for reclaiming bounded, expired HMAC-keyed infrastructure buckets while preserving active authentication windows.
 
 [Checkpoint138](138-revoked-sensor-proof-local-promotion.md) adds NFR-009/NFR-011 evidence for the protected local cutover, version 3 coverage and live default-disabled Settings.

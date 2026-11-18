@@ -18,6 +18,7 @@ from mediguard_api.audit.service import ZERO_HASH, verify_chain
 from mediguard_api.db import MIGRATION_HEAD
 from mediguard_api.retention.models import (
     CredentialRetentionRun,
+    HeartbeatRetentionRun,
     RetentionPolicyRevision,
     RetentionRun,
     SessionRetentionRun,
@@ -67,6 +68,8 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
+            if session.scalar(select(HeartbeatRetentionRun.id).limit(1)) is not None:
+                raise RecoveryBlocked("heartbeat_retention_recovery_required")
             yield session
 
 

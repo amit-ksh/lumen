@@ -111,7 +111,7 @@ def project_sensor(
         )
     diagnostics = (
         None
-        if heartbeat is None
+        if heartbeat is None or heartbeat.reported_capture_state is None
         else HeartbeatDiagnostics(
             forwarder_version=heartbeat.forwarder_version,
             zeek_version=heartbeat.zeek_version,

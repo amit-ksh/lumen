@@ -751,6 +751,8 @@ No module is removed, no scanner/ABI failure suppressed and no exception added.
 
 ### R-014 retention design, no deletion assurance yet
 
+[Checkpoint140](140-heartbeat-diagnostic-retention.md) verifies eligible historical diagnostic erasure with approvals, tenant boundaries and retained heartbeat evidence. Recovery rejects snapshots with any such receipt until marker verification is added. Managed recovery and the remaining retention classes remain open.
+
 [Checkpoint139](139-auth-rate-bucket-retention.md) verifies a bounded worker path for expired infrastructure buckets even while API traffic is absent. It preserves live budgets and keeps tenant evidence and diagnostic retention in their separate lifecycle.
 
 [Checkpoint136](136-revoked-sensor-proof-settings.md) checks distinct administrator approval, cutoff and same-operation receipt reconciliation for the typed credential proof erasure. [Checkpoint135](135-revoked-sensor-proof-recovery.md) verifies a restore against separately retained erasure evidence. Archived copies, managed recovery and other retention schedules remain open.

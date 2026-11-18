@@ -44,6 +44,16 @@ class RetentionPolicyRevision(Base):
             "revoked_credential_days IS NULL OR revoked_credential_days BETWEEN 1 AND 3650",
             name="credential_duration",
         ),
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "heartbeat_diagnostics_days",
+            name="uq_retention_policy_heartbeat_days",
+        ),
+        CheckConstraint(
+            "heartbeat_diagnostics_days IS NULL OR heartbeat_diagnostics_days BETWEEN 1 AND 3650",
+            name="heartbeat_duration",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "approved_by"],
             ["users.tenant_id", "users.id"],
@@ -68,6 +78,7 @@ class RetentionPolicyRevision(Base):
     completed_source_days: Mapped[int | None] = mapped_column(Integer)
     expired_session_days: Mapped[int | None] = mapped_column(Integer)
     revoked_credential_days: Mapped[int | None] = mapped_column(Integer)
+    heartbeat_diagnostics_days: Mapped[int | None] = mapped_column(Integer)
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
@@ -231,3 +242,38 @@ class CredentialRetentionRun(Base):
     executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     proofs_erased: Mapped[int]
+
+
+class HeartbeatRetentionRun(Base):
+    __tablename__ = "heartbeat_retention_runs"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "retention_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.heartbeat_diagnostics_days",
+            ],
+            name="fk_heartbeat_retention_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approved_by"],
+            ["users.tenant_id", "users.id"],
+            name="fk_heartbeat_retention_actor",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("diagnostics_erased BETWEEN 0 AND 100", name="batch_size"),
+        CheckConstraint(
+            "cutoff_at = executed_at - retention_days * INTERVAL '24 hours'",
+            name="cutoff_clock",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    policy_version: Mapped[int]
+    retention_days: Mapped[int]
+    approved_by: Mapped[UUID]
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    diagnostics_erased: Mapped[int]

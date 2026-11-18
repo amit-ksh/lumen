@@ -65,6 +65,7 @@ AuditAction = Literal[
     "retention.retried",
     "retention.sessions_removed",
     "retention.credential_proofs_erased",
+    "retention.heartbeat_diagnostics_erased",
 ]
 ResourceType = Literal[
     "tenant",
@@ -92,6 +93,7 @@ ResourceType = Literal[
     "retention_run",
     "session_retention_run",
     "credential_retention_run",
+    "heartbeat_retention_run",
 ]
 
 

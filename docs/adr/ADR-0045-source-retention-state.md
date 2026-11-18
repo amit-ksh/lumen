@@ -197,6 +197,19 @@ exact IDs to the receipt, and requires both proofs to be absent. An
 older portable file requires the full audit and absence of credential
 erasure receipts. [Checkpoint135](../135-revoked-sensor-proof-recovery.md)
 
+## Heartbeat diagnostics
+
+On schema0025 the independent administrator period defaults to disabled. Retain
+the replay digest and all receipt identity, credential and clock facts. Only a
+historical unpinned heartbeat with completed own and successor visibility jobs
+and a terminal timer can qualify. The latest contact retains its diagnostic
+projection. Check selection under the tenant writer lock held by heartbeat
+acceptance and SYS-001 consequences. Clear the diagnostic fields together with
+a tenant-bound receipt marker. Erasure, bounded count and audit commit in one
+transaction. Guard downgrade after policy or erasure history. Until the offline
+verifier covers exact marker membership, a heartbeat receipt blocks recovery.
+[Checkpoint140](../140-heartbeat-diagnostic-retention.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

@@ -33,6 +33,7 @@ const policy: Policy = {
   completed_source_days: null,
   expired_session_days: null,
   revoked_credential_days: null,
+  heartbeat_diagnostics_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,

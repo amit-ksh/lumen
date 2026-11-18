@@ -24,4 +24,4 @@ Clear only expired historical diagnostic fields on eligible receipts. Keep the c
 
 ## Next
 
-MG-066 heartbeat diagnostic retention, exact recovery verification, Settings and coordinated promotion. The shared developer runtime on schema0024 still uses the request-triggered rate-bucket cleanup. MG-067/103 managed recovery and broader integration and release gates remain open.
+MG-066 continues with [heartbeat diagnostic retention](140-heartbeat-diagnostic-retention.md), exact recovery verification, Settings and coordinated promotion. The shared developer runtime on schema0024 still uses the request-triggered rate-bucket cleanup. MG-067/103 managed recovery and broader integration and release gates remain open.

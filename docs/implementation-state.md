@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint139 - Idle authentication rate-bucket retention
+## Current checkpoint140 - Heartbeat diagnostic retention API
+
+[Checkpoint140](140-heartbeat-diagnostic-retention.md) adds schema0025 on the isolated branch. Administrators can configure a separate disabled-by-default period and approve bounded diagnostic erasure. The original receipt, request digest, clock and credential links remain available. The latest diagnostics and SYS-001 evidence are protected. All 146 affected PostgreSQL cases and the additional simultaneous approval case passed. Existing Settings workflows passed on both desktop and mobile. The shared developer app stays on schema0024.
+
+Next MG-066: verify exact heartbeat erasure recovery and portable records, then add Settings and perform a coordinated promotion. Managed recovery under MG-067/103 and broader retained scope remain open.
+
+## Prior checkpoint139 - Idle authentication rate-bucket retention
 
 [Checkpoint139](139-auth-rate-bucket-retention.md) adds bounded expiry of idle HMAC-keyed rate buckets to the existing worker and preserves active budgets. A continuous worker verified cleanup without API traffic. All 126 required PostgreSQL regressions, strict types, the checked API contracts and the offline package build passed. The shared schema0024 developer runtime is healthy and uses the previously deployed request-triggered cleanup.
 

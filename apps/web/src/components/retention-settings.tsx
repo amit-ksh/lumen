@@ -37,7 +37,8 @@ import { BatchRetentionSettings } from "./batch-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
 
 type RunIntent = Exclude<RetentionIntent, { kind: "policy" }>;
-type Dialog = PolicyField | RunIntent;
+type EditableField = Exclude<PolicyField, "heartbeat_diagnostics_days">;
+type Dialog = EditableField | RunIntent;
 type Receipt = Awaited<ReturnType<typeof sendRetentionIntent>>;
 
 const policyCopy = {
@@ -60,7 +61,7 @@ const policyCopy = {
       "The policy sets eligibility by recorded revocation time. Each batch of proof erasure requires separate approval.",
   },
 } satisfies Record<
-  PolicyField,
+  EditableField,
   { edit: string; enable: string; review: string }
 >;
 
@@ -618,7 +619,7 @@ type ReviewProps = {
   saved: (result: Receipt) => void;
 };
 
-function PolicyLoader(props: ReviewProps & { field: PolicyField }) {
+function PolicyLoader(props: ReviewProps & { field: EditableField }) {
   const current = useRetentionRead(
     policyRead,
     {},
@@ -653,7 +654,7 @@ function RetentionReview({
 }: ReviewProps & {
   initial?: RunIntent;
   policy?: Policy;
-  field?: PolicyField;
+  field?: EditableField;
 }) {
   const gate = useConfigurationGate();
   const flow = useConfigurationFlow<RetentionIntent, Receipt>(
@@ -695,7 +696,7 @@ function RetentionReview({
                 ],
               ]}
             />
-            <p>{policyCopy[intent.field].review}</p>
+            <p>{policyCopy[field].review}</p>
           </>
         ) : (
           <>

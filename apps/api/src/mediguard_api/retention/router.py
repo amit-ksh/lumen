@@ -12,10 +12,11 @@ from mediguard_api.auth.dependencies import (
 )
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.errors import ApiError
-from mediguard_api.retention import credentials, reads, service, sessions
+from mediguard_api.retention import credentials, heartbeats, reads, service, sessions
 from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.retention.schemas import (
     CredentialRetentionRunView,
+    HeartbeatRetentionRunView,
     RetentionCandidatePage,
     RetentionCandidateQuery,
     RetentionEligibilityView,
@@ -155,4 +156,35 @@ def credential_retention_run(
     investigation_read_budget(request, context)
     return CredentialRetentionRunView.model_validate(
         credentials.receipt(context, run_id), from_attributes=True
+    )
+
+
+@router.get("/retention-heartbeats")
+def heartbeat_retention_preview(
+    context: Administrator, request: Request
+) -> SessionRetentionPreview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return heartbeats.preview(context)
+
+
+@router.post("/retention-heartbeat-runs")
+def start_heartbeat_retention_run(
+    payload: SessionRetentionRequest, context: Administrator, request: Request
+) -> HeartbeatRetentionRunView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return HeartbeatRetentionRunView.model_validate(
+        heartbeats.run(context, payload, request_id(request)), from_attributes=True
+    )
+
+
+@router.get("/retention-heartbeat-runs/{run_id}")
+def heartbeat_retention_run(
+    run_id: UUID, context: Administrator, request: Request
+) -> HeartbeatRetentionRunView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return HeartbeatRetentionRunView.model_validate(
+        heartbeats.receipt(context, run_id), from_attributes=True
     )

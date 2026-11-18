@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint140](140-heartbeat-diagnostic-retention.md) adds schema0025 and approved heartbeat diagnostic cleanup while preserving replay and SYS-001 evidence. Exact recovery, Settings and local promotion remain pending.
+
 [Checkpoint139](139-auth-rate-bucket-retention.md) adds bounded worker reclamation of expired global authentication state. Tenant heartbeat diagnostics have a separate evidence-preserving lifecycle.
 
 [Checkpoint138](138-revoked-sensor-proof-local-promotion.md) promotes schema0024 and verifies the disabled sensor proof Settings workflow on the shared developer app. MG-066's heartbeat and rate-bucket lifecycles follow.

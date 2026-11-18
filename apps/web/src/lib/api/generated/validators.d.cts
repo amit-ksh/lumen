@@ -309,6 +309,24 @@ export function request_credential_retention_preview_api_v1_retention_credential
 export function response_credential_retention_preview_api_v1_retention_credentials_get(
   value: unknown,
 ): boolean;
+export function request_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post(
+  value: unknown,
+): boolean;
+export function response_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post(
+  value: unknown,
+): boolean;
+export function request_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function response_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function request_heartbeat_retention_preview_api_v1_retention_heartbeats_get(
+  value: unknown,
+): boolean;
+export function response_heartbeat_retention_preview_api_v1_retention_heartbeats_get(
+  value: unknown,
+): boolean;
 export function request_retention_policy_api_v1_retention_policy_get(
   value: unknown,
 ): boolean;

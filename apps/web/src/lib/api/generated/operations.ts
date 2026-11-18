@@ -386,6 +386,27 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: {
+    path: "/api/v1/retention-heartbeat-runs",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get: {
+    path: "/api/v1/retention-heartbeat-runs/{run_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  heartbeat_retention_preview_api_v1_retention_heartbeats_get: {
+    path: "/api/v1/retention-heartbeats",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   retention_policy_api_v1_retention_policy_get: {
     path: "/api/v1/retention-policy",
     method: "GET",
@@ -926,6 +947,20 @@ export interface Inputs {
     string,
     never
   >;
+  start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: {
+    body: NonNullable<
+      operations["start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get: {
+    path: NonNullable<
+      operations["heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get"]["parameters"]["path"]
+    >;
+  };
+  heartbeat_retention_preview_api_v1_retention_heartbeats_get: Record<
+    string,
+    never
+  >;
   retention_policy_api_v1_retention_policy_get: Record<string, never>;
   update_retention_policy_api_v1_retention_policy_patch: {
     body: NonNullable<
@@ -1126,6 +1161,9 @@ export interface Outputs {
   start_credential_retention_run_api_v1_retention_credential_runs_post: operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["responses"][200]["content"]["application/json"];
   credential_retention_run_api_v1_retention_credential_runs__run_id__get: operations["credential_retention_run_api_v1_retention_credential_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   credential_retention_preview_api_v1_retention_credentials_get: operations["credential_retention_preview_api_v1_retention_credentials_get"]["responses"][200]["content"]["application/json"];
+  start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: operations["start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post"]["responses"][200]["content"]["application/json"];
+  heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get: operations["heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get"]["responses"][200]["content"]["application/json"];
+  heartbeat_retention_preview_api_v1_retention_heartbeats_get: operations["heartbeat_retention_preview_api_v1_retention_heartbeats_get"]["responses"][200]["content"]["application/json"];
   retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
   update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
   start_retention_run_api_v1_retention_runs_post: operations["start_retention_run_api_v1_retention_runs_post"]["responses"][200]["content"]["application/json"];
