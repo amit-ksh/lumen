@@ -170,6 +170,19 @@ receipt, use a trusted version 2 capture or the two-database comparison.
 A missing or altered receipt blocks cutover.
 [Checkpoint131](131-browser-session-receipt-recovery.md)
 
+## Erased sensor proof material
+
+On schema0024, the current checker captures version 3. It checks that
+each credential erasure receipt covers the same retained credential IDs
+with both proof fields cleared and that the corresponding audit and
+policy agree. Successful output includes `credential_receipt_count` and
+`credential_erasure_count`. Version 1 and 2 files only cover this
+schema when the complete captured audit matches and there are zero
+credential erasure receipts. To recover an approved erasure after a
+base backup, recover forward through trusted archived WAL and verify
+against a version 3 record before opening the application.
+[Checkpoint135](135-revoked-sensor-proof-recovery.md)
+
 ## Recovering an approval after the base backup
 
 Use a separately retained PostgreSQL write-ahead log archive when the base

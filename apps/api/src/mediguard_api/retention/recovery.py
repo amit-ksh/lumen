@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import select, text
@@ -24,6 +25,7 @@ from mediguard_api.retention.models import (
 from mediguard_api.retention.recovery_record import (
     AUDIT_ENTRY_LIMIT,
     AUDIT_HASH_LENGTH,
+    CREDENTIAL_BATCH_LIMIT,
     FENCE_LIMIT,
     RECORD_AUDIT_LIMIT,
     TENANT_LIMIT,
@@ -31,6 +33,7 @@ from mediguard_api.retention.recovery_record import (
     RecoveryRecord,
     TenantRecord,
 )
+from mediguard_api.sensors.models import SensorCredential
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope
@@ -41,6 +44,15 @@ class RecoveryCoverage:
     tenant_count: int
     fence_count: int
     session_receipt_count: int = 0
+    credential_receipt_count: int = 0
+    credential_erasure_count: int = 0
+
+
+@dataclass(frozen=True)
+class CredentialEvidence:
+    receipt_ids: frozenset[UUID]
+    erasure_count: int
+    digest: str
 
 
 @contextmanager
@@ -55,9 +67,6 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
-            # A receipt class must have a recovery binding before the verifier can accept it.
-            if session.scalar(select(CredentialRetentionRun.id).limit(1)) is not None:
-                raise RecoveryBlocked("credential_retention_recovery_required")
             yield session
 
 
@@ -190,7 +199,26 @@ def _session_receipts(session: Session, tenant: UUID) -> dict[UUID, tuple[object
             policy.completed_source_days,
         )
 
-    action, resource = "retention.sessions_removed", "session_retention_run"
+    _verify_receipt_audit(
+        session,
+        tenant,
+        approvers,
+        kind="session",
+        action="retention.sessions_removed",
+        resource="session_retention_run",
+    )
+    return receipts
+
+
+def _verify_receipt_audit(
+    session: Session,
+    tenant: UUID,
+    approvers: dict[UUID, UUID],
+    *,
+    kind: Literal["session", "credential"],
+    action: str,
+    resource: str,
+) -> None:
     events = session.execute(
         select(
             AuditEvent.resource_id,
@@ -205,13 +233,111 @@ def _session_receipts(session: Session, tenant: UUID) -> dict[UUID, tuple[object
         .limit(AUDIT_ENTRY_LIMIT + 1)
     ).all()
     if any(row.action != action or row.resource_type != resource for row in events):
-        raise RecoveryBlocked("session_retention_audit_mismatch")
+        raise RecoveryBlocked(f"{kind}_retention_audit_mismatch")
     audited = {row.resource_id: row.user_actor_id for row in events}
-    if audited.keys() - receipts.keys():
-        raise RecoveryBlocked("missing_session_retention_receipt")
-    if len(events) != len(receipts) or audited != approvers:
-        raise RecoveryBlocked("session_retention_audit_mismatch")
-    return receipts
+    if audited.keys() - approvers.keys():
+        raise RecoveryBlocked(f"missing_{kind}_retention_receipt")
+    if len(events) != len(approvers) or audited != approvers:
+        raise RecoveryBlocked(f"{kind}_retention_audit_mismatch")
+
+
+def _credential_evidence(session: Session, tenant: UUID) -> CredentialEvidence:
+    rows = session.execute(
+        select(CredentialRetentionRun, RetentionPolicyRevision)
+        .outerjoin(
+            RetentionPolicyRevision,
+            (RetentionPolicyRevision.tenant_id == CredentialRetentionRun.tenant_id)
+            & (RetentionPolicyRevision.version == CredentialRetentionRun.policy_version)
+            & (
+                RetentionPolicyRevision.revoked_credential_days
+                == CredentialRetentionRun.retention_days
+            ),
+        )
+        .where(CredentialRetentionRun.tenant_id == tenant)
+        .order_by(CredentialRetentionRun.id)
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    if len(rows) > AUDIT_ENTRY_LIMIT:
+        raise RecoveryBlocked("credential_retention_receipt_limit")
+    receipts: dict[UUID, tuple[object, ...]] = {}
+    approvers: dict[UUID, UUID] = {}
+    remaining: dict[UUID, int] = {}
+    cutoffs: dict[UUID, datetime] = {}
+    for receipt, policy in rows:
+        if policy is None or policy.approved_at > receipt.executed_at:
+            raise RecoveryBlocked("credential_retention_policy_mismatch")
+        if not 0 <= receipt.proofs_erased <= CREDENTIAL_BATCH_LIMIT:
+            raise RecoveryBlocked("credential_retention_marker_mismatch")
+        approvers[receipt.id] = receipt.approved_by
+        remaining[receipt.id] = receipt.proofs_erased
+        cutoffs[receipt.id] = receipt.cutoff_at
+        receipts[receipt.id] = (
+            receipt.id,
+            receipt.policy_version,
+            receipt.retention_days,
+            receipt.approved_by,
+            receipt.executed_at,
+            receipt.cutoff_at,
+            receipt.proofs_erased,
+            policy.approved_by,
+            policy.approved_at,
+            policy.rationale,
+            policy.completed_source_days,
+            policy.expired_session_days,
+        )
+    _verify_receipt_audit(
+        session,
+        tenant,
+        approvers,
+        kind="credential",
+        action="retention.credential_proofs_erased",
+        resource="credential_retention_run",
+    )
+
+    expected = sum(remaining.values())
+    # Stream markers to bound memory even for a large receipt history.
+    digest = sha256(bytes.fromhex(_binding_digest(receipts)))
+    statement = (
+        select(
+            SensorCredential.id,
+            SensorCredential.proof_erasure_run_id,
+            SensorCredential.sensor_id,
+            SensorCredential.created_at,
+            SensorCredential.created_by_user_id,
+            SensorCredential.revoked_at,
+            SensorCredential.revoked_by_user_id,
+            SensorCredential.revocation_reason,
+            (SensorCredential.token_hash.is_(None) & SensorCredential.key_id.is_(None)).label(
+                "proofs_absent"
+            ),
+        )
+        .where(
+            SensorCredential.tenant_id == tenant,
+            SensorCredential.proof_erasure_run_id.is_not(None),
+        )
+        .order_by(SensorCredential.id)
+        .limit(expected + 1)
+        .execution_options(yield_per=256)
+    )
+    with session.execute(statement) as markers:
+        for row in markers:
+            run_id = row.proof_erasure_run_id
+            if (
+                not remaining.get(run_id)
+                or not row.proofs_absent
+                or row.revoked_at is None
+                or row.revoked_at > cutoffs[run_id]
+            ):
+                raise RecoveryBlocked("credential_retention_marker_mismatch")
+            remaining[run_id] -= 1
+            facts = [_binding_value(value) for value in tuple(row)[:-1]]
+            digest.update(
+                json.dumps(facts, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+            )
+            digest.update(b"\n")
+    if any(remaining.values()):
+        raise RecoveryBlocked("credential_retention_marker_mismatch")
+    return CredentialEvidence(frozenset(receipts), expected, digest.hexdigest())
 
 
 def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
@@ -219,7 +345,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     tenants = _tenant_ids(reference)
     if not tenants or _tenant_ids(candidate) != tenants:
         raise RecoveryBlocked("tenant_coverage_mismatch")
-    fence_count = session_receipt_count = 0
+    fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
@@ -237,7 +363,21 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         if expected_receipts != found_receipts:
             raise RecoveryBlocked("session_retention_receipt_mismatch")
         session_receipt_count += len(found_receipts)
-    return RecoveryCoverage(len(tenants), fence_count, session_receipt_count)
+        trusted = _credential_evidence(reference, tenant)
+        restored = _credential_evidence(candidate, tenant)
+        if trusted.receipt_ids - restored.receipt_ids:
+            raise RecoveryBlocked("missing_credential_retention_receipt")
+        if trusted != restored:
+            raise RecoveryBlocked("credential_retention_receipt_mismatch")
+        credential_receipt_count += len(restored.receipt_ids)
+        credential_erasure_count += restored.erasure_count
+    return RecoveryCoverage(
+        len(tenants),
+        fence_count,
+        session_receipt_count,
+        credential_receipt_count,
+        credential_erasure_count,
+    )
 
 
 def _binding_value(value: object) -> str | int | None:
@@ -278,6 +418,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
         assert len(hashes) == head.last_sequence
         fences = _fences(reference, tenant)
         receipts = _session_receipts(reference, tenant)
+        credential = _credential_evidence(reference, tenant)
         records.append(
             TenantRecord(
                 tenant_id=tenant,
@@ -286,16 +427,19 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 binding_sha256=_binding_digest(fences),
                 session_receipt_count=len(receipts),
                 session_receipt_sha256=_binding_digest(receipts),
+                credential_receipt_count=len(credential.receipt_ids),
+                credential_erasure_count=credential.erasure_count,
+                credential_sha256=credential.digest,
             )
         )
-    return RecoveryRecord(version=2, tenants=tuple(records))
+    return RecoveryRecord(version=3, tenants=tuple(records))
 
 
 def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
     tenants = _tenant_ids(candidate)
     if tenants != [entry.tenant_id for entry in record.tenants]:
         raise RecoveryBlocked("tenant_coverage_mismatch")
-    fence_count = session_receipt_count = 0
+    fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     for entry in record.tenants:
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
@@ -324,4 +468,27 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
             ):
                 raise RecoveryBlocked("session_retention_receipt_mismatch")
         session_receipt_count += len(receipts)
-    return RecoveryCoverage(len(tenants), fence_count, session_receipt_count)
+        credential = _credential_evidence(candidate, entry.tenant_id)
+        found_count = len(credential.receipt_ids)
+        if entry.credential_receipt_count is None:
+            # Older formats cannot establish credential coverage in their unseen audit suffix.
+            if found_count or end != len(entry.audit_hashes):
+                raise RecoveryBlocked("credential_retention_record_required")
+        else:
+            if found_count < entry.credential_receipt_count:
+                raise RecoveryBlocked("missing_credential_retention_receipt")
+            if (
+                found_count != entry.credential_receipt_count
+                or credential.erasure_count != entry.credential_erasure_count
+                or credential.digest != entry.credential_sha256
+            ):
+                raise RecoveryBlocked("credential_retention_receipt_mismatch")
+        credential_receipt_count += found_count
+        credential_erasure_count += credential.erasure_count
+    return RecoveryCoverage(
+        len(tenants),
+        fence_count,
+        session_receipt_count,
+        credential_receipt_count,
+        credential_erasure_count,
+    )

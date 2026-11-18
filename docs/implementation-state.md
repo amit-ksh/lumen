@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint134 - Revoked sensor proof retention API
+## Current checkpoint135 - Revoked sensor proof erasure recovery
+
+[Checkpoint135](135-revoked-sensor-proof-recovery.md) binds each approved credential erasure receipt to its exact retained credential markers, absent proofs, policy and audit. The direct verifier and version 3 record checked schema0024 in 63 native tests and a physical PostgreSQL WAL rehearsal. Shared developer schema0023 remains in service.
+
+Next MG-066: add and verify the Settings workflow and rehearse coordinated promotion. Heartbeats, rate buckets, later entity classes and existing release gates remain open.
+
+## Prior checkpoint134 - Revoked sensor proof retention API
 
 [Checkpoint134](134-revoked-sensor-proof-retention.md) adds an opt-in policy and bounded administrator approval on schema0024 in the retention branch. It erases the obsolete HMAC and key fingerprint from a revoked credential while preserving its historical references. The 202-case PostgreSQL suite and an additional deferred commit failure test passed. Ten existing browser retention cases and both builds passed. The shared developer demo remains on schema0023.
 

@@ -398,6 +398,7 @@ docs/131-browser-session-receipt-recovery.md
 docs/132-schema0023-cutover-rehearsal.md
 docs/133-browser-session-retention-local-promotion.md
 docs/134-revoked-sensor-proof-retention.md
+docs/135-revoked-sensor-proof-recovery.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -731,6 +732,7 @@ tests/integration/test_baseline_constraints.py
 tests/integration/test_baseline_history.py
 tests/integration/test_browser_wire_contracts.py
 tests/integration/test_connection_lifecycle.py
+tests/integration/test_credential_recovery.py
 tests/integration/test_credential_retention.py
 tests/integration/test_database_recovery.py
 tests/integration/test_demo_seed.py

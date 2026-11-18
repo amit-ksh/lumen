@@ -190,6 +190,13 @@ Legacy records require exact audit coverage and zero session receipts. The
 same offline tool checks both retention classes without reopening the
 application. [Checkpoint131](../131-browser-session-receipt-recovery.md)
 
+Portable version 3 covers revoked sensor proof erasure on schema0024.
+The receipt and its audit entry bind a precise set of retained credential
+markers. Recovery compares their policy and revoked history, binds their
+exact IDs to the receipt, and requires both proofs to be absent. An
+older portable file requires the full audit and absence of credential
+erasure receipts. [Checkpoint135](../135-revoked-sensor-proof-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

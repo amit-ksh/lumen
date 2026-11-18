@@ -95,3 +95,40 @@ def test_receipt_fields_cannot_understate_or_downgrade_the_record(case):
     data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
     with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
         read_record(data, sha256(data).hexdigest())
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["valid", "missing", "unsupported_legacy", "excess_erasure", "excess_receipt", "boolean"],
+)
+def test_version_three_requires_exact_credential_field_group(case):
+    payload = json.loads(valid_record().canonical_bytes())
+    payload["version"] = 3
+    entry = payload["tenants"][0]
+    entry.update(
+        audit_hashes=DIGEST * 3,
+        session_receipt_count=1,
+        session_receipt_sha256=DIGEST,
+        credential_receipt_count=1,
+        credential_erasure_count=100,
+        credential_sha256=DIGEST,
+    )
+    if case == "missing":
+        entry.pop("credential_erasure_count")
+    elif case == "unsupported_legacy":
+        payload["version"] = 2
+    elif case == "excess_erasure":
+        entry["credential_erasure_count"] = 101
+    elif case == "excess_receipt":
+        entry["credential_receipt_count"] = 2
+    elif case == "boolean":
+        entry["credential_erasure_count"] = False
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
+    digest = sha256(data).hexdigest()
+    if case == "valid":
+        record = read_record(data, digest)
+        assert record.version == 3 and record.tenants[0].credential_erasure_count == 100
+        assert record.canonical_bytes() == data
+    else:
+        with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
+            read_record(data, digest)

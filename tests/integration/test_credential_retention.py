@@ -114,9 +114,10 @@ def test_erased_proof_preserves_every_machine_lineage_and_idempotent_read(sensor
         assert session.scalar(select(SourceCompletion.completed_credential_id)) == historical_id
         assert session.scalar(select(NetworkEvent.accepted_credential_id)) == historical_id
         assert verify_chain(session, auth.scope).valid
-    with pytest.raises(recovery.RecoveryBlocked, match="credential_retention_recovery_required"):
-        with recovery.snapshot(auth.engine):
-            pytest.fail("Recovery must refuse this receipt class until it has its own binding")
+    with recovery.snapshot(auth.engine) as snapshot:
+        record = recovery.capture_record(snapshot)
+        coverage = recovery.check_record(record, snapshot)
+        assert record.version == 3 and coverage.credential_erasure_count == 1
 
 
 def test_policy_off_by_default_batch_bound_and_tenant_receipts(sensor_env):
