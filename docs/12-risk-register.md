@@ -1,5 +1,11 @@
 # 12 — Risk Register
 
+[Checkpoint122](122-retention-admin-api-and-scheduling.md) extends R-006/007/014/023 controls with tenant
+administrator authority for retention review, explicit approval per source,
+and bounded, audited worker processing. The developer runtime remains
+on its accepted schema. Retention policy and backup coverage for later entity
+classes, browser acceptance and release risk remain open.
+
 [Checkpoint108](108-assistance-api.md) and [checkpoint109](109-assistance-review-ui.md)
 add executed authority/evidence and explicit human-review controls. Native scope
 passes across runs. Three source-review findings are reproduced and fixed with

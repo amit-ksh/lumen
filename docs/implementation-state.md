@@ -1,6 +1,30 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint121 - Bounded source retention purge
+## Current checkpoint122 - Source retention administrator API and scheduling
+
+Continue on codex/mg066-retention at
+C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit 223aabfaa139e7297ff8974e40bff426927d1868.
+Read [checkpoint122](122-retention-admin-api-and-scheduling.md),
+[ADR-0045](adr/ADR-0045-source-retention-state.md) and
+[MG-066-D1](mg066-retention-plan.md). Seven tenant administrator routes cover
+policy, candidate pages, selected eligibility, approval, run status and
+versioned retry. The existing worker rotates four detection queues and
+retention in one work budget. An absent policy leaves retention disabled.
+
+The affected native PostgreSQL suite passes 368, with 196 live wire samples
+covering all 76 browser operations. Existing Settings browser tests pass
+20. Python checks, offline API packages, generated contracts,
+337 client tests, pinned web build and changed source secret scan pass.
+The running developer app and three containers remain healthy on the
+accepted schema. Proof is under artifacts/checkpoint122-*.
+
+Next MG-066: implement the light Hugeicons Settings workflow for policy,
+source eligibility, explicit approval, linked progress and reviewed retry.
+Qualify its desktop, mobile, keyboard, accessibility and uncertain-response
+paths before coordinated retention rollout. Later MG-066 classes, external
+MG-075/084 enablement, MG-099/107/109/111 and full release gates remain open.
+
+## Prior checkpoint121 - Bounded source retention purge
 
 Continue on codex/mg066-retention at
 C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit a5f3dcc896521bdab6c8bc316bd6a4e2716d97e1.

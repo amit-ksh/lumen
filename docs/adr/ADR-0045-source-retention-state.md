@@ -1,6 +1,6 @@
 # ADR-0045: Source retention state and disabled rollout
 
-- Status: Accepted isolated storage, machine source-expiry guards and eligibility. Rollout disabled.
+- Status: Accepted isolated source retention implementation through admin API and worker. Rollout disabled.
 - Date: 2026-11-18
 - Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012
 - Extends: ADR-0009/0012/0022/0025/0035/0036
@@ -11,9 +11,9 @@
 Introduce additive immutable RetentionPolicyRevision rows and durable
 RetentionRun rows in the isolated implementation branch. Missing policy means
 disabled. No migration creates an approval, run, default retention period or
-background cleanup. The current API exposes no retention mutation and the
-current worker cannot delete through this foundation alone. Keep the existing
-workspace retention fact unconfigured until all consumers are implemented.
+background cleanup. The initial storage checkpoint left retention mutations
+and cleanup disabled. See the protocol, approval and scheduling sections below
+for the later isolated branch implementations.
 
 Policy revisions bind tenant, version, explicit optional 1..3650-day source
 period, bounded readable rationale, approving same-tenant user and server time.
@@ -124,6 +124,23 @@ the replay fence survive a failed attempt or later policy change. A retry
 requires current admin authority, a failed run and its exact positive bigint
 version as a canonical decimal string. [Checkpoint121](../121-bounded-retention-purge.md)
 
+## Administrator API and worker scheduling
+
+The isolated branch exposes typed tenant administrator reads for current
+policy, a bounded source page, selected eligibility and run status. Existing
+browser authority and budgets protect these reads. Mutations also require the
+approved Origin and an authenticated CSRF proof. Policy revisions and source
+approval remain separate decisions. Run initiation rechecks eligibility under
+lock, using the policy version the administrator reviewed.
+
+The existing operator worker rotates across four detection queues and source
+retention, and counts each retention action against the same tenant and job
+budget. An idle retention precheck does not acquire the tenant writer head.
+A due run is rechecked after acquiring that lock. Failed and outstanding
+approved runs are included in the worker summary. Workspace context discloses
+only the source-retention policy state, with approval details kept on the
+administrator API. [Checkpoint122](../122-retention-admin-api-and-scheduling.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
@@ -132,9 +149,8 @@ source runs; preserve replay parents; pass empty/prior upgrades without model
 drift; and refuse populated/concurrent rollback without data loss. Closed input
 contracts must reject caller scope, authority, clocks and malformed periods.
 
-Durable cleanup/audit, authorized API,
-light Hugeicons UI, browser/mobile/accessibility, crash/replay and full acceptance
-remain the next coherent implementation. Retention is not enabled or complete.
+Light Hugeicons UI, browser/mobile/accessibility and coordinated source-retention
+acceptance remain required before rollout. Broader release testing remains open.
 All later entity classes, audit epochs/anchors, backup and external-copy policies
 in MG-066-D1 remain required. Synthetic-only/agentless/no-payload and human-
 investigation boundaries stay unchanged. No provider or external disclosure.
