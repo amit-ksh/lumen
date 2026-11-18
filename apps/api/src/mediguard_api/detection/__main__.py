@@ -12,6 +12,7 @@ from uuid import UUID
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.engine import Engine
 
+from mediguard_api.auth.rate_limits import prune_expired_buckets
 from mediguard_api.db import MIGRATION_HEAD, database_engine, transaction
 from mediguard_api.detection.gap_models import HeartbeatGapJob, SensorGapTimer
 from mediguard_api.detection.models import RuleTask
@@ -40,6 +41,7 @@ class BatchResult:
     supported_outstanding: int
     failed: int
     scheduled_timers: int
+    expired_rate_buckets: int = 0
 
 
 def run_batch(
@@ -64,6 +66,7 @@ def run_batch(
         if after is not None:
             statement = statement.where(Tenant.id > after)
         tenants = list(session.scalars(statement))
+        expired_rate_buckets = prune_expired_buckets(session.connection(), clock())
     truncated = len(tenants) > max_tenants
     tenants = tenants[:max_tenants]
     actions = 0
@@ -166,6 +169,7 @@ def run_batch(
         totals["outstanding"],
         totals["failed"],
         totals["scheduled"],
+        expired_rate_buckets,
     )
 
 
@@ -178,6 +182,7 @@ def report(result: BatchResult) -> None:
         "supported_outstanding",
         "failed",
         "scheduled_timers",
+        "expired_rate_buckets",
     ):
         print(f"{name}: {getattr(result, name)}", flush=True)
     print("supported_rules[4]: NET-001,NET-002,NET-003,SYS-001", flush=True)
@@ -229,6 +234,7 @@ def follow(
             "supported_outstanding",
             "failed",
             "scheduled_timers",
+            "expired_rate_buckets",
         ):
             sweep[name] += getattr(result, name)
         cursor = result.next_after
@@ -246,8 +252,9 @@ def follow(
                 sweep["supported_outstanding"],
                 sweep["failed"],
                 sweep["scheduled_timers"],
+                sweep["expired_rate_buckets"],
             )
-            if summary.actions or summary != previous:
+            if summary.actions or summary.expired_rate_buckets or summary != previous:
                 report(summary)
             previous = summary
             sweep.clear()

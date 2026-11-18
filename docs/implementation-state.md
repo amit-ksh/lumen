@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint138 - Revoked sensor proof local promotion
+## Current checkpoint139 - Idle authentication rate-bucket retention
+
+[Checkpoint139](139-auth-rate-bucket-retention.md) adds bounded expiry of idle HMAC-keyed rate buckets to the existing worker and preserves active budgets. A continuous worker verified cleanup without API traffic. All 126 required PostgreSQL regressions, strict types, the checked API contracts and the offline package build passed. The shared schema0024 developer runtime is healthy and uses the previously deployed request-triggered cleanup.
+
+Next MG-066: implement the distinct heartbeat diagnostic policy, preserving authoritative receipt and visibility evidence, then verify recovery, Settings and coordinated promotion. Managed recovery under MG-067/103 and broader retained integration and release gates remain open.
+
+## Prior checkpoint138 - Revoked sensor proof local promotion
 
 [Checkpoint138](138-revoked-sensor-proof-local-promotion.md) promotes schema0024 with the policy disabled. A verified encrypted backup restored all 55 original tables, 549 rows and 201 indexes. The upgrade preserved historical data, all 13 readiness checks passed, and live desktop/mobile role, focus, icon and accessibility checks sent zero retention mutations. Version 3 audit and retention verification passed after the browser checks. The expanded E2E guide includes the live inspection and lab-only approval paths.
 

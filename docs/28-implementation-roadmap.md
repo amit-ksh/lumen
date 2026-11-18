@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint139](139-auth-rate-bucket-retention.md) adds bounded worker reclamation of expired global authentication state. Tenant heartbeat diagnostics have a separate evidence-preserving lifecycle.
+
 [Checkpoint138](138-revoked-sensor-proof-local-promotion.md) promotes schema0024 and verifies the disabled sensor proof Settings workflow on the shared developer app. MG-066's heartbeat and rate-bucket lifecycles follow.
 
 [Checkpoint137](137-schema0024-cutover-rehearsal.md) verifies the isolated schema0024 restore, upgrade and rollback boundaries before local promotion.

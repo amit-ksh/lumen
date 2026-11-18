@@ -402,6 +402,7 @@ docs/135-revoked-sensor-proof-recovery.md
 docs/136-revoked-sensor-proof-settings.md
 docs/137-schema0024-cutover-rehearsal.md
 docs/138-revoked-sensor-proof-local-promotion.md
+docs/139-auth-rate-bucket-retention.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -761,6 +762,7 @@ tests/integration/test_note_formats.py
 tests/integration/test_pipeline_capacity.py
 tests/integration/test_postgres_runtime.py
 tests/integration/test_process_recovery.py
+tests/integration/test_rate_bucket_retention.py
 tests/integration/test_retention_api.py
 tests/integration/test_retention_approval.py
 tests/integration/test_retention_approval_commit.py

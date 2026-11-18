@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint139](139-auth-rate-bucket-retention.md) adds NFR-011 evidence for reclaiming bounded, expired HMAC-keyed infrastructure buckets while preserving active authentication windows.
+
 [Checkpoint138](138-revoked-sensor-proof-local-promotion.md) adds NFR-009/NFR-011 evidence for the protected local cutover, version 3 coverage and live default-disabled Settings.
 
 [Checkpoint137](137-schema0024-cutover-rehearsal.md) adds NFR-009 and NFR-011 pre-promotion evidence for exact restore, data-preserving upgrade, guarded rollback and retained historical lineage after proof erasure.
