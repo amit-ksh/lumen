@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint147 - Personal saved-filter retention controls
+## Current checkpoint148 - Schema0026 cutover rehearsal
+
+[Checkpoint148](148-schema0026-cutover-rehearsal.md) verifies protected restore of all 57 historical tables, 566 rows and 207 indexes. The additive upgrade, exact early rollback, role-scoped owner approval and version 5 recovery passed. Downgrade refused after policy history. The shared developer app runs schema0025.
+
+For MG-066, coordinate developer promotion with a fresh protected backup and the saved-filter period disabled. Keep the main branch acceptance guide and verify the live owner interface, audit and worker before recording promotion. The rest of MG-066, MG-067/103 and broader release gates remain open.
+
+## Prior checkpoint147 - Personal saved-filter retention controls
 
 [Checkpoint147](147-saved-filter-retention-ui.md) adds the owner workflow beside Saved filters in Alerts, Incidents and Network events. It keeps policy changes separate from approval and reconciles uncertain cleanup through its original reference. The shared developer app remains on schema0025.
 

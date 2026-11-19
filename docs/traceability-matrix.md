@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint148](148-schema0026-cutover-rehearsal.md) adds NFR-009/NFR-011 proof of exact clone restore and early rollback, preserved tenant policy and an owner-bound approval after upgrade.
+
 [Checkpoint147](147-saved-filter-retention-ui.md) adds NFR-011 browser evidence for personal saved-filter policy and consent, owner-bound receipt reconciliation and same-reference retry.
 
 [Checkpoint146](146-saved-filter-recovery.md) adds NFR-009/NFR-011 evidence for exact private saved-filter erasure receipt and marker coverage, including rejection of a resurrected filter.

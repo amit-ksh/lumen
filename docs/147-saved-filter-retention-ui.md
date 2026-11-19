@@ -18,4 +18,4 @@ If a response is lost, the browser keeps the original approval in memory while t
 
 ## Next
 
-For MG-066, rehearse the additive schema0026 upgrade and rollback against a protected clone before changing the shared developer deployment. The developer app still uses schema0025. Managed recovery, the other entity classes and the remaining release gates stay open.
+[Checkpoint148](148-schema0026-cutover-rehearsal.md) rehearses the additive schema0026 upgrade and rollback against a protected clone. The developer app still uses schema0025. Managed recovery, the other entity classes and the remaining release gates stay open.

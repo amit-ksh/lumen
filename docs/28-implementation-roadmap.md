@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint148](148-schema0026-cutover-rehearsal.md) verifies protected schema0025 restore, schema0026 upgrade and the saved-filter approval rollback boundary. Developer promotion remains open.
+
 [Checkpoint147](147-saved-filter-retention-ui.md) adds the private policy, explicit batch approval and receipt workflow on isolated schema0026. Cutover rehearsal and promotion remain open.
 
 [Checkpoint146](146-saved-filter-recovery.md) adds exact saved-filter erasure coverage to direct recovery and portable version 5. The personal UI and schema0026 promotion remain open.
