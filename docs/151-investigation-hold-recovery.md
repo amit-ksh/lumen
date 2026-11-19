@@ -16,6 +16,10 @@ The portable record adds a per-tenant revision count and digest and keeps case, 
 - Ruff lint and format and strict mypy across 173 sources passed. The generated OpenAPI and browser contracts matched all 93 operations. The offline API wheel and source distribution built, and the wheel contents matched both changed recovery modules.
 - The checkpoint secret scan found zero findings in 18 paths. The developer API readiness endpoint and dashboard returned HTTP 200 on schema0026.
 
+## Windows secret scan
+
+The standard scan exceeded the Windows process argument limit at 35,308 UTF-16 units. It now submits the same files and filters in bounded batches. All seven scanner and filter tests passed. The full `python -m scripts.check_secrets` run scanned 831 files and reported zero findings.
+
 ## Next
 
 MG-066 continues with administrator review in the browser and a protected schema0027 cutover rehearsal. The developer app remains on schema0026. The separate investigation expiry policy and evidence graph, managed off-host storage and scheduling under MG-067/103 and broader release gates remain open.

@@ -1,5 +1,6 @@
 import pytest
 
+from scripts.check_secrets import COMMAND_LIMIT, _command_size, _scan_batches
 from scripts.secret_filters import is_fixture_checksum, is_package_integrity, is_review_identity
 
 
@@ -52,3 +53,13 @@ def test_only_the_observed_public_source_filename_is_excluded():
         "infra/zeek/source.lock.json", line.replace("WORKSPACE", "PRIVATE")
     )
     assert not is_review_identity("infra/zeek/source.lock.json", line + ' "token": "private"')
+
+
+def test_secret_scan_batches_preserve_all_quoted_paths():
+    command = ["python", "-m", "detect_secrets", "scan", "--"]
+    paths = ["docs/review log " + ("\U0001f4c1" * 30) + f"/{i}.md" for i in range(800)]
+    batches = list(_scan_batches(command, paths))
+    assert _command_size(command + paths) > 32_767
+    assert all(batch[: len(command)] == command for batch in batches)
+    assert all(_command_size(batch) <= COMMAND_LIMIT for batch in batches)
+    assert [path for batch in batches for path in batch[len(command) :]] == paths
