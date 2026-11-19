@@ -183,6 +183,19 @@ base backup, recover forward through trusted archived WAL and verify
 against a version 3 record before opening the application.
 [Checkpoint135](135-revoked-sensor-proof-recovery.md) · [Developer promotion](138-revoked-sensor-proof-local-promotion.md)
 
+## Erased historical heartbeat diagnostics
+
+The schema0025 checker writes version 4. It compares the approved policy and
+audit, exact receipt membership and retained heartbeat identity, clocks and
+request digest. All five diagnostic fields must be absent on every marked row
+and the heartbeat must satisfy the same finalized history protections as the
+original approval. The success report adds `heartbeat_receipt_count` and
+`heartbeat_erasure_count`. A version 1 through 3 file can prove this class
+only with the full captured audit and zero heartbeat erasure receipts.
+When an approval postdates the base archive, verify the restored WAL point
+with a trusted version 4 record while application writers are offline.
+[Checkpoint141](141-heartbeat-diagnostic-recovery.md)
+
 ## Recovering an approval after the base backup
 
 Use a separately retained PostgreSQL write-ahead log archive when the base

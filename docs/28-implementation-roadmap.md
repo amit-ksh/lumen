@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint141](141-heartbeat-diagnostic-recovery.md) adds exact heartbeat erasure verification to direct recovery and version 4 portable records. Settings and local promotion remain pending.
+
 [Checkpoint140](140-heartbeat-diagnostic-retention.md) adds schema0025 and approved heartbeat diagnostic cleanup while preserving replay and SYS-001 evidence. Exact recovery, Settings and local promotion remain pending.
 
 [Checkpoint139](139-auth-rate-bucket-retention.md) adds bounded worker reclamation of expired global authentication state. Tenant heartbeat diagnostics have a separate evidence-preserving lifecycle.

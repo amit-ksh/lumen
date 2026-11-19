@@ -13,7 +13,7 @@ TENANT_LIMIT = 100
 FENCE_LIMIT = 10_000
 AUDIT_ENTRY_LIMIT = 10_000
 AUDIT_HASH_LENGTH = 64
-CREDENTIAL_BATCH_LIMIT = 100
+ERASURE_BATCH_LIMIT = 100
 RECORD_AUDIT_LIMIT = 30_000
 RECORD_BYTE_LIMIT = 2_097_152
 Hash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -36,9 +36,14 @@ class TenantRecord(BaseModel):
     session_receipt_sha256: Hash | None = None
     credential_receipt_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
     credential_erasure_count: int | None = Field(
-        default=None, ge=0, le=AUDIT_ENTRY_LIMIT * CREDENTIAL_BATCH_LIMIT
+        default=None, ge=0, le=AUDIT_ENTRY_LIMIT * ERASURE_BATCH_LIMIT
     )
     credential_sha256: Hash | None = None
+    heartbeat_receipt_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
+    heartbeat_erasure_count: int | None = Field(
+        default=None, ge=0, le=AUDIT_ENTRY_LIMIT * ERASURE_BATCH_LIMIT
+    )
+    heartbeat_sha256: Hash | None = None
 
     @model_validator(mode="after")
     def validate_hashes(self) -> Self:
@@ -46,20 +51,20 @@ class TenantRecord(BaseModel):
             raise ValueError("Invalid audit hash sequence")
         if (self.session_receipt_count is None) != (self.session_receipt_sha256 is None):
             raise ValueError("Session receipt count and digest must appear together")
-        if self.credential_receipt_count is None:
-            if self.credential_erasure_count is not None or self.credential_sha256 is not None:
-                raise ValueError("Credential coverage fields must appear together")
-        elif (
-            self.credential_erasure_count is None
-            or self.credential_sha256 is None
-            or self.credential_erasure_count
-            > self.credential_receipt_count * CREDENTIAL_BATCH_LIMIT
+        for count, erased, digest in (
+            (self.credential_receipt_count, self.credential_erasure_count, self.credential_sha256),
+            (self.heartbeat_receipt_count, self.heartbeat_erasure_count, self.heartbeat_sha256),
         ):
-            raise ValueError("Invalid credential coverage bounds")
+            if count is None:
+                if erased is not None or digest is not None:
+                    raise ValueError("Erasure coverage fields must appear together")
+            elif erased is None or digest is None or erased > count * ERASURE_BATCH_LIMIT:
+                raise ValueError("Invalid erasure coverage bounds")
         approvals = (
             self.fence_count
             + (self.session_receipt_count or 0)
             + (self.credential_receipt_count or 0)
+            + (self.heartbeat_receipt_count or 0)
         )
         if approvals > len(self.audit_hashes) // AUDIT_HASH_LENGTH:
             raise ValueError("Retention approvals must be represented in the audit sequence")
@@ -69,7 +74,7 @@ class TenantRecord(BaseModel):
 class RecoveryRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    version: Literal[1, 2, 3]
+    version: Literal[1, 2, 3, 4]
     tenants: tuple[TenantRecord, ...] = Field(min_length=1, max_length=TENANT_LIMIT)
 
     @model_validator(mode="after")
@@ -83,10 +88,15 @@ class RecoveryRecord(BaseModel):
         ):
             raise ValueError("Session receipt coverage does not match the recovery record version")
         if any(
-            (entry.credential_receipt_count is not None) != (self.version == 3)
+            (entry.credential_receipt_count is not None) != (self.version >= 3)
             for entry in self.tenants
         ):
             raise ValueError("Credential coverage does not match the recovery record version")
+        if any(
+            (entry.heartbeat_receipt_count is not None) != (self.version == 4)
+            for entry in self.tenants
+        ):
+            raise ValueError("Heartbeat coverage does not match the recovery record version")
         if (
             sum(len(entry.audit_hashes) for entry in self.tenants)
             > RECORD_AUDIT_LIMIT * AUDIT_HASH_LENGTH

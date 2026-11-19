@@ -14,7 +14,7 @@ The cleanup clears only the forwarder and Zeek versions, reported capture state,
 - GET `/api/v1/retention-heartbeats` shows the current revision, server cutoff and bounded eligible count.
 - POST `/api/v1/retention-heartbeat-runs` with a new operation reference and reviewed policy version. The server erases diagnostics for at most 100 eligible receipts. The row markers, operation receipt and audit commit together. An identical retry returns the same receipt. An operation reused with another version conflicts.
 - GET `/api/v1/retention-heartbeat-runs/{run_id}` retrieves the original tenant-owned receipt. Other roles lack access.
-- Downgrade reproduces the prior rows before any policy or erasure history. After such history exists, downgrade refuses. Existing version 3 recovery commands refuse any database with a heartbeat erasure receipt until exact marker and receipt verification is implemented.
+- Downgrade reproduces the prior rows before any policy or erasure history. After such history exists, downgrade refuses. This checkpoint initially blocked recovery after an erasure receipt. [Checkpoint141](141-heartbeat-diagnostic-recovery.md) verifies exact coverage and adds version 4.
 
 ## Verification
 
@@ -28,4 +28,4 @@ The cleanup clears only the forwarder and Zeek versions, reported capture state,
 - The corrected full PostgreSQL rerun passed all 146 cases in 318.87 seconds.
 ## Next
 
-MG-066 exact heartbeat erasure recovery validation and portable record support come next. Verify exact marker membership, missing or altered erasure state, legacy record scope and recovery to a named WAL point with the reference offline. Then add administrator Settings and rehearse coordinated promotion with the policy disabled. MG-067/103 managed recovery and the wider lifecycle and release ledger remain open.
+[Checkpoint141](141-heartbeat-diagnostic-recovery.md) verifies exact recovery including an offline-reference WAL rehearsal. MG-066 continues with administrator Settings and coordinated promotion with the policy disabled. MG-067/103 managed recovery and the wider lifecycle and release ledger remain open.

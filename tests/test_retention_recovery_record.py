@@ -132,3 +132,43 @@ def test_version_three_requires_exact_credential_field_group(case):
     else:
         with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
             read_record(data, digest)
+
+
+@pytest.mark.parametrize(
+    "case",
+    ["valid", "missing_digest", "legacy_with_heartbeat", "excess_rows", "excess_runs", "boolean"],
+)
+def test_v4_binds_heartbeat_receipt_counts_and_digest(case):
+    payload = json.loads(valid_record().canonical_bytes())
+    payload["version"] = 4
+    entry = payload["tenants"][0]
+    entry.update(
+        audit_hashes=DIGEST * 4,
+        session_receipt_count=1,
+        session_receipt_sha256=DIGEST,
+        credential_receipt_count=1,
+        credential_erasure_count=100,
+        credential_sha256=DIGEST,
+        heartbeat_receipt_count=1,
+        heartbeat_erasure_count=100,
+        heartbeat_sha256=DIGEST,
+    )
+    if case == "missing_digest":
+        entry.pop("heartbeat_sha256")
+    elif case == "legacy_with_heartbeat":
+        payload["version"] = 3
+    elif case == "excess_rows":
+        entry["heartbeat_erasure_count"] = 101
+    elif case == "excess_runs":
+        entry["heartbeat_receipt_count"] = 2
+    elif case == "boolean":
+        entry["heartbeat_erasure_count"] = False
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
+    digest = sha256(data).hexdigest()
+    if case == "valid":
+        parsed = read_record(data, digest)
+        assert parsed.version == 4 and parsed.tenants[0].heartbeat_erasure_count == 100
+        assert parsed.canonical_bytes() == data
+    else:
+        with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
+            read_record(data, digest)

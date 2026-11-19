@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import Select, case, select, update
+from sqlalchemy import ColumnElement, Select, and_, case, select, update
 from sqlalchemy.orm import aliased
 
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
@@ -18,7 +18,7 @@ from mediguard_api.retention.sessions import BATCH_SIZE, clock_and_cutoff
 from mediguard_api.sensors.models import Sensor, SensorHeartbeat
 
 
-def eligible_ids(tenant_id: UUID, cutoff: datetime, limit: int) -> Select[UUID]:
+def finalized_history() -> ColumnElement[bool]:
     beat = SensorHeartbeat
     successor = aliased(SensorHeartbeat)
     next_sequence = case((beat.sequence < 2**63 - 1, beat.sequence + 1))
@@ -74,17 +74,18 @@ def eligible_ids(tenant_id: UUID, cutoff: datetime, limit: int) -> Select[UUID]:
         )
         .exists()
     )
+    return and_(beat.sequence < latest, own_job_done, successor_done, timer_finished, ~pinned)
+
+
+def eligible_ids(tenant_id: UUID, cutoff: datetime, limit: int) -> Select[UUID]:
+    beat = SensorHeartbeat
     return (
         select(beat.id)
         .where(
             beat.tenant_id == tenant_id,
             beat.received_at <= cutoff,
             beat.diagnostic_erasure_run_id.is_(None),
-            beat.sequence < latest,
-            own_job_done,
-            successor_done,
-            timer_finished,
-            ~pinned,
+            finalized_history(),
         )
         .order_by(beat.received_at, beat.id)
         .limit(limit)

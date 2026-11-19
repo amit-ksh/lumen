@@ -406,6 +406,7 @@ docs/137-schema0024-cutover-rehearsal.md
 docs/138-revoked-sensor-proof-local-promotion.md
 docs/139-auth-rate-bucket-retention.md
 docs/140-heartbeat-diagnostic-retention.md
+docs/141-heartbeat-diagnostic-recovery.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -753,6 +754,7 @@ tests/integration/test_forwarder.py
 tests/integration/test_forwarder_storage.py
 tests/integration/test_forwarder_tcp.py
 tests/integration/test_foundation.py
+tests/integration/test_heartbeat_recovery.py
 tests/integration/test_heartbeat_retention.py
 tests/integration/test_ingestion.py
 tests/integration/test_inventory_api.py

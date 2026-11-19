@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint140 - Heartbeat diagnostic retention API
+## Current checkpoint141 - Exact heartbeat diagnostic recovery
+
+[Checkpoint141](141-heartbeat-diagnostic-recovery.md) verifies exact heartbeat erasure receipt and retained marker coverage directly and through portable version 4. All 84 scoped tests passed, the prior version 3 credential digest matched, and a physical PostgreSQL WAL rehearsal recovered two erased markers with the reference offline. The shared developer app remains on schema0024.
+
+Next MG-066: expose heartbeat retention in administrator Settings, then rehearse and promote schema0025 with the policy disabled. Managed recovery under MG-067/103 and wider retained scope remain open.
+
+## Prior checkpoint140 - Heartbeat diagnostic retention API
 
 [Checkpoint140](140-heartbeat-diagnostic-retention.md) adds schema0025 on the isolated branch. Administrators can configure a separate disabled-by-default period and approve bounded diagnostic erasure. The original receipt, request digest, clock and credential links remain available. The latest diagnostics and SYS-001 evidence are protected. All 146 affected PostgreSQL cases and the additional simultaneous approval case passed. Existing Settings workflows passed on both desktop and mobile. The shared developer app stays on schema0024.
 

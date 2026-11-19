@@ -126,9 +126,10 @@ def test_cleanup_preserves_latest_pinned_and_replayed_contact(sensor_env):
         assert rows[0].heartbeat_id == first and rows[0].request_hash
         assert verify_chain(session, auth.scope).valid
 
-    with pytest.raises(recovery.RecoveryBlocked, match="heartbeat_retention_recovery_required"):
-        with recovery.snapshot(auth.engine):
-            pass
+    with recovery.snapshot(auth.engine) as snapshot:
+        record = recovery.capture_record(snapshot)
+        assert record.version == 4
+        assert recovery.check_record(record, snapshot).heartbeat_erasure_count == 2
     with pytest.raises(RuntimeError, match="Heartbeat diagnostic retention history"):
         with auth.engine.begin() as connection:
             command.downgrade(migration_config(connection), PREVIOUS)
