@@ -759,7 +759,8 @@
               "retention.retried",
               "retention.sessions_removed",
               "retention.credential_proofs_erased",
-              "retention.heartbeat_diagnostics_erased"
+              "retention.heartbeat_diagnostics_erased",
+              "retention.investigation_content_erased"
             ],
             "title": "Action",
             "type": "string"
@@ -808,6 +809,9 @@
               },
               {
                 "$ref": "#/components/schemas/ExportAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/InvestigationErasureAuditMetadataView"
               }
             ],
             "title": "Metadata"
@@ -860,6 +864,7 @@
               "saved_filter_retention_policy",
               "saved_filter_retention_run",
               "investigation_retention_hold",
+              "investigation_retirement",
               "retention_policy",
               "retention_run",
               "session_retention_run",
@@ -5169,6 +5174,62 @@
           "archived"
         ],
         "title": "InventoryTotals",
+        "type": "object"
+      },
+      "InvestigationErasureAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "investigation_retirement_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Investigation Retirement Sha256",
+            "type": "string"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "investigation_retirement_sha256"
+        ],
+        "title": "InvestigationErasureAuditMetadataView",
         "type": "object"
       },
       "InvestigationExpiryReview": {
@@ -11293,7 +11354,8 @@
                     "retention.retried",
                     "retention.sessions_removed",
                     "retention.credential_proofs_erased",
-                    "retention.heartbeat_diagnostics_erased"
+                    "retention.heartbeat_diagnostics_erased",
+                    "retention.investigation_content_erased"
                   ],
                   "type": "string"
                 },
@@ -11336,6 +11398,7 @@
                     "saved_filter_retention_policy",
                     "saved_filter_retention_run",
                     "investigation_retention_hold",
+                    "investigation_retirement",
                     "retention_policy",
                     "retention_run",
                     "session_retention_run",

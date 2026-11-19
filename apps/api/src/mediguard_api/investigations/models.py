@@ -208,6 +208,7 @@ class InvestigationRetirement(Base):
 class InvestigationReceipt(Base):
     __tablename__ = "investigation_receipts"
     __table_args__ = (
+        Index("ix_investigation_receipts_case", "tenant_id", "kind", "incident_id"),
         CheckConstraint(
             "action NOT IN ('created','attached') OR kind='manual'", name="manual_actions"
         ),

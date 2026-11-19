@@ -18,7 +18,7 @@ from mediguard_api.audit.schemas import (
     VerificationQuery,
     VerifiedAudit,
 )
-from mediguard_api.audit.service import verify_chain
+from mediguard_api.audit.service import INVESTIGATION_ERASURE_ACTION, verify_chain
 from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.errors import ApiError
 
@@ -36,6 +36,8 @@ def view(row: AuditEvent) -> AuditEventView:
     expected = {"outcome", "fields_changed", "reason_code"}
     if row.action == "export.prepared":
         expected.add("export")
+    if row.action == INVESTIGATION_ERASURE_ACTION:
+        expected.add("investigation_retirement_sha256")
     if set(row.details) != expected or (row.action == "export.prepared") != (
         row.resource_type == "metadata_export"
     ):

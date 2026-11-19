@@ -14,7 +14,12 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import ZERO_HASH, verify_chain
+from mediguard_api.audit.service import (
+    INVESTIGATION_ERASURE_ACTION,
+    INVESTIGATION_ERASURE_RESOURCE,
+    ZERO_HASH,
+    verify_chain,
+)
 from mediguard_api.db import MIGRATION_HEAD
 from mediguard_api.investigations.models import (
     InvestigationHandle,
@@ -92,7 +97,18 @@ def snapshot(engine: Engine) -> Iterator[Session]:
 
 
 def _require_unretired(session: Session) -> None:
-    if session.scalar(select(select(InvestigationRetirement.incident_id).exists())):
+    markers = select(InvestigationRetirement.incident_id).exists()
+    approvals = (
+        select(AuditEvent.id)
+        .where(
+            or_(
+                AuditEvent.action == INVESTIGATION_ERASURE_ACTION,
+                AuditEvent.resource_type == INVESTIGATION_ERASURE_RESOURCE,
+            )
+        )
+        .exists()
+    )
+    if session.scalar(select(or_(markers, approvals))):
         raise RecoveryBlocked("investigation_retirement_recovery_required")
 
 

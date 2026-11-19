@@ -53,7 +53,16 @@ export function checkedAuditRecord(
     (row.actor_type === "user") !== (row.actor_id !== null) ||
     (row.action === "export.prepared") !== "export" in row.metadata ||
     (row.action === "export.prepared") !==
-      (row.resource_type === "metadata_export")
+      (row.resource_type === "metadata_export") ||
+    (row.action === "retention.investigation_content_erased") !==
+      "investigation_retirement_sha256" in row.metadata ||
+    (row.action === "retention.investigation_content_erased") !==
+      (row.resource_type === "investigation_retirement") ||
+    (row.action === "retention.investigation_content_erased" &&
+      (row.actor_type !== "user" ||
+        row.metadata.outcome !== "success" ||
+        row.metadata.reason_code !== "retention_approved" ||
+        row.metadata.fields_changed.length > 0))
   )
     reject();
   sequence(row.sequence, BigInt(1));

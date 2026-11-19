@@ -5,7 +5,15 @@ from uuid import UUID
 
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from mediguard_api.audit.service import AuditAction, AuditMetadataBase, ExportAudit, ResourceType
+from mediguard_api.audit.service import (
+    INVESTIGATION_ERASURE_ACTION,
+    INVESTIGATION_ERASURE_RESOURCE,
+    AuditAction,
+    AuditMetadataBase,
+    ExportAudit,
+    InvestigationRetirementHash,
+    ResourceType,
+)
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.events.schemas import Cursor, EventQuery
 
@@ -60,6 +68,10 @@ class ExportAuditMetadataView(AuditMetadataView):
     export: ExportAudit
 
 
+class InvestigationErasureAuditMetadataView(AuditMetadataView):
+    investigation_retirement_sha256: InvestigationRetirementHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -72,7 +84,7 @@ class AuditEventView(AuditView):
     resource_id: UUID
     occurred_at: AwareDatetime
     request_id: UUID
-    metadata: AuditMetadataView | ExportAuditMetadataView
+    metadata: AuditMetadataView | ExportAuditMetadataView | InvestigationErasureAuditMetadataView
     previous_hash: Hash
     entry_hash: Hash
 
@@ -82,6 +94,17 @@ class AuditEventView(AuditView):
             raise ValueError("Invalid event sequence")
         if (self.actor_type == "user") != (self.actor_id is not None):
             raise ValueError("Invalid actor identity")
+        erasure = self.action == INVESTIGATION_ERASURE_ACTION
+        typed = isinstance(self.metadata, InvestigationErasureAuditMetadataView)
+        if erasure != typed or erasure != (self.resource_type == INVESTIGATION_ERASURE_RESOURCE):
+            raise ValueError("Invalid investigation erasure binding")
+        if erasure and (
+            self.actor_type != "user"
+            or self.metadata.outcome != "success"
+            or self.metadata.reason_code != "retention_approved"
+            or self.metadata.fields_changed
+        ):
+            raise ValueError("Invalid investigation erasure approval")
         return self
 
 

@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint157](157-investigation-content-erasure.md) implements the isolated, atomic case-retirement transaction and its audit receipt binding. Exact restore validation remains the gate for the administrator approval endpoint.
+
 [Checkpoint156](156-investigation-retirement-boundary.md) adds schema0029 and hides retired investigations from human workflows while preserving automatic grouping, alert evidence and hold receipts. Audited content removal and exact recovery remain required.
 
 [Checkpoint155](155-investigation-expiry-review.md) adds the schema0028 closed-investigation period, audited timing review and observed retention graph. Approved expiry and evidence-preserving retirement remain required.

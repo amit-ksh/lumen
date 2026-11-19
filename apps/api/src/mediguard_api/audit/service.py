@@ -3,7 +3,7 @@
 import hashlib
 import json
 from datetime import UTC, datetime
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -15,6 +15,10 @@ from mediguard_api.tenancy.repository import TenantScope
 
 ZERO_HASH = "0" * 64
 FieldName = Annotated[str, Field(min_length=1, max_length=48, pattern=r"^[a-z][a-z0-9_]*$")]
+INVESTIGATION_ERASURE_ACTION: Final = "retention.investigation_content_erased"
+INVESTIGATION_ERASURE_RESOURCE: Final = "investigation_retirement"
+InvestigationRetirementHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
 AuditAction = Literal[
     "tenant.created",
     "user.created",
@@ -69,6 +73,7 @@ AuditAction = Literal[
     "retention.sessions_removed",
     "retention.credential_proofs_erased",
     "retention.heartbeat_diagnostics_erased",
+    "retention.investigation_content_erased",
 ]
 ResourceType = Literal[
     "tenant",
@@ -95,6 +100,7 @@ ResourceType = Literal[
     "saved_filter_retention_policy",
     "saved_filter_retention_run",
     "investigation_retention_hold",
+    "investigation_retirement",
     "retention_policy",
     "retention_run",
     "session_retention_run",
@@ -134,6 +140,7 @@ class AuditMetadataBase(BaseModel):
 
 class AuditMetadata(AuditMetadataBase):
     export: ExportAudit | None = None
+    investigation_retirement_sha256: InvestigationRetirementHash | None = None
 
 
 class AuditActor(BaseModel):
@@ -200,6 +207,18 @@ def append_audit(
         resource_type == "metadata_export"
     ):
         raise ValueError("Export audit action, resource and metadata must agree")
+    has_erasure = metadata is not None and metadata.investigation_retirement_sha256 is not None
+    erasure = action == INVESTIGATION_ERASURE_ACTION
+    if erasure != has_erasure or erasure != (resource_type == INVESTIGATION_ERASURE_RESOURCE):
+        raise ValueError("Investigation erasure audit action, resource and metadata must agree")
+    if erasure and (
+        actor.actor_type != "user"
+        or metadata is None
+        or metadata.outcome != "success"
+        or metadata.reason_code != "retention_approved"
+        or metadata.fields_changed
+    ):
+        raise ValueError("Investigation erasure audit requires an administrator approval")
     if not session.in_transaction():
         raise RuntimeError("Audit append requires the caller's domain transaction")
     head = session.scalar(

@@ -1723,7 +1723,8 @@ export interface components {
         | "retention.retried"
         | "retention.sessions_removed"
         | "retention.credential_proofs_erased"
-        | "retention.heartbeat_diagnostics_erased";
+        | "retention.heartbeat_diagnostics_erased"
+        | "retention.investigation_content_erased";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1746,7 +1747,8 @@ export interface components {
       /** Metadata */
       metadata:
         | components["schemas"]["AuditMetadataView"]
-        | components["schemas"]["ExportAuditMetadataView"];
+        | components["schemas"]["ExportAuditMetadataView"]
+        | components["schemas"]["InvestigationErasureAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -1793,6 +1795,7 @@ export interface components {
         | "saved_filter_retention_policy"
         | "saved_filter_retention_run"
         | "investigation_retention_hold"
+        | "investigation_retirement"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -3577,6 +3580,38 @@ export interface components {
       archived: string;
       /** Registered */
       registered: string;
+    };
+    /** InvestigationErasureAuditMetadataView */
+    InvestigationErasureAuditMetadataView: {
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /** Investigation Retirement Sha256 */
+      investigation_retirement_sha256: string;
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved";
     };
     /** InvestigationExpiryReview */
     InvestigationExpiryReview: {
@@ -6429,6 +6464,7 @@ export interface operations {
               | "retention.sessions_removed"
               | "retention.credential_proofs_erased"
               | "retention.heartbeat_diagnostics_erased"
+              | "retention.investigation_content_erased"
             )
           | null;
         resource_type?:
@@ -6457,6 +6493,7 @@ export interface operations {
               | "saved_filter_retention_policy"
               | "saved_filter_retention_run"
               | "investigation_retention_hold"
+              | "investigation_retirement"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"

@@ -7,6 +7,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
+    Index,
     Integer,
     String,
     UniqueConstraint,
@@ -37,6 +38,7 @@ class AuditHead(Base):
 class AuditEvent(Base):
     __tablename__ = "audit_events"
     __table_args__ = (
+        Index("ix_audit_events_owned_resource", "tenant_id", "resource_id"),
         UniqueConstraint("tenant_id", "id", name="uq_audit_events_tenant_id_id"),
         UniqueConstraint("tenant_id", "sequence", name="uq_audit_events_tenant_sequence"),
         UniqueConstraint(

@@ -502,6 +502,19 @@ function AuditDetail({ id, back }: { id: string; back: () => void }) {
                 ],
               ]}
             />
+            {"investigation_retirement_sha256" in row.metadata && (
+              <Facts
+                values={[
+                  [
+                    "Retirement receipt hash",
+                    <Reference
+                      key="retirement"
+                      value={row.metadata.investigation_retirement_sha256}
+                    />,
+                  ],
+                ]}
+              />
+            )}
             {"export" in row.metadata && (
               <>
                 <h2>Prepared metadata CSV</h2>

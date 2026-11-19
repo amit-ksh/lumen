@@ -279,6 +279,15 @@ addressable. Expose the retirement write only after separate audited approval,
 bounded content removal and exact recovery are verified.
 [Checkpoint156](../156-investigation-retirement-boundary.md)
 
+Schema0030 adds indexed single-case content removal and rollback refusal for an
+audit-only approval. Bind consent to the exact reviewed age basis as well as the policy,
+hold and human versions. The retirement transaction keeps original deterministic, hold
+and structural audit references. It removes notes and manual links and replaces
+human content and intent proofs in retained rows with fixed values. Commit the typed
+receipt and its minimized audit binding with the removal. The public approval remains
+gated by exact direct and portable recovery.
+[Checkpoint157](../157-investigation-content-erasure.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

@@ -21,6 +21,7 @@ from tests.integration.test_failure_windows import accept, records
 from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
 from tests.integration.test_ingestion import body as ingest_body
+from tests.integration.test_investigation_erasure import ACTION, TEST_PATH, expose_for_test
 from tests.integration.test_sensor_gaps import drain as gap_drain
 from tests.integration.test_source_completion import complete, ready
 
@@ -550,6 +551,49 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         path=device_path,
         body={"version": device["version"], "rationale": "Fictional wire inventory archive"},
     )
+    call(
+        "POST",
+        "/api/v1/saved-filters",
+        body={
+            "name": "Fictional filter retained for expiry",
+            "selection": {"resource": "alerts", "filters": {"kind": "sensor"}},
+        },
+    )
+    typed_case = {"kind": "manual"}
+    hold_template = "/api/v1/incidents/{incident_id}/retention-hold"
+    active_case = call("GET", hold_template, path=manual_path, query=typed_case)
+    for hold_version, held in enumerate((True, False)):
+        hold = call(
+            "PATCH",
+            hold_template,
+            path=manual_path,
+            query=typed_case,
+            body={
+                "operation_id": str(uuid4()),
+                "expected_investigation_version": active_case["investigation_version"],
+                "expected_hold_version": hold_version,
+                "held": held,
+            },
+        )
+        receipt = call(
+            "GET",
+            "/api/v1/incidents/{incident_id}/retention-hold/operations/{operation_id}",
+            path={**manual_path, "operation_id": hold["operation_id"]},
+            query=typed_case,
+        )
+        assert receipt == hold
+    call(
+        "PATCH",
+        "/api/v1/incidents/{incident_id}/status",
+        path=manual_path,
+        query=typed_case,
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": active_case["investigation_version"],
+            "status": "resolved",
+            "rationale": "Human closes the reviewed synthetic case",
+        },
+    )
     env.auth.clock.now += timedelta(days=30)
     info = signin(env.auth)
     assert call("GET", "/api/v1/retention-policy")["version"] == 0
@@ -559,6 +603,10 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         body={
             "version": 0,
             "completed_source_days": 30,
+            "expired_session_days": 1,
+            "revoked_credential_days": 1,
+            "heartbeat_diagnostics_days": 1,
+            "closed_investigation_days": 1,
             "rationale": "Reviewed synthetic wire retention",
         },
     )
@@ -590,6 +638,68 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         body={"expected_version": failed["version"]},
     )
     assert retry["state"] == "pending"
+    for preview_path, runs_path in (
+        ("/api/v1/retention-sessions", "/api/v1/retention-session-runs"),
+        ("/api/v1/retention-credentials", "/api/v1/retention-credential-runs"),
+        ("/api/v1/retention-heartbeats", "/api/v1/retention-heartbeat-runs"),
+    ):
+        review = call("GET", preview_path)
+        assert review["policy_version"] == policy["version"]
+        receipt = call(
+            "POST",
+            runs_path,
+            body={"operation_id": str(uuid4()), "policy_version": policy["version"]},
+        )
+        assert call("GET", runs_path + "/{run_id}", path={"run_id": receipt["id"]}) == receipt
+
+    filter_policy = call("GET", "/api/v1/saved-filters/retention")
+    filter_policy = call(
+        "PATCH",
+        "/api/v1/saved-filters/retention",
+        body={"version": filter_policy["version"], "retention_days": 1},
+    )
+    filter_preview = call("GET", "/api/v1/saved-filters/retention/preview")
+    assert filter_preview["eligible_in_next_batch"] == 1
+    filter_receipt = call(
+        "POST",
+        "/api/v1/saved-filters/retention/runs",
+        body={"operation_id": str(uuid4()), "policy_version": filter_policy["version"]},
+    )
+    assert filter_receipt["filters_removed"] == 1
+    assert (
+        call(
+            "GET",
+            "/api/v1/saved-filters/retention/runs/{run_id}",
+            path={"run_id": filter_receipt["id"]},
+        )
+        == filter_receipt
+    )
+
+    expiry = call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/retention-expiry",
+        path=manual_path,
+        query=typed_case,
+    )
+    assert expiry["timing"] == "age_reached"
+    expose_for_test(env.auth)
+    erasure = env.auth.client.post(
+        TEST_PATH + "/manual/" + manual_path["incident_id"],
+        headers=mutation_headers(info),
+        json={
+            "operation_id": str(uuid4()),
+            "policy_version": expiry["policy_version"],
+            "investigation_version": expiry["investigation_version"],
+            "hold_version": expiry["hold_version"],
+            "age_basis_at": expiry["retention_age_basis_at"],
+        },
+    )
+    assert erasure.status_code == 200, erasure.text
+    audit = call("GET", "/api/v1/audit-events", query={"action": ACTION})["items"]
+    assert len(audit) == 1 and audit[0]["resource_id"] == erasure.json()["operation_id"]
+    event = call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": audit[0]["id"]})
+    assert event == audit[0]
+
     # Real owned-schema corruption also exercises the third strict response variant.
     with transaction(env.auth.engine) as db_session:
         head = db_session.get(AuditHead, env.auth.scope.tenant_id)
@@ -604,9 +714,6 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         if op["x-mediguard-client"]["browser"]
     }
     assert seen == expected
-    sample_count = len(rows)
-    if sample_count != 196:
-        raise AssertionError(f"Expected 196 wire samples, received {sample_count}")
     executable = shutil.which("pnpm")
     assert executable is not None, "Locked Node/pnpm contract tools are required for test-db"
     result = subprocess.run(
@@ -620,4 +727,4 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         env=browser_environment(),
     )
     assert result.returncode == 0, result.stderr
-    assert "wire_contracts_validated: 196" in result.stdout
+    assert result.stdout.strip() == f"wire_contracts_validated: {len(rows)}"

@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint156 - Typed investigation retirement safeguards
+## Current checkpoint157 - Atomic investigation content retirement
+
+[Checkpoint157](157-investigation-content-erasure.md) implements the isolated, atomic case-retirement transaction and its audit receipt binding. Exact restore validation remains the gate for the administrator approval endpoint.
+
+The shared developer demo runs schema0027. For MG-066, implement exact direct and portable recovery of approved investigation erasure before the public approval and receipt routes, administrator UI and protected cutover. MG-067/103 and the broader release gates remain open.
+
+## Prior checkpoint156 - Typed investigation retirement safeguards
 
 [Checkpoint156](156-investigation-retirement-boundary.md) adds schema0029 and hides retired investigations from human workflows while preserving automatic grouping, alert evidence and hold receipts. Audited content removal and exact recovery remain required.
 

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint157](157-investigation-content-erasure.md) adds FR-016/018 and NFR-009/011 evidence for real transactional content removal, minimized receipt audit, worker clock freshness and replay protection.
+
 [Checkpoint156](156-investigation-retirement-boundary.md) adds FR-016/018 and NFR-009/011 evidence for retired case visibility, original detector references, stale human operations and blocked unverified recovery.
 
 [Checkpoint155](155-investigation-expiry-review.md) adds FR-016/018 and NFR-011 evidence for typed timing review, the separate immutable policy, and the retained evidence graph.

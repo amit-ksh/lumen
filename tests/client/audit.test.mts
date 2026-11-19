@@ -223,3 +223,27 @@ test("export audit facts agree with their action and resource without weakening 
     checkedAuditRecord({ ...row, metadata: record().metadata }, id),
   );
 });
+
+test("erasure audit facts require matching action, resource and an administrator event", () => {
+  const row = record({
+    action: "retention.investigation_content_erased",
+    resource_type: "investigation_retirement",
+    actor_type: "user",
+    actor_id: id,
+    metadata: {
+      outcome: "success",
+      fields_changed: [],
+      reason_code: "retention_approved",
+      investigation_retirement_sha256: "a".repeat(64),
+    },
+  });
+  assert.equal(checkedAuditRecord(row, id), row);
+  invalid(() => checkedAuditRecord({ ...row, action: "tenant.created" }, id));
+  invalid(() => checkedAuditRecord({ ...row, resource_type: "tenant" }, id));
+  invalid(() =>
+    checkedAuditRecord({ ...row, metadata: record().metadata }, id),
+  );
+  invalid(() =>
+    checkedAuditRecord({ ...row, actor_type: "system", actor_id: null }, id),
+  );
+});

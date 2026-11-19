@@ -1,6 +1,6 @@
 """Review the clock and human closure before considering investigation expiry."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
@@ -16,6 +16,7 @@ from mediguard_api.investigations.registry import IncidentKind
 from mediguard_api.investigations.retention import LIMIT, InvestigationHoldView, hold_view
 from mediguard_api.investigations.workflow_schemas import HistoryView
 from mediguard_api.retention.eligibility import current_policy, server_time
+from mediguard_api.retention.models import RetentionPolicyRevision
 from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.retention.sessions import retention_now
 
@@ -101,8 +102,17 @@ def review(context: AuthContext, kind: IncidentKind, identifier: UUID) -> Invest
     require_admin(context)
     view = hold_view(context, kind, identifier)
     policy = current_policy(context.session, context.identity.scope)
-    days = policy.closed_investigation_days if policy is not None else None
     now = retention_now(context, policy.approved_at if policy is not None else None)
+    return assess(context, view, policy, now)
+
+
+def assess(
+    context: AuthContext,
+    view: InvestigationHoldView,
+    policy: RetentionPolicyRevision | None,
+    now: datetime,
+) -> InvestigationExpiryReview:
+    days = policy.closed_investigation_days if policy is not None else None
     cutoff = now - timedelta(days=days) if days is not None else None
     closed, basis = view.closed_at, view.retention_age_basis_at
     if (closed is not None and closed > now) or (basis is not None and basis > now):
@@ -124,8 +134,8 @@ def review(context: AuthContext, kind: IncidentKind, identifier: UUID) -> Invest
         timing = "age_not_reached"
     return InvestigationExpiryReview(
         tenant_id=view.tenant_id,
-        kind=kind,
-        incident_id=identifier,
+        kind=view.kind,
+        incident_id=view.incident_id,
         investigation_version=view.investigation_version,
         hold_version=view.hold_version,
         policy_version=policy.version if policy is not None else 0,

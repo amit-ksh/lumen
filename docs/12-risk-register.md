@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint157](157-investigation-content-erasure.md) qualifies atomic case retirement, explicit authority, consent clock freshness and retained detector and hold history for R-006/007/014/024/027/028. Exact recovery and public approval acceptance remain open.
+
 [Checkpoint156](156-investigation-retirement-boundary.md) verifies per-kind retirement scope, preserved original alert and hold evidence, and same-episode recovery for R-006/007/014/024/027/028. Content removal, concurrent approval and exact recovery of retirement records remain open.
 
 [Checkpoint155](155-investigation-expiry-review.md) adds the guarded case timing policy and records automatic correlation and episode dependencies for R-006/007/014/024/027/028. These dependencies remain protected during the next retirement increment.
