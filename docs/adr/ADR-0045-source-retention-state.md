@@ -209,6 +209,21 @@ a tenant-bound receipt marker. Erasure, bounded count and audit commit in one
 transaction. Guard downgrade after policy or erasure history. On schema0025, version 4 portable and direct recovery verify each marker's exact binding, absent diagnostics, current eligibility protections, policy and approval audit. Older records require full audit and zero heartbeat erasure receipts.
 [Checkpoint140](../140-heartbeat-diagnostic-retention.md) · [Checkpoint141](../141-heartbeat-diagnostic-recovery.md)
 
+## Private saved filters
+
+Schema0026 puts the optional policy under the authenticated owner in each tenant.
+The cutoff uses the last saved change. No-op saves and reads leave that clock
+unchanged. The current role governs resource eligibility at execution. Every
+owner can expire their own accessible filters, and an administrator has the
+same owner scope. The tenant writer lock serializes changed state. A fresh
+operation reference approves a server-selected batch of at most 100 filters.
+A retry with the original policy revision returns the historical receipt.
+Removal, minimal per-filter markers and aggregate audit commit in one transaction.
+Names and filter predicates are absent from recovery markers, receipts and audit.
+Keep downgrades blocked after policy history exists. The current verifier
+refuses saved-filter approval history until exact recovery coverage is available.
+[Checkpoint145](../145-saved-filter-retention.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

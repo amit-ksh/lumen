@@ -35,6 +35,7 @@ from mediguard_api.retention.recovery_record import (
     RecoveryRecord,
     TenantRecord,
 )
+from mediguard_api.saved_filters.models import SavedFilterRetentionRun
 from mediguard_api.sensors.models import SensorCredential, SensorHeartbeat
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.tenancy.models import Tenant
@@ -71,6 +72,19 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
+            if (
+                session.scalar(select(SavedFilterRetentionRun.id).limit(1)) is not None
+                or session.scalar(
+                    select(AuditEvent.id)
+                    .where(
+                        (AuditEvent.action == "saved_filter.retention_applied")
+                        | (AuditEvent.resource_type == "saved_filter_retention_run")
+                    )
+                    .limit(1)
+                )
+                is not None
+            ):
+                raise RecoveryBlocked("saved_filter_retention_recovery_required")
             yield session
 
 

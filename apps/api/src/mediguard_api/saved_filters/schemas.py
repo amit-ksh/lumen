@@ -7,6 +7,7 @@ from pydantic import AwareDatetime, BeforeValidator, ConfigDict, Field
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.events.schemas import EventFilters
 from mediguard_api.investigations.schemas import AlertFilters, IncidentFilters
+from mediguard_api.retention.schemas import RetentionDays, RetentionView, SessionRetentionPreview
 
 Resource = Literal["events", "alerts", "incidents"]
 Version = Annotated[int, Field(strict=True, ge=1, le=2**31 - 1)]
@@ -84,3 +85,32 @@ class SavedFilterDeleted(RequestContract):
     owner_id: UUID
     resource: Resource
     deleted_version: Version
+
+
+class SavedFilterRetentionPolicyPatch(RequestContract):
+    version: int = Field(strict=True, ge=0, le=2**31 - 1)
+    retention_days: RetentionDays | None
+
+
+class SavedFilterRetentionPolicyView(RetentionView):
+    tenant_id: UUID
+    owner_id: UUID
+    version: int = Field(ge=0, le=2**31 - 1)
+    retention_days: RetentionDays | None
+    approved_at: AwareDatetime | None
+
+
+class SavedFilterRetentionPreview(SessionRetentionPreview):
+    owner_id: UUID
+
+
+class SavedFilterRetentionRunView(RetentionView):
+    tenant_id: UUID
+    owner_id: UUID
+    id: UUID
+    policy_version: int = Field(ge=1, le=2**31 - 1)
+    retention_days: RetentionDays
+    executed_at: AwareDatetime
+    cutoff_at: AwareDatetime
+    includes_events: bool
+    filters_removed: int = Field(ge=0, le=100)

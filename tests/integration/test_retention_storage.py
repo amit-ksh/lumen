@@ -210,6 +210,9 @@ def snapshot(connection):
             "session_retention_runs",
             "credential_retention_runs",
             "heartbeat_retention_runs",
+            "saved_filter_retention_policies",
+            "saved_filter_retention_runs",
+            "saved_filter_expiries",
         }
     }
 

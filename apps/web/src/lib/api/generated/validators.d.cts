@@ -387,6 +387,36 @@ export function request_create_saved_filter_api_v1_saved_filters_post(
 export function response_create_saved_filter_api_v1_saved_filters_post(
   value: unknown,
 ): boolean;
+export function request_saved_filter_retention_policy_api_v1_saved_filters_retention_get(
+  value: unknown,
+): boolean;
+export function response_saved_filter_retention_policy_api_v1_saved_filters_retention_get(
+  value: unknown,
+): boolean;
+export function request_update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch(
+  value: unknown,
+): boolean;
+export function response_update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch(
+  value: unknown,
+): boolean;
+export function request_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get(
+  value: unknown,
+): boolean;
+export function response_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get(
+  value: unknown,
+): boolean;
+export function request_start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post(
+  value: unknown,
+): boolean;
+export function response_start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post(
+  value: unknown,
+): boolean;
+export function request_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function response_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get(
+  value: unknown,
+): boolean;
 export function request_delete_saved_filter_api_v1_saved_filters__filter_id__delete(
   value: unknown,
 ): boolean;

@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint145](145-saved-filter-retention.md) adds owner-bound scope, cutoff and transactional approval to R-006/014/024/026/027/028 controls for saved filters. The marker keeps the record identifier, owner, resource, version and clock without the predicate or saved name. Older backup copies follow their own retention policy. Exact recovery and the browser approval workflow remain open.
+
 [Checkpoint128](128-retention-wal-recovery.md) verifies PostgreSQL recovery through source expiry
 approved after a base backup. A separately retained WAL archive recovers
 the exact named target while the original database is unavailable.

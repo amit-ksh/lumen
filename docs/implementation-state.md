@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint144 - Heartbeat diagnostic local promotion
+## Current checkpoint145 - Owner-scoped saved-filter retention API
+
+[Checkpoint145](145-saved-filter-retention.md) adds schema0026 in the isolated retention branch. Owners can configure a disabled-by-default period and approve bounded deletion of their own accessible filters. Exact retries return the original receipt. Recovery verification refuses an unverified saved-filter approval. The shared developer app remains on schema0025.
+
+Next MG-066: verify saved-filter erasure across direct recovery and portable version 5. Then add the owner UI, rehearse schema0026 cutover and verify the disabled policy on the shared developer app. Preserve the other entity classes and open MG-067/103 managed recovery and release gates.
+
+## Prior checkpoint144 - Heartbeat diagnostic local promotion
 
 [Checkpoint144](144-heartbeat-diagnostic-local-promotion.md) promotes schema0025 with heartbeat diagnostic retention disabled. Its verified encrypted backup restored 56 historical tables, 561 rows and 204 indexes. All 13 developer readiness checks and live desktop/mobile role, focus, icon and accessibility checks passed. Zero retention mutations were sent. The post-browser version 4 verification passed, and the worker runs the new rate-bucket expiry path. The E2E guide now reflects the live version.
 

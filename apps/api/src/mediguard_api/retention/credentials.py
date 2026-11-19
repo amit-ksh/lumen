@@ -36,7 +36,7 @@ def preview(context: AuthContext) -> SessionRetentionPreview:
     cutoff = None
     count = 0
     if policy is not None and policy.revoked_credential_days is not None:
-        _, cutoff = clock_and_cutoff(context, policy, policy.revoked_credential_days)
+        _, cutoff = clock_and_cutoff(context, policy.approved_at, policy.revoked_credential_days)
         count = len(session.scalars(eligible_ids(scope.tenant_id, cutoff, BATCH_SIZE + 1)).all())
     return SessionRetentionPreview(
         tenant_id=scope.tenant_id,
@@ -76,7 +76,7 @@ def run(
     days = policy.revoked_credential_days
     if days is None:
         raise ApiError(409, "retention_disabled", "Sensor credential retention is disabled")
-    now, cutoff = clock_and_cutoff(context, policy, days)
+    now, cutoff = clock_and_cutoff(context, policy.approved_at, days)
 
     identifiers = session.scalars(
         eligible_ids(scope.tenant_id, cutoff, BATCH_SIZE).with_for_update()

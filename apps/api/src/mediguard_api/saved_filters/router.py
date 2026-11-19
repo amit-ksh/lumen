@@ -8,7 +8,8 @@ from mediguard_api.auth.dependencies import AuthContext, Authenticated, investig
 from mediguard_api.auth.rate_limits import consume_budgets
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.errors import ApiError
-from mediguard_api.saved_filters import service
+from mediguard_api.retention.schemas import SessionRetentionRequest
+from mediguard_api.saved_filters import retention, service
 from mediguard_api.saved_filters.schemas import (
     SavedFilterCreate,
     SavedFilterDelete,
@@ -16,6 +17,10 @@ from mediguard_api.saved_filters.schemas import (
     SavedFilterList,
     SavedFilterPatch,
     SavedFilterQuery,
+    SavedFilterRetentionPolicyPatch,
+    SavedFilterRetentionPolicyView,
+    SavedFilterRetentionPreview,
+    SavedFilterRetentionRunView,
     SavedFilterView,
 )
 from mediguard_api.workspace.router import no_query
@@ -48,6 +53,61 @@ def saved_filters(
         raise ApiError(422, "invalid_request", "Request could not be validated")
     investigation_read_budget(request, context)
     return service.page(context, query.resource)
+
+
+@router.get("/retention")
+def saved_filter_retention_policy(
+    context: Authenticated,
+    request: Request,
+) -> SavedFilterRetentionPolicyView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return retention.policy_view(context, retention.current_policy(context))
+
+
+@router.patch("/retention")
+def update_saved_filter_retention_policy(
+    payload: SavedFilterRetentionPolicyPatch,
+    context: Authenticated,
+    request: Request,
+) -> SavedFilterRetentionPolicyView:
+    write_budget(request, context)
+    return retention.update_policy(context, payload, request_id(request))
+
+
+@router.get("/retention/preview")
+def saved_filter_retention_preview(
+    context: Authenticated,
+    request: Request,
+) -> SavedFilterRetentionPreview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return retention.preview(context)
+
+
+@router.post("/retention/runs")
+def start_saved_filter_retention_run(
+    payload: SessionRetentionRequest,
+    context: Authenticated,
+    request: Request,
+) -> SavedFilterRetentionRunView:
+    write_budget(request, context)
+    return SavedFilterRetentionRunView.model_validate(
+        retention.run(context, payload, request_id(request)), from_attributes=True
+    )
+
+
+@router.get("/retention/runs/{run_id}")
+def saved_filter_retention_run(
+    run_id: UUID,
+    context: Authenticated,
+    request: Request,
+) -> SavedFilterRetentionRunView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return SavedFilterRetentionRunView.model_validate(
+        retention.receipt(context, run_id), from_attributes=True
+    )
 
 
 @router.get("/{filter_id}", response_model=SavedFilterView)

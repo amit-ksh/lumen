@@ -11,7 +11,7 @@ from mediguard_api.auth.models import BrowserSession
 from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.errors import ApiError
 from mediguard_api.retention.eligibility import current_policy, server_time
-from mediguard_api.retention.models import RetentionPolicyRevision, SessionRetentionRun
+from mediguard_api.retention.models import SessionRetentionRun
 from mediguard_api.retention.schemas import SessionRetentionPreview, SessionRetentionRequest
 
 BATCH_SIZE = 100
@@ -28,14 +28,20 @@ def eligible_ids(tenant_id: UUID, cutoff: datetime, limit: int) -> Select[UUID]:
     )
 
 
-def clock_and_cutoff(
-    context: AuthContext, policy: RetentionPolicyRevision, days: int
-) -> tuple[datetime, datetime]:
+def retention_now(context: AuthContext, approved_at: datetime | None = None) -> datetime:
     now = server_time(context.runtime.clock())
-    if now < max(server_time(policy.approved_at), server_time(context.identity.record.created_at)):
+    start = server_time(context.identity.record.created_at)
+    if now < start or (approved_at is not None and now < server_time(approved_at)):
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     if now >= server_time(context.identity.record.expires_at):
         raise ApiError(401, "unauthenticated", "Authentication required")
+    return now
+
+
+def clock_and_cutoff(
+    context: AuthContext, approved_at: datetime, days: int
+) -> tuple[datetime, datetime]:
+    now = retention_now(context, approved_at)
     return now, now - timedelta(days=days)
 
 
@@ -46,7 +52,7 @@ def preview(context: AuthContext) -> SessionRetentionPreview:
     cutoff = None
     count = 0
     if policy is not None and policy.expired_session_days is not None:
-        _, cutoff = clock_and_cutoff(context, policy, policy.expired_session_days)
+        _, cutoff = clock_and_cutoff(context, policy.approved_at, policy.expired_session_days)
         count = len(session.scalars(eligible_ids(scope.tenant_id, cutoff, BATCH_SIZE + 1)).all())
     return SessionRetentionPreview(
         tenant_id=scope.tenant_id,
@@ -85,7 +91,7 @@ def run(
     days = policy.expired_session_days
     if days is None:
         raise ApiError(409, "retention_disabled", "Browser session retention is disabled")
-    now, cutoff = clock_and_cutoff(context, policy, days)
+    now, cutoff = clock_and_cutoff(context, policy.approved_at, days)
     removed = session.scalars(
         delete(BrowserSession)
         .where(

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint145](145-saved-filter-retention.md) adds FR-018/NFR-011 evidence for private saved-filter expiry with current role checks, minimal markers and atomic audit. NFR-009 exact recovery remains open for this class.
+
 [Checkpoint144](144-heartbeat-diagnostic-local-promotion.md) adds NFR-009/NFR-011 live cutover, version 4 recovery and default-disabled heartbeat Settings evidence.
 
 [Checkpoint143](143-schema0025-cutover-rehearsal.md) verifies NFR-009/NFR-011 clone restore, data preservation, guarded rollback and replay after erasure.

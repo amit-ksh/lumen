@@ -8,6 +8,7 @@ from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.auth.models import Role
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import CaptureSegment, Device
+from mediguard_api.retention.eligibility import server_time
 from mediguard_api.saved_filters.models import SavedFilter
 from mediguard_api.saved_filters.schemas import (
     Resource,
@@ -27,8 +28,12 @@ def deadline(context: AuthContext) -> None:
     context.session.execute(text("SET LOCAL lock_timeout = '1s'"))
 
 
+def can_filter_events(context: AuthContext) -> bool:
+    return context.identity.user.role in {Role.ADMIN, Role.ANALYST}
+
+
 def allowed(context: AuthContext, resource: str) -> None:
-    if resource == "events" and context.identity.user.role not in {Role.ADMIN, Role.ANALYST}:
+    if resource == "events" and not can_filter_events(context):
         raise ApiError(403, "forbidden", "Analyst role required")
 
 
@@ -147,6 +152,7 @@ def create(context: AuthContext, payload: SavedFilterCreate, request_id: UUID) -
     if count is not None and count >= 50:
         raise ApiError(409, "saved_filter_limit", "Remove a saved filter before saving another")
     parents(context, payload.selection)
+    now = server_time(context.runtime.clock())
     row = SavedFilter(
         id=uuid4(),
         tenant_id=context.identity.scope.tenant_id,
@@ -156,8 +162,8 @@ def create(context: AuthContext, payload: SavedFilterCreate, request_id: UUID) -
         schema_version=1,
         version=1,
         filters=payload.selection.filters.model_dump(mode="json", exclude_none=True),
-        created_at=context.runtime.clock(),
-        updated_at=context.runtime.clock(),
+        created_at=now,
+        updated_at=now,
     )
     context.session.add(row)
     context.session.flush()
@@ -189,9 +195,12 @@ def update(
     if row.version == 2**31 - 1:
         raise ApiError(409, "version_limit", "Saved filter requires version maintenance")
     parents(context, payload.selection)
+    now = server_time(context.runtime.clock())
+    if now < row.updated_at:
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     row.name, row.filters = payload.name, filters
     row.version += 1
-    row.updated_at = context.runtime.clock()
+    row.updated_at = now
     context.session.flush()
     record(context, row, "saved_filter.updated", fields, request_id)
     return projection(row)

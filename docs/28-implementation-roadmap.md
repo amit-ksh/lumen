@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint145](145-saved-filter-retention.md) adds owner-only saved-filter expiry to the isolated API and schema0026. Exact recovery, personal UI and promotion remain open.
+
 [Checkpoint144](144-heartbeat-diagnostic-local-promotion.md) promotes schema0025 and verifies the disabled heartbeat Settings and version 4 audit coverage on the developer app.
 
 [Checkpoint143](143-schema0025-cutover-rehearsal.md) verifies exact schema0024 restore, schema0025 upgrade and heartbeat approval rollback boundaries.
