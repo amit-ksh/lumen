@@ -32,6 +32,7 @@ export function ConfigurationDialog({
   close,
   reconcile,
   children,
+  eyebrow = "Administrator configuration",
   description = "Synthetic lab metadata only. Scope documentation and static approvals do not establish capture coverage or hardware identity.",
 }: {
   title: string;
@@ -39,6 +40,7 @@ export function ConfigurationDialog({
   reconcile: () => void;
   children: ReactNode;
   description?: string;
+  eyebrow?: string;
 }) {
   const element = useRef<HTMLDialogElement>(null);
   const locked = useRef(false),
@@ -82,7 +84,7 @@ export function ConfigurationDialog({
         gate.leave();
       }}
     >
-      <p className="eyebrow">Administrator configuration</p>
+      <p className="eyebrow">{eyebrow}</p>
       <h2 id={heading}>{title}</h2>
       <p>{description}</p>
       <ConfigurationContext.Provider value={gate}>

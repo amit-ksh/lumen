@@ -12,6 +12,7 @@ import { Bookmark01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { ApiFailure } from "../lib/api/client.ts";
 import { ConfigurationValidation } from "./configuration-values.ts";
 import { useSession } from "./session-provider";
+import { SavedFilterRetention } from "./saved-filter-retention";
 import { ErrorPanel, Icon, Loading } from "./ui";
 import {
   checkedSavedPage,
@@ -115,6 +116,7 @@ export function SavedFilters({
         <Icon icon={RefreshIcon} />
         Refresh saved filters
       </button>
+      <SavedFilterRetention />
       <p className="small" role="status" tabIndex={-1} ref={status}>
         {notice}
       </p>

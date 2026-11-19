@@ -15,6 +15,12 @@ import {
   savedSelection,
   type SavedFilter,
 } from "../../apps/web/src/components/saved-filter-intent.ts";
+import {
+  readPersonalRetention,
+  sendPersonalApproval,
+  type PersonalApproval,
+  type PersonalReceipt,
+} from "../../apps/web/src/components/saved-filter-retention-intent.ts";
 import { id } from "./fixtures.mts";
 const actor = { id: "385ee757-3205-499e-aac3-01ddaf4d5f0b", tenant_id: id };
 const filterId = "1a065ab3-65df-441e-9838-262e3e453095";
@@ -414,4 +420,96 @@ test("a true change at the maximum version cannot issue a write", async () => {
     ConfigurationValidation,
   );
   assert.deepEqual(h.calls, [detail]);
+});
+
+const approval: PersonalApproval = {
+  id: filterId,
+  tenant_id: actor.tenant_id,
+  owner_id: actor.id,
+  policy_version: 1,
+  retention_days: 1,
+  includes_events: true,
+  cutoff: "2026-11-14T00:00:00.123456Z",
+  eligible: 2,
+};
+const receipt: PersonalReceipt = {
+  id: approval.id,
+  tenant_id: approval.tenant_id,
+  owner_id: approval.owner_id,
+  policy_version: approval.policy_version,
+  retention_days: approval.retention_days,
+  includes_events: approval.includes_events,
+  cutoff_at: approval.cutoff,
+  executed_at: "2026-11-15T00:00:00.123456Z",
+  filters_removed: 2,
+};
+
+test("a personal retention read rejects a mismatched owner or policy revision", async () => {
+  for (const changed of [{ owner_id: id }, { policy_version: 2 }]) {
+    const api = harness(async (op) =>
+      op.endsWith("_preview_get")
+        ? {
+            tenant_id: actor.tenant_id,
+            owner_id: actor.id,
+            policy_version: 1,
+            cutoff_at: approval.cutoff,
+            eligible_in_next_batch: 2,
+            more_eligible: false,
+            ...changed,
+          }
+        : {
+            tenant_id: actor.tenant_id,
+            owner_id: actor.id,
+            version: 1,
+            retention_days: 1,
+            approved_at: "2026-11-14T12:00:00Z",
+          },
+    );
+    await assert.rejects(
+      readPersonalRetention(api.session, api.session.getSnapshot()),
+      uncertain,
+    );
+    assert.equal(api.calls.length, 2);
+  }
+});
+
+test("an approval captured before an authority change issues no mutation", async () => {
+  const api = harness(async () => receipt);
+  const captured = api.session.getSnapshot();
+  api.role("viewer");
+  await assert.rejects(
+    sendPersonalApproval(api.session, captured, approval),
+    (error: unknown) =>
+      error instanceof ApiFailure && error.outcome === "not_sent",
+  );
+  assert.equal(api.calls.length, 0);
+});
+
+test("a cleanup receipt must match the approved owner, period, role and microsecond cutoff", async () => {
+  for (const changed of [
+    { owner_id: id },
+    { policy_version: 2 },
+    { retention_days: 2 },
+    { includes_events: false },
+    {
+      cutoff_at: "2026-11-14T00:00:00.123455Z",
+      executed_at: "2026-11-15T00:00:00.123455Z",
+    },
+  ]) {
+    const api = harness(async () => ({ ...receipt, ...changed }));
+    await assert.rejects(
+      sendPersonalApproval(api.session, api.session.getSnapshot(), approval),
+      uncertain,
+    );
+    assert.equal(api.calls.length, 1);
+  }
+  const valid = harness(async () => receipt);
+  assert.deepEqual(
+    await sendPersonalApproval(
+      valid.session,
+      valid.session.getSnapshot(),
+      approval,
+    ),
+    receipt,
+  );
 });

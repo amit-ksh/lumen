@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint147](147-saved-filter-retention-ui.md) adds explicit personal consent, scoped response checks and same-reference reconciliation to R-006/007/014/024/026/027/028 controls. Browser memory retains the pending reference during navigation for the active account. Owners can look up a reference after reload. Developer cutover and managed backup custody remain open.
+
 [Checkpoint146](146-saved-filter-recovery.md) extends R-006/007/014/024/026/027/028 recovery controls with owner-scoped audit binding, exact marker membership and absence checks. Reference authenticity and separate off-host custody still govern backup recovery. The shared developer app remains on schema0025 pending owner UI and cutover.
 
 [Checkpoint145](145-saved-filter-retention.md) adds owner-bound scope, cutoff and transactional approval to R-006/014/024/026/027/028 controls for saved filters. The marker keeps the record identifier, owner, resource, version and clock without the predicate or saved name. Older backup copies follow their own retention policy. Exact recovery and the browser approval workflow remain open.

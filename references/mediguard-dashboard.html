@@ -1734,7 +1734,8 @@
             <p class="sub">
               The live workspace saves, applies, replaces and deletes your
               private event, alert and incident filters. Time bounds stay fixed.
-              This static preview does not read or write preferences.
+              Expiry starts disabled. Each cleanup batch needs separate
+              approval. This static preview does not read or write preferences.
             </p>
             <div class="tools">
               <label
@@ -1743,6 +1744,7 @@
                 </select></label
               ><button class="btn" disabled>Apply saved filter</button
               ><button class="btn" disabled>Save as new filter</button>
+              <button class="btn" disabled>Saved filter retention</button>
             </div>
           </aside>
           <div class="empty" id="alerts-empty" hidden>

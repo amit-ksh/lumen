@@ -304,6 +304,8 @@ apps/web/src/components/retention-intent.ts
 apps/web/src/components/retention-query.ts
 apps/web/src/components/retention-settings.tsx
 apps/web/src/components/saved-filter-intent.ts
+apps/web/src/components/saved-filter-retention-intent.ts
+apps/web/src/components/saved-filter-retention.tsx
 apps/web/src/components/saved-filters.tsx
 apps/web/src/components/segment-editor.tsx
 apps/web/src/components/sensor-editor.tsx
@@ -414,6 +416,7 @@ docs/143-schema0025-cutover-rehearsal.md
 docs/144-heartbeat-diagnostic-local-promotion.md
 docs/145-saved-filter-retention.md
 docs/146-saved-filter-recovery.md
+docs/147-saved-filter-retention-ui.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -703,6 +706,7 @@ tests/app/fixture.ts
 tests/app/identity.spec.ts
 tests/app/inventory.spec.ts
 tests/app/retention.spec.ts
+tests/app/saved-filter-retention.spec.ts
 tests/app/saved-filters.spec.ts
 tests/app/sensors.spec.ts
 tests/app/session-visibility.spec.ts

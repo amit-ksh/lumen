@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint147](147-saved-filter-retention-ui.md) adds NFR-011 browser evidence for personal saved-filter policy and consent, owner-bound receipt reconciliation and same-reference retry.
+
 [Checkpoint146](146-saved-filter-recovery.md) adds NFR-009/NFR-011 evidence for exact private saved-filter erasure receipt and marker coverage, including rejection of a resurrected filter.
 
 [Checkpoint145](145-saved-filter-retention.md) adds FR-018/NFR-011 evidence for private saved-filter expiry with current role checks, minimal markers and atomic audit. NFR-009 exact recovery remains open for this class.

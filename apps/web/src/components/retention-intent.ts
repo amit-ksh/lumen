@@ -353,7 +353,7 @@ export function checkedBatchPreview(value: BatchPreview, tenant: string) {
   return value;
 }
 
-function micros(value: string) {
+export function micros(value: string) {
   const milliseconds = Date.parse(value);
   if (!Number.isFinite(milliseconds)) invalid();
   const fraction = /\.(\d{1,6})(?:Z|[+-]\d\d:\d\d)$/.exec(value)?.[1] ?? "";

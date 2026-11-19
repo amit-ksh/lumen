@@ -1168,6 +1168,35 @@ p {
   flex-shrink: 0;
   color: var(--green);
 }
+.personal-filter-retention {
+  border-top: 1px solid var(--line);
+  margin-top: 16px;
+  padding-top: 16px;
+}
+.personal-filter-retention .saved-filter-heading p {
+  margin-bottom: 0;
+}
+
+.personal-filter-retention > .dialog-actions,
+.personal-filter-retention > div > .dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .saved-filter-approval .record-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 16px;
+    margin: 14px 0;
+  }
+  .saved-filter-approval .record-facts > div:has(.reference-value, time) {
+    grid-column: 1 / -1;
+  }
+  .saved-filter-approval .dialog-actions {
+    margin-top: 16px;
+  }
+}
+
 .saved-filter-choice {
   display: flex;
   align-items: end;

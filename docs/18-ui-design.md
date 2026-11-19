@@ -61,6 +61,13 @@ replies. Persistent result announcements retain keyboard focus. The active HTML
 contains a disabled preview; complete actual acceptance belongs in checkpoint98
 and the state ledger. Safe richer notes and all retained features remain.
 
+The personal retention controls live beside Saved filters. An owner can review
+a period, preview the next batch and separately approve removal. The dialog
+shows age, role scope, cutoff, count and a receipt reference. Loss of an approval
+response keeps the same reference in the active account's browser memory.
+Navigation preserves it. A reload uses typed receipt lookup. Viewer access stays
+limited to Alerts and Incidents. [Checkpoint147](147-saved-filter-retention-ui.md)
+
 ## Accessibility and content
 
 The actual analyst workspace is implemented and verified incrementally in

@@ -19,6 +19,7 @@ from mediguard_api.demo.bundle import TENANT_ID, TENANT_SLUG, SeedBundle
 from mediguard_api.detection.__main__ import run_batch
 from mediguard_api.retention import purge
 from mediguard_api.retention.models import RetentionRun
+from mediguard_api.saved_filters.models import SavedFilter
 from mediguard_api.sensors.models import SensorCredential
 from mediguard_api.tenancy.repository import TenantScope
 from mediguard_contracts.fixture_catalog import MAX_FIXTURE_BYTES, reviewed_input
@@ -151,22 +152,51 @@ def prepare(
     authorities: dict[str, BrowserAuthority] = {}
     with transaction(engine) as session:
         for project in ("desktop", "mobile"):
-            authority = BrowserAuthority(
-                username="e2e-authority-" + project,
-                password=SecretStr(secrets.token_urlsafe(32)),
-            )
-            provision_user(
-                session,
-                TenantScope(TENANT_ID),
-                actor=AuditActor(actor_type="system"),
-                user_id=uuid4(),
-                username=authority.username,
-                display_name="Fictional browser setup " + project,
-                password_hash=runtime.passwords.hash(authority.password.get_secret_value()),
-                role=Role.ADMIN,
-                request_id=uuid4(),
-            )
-            authorities[project] = authority
+            accounts = [(project, Role.ADMIN)]
+            if retention:
+                accounts += [
+                    (project + "-owner", Role.VIEWER),
+                    (project + "-receipt", Role.ANALYST),
+                ]
+            for key, role in accounts:
+                authority = BrowserAuthority(
+                    username="e2e-authority-" + key,
+                    password=SecretStr(secrets.token_urlsafe(32)),
+                )
+                user_id = uuid4()
+                provision_user(
+                    session,
+                    TenantScope(TENANT_ID),
+                    actor=AuditActor(actor_type="system"),
+                    user_id=user_id,
+                    username=authority.username,
+                    display_name="Fictional browser setup " + key,
+                    password_hash=runtime.passwords.hash(authority.password.get_secret_value()),
+                    role=role,
+                    request_id=uuid4(),
+                )
+                authorities[key] = authority
+                if role != Role.ADMIN:
+                    now = runtime.clock()
+                    for filter_name, filter_resource, saved_at in (
+                        ("Fictional old alert filter", "alerts", now),
+                        ("Fictional old incident filter", "incidents", now),
+                        ("Fictional recent alert filter", "alerts", now + timedelta(days=3)),
+                    ):
+                        session.add(
+                            SavedFilter(
+                                id=uuid4(),
+                                tenant_id=TENANT_ID,
+                                owner_id=user_id,
+                                name=filter_name,
+                                resource=filter_resource,
+                                filters={},
+                                schema_version=1,
+                                version=1,
+                                created_at=saved_at,
+                                updated_at=saved_at,
+                            )
+                        )
     return ScenarioPreparation(
         events, replayed, completions, result.actions, authorities, tuple(retention_sources)
     )
@@ -239,7 +269,11 @@ def prepare_retention(
         with transaction(engine) as session:
             viewer = session.scalar(
                 select(User)
-                .where(User.tenant_id == scope.tenant_id, User.role == Role.VIEWER)
+                .where(
+                    User.tenant_id == scope.tenant_id,
+                    User.role == Role.VIEWER,
+                    User.username == "viewer",
+                )
                 .order_by(User.id)
                 .limit(1)
             )

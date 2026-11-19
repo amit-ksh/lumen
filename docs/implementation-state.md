@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint146 - Exact saved-filter erasure recovery
+## Current checkpoint147 - Personal saved-filter retention controls
+
+[Checkpoint147](147-saved-filter-retention-ui.md) adds the owner workflow beside Saved filters in Alerts, Incidents and Network events. It keeps policy changes separate from approval and reconciles uncertain cleanup through its original reference. The shared developer app remains on schema0025.
+
+For MG-066, rehearse schema0026 upgrade and rollback against a protected clone. Then promote it with the personal period disabled and verify live browser and recovery evidence. The rest of MG-066, managed recovery under MG-067/103 and broader release gates remain open.
+
+## Prior checkpoint146 - Exact saved-filter erasure recovery
 
 [Checkpoint146](146-saved-filter-recovery.md) verifies saved-filter expiry receipts and exact marker membership through direct comparison and portable version 5 on isolated schema0026. It checks tenant and owner scope, audit and policy binding, cutoff, approval-time resource allowance and continued absence of erased rows. The shared developer app remains on schema0025.
 

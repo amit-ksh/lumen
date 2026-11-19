@@ -228,6 +228,11 @@ Earlier portable versions require a complete matching audit and zero saved-filte
 expiry receipts.
 [Checkpoint145](../145-saved-filter-retention.md) · [Checkpoint146](../146-saved-filter-recovery.md)
 
+The private browser panel reviews an owner- and version-bound preview and
+requires consent for each batch. It checks uncertain approvals by their original
+reference. A recorded receipt keeps its owner scope after a policy change.
+[Checkpoint147](../147-saved-filter-retention-ui.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
