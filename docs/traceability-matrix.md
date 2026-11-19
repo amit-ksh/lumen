@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint149](149-saved-filter-retention-local-promotion.md) adds NFR-009/NFR-011 evidence for exact developer cutover, default-disabled owner scope, live role and accessibility checks and version 5 recovery.
+
 [Checkpoint148](148-schema0026-cutover-rehearsal.md) adds NFR-009/NFR-011 proof of exact clone restore and early rollback, preserved tenant policy and an owner-bound approval after upgrade.
 
 [Checkpoint147](147-saved-filter-retention-ui.md) adds NFR-011 browser evidence for personal saved-filter policy and consent, owner-bound receipt reconciliation and same-reference retry.

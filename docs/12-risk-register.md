@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint149](149-saved-filter-retention-local-promotion.md) verifies the protected developer migration, exact restored rows and disabled personal policy on schema0026. Actual role inspection and version 5 audit coverage passed. Independent off-host custody, remaining entity lifecycle controls and release assurance stay open.
+
 [Checkpoint148](148-schema0026-cutover-rehearsal.md) verifies protected local restore and additive cutover for saved-filter retention. Historical data and the tenant retention policy survived. The verified pre-approval rollback and the post-approval downgrade guard remain part of the cutover. Shared promotion and managed recovery remain open.
 
 [Checkpoint147](147-saved-filter-retention-ui.md) adds explicit personal consent, scoped response checks and same-reference reconciliation to R-006/007/014/024/026/027/028 controls. Browser memory retains the pending reference during navigation for the active account. Owners can look up a reference after reload. Developer cutover and managed backup custody remain open.

@@ -198,7 +198,7 @@ with a trusted version 4 record while application writers are offline.
 
 ## Erased private saved filters
 
-The isolated schema0026 checker captures version 5. Match the verifier to the
+The developer schema0026 checker captures version 5. [Local promotion](149-saved-filter-retention-local-promotion.md) Match the verifier to the
 restored schema. Version 5 compares owner-scoped receipts, policy and audit,
 marker membership and absence of the erased records. The CLI adds
 `saved_filter_receipt_count` and `saved_filter_erasure_count`. Versions 1 through

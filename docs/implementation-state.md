@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint148 - Schema0026 cutover rehearsal
+## Current checkpoint149 - Saved-filter local promotion
+
+[Checkpoint149](149-saved-filter-retention-local-promotion.md) advances the developer app to schema0026. Protected restore and migration preserved 57 historical tables, 566 rows and 207 indexes. All 13 readiness checks passed. Three roles on desktop and mobile saw their own disabled policy, and version 5 recovery verified zero owner revisions, receipts and markers after the browser checks.
+
+For MG-066, verify the investigation graph and define explicit closure and hold eligibility before removal. Keep the remaining evidence, configuration and audit lifecycles, MG-067/103 managed recovery and broader release acceptance open.
+
+## Prior checkpoint148 - Schema0026 cutover rehearsal
 
 [Checkpoint148](148-schema0026-cutover-rehearsal.md) verifies protected restore of all 57 historical tables, 566 rows and 207 indexes. The additive upgrade, exact early rollback, role-scoped owner approval and version 5 recovery passed. Downgrade refused after policy history. The shared developer app runs schema0025.
 
