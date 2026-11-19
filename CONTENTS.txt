@@ -295,6 +295,7 @@ apps/web/src/components/incident-activity.tsx
 apps/web/src/components/incident-record.tsx
 apps/web/src/components/inventory-detail.tsx
 apps/web/src/components/investigation-common.tsx
+apps/web/src/components/investigation-hold.tsx
 apps/web/src/components/investigations.tsx
 apps/web/src/components/mapping-editor.tsx
 apps/web/src/components/mapping-panel.tsx
@@ -423,6 +424,7 @@ docs/148-schema0026-cutover-rehearsal.md
 docs/149-saved-filter-retention-local-promotion.md
 docs/150-investigation-retention-holds.md
 docs/151-investigation-hold-recovery.md
+docs/152-investigation-hold-ui.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -711,6 +713,7 @@ tests/app/csv.spec.ts
 tests/app/fixture.ts
 tests/app/identity.spec.ts
 tests/app/inventory.spec.ts
+tests/app/investigation-holds.spec.ts
 tests/app/retention.spec.ts
 tests/app/saved-filter-retention.spec.ts
 tests/app/saved-filters.spec.ts

@@ -41,6 +41,14 @@ current-authority/unknown-outcome fences, normalized4,000-character bounds,
 keyboard result focus and desktop/mobile Axe/overflow evidence. Skip raw HTML,
 active URLs and media fetching; do not turn annotations into clinical guidance.
 
+Administrators review the retention hold beneath the current investigation
+state. Keep the hold revision, resolution time, age basis and latest decision
+distinct. An approval names the investigation, both expected versions and the
+operation reference. A lost response requires an exact receipt read before new
+approval. An explicit retry uses the original reference and reviewed versions.
+The light panel uses a 36 px Hugeicon and the shared keyboard approval dialog.
+[Checkpoint152](152-investigation-hold-ui.md)
+
 ## Sensor/visibility UX
 
 States: Healthy (recent sensor heartbeat), Stale, Unavailable, Unknown. “Healthy” refers only to sensor process heartbeat, not full capture coverage or device safety. Show capture point/scope.

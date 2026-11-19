@@ -40,6 +40,12 @@
 .case-actions .button {
   white-space: normal;
 }
+.investigation-hold .saved-filter-choice {
+  margin-bottom: 0;
+}
+.investigation-hold .saved-filter-choice > label {
+  margin: 0;
+}
 .record-badges .pill {
   font-size: 12px;
 }
@@ -243,6 +249,14 @@
   .record-facts {
     grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  .investigation-hold .record-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 16px;
+  }
+  .investigation-hold .record-facts > div:has(.reference-value),
+  .hold-approval .record-facts > div:first-child {
+    grid-column: 1 / -1;
   }
   .workflow-dialog .picker-panel {
     padding: 14px;

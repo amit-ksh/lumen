@@ -30,6 +30,18 @@ test("light prototype supports evidence, safe notes, filters and uncertainty sta
   await page.getByRole("button", { name: "Retry preview" }).click();
   await expect(page.getByLabel("Preview state")).toHaveValue("normal");
   await page.getByRole("button", { name: "Incidents", exact: true }).click();
+  const hold = page.getByRole("region", {
+    name: "Investigation retention hold preview",
+  });
+  await expect(hold.getByText("Hold active", { exact: true })).toBeVisible();
+  await expect(
+    hold.getByRole("button", { name: "Review release hold", exact: true }),
+  ).toBeDisabled();
+  await expect(hold.locator("svg").first()).toHaveCSS("width", "36px");
+  expect(
+    (await new AxeBuilder({ page }).include("#view-incidents").analyze())
+      .violations,
+  ).toEqual([]);
   await page
     .getByLabel("Investigation note / resolution reason")
     .fill("<img src=x onerror=alert(1)> Reviewed fictional evidence.");

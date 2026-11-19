@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint151 - Exact investigation hold recovery
+## Current checkpoint152 - Administrator investigation hold review
+
+[Checkpoint152](152-investigation-hold-ui.md) connects the administrator workflow to the typed hold and receipt endpoints on isolated schema0027. It shows the closure and age clocks separately, requires current versions and explicit consent, and reconciles uncertain delivery by the original reference. The shared developer app runs schema0026.
+
+For MG-066, rehearse a protected schema0027 cutover on an owned restore before developer promotion. The separate investigation expiry policy and evidence graph, managed recovery under MG-067/103 and broader release acceptance remain open.
+
+## Prior checkpoint151 - Exact investigation hold recovery
 
 [Checkpoint151](151-investigation-hold-recovery.md) adds exact direct and portable version 6 recovery for investigation holds on isolated schema0027. It checks each typed case revision, audit actor, decision sequence and retained review version. The shared developer app runs schema0026.
 

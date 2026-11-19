@@ -379,6 +379,15 @@
         align-items: center;
         gap: 10px;
       }
+      .hold-preview-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .hold-preview-heading .icon {
+        width: 36px;
+        height: 36px;
+      }
       .panelhead .heading .icon {
         width: 25px;
         height: 25px;
@@ -1827,6 +1836,30 @@
               </p>
             </section>
           </div>
+          <section
+            class="panel"
+            aria-label="Investigation retention hold preview"
+            style="margin-top: 24px"
+          >
+            <div class="panelhead">
+              <h2 class="hold-preview-heading">
+                <span data-icon="Clock01Icon"></span>
+                Investigation retention hold
+              </h2>
+              <span class="badge amber">Hold active</span>
+            </div>
+            <p class="sub">
+              Preserve this investigation until an administrator releases its
+              hold.
+            </p>
+            <p class="small muted">
+              Age basis unavailable while held. Live approval checks the current
+              investigation version and hold revision.
+            </p>
+            <button type="button" class="btn primary" disabled>
+              Review release hold
+            </button>
+          </section>
           <section
             class="panel"
             aria-label="Investigation assistance preview"

@@ -15,6 +15,7 @@ import { WorkflowDialog } from "./workflow-action";
 import type { WorkflowAction } from "./workflow-intent";
 import { HistoryPanel, NotesPanel } from "./incident-activity";
 import { AssistancePanel } from "./assistance-panel";
+import { InvestigationHold } from "./investigation-hold";
 import {
   AlertTable,
   BackButton,
@@ -374,6 +375,14 @@ export function IncidentRecord({
                 </div>
               )}
             </section>
+            {state.user?.role === "admin" && (
+              <InvestigationHold
+                key={item.kind + ":" + item.id}
+                item={item}
+                stale={stale}
+                refreshInvestigation={refresh}
+              />
+            )}
             <div className="detail-grid">
               <section className="panel" aria-labelledby="case-origin-title">
                 <h2 id="case-origin-title">Original investigation basis</h2>

@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint152](152-investigation-hold-ui.md) adds browser consent, concurrent version rejection and original receipt reconciliation for R-006/007/014/024/027/028. Protected deployment and separate investigation expiry remain open.
+
 [Checkpoint151](151-investigation-hold-recovery.md) adds exact hold restore and audit binding for R-006/007/014/024/027/028. The verifier rejects missing decisions and changed values with the same counts. Independent reference custody, administrator review and the separate investigation expiry policy remain open.
 
 [Checkpoint150](150-investigation-retention-holds.md) adds versioned human holds to the R-006/007/014/024/027/028 retention and history controls. A hold or reopened investigation blocks the age clock. Corrupt or incomplete workflow history blocks review. Exact restore of hold decisions, browser consent and separate closure expiry remain open.

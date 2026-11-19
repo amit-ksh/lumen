@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint152](152-investigation-hold-ui.md) adds FR-016/018 and NFR-011 evidence for administrator hold and release review with explicit approval, role scope and exact receipt recovery.
+
 [Checkpoint151](151-investigation-hold-recovery.md) adds NFR-009/NFR-011 evidence for complete hold and release recovery on schema0027, including audit, typed case and reviewed version binding.
 
 [Checkpoint150](150-investigation-retention-holds.md) adds FR-016/018 and NFR-011 evidence for current administrator scope, independent hold state, versioned closure timing and transactional audit. Exact hold recovery remains open under NFR-009.

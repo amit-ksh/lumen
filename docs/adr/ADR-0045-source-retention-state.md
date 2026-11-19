@@ -254,8 +254,13 @@ the typed case, reviewed version, successful audit actor and original operation.
 The verifier requires an uninterrupted alternating sequence, nondecreasing case
 versions and server times, and an exact set of revisions. Versions 1 through 5
 require a complete matching audit and zero hold history. Schema rollback
-continues to refuse any recorded hold history or approval audit. Expose scoped
-administrator review before promotion. [Checkpoint151](../151-investigation-hold-recovery.md)
+continues to refuse any recorded hold history or approval audit. [Checkpoint151](../151-investigation-hold-recovery.md)
+
+Administrator review binds consent to the typed investigation, expected
+investigation version, expected hold revision and operation reference.
+When delivery is uncertain the browser reads the exact receipt. A missing
+receipt and matching versions allow renewed consent to the same operation.
+The protected promotion remains required. [Checkpoint152](../152-investigation-hold-ui.md)
 
 ## Required evidence and limits
 
