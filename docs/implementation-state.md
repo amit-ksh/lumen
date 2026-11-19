@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint154 - Investigation holds on the local developer demo
+## Current checkpoint155 - Closed-investigation period and timing review
+
+[Checkpoint155](155-investigation-expiry-review.md) adds the isolated schema0028 period and typed administrator timing review. The PostgreSQL catalog and worker dependency review define the preservation requirements for actual removal, including automatic network grouping and sensor episode recovery. The developer demo runs schema0027.
+
+For MG-066, add the separately approved retirement and exact durable receipt once the per-kind evidence and replay protections are enforced. The complete administrator workflow, restore acceptance and protected promotion follow. MG-067/103 and broader release gates remain open.
+
+## Prior checkpoint154 - Investigation holds on the local developer demo
 
 [Checkpoint154](154-investigation-hold-local-promotion.md) promotes schema0027 with a verified quiesced backup. It preserves 60 historical tables, 584 rows and 213 indexes. All 13 readiness checks and six browser sessions passed. Live recovery verified the audit and zero hold revisions.
 

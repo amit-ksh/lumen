@@ -267,6 +267,12 @@ export function request_reopen_incident_api_v1_incidents__incident_id__reopen_po
 export function response_reopen_incident_api_v1_incidents__incident_id__reopen_post(
   value: unknown,
 ): boolean;
+export function request_investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get(
+  value: unknown,
+): boolean;
+export function response_investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get(
+  value: unknown,
+): boolean;
 export function request_investigation_hold_api_v1_incidents__incident_id__retention_hold_get(
   value: unknown,
 ): boolean;

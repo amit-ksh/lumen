@@ -5171,6 +5171,124 @@
         "title": "InventoryTotals",
         "type": "object"
       },
+      "InvestigationExpiryReview": {
+        "additionalProperties": false,
+        "properties": {
+          "closed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed At"
+          },
+          "cutoff_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cutoff At"
+          },
+          "hold_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Hold Version",
+            "type": "integer"
+          },
+          "incident_id": {
+            "format": "uuid",
+            "title": "Incident Id",
+            "type": "string"
+          },
+          "investigation_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Investigation Version",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "network",
+              "sensor",
+              "manual"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "retention_age_basis_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Age Basis At"
+          },
+          "retention_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Days"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "timing": {
+            "enum": [
+              "not_resolved",
+              "held",
+              "closure_unverified",
+              "policy_disabled",
+              "age_not_reached",
+              "age_reached"
+            ],
+            "title": "Timing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "kind",
+          "incident_id",
+          "investigation_version",
+          "hold_version",
+          "policy_version",
+          "retention_days",
+          "closed_at",
+          "retention_age_basis_at",
+          "cutoff_at",
+          "timing"
+        ],
+        "title": "InvestigationExpiryReview",
+        "type": "object"
+      },
       "InvestigationHoldReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -7112,6 +7230,19 @@
       "RetentionPolicyPatch": {
         "additionalProperties": false,
         "properties": {
+          "closed_investigation_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Investigation Days"
+          },
           "completed_source_days": {
             "anyOf": [
               {
@@ -7211,6 +7342,19 @@
             ],
             "title": "Approved By"
           },
+          "closed_investigation_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed Investigation Days"
+          },
           "completed_source_days": {
             "anyOf": [
               {
@@ -7294,6 +7438,7 @@
           "expired_session_days",
           "revoked_credential_days",
           "heartbeat_diagnostics_days",
+          "closed_investigation_days",
           "approved_at",
           "approved_by",
           "rationale"
@@ -18214,6 +18359,158 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/incidents/{incident_id}/retention-expiry": {
+      "get": {
+        "operationId": "investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "network",
+                "sensor",
+                "manual"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvestigationExpiryReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Investigation Expiry Review",
+        "tags": [
+          "human investigation workflow"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
           "session": "none"
         }
       }

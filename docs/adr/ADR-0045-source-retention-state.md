@@ -260,7 +260,16 @@ Administrator review binds consent to the typed investigation, expected
 investigation version, expected hold revision and operation reference.
 When delivery is uncertain the browser reads the exact receipt. A missing
 receipt and matching versions allow renewed consent to the same operation.
-The protected promotion remains required. [Checkpoint152](../152-investigation-hold-ui.md)
+Schema0027 promotion passed the protected local cutover. [Checkpoint154](../154-investigation-hold-local-promotion.md)
+
+Schema0028 adds the optional closed-investigation period to the existing
+versioned tenant policy. The timing review binds the current typed case,
+hold and policy to a verified human closure, original receipt and audited
+operation. An active hold or unresolved case excludes the age basis.
+Use UTC server time and a cutoff inclusive at equality. Preserve original
+automatic membership and detector identity through any subsequent expiry
+decision. A timing result precedes a separate, evidence-checked approval
+and durable retirement receipt. [Checkpoint155](../155-investigation-expiry-review.md)
 
 ## Required evidence and limits
 

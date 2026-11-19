@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint155](155-investigation-expiry-review.md) adds FR-016/018 and NFR-011 evidence for typed timing review, the separate immutable policy, and the retained evidence graph.
+
 [Checkpoint154](154-investigation-hold-local-promotion.md) adds local FR-016/018 and NFR-009/011 evidence for protected migration, scoped hold review, and audit continuity.
 
 [Checkpoint153](153-schema0027-cutover-rehearsal.md) adds NFR-009 and NFR-011 evidence for schema0027 preservation, version 6 restore verification and guarded rollback.

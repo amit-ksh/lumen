@@ -24,6 +24,7 @@ POLICY_DURATIONS = (
     "expired_session_days",
     "revoked_credential_days",
     "heartbeat_diagnostics_days",
+    "closed_investigation_days",
 )
 
 
@@ -33,6 +34,7 @@ class RetentionPolicyPatch(RequestContract):
     expired_session_days: RetentionDays | None = None
     revoked_credential_days: RetentionDays | None = None
     heartbeat_diagnostics_days: RetentionDays | None = None
+    closed_investigation_days: RetentionDays | None = None
     rationale: Annotated[Rationale, AfterValidator(no_controls)]
 
     @model_validator(mode="after")
@@ -72,6 +74,7 @@ class RetentionPolicyView(RetentionView):
     expired_session_days: RetentionDays | None
     revoked_credential_days: RetentionDays | None
     heartbeat_diagnostics_days: RetentionDays | None
+    closed_investigation_days: RetentionDays | None
     approved_at: AwareDatetime | None
     approved_by: UUID | None
     rationale: str | None = Field(max_length=500)

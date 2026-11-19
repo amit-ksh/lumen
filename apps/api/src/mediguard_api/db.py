@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0027_investigation_holds"
+MIGRATION_HEAD = "0028_investigation_expiry_policy"
 
 
 class Base(DeclarativeBase):

@@ -11,7 +11,7 @@ from mediguard_api.auth.dependencies import (
     investigation_write_budget,
 )
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
-from mediguard_api.investigations import retention, workflow, workflow_reads
+from mediguard_api.investigations import expiry, retention, workflow, workflow_reads
 from mediguard_api.investigations.router import budget
 from mediguard_api.investigations.schemas import PageQuery
 from mediguard_api.investigations.workflow_schemas import (
@@ -179,6 +179,17 @@ def investigation_hold_receipt(
 ) -> retention.InvestigationHoldReceipt:
     budget(request, context)
     return retention.hold_receipt(context, query.kind, incident_id, operation_id)
+
+
+@router.get("/incidents/{incident_id}/retention-expiry")
+def investigation_expiry_review(
+    incident_id: UUID,
+    context: Administrator,
+    request: Request,
+    query: Annotated[IncidentTypeQuery, Query()],
+) -> expiry.InvestigationExpiryReview:
+    budget(request, context)
+    return expiry.review(context, query.kind, incident_id)
 
 
 @router.get("/investigation-assignees", response_model=AssigneesPage)

@@ -337,6 +337,14 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get:
+    {
+      path: "/api/v1/incidents/{incident_id}/retention-expiry",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   investigation_hold_api_v1_incidents__incident_id__retention_hold_get: {
     path: "/api/v1/incidents/{incident_id}/retention-hold",
     method: "GET",
@@ -965,6 +973,14 @@ export interface Inputs {
       operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["requestBody"]
     >["content"]["application/json"];
   };
+  investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get: {
+    path: NonNullable<
+      operations["investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get"]["parameters"]["path"]
+    >;
+    query: NonNullable<
+      operations["investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get"]["parameters"]["query"]
+    >;
+  };
   investigation_hold_api_v1_incidents__incident_id__retention_hold_get: {
     path: NonNullable<
       operations["investigation_hold_api_v1_incidents__incident_id__retention_hold_get"]["parameters"]["path"]
@@ -1262,6 +1278,7 @@ export interface Outputs {
   incident_notes_api_v1_incidents__incident_id__notes_get: operations["incident_notes_api_v1_incidents__incident_id__notes_get"]["responses"][200]["content"]["application/json"];
   add_note_api_v1_incidents__incident_id__notes_post: operations["add_note_api_v1_incidents__incident_id__notes_post"]["responses"][200]["content"]["application/json"];
   reopen_incident_api_v1_incidents__incident_id__reopen_post: operations["reopen_incident_api_v1_incidents__incident_id__reopen_post"]["responses"][200]["content"]["application/json"];
+  investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get: operations["investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get"]["responses"][200]["content"]["application/json"];
   investigation_hold_api_v1_incidents__incident_id__retention_hold_get: operations["investigation_hold_api_v1_incidents__incident_id__retention_hold_get"]["responses"][200]["content"]["application/json"];
   change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch: operations["change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch"]["responses"][200]["content"]["application/json"];
   investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get: operations["investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get"]["responses"][200]["content"]["application/json"];

@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint155](155-investigation-expiry-review.md) adds the schema0028 closed-investigation period, audited timing review and observed retention graph. Approved expiry and evidence-preserving retirement remain required.
+
 [Checkpoint154](154-investigation-hold-local-promotion.md) promotes schema0027 and verifies live role-scoped hold review and version 6 recovery with zero hold revisions. The separate investigation expiry policy and evidence review continue.
 
 [Checkpoint153](153-schema0027-cutover-rehearsal.md) verifies the protected schema0026 restore, schema0027 migration and rollback boundaries before developer promotion.

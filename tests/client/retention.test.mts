@@ -34,6 +34,7 @@ const policy: Policy = {
   expired_session_days: null,
   revoked_credential_days: null,
   heartbeat_diagnostics_days: null,
+  closed_investigation_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,
@@ -282,6 +283,7 @@ test("session policy updates preserve the other duration and bind acknowledgemen
     ...policy,
     version: 3,
     completed_source_days: 30,
+    closed_investigation_days: 60,
     approved_at: ready,
     approved_by: actor,
     rationale: "Fictional existing policy",
@@ -318,6 +320,17 @@ test("session policy updates preserve the other duration and bind acknowledgemen
       harness({ ...reply, revoked_credential_days: 10 }).session,
       intent,
     ),
+    unconfirmed,
+  );
+  await assert.rejects(
+    sendRetentionIntent(
+      harness({ ...reply, closed_investigation_days: null }).session,
+      intent,
+    ),
+    unconfirmed,
+  );
+  assert.throws(
+    () => checkedPolicy({ ...policy, closed_investigation_days: 60 }, id),
     unconfirmed,
   );
   assert.throws(

@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint155](155-investigation-expiry-review.md) adds the guarded case timing policy and records automatic correlation and episode dependencies for R-006/007/014/024/027/028. These dependencies remain protected during the next retirement increment.
+
 [Checkpoint154](154-investigation-hold-local-promotion.md) verifies protected local schema0027 promotion and live administrator hold review for R-006/007/014/024/027/028. Independent backup custody, separate investigation expiry and broader release assurance remain open.
 
 [Checkpoint153](153-schema0027-cutover-rehearsal.md) adds protected migration, exact early rollback and guarded hold history recovery evidence for R-006/007/014/024/027/028. Developer promotion and independent backup custody remain open.

@@ -98,6 +98,7 @@ export function checkedPolicy(value: Policy, tenant: string): Policy {
         value.expired_session_days !== null ||
         value.revoked_credential_days !== null ||
         value.heartbeat_diagnostics_days !== null ||
+        value.closed_investigation_days !== null ||
         value.approved_by !== null ||
         value.approved_at !== null ||
         value.rationale !== null
@@ -269,6 +270,8 @@ export async function sendRetentionIntent(
         (field) =>
           field !== intent.field && policy[field] !== intent.source[field],
       ) ||
+      policy.closed_investigation_days !==
+        intent.source.closed_investigation_days ||
       policy.rationale !== intent.rationale ||
       policy.approved_by !== actor.id
     )

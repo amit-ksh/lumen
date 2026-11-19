@@ -29,6 +29,7 @@ def policy_view(tenant: UUID, row: RetentionPolicyRevision | None) -> RetentionP
         expired_session_days=None,
         revoked_credential_days=None,
         heartbeat_diagnostics_days=None,
+        closed_investigation_days=None,
         approved_at=None,
         approved_by=None,
         rationale=None,

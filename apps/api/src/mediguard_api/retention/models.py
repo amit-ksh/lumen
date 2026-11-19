@@ -54,6 +54,10 @@ class RetentionPolicyRevision(Base):
             "heartbeat_diagnostics_days IS NULL OR heartbeat_diagnostics_days BETWEEN 1 AND 3650",
             name="heartbeat_duration",
         ),
+        CheckConstraint(
+            "closed_investigation_days IS NULL OR closed_investigation_days BETWEEN 1 AND 3650",
+            name="investigation_duration",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "approved_by"],
             ["users.tenant_id", "users.id"],
@@ -79,6 +83,7 @@ class RetentionPolicyRevision(Base):
     expired_session_days: Mapped[int | None] = mapped_column(Integer)
     revoked_credential_days: Mapped[int | None] = mapped_column(Integer)
     heartbeat_diagnostics_days: Mapped[int | None] = mapped_column(Integer)
+    closed_investigation_days: Mapped[int | None] = mapped_column(Integer)
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

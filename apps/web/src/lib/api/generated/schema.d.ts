@@ -656,6 +656,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/incidents/{incident_id}/retention-expiry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Investigation Expiry Review */
+    get: operations["investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/incidents/{incident_id}/retention-hold": {
     parameters: {
       query?: never;
@@ -3561,6 +3578,49 @@ export interface components {
       /** Registered */
       registered: string;
     };
+    /** InvestigationExpiryReview */
+    InvestigationExpiryReview: {
+      /** Closed At */
+      closed_at: string | null;
+      /** Cutoff At */
+      cutoff_at: string | null;
+      /** Hold Version */
+      hold_version: number;
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /** Investigation Version */
+      investigation_version: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "network" | "sensor" | "manual";
+      /** Policy Version */
+      policy_version: number;
+      /** Retention Age Basis At */
+      retention_age_basis_at: string | null;
+      /** Retention Days */
+      retention_days: number | null;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Timing
+       * @enum {string}
+       */
+      timing:
+        | "not_resolved"
+        | "held"
+        | "closure_unverified"
+        | "policy_disabled"
+        | "age_not_reached"
+        | "age_reached";
+    };
     /** InvestigationHoldReceipt */
     InvestigationHoldReceipt: {
       /**
@@ -4461,6 +4521,8 @@ export interface components {
     };
     /** RetentionPolicyPatch */
     RetentionPolicyPatch: {
+      /** Closed Investigation Days */
+      closed_investigation_days?: number | null;
       /** Completed Source Days */
       completed_source_days?: number | null;
       /** Expired Session Days */
@@ -4480,6 +4542,8 @@ export interface components {
       approved_at: string | null;
       /** Approved By */
       approved_by: string | null;
+      /** Closed Investigation Days */
+      closed_investigation_days: number | null;
       /** Completed Source Days */
       completed_source_days: number | null;
       /** Expired Session Days */
@@ -11240,6 +11304,120 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReceiptView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get: {
+    parameters: {
+      query: {
+        kind: "network" | "sensor" | "manual";
+      };
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvestigationExpiryReview"];
         };
       };
       /** @description Bad Request */
