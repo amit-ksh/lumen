@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint142 - Heartbeat diagnostic retention Settings
+## Current checkpoint143 - Schema0025 cutover rehearsal
+
+[Checkpoint143](143-schema0025-cutover-rehearsal.md) restored all 56 tables, 561 rows and 204 indexes exactly. The additive upgrade and pre-approval rollback passed. The clone preserved current diagnostics, exact replay and the audit after an approved erasure, and refused downgrade after approval. The shared developer app stays on schema0024.
+
+Next MG-066: coordinated promotion with the heartbeat retention period disabled and post-start browser and audit checks. Other entity classes, MG-067/103 managed recovery and broader release gates remain open.
+
+## Prior checkpoint142 - Heartbeat diagnostic retention Settings
 
 [Checkpoint142](142-heartbeat-diagnostic-settings.md) exposes the period, eligibility, explicit batch approval and durable receipt in administrator Settings. All 34 desktop/mobile app cases, four prototype checks, 344 client cases, 18 native cases and the pinned web build passed. The shared developer app stays on schema0024 pending coordinated promotion.
 

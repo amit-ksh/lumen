@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint143](143-schema0025-cutover-rehearsal.md) verifies exact schema0024 restore, schema0025 upgrade and heartbeat approval rollback boundaries.
+
 [Checkpoint142](142-heartbeat-diagnostic-settings.md) adds the administrator heartbeat retention policy, explicit approval and durable receipt lookup. Coordinated schema0025 promotion is next.
 
 [Checkpoint141](141-heartbeat-diagnostic-recovery.md) adds exact heartbeat erasure verification to direct recovery and version 4 portable records. Settings and local promotion remain pending.

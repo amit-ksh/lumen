@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint143](143-schema0025-cutover-rehearsal.md) verifies NFR-009/NFR-011 clone restore, data preservation, guarded rollback and replay after erasure.
+
 [Checkpoint142](142-heartbeat-diagnostic-settings.md) adds NFR-011 Settings evidence for heartbeat policy, separate bounded approval, same-reference reconciliation and durable receipt lookup.
 
 [Checkpoint141](141-heartbeat-diagnostic-recovery.md) adds NFR-009/NFR-011 evidence for exact heartbeat erasure approvals and marker membership, with FR-003 replay and SYS-001 history preserved through an offline-reference WAL restore.

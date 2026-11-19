@@ -20,4 +20,4 @@ The heartbeat panel reuses the existing administrator policy, consent and reconc
 
 ## Next
 
-MG-066 rehearse the schema0025 migration against an exactly restored local backup and promote with the heartbeat policy disabled. The shared developer app stays on schema0024 until that cutover. Other lifecycle classes and MG-067/103 managed off-host recovery remain open.
+[Checkpoint143](143-schema0025-cutover-rehearsal.md) verified the schema0025 migration against an exact backup restore. MG-066 continues with coordinated promotion and the heartbeat policy disabled. The shared developer app stays on schema0024 until that cutover. Other lifecycle classes and MG-067/103 managed off-host recovery remain open.

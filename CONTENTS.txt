@@ -408,6 +408,7 @@ docs/139-auth-rate-bucket-retention.md
 docs/140-heartbeat-diagnostic-retention.md
 docs/141-heartbeat-diagnostic-recovery.md
 docs/142-heartbeat-diagnostic-settings.md
+docs/143-schema0025-cutover-rehearsal.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
