@@ -168,7 +168,9 @@ def run() -> int:
             scenario = prepare_scenarios(app, engine, bundle, retention=retention)
         finally:
             app.state.auth.clock = clock
-        retention_cases = prepare_retention(app, engine, bundle, scenario) if retention else {}
+        retention_cases = (
+            prepare_retention(app, engine, bundle, scenario, lab_time) if retention else {}
+        )
 
         write_private_once(
             credentials,

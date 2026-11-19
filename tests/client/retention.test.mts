@@ -366,6 +366,20 @@ test("session cleanup uses one reference and rejects inconsistent receipts and p
     sendBatchCleanup(harness(reply).session, credentialIntent),
     unconfirmed,
   );
+  const heartbeatReply = { ...facts, diagnostics_erased: sessions_removed };
+  const heartbeatIntent = { ...intent, kind: "heartbeat" } as const;
+  assert.deepEqual(
+    await sendBatchCleanup(harness(heartbeatReply).session, heartbeatIntent),
+    heartbeatReply,
+  );
+  await assert.rejects(
+    sendBatchCleanup(harness(credentialReply).session, heartbeatIntent),
+    unconfirmed,
+  );
+  await assert.rejects(
+    sendBatchCleanup(harness(heartbeatReply).session, intent),
+    unconfirmed,
+  );
   const accepted = harness(reply);
   assert.deepEqual(await sendBatchCleanup(accepted.session, intent), reply);
   assert.deepEqual(accepted.calls, [

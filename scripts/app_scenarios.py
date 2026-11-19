@@ -3,7 +3,7 @@
 import re
 import secrets
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from importlib.resources import files
 from typing import cast
 from uuid import UUID, uuid4
@@ -173,7 +173,11 @@ def prepare(
 
 
 def prepare_retention(
-    app: FastAPI, engine: Engine, bundle: SeedBundle, scenario: ScenarioPreparation
+    app: FastAPI,
+    engine: Engine,
+    bundle: SeedBundle,
+    scenario: ScenarioPreparation,
+    heartbeat_time: datetime,
 ) -> dict[str, dict[str, str]]:
     """Prepare exact failed runs in the already-validated owned browser schema."""
     if len(scenario.retention_sources) != 4:
@@ -185,6 +189,7 @@ def prepare_retention(
         raise ValueError("owned_retention_origin_required")
     cases: dict[str, dict[str, str]] = {}
     with TestClient(app, base_url="http://127.0.0.1") as client:
+        _prepare_heartbeat_history(client, engine, bundle, runtime, heartbeat_time)
         login = client.post(
             "/api/v1/auth/login",
             headers={"Origin": origin},
@@ -280,3 +285,33 @@ def prepare_retention(
                 for _ in range(101)
             )
     return cases
+
+
+def _prepare_heartbeat_history(
+    client: TestClient, engine: Engine, bundle: SeedBundle, runtime: AuthRuntime, start: datetime
+) -> None:
+    # Both browser projects need a batch of eligible receipts in the same synthetic tenant.
+    clock = runtime.clock
+    now = start
+    runtime.clock = lambda: now
+    try:
+        bearer = {"Authorization": "Bearer " + bundle.sensor_token.get_secret_value()}
+        for index in range(103):
+            now = start + timedelta(seconds=10 * index)
+            result = client.post(
+                "/api/v1/sensor/heartbeat",
+                headers=bearer,
+                json={
+                    "heartbeat_id": str(uuid4()),
+                    "forwarder_version": "1.0",
+                    "reported_capture_state": "running",
+                    "pending_records": 1,
+                },
+            )
+            if result.status_code != 200 or result.json()["outcome"] != "accepted":
+                raise ValueError("owned_heartbeat_fixture_not_accepted")
+        state = run_batch(engine, runtime.clock, max_jobs=250)
+        if state.status != "idle_supported":
+            raise ValueError("owned_heartbeat_fixture_not_drained")
+    finally:
+        runtime.clock = clock

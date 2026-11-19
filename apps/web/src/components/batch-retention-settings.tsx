@@ -5,6 +5,7 @@ import { skipToken, useQuery } from "@tanstack/react-query";
 import {
   Clock01Icon,
   Key01Icon,
+  Pulse01Icon,
   RefreshIcon,
 } from "@hugeicons/core-free-icons";
 import { ApiFailure } from "../lib/api/client";
@@ -21,6 +22,8 @@ import {
   checkedBatchRun,
   credentialPreviewRead,
   credentialRunRead,
+  heartbeatPreviewRead,
+  heartbeatRunRead,
   sendBatchCleanup,
   sessionPreviewRead,
   sessionRunRead,
@@ -78,6 +81,29 @@ const batchCopy = {
       "I approve permanent erasure of this batch of revoked credential proofs.",
     receipt: "Sensor proof erasure receipt",
     lookup: "Find a proof erasure receipt",
+  },
+  heartbeat: {
+    field: "heartbeat_diagnostics_days",
+    preview: heartbeatPreviewRead,
+    run: heartbeatRunRead,
+    icon: Pulse01Icon,
+    heading: "Heartbeat diagnostic retention",
+    edit: "Edit heartbeat diagnostic policy",
+    description:
+      "Erasure preserves the latest diagnostics, heartbeat receipts and visibility evidence.",
+    checking: "Checking eligible heartbeat diagnostics…",
+    empty: "No historical heartbeat diagnostics are eligible.",
+    refresh: "Refresh heartbeat preview",
+    review: "Review heartbeat diagnostic erasure",
+    approve: "Approve heartbeat diagnostic erasure",
+    reviewDescription:
+      "Review one batch of historical heartbeat diagnostics for this workspace.",
+    effect:
+      "The server checks eligibility again and permanently clears diagnostics from up to 100 historical heartbeats.",
+    consent:
+      "I approve permanent erasure of diagnostics from this batch of historical heartbeats.",
+    receipt: "Heartbeat diagnostic erasure receipt",
+    lookup: "Find a heartbeat erasure receipt",
   },
 } as const;
 
@@ -387,9 +413,11 @@ function ReceiptFacts({ value }: { value: BatchRun }) {
   return (
     <Facts
       values={[
-        "proofs_erased" in value
-          ? ["Credential proofs erased", value.proofs_erased]
-          : ["Sessions removed", value.sessions_removed],
+        "diagnostics_erased" in value
+          ? ["Heartbeats with diagnostics erased", value.diagnostics_erased]
+          : "proofs_erased" in value
+            ? ["Credential proofs erased", value.proofs_erased]
+            : ["Sessions removed", value.sessions_removed],
         ["Policy version", value.policy_version],
         ["Approved by", <Reference key="actor" value={value.approved_by} />],
         ["Cutoff used", <Time key="cutoff" value={value.cutoff_at} />],

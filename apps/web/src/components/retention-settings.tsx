@@ -37,8 +37,7 @@ import { BatchRetentionSettings } from "./batch-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
 
 type RunIntent = Exclude<RetentionIntent, { kind: "policy" }>;
-type EditableField = Exclude<PolicyField, "heartbeat_diagnostics_days">;
-type Dialog = EditableField | RunIntent;
+type Dialog = PolicyField | RunIntent;
 type Receipt = Awaited<ReturnType<typeof sendRetentionIntent>>;
 
 const policyCopy = {
@@ -60,8 +59,14 @@ const policyCopy = {
     review:
       "The policy sets eligibility by recorded revocation time. Each batch of proof erasure requires separate approval.",
   },
+  heartbeat_diagnostics_days: {
+    edit: "Edit heartbeat diagnostic policy",
+    enable: "Enable historical heartbeat diagnostic retention",
+    review:
+      "The policy sets eligibility by server receipt time. Each batch of heartbeat diagnostic erasure requires separate approval.",
+  },
 } satisfies Record<
-  EditableField,
+  PolicyField,
   { edit: string; enable: string; review: string }
 >;
 
@@ -328,6 +333,16 @@ export function RetentionSettings({
         editPolicy={() => {
           setNotice("");
           setDialog("revoked_credential_days");
+        }}
+      />
+
+      <BatchRetentionSettings
+        kind="heartbeat"
+        policy={currentPolicy}
+        refreshPolicy={() => void policy.refetch()}
+        editPolicy={() => {
+          setNotice("");
+          setDialog("heartbeat_diagnostics_days");
         }}
       />
 
@@ -619,7 +634,7 @@ type ReviewProps = {
   saved: (result: Receipt) => void;
 };
 
-function PolicyLoader(props: ReviewProps & { field: EditableField }) {
+function PolicyLoader(props: ReviewProps & { field: PolicyField }) {
   const current = useRetentionRead(
     policyRead,
     {},
@@ -654,7 +669,7 @@ function RetentionReview({
 }: ReviewProps & {
   initial?: RunIntent;
   policy?: Policy;
-  field?: EditableField;
+  field?: PolicyField;
 }) {
   const gate = useConfigurationGate();
   const flow = useConfigurationFlow<RetentionIntent, Receipt>(

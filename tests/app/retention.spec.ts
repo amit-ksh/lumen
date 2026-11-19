@@ -56,6 +56,9 @@ test("retention settings and browser API require administrator authority", async
   expect(
     (await page.request.get("/api/v1/retention-credentials")).status(),
   ).toBe(403);
+  expect(
+    (await page.request.get("/api/v1/retention-heartbeats")).status(),
+  ).toBe(403);
 });
 
 test("retention policy review binds approval and handles a competing change", async ({
@@ -297,6 +300,23 @@ const batchCases = [
     count: "Credential proofs erased",
     countField: "proofs_erased",
   },
+  {
+    subject: "historical heartbeat diagnostics",
+    panel: "Heartbeat diagnostic retention",
+    editor: "Edit heartbeat diagnostic policy",
+    enable: "Enable historical heartbeat diagnostic retention",
+    field: "heartbeat_diagnostics_days",
+    preview: "/api/v1/retention-heartbeats",
+    runs: "/api/v1/retention-heartbeat-runs",
+    review: "Review heartbeat diagnostic erasure",
+    approve: "Approve heartbeat diagnostic erasure",
+    consent:
+      "I approve permanent erasure of diagnostics from this batch of historical heartbeats.",
+    receipt: "Heartbeat diagnostic erasure receipt",
+    lookup: "Find a heartbeat erasure receipt",
+    count: "Heartbeats with diagnostics erased",
+    countField: "diagnostics_erased",
+  },
 ] as const;
 
 for (const batch of batchCases) {
@@ -338,6 +358,7 @@ for (const batch of batchCases) {
       "completed_source_days",
       "expired_session_days",
       "revoked_credential_days",
+      "heartbeat_diagnostics_days",
     ]) {
       if (field !== batch.field) expect(after[field]).toBe(before[field]);
     }

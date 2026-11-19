@@ -84,6 +84,7 @@ test("navigation, baseline history, accessibility and responsive light layout", 
       for (const title of [
         "Browser session retention",
         "Revoked sensor proof retention",
+        "Heartbeat diagnostic retention",
       ]) {
         const retention = page.getByRole("region", {
           name: title + " preview",

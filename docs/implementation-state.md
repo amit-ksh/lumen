@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint141 - Exact heartbeat diagnostic recovery
+## Current checkpoint142 - Heartbeat diagnostic retention Settings
+
+[Checkpoint142](142-heartbeat-diagnostic-settings.md) exposes the period, eligibility, explicit batch approval and durable receipt in administrator Settings. All 34 desktop/mobile app cases, four prototype checks, 344 client cases, 18 native cases and the pinned web build passed. The shared developer app stays on schema0024 pending coordinated promotion.
+
+Next MG-066: record and apply the protected schema0025 cutover with the heartbeat period disabled. Other lifecycle classes, managed recovery under MG-067/103 and broader retained gates remain open.
+
+## Prior checkpoint141 - Exact heartbeat diagnostic recovery
 
 [Checkpoint141](141-heartbeat-diagnostic-recovery.md) verifies exact heartbeat erasure receipt and retained marker coverage directly and through portable version 4. All 84 scoped tests passed, the prior version 3 credential digest matched, and a physical PostgreSQL WAL rehearsal recovered two erased markers with the reference offline. The shared developer app remains on schema0024.
 

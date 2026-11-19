@@ -21,6 +21,19 @@ export const credentialPreviewRead =
 export const credentialRunRead =
   "credential_retention_run_api_v1_retention_credential_runs__run_id__get";
 
+export const heartbeatPreviewRead =
+  "heartbeat_retention_preview_api_v1_retention_heartbeats_get";
+export const heartbeatRunRead =
+  "heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get";
+
+const batchStart = {
+  session: "start_session_retention_run_api_v1_retention_session_runs_post",
+  credential:
+    "start_credential_retention_run_api_v1_retention_credential_runs_post",
+  heartbeat:
+    "start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
+} as const;
+
 export type Policy = Outputs[typeof policyRead];
 const policyFields = [
   "completed_source_days",
@@ -29,10 +42,10 @@ const policyFields = [
   "heartbeat_diagnostics_days",
 ] as const;
 export type PolicyField = (typeof policyFields)[number];
-export type BatchKind = "session" | "credential";
+export type BatchKind = keyof typeof batchStart;
 export type BatchPreview = Outputs[typeof sessionPreviewRead];
 export type BatchRun = Outputs[
-  typeof sessionRunRead | typeof credentialRunRead];
+  typeof sessionRunRead | typeof credentialRunRead | typeof heartbeatRunRead];
 export type BatchRunReference = Pick<
   BatchRun,
   "id" | "policy_version" | "retention_days" | "approved_by"
@@ -374,9 +387,15 @@ export function checkedBatchReceipt(
   reference: string,
 ) {
   owned(value, tenant);
+  const receiptKind =
+    "diagnostics_erased" in value
+      ? "heartbeat"
+      : "proofs_erased" in value
+        ? "credential"
+        : "session";
   if (
     value.id !== reference ||
-    "proofs_erased" in value !== (kind === "credential") ||
+    receiptKind !== kind ||
     micros(value.executed_at) - micros(value.cutoff_at) !==
       BigInt(value.retention_days) * BigInt(86_400_000_000)
   )
@@ -398,17 +417,12 @@ export async function sendBatchCleanup(
   )
     throw new ApiFailure("invalid_request", "not_sent");
   return checkedBatchRun(
-    await session.request(
-      kind === "credential"
-        ? "start_credential_retention_run_api_v1_retention_credential_runs_post"
-        : "start_session_retention_run_api_v1_retention_session_runs_post",
-      {
-        body: {
-          operation_id: reference.id,
-          policy_version: reference.policy_version,
-        },
+    await session.request(batchStart[kind], {
+      body: {
+        operation_id: reference.id,
+        policy_version: reference.policy_version,
       },
-    ),
+    }),
     actor.tenant_id,
     kind,
     reference,

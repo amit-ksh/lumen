@@ -184,3 +184,7 @@ as static. Real desktop and mobile acceptance uses an isolated synthetic lab.
 ## Revoked sensor proof retention
 
 [Checkpoint136](136-revoked-sensor-proof-settings.md) adds a 40px key Hugeicon to the administrator Settings panel and reference mockup. The panel shows the period, shared revision, eligibility cutoff and bounded count. Review, consent and readback bind one erasure reference. The receipt shows the actual count and preserves the distinction between obsolete proof material and the historical credential referenced by evidence.
+
+## Historical heartbeat diagnostic retention
+
+[Checkpoint142](142-heartbeat-diagnostic-settings.md) adds a 40px pulse Hugeicon to the administrator Settings panel and reference mockup. The period, current policy revision and bounded count appear before approval. The receipt reports cleared diagnostics separately from preserved current contact, replay receipts and visibility evidence. An unknown result retains the original reference.

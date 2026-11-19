@@ -20,4 +20,4 @@ Version 4 carries source fences, browser-session receipts, credential proof eras
 
 ## Next
 
-MG-066 authorized Settings for heartbeat diagnostic retention, then the schema0025 restore and migration rehearsal and a coordinated promotion with the policy disabled. Other entity lifecycles, managed off-host recovery under MG-067/103 and broader release gates remain open.
+[Checkpoint142](142-heartbeat-diagnostic-settings.md) adds administrator Settings. MG-066 continues with the schema0025 restore and migration rehearsal and coordinated promotion with the policy disabled. Other entity lifecycles, managed off-host recovery under MG-067/103 and broader release gates remain open.

@@ -8,6 +8,8 @@ import {
   credentialPreviewRead,
   credentialRunRead,
   eligibilityRead,
+  heartbeatPreviewRead,
+  heartbeatRunRead,
   policyRead,
   runRead,
   sessionPreviewRead,
@@ -20,6 +22,8 @@ type ReadOperation =
   | typeof credentialRunRead
   | typeof candidateRead
   | typeof eligibilityRead
+  | typeof heartbeatPreviewRead
+  | typeof heartbeatRunRead
   | typeof runRead
   | typeof sessionPreviewRead
   | typeof sessionRunRead;
