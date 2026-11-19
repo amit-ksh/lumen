@@ -12,4 +12,4 @@ The rehearsal took 13.19 seconds and removed its owned clone by verified identit
 
 ## Next
 
-Recheck the verified developer service identities, capture a quiesced encrypted backup, and promote schema0025 with heartbeat retention disabled. MG-066's later entity classes, managed recovery under MG-067/103 and broader release gates remain open.
+[Checkpoint144](144-heartbeat-diagnostic-local-promotion.md) records the coordinated schema0025 promotion and its quiesced encrypted backup. Heartbeat retention remains disabled. MG-066's later entity classes, managed recovery under MG-067/103 and broader release gates remain open.

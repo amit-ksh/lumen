@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint144](144-heartbeat-diagnostic-local-promotion.md) promotes schema0025 and verifies the disabled heartbeat Settings and version 4 audit coverage on the developer app.
+
 [Checkpoint143](143-schema0025-cutover-rehearsal.md) verifies exact schema0024 restore, schema0025 upgrade and heartbeat approval rollback boundaries.
 
 [Checkpoint142](142-heartbeat-diagnostic-settings.md) adds the administrator heartbeat retention policy, explicit approval and durable receipt lookup. Coordinated schema0025 promotion is next.

@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint143 - Schema0025 cutover rehearsal
+## Current checkpoint144 - Heartbeat diagnostic local promotion
+
+[Checkpoint144](144-heartbeat-diagnostic-local-promotion.md) promotes schema0025 with heartbeat diagnostic retention disabled. Its verified encrypted backup restored 56 historical tables, 561 rows and 204 indexes. All 13 developer readiness checks and live desktop/mobile role, focus, icon and accessibility checks passed. Zero retention mutations were sent. The post-browser version 4 verification passed, and the worker runs the new rate-bucket expiry path. The E2E guide now reflects the live version.
+
+Next MG-066: owner-scoped saved-filter retention, with explicit policy and recovery behavior. Preserve the retained investigation, evidence, configuration and audit lifecycles. MG-067/103 managed recovery and broader integration and release gates remain open.
+
+## Prior checkpoint143 - Schema0025 cutover rehearsal
 
 [Checkpoint143](143-schema0025-cutover-rehearsal.md) restored all 56 tables, 561 rows and 204 indexes exactly. The additive upgrade and pre-approval rollback passed. The clone preserved current diagnostics, exact replay and the audit after an approved erasure, and refused downgrade after approval. The shared developer app stays on schema0024.
 
