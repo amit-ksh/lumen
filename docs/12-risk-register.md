@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint156](156-investigation-retirement-boundary.md) verifies per-kind retirement scope, preserved original alert and hold evidence, and same-episode recovery for R-006/007/014/024/027/028. Content removal, concurrent approval and exact recovery of retirement records remain open.
+
 [Checkpoint155](155-investigation-expiry-review.md) adds the guarded case timing policy and records automatic correlation and episode dependencies for R-006/007/014/024/027/028. These dependencies remain protected during the next retirement increment.
 
 [Checkpoint154](154-investigation-hold-local-promotion.md) verifies protected local schema0027 promotion and live administrator hold review for R-006/007/014/024/027/028. Independent backup custody, separate investigation expiry and broader release assurance remain open.

@@ -54,6 +54,12 @@ class RetentionPolicyRevision(Base):
             "heartbeat_diagnostics_days IS NULL OR heartbeat_diagnostics_days BETWEEN 1 AND 3650",
             name="heartbeat_duration",
         ),
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "closed_investigation_days",
+            name="uq_retention_policy_investigation_days",
+        ),
         CheckConstraint(
             "closed_investigation_days IS NULL OR closed_investigation_days BETWEEN 1 AND 3650",
             name="investigation_duration",

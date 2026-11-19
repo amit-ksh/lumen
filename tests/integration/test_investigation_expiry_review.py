@@ -6,7 +6,7 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from mediguard_api.audit.models import AuditEvent
-from mediguard_api.db import transaction
+from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.detection.models import NetworkIncident
 from mediguard_api.investigations.models import InvestigationHandle, InvestigationReceipt
 from mediguard_api.investigations.registry import state
@@ -168,7 +168,7 @@ def test_policy_is_explicit_scoped_and_downgrade_preserves_approval(auth_env):
             command.downgrade(migration_config(connection), PREVIOUS)
     with env.engine.connect() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == (
-            "0028_investigation_expiry_policy"
+            MIGRATION_HEAD
         )
 
     with transaction(env.engine) as session:

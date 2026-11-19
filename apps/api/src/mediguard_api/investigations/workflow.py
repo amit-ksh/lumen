@@ -26,10 +26,12 @@ from mediguard_api.investigations.models import (
     InvestigationHistory,
     InvestigationNote,
     InvestigationReceipt,
+    InvestigationRetirement,
     ManualIncident,
     ManualIncidentAlert,
 )
 from mediguard_api.investigations.registry import IncidentKind, register, state
+from mediguard_api.investigations.retirement import active_case
 from mediguard_api.investigations.workflow_schemas import (
     Action,
     AddNote,
@@ -121,7 +123,11 @@ def owned(context: AuthContext, kind: IncidentKind, identifier: UUID) -> HumanIn
     model = models[kind]
     item = context.session.scalar(
         select(model)
-        .where(model.tenant_id == context.identity.scope.tenant_id, model.id == identifier)
+        .where(
+            model.tenant_id == context.identity.scope.tenant_id,
+            model.id == identifier,
+            active_case(model.tenant_id, kind, model.id),
+        )
         .with_for_update()
     )
     if item is None:
@@ -180,6 +186,8 @@ def previous(context: AuthContext, payload: Operation, intent: str) -> ReceiptVi
     )
     if row is None:
         return None
+    if context.session.get(InvestigationRetirement, (row.tenant_id, row.kind, row.incident_id)):
+        raise ApiError(404, "incident_not_found", "Incident not found")
     if not hmac.compare_digest(row.intent_digest, intent):
         raise ApiError(409, "operation_conflict", "Operation conflicts with the recorded intent")
     return ReceiptView.model_validate(row)

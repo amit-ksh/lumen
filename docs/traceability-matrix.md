@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint156](156-investigation-retirement-boundary.md) adds FR-016/018 and NFR-009/011 evidence for retired case visibility, original detector references, stale human operations and blocked unverified recovery.
+
 [Checkpoint155](155-investigation-expiry-review.md) adds FR-016/018 and NFR-011 evidence for typed timing review, the separate immutable policy, and the retained evidence graph.
 
 [Checkpoint154](154-investigation-hold-local-promotion.md) adds local FR-016/018 and NFR-009/011 evidence for protected migration, scoped hold review, and audit continuity.

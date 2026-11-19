@@ -9,7 +9,12 @@ from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.detection.gap_models import SensorGapIncident
 from mediguard_api.detection.models import IncidentAlert, NetworkAlert, NetworkIncident
 from mediguard_api.investigations import service
-from mediguard_api.investigations.models import ManualIncident, ManualIncidentAlert
+from mediguard_api.investigations.models import (
+    InvestigationRetirement,
+    ManualIncident,
+    ManualIncidentAlert,
+)
+from mediguard_api.investigations.retirement import active_case
 from mediguard_api.investigations.schemas import (
     IncidentPage,
     IncidentView,
@@ -71,13 +76,14 @@ def page(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> Incid
             raise service.unavailable()
     try:
         items: list[IncidentView] = []
-        original = service.incident_view(context, automatic)
-        if position is None or (
-            original.created_at,
-            original.kind,
-            original.id.int,
-        ) < (position.at, position.kind, position.id.int):
-            items.append(original)
+        if context.session.get(InvestigationRetirement, (tenant, query.kind, automatic.id)) is None:
+            original = service.incident_view(context, automatic)
+            if position is None or (
+                original.created_at,
+                original.kind,
+                original.id.int,
+            ) < (position.at, position.kind, position.id.int):
+                items.append(original)
         manual = (
             select(ManualIncident)
             .join(
@@ -91,6 +97,7 @@ def page(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> Incid
                 ManualIncident.tenant_id == tenant,
                 ManualIncidentAlert.kind == query.kind,
                 ManualIncidentAlert.alert_id == alert.id,
+                active_case(ManualIncident.tenant_id, "manual", ManualIncident.id),
             )
         )
         if position is not None:

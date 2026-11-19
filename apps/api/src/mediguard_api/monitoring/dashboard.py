@@ -12,6 +12,7 @@ from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.inventory.models import Device
 from mediguard_api.investigations.models import ManualIncident
+from mediguard_api.investigations.retirement import active_case
 from mediguard_api.investigations.service import deadline
 from mediguard_api.monitoring.schemas import (
     AlertTotals,
@@ -121,7 +122,10 @@ def incidents(context: AuthContext) -> IncidentTotals:
                     func.count().filter(model.status == "resolved"),
                     func.count().filter(model.assigned_user_id.is_(None)),
                     func.max(model.created_at),
-                ).where(model.tenant_id == context.identity.scope.tenant_id)
+                ).where(
+                    model.tenant_id == context.identity.scope.tenant_id,
+                    active_case(model.tenant_id, kind, model.id),
+                )
             ).one()
         )
         counts[kind] = total

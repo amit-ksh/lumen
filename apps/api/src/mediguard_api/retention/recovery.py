@@ -20,6 +20,7 @@ from mediguard_api.investigations.models import (
     InvestigationHandle,
     InvestigationHistory,
     InvestigationHoldRevision,
+    InvestigationRetirement,
 )
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.models import (
@@ -86,10 +87,17 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
+            _require_unretired(session)
             yield session
 
 
+def _require_unretired(session: Session) -> None:
+    if session.scalar(select(select(InvestigationRetirement.incident_id).exists())):
+        raise RecoveryBlocked("investigation_retirement_recovery_required")
+
+
 def _tenant_ids(session: Session) -> list[UUID]:
+    _require_unretired(session)
     tenants = list(session.scalars(select(Tenant.id).order_by(Tenant.id).limit(TENANT_LIMIT + 1)))
     if len(tenants) > TENANT_LIMIT:
         raise RecoveryBlocked("tenant_limit")

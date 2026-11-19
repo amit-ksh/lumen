@@ -168,6 +168,43 @@ class InvestigationHoldRevision(Base):
     changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class InvestigationRetirement(Base):
+    __tablename__ = "investigation_retirements"
+    __table_args__ = (
+        handle_fk("fk_investigation_retirement_case"),
+        owned_user("approved_by", "fk_investigation_retirement_actor"),
+        UniqueConstraint("tenant_id", "operation_id", name="uq_investigation_retirement_operation"),
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "retention_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.closed_investigation_days",
+            ],
+            name="fk_investigation_retirement_policy",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("investigation_version > 0 AND hold_version >= 0", name="review_versions"),
+        CheckConstraint(
+            "retention_days BETWEEN 1 AND 3650 "
+            "AND age_basis_at <= retired_at - retention_days * INTERVAL '24 hours'",
+            name="age",
+        ),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8), primary_key=True)
+    incident_id: Mapped[UUID] = mapped_column(primary_key=True)
+    operation_id: Mapped[UUID]
+    policy_version: Mapped[int]
+    retention_days: Mapped[int]
+    approved_by: Mapped[UUID]
+    investigation_version: Mapped[int]
+    hold_version: Mapped[int]
+    age_basis_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    retired_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class InvestigationReceipt(Base):
     __tablename__ = "investigation_receipts"
     __table_args__ = (

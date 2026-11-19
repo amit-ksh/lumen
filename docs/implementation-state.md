@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint155 - Closed-investigation period and timing review
+## Current checkpoint156 - Typed investigation retirement safeguards
+
+[Checkpoint156](156-investigation-retirement-boundary.md) adds schema0029 and hides retired investigations from human workflows while preserving automatic grouping, alert evidence and hold receipts. Audited content removal and exact recovery remain required.
+
+The developer demo runs schema0027. For MG-066, implement bounded audited content removal and exact retirement receipt recovery, followed by the administrator workflow and protected cutover. MG-067/103 and broader release gates remain open.
+
+## Prior checkpoint155 - Closed-investigation period and timing review
 
 [Checkpoint155](155-investigation-expiry-review.md) adds the isolated schema0028 period and typed administrator timing review. The PostgreSQL catalog and worker dependency review define the preservation requirements for actual removal, including automatic network grouping and sensor episode recovery. The developer demo runs schema0027.
 

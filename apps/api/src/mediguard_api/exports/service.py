@@ -17,6 +17,7 @@ from mediguard_api.events.schemas import EventSummary
 from mediguard_api.exports.schemas import MAX_CSV_BYTES, ExportFile, ExportSelection
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import ManualIncident
+from mediguard_api.investigations.retirement import active_case
 from mediguard_api.retention.guards import source_is_active
 
 EVENT_COLUMNS = (
@@ -134,7 +135,11 @@ def selected_rows(context: AuthContext, selection: ExportSelection) -> list[dict
                     column = getattr(model, name)
                 columns.append(column.label(name))
             statements.append(
-                select(*columns).where(model.tenant_id == tenant, model.id.in_(identifiers))
+                select(*columns).where(
+                    model.tenant_id == tenant,
+                    model.id.in_(identifiers),
+                    active_case(model.tenant_id, kind, model.id),
+                )
             )
         statement = statements[0] if len(statements) == 1 else union_all(*statements)
         # One SQL statement gives all selected incident kinds the same MVCC snapshot.

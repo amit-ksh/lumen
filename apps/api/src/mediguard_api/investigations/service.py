@@ -32,6 +32,7 @@ from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import ManualIncident
 from mediguard_api.investigations.registry import IncidentKind
+from mediguard_api.investigations.retirement import active_case
 from mediguard_api.investigations.schemas import (
     AlertBase,
     AlertPage,
@@ -201,7 +202,9 @@ def load_incident(context: AuthContext, kind: IncidentKind, identifier: UUID) ->
     model = models[kind]
     result = context.session.scalar(
         select(model).where(
-            model.tenant_id == context.identity.scope.tenant_id, model.id == identifier
+            model.tenant_id == context.identity.scope.tenant_id,
+            model.id == identifier,
+            active_case(model.tenant_id, kind, model.id),
         )
     )
     if result is None:
@@ -310,6 +313,8 @@ def search(
         else:
             model = NetworkAlert if kind == "network" else SensorGapAlert
         statement = select(model).where(model.tenant_id == tenant)
+        if incidents:
+            statement = statement.where(active_case(model.tenant_id, kind, model.id))
         if query.created_from is not None:
             statement = statement.where(model.created_at >= query.created_from)
         if query.created_until is not None:

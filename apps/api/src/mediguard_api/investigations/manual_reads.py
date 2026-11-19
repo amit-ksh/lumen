@@ -11,6 +11,7 @@ from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode
 from mediguard_api.detection.models import NetworkAlert
 from mediguard_api.investigations import service
 from mediguard_api.investigations.models import ManualIncident, ManualIncidentAlert
+from mediguard_api.investigations.retirement import active_case
 from mediguard_api.investigations.schemas import (
     AlertPage,
     IncidentQuery,
@@ -48,7 +49,8 @@ def page_rows(
     context: AuthContext, query: IncidentQuery, pos: pagination.Position | None
 ) -> list[ManualIncidentView]:
     statement = select(ManualIncident).where(
-        ManualIncident.tenant_id == context.identity.scope.tenant_id
+        ManualIncident.tenant_id == context.identity.scope.tenant_id,
+        active_case(ManualIncident.tenant_id, "manual", ManualIncident.id),
     )
     for name, operation in (("created_from", "from"), ("created_until", "until")):
         value = getattr(query, name)

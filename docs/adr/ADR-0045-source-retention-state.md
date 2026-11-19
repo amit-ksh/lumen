@@ -271,6 +271,14 @@ automatic membership and detector identity through any subsequent expiry
 decision. A timing result precedes a separate, evidence-checked approval
 and durable retirement receipt. [Checkpoint155](../155-investigation-expiry-review.md)
 
+Schema0029 records retirement by tenant, kind and investigation. Keep the typed
+handle and original automatic grouping and alert links so workers can apply late
+evidence and update sensor recovery. Exclude retired cases from analyst reads,
+exports, aggregates and human mutations. Keep exact hold receipts independently
+addressable. Expose the retirement write only after separate audited approval,
+bounded content removal and exact recovery are verified.
+[Checkpoint156](../156-investigation-retirement-boundary.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
