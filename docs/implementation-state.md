@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint153 - Protected schema0027 cutover rehearsal
+## Current checkpoint154 - Investigation holds on the local developer demo
+
+[Checkpoint154](154-investigation-hold-local-promotion.md) promotes schema0027 with a verified quiesced backup. It preserves 60 historical tables, 584 rows and 213 indexes. All 13 readiness checks and six browser sessions passed. Live recovery verified the audit and zero hold revisions.
+
+For MG-066, implement the separate closed-investigation expiry policy after proving the evidence and history graph. Positive evidence, configuration, identity and audit lifecycles, MG-067/103 managed recovery, and broader release acceptance remain open.
+
+## Prior checkpoint153 - Protected schema0027 cutover rehearsal
 
 [Checkpoint153](153-schema0027-cutover-rehearsal.md) restores and matches the developer schema0026 snapshot in an owned database. It verifies additive upgrade, exact early rollback, the post-approval rollback guard, role scope and version 6 recovery. The shared developer app runs schema0026.
 

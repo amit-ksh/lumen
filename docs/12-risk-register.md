@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint154](154-investigation-hold-local-promotion.md) verifies protected local schema0027 promotion and live administrator hold review for R-006/007/014/024/027/028. Independent backup custody, separate investigation expiry and broader release assurance remain open.
+
 [Checkpoint153](153-schema0027-cutover-rehearsal.md) adds protected migration, exact early rollback and guarded hold history recovery evidence for R-006/007/014/024/027/028. Developer promotion and independent backup custody remain open.
 
 [Checkpoint152](152-investigation-hold-ui.md) adds browser consent, concurrent version rejection and original receipt reconciliation for R-006/007/014/024/027/028. Protected deployment and separate investigation expiry remain open.

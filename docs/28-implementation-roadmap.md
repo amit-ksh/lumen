@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint154](154-investigation-hold-local-promotion.md) promotes schema0027 and verifies live role-scoped hold review and version 6 recovery with zero hold revisions. The separate investigation expiry policy and evidence review continue.
+
 [Checkpoint153](153-schema0027-cutover-rehearsal.md) verifies the protected schema0026 restore, schema0027 migration and rollback boundaries before developer promotion.
 
 [Checkpoint152](152-investigation-hold-ui.md) adds administrator investigation hold review, approval and receipt reconciliation to the isolated workspace and light reference. Protected schema0027 promotion and the separate investigation expiry policy remain open.

@@ -198,7 +198,7 @@ with a trusted version 4 record while application writers are offline.
 
 ## Erased private saved filters
 
-The developer schema0026 checker captures version 5. [Local promotion](149-saved-filter-retention-local-promotion.md) Match the verifier to the
+The schema0026 checker captures version 5. [Local promotion](149-saved-filter-retention-local-promotion.md) Match the verifier to the
 restored schema. Version 5 compares owner-scoped receipts, policy and audit,
 marker membership and absence of the erased records. The CLI adds
 `saved_filter_receipt_count` and `saved_filter_erasure_count`. Versions 1 through
@@ -209,7 +209,7 @@ recovery checks pass. [Checkpoint146](146-saved-filter-recovery.md)
 
 ## Investigation hold decisions
 
-The isolated schema0027 checker captures version 6. Capture a separate record
+The developer schema0027 checker captures version 6. [Checkpoint154](154-investigation-hold-local-promotion.md) Capture a separate record
 for the intended restore point after any new hold or explicit release. Keep
 the file private and give the operator its SHA-256 through independent trusted
 custody. Run `python -m scripts.check_retention_recovery check-record` against
