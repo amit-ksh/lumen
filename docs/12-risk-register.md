@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint153](153-schema0027-cutover-rehearsal.md) adds protected migration, exact early rollback and guarded hold history recovery evidence for R-006/007/014/024/027/028. Developer promotion and independent backup custody remain open.
+
 [Checkpoint152](152-investigation-hold-ui.md) adds browser consent, concurrent version rejection and original receipt reconciliation for R-006/007/014/024/027/028. Protected deployment and separate investigation expiry remain open.
 
 [Checkpoint151](151-investigation-hold-recovery.md) adds exact hold restore and audit binding for R-006/007/014/024/027/028. The verifier rejects missing decisions and changed values with the same counts. Independent reference custody, administrator review and the separate investigation expiry policy remain open.

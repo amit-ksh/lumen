@@ -222,7 +222,7 @@ Check `investigation_hold_count` for the total number of preserved revisions and
 older record from versions 1 through 5 needs the complete captured audit and
 zero hold history. Restore an appropriate named WAL target if the base archive
 predates either decision. An active-hold target cannot verify a later release
-record. A mismatch leaves the restored instance offline. [Checkpoint151](151-investigation-hold-recovery.md)
+record. A mismatch leaves the restored instance offline. [Checkpoint151](151-investigation-hold-recovery.md) [Checkpoint153](153-schema0027-cutover-rehearsal.md) verifies the protected upgrade and early rollback on an owned restore of the developer snapshot.
 
 ## Recovering an approval after the base backup
 

@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint152 - Administrator investigation hold review
+## Current checkpoint153 - Protected schema0027 cutover rehearsal
+
+[Checkpoint153](153-schema0027-cutover-rehearsal.md) restores and matches the developer schema0026 snapshot in an owned database. It verifies additive upgrade, exact early rollback, the post-approval rollback guard, role scope and version 6 recovery. The shared developer app runs schema0026.
+
+For MG-066, take a fresh quiesced backup, promote schema0027 and verify the live administrator controls, worker and audit chain. The separate investigation expiry policy and evidence graph, MG-067/103 managed recovery and broader release acceptance remain open.
+
+## Prior checkpoint152 - Administrator investigation hold review
 
 [Checkpoint152](152-investigation-hold-ui.md) connects the administrator workflow to the typed hold and receipt endpoints on isolated schema0027. It shows the closure and age clocks separately, requires current versions and explicit consent, and reconciles uncertain delivery by the original reference. The shared developer app runs schema0026.
 

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint153](153-schema0027-cutover-rehearsal.md) adds NFR-009 and NFR-011 evidence for schema0027 preservation, version 6 restore verification and guarded rollback.
+
 [Checkpoint152](152-investigation-hold-ui.md) adds FR-016/018 and NFR-011 evidence for administrator hold and release review with explicit approval, role scope and exact receipt recovery.
 
 [Checkpoint151](151-investigation-hold-recovery.md) adds NFR-009/NFR-011 evidence for complete hold and release recovery on schema0027, including audit, typed case and reviewed version binding.
