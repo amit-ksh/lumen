@@ -656,6 +656,41 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/incidents/{incident_id}/retention-hold": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Investigation Hold */
+    get: operations["investigation_hold_api_v1_incidents__incident_id__retention_hold_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Change Investigation Hold */
+    patch: operations["change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch"];
+    trace?: never;
+  };
+  "/api/v1/incidents/{incident_id}/retention-hold/operations/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Investigation Hold Receipt */
+    get: operations["investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/incidents/{incident_id}/status": {
     parameters: {
       query?: never;
@@ -1652,6 +1687,7 @@ export interface components {
         | "incident.note_added"
         | "incident.status_changed"
         | "incident.reopened"
+        | "incident.retention_hold_changed"
         | "incident.assigned"
         | "audit.verified"
         | "settings.updated"
@@ -1739,6 +1775,7 @@ export interface components {
         | "saved_filter"
         | "saved_filter_retention_policy"
         | "saved_filter_retention_run"
+        | "investigation_retention_hold"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -3523,6 +3560,93 @@ export interface components {
       archived: string;
       /** Registered */
       registered: string;
+    };
+    /** InvestigationHoldReceipt */
+    InvestigationHoldReceipt: {
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Changed At
+       * Format: date-time
+       */
+      changed_at: string;
+      /** Held */
+      held: boolean;
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /** Investigation Version */
+      investigation_version: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "network" | "sensor" | "manual";
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
+    };
+    /** InvestigationHoldRequest */
+    InvestigationHoldRequest: {
+      /** Expected Hold Version */
+      expected_hold_version: number;
+      /** Expected Investigation Version */
+      expected_investigation_version: number;
+      /** Held */
+      held: boolean;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+    };
+    /** InvestigationHoldView */
+    InvestigationHoldView: {
+      /** Closed At */
+      closed_at: string | null;
+      /** Held */
+      held: boolean;
+      /** Hold Version */
+      hold_version: number;
+      /**
+       * Incident Id
+       * Format: uuid
+       */
+      incident_id: string;
+      /** Investigation Version */
+      investigation_version: number;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "network" | "sensor" | "manual";
+      latest_change: components["schemas"]["InvestigationHoldReceipt"] | null;
+      /** Retention Age Basis At */
+      retention_age_basis_at: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "open" | "under_review" | "resolved";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** IssuedCredentialView */
     IssuedCredentialView: {
@@ -6221,6 +6345,7 @@ export interface operations {
               | "incident.note_added"
               | "incident.status_changed"
               | "incident.reopened"
+              | "incident.retention_hold_changed"
               | "incident.assigned"
               | "audit.verified"
               | "settings.updated"
@@ -6267,6 +6392,7 @@ export interface operations {
               | "saved_filter"
               | "saved_filter_retention_policy"
               | "saved_filter_retention_run"
+              | "investigation_retention_hold"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"
@@ -11114,6 +11240,353 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReceiptView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  investigation_hold_api_v1_incidents__incident_id__retention_hold_get: {
+    parameters: {
+      query: {
+        kind: "network" | "sensor" | "manual";
+      };
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvestigationHoldView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch: {
+    parameters: {
+      query: {
+        kind: "network" | "sensor" | "manual";
+      };
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["InvestigationHoldRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvestigationHoldReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get: {
+    parameters: {
+      query: {
+        kind: "network" | "sensor" | "manual";
+      };
+      header?: never;
+      path: {
+        incident_id: string;
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["InvestigationHoldReceipt"];
         };
       };
       /** @description Bad Request */

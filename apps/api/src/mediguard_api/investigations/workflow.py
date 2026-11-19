@@ -129,6 +129,20 @@ def owned(context: AuthContext, kind: IncidentKind, identifier: UUID) -> HumanIn
     return cast(HumanIncident, item)
 
 
+def checked_handle(
+    context: AuthContext,
+    kind: IncidentKind,
+    item: HumanIncident,
+) -> InvestigationHandle:
+    handle = context.session.get(
+        InvestigationHandle, (context.identity.scope.tenant_id, kind, item.id)
+    )
+    if handle is None:
+        raise service.unavailable()
+    check_chain(context, kind, item, handle)
+    return handle
+
+
 def digest(
     context: AuthContext,
     action: Action,
@@ -315,16 +329,7 @@ def change(
         raise ApiError(409, "version_conflict", "Investigation changed; refresh before retrying")
     if item.version >= 2**31 - 1:
         raise ApiError(409, "version_exhausted", "Investigation version is exhausted")
-    handle = context.session.scalar(
-        select(InvestigationHandle).where(
-            InvestigationHandle.tenant_id == context.identity.scope.tenant_id,
-            InvestigationHandle.kind == kind,
-            InvestigationHandle.id == identifier,
-        )
-    )
-    if handle is None:
-        raise service.unavailable()
-    check_chain(context, kind, item, handle)
+    checked_handle(context, kind, item)
     before = state(item)
     rationale = payload.rationale if hasattr(payload, "rationale") else "Human annotation added"
     alert = None

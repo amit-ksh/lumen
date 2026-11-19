@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint150](150-investigation-retention-holds.md) adds FR-016/018 and NFR-011 evidence for current administrator scope, independent hold state, versioned closure timing and transactional audit. Exact hold recovery remains open under NFR-009.
+
 [Checkpoint149](149-saved-filter-retention-local-promotion.md) adds NFR-009/NFR-011 evidence for exact developer cutover, default-disabled owner scope, live role and accessibility checks and version 5 recovery.
 
 [Checkpoint148](148-schema0026-cutover-rehearsal.md) adds NFR-009/NFR-011 proof of exact clone restore and early rollback, preserved tenant policy and an owner-bound approval after upgrade.

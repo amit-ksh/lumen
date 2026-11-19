@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0026_saved_filter_retention"
+MIGRATION_HEAD = "0027_investigation_holds"
 
 
 class Base(DeclarativeBase):

@@ -212,6 +212,7 @@ def snapshot(connection):
             "heartbeat_retention_runs",
             "saved_filter_retention_policies",
             "saved_filter_retention_runs",
+            "investigation_hold_revisions",
             "saved_filter_expiries",
         }
     }

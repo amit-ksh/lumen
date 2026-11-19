@@ -63,6 +63,7 @@ apps/api/alembic/versions/0023_browser_session_retention.py
 apps/api/alembic/versions/0024_credential_retention.py
 apps/api/alembic/versions/0025_heartbeat_retention.py
 apps/api/alembic/versions/0026_saved_filter_retention.py
+apps/api/alembic/versions/0027_investigation_holds.py
 apps/api/pyproject.toml
 apps/api/src/mediguard_api/__init__.py
 apps/api/src/mediguard_api/adapters/__init__.py
@@ -144,6 +145,7 @@ apps/api/src/mediguard_api/investigations/__init__.py
 apps/api/src/mediguard_api/investigations/manual_reads.py
 apps/api/src/mediguard_api/investigations/models.py
 apps/api/src/mediguard_api/investigations/registry.py
+apps/api/src/mediguard_api/investigations/retention.py
 apps/api/src/mediguard_api/investigations/related.py
 apps/api/src/mediguard_api/investigations/router.py
 apps/api/src/mediguard_api/investigations/schemas.py
@@ -419,6 +421,7 @@ docs/146-saved-filter-recovery.md
 docs/147-saved-filter-retention-ui.md
 docs/148-schema0026-cutover-rehearsal.md
 docs/149-saved-filter-retention-local-promotion.md
+docs/150-investigation-retention-holds.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -772,6 +775,7 @@ tests/integration/test_heartbeat_retention.py
 tests/integration/test_ingestion.py
 tests/integration/test_inventory_api.py
 tests/integration/test_inventory_constraints.py
+tests/integration/test_investigation_holds.py
 tests/integration/test_investigation_reads.py
 tests/integration/test_investigation_workflow.py
 tests/integration/test_mapping_record_time.py

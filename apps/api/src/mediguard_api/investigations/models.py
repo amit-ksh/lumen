@@ -145,6 +145,29 @@ class InvestigationHandle(Base):
     registered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
+class InvestigationHoldRevision(Base):
+    __tablename__ = "investigation_hold_revisions"
+    __table_args__ = (
+        handle_fk("fk_investigation_hold_parent"),
+        owned_user("actor_id", "fk_investigation_hold_actor"),
+        UniqueConstraint("tenant_id", "operation_id", name="uq_investigation_hold_operation"),
+        CheckConstraint("version BETWEEN 1 AND 2147483647", name="version_range"),
+        CheckConstraint(
+            "investigation_version BETWEEN 1 AND 2147483647", name="investigation_version_range"
+        ),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8), primary_key=True)
+    incident_id: Mapped[UUID] = mapped_column(primary_key=True)
+    version: Mapped[int] = mapped_column(primary_key=True)
+    investigation_version: Mapped[int]
+    actor_id: Mapped[UUID]
+    operation_id: Mapped[UUID]
+    held: Mapped[bool]
+    changed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
 class InvestigationReceipt(Base):
     __tablename__ = "investigation_receipts"
     __table_args__ = (

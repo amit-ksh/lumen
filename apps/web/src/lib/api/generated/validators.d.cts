@@ -267,6 +267,24 @@ export function request_reopen_incident_api_v1_incidents__incident_id__reopen_po
 export function response_reopen_incident_api_v1_incidents__incident_id__reopen_post(
   value: unknown,
 ): boolean;
+export function request_investigation_hold_api_v1_incidents__incident_id__retention_hold_get(
+  value: unknown,
+): boolean;
+export function response_investigation_hold_api_v1_incidents__incident_id__retention_hold_get(
+  value: unknown,
+): boolean;
+export function request_change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch(
+  value: unknown,
+): boolean;
+export function response_change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch(
+  value: unknown,
+): boolean;
+export function request_investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get(
+  value: unknown,
+): boolean;
 export function request_change_status_api_v1_incidents__incident_id__status_patch(
   value: unknown,
 ): boolean;

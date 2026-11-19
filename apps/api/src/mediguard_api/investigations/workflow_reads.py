@@ -49,20 +49,9 @@ def history_view(
 
 
 def owned_handle(context: AuthContext, kind: IncidentKind, identifier: UUID) -> InvestigationHandle:
-    from mediguard_api.investigations.workflow import check_chain
+    from mediguard_api.investigations.workflow import checked_handle
 
-    parent = service.load_incident(context, kind, identifier)
-    item = context.session.scalar(
-        select(InvestigationHandle).where(
-            InvestigationHandle.tenant_id == context.identity.scope.tenant_id,
-            InvestigationHandle.kind == kind,
-            InvestigationHandle.id == identifier,
-        )
-    )
-    if item is None:
-        raise service.unavailable()
-    check_chain(context, kind, parent, item)
-    return item
+    return checked_handle(context, kind, service.load_incident(context, kind, identifier))
 
 
 def notes(context: AuthContext, identifier: UUID, query: NotesQuery) -> NotesPage:

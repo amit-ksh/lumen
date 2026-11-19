@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint150](150-investigation-retention-holds.md) adds versioned human holds to the R-006/007/014/024/027/028 retention and history controls. A hold or reopened investigation blocks the age clock. Corrupt or incomplete workflow history blocks review. Exact restore of hold decisions, browser consent and separate closure expiry remain open.
+
 [Checkpoint149](149-saved-filter-retention-local-promotion.md) verifies the protected developer migration, exact restored rows and disabled personal policy on schema0026. Actual role inspection and version 5 audit coverage passed. Independent off-host custody, remaining entity lifecycle controls and release assurance stay open.
 
 [Checkpoint148](148-schema0026-cutover-rehearsal.md) verifies protected local restore and additive cutover for saved-filter retention. Historical data and the tenant retention policy survived. The verified pre-approval rollback and the post-approval downgrade guard remain part of the cutover. Shared promotion and managed recovery remain open.

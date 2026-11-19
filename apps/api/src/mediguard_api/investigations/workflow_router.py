@@ -3,9 +3,15 @@ from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
 
-from mediguard_api.auth.dependencies import Analyst, Authenticated, investigation_write_budget
+from mediguard_api.auth.dependencies import (
+    Administrator,
+    Analyst,
+    Authenticated,
+    admin_mutation_budget,
+    investigation_write_budget,
+)
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
-from mediguard_api.investigations import workflow, workflow_reads
+from mediguard_api.investigations import retention, workflow, workflow_reads
 from mediguard_api.investigations.router import budget
 from mediguard_api.investigations.schemas import PageQuery
 from mediguard_api.investigations.workflow_schemas import (
@@ -137,6 +143,42 @@ def incident_history(
 ) -> HistoryPage:
     budget(request, context)
     return workflow_reads.history(context, incident_id, query)
+
+
+@router.get("/incidents/{incident_id}/retention-hold")
+def investigation_hold(
+    incident_id: UUID,
+    context: Administrator,
+    request: Request,
+    query: Annotated[IncidentTypeQuery, Query()],
+) -> retention.InvestigationHoldView:
+    budget(request, context)
+    return retention.hold_view(context, query.kind, incident_id)
+
+
+@router.patch("/incidents/{incident_id}/retention-hold")
+def change_investigation_hold(
+    incident_id: UUID,
+    context: Administrator,
+    request: Request,
+    payload: retention.InvestigationHoldRequest,
+    query: Annotated[IncidentTypeQuery, Query()],
+) -> retention.InvestigationHoldReceipt:
+    budget(request, context)
+    admin_mutation_budget(request, context)
+    return retention.change_hold(context, query.kind, incident_id, payload, request_id(request))
+
+
+@router.get("/incidents/{incident_id}/retention-hold/operations/{operation_id}")
+def investigation_hold_receipt(
+    incident_id: UUID,
+    operation_id: UUID,
+    context: Administrator,
+    request: Request,
+    query: Annotated[IncidentTypeQuery, Query()],
+) -> retention.InvestigationHoldReceipt:
+    budget(request, context)
+    return retention.hold_receipt(context, query.kind, incident_id, operation_id)
 
 
 @router.get("/investigation-assignees", response_model=AssigneesPage)

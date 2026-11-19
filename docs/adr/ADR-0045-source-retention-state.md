@@ -233,6 +233,27 @@ requires consent for each batch. It checks uncertain approvals by their original
 reference. A recorded receipt keeps its owner scope after a policy change.
 [Checkpoint147](../147-saved-filter-retention-ui.md)
 
+## Investigation holds and closure
+
+An administrator may place or release a hold on a manual, network or sensor
+investigation. Hold revisions bind to the typed tenant-owned investigation
+handle and the current human workflow version. Each new decision records an
+operation reference, administrator, server time and reviewed versions.
+Exact retries return the original receipt. The hold revision and minimized
+audit commit together, independently of the human status and history chain.
+
+Review requires intact human history. While a hold is active or the case is
+open or under review, the retention age basis is absent. For an unheld,
+resolved case, use the latest of human resolution time, the last case update
+and the latest hold release. The hold persists across reopens. Machine
+contact or recovery has separate provenance. A later policy and explicit
+approval govern expiry. Existing evidence pins remain in force.
+
+The current recovery snapshot and schema rollback refuse hold history,
+including approval audit with a missing hold row. Before promotion, verify
+exact hold history in direct and portable recovery and expose scoped
+administrator review. [Checkpoint150](../150-investigation-retention-holds.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

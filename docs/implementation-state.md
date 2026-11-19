@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint149 - Saved-filter local promotion
+## Current checkpoint150 - Investigation holds and closure clock
+
+[Checkpoint150](150-investigation-retention-holds.md) adds schema0027 and administrator hold decisions for manual, network and sensor investigations on the isolated branch. A hold persists through reopens. A fresh review needs both the investigation and hold versions, and exact retry returns its original receipt. The shared developer app runs schema0026.
+
+For MG-066, add exact hold history coverage to direct recovery and portable version 6, then connect administrator review in the application. Complete the separate expiry policy and evidence graph work before implementing removal. MG-067/103 and broader release gates remain open.
+
+## Prior checkpoint149 - Saved-filter local promotion
 
 [Checkpoint149](149-saved-filter-retention-local-promotion.md) advances the developer app to schema0026. Protected restore and migration preserved 57 historical tables, 566 rows and 207 indexes. All 13 readiness checks passed. Three roles on desktop and mobile saw their own disabled policy, and version 5 recovery verified zero owner revisions, receipts and markers after the browser checks.
 

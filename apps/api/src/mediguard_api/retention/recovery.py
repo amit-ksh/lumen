@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import ZERO_HASH, verify_chain
 from mediguard_api.db import MIGRATION_HEAD
+from mediguard_api.investigations.models import InvestigationHoldRevision
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.models import (
     CredentialRetentionRun,
@@ -79,6 +80,19 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
+            if (
+                session.scalar(select(InvestigationHoldRevision.operation_id).limit(1)) is not None
+                or session.scalar(
+                    select(AuditEvent.id)
+                    .where(
+                        (AuditEvent.action == "incident.retention_hold_changed")
+                        | (AuditEvent.resource_type == "investigation_retention_hold")
+                    )
+                    .limit(1)
+                )
+                is not None
+            ):
+                raise RecoveryBlocked("investigation_hold_recovery_required")
             yield session
 
 
