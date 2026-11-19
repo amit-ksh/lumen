@@ -220,9 +220,13 @@ operation reference approves a server-selected batch of at most 100 filters.
 A retry with the original policy revision returns the historical receipt.
 Removal, minimal per-filter markers and aggregate audit commit in one transaction.
 Names and filter predicates are absent from recovery markers, receipts and audit.
-Keep downgrades blocked after policy history exists. The current verifier
-refuses saved-filter approval history until exact recovery coverage is available.
-[Checkpoint145](../145-saved-filter-retention.md)
+Keep downgrades blocked after policy history exists. Direct recovery and
+portable version 5 bind approvals by tenant, owner and operation reference.
+Check matching approval audit, exact policy and cutoff, exact marker membership
+and absence of the marked filter. Event markers require the original allowance.
+Earlier portable versions require a complete matching audit and zero saved-filter
+expiry receipts.
+[Checkpoint145](../145-saved-filter-retention.md) · [Checkpoint146](../146-saved-filter-recovery.md)
 
 ## Required evidence and limits
 

@@ -413,6 +413,7 @@ docs/142-heartbeat-diagnostic-settings.md
 docs/143-schema0025-cutover-rehearsal.md
 docs/144-heartbeat-diagnostic-local-promotion.md
 docs/145-saved-filter-retention.md
+docs/146-saved-filter-recovery.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md
@@ -788,6 +789,7 @@ tests/integration/test_retention_source_guards.py
 tests/integration/test_retention_storage.py
 tests/integration/test_safe_test_diagnostics.py
 tests/integration/test_saved_filter_constraints.py
+tests/integration/test_saved_filter_recovery.py
 tests/integration/test_saved_filter_retention.py
 tests/integration/test_saved_filters.py
 tests/integration/test_schema_health.py

@@ -108,9 +108,9 @@ def test_owner_policy_and_receipt_are_private_even_to_another_admin(auth_env):
         )
         assert audit is not None and audit.user_actor_id == env.ids["viewer"]
         assert verify_chain(session, env.scope).valid
-    with pytest.raises(recovery.RecoveryBlocked, match="saved_filter_retention_recovery_required"):
-        with recovery.snapshot(env.engine):
-            pass
+    with recovery.snapshot(env.engine) as snapshot:
+        record = recovery.capture_record(snapshot)
+        assert recovery.check_record(record, snapshot).saved_filter_receipt_count == 1
 
 
 def test_cutoff_uses_last_saved_change_and_preserves_noop_time(auth_env):

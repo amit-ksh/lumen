@@ -1,10 +1,16 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint145 - Owner-scoped saved-filter retention API
+## Current checkpoint146 - Exact saved-filter erasure recovery
+
+[Checkpoint146](146-saved-filter-recovery.md) verifies saved-filter expiry receipts and exact marker membership through direct comparison and portable version 5 on isolated schema0026. It checks tenant and owner scope, audit and policy binding, cutoff, approval-time resource allowance and continued absence of erased rows. The shared developer app remains on schema0025.
+
+For MG-066, add the owner approval UI, then rehearse and verify coordinated schema0026 promotion with the personal policy disabled. Other entity classes, MG-067/103 managed recovery and release gates remain open.
+
+## Prior checkpoint145 - Owner-scoped saved-filter retention API
 
 [Checkpoint145](145-saved-filter-retention.md) adds schema0026 in the isolated retention branch. Owners can configure a disabled-by-default period and approve bounded deletion of their own accessible filters. Exact retries return the original receipt. Recovery verification refuses an unverified saved-filter approval. The shared developer app remains on schema0025.
 
-Next MG-066: verify saved-filter erasure across direct recovery and portable version 5. Then add the owner UI, rehearse schema0026 cutover and verify the disabled policy on the shared developer app. Preserve the other entity classes and open MG-067/103 managed recovery and release gates.
+MG-066 next verifies saved-filter erasure across direct recovery and portable version 5. Then add the owner UI, rehearse schema0026 cutover and verify the disabled policy on the shared developer app. Preserve the other entity classes and open MG-067/103 managed recovery and release gates.
 
 ## Prior checkpoint144 - Heartbeat diagnostic local promotion
 

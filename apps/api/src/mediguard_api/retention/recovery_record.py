@@ -44,6 +44,11 @@ class TenantRecord(BaseModel):
         default=None, ge=0, le=AUDIT_ENTRY_LIMIT * ERASURE_BATCH_LIMIT
     )
     heartbeat_sha256: Hash | None = None
+    saved_filter_receipt_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
+    saved_filter_erasure_count: int | None = Field(
+        default=None, ge=0, le=AUDIT_ENTRY_LIMIT * ERASURE_BATCH_LIMIT
+    )
+    saved_filter_sha256: Hash | None = None
 
     @model_validator(mode="after")
     def validate_hashes(self) -> Self:
@@ -54,6 +59,11 @@ class TenantRecord(BaseModel):
         for count, erased, digest in (
             (self.credential_receipt_count, self.credential_erasure_count, self.credential_sha256),
             (self.heartbeat_receipt_count, self.heartbeat_erasure_count, self.heartbeat_sha256),
+            (
+                self.saved_filter_receipt_count,
+                self.saved_filter_erasure_count,
+                self.saved_filter_sha256,
+            ),
         ):
             if count is None:
                 if erased is not None or digest is not None:
@@ -65,6 +75,7 @@ class TenantRecord(BaseModel):
             + (self.session_receipt_count or 0)
             + (self.credential_receipt_count or 0)
             + (self.heartbeat_receipt_count or 0)
+            + (self.saved_filter_receipt_count or 0)
         )
         if approvals > len(self.audit_hashes) // AUDIT_HASH_LENGTH:
             raise ValueError("Retention approvals must be represented in the audit sequence")
@@ -74,7 +85,7 @@ class TenantRecord(BaseModel):
 class RecoveryRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    version: Literal[1, 2, 3, 4]
+    version: Literal[1, 2, 3, 4, 5]
     tenants: tuple[TenantRecord, ...] = Field(min_length=1, max_length=TENANT_LIMIT)
 
     @model_validator(mode="after")
@@ -93,10 +104,15 @@ class RecoveryRecord(BaseModel):
         ):
             raise ValueError("Credential coverage does not match the recovery record version")
         if any(
-            (entry.heartbeat_receipt_count is not None) != (self.version == 4)
+            (entry.heartbeat_receipt_count is not None) != (self.version >= 4)
             for entry in self.tenants
         ):
             raise ValueError("Heartbeat coverage does not match the recovery record version")
+        if any(
+            (entry.saved_filter_receipt_count is not None) != (self.version == 5)
+            for entry in self.tenants
+        ):
+            raise ValueError("Saved filter coverage does not match the recovery record version")
         if (
             sum(len(entry.audit_hashes) for entry in self.tenants)
             > RECORD_AUDIT_LIMIT * AUDIT_HASH_LENGTH

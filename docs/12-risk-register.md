@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint146](146-saved-filter-recovery.md) extends R-006/007/014/024/026/027/028 recovery controls with owner-scoped audit binding, exact marker membership and absence checks. Reference authenticity and separate off-host custody still govern backup recovery. The shared developer app remains on schema0025 pending owner UI and cutover.
+
 [Checkpoint145](145-saved-filter-retention.md) adds owner-bound scope, cutoff and transactional approval to R-006/014/024/026/027/028 controls for saved filters. The marker keeps the record identifier, owner, resource, version and clock without the predicate or saved name. Older backup copies follow their own retention policy. Exact recovery and the browser approval workflow remain open.
 
 [Checkpoint128](128-retention-wal-recovery.md) verifies PostgreSQL recovery through source expiry

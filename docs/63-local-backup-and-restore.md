@@ -196,6 +196,17 @@ When an approval postdates the base archive, verify the restored WAL point
 with a trusted version 4 record while application writers are offline.
 [Checkpoint141](141-heartbeat-diagnostic-recovery.md)
 
+## Erased private saved filters
+
+The isolated schema0026 checker captures version 5. Match the verifier to the
+restored schema. Version 5 compares owner-scoped receipts, policy and audit,
+marker membership and absence of the erased records. The CLI adds
+`saved_filter_receipt_count` and `saved_filter_erasure_count`. Versions 1 through
+4 can cover this class only with the full captured audit and zero saved-filter
+expiry receipts. Use a separately trusted version 5 fingerprint to verify a
+restore after saved-filter expiry. Keep application writers offline until all
+recovery checks pass. [Checkpoint146](146-saved-filter-recovery.md)
+
 ## Recovering an approval after the base backup
 
 Use a separately retained PostgreSQL write-ahead log archive when the base

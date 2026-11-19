@@ -172,3 +172,42 @@ def test_v4_binds_heartbeat_receipt_counts_and_digest(case):
     else:
         with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
             read_record(data, digest)
+
+
+@pytest.mark.parametrize("case", ["valid", "missing_digest", "missing_heartbeat", "v4", "too_many"])
+def test_v5_requires_exact_saved_filter_fields_and_preserves_older_versions(case):
+    payload = json.loads(valid_record().canonical_bytes())
+    payload["version"] = 5
+    entry = payload["tenants"][0]
+    entry.update(
+        audit_hashes=DIGEST * 2,
+        session_receipt_count=0,
+        session_receipt_sha256=DIGEST,
+        credential_receipt_count=0,
+        credential_erasure_count=0,
+        credential_sha256=DIGEST,
+        heartbeat_receipt_count=0,
+        heartbeat_erasure_count=0,
+        heartbeat_sha256=DIGEST,
+        saved_filter_receipt_count=1,
+        saved_filter_erasure_count=100,
+        saved_filter_sha256=DIGEST,
+    )
+    if case == "missing_digest":
+        entry.pop("saved_filter_sha256")
+    elif case == "missing_heartbeat":
+        for key in ("heartbeat_receipt_count", "heartbeat_erasure_count", "heartbeat_sha256"):
+            entry.pop(key)
+    elif case == "v4":
+        payload["version"] = 4
+    elif case == "too_many":
+        entry["saved_filter_erasure_count"] = 101
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
+    digest = sha256(data).hexdigest()
+    if case == "valid":
+        parsed = read_record(data, digest)
+        assert parsed.version == 5 and parsed.tenants[0].saved_filter_erasure_count == 100
+        assert parsed.canonical_bytes() == data
+    else:
+        with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
+            read_record(data, digest)

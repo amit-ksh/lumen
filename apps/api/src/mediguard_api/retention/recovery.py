@@ -1,15 +1,15 @@
 """Compare a restored database against a trusted retention recovery reference."""
 
 import json
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator, Set
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from typing import Any, Literal
 from uuid import UUID
 
-from sqlalchemy import Select, and_, select, text
+from sqlalchemy import Row, Select, and_, or_, select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
@@ -35,7 +35,12 @@ from mediguard_api.retention.recovery_record import (
     RecoveryRecord,
     TenantRecord,
 )
-from mediguard_api.saved_filters.models import SavedFilterRetentionRun
+from mediguard_api.saved_filters.models import (
+    SavedFilter,
+    SavedFilterExpiry,
+    SavedFilterRetentionPolicy,
+    SavedFilterRetentionRun,
+)
 from mediguard_api.sensors.models import SensorCredential, SensorHeartbeat
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.tenancy.models import Tenant
@@ -51,11 +56,13 @@ class RecoveryCoverage:
     credential_erasure_count: int = 0
     heartbeat_receipt_count: int = 0
     heartbeat_erasure_count: int = 0
+    saved_filter_receipt_count: int = 0
+    saved_filter_erasure_count: int = 0
 
 
 @dataclass(frozen=True)
-class ErasureEvidence:
-    receipt_ids: frozenset[UUID]
+class ErasureEvidence[ReceiptKey: (UUID, tuple[UUID, UUID])]:
+    receipt_ids: frozenset[ReceiptKey]
     erasure_count: int
     digest: str
 
@@ -72,19 +79,6 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
-            if (
-                session.scalar(select(SavedFilterRetentionRun.id).limit(1)) is not None
-                or session.scalar(
-                    select(AuditEvent.id)
-                    .where(
-                        (AuditEvent.action == "saved_filter.retention_applied")
-                        | (AuditEvent.resource_type == "saved_filter_retention_run")
-                    )
-                    .limit(1)
-                )
-                is not None
-            ):
-                raise RecoveryBlocked("saved_filter_retention_recovery_required")
             yield session
 
 
@@ -259,7 +253,7 @@ def _verify_receipt_audit(
         raise RecoveryBlocked(f"{kind}_retention_audit_mismatch")
 
 
-def _credential_evidence(session: Session, tenant: UUID) -> ErasureEvidence:
+def _credential_evidence(session: Session, tenant: UUID) -> ErasureEvidence[UUID]:
     rows = session.execute(
         select(CredentialRetentionRun, RetentionPolicyRevision)
         .outerjoin(
@@ -328,10 +322,18 @@ def _credential_evidence(session: Session, tenant: UUID) -> ErasureEvidence:
         SensorCredential.tenant_id == tenant,
         SensorCredential.proof_erasure_run_id.is_not(None),
     )
-    return _measure_erasure(session, statement, receipts, remaining, cutoffs, kind="credential")
+    return _measure_erasure(
+        session,
+        statement,
+        receipts,
+        remaining,
+        cutoffs,
+        kind="credential",
+        receipt_key=lambda row: row.erasure_run_id,
+    )
 
 
-def _heartbeat_evidence(session: Session, tenant: UUID) -> ErasureEvidence:
+def _heartbeat_evidence(session: Session, tenant: UUID) -> ErasureEvidence[UUID]:
     rows = session.execute(
         select(HeartbeatRetentionRun, RetentionPolicyRevision)
         .outerjoin(
@@ -404,31 +406,168 @@ def _heartbeat_evidence(session: Session, tenant: UUID) -> ErasureEvidence:
             beat.pending_records.is_(None),
         ).label("valid_marker"),
     ).where(beat.tenant_id == tenant, beat.diagnostic_erasure_run_id.is_not(None))
-    return _measure_erasure(session, statement, receipts, remaining, cutoffs, kind="heartbeat")
+    return _measure_erasure(
+        session,
+        statement,
+        receipts,
+        remaining,
+        cutoffs,
+        kind="heartbeat",
+        receipt_key=lambda row: row.erasure_run_id,
+    )
 
 
-def _measure_erasure(
+def _saved_filter_evidence(session: Session, tenant: UUID) -> ErasureEvidence[tuple[UUID, UUID]]:
+    run, revision = SavedFilterRetentionRun, SavedFilterRetentionPolicy
+    rows = session.execute(
+        select(run, revision)
+        .outerjoin(
+            revision,
+            and_(
+                revision.tenant_id == run.tenant_id,
+                revision.owner_id == run.owner_id,
+                revision.version == run.policy_version,
+                revision.retention_days == run.retention_days,
+            ),
+        )
+        .where(run.tenant_id == tenant)
+        .order_by(run.owner_id, run.id)
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    if len(rows) > AUDIT_ENTRY_LIMIT:
+        raise RecoveryBlocked("saved_filter_retention_receipt_limit")
+    receipts: dict[tuple[UUID, UUID], tuple[object, ...]] = {}
+    remaining: dict[tuple[UUID, UUID], int] = {}
+    cutoffs: dict[tuple[UUID, UUID], datetime] = {}
+    for receipt, policy in rows:
+        executed_at = receipt.executed_at.astimezone(UTC)
+        cutoff = receipt.cutoff_at.astimezone(UTC)
+        if (
+            policy is None
+            or policy.approved_at.astimezone(UTC) > executed_at
+            or not 1 <= receipt.retention_days <= 3650
+            or cutoff != executed_at - timedelta(days=receipt.retention_days)
+        ):
+            raise RecoveryBlocked("saved_filter_retention_policy_mismatch")
+        if not 0 <= receipt.filters_removed <= ERASURE_BATCH_LIMIT:
+            raise RecoveryBlocked("saved_filter_retention_marker_mismatch")
+        key = (receipt.owner_id, receipt.id)
+        remaining[key] = receipt.filters_removed
+        cutoffs[key] = receipt.cutoff_at
+        receipts[key] = (
+            receipt.owner_id,
+            receipt.id,
+            receipt.policy_version,
+            receipt.retention_days,
+            receipt.executed_at,
+            receipt.cutoff_at,
+            receipt.includes_events,
+            receipt.filters_removed,
+            policy.approved_at,
+        )
+    _verify_saved_filter_audit(session, tenant, receipts.keys())
+
+    marker = SavedFilterExpiry
+    still_present = (
+        select(SavedFilter.id)
+        .where(SavedFilter.tenant_id == tenant, SavedFilter.id == marker.filter_id)
+        .exists()
+    )
+    statement = (
+        select(
+            marker.filter_id,
+            marker.owner_id,
+            marker.run_id,
+            marker.resource,
+            marker.deleted_version,
+            marker.last_saved_at.label("retention_time"),
+            and_(
+                run.id.is_not(None),
+                marker.resource.in_(("events", "alerts", "incidents")),
+                marker.deleted_version.between(1, 2**31 - 1),
+                or_(marker.resource != "events", run.includes_events),
+                ~still_present,
+            ).label("valid_marker"),
+        )
+        .outerjoin(
+            run,
+            and_(
+                run.tenant_id == marker.tenant_id,
+                run.owner_id == marker.owner_id,
+                run.id == marker.run_id,
+            ),
+        )
+        .where(marker.tenant_id == tenant)
+        .order_by(marker.owner_id)
+    )
+    return _measure_erasure(
+        session,
+        statement,
+        receipts,
+        remaining,
+        cutoffs,
+        kind="saved_filter",
+        receipt_key=lambda row: (row.owner_id, row.run_id),
+    )
+
+
+def _verify_saved_filter_audit(
+    session: Session, tenant: UUID, receipts: Set[tuple[UUID, UUID]]
+) -> None:
+    action, resource = "saved_filter.retention_applied", "saved_filter_retention_run"
+    events = session.execute(
+        select(
+            AuditEvent.user_actor_id,
+            AuditEvent.resource_id,
+            AuditEvent.action,
+            AuditEvent.resource_type,
+            AuditEvent.details["reason_code"].as_string(),
+        )
+        .where(
+            AuditEvent.tenant_id == tenant,
+            (AuditEvent.action == action) | (AuditEvent.resource_type == resource),
+        )
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    audited: set[tuple[UUID, UUID]] = set()
+    for owner, identifier, event_action, event_resource, reason in events:
+        if (
+            owner is None
+            or event_action != action
+            or event_resource != resource
+            or reason != "retention_approved"
+        ):
+            raise RecoveryBlocked("saved_filter_retention_audit_mismatch")
+        audited.add((owner, identifier))
+    if audited - receipts:
+        raise RecoveryBlocked("missing_saved_filter_retention_receipt")
+    if len(events) != len(receipts) or audited != receipts:
+        raise RecoveryBlocked("saved_filter_retention_audit_mismatch")
+
+
+def _measure_erasure[ReceiptKey: (UUID, tuple[UUID, UUID])](
     session: Session,
     statement: Select[*tuple[Any, ...]],
-    receipts: dict[UUID, tuple[object, ...]],
-    remaining: dict[UUID, int],
-    cutoffs: dict[UUID, datetime],
+    receipts: dict[ReceiptKey, tuple[object, ...]],
+    remaining: dict[ReceiptKey, int],
+    cutoffs: dict[ReceiptKey, datetime],
     *,
-    kind: Literal["credential", "heartbeat"],
-) -> ErasureEvidence:
+    kind: Literal["credential", "heartbeat", "saved_filter"],
+    receipt_key: Callable[[Row[Any]], ReceiptKey],
+) -> ErasureEvidence[ReceiptKey]:
     expected = sum(remaining.values())
     digest = sha256(bytes.fromhex(_binding_digest(receipts)))
-    # Both queries use their immutable receipt row ID as the first column.
+    # Each marker query projects its retained row ID first.
     statement = statement.order_by(statement.selected_columns[0]).limit(expected + 1)
     statement = statement.execution_options(yield_per=256)
     with session.execute(statement) as markers:
         for row in markers:
-            run_id = row.erasure_run_id
+            run_id = receipt_key(row)
             if (
                 not remaining.get(run_id)
                 or not row.valid_marker
                 or row.retention_time is None
-                or row.retention_time > cutoffs[run_id]
+                or row.retention_time.astimezone(UTC) > cutoffs[run_id].astimezone(UTC)
             ):
                 raise RecoveryBlocked(f"{kind}_retention_marker_mismatch")
             remaining[run_id] -= 1
@@ -449,6 +588,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         raise RecoveryBlocked("tenant_coverage_mismatch")
     fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     heartbeat_receipt_count = heartbeat_erasure_count = 0
+    saved_filter_receipt_count = saved_filter_erasure_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
@@ -482,6 +622,14 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
             raise RecoveryBlocked("heartbeat_retention_receipt_mismatch")
         heartbeat_receipt_count += len(restored.receipt_ids)
         heartbeat_erasure_count += restored.erasure_count
+        trusted_filters = _saved_filter_evidence(reference, tenant)
+        restored_filters = _saved_filter_evidence(candidate, tenant)
+        if trusted_filters.receipt_ids - restored_filters.receipt_ids:
+            raise RecoveryBlocked("missing_saved_filter_retention_receipt")
+        if trusted_filters != restored_filters:
+            raise RecoveryBlocked("saved_filter_retention_receipt_mismatch")
+        saved_filter_receipt_count += len(restored_filters.receipt_ids)
+        saved_filter_erasure_count += restored_filters.erasure_count
     return RecoveryCoverage(
         len(tenants),
         fence_count,
@@ -490,6 +638,8 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         credential_erasure_count,
         heartbeat_receipt_count,
         heartbeat_erasure_count,
+        saved_filter_receipt_count,
+        saved_filter_erasure_count,
     )
 
 
@@ -503,7 +653,9 @@ def _binding_value(value: object) -> str | int | None:
     raise RecoveryBlocked("retention_fence_mismatch")
 
 
-def _binding_digest(bindings: dict[UUID, tuple[object, ...]]) -> str:
+def _binding_digest[Key: (UUID, tuple[UUID, UUID])](
+    bindings: dict[Key, tuple[object, ...]],
+) -> str:
     facts = [
         [_binding_value(value) for value in bindings[identifier]] for identifier in sorted(bindings)
     ]
@@ -533,6 +685,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
         receipts = _session_receipts(reference, tenant)
         credential = _credential_evidence(reference, tenant)
         heartbeat = _heartbeat_evidence(reference, tenant)
+        saved_filter = _saved_filter_evidence(reference, tenant)
         records.append(
             TenantRecord(
                 tenant_id=tenant,
@@ -547,9 +700,12 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 heartbeat_receipt_count=len(heartbeat.receipt_ids),
                 heartbeat_erasure_count=heartbeat.erasure_count,
                 heartbeat_sha256=heartbeat.digest,
+                saved_filter_receipt_count=len(saved_filter.receipt_ids),
+                saved_filter_erasure_count=saved_filter.erasure_count,
+                saved_filter_sha256=saved_filter.digest,
             )
         )
-    return RecoveryRecord(version=4, tenants=tuple(records))
+    return RecoveryRecord(version=5, tenants=tuple(records))
 
 
 def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
@@ -558,6 +714,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         raise RecoveryBlocked("tenant_coverage_mismatch")
     fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     heartbeat_receipt_count = heartbeat_erasure_count = 0
+    saved_filter_receipt_count = saved_filter_erasure_count = 0
     for entry in record.tenants:
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
@@ -606,6 +763,16 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
             kind="heartbeat",
         )
         heartbeat_erasure_count += heartbeat.erasure_count
+        saved_filter = _saved_filter_evidence(candidate, entry.tenant_id)
+        saved_filter_receipt_count += _verify_erasure_record(
+            saved_filter,
+            entry.saved_filter_receipt_count,
+            entry.saved_filter_erasure_count,
+            entry.saved_filter_sha256,
+            end == len(entry.audit_hashes),
+            kind="saved_filter",
+        )
+        saved_filter_erasure_count += saved_filter.erasure_count
     return RecoveryCoverage(
         len(tenants),
         fence_count,
@@ -614,17 +781,19 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         credential_erasure_count,
         heartbeat_receipt_count,
         heartbeat_erasure_count,
+        saved_filter_receipt_count,
+        saved_filter_erasure_count,
     )
 
 
-def _verify_erasure_record(
-    evidence: ErasureEvidence,
+def _verify_erasure_record[Key: (UUID, tuple[UUID, UUID])](
+    evidence: ErasureEvidence[Key],
     receipt_count: int | None,
     erasure_count: int | None,
     digest: str | None,
     exact_audit: bool,
     *,
-    kind: Literal["credential", "heartbeat"],
+    kind: Literal["credential", "heartbeat", "saved_filter"],
 ) -> int:
     found = len(evidence.receipt_ids)
     if receipt_count is None:

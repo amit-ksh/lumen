@@ -29,4 +29,4 @@ Deletion, the durable aggregate receipt, per-filter markers and the approval aud
 
 ## Next
 
-MG-066 continues with direct and portable version 5 recovery. Bind approvals by tenant, owner and operation reference, check exact marker membership and confirm that erased owner records remain absent. The current verifier stops if it finds saved-filter cleanup receipts or approval audit history. Owner UI, isolated schema0026 cutover and promotion follow. The shared developer app remains on schema0025. Managed backup custody under MG-067/103 and the other retained lifecycles and release work remain open.
+At this checkpoint the verifier stopped if it found saved-filter cleanup receipts or approval audit history. [Checkpoint146](146-saved-filter-recovery.md) verifies exact coverage in direct recovery and portable version 5. Owner UI, isolated schema0026 cutover and promotion follow. The shared developer app remains on schema0025. Managed backup custody under MG-067/103 and the other retained lifecycles and release work remain open.
