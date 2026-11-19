@@ -1,7 +1,7 @@
 """Prove investigation hold authority and preserve the human workflow."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -12,7 +12,7 @@ from mediguard_api.db import transaction
 from mediguard_api.investigations.models import InvestigationHoldRevision, ManualIncident
 from mediguard_api.retention import recovery
 from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 
 from tests.conftest import migration_config
@@ -422,3 +422,42 @@ def test_capture_refuses_invalid_hold_history(auth_env, corruption, reason):
     with recovery.snapshot(env.engine) as snapshot:
         with pytest.raises(recovery.RecoveryBlocked, match=reason):
             recovery.capture_record(snapshot)
+
+
+def test_hold_recovery_compares_instants_across_repeated_local_hour(auth_env):
+    env = auth_env
+    env.clock.now = datetime(2026, 11, 1, 5, 59, 59, tzinfo=UTC)
+    headers = mutation_headers(signin(env))
+    path = create(env, headers)
+    assert change(env, headers, path, intent()).status_code == 200
+    zone = text("SET LOCAL TIME ZONE 'America/New_York'")
+    key = (env.scope.tenant_id, "manual", UUID(path.rsplit("/", 1)[-1]), 1)
+    with recovery.snapshot(env.engine) as reference:
+        reference.execute(zone)
+        old = recovery.capture_record(reference)
+        with transaction(env.engine) as session:
+            hold = session.get(InvestigationHoldRevision, key)
+            assert hold is not None
+            hold.changed_at += timedelta(hours=1)
+        with recovery.snapshot(env.engine) as altered:
+            altered.execute(zone)
+            for verify, trusted in (
+                (recovery.check_record, old),
+                (recovery.check_coverage, reference),
+            ):
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="investigation_hold_revision_mismatch"
+                ):
+                    verify(trusted, altered)
+    with transaction(env.engine) as session:
+        hold = session.get(InvestigationHoldRevision, key)
+        assert hold is not None
+        hold.changed_at = env.clock.now
+    env.clock.now += timedelta(seconds=2)
+    assert change(env, headers, path, intent(False, 1)).status_code == 200
+    with recovery.snapshot(env.engine) as reference, recovery.snapshot(env.engine) as local:
+        local.execute(zone)
+        trusted = recovery.capture_record(reference)
+        assert recovery.capture_record(local).canonical_bytes() == trusted.canonical_bytes()
+        assert recovery.check_coverage(reference, local).investigation_hold_count == 2
+        assert recovery.check_record(trusted, local).active_investigation_hold_count == 0

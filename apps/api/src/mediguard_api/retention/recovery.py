@@ -663,17 +663,19 @@ def _hold_evidence(session: Session, tenant: UUID) -> tuple[dict[UUID, tuple[obj
     bindings: dict[UUID, tuple[object, ...]] = {}
     heads: dict[tuple[str, UUID], tuple[InvestigationHoldRevision, int]] = {}
     for row, anchor_version, registered_at, audit_id, created_at in rows:
+        changed_at = row.changed_at.astimezone(UTC)
+        reviewed_at = created_at.astimezone(UTC) if created_at is not None else None
         if (
             type(anchor_version) is not int
             or not 1 <= anchor_version <= row.investigation_version
             or registered_at is None
-            or (created_at is not None and row.changed_at < created_at)
+            or (reviewed_at is not None and changed_at < reviewed_at)
             or (
-                created_at is None
+                reviewed_at is None
                 and (row.kind == "manual" or row.investigation_version != anchor_version)
             )
             or (
-                created_at is not None
+                reviewed_at is not None
                 and row.kind != "manual"
                 and row.investigation_version == anchor_version
             )
@@ -690,7 +692,7 @@ def _hold_evidence(session: Session, tenant: UUID) -> tuple[dict[UUID, tuple[obj
                 row.version == prior.version + 1
                 and row.held != prior.held
                 and row.investigation_version >= prior.investigation_version
-                and row.changed_at >= prior.changed_at
+                and changed_at >= prior.changed_at.astimezone(UTC)
                 and sequence > prior_sequence
             )
         else:
@@ -707,12 +709,12 @@ def _hold_evidence(session: Session, tenant: UUID) -> tuple[dict[UUID, tuple[obj
             row.actor_id,
             row.operation_id,
             row.held,
-            row.changed_at,
+            changed_at,
             sequence,
             anchor_version,
-            registered_at,
+            registered_at.astimezone(UTC),
             audit_id,
-            created_at,
+            reviewed_at,
         )
     if audited:
         raise RecoveryBlocked("missing_investigation_hold_revision")
