@@ -16,7 +16,11 @@ from sqlalchemy.orm import Session
 from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import ZERO_HASH, verify_chain
 from mediguard_api.db import MIGRATION_HEAD
-from mediguard_api.investigations.models import InvestigationHoldRevision
+from mediguard_api.investigations.models import (
+    InvestigationHandle,
+    InvestigationHistory,
+    InvestigationHoldRevision,
+)
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.models import (
     CredentialRetentionRun,
@@ -59,6 +63,8 @@ class RecoveryCoverage:
     heartbeat_erasure_count: int = 0
     saved_filter_receipt_count: int = 0
     saved_filter_erasure_count: int = 0
+    investigation_hold_count: int = 0
+    active_investigation_hold_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -80,19 +86,6 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
-            if (
-                session.scalar(select(InvestigationHoldRevision.operation_id).limit(1)) is not None
-                or session.scalar(
-                    select(AuditEvent.id)
-                    .where(
-                        (AuditEvent.action == "incident.retention_hold_changed")
-                        | (AuditEvent.resource_type == "investigation_retention_hold")
-                    )
-                    .limit(1)
-                )
-                is not None
-            ):
-                raise RecoveryBlocked("investigation_hold_recovery_required")
             yield session
 
 
@@ -595,6 +588,137 @@ def _measure_erasure[ReceiptKey: (UUID, tuple[UUID, UUID])](
     return ErasureEvidence(frozenset(receipts), expected, digest.hexdigest())
 
 
+def _hold_audit(session: Session, tenant: UUID) -> dict[UUID, tuple[UUID, int]]:
+    action, resource = "incident.retention_hold_changed", "investigation_retention_hold"
+    events = session.execute(
+        select(
+            AuditEvent.resource_id,
+            AuditEvent.user_actor_id,
+            AuditEvent.actor_type,
+            AuditEvent.action,
+            AuditEvent.resource_type,
+            AuditEvent.details,
+            AuditEvent.sequence,
+        )
+        .where(
+            AuditEvent.tenant_id == tenant,
+            (AuditEvent.action == action) | (AuditEvent.resource_type == resource),
+        )
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    audited: dict[UUID, tuple[UUID, int]] = {}
+    for operation, actor, actor_type, event_action, event_resource, details, sequence in events:
+        if (
+            actor is None
+            or actor_type != "user"
+            or event_action != action
+            or event_resource != resource
+            or details
+            != {
+                "outcome": "success",
+                "fields_changed": ["held", "version"],
+                "reason_code": "user_requested",
+            }
+            or operation in audited
+        ):
+            raise RecoveryBlocked("investigation_hold_audit_mismatch")
+        audited[operation] = (actor, sequence)
+    return audited
+
+
+def _hold_evidence(session: Session, tenant: UUID) -> tuple[dict[UUID, tuple[object, ...]], int]:
+    hold, handle, history = InvestigationHoldRevision, InvestigationHandle, InvestigationHistory
+    rows = session.execute(
+        select(
+            hold,
+            handle.initial_state["version"].label("anchor_version"),
+            handle.registered_at,
+            history.audit_id,
+            history.created_at,
+        )
+        .outerjoin(
+            handle,
+            and_(
+                handle.tenant_id == hold.tenant_id,
+                handle.kind == hold.kind,
+                handle.id == hold.incident_id,
+            ),
+        )
+        .outerjoin(
+            history,
+            and_(
+                history.tenant_id == hold.tenant_id,
+                history.kind == hold.kind,
+                history.incident_id == hold.incident_id,
+                history.version == hold.investigation_version,
+            ),
+        )
+        .where(hold.tenant_id == tenant)
+        .order_by(hold.kind, hold.incident_id, hold.version)
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    if len(rows) > AUDIT_ENTRY_LIMIT:
+        raise RecoveryBlocked("investigation_hold_revision_limit")
+    audited = _hold_audit(session, tenant)
+    bindings: dict[UUID, tuple[object, ...]] = {}
+    heads: dict[tuple[str, UUID], tuple[InvestigationHoldRevision, int]] = {}
+    for row, anchor_version, registered_at, audit_id, created_at in rows:
+        if (
+            type(anchor_version) is not int
+            or not 1 <= anchor_version <= row.investigation_version
+            or registered_at is None
+            or (created_at is not None and row.changed_at < created_at)
+            or (
+                created_at is None
+                and (row.kind == "manual" or row.investigation_version != anchor_version)
+            )
+            or (
+                created_at is not None
+                and row.kind != "manual"
+                and row.investigation_version == anchor_version
+            )
+        ):
+            raise RecoveryBlocked("investigation_hold_case_mismatch")
+        event = audited.pop(row.operation_id, None)
+        if event is None or event[0] != row.actor_id:
+            raise RecoveryBlocked("investigation_hold_audit_mismatch")
+        sequence = event[1]
+        key = (row.kind, row.incident_id)
+        if key in heads:
+            prior, prior_sequence = heads[key]
+            valid = (
+                row.version == prior.version + 1
+                and row.held != prior.held
+                and row.investigation_version >= prior.investigation_version
+                and row.changed_at >= prior.changed_at
+                and sequence > prior_sequence
+            )
+        else:
+            valid = row.version == 1 and row.held
+        if not valid:
+            raise RecoveryBlocked("investigation_hold_history_mismatch")
+        heads[key] = (row, sequence)
+        bindings[row.operation_id] = (
+            tenant,
+            row.kind,
+            row.incident_id,
+            row.version,
+            row.investigation_version,
+            row.actor_id,
+            row.operation_id,
+            row.held,
+            row.changed_at,
+            sequence,
+            anchor_version,
+            registered_at,
+            audit_id,
+            created_at,
+        )
+    if audited:
+        raise RecoveryBlocked("missing_investigation_hold_revision")
+    return bindings, sum(row.held for row, _ in heads.values())
+
+
 def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     """Compare two read-only restore snapshots while both runtimes are quiesced."""
     tenants = _tenant_ids(reference)
@@ -603,6 +727,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
+    investigation_hold_count = active_investigation_hold_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
@@ -644,6 +769,14 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
             raise RecoveryBlocked("saved_filter_retention_receipt_mismatch")
         saved_filter_receipt_count += len(restored_filters.receipt_ids)
         saved_filter_erasure_count += restored_filters.erasure_count
+        expected_holds, _ = _hold_evidence(reference, tenant)
+        found_holds, active = _hold_evidence(candidate, tenant)
+        if expected_holds.keys() - found_holds.keys():
+            raise RecoveryBlocked("missing_investigation_hold_revision")
+        if expected_holds != found_holds:
+            raise RecoveryBlocked("investigation_hold_revision_mismatch")
+        investigation_hold_count += len(found_holds)
+        active_investigation_hold_count += active
     return RecoveryCoverage(
         len(tenants),
         fence_count,
@@ -654,6 +787,8 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         heartbeat_erasure_count,
         saved_filter_receipt_count,
         saved_filter_erasure_count,
+        investigation_hold_count,
+        active_investigation_hold_count,
     )
 
 
@@ -700,6 +835,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
         credential = _credential_evidence(reference, tenant)
         heartbeat = _heartbeat_evidence(reference, tenant)
         saved_filter = _saved_filter_evidence(reference, tenant)
+        holds, _ = _hold_evidence(reference, tenant)
         records.append(
             TenantRecord(
                 tenant_id=tenant,
@@ -717,9 +853,11 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 saved_filter_receipt_count=len(saved_filter.receipt_ids),
                 saved_filter_erasure_count=saved_filter.erasure_count,
                 saved_filter_sha256=saved_filter.digest,
+                investigation_hold_count=len(holds),
+                investigation_hold_sha256=_binding_digest(holds),
             )
         )
-    return RecoveryRecord(version=5, tenants=tuple(records))
+    return RecoveryRecord(version=6, tenants=tuple(records))
 
 
 def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
@@ -729,6 +867,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
+    investigation_hold_count = active_investigation_hold_count = 0
     for entry in record.tenants:
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
@@ -787,6 +926,21 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
             kind="saved_filter",
         )
         saved_filter_erasure_count += saved_filter.erasure_count
+        holds, active = _hold_evidence(candidate, entry.tenant_id)
+        hold_count = len(holds)
+        if entry.investigation_hold_count is None:
+            # Earlier records cannot establish hold absence in an unseen audit suffix.
+            if holds or end != len(entry.audit_hashes):
+                raise RecoveryBlocked("investigation_hold_record_required")
+        elif hold_count < entry.investigation_hold_count:
+            raise RecoveryBlocked("missing_investigation_hold_revision")
+        elif (
+            hold_count != entry.investigation_hold_count
+            or _binding_digest(holds) != entry.investigation_hold_sha256
+        ):
+            raise RecoveryBlocked("investigation_hold_revision_mismatch")
+        investigation_hold_count += hold_count
+        active_investigation_hold_count += active
     return RecoveryCoverage(
         len(tenants),
         fence_count,
@@ -797,6 +951,8 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         heartbeat_erasure_count,
         saved_filter_receipt_count,
         saved_filter_erasure_count,
+        investigation_hold_count,
+        active_investigation_hold_count,
     )
 
 

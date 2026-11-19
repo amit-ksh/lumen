@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint151](151-investigation-hold-recovery.md) adds exact hold restore and audit binding for R-006/007/014/024/027/028. The verifier rejects missing decisions and changed values with the same counts. Independent reference custody, administrator review and the separate investigation expiry policy remain open.
+
 [Checkpoint150](150-investigation-retention-holds.md) adds versioned human holds to the R-006/007/014/024/027/028 retention and history controls. A hold or reopened investigation blocks the age clock. Corrupt or incomplete workflow history blocks review. Exact restore of hold decisions, browser consent and separate closure expiry remain open.
 
 [Checkpoint149](149-saved-filter-retention-local-promotion.md) verifies the protected developer migration, exact restored rows and disabled personal policy on schema0026. Actual role inspection and version 5 audit coverage passed. Independent off-host custody, remaining entity lifecycle controls and release assurance stay open.

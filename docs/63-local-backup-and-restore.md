@@ -207,6 +207,23 @@ expiry receipts. Use a separately trusted version 5 fingerprint to verify a
 restore after saved-filter expiry. Keep application writers offline until all
 recovery checks pass. [Checkpoint146](146-saved-filter-recovery.md)
 
+## Investigation hold decisions
+
+The isolated schema0027 checker captures version 6. Capture a separate record
+for the intended restore point after any new hold or explicit release. Keep
+the file private and give the operator its SHA-256 through independent trusted
+custody. Run `python -m scripts.check_retention_recovery check-record` against
+the restored schema0027 clone with the configured loopback endpoint, private
+record path and trusted digest. Keep the application writers offline during
+verification.
+
+Check `investigation_hold_count` for the total number of preserved revisions and
+`active_investigation_hold_count` for the number of typed cases still held. An
+older record from versions 1 through 5 needs the complete captured audit and
+zero hold history. Restore an appropriate named WAL target if the base archive
+predates either decision. An active-hold target cannot verify a later release
+record. A mismatch leaves the restored instance offline. [Checkpoint151](151-investigation-hold-recovery.md)
+
 ## Recovering an approval after the base backup
 
 Use a separately retained PostgreSQL write-ahead log archive when the base

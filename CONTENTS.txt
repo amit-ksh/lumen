@@ -422,6 +422,7 @@ docs/147-saved-filter-retention-ui.md
 docs/148-schema0026-cutover-rehearsal.md
 docs/149-saved-filter-retention-local-promotion.md
 docs/150-investigation-retention-holds.md
+docs/151-investigation-hold-recovery.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md

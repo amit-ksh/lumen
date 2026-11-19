@@ -49,6 +49,8 @@ class TenantRecord(BaseModel):
         default=None, ge=0, le=AUDIT_ENTRY_LIMIT * ERASURE_BATCH_LIMIT
     )
     saved_filter_sha256: Hash | None = None
+    investigation_hold_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
+    investigation_hold_sha256: Hash | None = None
 
     @model_validator(mode="after")
     def validate_hashes(self) -> Self:
@@ -70,12 +72,15 @@ class TenantRecord(BaseModel):
                     raise ValueError("Erasure coverage fields must appear together")
             elif erased is None or digest is None or erased > count * ERASURE_BATCH_LIMIT:
                 raise ValueError("Invalid erasure coverage bounds")
+        if (self.investigation_hold_count is None) != (self.investigation_hold_sha256 is None):
+            raise ValueError("Investigation hold count and digest must appear together")
         approvals = (
             self.fence_count
             + (self.session_receipt_count or 0)
             + (self.credential_receipt_count or 0)
             + (self.heartbeat_receipt_count or 0)
             + (self.saved_filter_receipt_count or 0)
+            + (self.investigation_hold_count or 0)
         )
         if approvals > len(self.audit_hashes) // AUDIT_HASH_LENGTH:
             raise ValueError("Retention approvals must be represented in the audit sequence")
@@ -85,7 +90,7 @@ class TenantRecord(BaseModel):
 class RecoveryRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    version: Literal[1, 2, 3, 4, 5]
+    version: Literal[1, 2, 3, 4, 5, 6]
     tenants: tuple[TenantRecord, ...] = Field(min_length=1, max_length=TENANT_LIMIT)
 
     @model_validator(mode="after")
@@ -109,10 +114,17 @@ class RecoveryRecord(BaseModel):
         ):
             raise ValueError("Heartbeat coverage does not match the recovery record version")
         if any(
-            (entry.saved_filter_receipt_count is not None) != (self.version == 5)
+            (entry.saved_filter_receipt_count is not None) != (self.version >= 5)
             for entry in self.tenants
         ):
             raise ValueError("Saved filter coverage does not match the recovery record version")
+        if any(
+            (entry.investigation_hold_count is not None) != (self.version >= 6)
+            for entry in self.tenants
+        ):
+            raise ValueError(
+                "Investigation hold coverage does not match the recovery record version"
+            )
         if (
             sum(len(entry.audit_hashes) for entry in self.tenants)
             > RECORD_AUDIT_LIMIT * AUDIT_HASH_LENGTH

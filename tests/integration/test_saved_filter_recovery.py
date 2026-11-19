@@ -18,10 +18,12 @@ from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_saved_filter_retention import approve, save, set_period
 
 pytestmark = pytest.mark.postgres
-SAVED_FILTER_COVERAGE = {
+LATER_COVERAGE = {
     "saved_filter_receipt_count",
     "saved_filter_erasure_count",
     "saved_filter_sha256",
+    "investigation_hold_count",
+    "investigation_hold_sha256",
 }
 
 
@@ -47,7 +49,7 @@ def version_four(record):
     return RecoveryRecord(
         version=4,
         tenants=tuple(
-            TenantRecord.model_validate(entry.model_dump(exclude=SAVED_FILTER_COVERAGE))
+            TenantRecord.model_validate(entry.model_dump(exclude=LATER_COVERAGE))
             for entry in record.tenants
         ),
     )
@@ -62,7 +64,7 @@ def test_exact_recovery_keeps_same_reference_approvals_distinct_by_owner(review)
         assert apply(env, "viewer", operation) == apply(env, "admin", operation) == operation
         with recovery.snapshot(env.engine) as accepted:
             record = recovery.capture_record(accepted)
-            assert record.version == 5
+            assert record.version == 6
             assert b"Fictional saved view" not in record.canonical_bytes()
             expected = recovery.RecoveryCoverage(
                 2, 0, saved_filter_receipt_count=2, saved_filter_erasure_count=2

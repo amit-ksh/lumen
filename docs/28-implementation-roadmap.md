@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint151](151-investigation-hold-recovery.md) adds exact investigation hold restoration in direct comparison and portable version 6 on isolated schema0027. Administrator review, protected promotion and the separate expiry policy remain open.
+
 [Checkpoint150](150-investigation-retention-holds.md) adds the isolated investigation hold and closure clock. Exact recovery, browser review and the investigation expiry policy remain open.
 
 [Checkpoint149](149-saved-filter-retention-local-promotion.md) verifies protected schema0026 promotion, live owner controls with expiry disabled and version 5 recovery. The investigation, evidence, configuration and audit lifecycles remain open.

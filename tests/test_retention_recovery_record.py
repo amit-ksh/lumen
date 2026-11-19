@@ -211,3 +211,47 @@ def test_v5_requires_exact_saved_filter_fields_and_preserves_older_versions(case
     else:
         with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
             read_record(data, digest)
+
+
+@pytest.mark.parametrize(
+    "case", ["valid", "missing_count", "missing_digest", "v5", "too_many", "boolean"]
+)
+def test_v6_requires_bounded_investigation_hold_coverage(case):
+    payload = json.loads(valid_record().canonical_bytes())
+    payload["version"] = 6
+    entry = payload["tenants"][0]
+    entry.update(
+        audit_hashes=DIGEST * 2,
+        session_receipt_count=0,
+        session_receipt_sha256=DIGEST,
+        credential_receipt_count=0,
+        credential_erasure_count=0,
+        credential_sha256=DIGEST,
+        heartbeat_receipt_count=0,
+        heartbeat_erasure_count=0,
+        heartbeat_sha256=DIGEST,
+        saved_filter_receipt_count=0,
+        saved_filter_erasure_count=0,
+        saved_filter_sha256=DIGEST,
+        investigation_hold_count=1,
+        investigation_hold_sha256=DIGEST,
+    )
+    if case == "missing_count":
+        entry.pop("investigation_hold_count")
+    elif case == "missing_digest":
+        entry.pop("investigation_hold_sha256")
+    elif case == "v5":
+        payload["version"] = 5
+    elif case == "too_many":
+        entry["investigation_hold_count"] = 2
+    elif case == "boolean":
+        entry["investigation_hold_count"] = True
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")
+    digest = sha256(data).hexdigest()
+    if case == "valid":
+        parsed = read_record(data, digest)
+        assert parsed.version == 6 and parsed.tenants[0].investigation_hold_count == 1
+        assert parsed.canonical_bytes() == data
+    else:
+        with pytest.raises(RecoveryBlocked, match="invalid_recovery_record"):
+            read_record(data, digest)

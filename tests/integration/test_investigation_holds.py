@@ -7,10 +7,11 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
+from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit, verify_chain
 from mediguard_api.db import transaction
 from mediguard_api.investigations.models import InvestigationHoldRevision, ManualIncident
 from mediguard_api.retention import recovery
+from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -212,6 +213,9 @@ def test_automatic_investigation_kinds_use_the_same_human_hold(sensor_env, kind)
     current = view(env, path, kind)
     assert current["held"] and current["status"] == previous["status"]
     assert current["investigation_version"] == previous["investigation_version"]
+    with recovery.snapshot(env.engine) as snapshot:
+        record = recovery.capture_record(snapshot)
+        assert recovery.check_record(record, snapshot).active_investigation_hold_count == 1
 
 
 def test_exact_concurrent_retry_records_once_and_rejects_backward_clock(auth_env):
@@ -282,15 +286,139 @@ def test_migration_preserves_previous_case_and_blocks_loss_after_hold_audit(auth
         command.check(migration_config(connection))
         assert connection.execute(query).one() == before
     assert change(env, headers, path, intent()).status_code == 200
-    with pytest.raises(recovery.RecoveryBlocked, match="investigation_hold_recovery_required"):
-        with recovery.snapshot(env.engine):
-            pass
-    # The audit also protects against a restored database with a missing hold table row.
+    with recovery.snapshot(env.engine) as reference:
+        record = recovery.capture_record(reference)
+        assert recovery.check_record(record, reference).investigation_hold_count == 1
     with env.engine.begin() as connection:
         connection.execute(delete(InvestigationHoldRevision))
-    with pytest.raises(recovery.RecoveryBlocked, match="investigation_hold_recovery_required"):
-        with recovery.snapshot(env.engine):
-            pass
+    with recovery.snapshot(env.engine) as candidate:
+        with pytest.raises(recovery.RecoveryBlocked, match="missing_investigation_hold_revision"):
+            recovery.capture_record(candidate)
+        with pytest.raises(recovery.RecoveryBlocked, match="missing_investigation_hold_revision"):
+            recovery.check_record(record, candidate)
     with pytest.raises(RuntimeError, match="Investigation hold history"):
         with env.engine.begin() as connection:
             command.downgrade(migration_config(connection), OLD_SCHEMA)
+
+
+def test_recovery_requires_both_hold_decisions_and_their_exact_values(auth_env):
+    env = auth_env
+    headers = mutation_headers(signin(env))
+    path = create(env, headers)
+    with recovery.snapshot(env.engine) as before:
+        previous = recovery.capture_record(before)
+        assert previous.version == 6
+        assert recovery.check_record(previous, before).investigation_hold_count == 0
+        assert recovery.check_record(version_five(previous), before).investigation_hold_count == 0
+        assert change(env, headers, path, intent()).status_code == 200
+        with recovery.snapshot(env.engine) as active:
+            held = recovery.capture_record(active)
+            legacy = version_five(held)
+            for candidate in (active, before):
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="investigation_hold_record_required"
+                ):
+                    recovery.check_record(legacy, candidate)
+            assert recovery.check_record(held, active).active_investigation_hold_count == 1
+            assert recovery.check_coverage(active, active).investigation_hold_count == 1
+            with pytest.raises(
+                recovery.RecoveryBlocked, match="missing_investigation_hold_revision"
+            ):
+                recovery.check_record(held, before)
+            env.clock.now += timedelta(seconds=1)
+            assert change(env, headers, path, intent(False, 1)).status_code == 200
+            with recovery.snapshot(env.engine) as released:
+                record = recovery.capture_record(released)
+                coverage = recovery.check_record(record, released)
+                assert coverage.investigation_hold_count == 2
+                assert coverage.active_investigation_hold_count == 0
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="missing_investigation_hold_revision"
+                ):
+                    recovery.check_record(record, active)
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="missing_investigation_hold_revision"
+                ):
+                    recovery.check_coverage(released, active)
+                with transaction(env.engine) as session:
+                    revision = session.scalar(
+                        select(InvestigationHoldRevision).where(
+                            InvestigationHoldRevision.tenant_id == env.scope.tenant_id,
+                            InvestigationHoldRevision.version == 2,
+                        )
+                    )
+                    assert revision is not None
+                    revision.changed_at += timedelta(microseconds=1)
+                with recovery.snapshot(env.engine) as altered:
+                    for verify, trusted in (
+                        (recovery.check_record, record),
+                        (recovery.check_coverage, released),
+                    ):
+                        with pytest.raises(
+                            recovery.RecoveryBlocked, match="investigation_hold_revision_mismatch"
+                        ):
+                            verify(trusted, altered)
+
+
+def version_five(record):
+    return RecoveryRecord(
+        version=5,
+        tenants=tuple(
+            TenantRecord.model_validate(
+                entry.model_dump(exclude={"investigation_hold_count", "investigation_hold_sha256"})
+            )
+            for entry in record.tenants
+        ),
+    )
+
+
+@pytest.mark.parametrize(
+    ("corruption", "reason"),
+    [
+        ("wrong_actor", "investigation_hold_audit_mismatch"),
+        ("wrong_reviewed_version", "investigation_hold_case_mismatch"),
+        ("early_decision", "investigation_hold_case_mismatch"),
+        ("sequence_gap", "investigation_hold_history_mismatch"),
+        ("not_released", "investigation_hold_history_mismatch"),
+        ("duplicate_audit", "investigation_hold_audit_mismatch"),
+    ],
+)
+def test_capture_refuses_invalid_hold_history(auth_env, corruption, reason):
+    env = auth_env
+    headers = mutation_headers(signin(env))
+    path = create(env, headers)
+    assert change(env, headers, path, intent()).status_code == 200
+    env.clock.now += timedelta(seconds=1)
+    assert change(env, headers, path, intent(False, 1)).status_code == 200
+    with transaction(env.engine) as session:
+        incident_id = UUID(path.rsplit("/", 1)[-1])
+        row = session.get(
+            InvestigationHoldRevision, (env.scope.tenant_id, "manual", incident_id, 2)
+        )
+        assert row is not None
+        if corruption == "wrong_actor":
+            row.actor_id = env.ids["viewer"]
+        elif corruption == "wrong_reviewed_version":
+            row.investigation_version = 2
+        elif corruption == "early_decision":
+            row.changed_at -= timedelta(seconds=2)
+        elif corruption == "sequence_gap":
+            row.version = 3
+        elif corruption == "not_released":
+            row.held = True
+        else:
+            append_audit(
+                session,
+                env.scope,
+                actor=AuditActor(actor_type="user", user_id=row.actor_id),
+                action=ACTION,
+                resource_type="investigation_retention_hold",
+                resource_id=row.operation_id,
+                request_id=uuid4(),
+                metadata=AuditMetadata(
+                    fields_changed=("held", "version"), reason_code="user_requested"
+                ),
+            )
+    with recovery.snapshot(env.engine) as snapshot:
+        with pytest.raises(recovery.RecoveryBlocked, match=reason):
+            recovery.capture_record(snapshot)

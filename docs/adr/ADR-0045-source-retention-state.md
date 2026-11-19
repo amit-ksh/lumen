@@ -249,10 +249,13 @@ and the latest hold release. The hold persists across reopens. Machine
 contact or recovery has separate provenance. A later policy and explicit
 approval govern expiry. Existing evidence pins remain in force.
 
-The current recovery snapshot and schema rollback refuse hold history,
-including approval audit with a missing hold row. Before promotion, verify
-exact hold history in direct and portable recovery and expose scoped
-administrator review. [Checkpoint150](../150-investigation-retention-holds.md)
+Direct comparison and portable version 6 verify each hold and release against
+the typed case, reviewed version, successful audit actor and original operation.
+The verifier requires an uninterrupted alternating sequence, nondecreasing case
+versions and server times, and an exact set of revisions. Versions 1 through 5
+require a complete matching audit and zero hold history. Schema rollback
+continues to refuse any recorded hold history or approval audit. Expose scoped
+administrator review before promotion. [Checkpoint151](../151-investigation-hold-recovery.md)
 
 ## Required evidence and limits
 

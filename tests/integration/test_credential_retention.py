@@ -117,7 +117,7 @@ def test_erased_proof_preserves_every_machine_lineage_and_idempotent_read(sensor
     with recovery.snapshot(auth.engine) as snapshot:
         record = recovery.capture_record(snapshot)
         coverage = recovery.check_record(record, snapshot)
-        assert record.version == 5 and coverage.credential_erasure_count == 1
+        assert record.version == 6 and coverage.credential_erasure_count == 1
 
 
 def test_policy_off_by_default_batch_bound_and_tenant_receipts(sensor_env):
