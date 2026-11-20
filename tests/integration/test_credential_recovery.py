@@ -35,7 +35,7 @@ def test_older_snapshot_cannot_lose_erasure_approval(credential_review):
         assert response.status_code == 200 and response.json()["proofs_erased"] == 2
         with recovery.snapshot(env.auth.engine) as accepted:
             trusted = recovery.capture_record(accepted)
-            assert trusted.version == 6
+            assert trusted.version == 7
             assert recovery.check_record(trusted, accepted) == recovery.RecoveryCoverage(
                 2, 0, 0, 1, 2
             )
@@ -149,7 +149,7 @@ def test_existing_exact_receipts_preserve_authority_across_new_unrelated_audit(c
     env, headers, _ = credential_review
     assert approve(env, headers).status_code == 200
     with recovery.snapshot(env.auth.engine) as prior:
-        assert recovery.capture_record(prior).version == 6
+        assert recovery.capture_record(prior).version == 7
         signin(env.auth, "viewer")
         with recovery.snapshot(env.auth.engine) as accepted:
             trusted = recovery.capture_record(accepted)

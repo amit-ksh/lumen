@@ -51,6 +51,8 @@ class TenantRecord(BaseModel):
     saved_filter_sha256: Hash | None = None
     investigation_hold_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
     investigation_hold_sha256: Hash | None = None
+    investigation_retirement_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
+    investigation_retirement_sha256: Hash | None = None
 
     @model_validator(mode="after")
     def validate_hashes(self) -> Self:
@@ -74,6 +76,10 @@ class TenantRecord(BaseModel):
                 raise ValueError("Invalid erasure coverage bounds")
         if (self.investigation_hold_count is None) != (self.investigation_hold_sha256 is None):
             raise ValueError("Investigation hold count and digest must appear together")
+        if (self.investigation_retirement_count is None) != (
+            self.investigation_retirement_sha256 is None
+        ):
+            raise ValueError("Investigation retirement count and digest must appear together")
         approvals = (
             self.fence_count
             + (self.session_receipt_count or 0)
@@ -81,6 +87,7 @@ class TenantRecord(BaseModel):
             + (self.heartbeat_receipt_count or 0)
             + (self.saved_filter_receipt_count or 0)
             + (self.investigation_hold_count or 0)
+            + (self.investigation_retirement_count or 0)
         )
         if approvals > len(self.audit_hashes) // AUDIT_HASH_LENGTH:
             raise ValueError("Retention approvals must be represented in the audit sequence")
@@ -90,7 +97,7 @@ class TenantRecord(BaseModel):
 class RecoveryRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    version: Literal[1, 2, 3, 4, 5, 6]
+    version: Literal[1, 2, 3, 4, 5, 6, 7]
     tenants: tuple[TenantRecord, ...] = Field(min_length=1, max_length=TENANT_LIMIT)
 
     @model_validator(mode="after")
@@ -124,6 +131,13 @@ class RecoveryRecord(BaseModel):
         ):
             raise ValueError(
                 "Investigation hold coverage does not match the recovery record version"
+            )
+        if any(
+            (entry.investigation_retirement_count is not None) != (self.version >= 7)
+            for entry in self.tenants
+        ):
+            raise ValueError(
+                "Investigation retirement coverage does not match the recovery record version"
             )
         if (
             sum(len(entry.audit_hashes) for entry in self.tenants)

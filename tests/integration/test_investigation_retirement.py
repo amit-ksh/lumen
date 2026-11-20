@@ -193,11 +193,11 @@ def test_manual_create_replay_and_reopen_cannot_restore_a_retired_case(auth_env)
     )
     assert fetch(client, INCIDENTS)["items"] == []
 
-    with pytest.raises(
-        recovery.RecoveryBlocked, match="investigation_retirement_recovery_required"
-    ):
-        with recovery.snapshot(env.engine):
-            pytest.fail("unverified retirement snapshot passed")
+    with recovery.snapshot(env.engine) as candidate:
+        with pytest.raises(
+            recovery.RecoveryBlocked, match="investigation_retirement_audit_mismatch"
+        ):
+            recovery.capture_record(candidate)
     with pytest.raises(RuntimeError, match="Investigation retirement history"):
         with env.engine.begin() as conn:
             command.downgrade(migration_config(conn), PREVIOUS)

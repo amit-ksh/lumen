@@ -288,6 +288,12 @@ receipt and its minimized audit binding with the removal. The public approval re
 gated by exact direct and portable recovery.
 [Checkpoint157](../157-investigation-content-erasure.md)
 
+Direct verification and format 7 bind each retirement and its exact audit to
+the verified closure, redacted workflow history, retained detector references and
+continued absence of removed content. Earlier formats require a complete audit
+and zero retirement approvals. Restore uses the exact protected new reference.
+[Checkpoint158](../158-investigation-retirement-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

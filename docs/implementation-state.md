@@ -1,6 +1,14 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint157 - Atomic investigation content retirement
+## Current checkpoint158 - Exact investigation retirement recovery
+
+[Checkpoint158](158-investigation-retirement-recovery.md) verifies approved investigation retirement in direct restore comparison and portable format 7, including erased content, retained workflow history and original detector references.
+
+The shared developer demo runs schema0027. For MG-066, add the typed administrator approval and receipt routes, the administrator UI and protected cutover. MG-067/103 and the broader release gates remain open.
+
+The 20 November planning estimate is roughly half of the full implementation remaining (45% to 55%). The [testing matrix](e2e-testing-guide.md#coverage-matrix) has 24 P0 to P2 feature groups. Fourteen have a local demo or test path for at least part of the group. Ten have their primary capability pending or gated. The optional equipment track is listed separately. Several of the fourteen still need security, recovery or release qualification. The groups have different sizes and the estimate is approximate.
+
+## Prior checkpoint157 - Atomic investigation content retirement
 
 [Checkpoint157](157-investigation-content-erasure.md) implements the isolated, atomic case-retirement transaction and its audit receipt binding. Exact restore validation remains the gate for the administrator approval endpoint.
 

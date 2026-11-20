@@ -361,11 +361,11 @@ def test_authorization_roll_back_and_racing_exact_retry(auth_env):
         session.delete(marker)
     replay = client.post(path, headers=headers, json=payload)
     assert replay.status_code == 503
-    with pytest.raises(
-        recovery.RecoveryBlocked, match="investigation_retirement_recovery_required"
-    ):
-        with recovery.snapshot(env.engine):
-            pytest.fail("audit-only retirement recovery passed")
+    with recovery.snapshot(env.engine) as candidate:
+        with pytest.raises(
+            recovery.RecoveryBlocked, match="missing_investigation_retirement_receipt"
+        ):
+            recovery.capture_record(candidate)
     with pytest.raises(RuntimeError, match="Investigation retirement history"):
         with env.engine.begin() as connection:
             command.downgrade(migration_config(connection), "0029_investigation_retirement")

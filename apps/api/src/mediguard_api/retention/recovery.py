@@ -14,20 +14,15 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import (
-    INVESTIGATION_ERASURE_ACTION,
-    INVESTIGATION_ERASURE_RESOURCE,
-    ZERO_HASH,
-    verify_chain,
-)
+from mediguard_api.audit.service import ZERO_HASH, verify_chain
 from mediguard_api.db import MIGRATION_HEAD
 from mediguard_api.investigations.models import (
     InvestigationHandle,
     InvestigationHistory,
     InvestigationHoldRevision,
-    InvestigationRetirement,
 )
 from mediguard_api.retention.heartbeats import finalized_history
+from mediguard_api.retention.investigation_recovery import retirement_evidence
 from mediguard_api.retention.models import (
     CredentialRetentionRun,
     HeartbeatRetentionRun,
@@ -71,6 +66,7 @@ class RecoveryCoverage:
     saved_filter_erasure_count: int = 0
     investigation_hold_count: int = 0
     active_investigation_hold_count: int = 0
+    investigation_retirement_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -92,28 +88,10 @@ def snapshot(engine: Engine) -> Iterator[Session]:
             ).all()
             if revisions != [MIGRATION_HEAD]:
                 raise RecoveryBlocked("migration_required")
-            _require_unretired(session)
             yield session
 
 
-def _require_unretired(session: Session) -> None:
-    markers = select(InvestigationRetirement.incident_id).exists()
-    approvals = (
-        select(AuditEvent.id)
-        .where(
-            or_(
-                AuditEvent.action == INVESTIGATION_ERASURE_ACTION,
-                AuditEvent.resource_type == INVESTIGATION_ERASURE_RESOURCE,
-            )
-        )
-        .exists()
-    )
-    if session.scalar(select(or_(markers, approvals))):
-        raise RecoveryBlocked("investigation_retirement_recovery_required")
-
-
 def _tenant_ids(session: Session) -> list[UUID]:
-    _require_unretired(session)
     tenants = list(session.scalars(select(Tenant.id).order_by(Tenant.id).limit(TENANT_LIMIT + 1)))
     if len(tenants) > TENANT_LIMIT:
         raise RecoveryBlocked("tenant_limit")
@@ -753,7 +731,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
-    investigation_hold_count = active_investigation_hold_count = 0
+    investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
@@ -803,6 +781,13 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
             raise RecoveryBlocked("investigation_hold_revision_mismatch")
         investigation_hold_count += len(found_holds)
         active_investigation_hold_count += active
+        expected_retirements = retirement_evidence(reference, tenant)
+        restored_retirements = retirement_evidence(candidate, tenant)
+        if expected_retirements.keys() - restored_retirements.keys():
+            raise RecoveryBlocked("missing_investigation_retirement_receipt")
+        if expected_retirements != restored_retirements:
+            raise RecoveryBlocked("investigation_retirement_receipt_mismatch")
+        investigation_retirement_count += len(restored_retirements)
     return RecoveryCoverage(
         len(tenants),
         fence_count,
@@ -815,6 +800,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         saved_filter_erasure_count,
         investigation_hold_count,
         active_investigation_hold_count,
+        investigation_retirement_count,
     )
 
 
@@ -862,6 +848,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
         heartbeat = _heartbeat_evidence(reference, tenant)
         saved_filter = _saved_filter_evidence(reference, tenant)
         holds, _ = _hold_evidence(reference, tenant)
+        retirements = retirement_evidence(reference, tenant)
         records.append(
             TenantRecord(
                 tenant_id=tenant,
@@ -881,9 +868,11 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 saved_filter_sha256=saved_filter.digest,
                 investigation_hold_count=len(holds),
                 investigation_hold_sha256=_binding_digest(holds),
+                investigation_retirement_count=len(retirements),
+                investigation_retirement_sha256=_binding_digest(retirements),
             )
         )
-    return RecoveryRecord(version=6, tenants=tuple(records))
+    return RecoveryRecord(version=7, tenants=tuple(records))
 
 
 def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
@@ -893,7 +882,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     fence_count = session_receipt_count = credential_receipt_count = credential_erasure_count = 0
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
-    investigation_hold_count = active_investigation_hold_count = 0
+    investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     for entry in record.tenants:
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
@@ -967,6 +956,18 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
             raise RecoveryBlocked("investigation_hold_revision_mismatch")
         investigation_hold_count += hold_count
         active_investigation_hold_count += active
+        retirements = retirement_evidence(candidate, entry.tenant_id)
+        if entry.investigation_retirement_count is None:
+            if retirements or end != len(entry.audit_hashes):
+                raise RecoveryBlocked("investigation_retirement_record_required")
+        elif len(retirements) < entry.investigation_retirement_count:
+            raise RecoveryBlocked("missing_investigation_retirement_receipt")
+        elif (
+            len(retirements) != entry.investigation_retirement_count
+            or _binding_digest(retirements) != entry.investigation_retirement_sha256
+        ):
+            raise RecoveryBlocked("investigation_retirement_receipt_mismatch")
+        investigation_retirement_count += len(retirements)
     return RecoveryCoverage(
         len(tenants),
         fence_count,
@@ -979,6 +980,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         saved_filter_erasure_count,
         investigation_hold_count,
         active_investigation_hold_count,
+        investigation_retirement_count,
     )
 
 

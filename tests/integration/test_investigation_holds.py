@@ -307,7 +307,7 @@ def test_recovery_requires_both_hold_decisions_and_their_exact_values(auth_env):
     path = create(env, headers)
     with recovery.snapshot(env.engine) as before:
         previous = recovery.capture_record(before)
-        assert previous.version == 6
+        assert previous.version == 7
         assert recovery.check_record(previous, before).investigation_hold_count == 0
         assert recovery.check_record(version_five(previous), before).investigation_hold_count == 0
         assert change(env, headers, path, intent()).status_code == 200
@@ -365,7 +365,14 @@ def version_five(record):
         version=5,
         tenants=tuple(
             TenantRecord.model_validate(
-                entry.model_dump(exclude={"investigation_hold_count", "investigation_hold_sha256"})
+                entry.model_dump(
+                    exclude={
+                        "investigation_hold_count",
+                        "investigation_hold_sha256",
+                        "investigation_retirement_count",
+                        "investigation_retirement_sha256",
+                    }
+                )
             )
             for entry in record.tenants
         ),
