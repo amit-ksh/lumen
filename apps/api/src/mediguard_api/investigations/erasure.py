@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime
 from hashlib import sha256
+from typing import Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, ConfigDict, Field, field_validator
@@ -23,6 +24,7 @@ from mediguard_api.auth.dependencies import AuthContext, require_admin
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.errors import ApiError
+from mediguard_api.events.schemas import Time
 from mediguard_api.investigations import expiry, service, workflow
 from mediguard_api.investigations.models import (
     InvestigationHandle,
@@ -46,11 +48,19 @@ RETIRED_INTENT = "0" * 64
 
 
 class RetirementRequest(RequestContract):
+    confirm_content_retirement: Literal[True]
     operation_id: UUID
     policy_version: int = Field(strict=True, ge=1, le=LIMIT)
     investigation_version: int = Field(strict=True, ge=1, le=LIMIT)
     hold_version: int = Field(strict=True, ge=0, le=LIMIT)
-    age_basis_at: AwareDatetime
+    age_basis_at: Time
+
+    @field_validator("confirm_content_retirement", mode="before")
+    @classmethod
+    def explicit_approval(cls, value: object) -> object:
+        if value is not True:
+            raise ValueError("Content retirement requires explicit confirmation")
+        return value
 
     @field_validator("age_basis_at")
     @classmethod
@@ -134,6 +144,35 @@ def matching_audit(row: InvestigationRetirement, audit: AuditEvent) -> bool:
     )
 
 
+def by_operation(context: AuthContext, operation_id: UUID) -> InvestigationRetirement | None:
+    return context.session.scalar(
+        select(InvestigationRetirement).where(
+            InvestigationRetirement.tenant_id == context.identity.scope.tenant_id,
+            InvestigationRetirement.operation_id == operation_id,
+        )
+    )
+
+
+def verified_receipt(row: InvestigationRetirement, audit: AuditEvent | None) -> RetirementReceipt:
+    if audit is None or not matching_audit(row, audit):
+        raise service.unavailable()
+    return RetirementReceipt.model_validate(row)
+
+
+def retirement_receipt(
+    context: AuthContext, kind: IncidentKind, identifier: UUID, operation_id: UUID
+) -> RetirementReceipt:
+    require_admin(context)
+    service.deadline(context)
+    row = by_operation(context, operation_id)
+    if row is None:
+        if erasure_audit(context, operation_id) is not None:
+            raise service.unavailable()
+    elif row.kind == kind and row.incident_id == identifier:
+        return verified_receipt(row, erasure_audit(context, operation_id))
+    raise ApiError(404, "not_found", "Investigation retirement receipt not found")
+
+
 def retained_state(
     column: InstrumentedAttribute[dict[str, object]]
     | InstrumentedAttribute[dict[str, object] | None],
@@ -165,12 +204,7 @@ def retire(
     session, scope = context.session, context.identity.scope
     tenant, actor = scope.tenant_id, context.identity.user.id
     lock_tenant(session, scope, write=True)
-    prior = session.scalar(
-        select(InvestigationRetirement).where(
-            InvestigationRetirement.tenant_id == tenant,
-            InvestigationRetirement.operation_id == payload.operation_id,
-        )
-    )
+    prior = by_operation(context, payload.operation_id)
     audit = erasure_audit(context, payload.operation_id)
     if prior is not None:
         if (
@@ -183,9 +217,7 @@ def retire(
             or server_time(prior.age_basis_at) != payload.age_basis_at
         ):
             raise ApiError(409, "operation_conflict", "Retirement conflicts with prior approval")
-        if audit is None or not matching_audit(prior, audit):
-            raise service.unavailable()
-        return RetirementReceipt.model_validate(prior)
+        return verified_receipt(prior, audit)
     if audit is not None:
         raise service.unavailable()
 

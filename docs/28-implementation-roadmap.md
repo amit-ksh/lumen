@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint159](159-investigation-retirement-api.md) exposes the schema 0030 administrator approval and receipt routes for typed investigation retirement. The same-tenant receipt remains readable after the case disappears from investigation views.
+
 [Checkpoint158](158-investigation-retirement-recovery.md) verifies approved investigation retirement in direct restore comparison and portable format 7, including erased content, retained workflow history and original detector references.
 
 [Checkpoint157](157-investigation-content-erasure.md) implements the isolated, atomic case-retirement transaction and its audit receipt binding. Exact restore validation remains the gate for the administrator approval endpoint.

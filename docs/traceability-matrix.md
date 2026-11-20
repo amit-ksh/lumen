@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint159](159-investigation-retirement-api.md) adds FR-016/018 and NFR-009/011 evidence for explicit public approval, scoped receipt recovery and response-loss reconciliation.
+
 [Checkpoint158](158-investigation-retirement-recovery.md) adds FR-016/018 and NFR-009/011 evidence for direct and portable exact recovery after approved investigation erasure.
 
 [Checkpoint157](157-investigation-content-erasure.md) adds FR-016/018 and NFR-009/011 evidence for real transactional content removal, minimized receipt audit, worker clock freshness and replay protection.

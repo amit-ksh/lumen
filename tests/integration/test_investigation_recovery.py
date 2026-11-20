@@ -22,9 +22,7 @@ from sqlalchemy import delete, select, text
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_investigation_erasure import (
     PRIVATE_CONTENT,
-    TEST_PATH,
     close_case,
-    expose_for_test,
     reviewed_request,
 )
 from tests.integration.test_investigation_expiry_review import set_days
@@ -41,7 +39,6 @@ def ready_cases(sensor_env):
     assert heartbeat(sensor_env).status_code == 200
     assert gap_drain(sensor_env)
     env = sensor_env.auth
-    expose_for_test(env)
     headers = mutation_headers(signin(env))
     opened = env.client.post(
         INCIDENTS,
@@ -75,11 +72,19 @@ def ready_cases(sensor_env):
 def retire_all(env, cases, headers):
     for kind, identifier in cases.items():
         post = env.client.post(
-            f"{TEST_PATH}/{kind}/{identifier}",
+            f"{INCIDENTS}/{identifier}/retention-expiry",
+            params={"kind": kind},
             headers=headers,
             json=reviewed_request(env, kind, identifier),
         )
         assert post.status_code == 200, post.text
+        receipt = post.json()
+        path = f"{INCIDENTS}/{identifier}/retention-expiry/operations/{receipt['operation_id']}"
+        assert fetch(env.client, path, kind=kind) == receipt
+        if kind in {"sensor", "network"}:
+            other = "network" if kind == "sensor" else "sensor"
+            assert cases[other] == identifier
+            assert env.client.get(path, params={"kind": other}).status_code == 404
 
 
 def version_six(record):

@@ -2,7 +2,11 @@
 
 FastAPI OpenAPI is the contract source. Exact route spelling can change during implementation but endpoints/semantics must remain documented.
 
-The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. All 76 current operations are classified; the browser transport contains the 67 cookie/login operations and excludes health/machine bearer calls. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+The current full schema is checked in at `packages/contracts/openapi.json`; [MG-106 evidence](38-browser-contract-and-client.md) covers offline generation and read-only drift gates. The schema 0030 branch classifies 105 operations. Its browser transport includes 96 cookie and login operations. Client eligibility metadata does not authorize an operation or replace server role/tenant checks. Future APIs must update the generated contract alongside their own negative authorization tests.
+
+## Investigation retirement
+
+[Checkpoint159](159-investigation-retirement-api.md) documents the administrator eligibility review, confirmed POST and typed receipt lookup, including the exact request after response loss and errors for a changed review or approval.
 
 ## Private saved filters
 

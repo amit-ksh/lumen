@@ -438,6 +438,7 @@ docs/155-investigation-expiry-review.md
 docs/156-investigation-retirement-boundary.md
 docs/157-investigation-content-erasure.md
 docs/158-investigation-retirement-recovery.md
+docs/159-investigation-retirement-api.md
 docs/13-ai-safety.md
 docs/14-compliance-and-standards.md
 docs/15-test-strategy.md

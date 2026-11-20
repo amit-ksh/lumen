@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint158 - Exact investigation retirement recovery
+## Current checkpoint159 - Investigation retirement approval and receipts
+
+[Checkpoint159](159-investigation-retirement-api.md) exposes the schema 0030 administrator approval and receipt routes for typed investigation retirement. The same-tenant receipt remains readable after the case disappears from investigation views.
+
+Next under MG-066, connect the retention period, consent flow and receipt lookup to the dashboard. Verify a protected upgrade before promoting schema 0030 to the developer demo. Managed recovery (MG-067/103) and the broader release gates remain open.
+
+## Prior checkpoint158 - Exact investigation retirement recovery
 
 [Checkpoint158](158-investigation-retirement-recovery.md) verifies approved investigation retirement in direct restore comparison and portable format 7, including erased content, retained workflow history and original detector references.
 

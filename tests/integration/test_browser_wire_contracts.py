@@ -21,7 +21,7 @@ from tests.integration.test_failure_windows import accept, records
 from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
 from tests.integration.test_ingestion import body as ingest_body
-from tests.integration.test_investigation_erasure import ACTION, TEST_PATH, expose_for_test
+from tests.integration.test_investigation_erasure import ACTION
 from tests.integration.test_sensor_gaps import drain as gap_drain
 from tests.integration.test_source_completion import complete, ready
 
@@ -682,21 +682,30 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         query=typed_case,
     )
     assert expiry["timing"] == "age_reached"
-    expose_for_test(env.auth)
-    erasure = env.auth.client.post(
-        TEST_PATH + "/manual/" + manual_path["incident_id"],
-        headers=mutation_headers(info),
-        json={
+    expiry_template = "/api/v1/incidents/{incident_id}/retention-expiry"
+    erasure = call(
+        "POST",
+        expiry_template,
+        path=manual_path,
+        query=typed_case,
+        body={
             "operation_id": str(uuid4()),
+            "confirm_content_retirement": True,
             "policy_version": expiry["policy_version"],
             "investigation_version": expiry["investigation_version"],
             "hold_version": expiry["hold_version"],
             "age_basis_at": expiry["retention_age_basis_at"],
         },
     )
-    assert erasure.status_code == 200, erasure.text
+    receipt = call(
+        "GET",
+        expiry_template + "/operations/{operation_id}",
+        path={**manual_path, "operation_id": erasure["operation_id"]},
+        query=typed_case,
+    )
+    assert receipt == erasure
     audit = call("GET", "/api/v1/audit-events", query={"action": ACTION})["items"]
-    assert len(audit) == 1 and audit[0]["resource_id"] == erasure.json()["operation_id"]
+    assert len(audit) == 1 and audit[0]["resource_id"] == erasure["operation_id"]
     event = call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": audit[0]["id"]})
     assert event == audit[0]
 

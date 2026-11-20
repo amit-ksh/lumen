@@ -273,6 +273,18 @@ export function request_investigation_expiry_review_api_v1_incidents__incident_i
 export function response_investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get(
   value: unknown,
 ): boolean;
+export function request_retire_investigation_api_v1_incidents__incident_id__retention_expiry_post(
+  value: unknown,
+): boolean;
+export function response_retire_investigation_api_v1_incidents__incident_id__retention_expiry_post(
+  value: unknown,
+): boolean;
+export function request_investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get(
+  value: unknown,
+): boolean;
 export function request_investigation_hold_api_v1_incidents__incident_id__retention_hold_get(
   value: unknown,
 ): boolean;

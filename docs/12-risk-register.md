@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint159](159-investigation-retirement-api.md) verifies administrator consent, tenant isolation and audit-bound receipt recovery for R-006/007/014/024/027/028. Dashboard acceptance and protected cutover remain open.
+
 [Checkpoint158](158-investigation-retirement-recovery.md) covers restored retirement data for R-006/007/014/024/027/028. It verifies the audit-bound record, continued erasure, preserved detector references and refusal of pre-approval restore points. Administrator workflow and promotion still need acceptance.
 
 [Checkpoint157](157-investigation-content-erasure.md) qualifies atomic case retirement, explicit authority, consent clock freshness and retained detector and hold history for R-006/007/014/024/027/028. Exact recovery and public approval acceptance remain open.

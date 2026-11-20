@@ -294,6 +294,8 @@ continued absence of removed content. Earlier formats require a complete audit
 and zero retirement approvals. Restore uses the exact protected new reference.
 [Checkpoint158](../158-investigation-retirement-recovery.md)
 
+The public retirement POST requires explicit confirmation and the exact reviewed versions and clock. The current same-tenant administrator can look up the verified receipt after the case is hidden. An exact write retry is bound to the original approver. [Checkpoint159](../159-investigation-retirement-api.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

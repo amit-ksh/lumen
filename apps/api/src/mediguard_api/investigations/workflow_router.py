@@ -11,7 +11,7 @@ from mediguard_api.auth.dependencies import (
     investigation_write_budget,
 )
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
-from mediguard_api.investigations import expiry, retention, workflow, workflow_reads
+from mediguard_api.investigations import erasure, expiry, retention, workflow, workflow_reads
 from mediguard_api.investigations.router import budget
 from mediguard_api.investigations.schemas import PageQuery
 from mediguard_api.investigations.workflow_schemas import (
@@ -190,6 +190,31 @@ def investigation_expiry_review(
 ) -> expiry.InvestigationExpiryReview:
     budget(request, context)
     return expiry.review(context, query.kind, incident_id)
+
+
+@router.post("/incidents/{incident_id}/retention-expiry")
+def retire_investigation(
+    incident_id: UUID,
+    context: Administrator,
+    request: Request,
+    payload: erasure.RetirementRequest,
+    query: Annotated[IncidentTypeQuery, Query()],
+) -> erasure.RetirementReceipt:
+    budget(request, context)
+    admin_mutation_budget(request, context)
+    return erasure.retire(context, query.kind, incident_id, payload, request_id(request))
+
+
+@router.get("/incidents/{incident_id}/retention-expiry/operations/{operation_id}")
+def investigation_retirement_receipt(
+    incident_id: UUID,
+    operation_id: UUID,
+    context: Administrator,
+    request: Request,
+    query: Annotated[IncidentTypeQuery, Query()],
+) -> erasure.RetirementReceipt:
+    budget(request, context)
+    return erasure.retirement_receipt(context, query.kind, incident_id, operation_id)
 
 
 @router.get("/investigation-assignees", response_model=AssigneesPage)
