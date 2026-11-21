@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0030_investigation_erasure"
+MIGRATION_HEAD = "0031_baseline_connection_limit"
 
 
 class Base(DeclarativeBase):

@@ -7,7 +7,6 @@ from mediguard_api.audit.service import verify_chain
 from mediguard_api.auth.passwords import Passwords
 from mediguard_api.db import transaction
 from mediguard_api.demo.bundle import TENANT_ID, generate_bundle
-from mediguard_api.demo.service import provision_demo
 from mediguard_api.sensors.models import SensorCredential
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sources.models import SourceSession
@@ -107,7 +106,9 @@ def test_source_retains_creation_credential_and_refuses_its_deletion(sensor_env)
         )
 
 
-def test_prior_schema_seed_and_audit_survive_upgrade_with_no_drift(raw_pg_engine, monkeypatch):
+def test_prior_schema_seed_and_audit_survive_upgrade_with_no_drift(
+    raw_pg_engine, original_demo_producer
+):
     import secrets
 
     engine = raw_pg_engine
@@ -117,14 +118,11 @@ def test_prior_schema_seed_and_audit_survive_upgrade_with_no_drift(raw_pg_engine
     target = secrets.token_hex(32)
     bundle = generate_bundle(proofs, target)
     scope = TenantScope(TENANT_ID)
-    # Historical seed producer: SYS schedules did not exist in this schema.
-    with monkeypatch.context() as patch:
-        patch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
-        with transaction(engine) as session:
-            provision_demo(
-                session, bundle, proofs, Passwords(), target, datetime(2026, 11, 5, tzinfo=UTC)
-            )
-            before = verify_chain(session, scope)
+    with transaction(engine) as session:
+        original_demo_producer(
+            session, bundle, proofs, Passwords(), target, datetime(2026, 11, 5, tzinfo=UTC)
+        )
+        before = verify_chain(session, scope)
     with engine.begin() as connection:
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))

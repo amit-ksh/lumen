@@ -1,0 +1,33 @@
+# MG-098 - Approved connection volume
+
+The user outcome is an explainable NET-004 signal when a connection's recorded origin and response byte counters exceed the limit an administrator approved for that fictional device and capture segment. The retained identity-change rule remains under MG-081/098 and its passive-source approval. [Decision](adr/ADR-0046-approved-connection-volume.md) · [Full feature ledger](28-implementation-roadmap.md#full-retained-feature-ledger)
+
+## Dependencies and affected code
+
+The existing network event stores nullable 64-bit counters and the original baseline revision. Immutable policy publication, the durable worker, typed investigation evidence, source completion, replay fences and retirement recovery provide the required entry points.
+
+| Surface | Required integration |
+| --- | --- |
+| Baseline storage | Nullable `connection_byte_limit`, explicit integer range, active-policy constraint and protected downgrade |
+| Baseline API and dashboard | Exact decimal text, full reviewed snapshot, administrator consent, immutable history and version conflict handling |
+| Rule catalog and worker | NET-004 v1 definition, DB rule allowlists, task selection from the original event policy, idempotent consequence |
+| Source work and retention | Expected task set based on that event's policy, exact old-source behavior, positive evidence pins |
+| Evidence and investigations | Original directional counters, limit and revision, shared predicate checks, stable grouping and human state |
+| Assistance | Supported facts and citations for volume, cautious hypothesis and editable note, existing egress approval |
+| Scenario and forwarder | Packaged synthetic metadata, fixed expected outcomes, replay and restart acceptance |
+| Migration and release | Fresh and historical schemas, rollback guards, backup/restore, exact decimal browser contracts and live review |
+
+## Acceptance
+
+- Boundary tests use absent counters, zero, exact equality, one byte over, and a sum larger than signed 64-bit range. Browser values round-trip above `2**53 - 1`.
+- Missing, inactive, retired and future policy and uncertain identity remain configuration or identity gaps. Counter availability never implies completeness of network visibility.
+- An active publication from an older client that omits the field preserves the previous reviewed limit. Explicit null disables it. A concurrent change requires a new review through the existing expected-version check.
+- An approval between two observations selects the original revision for each event. Replaying or re-evaluating an older event uses that original revision. Legacy completed sources keep their original task contract.
+- All publication, evidence, filter and related-resource paths enforce roles, sessions and tenant ownership. A rejected approval or commit creates no partial policy, task, match or audit decision.
+- Duplicate input, a lost response, concurrent workers and expired leases produce one evaluation and the exact expected alert membership. Human notes, resolution, assignment and retirement survive later detector work.
+- The real browser presents the exact counters and limit on desktop and mobile, with keyboard and Axe checks. The normal forwarder scenario is verified through PostgreSQL and API reads.
+- Recovery preserves the original volume facts and rejects missing or mismatched positive evidence. A configured limit prevents a rollback that would erase the approved fact.
+
+## Work status
+
+The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume-policy-storage.md) on `codex/mg098-volume`. The verified retention branch `codex/mg066-retention` ends at `33b50b4`, with shared schema 0030 promotion explicitly approved by the user on 21 November 2026. Continue with publication and task dispatch under the original-policy and compatibility requirements above. Full MG-098 acceptance requires the complete sequence above.

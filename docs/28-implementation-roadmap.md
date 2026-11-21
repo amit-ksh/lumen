@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint163](163-connection-volume-policy-storage.md) provides the internal schema 0031 volume-limit prerequisite on a separate MG-098 branch. The user approved retention promotion through `33b50b4` to shared schema 0030. The volume rule's complete API, worker and UI acceptance remains required.
+
 [Checkpoint162](162-retirement-network-evidence-recovery.md) verifies original network match readability during retirement recovery. Automatic review requires explicit approval for the shared schema 0030 promotion. Later lifecycle and release work continue independently.
 
 [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies upgrade and rollback on an exact developer clone plus a second restore after a synthetic approval. Promotion to the shared demo follows.

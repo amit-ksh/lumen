@@ -13,12 +13,11 @@ from mediguard_api.baselines.service import publish_baseline
 from mediguard_api.db import transaction
 from mediguard_api.demo.bundle import TENANT_ID, generate_bundle
 from mediguard_api.demo.models import DemoSeedRun
-from mediguard_api.demo.service import provision_demo
 from mediguard_api.inventory.schemas import DeviceCreate, SegmentCreate
 from mediguard_api.inventory.service import create_device, create_segment
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.tenancy.repository import TenantScope
-from sqlalchemy import select
+from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
 from tests.conftest import migration_config
@@ -183,7 +182,7 @@ def test_revisions_and_annotations_cannot_be_cascade_deleted(inventory_env):
             )
 
 
-def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine, monkeypatch):
+def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine, original_demo_producer):
     engine = raw_pg_engine
     with engine.begin() as connection:
         command.upgrade(migration_config(connection), "0006_demo_seed")
@@ -191,17 +190,14 @@ def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine, monkeypa
     bundle = generate_bundle(proofs, target)
     now = datetime(2026, 11, 5, tzinfo=UTC)
     scope = TenantScope(TENANT_ID)
-    # Historical seed producer: SYS schedules did not exist in this schema.
-    with monkeypatch.context() as patch:
-        patch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
-        with transaction(engine) as session:
-            provision_demo(session, bundle, proofs, Passwords(), target, now)
-            before = verify_chain(session, scope)
-            expected = session.scalar(
-                select(DemoSeedRun.bundle_digest).where(
-                    DemoSeedRun.tenant_id == TENANT_ID, DemoSeedRun.seed_version == "lab-v1"
-                )
+    with transaction(engine) as session:
+        original_demo_producer(session, bundle, proofs, Passwords(), target, now)
+        before = verify_chain(session, scope)
+        expected = session.scalar(
+            select(DemoSeedRun.bundle_digest).where(
+                DemoSeedRun.tenant_id == TENANT_ID, DemoSeedRun.seed_version == "lab-v1"
             )
+        )
     with engine.begin() as connection:
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
@@ -218,4 +214,96 @@ def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine, monkeypa
         )
         assert (
             list(session.scalars(select(Baseline.id).where(Baseline.tenant_id == TENANT_ID))) == []
+        )
+
+
+@pytest.mark.parametrize("limit", [None, 1, 2**63 - 1])
+def test_connection_limit_storage_preserves_exact_counter_range(inventory_env, limit):
+    env = inventory_env
+    policy = publish(env)
+    with transaction(env.auth.engine) as session:
+        revision = session.get(BaselineRevision, UUID(policy["id"]))
+        assert revision is not None and revision.connection_byte_limit is None
+        revision.connection_byte_limit = limit
+    with transaction(env.auth.engine) as session:
+        row = session.scalar(
+            select(BaselineRevision).where(
+                BaselineRevision.tenant_id == env.auth.scope.tenant_id,
+                BaselineRevision.id == UUID(policy["id"]),
+            )
+        )
+        assert row is not None and row.connection_byte_limit == limit
+
+
+@pytest.mark.parametrize("limit,state", [(0, "active"), (-1, "active"), (1, "retired")])
+def test_connection_limit_rejects_invalid_value_or_retired_policy(inventory_env, limit, state):
+    env = inventory_env
+    policy = publish(env)
+    with pytest.raises(IntegrityError) as rejected, transaction(env.auth.engine) as session:
+        session.execute(
+            text(
+                "UPDATE baseline_revisions SET connection_byte_limit=:limit,state=:state "
+                "WHERE tenant_id=:tenant AND id=:id"
+            ),
+            {
+                "limit": limit,
+                "state": state,
+                "tenant": env.auth.scope.tenant_id,
+                "id": UUID(policy["id"]),
+            },
+        )
+    assert rejected.value.orig.sqlstate == "23514"
+    with transaction(env.auth.engine) as session:
+        row = session.get(BaselineRevision, UUID(policy["id"]))
+        assert row is not None and row.connection_byte_limit is None
+
+
+def test_empty_connection_limit_upgrade_preserves_existing_policy(inventory_env):
+    env = inventory_env
+    policy = publish(env)
+    with env.auth.engine.begin() as connection:
+        statement = text("SELECT to_jsonb(b) - 'connection_byte_limit' FROM baseline_revisions b")
+        original = connection.scalars(statement).all()
+        command.downgrade(migration_config(connection), "0030_investigation_erasure")
+        assert (
+            connection.scalars(text("SELECT to_jsonb(b) FROM baseline_revisions b")).all()
+            == original
+        )
+        command.upgrade(migration_config(connection), "head")
+        assert connection.scalars(statement).all() == original
+        assert connection.scalar(
+            text("SELECT bool_and(connection_byte_limit IS NULL) FROM baseline_revisions")
+        )
+        command.check(migration_config(connection))
+    with transaction(env.auth.engine) as session:
+        row = session.get(BaselineRevision, UUID(policy["id"]))
+        assert row is not None and row.connection_byte_limit is None
+
+
+def test_approved_connection_limit_prevents_loss_on_downgrade(inventory_env):
+    env = inventory_env
+    policy = publish(env)
+    with transaction(env.auth.engine) as session:
+        row = session.get(BaselineRevision, UUID(policy["id"]))
+        assert row is not None
+        row.connection_byte_limit = 1000
+    with (
+        pytest.raises(RuntimeError, match="Approved volume limits"),
+        env.auth.engine.begin() as connection,
+    ):
+        command.downgrade(migration_config(connection), "0030_investigation_erasure")
+    with env.auth.engine.connect() as connection:
+        assert (
+            connection.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0031_baseline_connection_limit"
+        )
+        assert (
+            connection.scalar(
+                text(
+                    "SELECT connection_byte_limit FROM baseline_revisions "
+                    "WHERE tenant_id=:tenant AND id=:id"
+                ),
+                {"tenant": env.auth.scope.tenant_id, "id": UUID(policy["id"])},
+            )
+            == 1000
         )

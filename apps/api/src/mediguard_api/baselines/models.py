@@ -4,6 +4,7 @@ from ipaddress import IPv4Address, IPv6Address
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    BigInteger,
     CheckConstraint,
     DateTime,
     Enum,
@@ -94,6 +95,11 @@ class BaselineRevision(Base):
             ondelete="RESTRICT",
         ),
         CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(
+            "connection_byte_limit IS NULL OR "
+            "(state = 'active' AND connection_byte_limit BETWEEN 1 AND 9223372036854775807)",
+            name="connection_byte_limit",
+        ),
         CheckConstraint("effective_from >= recorded_at", name="not_backdated"),
         CheckConstraint(
             "effective_until IS NULL OR effective_until > effective_from", name="interval_order"
@@ -127,6 +133,7 @@ class BaselineRevision(Base):
     effective_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     peer_count: Mapped[int] = mapped_column(Integer)
     service_count: Mapped[int] = mapped_column(Integer)
+    connection_byte_limit: Mapped[int | None] = mapped_column(BigInteger)
 
 
 class BaselinePeer(Base):

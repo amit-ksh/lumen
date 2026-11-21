@@ -61,6 +61,8 @@ signal with high predicate confidence and unknown device identity. Recovery
 preserves human disposition; later gaps create separate episodes. See
 [checkpoint 47](47-durable-sensor-visibility.md) for native and regression evidence.
 
+[ADR-0046](adr/ADR-0046-approved-connection-volume.md) defines the MG-098 per-connection volume predicate, immutable approved limit and original-policy task selection. The schema foundation is in [Checkpoint163](163-connection-volume-policy-storage.md). Full rule activation, evidence, UI and replay acceptance follow the [implementation plan](mg098-connection-volume-plan.md).
+
 ## Optional rules (P1)
 
 - DNS query to unapproved synthetic lab domain, only after `dns.log` privacy review.

@@ -110,3 +110,40 @@ def pg_engine(raw_pg_engine: Engine) -> Engine:
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "head")
     return raw_pg_engine
+
+
+@pytest.fixture
+def original_demo_producer(monkeypatch):
+    """Reproduce the credential producer used by schema 0006 and 0007 seeds."""
+    from mediguard_api.demo.service import provision_demo
+    from mediguard_api.sensors.models import SensorCredential
+    from mediguard_api.sensors.proofs import SensorLocator
+    from mediguard_api.sensors.service import IssuedSensor
+    from sqlalchemy import insert
+
+    def original_credential(
+        session, scope, sensor, actor, proofs, now, *, credential_id=None, prepared_token=None
+    ):
+        assert credential_id is not None and prepared_token is not None
+        assert session.scalar(text("SELECT version_num FROM alembic_version")) in {
+            "0006_demo_seed",
+            "0007_baselines",
+        }
+        token = prepared_token.get_secret_value()
+        assert proofs.locate(token) == SensorLocator(scope.tenant_id, sensor.id, credential_id)
+        session.execute(
+            insert(SensorCredential.__table__).values(
+                id=credential_id,
+                tenant_id=scope.tenant_id,
+                sensor_id=sensor.id,
+                token_hash=proofs.stored_hash(token),
+                key_id=proofs.key_id,
+                created_at=now,
+                created_by_user_id=actor,
+            )
+        )
+        return IssuedSensor(sensor, prepared_token)
+
+    monkeypatch.setattr("mediguard_api.sensors.service.issue_credential", original_credential)
+    monkeypatch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
+    return provision_demo

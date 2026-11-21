@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint163](163-connection-volume-policy-storage.md) covers explicit limits, exact integer storage, inherited-policy preservation and refusal to erase configured limits on rollback for R-002/003/007. NET-004 activation requires original-policy task selection and complete evidence acceptance.
+
 [Checkpoint162](162-retirement-network-evidence-recovery.md) addresses R-007/014/027 by rejecting an unreadable original network match even when its membership and match counts survive. The shared upgrade remains subject to the recorded approval gate.
 
 [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies R-007/014/024/027/028 on restored data, including an exact post-retirement restore and two independent rollback guards. Managed restore custody and production recovery remain open.

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint162 - Original network evidence in retirement recovery
+## Current checkpoint163 - Connection volume policy storage
+
+[Checkpoint163](163-connection-volume-policy-storage.md) adds the nullable exact connection limit and protected schema 0031 migration on `codex/mg098-volume`. Complete MG-098 through its [API, worker, evidence and scenario plan](mg098-connection-volume-plan.md). The field is internal while these dependent increments are developed. The user has approved protected retention promotion through `33b50b4` on `codex/mg066-retention`, using schema 0030. Keep those two branch scopes explicit when promoting.
+
+## Prior checkpoint162 - Original network evidence in retirement recovery
 
 [Checkpoint162](162-retirement-network-evidence-recovery.md) makes recovery validate original network matches through the same fact, rule and eligibility checks as the investigator API. Four new PostgreSQL regressions and a physical restore of all three retired case types verify the correction. Seven of eight investigation-retirement milestones remain verified. Shared promotion is pending explicit approval after automatic review rejected stopping the shared services, migrating their database and fast-forwarding main. Continue independent MG-066 work on later record lifecycles and MG-067/103 recovery.
 
