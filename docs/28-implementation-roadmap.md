@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint164](164-investigation-retirement-local-promotion.md) promotes schema 0030 with exact historical preservation and the investigation policy disabled. Desktop/mobile role review and audit continuity passed. The remaining retained lifecycle and release work stays open.
+
 [Checkpoint162](162-retirement-network-evidence-recovery.md) verifies original network match readability during retirement recovery. Automatic review requires explicit approval for the shared schema 0030 promotion. Later lifecycle and release work continue independently.
 
 [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies upgrade and rollback on an exact developer clone plus a second restore after a synthetic approval. Promotion to the shared demo follows.

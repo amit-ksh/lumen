@@ -1,5 +1,7 @@
 # 05 - Project environment setup
 
+[Checkpoint164](164-investigation-retirement-local-promotion.md) records the current developer schema `0030_investigation_erasure` at implementation revision `33b50b4`. All 13 local readiness checks passed. The investigation retirement period is disabled.
+
 [Checkpoint94](94-reviewed-runtime-input-sbom.md) adds the existing-evidence SBOM command, requiring
 no new dependency or service. It produces a schema-valid CycloneDX artifact with
 141 components/25 nested files and all 12 scanner findings intact. All 93 related

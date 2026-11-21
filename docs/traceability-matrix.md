@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint164](164-investigation-retirement-local-promotion.md) adds NFR-009/011 and FR-016/018/019 evidence for the protected shared developer upgrade, disabled policy, readiness and live desktop/mobile role acceptance.
+
 [Checkpoint162](162-retirement-network-evidence-recovery.md) adds FR-014/019 and NFR-009/011 evidence for consistent original match validation in API reads, direct restore comparison and portable recovery, including the NET-003 admission.
 
 [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) supplies NFR-009/011 evidence for physical restoration of the policy and receipt, protected rollback and rejection of an older restore point.

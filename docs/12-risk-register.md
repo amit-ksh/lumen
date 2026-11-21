@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint164](164-investigation-retirement-local-promotion.md) records explicit user approval and protected local upgrade for R-007/014/024/027/028, preserving historical rows, indexes and private configuration. Broader managed recovery and release acceptance remain open.
+
 [Checkpoint162](162-retirement-network-evidence-recovery.md) addresses R-007/014/027 by rejecting an unreadable original network match even when its membership and match counts survive. The shared upgrade remains subject to the recorded approval gate.
 
 [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies R-007/014/024/027/028 on restored data, including an exact post-retirement restore and two independent rollback guards. Managed restore custody and production recovery remain open.

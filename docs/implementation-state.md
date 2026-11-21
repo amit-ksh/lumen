@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint162 - Original network evidence in retirement recovery
+## Current checkpoint164 - Investigation retirement on the local demo
+
+[Checkpoint164](164-investigation-retirement-local-promotion.md) records the user-approved schema 0030 promotion through `33b50b4`, protected by an exact encrypted backup and restore. The API, dashboard and worker pass readiness with investigation retirement disabled. All 18 live typed case views, six administrator retirement reviews, two policy reviews and role denials passed across desktop and mobile, with zero business mutations and verified audit continuity. All eight investigation-retirement milestones have local acceptance. Continue independent MG-098 work on `codex/mg098-volume` at `32a4a95` and later MG-066/067/103 acceptance.
+
+## Prior checkpoint162 - Original network evidence in retirement recovery
 
 [Checkpoint162](162-retirement-network-evidence-recovery.md) makes recovery validate original network matches through the same fact, rule and eligibility checks as the investigator API. Four new PostgreSQL regressions and a physical restore of all three retired case types verify the correction. Seven of eight investigation-retirement milestones remain verified. Shared promotion is pending explicit approval after automatic review rejected stopping the shared services, migrating their database and fast-forwarding main. Continue independent MG-066 work on later record lifecycles and MG-067/103 recovery.
 
