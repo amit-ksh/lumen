@@ -2,11 +2,29 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, IPvAnyAddress, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    IPvAnyAddress,
+    field_validator,
+    model_validator,
+)
 
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.baselines.models import BaselineState, PolicyTransport
+from mediguard_api.events.schemas import CounterText
 from mediguard_api.inventory.schemas import Address, Name, Rationale, Timestamp
+
+
+def bounded_connection_limit(value: str) -> str:
+    if not 1 <= int(value) <= 2**63 - 1:
+        raise ValueError("Connection byte limit is outside the supported range")
+    return value
+
+
+ConnectionByteLimit = Annotated[CounterText, AfterValidator(bounded_connection_limit)]
 
 
 class PeerPolicy(RequestContract):
@@ -42,6 +60,7 @@ class BaselinePublish(RequestContract):
     effective_until: Timestamp | None = None
     peers: list[PeerPolicy] = Field(max_length=100)
     services: list[ServicePolicy] = Field(max_length=100)
+    connection_byte_limit: ConnectionByteLimit | None = None
 
     @model_validator(mode="after")
     def snapshot(self) -> "BaselinePublish":
@@ -70,7 +89,9 @@ class BaselinePublish(RequestContract):
             for item in self.services
         ):
             raise ValueError("Scoped services must reference a peer in this snapshot")
-        if self.state is BaselineState.RETIRED and (self.peers or self.services):
+        if self.state is BaselineState.RETIRED and (
+            self.peers or self.services or self.connection_byte_limit is not None
+        ):
             raise ValueError("Retired snapshot must be empty")
         return self
 
@@ -102,6 +123,12 @@ class RevisionHeader(View):
     effective_until: datetime | None
     peer_count: int
     service_count: int
+    connection_byte_limit: ConnectionByteLimit | None = None
+
+    @field_validator("connection_byte_limit", mode="before")
+    @classmethod
+    def exact_connection_limit(cls, value: object) -> object:
+        return str(value) if type(value) is int else value
 
 
 class PeerView(View):

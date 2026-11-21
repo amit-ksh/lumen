@@ -139,6 +139,9 @@ def publish_baseline(
         raise ApiError(422, "invalid_baseline_interval", "Baseline end must follow its start")
     if now < device.created_at:
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    connection_limit = (
+        None if payload.connection_byte_limit is None else int(payload.connection_byte_limit)
+    )
     if parent is not None:
         previous = session.scalar(
             select(BaselineRevision).where(
@@ -151,6 +154,11 @@ def publish_baseline(
             raise ApiError(503, "baseline_snapshot_unavailable", "Baseline history is unavailable")
         if now < previous.recorded_at:
             raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+        if (
+            payload.state is BaselineState.ACTIVE
+            and "connection_byte_limit" not in payload.model_fields_set
+        ):
+            connection_limit = previous.connection_byte_limit
         parent.version += 1
     else:
         parent = Baseline(
@@ -177,6 +185,7 @@ def publish_baseline(
         effective_until=payload.effective_until,
         peer_count=len(payload.peers),
         service_count=len(payload.services),
+        connection_byte_limit=connection_limit,
     )
     session.add(revision)
     session.flush()

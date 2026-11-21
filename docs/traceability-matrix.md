@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint165](165-connection-volume-publication-api.md) adds MG-098, FR-014/018/019 and NFR-003/006 evidence for explicit limit publication, exact decimal readback, immutable history, role denial and inherited-value concurrency protection.
+
 [Checkpoint164](164-investigation-retirement-local-promotion.md) adds NFR-009/011 and FR-016/018/019 evidence for the protected shared developer upgrade, disabled policy, readiness and live desktop/mobile role acceptance.
 
 [Checkpoint163](163-connection-volume-policy-storage.md) adds MG-098 storage evidence for immutable per-connection limits, null upgrade behavior and protected rollback. Full volume detection acceptance follows its linked implementation plan.

@@ -342,3 +342,71 @@ def test_admin_publication_budget_is_shared(inventory_env) -> None:
         ).status_code
         == 429
     )
+
+
+def test_connection_limit_uses_exact_original_revision_and_explicit_disable(inventory_env):
+    env = inventory_env
+    exact = str(2**53 + 1)
+    first = publish(env, connection_byte_limit=exact)
+    assert first["connection_byte_limit"] == exact
+    second = publish(env, expected_version=1, peers=[], services=[])
+    assert second["connection_byte_limit"] == exact
+    disabled = publish(env, expected_version=2, connection_byte_limit=None)
+    assert disabled["connection_byte_limit"] is None
+    for revision, limit in ((first, exact), (second, exact), (disabled, None)):
+        item = env.auth.client.get(
+            f"/api/v1/baselines/{revision['baseline_id']}/revisions/{revision['id']}"
+        )
+        assert item.status_code == 200 and item.json()["connection_byte_limit"] == limit
+    stale = env.auth.client.post(
+        path(env, history=True),
+        headers=mutation_headers(env.info),
+        json=body(expected_version=1, connection_byte_limit="10"),
+    )
+    assert stale.status_code == 409
+    assert env.auth.client.get(path(env)).json()["selected"]["connection_byte_limit"] is None
+    retired = publish(env, expected_version=3, state="retired", peers=[], services=[])
+    assert retired["connection_byte_limit"] is None
+
+
+def test_connection_limit_rejects_ambiguous_or_invalid_wire_values(inventory_env):
+    env = inventory_env
+    for value in (0, 1, True, "0", "01", "-1", "1.5", "1e6", " 10", "１０", str(2**63)):
+        response = env.auth.client.post(
+            path(env, history=True),
+            headers=mutation_headers(env.info),
+            json=body(connection_byte_limit=value),
+        )
+        assert response.status_code == 422
+    invalid = env.auth.client.post(
+        path(env, history=True),
+        headers=mutation_headers(env.info),
+        json=body(state="retired", peers=[], services=[], connection_byte_limit="10"),
+    )
+    assert invalid.status_code == 422
+    assert env.auth.client.get("/api/v1/baselines").json()["items"] == []
+    first = publish(env, connection_byte_limit=str(2**63 - 1))
+    assert first["connection_byte_limit"] == str(2**63 - 1)
+    with transaction(env.auth.engine) as session:
+        assert verify_chain(session, env.auth.scope).valid
+
+
+@pytest.mark.parametrize("role", ["analyst", "viewer", "foreign"])
+def test_connection_limit_publication_obeys_current_authority(inventory_env, role):
+    env = inventory_env
+    first = publish(env, connection_byte_limit="1000")
+    env.auth.client.cookies.clear()
+    info = signin(env.auth, role, tenant="lab-b" if role == "foreign" else "lab-a")
+    response = env.auth.client.post(
+        path(env, history=True),
+        headers=mutation_headers(info),
+        json=body(expected_version=1, connection_byte_limit="2000"),
+    )
+    assert response.status_code == (404 if role == "foreign" else 403)
+    if role == "foreign":
+        response = env.auth.client.get(
+            f"/api/v1/baselines/{first['baseline_id']}/revisions/{first['id']}"
+        )
+        assert response.status_code == 404
+    else:
+        assert env.auth.client.get(path(env)).json()["selected"]["connection_byte_limit"] == "1000"

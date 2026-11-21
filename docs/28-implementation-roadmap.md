@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint165](165-connection-volume-publication-api.md) verifies exact connection-limit publication and readback in the isolated MG-098 branch. Worker, evidence and UI integration follow ADR-0046.
+
 [Checkpoint164](164-investigation-retirement-local-promotion.md) promotes schema 0030 with exact historical preservation and the investigation policy disabled. Desktop/mobile role review and audit continuity passed. The remaining retained lifecycle and release work stays open.
 
 [Checkpoint163](163-connection-volume-policy-storage.md) provides the internal schema 0031 volume-limit prerequisite on a separate MG-098 branch. The user approved retention promotion through `33b50b4` to shared schema 0030. The volume rule's complete API, worker and UI acceptance remains required.

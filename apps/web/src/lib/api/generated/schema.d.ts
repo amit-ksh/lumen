@@ -1899,6 +1899,8 @@ export interface components {
     };
     /** BaselinePublish */
     BaselinePublish: {
+      /** Connection Byte Limit */
+      connection_byte_limit?: string | null;
       /** Effective From */
       effective_from?: string | null;
       /** Effective Until */
@@ -4785,6 +4787,8 @@ export interface components {
        * Format: uuid
        */
       baseline_id: string;
+      /** Connection Byte Limit */
+      connection_byte_limit?: string | null;
       /**
        * Effective From
        * Format: date-time
@@ -5805,6 +5809,8 @@ export interface components {
        * Format: uuid
        */
       baseline_id: string;
+      /** Connection Byte Limit */
+      connection_byte_limit?: string | null;
       /**
        * Effective From
        * Format: date-time

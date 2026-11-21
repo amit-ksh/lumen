@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint165](165-connection-volume-publication-api.md) verifies R-002/003/007 limit bounds and precision, old-client preservation, explicit disable and existing role/tenant/version controls. Volume detector activation and complete evidence acceptance remain open.
+
 [Checkpoint164](164-investigation-retirement-local-promotion.md) records explicit user approval and protected local upgrade for R-007/014/024/027/028, preserving historical rows, indexes and private configuration. Broader managed recovery and release acceptance remain open.
 
 [Checkpoint163](163-connection-volume-policy-storage.md) verifies exact integer storage and refusal to erase configured limits on rollback for R-002/003/007. ADR-0046 defines inherited-limit preservation for the pending publication increment. NET-004 activation requires original-policy task selection and complete evidence acceptance.

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint164 - Investigation retirement on the local demo
+## Current checkpoint165 - Exact connection volume publication
+
+[Checkpoint165](165-connection-volume-publication-api.md) adds the schema 0031 branch API for exact decimal-text connection limits, inherited publication from older callers and explicit disabling. Continue MG-098 with original-policy task selection, NET-004, evidence, dashboard fields and scenario/recovery acceptance. The shared developer demo is the user-approved schema 0030 implementation from `33b50b4`, documented at `73d00b4`.
+
+## Prior checkpoint164 - Investigation retirement on the local demo
 
 [Checkpoint164](164-investigation-retirement-local-promotion.md) records the user-approved schema 0030 promotion through `33b50b4`, protected by an exact encrypted backup and restore. The API, dashboard and worker pass readiness with investigation retirement disabled. All 18 live typed case views, six administrator retirement reviews, two policy reviews and role denials passed across desktop and mobile, with zero business mutations and verified audit continuity. All eight investigation-retirement milestones have local acceptance. Continue independent MG-098 work on `codex/mg098-volume` at `32a4a95` and later MG-066/067/103 acceptance.
 
