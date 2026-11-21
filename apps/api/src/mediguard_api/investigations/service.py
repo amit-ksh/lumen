@@ -7,8 +7,8 @@ from typing import cast
 from uuid import UUID
 
 from pydantic import BaseModel, ValidationError
-from sqlalchemy import and_, func, or_, select, text
-from sqlalchemy.orm import InstrumentedAttribute
+from sqlalchemy import Select, and_, func, or_, select, text
+from sqlalchemy.orm import InstrumentedAttribute, Session
 from sqlalchemy.sql.elements import ColumnElement
 
 from mediguard_api import pagination
@@ -74,7 +74,9 @@ def deadline(context: AuthContext) -> None:
     context.session.execute(text("SET LOCAL statement_timeout = '3s'"))
 
 
-def positive_fact(context: AuthContext, event: NetworkEvent, rule_id: str) -> EvidenceFact:
+def positive_fact(
+    session: Session, tenant: UUID, event: NetworkEvent, rule_id: str
+) -> EvidenceFact:
     if event.baseline_reason != "active" or (
         rule_id == "NET-003"
         and (event.transport != "tcp" or event.connection_state not in {"S0", "REJ"})
@@ -83,19 +85,20 @@ def positive_fact(context: AuthContext, event: NetworkEvent, rule_id: str) -> Ev
     if event.baseline_id is None or event.baseline_revision_id is None:
         raise unavailable()
     revisions = cast(
-        dict[UUID, BaselineRevision], context.session.info.setdefault("positive_revisions", {})
+        dict[tuple[UUID, UUID], BaselineRevision], session.info.setdefault("positive_revisions", {})
     )
-    if event.baseline_revision_id not in revisions:
-        revision = context.session.scalar(
+    key = (tenant, event.baseline_revision_id)
+    if key not in revisions:
+        revision = session.scalar(
             select(BaselineRevision).where(
-                BaselineRevision.tenant_id == context.identity.scope.tenant_id,
+                BaselineRevision.tenant_id == tenant,
                 BaselineRevision.id == event.baseline_revision_id,
             )
         )
         if revision is None:
             raise unavailable()
-        revisions[revision.id] = revision
-    revision = revisions[event.baseline_revision_id]
+        revisions[key] = revision
+    revision = revisions[key]
     if (
         revision.baseline_id != event.baseline_id
         or revision.state is not BaselineState.ACTIVE
@@ -109,13 +112,15 @@ def positive_fact(context: AuthContext, event: NetworkEvent, rule_id: str) -> Ev
         raise unavailable() from None
 
 
-def positive_match(context: AuthContext, event: NetworkEvent, alert: NetworkAlert) -> EvidenceFact:
+def positive_match(
+    session: Session, tenant: UUID, event: NetworkEvent, alert: NetworkAlert
+) -> EvidenceFact:
     if (
         not alert.first_seen_at <= event.observed_at <= alert.last_seen_at
         or bucket(event.observed_at) != alert.bucket_at
     ):
         raise unavailable()
-    return positive_fact(context, event, alert.rule_id)
+    return positive_fact(session, tenant, event, alert.rule_id)
 
 
 def positive_reason(evaluation: RuleEvaluation) -> str:
@@ -133,14 +138,14 @@ def values(item: object, schema: type[BaseModel]) -> dict[str, object]:
     return {name: getattr(item, name) for name in schema.model_fields if hasattr(item, name)}
 
 
-def rule(context: AuthContext, rule_id: str, version: int, digest: str) -> None:
+def rule(session: Session, rule_id: str, version: int, digest: str) -> None:
     # Global rule catalog is intentionally not tenant-owned. Cache only in this
     # request's Session; every resource row must still bind the same digest.
-    verified = cast(dict[tuple[str, int], str], context.session.info.setdefault("read_specs", {}))
+    verified = cast(dict[tuple[str, int], str], session.info.setdefault("read_specs", {}))
     key = rule_id, version
     if key not in verified:
         try:
-            verified[key] = definition(context.session, rule_id, version).spec_sha256
+            verified[key] = definition(session, rule_id, version).spec_sha256
         except ValueError:
             raise unavailable() from None
     if verified[key] != digest:
@@ -156,13 +161,13 @@ def episode(context: AuthContext, identifier: UUID) -> SensorGapEpisode:
     )
     if result is None:
         raise unavailable()
-    rule(context, result.rule_id, result.rule_version, result.spec_sha256)
+    rule(context.session, result.rule_id, result.rule_version, result.spec_sha256)
     return result
 
 
 def alert_view(context: AuthContext, item: Alert) -> NetworkAlertView | SensorAlertView:
     if isinstance(item, NetworkAlert):
-        rule(context, item.rule_id, item.rule_version, item.spec_sha256)
+        rule(context.session, item.rule_id, item.rule_version, item.spec_sha256)
         return NetworkAlertView.model_validate(item)
     gap = episode(context, item.episode_id)
     return SensorAlertView.model_validate(
@@ -395,6 +400,50 @@ def incident_detail(context: AuthContext, kind: IncidentKind, identifier: UUID) 
     return incident_view(context, load_incident(context, kind, identifier))
 
 
+def network_match_rows(tenant: UUID) -> Select[RuleEvaluation, NetworkEvent]:
+    return (
+        select(RuleEvaluation, NetworkEvent)
+        .select_from(RuleEvaluation)
+        .join(
+            NetworkEvent,
+            and_(NetworkEvent.tenant_id == tenant, NetworkEvent.id == RuleEvaluation.event_id),
+        )
+        .join(
+            AlertMatch,
+            and_(AlertMatch.tenant_id == tenant, AlertMatch.evaluation_id == RuleEvaluation.id),
+        )
+        .join(
+            NetworkAlert,
+            and_(NetworkAlert.tenant_id == tenant, NetworkAlert.id == AlertMatch.alert_id),
+        )
+        .where(
+            RuleEvaluation.tenant_id == tenant,
+            AlertMatch.device_id == NetworkAlert.device_id,
+            RuleEvaluation.outcome == "matched",
+            RuleEvaluation.rule_id == NetworkAlert.rule_id,
+            RuleEvaluation.rule_version == NetworkAlert.rule_version,
+            RuleEvaluation.spec_sha256 == NetworkAlert.spec_sha256,
+            NetworkEvent.device_id == NetworkAlert.device_id,
+            NetworkEvent.responder_ip == NetworkAlert.responder_ip,
+            NetworkEvent.responder_port == NetworkAlert.responder_port,
+            NetworkEvent.transport == NetworkAlert.transport,
+            or_(
+                NetworkAlert.rule_id != "NET-003",
+                select(WindowAdmission.event_id)
+                .where(
+                    WindowAdmission.tenant_id == tenant,
+                    WindowAdmission.event_id == NetworkEvent.id,
+                    WindowAdmission.source_session_id == NetworkEvent.source_session_id,
+                    WindowAdmission.status == "eligible",
+                )
+                .correlate_except(WindowAdmission)
+                .exists(),
+            ),
+            source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
+        )
+    )
+
+
 def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> EvidencePage:
     deadline(context)
     item = load_alert(context, query.kind, identifier)
@@ -413,41 +462,7 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
             next_cursor=None,
             total_matches=1,
         )
-    statement = (
-        select(RuleEvaluation, NetworkEvent)
-        .join(
-            NetworkEvent,
-            and_(NetworkEvent.tenant_id == tenant, NetworkEvent.id == RuleEvaluation.event_id),
-        )
-        .join(
-            AlertMatch,
-            and_(AlertMatch.tenant_id == tenant, AlertMatch.evaluation_id == RuleEvaluation.id),
-        )
-        .where(
-            RuleEvaluation.tenant_id == tenant,
-            AlertMatch.alert_id == item.id,
-            AlertMatch.device_id == item.device_id,
-            RuleEvaluation.outcome == "matched",
-            RuleEvaluation.rule_id == item.rule_id,
-            RuleEvaluation.rule_version == item.rule_version,
-            RuleEvaluation.spec_sha256 == item.spec_sha256,
-            NetworkEvent.device_id == item.device_id,
-            NetworkEvent.responder_ip == item.responder_ip,
-            NetworkEvent.responder_port == item.responder_port,
-            NetworkEvent.transport == item.transport,
-            source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
-        )
-    )
-    if item.rule_id == "NET-003":
-        statement = statement.join(
-            WindowAdmission,
-            and_(
-                WindowAdmission.tenant_id == tenant,
-                WindowAdmission.event_id == NetworkEvent.id,
-                WindowAdmission.source_session_id == NetworkEvent.source_session_id,
-                WindowAdmission.status == "eligible",
-            ),
-        )
+    statement = network_match_rows(tenant).where(NetworkAlert.id == item.id)
     count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
     if count != item.match_count:
         raise unavailable()
@@ -471,7 +486,7 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
                 {
                     "evaluation_id": evaluation.id,
                     "reason": positive_reason(evaluation),
-                    "event": positive_match(context, event, item),
+                    "event": positive_match(context.session, tenant, event, item),
                 }
             )
             for evaluation, event in rows[: query.limit]
@@ -631,9 +646,10 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             FailureSnapshotView.model_validate(
                 {
                     **values(row, FailureSnapshotView),
-                    "anchor": positive_match(context, anchor, item),
+                    "anchor": positive_match(context.session, tenant, anchor, item),
                     "witnesses": tuple(
-                        positive_fact(context, event, item.rule_id) for _, event in sample
+                        positive_fact(context.session, tenant, event, item.rule_id)
+                        for _, event in sample
                     ),
                 }
             )

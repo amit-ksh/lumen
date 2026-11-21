@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint162](162-retirement-network-evidence-recovery.md) verifies original network match readability during retirement recovery. Automatic review requires explicit approval for the shared schema 0030 promotion. Later lifecycle and release work continue independently.
+
 [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies upgrade and rollback on an exact developer clone plus a second restore after a synthetic approval. Promotion to the shared demo follows.
 
 [Checkpoint160](160-investigation-retirement-dashboard.md) connects administrator Settings, case eligibility, explicit content removal and durable receipt lookup in the schema 0030 branch lab. A protected rehearsal and deployment to the developer demo follow.

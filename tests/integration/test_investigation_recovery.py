@@ -7,7 +7,9 @@ from uuid import UUID, uuid4
 import pytest
 from mediguard_api.db import transaction
 from mediguard_api.detection.gap_models import SensorGapEpisode
-from mediguard_api.detection.models import IncidentAlert
+from mediguard_api.detection.models import IncidentAlert, RuleEvaluation
+from mediguard_api.detection.temporal_models import WindowAdmission
+from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import (
     InvestigationHistory,
     InvestigationNote,
@@ -27,6 +29,7 @@ from tests.integration.test_investigation_erasure import (
 )
 from tests.integration.test_investigation_expiry_review import set_days
 from tests.integration.test_investigation_reads import ALERTS, INCIDENTS, fetch, prepare
+from tests.integration.test_retention_eligibility import completed_reviewed_source
 from tests.integration.test_sensor_gaps import drain as gap_drain
 from tests.integration.test_sensor_gaps import heartbeat
 
@@ -253,3 +256,96 @@ def test_trusted_record_detects_loss_of_sensor_episode_recovery(ready_cases):
                     recovery.RecoveryBlocked, match="investigation_retirement_receipt_mismatch"
                 ):
                     verify(trusted, candidate)
+
+
+@pytest.mark.parametrize("changed", ["responder_port", "reason", "observed_at"])
+def test_unreadable_original_network_match_blocks_retirement_recovery(ready_cases, changed):
+    env, cases, alert_id, headers = ready_cases
+    retire_all(env, cases, headers)
+    path = f"{ALERTS}/{alert_id}/evidence"
+    original = fetch(env.client, path, kind="network")
+    match = original["items"][0]
+    with recovery.snapshot(env.engine) as reference:
+        record = recovery.capture_record(reference)
+        with transaction(env.engine) as session:
+            event = session.scalar(
+                select(NetworkEvent).where(
+                    NetworkEvent.tenant_id == env.scope.tenant_id,
+                    NetworkEvent.id == UUID(match["event"]["id"]),
+                )
+            )
+            assert event is not None
+            if changed == "responder_port":
+                event.responder_port = (event.responder_port + 1) % 65536
+            elif changed == "observed_at":
+                event.observed_at += timedelta(hours=1)
+            else:
+                evaluation = session.scalar(
+                    select(RuleEvaluation).where(
+                        RuleEvaluation.tenant_id == env.scope.tenant_id,
+                        RuleEvaluation.id == UUID(match["evaluation_id"]),
+                    )
+                )
+                assert evaluation is not None and evaluation.reason != "failure_threshold"
+                evaluation.reason = "failure_threshold"
+        unavailable = env.client.get(path, params={"kind": "network"})
+        assert (
+            unavailable.status_code == 503
+            and unavailable.json()["error"]["code"] == "evidence_unavailable"
+        )
+        with recovery.snapshot(env.engine) as candidate:
+            for compare, args in (
+                (recovery.capture_record, (candidate,)),
+                (recovery.check_record, (record, candidate)),
+                (recovery.check_coverage, (reference, candidate)),
+            ):
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="investigation_retirement_detector_mismatch"
+                ):
+                    compare(*args)
+
+
+def test_retired_failure_window_requires_original_match_admission(sensor_env):
+    completed_reviewed_source(sensor_env, "failures")
+    env = sensor_env.auth
+    headers = mutation_headers(signin(env))
+    case = fetch(env.client, INCIDENTS, kind="network")["items"][0]
+    close_case(env, headers, "network", case["id"], case["version"])
+    assert set_days(env, headers, 0, 1).status_code == 200
+    env.clock.now += timedelta(days=2)
+    headers = mutation_headers(signin(env))
+    approved = env.client.post(
+        f"{INCIDENTS}/{case['id']}/retention-expiry",
+        params={"kind": "network"},
+        headers=headers,
+        json=reviewed_request(env, "network", case["id"]),
+    )
+    assert approved.status_code == 200
+    alert = fetch(env.client, ALERTS, kind="network", rule_id="NET-003")["items"][0]
+    path = f"{ALERTS}/{alert['id']}/evidence"
+    original = fetch(env.client, path, kind="network")["items"][0]["event"]
+    with recovery.snapshot(env.engine) as reference:
+        record = recovery.capture_record(reference)
+        with transaction(env.engine) as session:
+            admission = session.scalar(
+                select(WindowAdmission).where(
+                    WindowAdmission.tenant_id == env.scope.tenant_id,
+                    WindowAdmission.event_id == UUID(original["id"]),
+                    WindowAdmission.source_session_id == UUID(original["source_session_id"]),
+                )
+            )
+            assert admission is not None
+            admission.status = "late_excluded"
+        response = env.client.get(path, params={"kind": "network"})
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "evidence_unavailable"
+        with recovery.snapshot(env.engine) as candidate:
+            for compare, args in (
+                (recovery.capture_record, (candidate,)),
+                (recovery.check_record, (record, candidate)),
+                (recovery.check_coverage, (reference, candidate)),
+            ):
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="investigation_retirement_detector_mismatch"
+                ):
+                    compare(*args)

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint161 - Protected investigation retirement upgrade rehearsal
+## Current checkpoint162 - Original network evidence in retirement recovery
+
+[Checkpoint162](162-retirement-network-evidence-recovery.md) makes recovery validate original network matches through the same fact, rule and eligibility checks as the investigator API. Four new PostgreSQL regressions and a physical restore of all three retired case types verify the correction. Seven of eight investigation-retirement milestones remain verified. Shared promotion is pending explicit approval after automatic review rejected stopping the shared services, migrating their database and fast-forwarding main. Continue independent MG-066 work on later record lifecycles and MG-067/103 recovery.
+
+## Prior checkpoint161 - Protected investigation retirement upgrade rehearsal
 
 [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies two independent logical restores, exact empty rollback, refusal after policy or retirement history, and recovery of the original approved receipt on schema 0030. Seven of the eight investigation-retirement milestones are verified. The remaining milestone is protected promotion to the shared developer demo under MG-066. Later lifecycle classes, MG-067/103 and the release gates remain open.
 

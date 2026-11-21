@@ -14,6 +14,7 @@ from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import INVESTIGATION_ERASURE_ACTION, INVESTIGATION_ERASURE_RESOURCE
 from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
 from mediguard_api.detection.models import AlertMatch, IncidentAlert, NetworkAlert, NetworkIncident
+from mediguard_api.errors import ApiError
 from mediguard_api.investigations.erasure import (
     RETIRED_ACTOR,
     RETIRED_INTENT,
@@ -35,6 +36,12 @@ from mediguard_api.investigations.models import (
     ManualIncidentAlert,
 )
 from mediguard_api.investigations.registry import state
+from mediguard_api.investigations.service import (
+    network_match_rows,
+    positive_match,
+    positive_reason,
+    rule,
+)
 from mediguard_api.investigations.workflow import HumanIncident
 from mediguard_api.investigations.workflow_schemas import Disposition
 from mediguard_api.retention.models import RetentionPolicyRevision
@@ -284,6 +291,30 @@ def _network(session: Session, item: NetworkIncident) -> str:
         or [alert[0] for alert in alerts] != list(links)
         or any(alert[4] != alert[5] or alert[4] < 1 for alert in alerts)
     ):
+        raise RecoveryBlocked(DETECTOR)
+    # A match row alone cannot prove that the original evidence is still readable.
+    remaining = {row[0]: row[4] for row in alerts}
+    matches = (
+        network_match_rows(item.tenant_id)
+        .add_columns(NetworkAlert)
+        .where(NetworkAlert.id.in_(remaining.keys()))
+    )
+    try:
+        for evaluation, event, matched_alert in session.execute(
+            matches.execution_options(yield_per=100)
+        ):
+            rule(
+                session,
+                matched_alert.rule_id,
+                matched_alert.rule_version,
+                matched_alert.spec_sha256,
+            )
+            positive_reason(evaluation)
+            positive_match(session, item.tenant_id, event, matched_alert)
+            remaining[matched_alert.id] -= 1
+    except ApiError as error:
+        raise RecoveryBlocked(DETECTOR) from error
+    if any(remaining.values()):
         raise RecoveryBlocked(DETECTOR)
     return _digest(
         [
