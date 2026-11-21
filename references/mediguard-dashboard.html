@@ -1996,7 +1996,28 @@
               </tbody>
             </table>
           </div>
+          <p>
+            Recorded connection byte limit:
+            <strong id="prototype-volume">Volume detection disabled</strong>
+          </p>
           <form class="form" id="baseline-form">
+            <label for="volume-limit"
+              >Recorded connection byte limit (optional)
+              <input
+                id="volume-limit"
+                type="text"
+                inputmode="numeric"
+                maxlength="32"
+                pattern="[1-9][0-9]{0,18}"
+                aria-describedby="volume-help"
+              />
+            </label>
+            <p id="volume-help" class="small muted">
+              Sum of origin and response bytes for one recorded connection. Both
+              counters are required; equality does not trigger. Use 1 through
+              9223372036854775807 or leave blank to disable. Prototype only; no
+              detection changes occur.
+            </p>
             <label for="rationale"
               >Admin preview · rationale to approve observed peer
               203.0.113.84<textarea
@@ -2631,11 +2652,31 @@
         document.getElementById("note").value = "";
         showToast("Prototype note saved in this tab. No server data changed.");
       };
+      document.getElementById("volume-limit").oninput = (event) => {
+        event.target.setCustomValidity("");
+      };
       document.getElementById("baseline-form").onsubmit = (event) => {
         event.preventDefault();
         if (preview === "viewer") return;
         const rationale = document.getElementById("rationale").value.trim();
         if (!rationale) return;
+        const volume = document.getElementById("volume-limit");
+        const limit = volume.value;
+        if (
+          limit &&
+          (limit.trim() !== limit ||
+            !/^[1-9][0-9]{0,18}$/.test(limit) ||
+            BigInt(limit) > BigInt("9223372036854775807"))
+        ) {
+          volume.setCustomValidity(
+            "Use a whole byte limit from 1 through 9223372036854775807.",
+          );
+          volume.reportValidity();
+          return;
+        }
+        document.getElementById("prototype-volume").textContent = limit
+          ? limit + " bytes"
+          : "Volume detection disabled";
         const row = document.createElement("tr");
         ["203.0.113.84", "TCP / 443", rationale].forEach((value) => {
           const cell = document.createElement("td");

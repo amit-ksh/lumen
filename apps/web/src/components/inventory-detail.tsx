@@ -289,6 +289,19 @@ function PolicySnapshot({ snapshot }: { snapshot: Snapshot }) {
           </>
         )}
       </p>
+      <h3>Recorded connection byte limit</h3>
+      <p>
+        {snapshot.connection_byte_limit == null ? (
+          "Volume detection disabled"
+        ) : (
+          <strong>{snapshot.connection_byte_limit} bytes</strong>
+        )}
+      </p>
+      <p className="small">
+        NET-004 compares the sum of both recorded directional byte counters
+        against this original approved limit. Equality does not trigger. Missing
+        counters are unavailable evidence.
+      </p>
       <h3>Approved peers · {snapshot.peer_count}</h3>
       {!snapshot.peers.length ? (
         <p>Explicitly approved empty peer policy.</p>

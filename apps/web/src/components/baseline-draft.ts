@@ -33,6 +33,7 @@ export type BaselineDraft = {
   rationale: string;
   start: string;
   end: string;
+  connectionByteLimit: string;
   peers: PeerDraft[];
   services: ServiceDraft[];
 };
@@ -47,6 +48,7 @@ export function initialDraft(
     rationale: "",
     start: "",
     end: source?.effective_until ?? "",
+    connectionByteLimit: source?.connection_byte_limit ?? "",
     peers:
       source?.peers.map((peer) => ({
         key: crypto.randomUUID(),
@@ -80,6 +82,17 @@ export function buildPublication(
   if (draft.peers.length > 100 || draft.services.length > 100)
     throw new PolicyValidation(
       "A snapshot permits at most 100 peers and 100 service tuples.",
+    );
+  const connectionByteLimit =
+    draft.state === "retired" ? "" : draft.connectionByteLimit;
+  if (
+    connectionByteLimit !== "" &&
+    (connectionByteLimit.trim() !== connectionByteLimit ||
+      !/^[1-9][0-9]{0,18}$/.test(connectionByteLimit) ||
+      BigInt(connectionByteLimit) > BigInt("9223372036854775807"))
+  )
+    throw new PolicyValidation(
+      "Use a whole byte limit from 1 through 9223372036854775807, or leave blank to disable volume detection.",
     );
   const peers =
     draft.state === "retired"
@@ -137,6 +150,7 @@ export function buildPublication(
       effective_until: end,
       peers,
       services,
+      connection_byte_limit: connectionByteLimit || null,
     },
   };
   if (!validPublication(result))
@@ -194,6 +208,7 @@ export function checkPublicationReceipt(
       result.owner_user_id === intent.body.owner_user_id &&
       result.approved_by_user_id === actor &&
       result.rationale === intent.body.rationale &&
+      result.connection_byte_limit === intent.body.connection_byte_limit &&
       result.peer_count === intent.body.peers.length &&
       result.service_count === intent.body.services.length &&
       result.peers.length === result.peer_count &&

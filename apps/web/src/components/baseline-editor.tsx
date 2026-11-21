@@ -266,6 +266,7 @@ function DraftForm({
 }) {
   const { session, state } = useSession();
   const epoch = state.epoch;
+  const volumeHelp = useId();
   const [draft, setDraft] = useState(() =>
     initialDraft(state.user!.id, source),
   );
@@ -406,7 +407,20 @@ function DraftForm({
               <dt>Exclusive effective end</dt>
               <dd>{intent.body.effective_until ?? "No scheduled end"}</dd>
             </div>
+            <div>
+              <dt>Recorded connection byte limit</dt>
+              <dd>
+                {intent.body.connection_byte_limit === null
+                  ? "Volume detection disabled"
+                  : `${intent.body.connection_byte_limit} bytes`}
+              </dd>
+            </div>
           </dl>
+          <p className="small">
+            NET-004 compares the sum of origin and response bytes for each
+            recorded connection. Both recorded counters are required. Equality
+            does not trigger. This is an investigative signal.
+          </p>
           <h4>Reviewed peers · {intent.body.peers.length}</h4>
           {!intent.body.peers.length && <p>Explicit empty peer policy.</p>}
           <ul className="policy-list">
@@ -573,6 +587,27 @@ function DraftForm({
             Leave start blank for server approval time. Future starts require
             UTC. End is exclusive; leave it blank for no scheduled end. The
             server rejects backdating.
+          </p>
+          <label>
+            Recorded connection byte limit (optional)
+            {/* Preserve over-range pastes so validation rejects the full value. */}
+            <input
+              value={draft.connectionByteLimit}
+              onChange={(event) =>
+                field("connectionByteLimit", event.target.value)
+              }
+              type="text"
+              inputMode="numeric"
+              maxLength={32}
+              disabled={retired}
+              aria-describedby={volumeHelp}
+            />
+          </label>
+          <p id={volumeHelp} className="small">
+            Origin bytes plus response bytes for one recorded connection, from 1
+            through 9223372036854775807. Leave blank to disable volume
+            detection. A missing counter is unavailable evidence. Retirement
+            disables this limit.
           </p>
           <label>
             Approval rationale

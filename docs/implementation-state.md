@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint166 - Original-policy volume detection
+## Current checkpoint167 - Exact volume approval dashboard
+
+[Checkpoint167](167-baseline-volume-dashboard.md) adds the administrator field, exact review and acknowledgement binding, copied limits, explicit disabling and immutable history. All 20 connected baseline browser cases, four prototype cases, 354 client tests, the strengthened API rejection case, accessibility, lint/format, the production build and staged scan passed. Continue MG-098 with original volume presentation, filters, supported assistance, forwarder and physical restore acceptance. The shared demo remains schema 0030; volume work stays on its isolated branch.
+
+## Prior checkpoint166 - Original-policy volume detection
 
 [Checkpoint166](166-connection-volume-runtime.md) adds schema 0032 and NET-004 dispatch, exact evaluation, scoped evidence and retirement recovery. The affected 222-case PostgreSQL gate, four final exact-counter recovery cases, 820 API tests, 351 client tests, connected viewer journeys, builds and static checks passed. Continue MG-098 with the dashboard field, evidence presentation, supported assistance, forwarder and physical restore acceptance. The shared demo remains schema 0030 at `73d00b4`; the volume branch is separate.
 

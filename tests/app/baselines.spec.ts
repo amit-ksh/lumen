@@ -754,3 +754,169 @@ test("failed latest reads cannot create an empty replacement and sign-out clears
   expect(attempts).toBe(0);
   await other.close();
 });
+
+test("volume approval preserves exact limits, copied drafts and immutable history", async ({
+  page,
+  authority,
+}, info) => {
+  test.setTimeout(90_000);
+  const created = await authority.client.post("/api/v1/devices", {
+    headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
+    data: {
+      asset_tag: "VOLUME-" + info.project.name.toUpperCase(),
+      name: "Fictional exact-volume approval",
+      profile: "other",
+    },
+  });
+  expect(created.status()).toBe(201);
+  const device = (await created.json()) as Device;
+  await signIn(page, "admin");
+  const segment = await scope(page, device);
+  let attempts = 0;
+  page.on("request", (request) => {
+    if (
+      request.method() === "POST" &&
+      request.url().includes("/baseline/revisions?")
+    )
+      attempts++;
+  });
+  const dialog = await openDraft(page);
+  const limit = dialog.getByLabel("Recorded connection byte limit (optional)", {
+    exact: true,
+  });
+  await expect(limit).toHaveValue("");
+  await dialog
+    .getByLabel("Approval rationale", { exact: true })
+    .fill("Human approval of fictional recorded connection bytes.");
+  for (const invalid of ["10000000000000000000", "0"]) {
+    await limit.fill(invalid);
+    await expect(limit).toHaveValue(invalid);
+    await dialog
+      .getByRole("button", { name: "Review publication", exact: true })
+      .click();
+    await expect(dialog.getByRole("alert")).toContainText(
+      "1 through 9223372036854775807",
+    );
+    expect(attempts).toBe(0);
+  }
+  const exact = "9007199254740993";
+  await limit.fill(exact);
+  await review(page);
+  await expect(
+    dialog.getByText(exact + " bytes", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByText(/Both recorded counters are required/),
+  ).toBeVisible();
+  await accessible(page);
+  await dialog.evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  await page.screenshot({
+    path: info.outputPath("volume-approval-review.png"),
+  });
+  const first = await approve(page);
+  expect(first.connection_byte_limit).toBe(exact);
+  await expect(
+    page
+      .locator(".policy-snapshot:visible")
+      .getByText(exact + " bytes", { exact: true }),
+  ).toBeVisible();
+  await openDraft(page);
+  await expect(limit).toHaveValue(exact);
+  await review(page);
+  const copied = await approve(page);
+  expect(copied.connection_byte_limit).toBe(exact);
+  await openDraft(page);
+  await expect(limit).toHaveValue(exact);
+  await limit.fill("");
+  await review(page);
+  await expect(
+    dialog.getByText("Volume detection disabled", { exact: true }),
+  ).toBeVisible();
+  const disabled = await approve(page);
+  expect(disabled.connection_byte_limit).toBeNull();
+  expect(attempts).toBe(3);
+  const original = await read(
+    page,
+    `/api/v1/baselines/${first.baseline_id}/revisions/${first.id}`,
+  );
+  expect(original).toEqual(first);
+  await page.getByText("Approval history", { exact: true }).click();
+  await page.getByRole("button", { name: /^Version 1 · active/ }).click();
+  await expect(
+    page
+      .locator(".historical-policy")
+      .getByText(exact + " bytes", { exact: true }),
+  ).toBeVisible();
+  await accessible(page);
+  await page
+    .locator(".historical-policy")
+    .getByText(exact + " bytes", { exact: true })
+    .scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath("volume-policy-history.png") });
+  expect(
+    (await read(page, policyPath(device.id, segment))).selected
+      .connection_byte_limit,
+  ).toBeNull();
+});
+
+test("volume acknowledgement mismatch requires fresh review without retry", async ({
+  page,
+  authority,
+}, info) => {
+  const created = await authority.client.post("/api/v1/devices", {
+    headers: { Origin: origin, "X-CSRF-Token": authority.csrf },
+    data: {
+      asset_tag: "VOLUME-ACK-" + info.project.name.toUpperCase(),
+      name: "Fictional volume receipt binding",
+      profile: "other",
+    },
+  });
+  expect(created.status()).toBe(201);
+  const device = (await created.json()) as Device;
+  await signIn(page, "admin");
+  const segment = await scope(page, device);
+  const dialog = await openDraft(page);
+  await dialog
+    .getByLabel("Recorded connection byte limit (optional)", { exact: true })
+    .fill("500");
+  await review(page);
+  let attempts = 0;
+  await page.route("**/baseline/revisions?*", async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    attempts++;
+    const response = await route.fetch();
+    expect(response.status()).toBe(201);
+    const committed = await response.json();
+    await route.fulfill({
+      response,
+      json: { ...committed, connection_byte_limit: "501" },
+    });
+  });
+  await dialog
+    .getByRole("button", { name: "Approve publication", exact: true })
+    .click();
+  await expect(
+    dialog.getByText("The response was not confirmed.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Approve publication", exact: true }),
+  ).toHaveCount(0);
+  expect(attempts).toBe(1);
+  await dialog
+    .getByRole("button", { name: "Refresh and review", exact: true })
+    .click();
+  expect(
+    (await read(page, policyPath(device.id, segment))).selected
+      .connection_byte_limit,
+  ).toBe("500");
+  await openDraft(page);
+  await expect(
+    dialog.getByLabel("Recorded connection byte limit (optional)", {
+      exact: true,
+    }),
+  ).toHaveValue("500");
+  await page.keyboard.press("Escape");
+  expect(attempts).toBe(1);
+});

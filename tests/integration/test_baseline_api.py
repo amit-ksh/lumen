@@ -371,7 +371,24 @@ def test_connection_limit_uses_exact_original_revision_and_explicit_disable(inve
 
 def test_connection_limit_rejects_ambiguous_or_invalid_wire_values(inventory_env):
     env = inventory_env
-    for value in (0, 1, True, "0", "01", "-1", "1.5", "1e6", " 10", "１０", str(2**63)):
+    for value in (
+        0,
+        1,
+        True,
+        "0",
+        "01",
+        "-1",
+        "1.5",
+        "1e6",
+        " 10",
+        "１０",
+        "1\n",
+        "1\r",
+        "1\r\n",
+        "1\u2028",
+        "1\u2029",
+        str(2**63),
+    ):
         response = env.auth.client.post(
             path(env, history=True),
             headers=mutation_headers(env.info),

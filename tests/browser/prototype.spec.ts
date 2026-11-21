@@ -80,6 +80,29 @@ test("navigation, baseline history, accessibility and responsive light layout", 
   const audit = await new AxeBuilder({ page }).analyze();
   expect(audit.violations).toEqual([]);
   await page.getByRole("button", { name: "Baselines", exact: true }).click();
+  const volume = page.getByLabel("Recorded connection byte limit (optional)", {
+    exact: true,
+  });
+  await page
+    .getByLabel(
+      "Admin preview · rationale to approve observed peer 203.0.113.84",
+    )
+    .fill("Verified fictional peer owner for future lab traffic.");
+  for (const invalid of ["10000000000000000000", "9223372036854775808"]) {
+    await volume.fill(invalid);
+    await expect(volume).toHaveValue(invalid);
+    await page
+      .getByRole("button", { name: "Publish prototype baseline revision" })
+      .click();
+    expect(
+      await volume.evaluate(
+        (element: HTMLInputElement) => element.validity.valid,
+      ),
+    ).toBe(false);
+    await expect(page.locator("#baseline-version")).toHaveText("Version 3");
+  }
+  await volume.fill("9007199254740993");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await page
     .getByLabel(
       "Admin preview · rationale to approve observed peer 203.0.113.84",
@@ -89,6 +112,9 @@ test("navigation, baseline history, accessibility and responsive light layout", 
     .getByRole("button", { name: "Publish prototype baseline revision" })
     .click();
   await expect(page.locator("#baseline-version")).toContainText("Version 4");
+  await expect(page.locator("#prototype-volume")).toHaveText(
+    "9007199254740993 bytes",
+  );
   await page
     .getByRole("button", { name: "Alerts", exact: false })
     .first()

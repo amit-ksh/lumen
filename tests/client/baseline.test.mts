@@ -52,6 +52,7 @@ function receipt(): BaselineSnapshot {
     effective_until: null,
     peer_count: 1,
     service_count: 1,
+    connection_byte_limit: null,
     peers: [
       {
         id: crypto.randomUUID(),
@@ -284,6 +285,100 @@ test("schema-valid mismatched scope, actor, version, ownership or snapshot is no
     assert.equal(
       checkPublicationReceipt(result, intent, tenant, baseline, owner),
       false,
+    );
+  }
+});
+
+test("connection limit stays exact across reviewed publication, receipt and copied draft", () => {
+  for (const value of ["1", "9007199254740993", "9223372036854775807"]) {
+    const source = draft();
+    source.connectionByteLimit = value;
+    const intent = buildPublication(device, segment, 7, source);
+    assert.equal(intent.body.connection_byte_limit, value);
+    const result = { ...receipt(), connection_byte_limit: value };
+    assert.equal(
+      checkPublicationReceipt(result, intent, tenant, baseline, owner),
+      true,
+    );
+    assert.equal(initialDraft(owner, result).connectionByteLimit, value);
+    assert.equal(
+      checkPublicationReceipt(
+        { ...result, connection_byte_limit: "2" },
+        intent,
+        tenant,
+        baseline,
+        owner,
+      ),
+      false,
+    );
+    assert.equal(
+      checkPublicationReceipt(
+        { ...result, connection_byte_limit: undefined },
+        intent,
+        tenant,
+        baseline,
+        owner,
+      ),
+      false,
+    );
+    source.connectionByteLimit = "3";
+    assert.equal(intent.body.connection_byte_limit, value);
+  }
+});
+
+test("volume disabling and baseline retirement explicitly review null", () => {
+  const source = draft();
+  source.connectionByteLimit = "";
+  const disabled = buildPublication(device, segment, 7, source);
+  assert.equal(disabled.body.connection_byte_limit, null);
+  assert.equal(
+    checkPublicationReceipt(
+      { ...receipt(), connection_byte_limit: "500" },
+      disabled,
+      tenant,
+      baseline,
+      owner,
+    ),
+    false,
+  );
+  source.connectionByteLimit = "9223372036854775807";
+  source.state = "retired";
+  assert.equal(
+    buildPublication(device, segment, 7, source).body.connection_byte_limit,
+    null,
+  );
+  assert.equal(
+    initialDraft(owner, { ...receipt(), connection_byte_limit: null })
+      .connectionByteLimit,
+    "",
+  );
+});
+
+test("connection limits reject noncanonical or out-of-range text before dispatch", () => {
+  for (const value of [
+    "0",
+    "-1",
+    "+1",
+    "01",
+    "1.0",
+    "1e3",
+    " 1",
+    "1 ",
+    "1\n",
+    "1\r",
+    "1\r\n",
+    "1\u2028",
+    "1\u2029",
+    "１２",
+    "١",
+    "9223372036854775808",
+    "10000000000000000000",
+  ]) {
+    const source = draft();
+    source.connectionByteLimit = value;
+    assert.throws(
+      () => buildPublication(device, segment, 7, source),
+      /1 through 9223372036854775807/,
     );
   }
 });

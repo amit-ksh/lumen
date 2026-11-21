@@ -34,3 +34,6 @@ The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume
 
 
 [Checkpoint166](166-connection-volume-runtime.md) adds the schema 0032 catalog and original-policy runtime with positive evidence and retirement recovery. Dashboard publication, volume presentation and filters, assistance, forwarder and physical restore remain open. Viewer evidence preserves the established counter boundary.
+
+
+[Checkpoint167](167-baseline-volume-dashboard.md) adds the baseline dashboard field, copied exact decimal limits, explicit disabled consent, acknowledgement binding and original-history display. Continue with volume evidence presentation and filters, assistance, forwarder, physical restore and combined upgrade acceptance.

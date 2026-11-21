@@ -1,5 +1,6 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint167](167-baseline-volume-dashboard.md) connects exact connection limits to administrator drafts, consent, receipt binding and immutable policy history. Complete volume evidence presentation, assistance, forwarder and recovery acceptance under MG-098.
 [Checkpoint166](166-connection-volume-runtime.md) adds original-policy volume tasks, exact counter evidence and preserved legacy-source completeness on the isolated schema 0032 branch. Full MG-098 still requires dashboard, assistance, forwarder, recovery and promotion acceptance.
 [Checkpoint165](165-connection-volume-publication-api.md) verifies exact connection-limit publication and readback in the isolated MG-098 branch. Worker, evidence and UI integration follow ADR-0046.
 
