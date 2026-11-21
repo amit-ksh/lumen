@@ -24,7 +24,7 @@ class RuleDefinition(Base):
     __table_args__ = (
         UniqueConstraint("rule_id", "version", "spec_sha256", name="uq_rules_digest"),
         CheckConstraint(
-            "rule_id IN ('NET-001','NET-002','NET-003','SYS-001') AND version = 1",
+            "rule_id IN ('NET-001','NET-002','NET-003','NET-004','SYS-001') AND version = 1",
             name="known_version",
         ),
         CheckConstraint(
@@ -41,7 +41,9 @@ class RuleDefinition(Base):
 class RuleTask(LeaseFields, Base):
     __tablename__ = "rule_tasks"
     __table_args__ = (
-        CheckConstraint("rule_id IN ('NET-001','NET-002','NET-003')", name="network_rule"),
+        CheckConstraint(
+            "rule_id IN ('NET-001','NET-002','NET-003','NET-004')", name="network_rule"
+        ),
         Index(
             "ix_rule_tasks_source_dependency",
             "tenant_id",
@@ -153,7 +155,9 @@ class RuleTask(LeaseFields, Base):
 class RuleEvaluation(Base):
     __tablename__ = "rule_evaluations"
     __table_args__ = (
-        CheckConstraint("rule_id IN ('NET-001','NET-002','NET-003')", name="network_rule"),
+        CheckConstraint(
+            "rule_id IN ('NET-001','NET-002','NET-003','NET-004')", name="network_rule"
+        ),
         UniqueConstraint(
             "tenant_id",
             "id",
@@ -196,20 +200,28 @@ class RuleEvaluation(Base):
         ),
         CheckConstraint("outcome IN ('matched','not_matched','not_applicable')", name="outcome"),
         CheckConstraint(
-            "reason IN ('identity_unresolved','identity_not_high','baseline_not_active',"
-            "'within_baseline','peer_not_approved','port_transport_not_approved',"
-            "'failure_threshold','below_failure_threshold','not_failure','not_tcp',"
-            "'late_excluded','skew_excluded')",
+            "reason IN ('identity_unresolved','identity_not_high',"
+            "'baseline_not_active','within_baseline','peer_not_approved',"
+            "'port_transport_not_approved','failure_threshold',"
+            "'below_failure_threshold','not_failure','not_tcp','late_excluded',"
+            "'skew_excluded','connection_byte_limit_exceeded',"
+            "'within_connection_byte_limit','connection_counters_unavailable',"
+            "'volume_not_configured')",
             name="reason",
         ),
         CheckConstraint(
-            "(outcome = 'matched' AND device_id IS NOT NULL AND "
-            "reason IN ('peer_not_approved','port_transport_not_approved','failure_threshold')) OR "
-            "(outcome = 'not_matched' AND reason IN "
-            "('within_baseline','below_failure_threshold')) OR "
-            "(outcome = 'not_applicable' AND reason IN "
-            "('identity_unresolved','identity_not_high','baseline_not_active','not_failure',"
-            "'not_tcp','late_excluded','skew_excluded'))",
+            "(rule_id <> 'NET-004' AND ((outcome = 'matched' AND device_id IS NOT NULL "
+            "AND reason IN ('peer_not_approved','port_transport_not_approved',"
+            "'failure_threshold')) OR (outcome = 'not_matched' AND reason IN "
+            "('within_baseline','below_failure_threshold')) OR (outcome = "
+            "'not_applicable' AND reason IN ('identity_unresolved','identity_not_high',"
+            "'baseline_not_active','not_failure','not_tcp','late_excluded',"
+            "'skew_excluded')))) OR (rule_id = 'NET-004' AND ((outcome = 'matched' AND "
+            "device_id IS NOT NULL AND reason = 'connection_byte_limit_exceeded') OR "
+            "(outcome = 'not_matched' AND reason = 'within_connection_byte_limit') OR "
+            "(outcome = 'not_applicable' AND reason IN ('identity_unresolved',"
+            "'identity_not_high','baseline_not_active',"
+            "'connection_counters_unavailable','volume_not_configured'))))",
             name="decision_shape",
         ),
     )
@@ -229,7 +241,9 @@ class RuleEvaluation(Base):
 class NetworkAlert(Base):
     __tablename__ = "network_alerts"
     __table_args__ = (
-        CheckConstraint("rule_id IN ('NET-001','NET-002','NET-003')", name="network_rule"),
+        CheckConstraint(
+            "rule_id IN ('NET-001','NET-002','NET-003','NET-004')", name="network_rule"
+        ),
         UniqueConstraint("tenant_id", "id", name="uq_alerts_tenant_id"),
         UniqueConstraint(
             "tenant_id",

@@ -1,5 +1,6 @@
 # Traceability Matrix
 
+[Checkpoint166](166-connection-volume-runtime.md) adds MG-098 and FR-014/018/019, NFR-003/006/009/011 coverage for deterministic volume boundaries, original-policy dispatch, roles, replay, workers and exact retired evidence. Dashboard and assistance acceptance follow.
 [Checkpoint165](165-connection-volume-publication-api.md) adds MG-098, FR-014/018/019 and NFR-003/006 evidence for explicit limit publication, exact decimal readback, immutable history, role denial and inherited-value concurrency protection.
 
 [Checkpoint164](164-investigation-retirement-local-promotion.md) adds NFR-009/011 and FR-016/018/019 evidence for the protected shared developer upgrade, disabled policy, readiness and live desktop/mobile role acceptance.

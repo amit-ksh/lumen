@@ -13,6 +13,7 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from mediguard_api import pagination
 from mediguard_api.auth.dependencies import AuthContext
+from mediguard_api.auth.models import Role
 from mediguard_api.baselines.models import BaselineRevision, BaselineState
 from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
 from mediguard_api.detection.models import (
@@ -22,6 +23,7 @@ from mediguard_api.detection.models import (
     NetworkIncident,
     RuleEvaluation,
 )
+from mediguard_api.detection.rules import Observation, evaluate
 from mediguard_api.detection.temporal_models import (
     FailureWindowSnapshot,
     FailureWindowWitness,
@@ -37,6 +39,7 @@ from mediguard_api.investigations.schemas import (
     AlertBase,
     AlertPage,
     AlertView,
+    ConnectionVolume,
     EvidenceFact,
     EvidencePage,
     FailureSnapshotPage,
@@ -74,13 +77,8 @@ def deadline(context: AuthContext) -> None:
     context.session.execute(text("SET LOCAL statement_timeout = '3s'"))
 
 
-def positive_fact(
-    session: Session, tenant: UUID, event: NetworkEvent, rule_id: str
-) -> EvidenceFact:
-    if event.baseline_reason != "active" or (
-        rule_id == "NET-003"
-        and (event.transport != "tcp" or event.connection_state not in {"S0", "REJ"})
-    ):
+def positive_revision(session: Session, tenant: UUID, event: NetworkEvent) -> BaselineRevision:
+    if event.baseline_reason != "active":
         raise unavailable()
     if event.baseline_id is None or event.baseline_revision_id is None:
         raise unavailable()
@@ -106,6 +104,53 @@ def positive_fact(
         or (revision.effective_until is not None and event.observed_at >= revision.effective_until)
     ):
         raise unavailable()
+    return revision
+
+
+def positive_volume(session: Session, tenant: UUID, event: NetworkEvent) -> ConnectionVolume:
+    revision = positive_revision(session, tenant, event)
+    decision = evaluate(
+        "NET-004",
+        Observation(
+            event.identity_status,
+            event.identity_method,
+            event.identity_confidence,
+            event.baseline_reason,
+            event.responder_ip,
+            event.responder_port,
+            event.transport,
+            event.origin_bytes,
+            event.response_bytes,
+        ),
+        frozenset(),
+        (),
+        revision.connection_byte_limit,
+    )
+    if decision.outcome != "matched":
+        raise unavailable()
+    try:
+        return ConnectionVolume.model_validate(
+            {
+                "origin_bytes": event.origin_bytes,
+                "response_bytes": event.response_bytes,
+                "connection_byte_limit": revision.connection_byte_limit,
+            }
+        )
+    except ValidationError:
+        raise unavailable() from None
+
+
+def positive_fact(
+    session: Session, tenant: UUID, event: NetworkEvent, rule_id: str
+) -> EvidenceFact:
+    if rule_id == "NET-003" and (
+        event.transport != "tcp" or event.connection_state not in {"S0", "REJ"}
+    ):
+        raise unavailable()
+    if rule_id == "NET-004":
+        positive_volume(session, tenant, event)
+    else:
+        positive_revision(session, tenant, event)
     try:
         return EvidenceFact.model_validate(event)
     except ValidationError:
@@ -128,6 +173,7 @@ def positive_reason(evaluation: RuleEvaluation) -> str:
         ("NET-001", 1): "peer_not_approved",
         ("NET-002", 1): "port_transport_not_approved",
         ("NET-003", 1): "failure_threshold",
+        ("NET-004", 1): "connection_byte_limit_exceeded",
     }.get((evaluation.rule_id, evaluation.rule_version))
     if expected is None or evaluation.reason != expected:
         raise unavailable()
@@ -487,6 +533,9 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
                     "evaluation_id": evaluation.id,
                     "reason": positive_reason(evaluation),
                     "event": positive_match(context.session, tenant, event, item),
+                    "volume": positive_volume(context.session, tenant, event)
+                    if item.rule_id == "NET-004" and context.identity.user.role is not Role.VIEWER
+                    else None,
                 }
             )
             for evaluation, event in rows[: query.limit]

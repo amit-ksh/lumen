@@ -9,7 +9,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from mediguard_api.detection.models import AlertMatch, RuleEvaluation, RuleTask
-from mediguard_api.detection.rules import SUPPORTED
+from mediguard_api.detection.rules import DEFAULT_EVENT_RULES, SUPPORTED
 from mediguard_api.detection.temporal_models import (
     FailureWindowAnchor,
     FailureWindowSnapshot,
@@ -17,7 +17,7 @@ from mediguard_api.detection.temporal_models import (
     SourceWindowClock,
     WindowAdmission,
 )
-from mediguard_api.detection.worker import definition
+from mediguard_api.detection.worker import definition, volume_configured
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
@@ -147,6 +147,7 @@ def source_eligibility(
             NetworkEvent.observed_at,
             NetworkEvent.received_at,
             NetworkEvent.snapshot_at,
+            volume_configured().label("volume_configured"),
         )
         .where(
             NetworkEvent.tenant_id == scope.tenant_id,
@@ -190,15 +191,20 @@ def source_eligibility(
     ):
         return SourceEligibility(source_id, version, "work_incomplete", completion.id)
     try:
-        definitions = [definition(session, rule_id, 1) for rule_id in SUPPORTED]
+        rule_ids = (
+            SUPPORTED if any(row.volume_configured for row in events) else DEFAULT_EVENT_RULES
+        )
+        definitions = [definition(session, rule_id, 1) for rule_id in rule_ids]
     except ValueError:
         raise ApiError(
             503, "retention_source_unavailable", "Source retention evidence is unavailable"
         ) from None
+    volume_events = {row.id for row in events if row.volume_configured}
     expected_tasks: set[tuple[UUID, UUID | None, UUID | None, str, int, str, str]] = {
         (job_id, event_id, None, item.rule_id, item.version, item.spec_sha256, "event")
         for event_id, job_id in event_jobs.items()
         for item in definitions
+        if item.rule_id != "NET-004" or event_id in volume_events
     }
     final = next(item for item in definitions if item.rule_id == "NET-003")
     expected_tasks.add(

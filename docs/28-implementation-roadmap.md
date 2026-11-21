@@ -1,5 +1,6 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint166](166-connection-volume-runtime.md) adds original-policy volume tasks, exact counter evidence and preserved legacy-source completeness on the isolated schema 0032 branch. Full MG-098 still requires dashboard, assistance, forwarder, recovery and promotion acceptance.
 [Checkpoint165](165-connection-volume-publication-api.md) verifies exact connection-limit publication and readback in the isolated MG-098 branch. Worker, evidence and UI integration follow ADR-0046.
 
 [Checkpoint164](164-investigation-retirement-local-promotion.md) promotes schema 0030 with exact historical preservation and the investigation policy disabled. Desktop/mobile role review and audit continuity passed. The remaining retained lifecycle and release work stays open.

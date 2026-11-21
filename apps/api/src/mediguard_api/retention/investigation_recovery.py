@@ -13,7 +13,13 @@ from sqlalchemy.orm import Session
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import INVESTIGATION_ERASURE_ACTION, INVESTIGATION_ERASURE_RESOURCE
 from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
-from mediguard_api.detection.models import AlertMatch, IncidentAlert, NetworkAlert, NetworkIncident
+from mediguard_api.detection.models import (
+    AlertMatch,
+    IncidentAlert,
+    NetworkAlert,
+    NetworkIncident,
+    RuleEvaluation,
+)
 from mediguard_api.errors import ApiError
 from mediguard_api.investigations.erasure import (
     RETIRED_ACTOR,
@@ -40,6 +46,7 @@ from mediguard_api.investigations.service import (
     network_match_rows,
     positive_match,
     positive_reason,
+    positive_volume,
     rule,
 )
 from mediguard_api.investigations.workflow import HumanIncident
@@ -294,10 +301,13 @@ def _network(session: Session, item: NetworkIncident) -> str:
         raise RecoveryBlocked(DETECTOR)
     # A match row alone cannot prove that the original evidence is still readable.
     remaining = {row[0]: row[4] for row in alerts}
+    volume_digest = sha256()
+    volume_count = 0
     matches = (
         network_match_rows(item.tenant_id)
         .add_columns(NetworkAlert)
         .where(NetworkAlert.id.in_(remaining.keys()))
+        .order_by(RuleEvaluation.id)
     )
     try:
         for evaluation, event, matched_alert in session.execute(
@@ -311,6 +321,19 @@ def _network(session: Session, item: NetworkIncident) -> str:
             )
             positive_reason(evaluation)
             positive_match(session, item.tenant_id, event, matched_alert)
+            if matched_alert.rule_id == "NET-004":
+                volume_digest.update(
+                    _digest(
+                        (
+                            evaluation.id,
+                            event.id,
+                            event.baseline_id,
+                            event.baseline_revision_id,
+                            positive_volume(session, item.tenant_id, event).model_dump(),
+                        )
+                    ).encode("ascii")
+                )
+                volume_count += 1
             remaining[matched_alert.id] -= 1
     except ApiError as error:
         raise RecoveryBlocked(DETECTOR) from error
@@ -324,6 +347,7 @@ def _network(session: Session, item: NetworkIncident) -> str:
             item.transport,
             item.bucket_at,
             [tuple(alert) for alert in alerts],
+            *([(volume_count, volume_digest.hexdigest())] if volume_count else []),
         ]
     )
 

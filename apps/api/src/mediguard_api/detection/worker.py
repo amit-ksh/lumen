@@ -7,10 +7,11 @@ from ipaddress import IPv4Address, IPv6Address
 from typing import Literal, cast
 from uuid import UUID, uuid4
 
-from sqlalchemy import DateTime, Uuid, and_, bindparam, case, func, or_, select, update
+from sqlalchemy import DateTime, Uuid, and_, bindparam, case, false, func, or_, select, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.dml import Update
+from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.sql.selectable import Select
 
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
@@ -35,6 +36,7 @@ from mediguard_api.detection.models import (
     RuleTask,
 )
 from mediguard_api.detection.rules import (
+    DEFAULT_EVENT_RULES,
     SPECS,
     SUPPORTED,
     Observation,
@@ -190,17 +192,42 @@ def _validated_definition(row: RuleDefinition | None, rule_id: str, version: int
     return row
 
 
-def dispatch(session: Session, scope: TenantScope, row: EvaluationJob, now: datetime) -> None:
-    rule_ids = ("NET-001", "NET-002", "NET-003") if row.kind == "event_ingested" else ("NET-003",)
-    definitions = {
-        spec.rule_id: spec
-        for spec in session.scalars(
-            select(RuleDefinition).where(
-                RuleDefinition.rule_id.in_(rule_ids),
-                RuleDefinition.version == 1,
-            )
+def volume_configured() -> ColumnElement[bool]:
+    return (
+        select(BaselineRevision.id)
+        .where(
+            BaselineRevision.tenant_id == NetworkEvent.tenant_id,
+            BaselineRevision.id == NetworkEvent.baseline_revision_id,
+            BaselineRevision.connection_byte_limit.is_not(None),
         )
-    }
+        .correlate_except(BaselineRevision)
+        .exists()
+    )
+
+
+def dispatch(session: Session, scope: TenantScope, row: EvaluationJob, now: datetime) -> None:
+    event_job = row.kind == "event_ingested"
+    configured = (
+        select(volume_configured())
+        .where(
+            NetworkEvent.tenant_id == scope.tenant_id,
+            NetworkEvent.source_session_id == row.source_session_id,
+            NetworkEvent.id == row.event_id,
+        )
+        .scalar_subquery()
+        if event_job
+        else false()
+    )
+    catalog = session.execute(
+        select(RuleDefinition, configured).where(
+            RuleDefinition.rule_id.in_(SUPPORTED if event_job else ("NET-003",)),
+            RuleDefinition.version == 1,
+        )
+    ).all()
+    rule_ids = DEFAULT_EVENT_RULES if event_job else ("NET-003",)
+    if event_job and any(enabled for _, enabled in catalog):
+        rule_ids = (*rule_ids, "NET-004")
+    definitions = {spec.rule_id: spec for spec, _ in catalog}
     existing = set(
         session.scalars(
             select(RuleTask.rule_id).where(
@@ -275,11 +302,12 @@ def consequence(
             severity="medium",
             evidence_confidence="high",
             identity_confidence="high",
-            title="Peer outside approved baseline"
-            if result.rule_id == "NET-001"
-            else "Repeated connection failures"
-            if result.rule_id == "NET-003"
-            else "Port or transport outside approved baseline",
+            title={
+                "NET-001": "Peer outside approved baseline",
+                "NET-002": "Port or transport outside approved baseline",
+                "NET-003": "Repeated connection failures",
+                "NET-004": "Recorded connection volume exceeded approved limit",
+            }[result.rule_id],
             description=(
                 "A deterministic network predicate matched metadata. "
                 "Human investigation is required; this is not proof of compromise."
@@ -564,6 +592,7 @@ def evaluate_task(
         raise ValueError("event_unavailable")
     peers: frozenset[IPv4Address | IPv6Address] = frozenset()
     services: tuple[Service, ...] = ()
+    connection_byte_limit = None
     if (
         event.identity_status == "resolved"
         and event.identity_method == "static_ip"
@@ -586,11 +615,14 @@ def evaluate_task(
             )
         ):
             raise ValueError("baseline_snapshot_unavailable")
-        policy = snapshot_view(session, scope, revision)
-        peers = frozenset(peer.address for peer in policy.peers)
-        services = tuple(
-            Service(item.peer_address, str(item.transport), item.port) for item in policy.services
-        )
+        connection_byte_limit = revision.connection_byte_limit
+        if task.rule_id != "NET-004":
+            policy = snapshot_view(session, scope, revision)
+            peers = frozenset(peer.address for peer in policy.peers)
+            services = tuple(
+                Service(item.peer_address, str(item.transport), item.port)
+                for item in policy.services
+            )
     decision = evaluate(
         task.rule_id,
         Observation(
@@ -601,9 +633,12 @@ def evaluate_task(
             event.responder_ip,
             event.responder_port,
             event.transport,
+            event.origin_bytes,
+            event.response_bytes,
         ),
         peers,
         services,
+        connection_byte_limit,
     )
     if decision.outcome == "matched" and not exclusive:
         raise ValueError("evaluation_requires_exclusive_scope")

@@ -1,3 +1,4 @@
+from dataclasses import replace
 from datetime import timedelta
 from uuid import UUID
 
@@ -350,3 +351,17 @@ def test_duplicate_original_snapshot_is_not_silently_deduplicated_as_complete():
             aliases(),
             AT,
         )
+
+
+def test_volume_facts_remain_unavailable_until_assistance_projection_is_reviewed():
+    selected = network()
+    matched = selected.evidence.items[0]
+    assert isinstance(matched, NetworkEvidence)
+    volume = matched.model_copy(update={"reason": "connection_byte_limit_exceeded"})
+    changed = replace(
+        selected,
+        alert=selected.alert.model_copy(update={"rule_id": "NET-004"}),
+        evidence=selected.evidence.model_copy(update={"items": (volume,)}),
+    )
+    with pytest.raises(ValueError, match="Volume assistance requires reviewed fact support"):
+        assemble(case(1, "medium"), (changed,), aliases(), AT)

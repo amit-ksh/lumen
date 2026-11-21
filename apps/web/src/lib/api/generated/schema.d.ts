@@ -1466,7 +1466,8 @@ export interface components {
       /** Kind */
       kind?: ("network" | "sensor") | null;
       /** Rule Id */
-      rule_id?: ("NET-001" | "NET-002" | "NET-003" | "SYS-001") | null;
+      rule_id?:
+        ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
       /** Sensor Id */
       sensor_id?: string | null;
       /** Severity */
@@ -2210,6 +2211,15 @@ export interface components {
       updated_by: string;
       /** Version */
       version: number;
+    };
+    /** ConnectionVolume */
+    ConnectionVolume: {
+      /** Connection Byte Limit */
+      connection_byte_limit: string;
+      /** Origin Bytes */
+      origin_bytes: string;
+      /** Response Bytes */
+      response_bytes: string;
     };
     /** ContactHealth */
     ContactHealth: {
@@ -3414,7 +3424,8 @@ export interface components {
       /** Kind */
       kind?: ("network" | "sensor" | "manual") | null;
       /** Rule Id */
-      rule_id?: ("NET-001" | "NET-002" | "NET-003" | "SYS-001") | null;
+      rule_id?:
+        ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
       /** Sensor Id */
       sensor_id?: string | null;
       /** Severity */
@@ -4132,7 +4143,7 @@ export interface components {
        * Rule Id
        * @enum {string}
        */
-      rule_id: "NET-001" | "NET-002" | "NET-003";
+      rule_id: "NET-001" | "NET-002" | "NET-003" | "NET-004";
       /**
        * Rule Version
        * @constant
@@ -4184,7 +4195,9 @@ export interface components {
       reason:
         | "peer_not_approved"
         | "port_transport_not_approved"
-        | "failure_threshold";
+        | "failure_threshold"
+        | "connection_byte_limit_exceeded";
+      volume: components["schemas"]["ConnectionVolume"] | null;
     };
     /** NetworkIncidentView */
     NetworkIncidentView: {
@@ -5920,7 +5933,8 @@ export interface operations {
         limit?: number;
         after?: string | null;
         kind?: ("network" | "sensor") | null;
-        rule_id?: ("NET-001" | "NET-002" | "NET-003" | "SYS-001") | null;
+        rule_id?:
+          ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
         severity?: ("low" | "medium") | null;
         device_id?: string | null;
         sensor_id?: string | null;
@@ -10021,7 +10035,8 @@ export interface operations {
         limit?: number;
         after?: string | null;
         kind?: ("network" | "sensor" | "manual") | null;
-        rule_id?: ("NET-001" | "NET-002" | "NET-003" | "SYS-001") | null;
+        rule_id?:
+          ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
         severity?: ("low" | "medium") | null;
         device_id?: string | null;
         sensor_id?: string | null;

@@ -55,6 +55,7 @@ def test_reviewed_catalog_pins_exact_preserved_input_and_clock() -> None:
         "metadata-v1-peer-edges",
         "metadata-v1-capacity-1000",
         "metadata-v1-baseline-change",
+        "metadata-v1-volume",
     }
     assert descriptor.record_count == 1 and descriptor.provenance == "hand_authored_synthetic"
     assert descriptor.content_sha256 == hashlib.sha256(original).hexdigest()
@@ -133,3 +134,25 @@ def test_baseline_change_fixture_pins_both_sides_of_an_ordinary_approval():
     assert all(str(row.responder_ip) == "198.51.100.21" for _, row in rows)
     assert all(row.responder_port == 443 and row.conn_state == "SF" for _, row in rows)
     assert all(row.service is None and row.orig_bytes == row.resp_bytes == 0 for _, row in rows)
+
+
+def test_reviewed_volume_input_preserves_exact_threshold_and_unknown_boundaries():
+    descriptor, records = reviewed_input("metadata-v1-volume")
+    facts = dict(records)
+    assert descriptor.record_count == 7
+    totals = {
+        key: value.orig_bytes + value.resp_bytes
+        for key, value in facts.items()
+        if value.orig_bytes is not None and value.resp_bytes is not None
+    }
+    assert [totals[key] for key in ("volume-001", "volume-002", "volume-003", "volume-004")] == [
+        0,
+        499,
+        500,
+        501,
+    ]
+    assert totals["volume-006"] == 2**64 - 2
+    assert facts["volume-005"].orig_bytes is None
+    assert str(facts["volume-007"].origin_ip) == "192.0.2.99"
+    for name in ("volume.jsonl", "volume.manifest.json"):
+        assert (FIXTURE / name).read_bytes() == (PACKAGED / name).read_bytes()

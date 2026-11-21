@@ -10,7 +10,7 @@ from mediguard_api.auth.passwords import Passwords
 from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
 from mediguard_api.baselines.schemas import BaselinePublish
 from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
+from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.demo.bundle import TENANT_ID, generate_bundle
 from mediguard_api.demo.models import DemoSeedRun
 from mediguard_api.inventory.schemas import DeviceCreate, SegmentCreate
@@ -293,10 +293,7 @@ def test_approved_connection_limit_prevents_loss_on_downgrade(inventory_env):
     ):
         command.downgrade(migration_config(connection), "0030_investigation_erasure")
     with env.auth.engine.connect() as connection:
-        assert (
-            connection.scalar(text("SELECT version_num FROM alembic_version"))
-            == "0031_baseline_connection_limit"
-        )
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         assert (
             connection.scalar(
                 text(

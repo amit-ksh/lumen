@@ -1,0 +1,18 @@
+{
+  "fixture_id": "metadata-v1-volume",
+  "source_type": "fixture",
+  "provenance": "Hand-authored fictional connection metadata for exact volume-limit boundaries.",
+  "zeek_version": null,
+  "input": "volume.jsonl",
+  "stable_record_keys": [
+    "volume-001",
+    "volume-002",
+    "volume-003",
+    "volume-004",
+    "volume-005",
+    "volume-006",
+    "volume-007"
+  ],
+  "expected_events": 7,
+  "contains_payload": false
+}

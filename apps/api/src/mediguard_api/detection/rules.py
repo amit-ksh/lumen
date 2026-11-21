@@ -52,9 +52,23 @@ SYS_SPEC: dict[str, object] = {
     "recovery": "next_accepted_heartbeat",
     "human_resolution": "unchanged",
 }
-SPECS = (*SPECS, SYS_SPEC)
-BASELINE_RULES = ("NET-001", "NET-002")
-SUPPORTED = (*BASELINE_RULES, "NET-003")
+VOLUME_SPEC: dict[str, object] = {
+    "rule_id": "NET-004",
+    "version": 1,
+    "predicate": "origin_plus_response_bytes_exceed_original_approved_limit",
+    "identity": "unambiguous_high_static",
+    "active_baseline_required": True,
+    "counters": "both_recorded_required",
+    "comparison": "exact_integer_strictly_greater",
+    "limit": "original_baseline_revision",
+    "severity": "medium",
+    "confidence": "high",
+    "grouping_seconds": 300,
+}
+SPECS = (*SPECS, SYS_SPEC, VOLUME_SPEC)
+BASELINE_RULES = ("NET-001", "NET-002", "NET-004")
+DEFAULT_EVENT_RULES = ("NET-001", "NET-002", "NET-003")
+SUPPORTED = (*DEFAULT_EVENT_RULES, "NET-004")
 
 
 def spec_digest(spec: dict[str, object]) -> str:
@@ -72,6 +86,8 @@ class Observation:
     responder_ip: IPv4Address | IPv6Address
     responder_port: int
     transport: str
+    origin_bytes: int | None = None
+    response_bytes: int | None = None
 
 
 @dataclass(frozen=True)
@@ -92,6 +108,7 @@ def evaluate(
     event: Observation,
     peers: frozenset[IPv4Address | IPv6Address],
     services: tuple[Service, ...],
+    connection_byte_limit: int | None = None,
 ) -> Decision:
     if rule_id not in BASELINE_RULES:
         raise ValueError("unsupported_rule")
@@ -101,6 +118,16 @@ def evaluate(
         return Decision("not_applicable", "identity_not_high")
     if event.baseline_reason != "active":
         return Decision("not_applicable", "baseline_not_active")
+    if rule_id == "NET-004":
+        if connection_byte_limit is None:
+            return Decision("not_applicable", "volume_not_configured")
+        if event.origin_bytes is None or event.response_bytes is None:
+            return Decision("not_applicable", "connection_counters_unavailable")
+        return (
+            Decision("matched", "connection_byte_limit_exceeded")
+            if event.origin_bytes + event.response_bytes > connection_byte_limit
+            else Decision("not_matched", "within_connection_byte_limit")
+        )
     if rule_id == "NET-001":
         return (
             Decision("not_matched", "within_baseline")

@@ -1,5 +1,6 @@
 # 12 — Risk Register
 
+[Checkpoint166](166-connection-volume-runtime.md) addresses R-002/003/007/014/027 by binding tasks and positive evidence to the original approved volume limit, preserving old-source work completeness, restricting viewer counters and checking exact retired volume facts. Shared promotion and full MG-098 acceptance remain open.
 [Checkpoint165](165-connection-volume-publication-api.md) verifies R-002/003/007 limit bounds and precision, old-client preservation, explicit disable and existing role/tenant/version controls. Volume detector activation and complete evidence acceptance remain open.
 
 [Checkpoint164](164-investigation-retirement-local-promotion.md) records explicit user approval and protected local upgrade for R-007/014/024/027/028, preserving historical rows, indexes and private configuration. Broader managed recovery and release acceptance remain open.

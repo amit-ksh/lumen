@@ -1,6 +1,6 @@
 # Reviewed synthetic metadata scenarios
 
-These twelve inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
+These thirteen inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
 native Zeek output, medical-device behavior or clinical simulation. They contain
 no packet payload or patient/customer data. The original `normal.jsonl` and its
 manifest are preserved byte-for-byte. Packaged copies have identical bytes and
@@ -75,3 +75,11 @@ peer20/21 snapshot at12:00:00.500000Z. The second selects the new revision; old
 facts/evidence retain their original references. Malformed/oversized local line
 quarantine, repaired rotation, duplicate replay and server-time sensor gap/
 recovery use this same reviewed source. It is not native Zeek or device behavior.
+
+
+The `volume` fixture supplies seven recorded-counter boundaries for an explicitly
+approved 500-byte connection limit. Expected NET-004 matches are `volume-004`
+(sum 501) and `volume-006` (a sum above signed 64-bit range).
+Zero, 499 and 500 remain below the trigger. An absent origin counter and an
+unmapped origin remain non-applicable. The rule's worker and evidence
+implementation are tracked under MG-098 and ADR-0046.

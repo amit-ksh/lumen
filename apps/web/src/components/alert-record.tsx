@@ -34,6 +34,8 @@ const reasons = {
   peer_not_approved: "Responder peer was outside the original approved policy",
   port_transport_not_approved:
     "Responder port and transport were outside the original approved policy",
+  connection_byte_limit_exceeded:
+    "Recorded connection volume exceeded the original approved limit",
   failure_threshold: "The stored event-time failure threshold was met",
 };
 export function EventFacts({

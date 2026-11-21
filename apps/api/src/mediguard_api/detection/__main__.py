@@ -185,7 +185,8 @@ def report(result: BatchResult) -> None:
         "expired_rate_buckets",
     ):
         print(f"{name}: {getattr(result, name)}", flush=True)
-    print("supported_rules[4]: NET-001,NET-002,NET-003,SYS-001", flush=True)
+    rules = (*SUPPORTED, "SYS-001")
+    print(f"supported_rules[{len(rules)}]: {','.join(rules)}", flush=True)
     print("detection_coverage: partial", flush=True)
     if result.next_after is not None:
         print("next_after_tenant:", result.next_after, flush=True)

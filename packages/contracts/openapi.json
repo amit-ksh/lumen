@@ -106,6 +106,7 @@
                   "NET-001",
                   "NET-002",
                   "NET-003",
+                  "NET-004",
                   "SYS-001"
                 ],
                 "type": "string"
@@ -1720,6 +1721,36 @@
           "updated_at"
         ],
         "title": "ConfiguredWorkspace",
+        "type": "object"
+      },
+      "ConnectionVolume": {
+        "additionalProperties": false,
+        "properties": {
+          "connection_byte_limit": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Connection Byte Limit",
+            "type": "string"
+          },
+          "origin_bytes": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Origin Bytes",
+            "type": "string"
+          },
+          "response_bytes": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Response Bytes",
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin_bytes",
+          "response_bytes",
+          "connection_byte_limit"
+        ],
+        "title": "ConnectionVolume",
         "type": "object"
       },
       "ContactHealth": {
@@ -4696,6 +4727,7 @@
                   "NET-001",
                   "NET-002",
                   "NET-003",
+                  "NET-004",
                   "SYS-001"
                 ],
                 "type": "string"
@@ -6317,7 +6349,8 @@
             "enum": [
               "NET-001",
               "NET-002",
-              "NET-003"
+              "NET-003",
+              "NET-004"
             ],
             "title": "Rule Id",
             "type": "string"
@@ -6412,17 +6445,29 @@
             "enum": [
               "peer_not_approved",
               "port_transport_not_approved",
-              "failure_threshold"
+              "failure_threshold",
+              "connection_byte_limit_exceeded"
             ],
             "title": "Reason",
             "type": "string"
+          },
+          "volume": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConnectionVolume"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "kind",
           "evaluation_id",
           "reason",
-          "event"
+          "event",
+          "volume"
         ],
         "title": "NetworkEvidence",
         "type": "object"
@@ -10491,6 +10536,7 @@
                     "NET-001",
                     "NET-002",
                     "NET-003",
+                    "NET-004",
                     "SYS-001"
                   ],
                   "type": "string"
@@ -16397,6 +16443,7 @@
                     "NET-001",
                     "NET-002",
                     "NET-003",
+                    "NET-004",
                     "SYS-001"
                   ],
                   "type": "string"

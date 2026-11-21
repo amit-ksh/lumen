@@ -24,7 +24,7 @@ def observation(**overrides):
     )
 
 
-@pytest.mark.parametrize("rule", ["NET-001", "NET-002"])
+@pytest.mark.parametrize("rule", ["NET-001", "NET-002", "NET-004"])
 @pytest.mark.parametrize(
     "change,reason",
     [
@@ -85,3 +85,31 @@ def test_five_minute_source_buckets_have_exact_utc_edges_without_float_timestamp
     assert bucket(edge) == edge
     assert bucket(edge.astimezone(timezone(timedelta(hours=5, minutes=30)))) == edge
     assert bucket(datetime.max.replace(tzinfo=UTC)).minute == 55
+
+
+@pytest.mark.parametrize(
+    "origin,response,limit,outcome,reason",
+    [
+        (0, 0, 1, "not_matched", "within_connection_byte_limit"),
+        (200, 299, 500, "not_matched", "within_connection_byte_limit"),
+        (200, 300, 500, "not_matched", "within_connection_byte_limit"),
+        (200, 301, 500, "matched", "connection_byte_limit_exceeded"),
+        (None, 1000, 500, "not_applicable", "connection_counters_unavailable"),
+        (1000, None, 500, "not_applicable", "connection_counters_unavailable"),
+        (None, None, 500, "not_applicable", "connection_counters_unavailable"),
+        (1000, 1000, None, "not_applicable", "volume_not_configured"),
+        (2**53 + 1, 0, 2**53, "matched", "connection_byte_limit_exceeded"),
+        (2**63 - 1, 2**63 - 1, 2**63 - 1, "matched", "connection_byte_limit_exceeded"),
+    ],
+)
+def test_connection_volume_requires_both_exact_original_counters(
+    origin, response, limit, outcome, reason
+):
+    result = evaluate(
+        "NET-004",
+        observation(origin_bytes=origin, response_bytes=response),
+        frozenset(),
+        (),
+        limit,
+    )
+    assert (result.outcome, result.reason) == (outcome, reason)

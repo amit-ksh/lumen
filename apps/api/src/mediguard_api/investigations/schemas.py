@@ -5,12 +5,13 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mediguard_api.auth.schemas import RequestContract
-from mediguard_api.events.schemas import CounterText, Cursor, EventQuery, Time
+from mediguard_api.baselines.schemas import ConnectionByteLimit
+from mediguard_api.events.schemas import CounterText, Cursor, EventDetail, EventQuery, Time
 from mediguard_api.inventory.schemas import Address
 from mediguard_api.investigations.registry import IncidentKind
 
 Kind = Literal["network", "sensor"]
-Rule = Literal["NET-001", "NET-002", "NET-003", "SYS-001"]
+Rule = Literal["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001"]
 Status = Literal["open", "under_review", "resolved"]
 
 
@@ -130,7 +131,7 @@ class AlertBase(View):
 
 class NetworkAlertView(AlertBase):
     kind: Literal["network"] = "network"
-    rule_id: Literal["NET-001", "NET-002", "NET-003"]
+    rule_id: Literal["NET-001", "NET-002", "NET-003", "NET-004"]
     severity: Literal["medium"]
     identity_confidence: Literal["high"]
     time_basis: Literal["source_event_time"] = "source_event_time"
@@ -266,11 +267,28 @@ class EvidenceFact(View):
     ]
 
 
+class ConnectionVolume(View):
+    origin_bytes: CounterText
+    response_bytes: CounterText
+    connection_byte_limit: ConnectionByteLimit
+
+    @field_validator("origin_bytes", "response_bytes", "connection_byte_limit", mode="before")
+    @classmethod
+    def exact_counter(cls, value: object) -> str | None:
+        return EventDetail.exact_counter(value)
+
+
 class NetworkEvidence(View):
     kind: Literal["network"] = "network"
     evaluation_id: UUID
-    reason: Literal["peer_not_approved", "port_transport_not_approved", "failure_threshold"]
+    reason: Literal[
+        "peer_not_approved",
+        "port_transport_not_approved",
+        "failure_threshold",
+        "connection_byte_limit_exceeded",
+    ]
     event: EvidenceFact
+    volume: ConnectionVolume | None = None
 
 
 class SensorEvidence(View):

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint165 - Exact connection volume publication
+## Current checkpoint166 - Original-policy volume detection
+
+[Checkpoint166](166-connection-volume-runtime.md) adds schema 0032 and NET-004 dispatch, exact evaluation, scoped evidence and retirement recovery. The affected 222-case PostgreSQL gate, four final exact-counter recovery cases, 820 API tests, 351 client tests, connected viewer journeys, builds and static checks passed. Continue MG-098 with the dashboard field, evidence presentation, supported assistance, forwarder and physical restore acceptance. The shared demo remains schema 0030 at `73d00b4`; the volume branch is separate.
+
+## Prior checkpoint165 - Exact connection volume publication
 
 [Checkpoint165](165-connection-volume-publication-api.md) adds the schema 0031 branch API for exact decimal-text connection limits, inherited publication from older callers and explicit disabling. Continue MG-098 with original-policy task selection, NET-004, evidence, dashboard fields and scenario/recovery acceptance. The shared developer demo is the user-approved schema 0030 implementation from `33b50b4`, documented at `73d00b4`.
 
