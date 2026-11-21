@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint167 - Exact volume approval dashboard
+## Current checkpoint168 - Original volume evidence dashboard
+
+[Checkpoint168](168-original-volume-evidence-dashboard.md) adds exact original counters/total/limit, viewer restrictions, NET-004 alert/incident filters and an opt-in reviewed application lab. All 18 volume browser cases, two default viewer journeys, four PostgreSQL lab cases, eight prototype cases, 354 client tests, static checks and production build passed. The staged scan found zero secrets across 16 paths and verified 17 added local Markdown links. Continue MG-098 with assistance, ordinary forwarder and physical recovery/upgrade acceptance. Shared schema 0030 is unchanged.
+
+## Prior checkpoint167 - Exact volume approval dashboard
 
 [Checkpoint167](167-baseline-volume-dashboard.md) adds the administrator field, exact review and acknowledgement binding, copied limits, explicit disabling and immutable history. All 20 connected baseline browser cases, four prototype cases, 354 client tests, the strengthened API rejection case, accessibility, lint/format, the production build and staged scan passed. Continue MG-098 with original volume presentation, filters, supported assistance, forwarder and physical restore acceptance. The shared demo remains schema 0030; volume work stays on its isolated branch.
 

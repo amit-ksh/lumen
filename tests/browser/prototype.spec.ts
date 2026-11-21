@@ -66,7 +66,7 @@ test("light prototype supports evidence, safe notes, filters and uncertainty sta
   ).toBeDisabled();
 });
 
-test("navigation, baseline history, accessibility and responsive light layout", async ({
+test("baseline history, accessibility and responsive light layout", async ({
   page,
 }) => {
   await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
@@ -122,6 +122,13 @@ test("navigation, baseline history, accessibility and responsive light layout", 
   await page.getByRole("button", { name: "Unapproved peer observed" }).click();
   await expect(page.getByRole("dialog")).toContainText("v3 · BL-PM-003");
   await page.getByRole("button", { name: "Close evidence" }).click();
+});
+
+test("navigation and retention previews remain accessible and responsive", async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.goto("/prototype.html");
   for (const name of ["Devices", "Sensors", "Audit", "Settings", "Overview"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(page.locator("#page-title")).toBeFocused();
@@ -151,4 +158,38 @@ test("navigation, baseline history, accessibility and responsive light layout", 
       ).toBeTruthy();
     }
   }
+});
+
+test("volume evidence preview preserves original facts and the viewer boundary", async ({
+  page,
+}) => {
+  await page.goto("/prototype.html");
+  await page
+    .getByRole("button", { name: "Alerts", exact: false })
+    .first()
+    .click();
+  const title = "Recorded connection volume exceeded approved limit";
+  await page.getByRole("button", { name: title, exact: false }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("501 bytes", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("200 bytes", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("301 bytes", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("500 bytes", { exact: true })).toBeVisible();
+  await expect(dialog).toContainText("v3 · BL-PM-003");
+  expect(
+    (await new AxeBuilder({ page }).include("#evidence-dialog").analyze())
+      .violations,
+  ).toEqual([]);
+  await page
+    .getByRole("button", { name: "Close evidence", exact: true })
+    .click();
+  await page.getByLabel("Preview state").selectOption("viewer");
+  await page.getByRole("button", { name: title, exact: false }).click();
+  await expect(dialog).toContainText(
+    "available to analysts and administrators",
+  );
+  await expect(dialog.getByText("501 bytes", { exact: true })).toHaveCount(0);
+  await expect(
+    dialog.getByText("Origin recorded bytes", { exact: true }),
+  ).toHaveCount(0);
 });

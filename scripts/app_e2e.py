@@ -92,7 +92,10 @@ def redact_browser_line(line: str) -> str:
 
 def run() -> int:
     retention = "--retention-scenarios" in sys.argv[1:]
-    browser_args = [arg for arg in sys.argv[1:] if arg != "--retention-scenarios"]
+    volume = "--volume-scenarios" in sys.argv[1:]
+    browser_args = [
+        arg for arg in sys.argv[1:] if arg not in {"--retention-scenarios", "--volume-scenarios"}
+    ]
     raw = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env.test").get(
         "TEST_DATABASE_URL"
     )
@@ -165,7 +168,7 @@ def run() -> int:
         if retention:
             app.state.auth.clock = lambda: lab_time
         try:
-            scenario = prepare_scenarios(app, engine, bundle, retention=retention)
+            scenario = prepare_scenarios(app, engine, bundle, retention=retention, volume=volume)
         finally:
             app.state.auth.clock = clock
         retention_cases = (
@@ -178,6 +181,7 @@ def run() -> int:
                 {
                     "workspace": TENANT_SLUG,
                     "retention_cases": retention_cases,
+                    "volume_scenarios": volume,
                     "passwords": {
                         role.value: bundle.passwords[role].get_secret_value() for role in Role
                     },

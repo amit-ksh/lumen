@@ -14,8 +14,18 @@ from mediguard_api.audit.service import AuditActor
 from mediguard_api.auth.dependencies import AuthRuntime
 from mediguard_api.auth.models import BrowserSession, Role, User
 from mediguard_api.auth.service import provision_user
+from mediguard_api.baselines.models import BaselineRevision
+from mediguard_api.baselines.schemas import BaselinePublish
+from mediguard_api.baselines.service import publish_baseline, snapshot_view
 from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import TENANT_ID, TENANT_SLUG, SeedBundle
+from mediguard_api.demo.bundle import (
+    SEGMENT_ID,
+    SYNTHETIC_EPOCH,
+    TENANT_ID,
+    TENANT_SLUG,
+    SeedBundle,
+    resource_id,
+)
 from mediguard_api.detection.__main__ import run_batch
 from mediguard_api.retention import purge
 from mediguard_api.retention.models import RetentionRun
@@ -71,7 +81,12 @@ def _owned_runtime(app: FastAPI, engine: Engine) -> AuthRuntime:
 
 
 def prepare(
-    app: FastAPI, engine: Engine, bundle: SeedBundle, *, retention: bool = False
+    app: FastAPI,
+    engine: Engine,
+    bundle: SeedBundle,
+    *,
+    retention: bool = False,
+    volume: bool = False,
 ) -> ScenarioPreparation:
     """Actual machine API admission/replay/completion and actual fenced rule work."""
     runtime = _owned_runtime(app, engine)
@@ -80,9 +95,43 @@ def prepare(
     scenarios: tuple[str, ...] = ("failures", "peer-edges")
     if retention:
         scenarios += ("normal",) * 4
+    if volume:
+        scenarios += ("volume",)
     with TestClient(app, base_url="http://127.0.0.1") as client:
         headers = {"Authorization": "Bearer " + bundle.sensor_token.get_secret_value()}
         for name in scenarios:
+            if name == "volume":
+                scope = TenantScope(TENANT_ID)
+                with transaction(engine) as session:
+                    original = session.scalar(
+                        select(BaselineRevision).where(
+                            BaselineRevision.tenant_id == TENANT_ID,
+                            BaselineRevision.id == resource_id("baseline-revision:DEV-PM-01"),
+                        )
+                    )
+                    if original is None or original.connection_byte_limit is not None:
+                        raise ValueError("owned_volume_original_policy_required")
+                    policy = snapshot_view(session, scope, original)
+                    publish_baseline(
+                        session,
+                        scope,
+                        resource_id("user:admin"),
+                        resource_id("device:DEV-PM-01"),
+                        SEGMENT_ID,
+                        BaselinePublish.model_validate(
+                            {
+                                "expected_version": 1,
+                                "peers": [item.model_dump(exclude={"id"}) for item in policy.peers],
+                                "services": [
+                                    item.model_dump(exclude={"id"}) for item in policy.services
+                                ],
+                                "connection_byte_limit": "500",
+                                "rationale": "Approved fictional connection-byte boundary scenario",
+                            }
+                        ),
+                        SYNTHETIC_EPOCH + timedelta(seconds=1),
+                        uuid4(),
+                    )
             descriptor, reviewed = reviewed_input("metadata-v1-" + name)
             resource = files("mediguard_contracts").joinpath(
                 "fixtures", "metadata-v1", name + ".jsonl"

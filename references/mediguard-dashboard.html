@@ -1383,7 +1383,7 @@
         </button>
         <button data-page="alerts">
           <span data-icon="Alert02Icon"></span>Alerts
-          <span class="nav-count">4</span>
+          <span class="nav-count">5</span>
         </button>
         <button data-page="incidents">
           <span data-icon="Folder01Icon"></span>Incidents
@@ -1432,10 +1432,10 @@
             </div>
             <div class="metric warn">
               <span class="label">Recorded alert signals</span
-              ><span class="value">4</span
+              ><span class="value">5</span
               ><span class="large-icon" data-icon="Alert02Icon"></span
               ><span class="foot"
-                >3 network signals · 1 prior visibility gap</span
+                >4 network signals · 1 prior visibility gap</span
               >
             </div>
             <div class="metric">
@@ -2305,8 +2305,8 @@
           rule: "NET-003",
           title: "Repeated connection failures",
           device: "Ventilator Demo 01",
-          severity: "Low",
-          confidence: "Medium",
+          severity: "Medium",
+          confidence: "High",
           identity: "High · static IP",
           time: "14:34:12",
           event: "EVT-003–007",
@@ -2323,7 +2323,7 @@
           rule: "SYS-001",
           title: "Prior sensor heartbeat gap",
           device: "Replay Sensor 01",
-          severity: "Info",
+          severity: "Low",
           confidence: "High",
           identity: "Not device-attributed",
           time: "14:30:01",
@@ -2336,6 +2336,25 @@
           received: "14:30:01",
           predicate:
             "Authenticated heartbeat age exceeded 180 seconds. Recovery is recorded; the prior signal is preserved.",
+        },
+        {
+          rule: "NET-004",
+          title: "Recorded connection volume exceeded approved limit",
+          device: "Monitor Demo 01",
+          severity: "Medium",
+          confidence: "High",
+          identity: "High · static IP",
+          time: "14:32:51",
+          event: "EVT-VOLUME-001",
+          origin: "192.0.2.11:49152",
+          peer: "198.51.100.20:443",
+          transport: "TCP",
+          state: "SF",
+          baseline: "v3 · BL-PM-003",
+          received: "14:32:53",
+          predicate:
+            "Both directional byte counters were present and their exact sum strictly exceeded the original approved connection limit. This is an investigative signal.",
+          volume: { origin: "200", response: "301", limit: "500" },
         },
       ];
       const names = {
@@ -2504,6 +2523,22 @@
             "5 Nov 2026 · " + a.time + " / " + a.received + " UTC",
           "Capture context":
             "fixture-demo-001 · segment A · no live coverage claimed",
+          ...(a.volume
+            ? preview === "viewer"
+              ? {
+                  "Volume counter access":
+                    "Recorded byte values are available to analysts and administrators.",
+                }
+              : {
+                  "Origin recorded bytes": a.volume.origin + " bytes",
+                  "Response recorded bytes": a.volume.response + " bytes",
+                  "Recorded total":
+                    (
+                      BigInt(a.volume.origin) + BigInt(a.volume.response)
+                    ).toString() + " bytes",
+                  "Original approved limit": a.volume.limit + " bytes",
+                }
+            : {}),
         }).forEach(([key, value]) => {
           const fact = document.createElement("div");
           fact.className = "fact";

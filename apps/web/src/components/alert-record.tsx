@@ -139,6 +139,81 @@ export function EventFacts({
     </>
   );
 }
+function VolumeFacts({
+  volume,
+  restricted,
+  retry,
+}: {
+  volume: Extract<Evidence, { kind: "network" }>["volume"];
+  restricted: boolean;
+  retry: () => void;
+}) {
+  if (restricted)
+    return (
+      <div role="group" aria-label="Recorded connection volume">
+        <h4>Recorded connection bytes</h4>
+        <p>
+          Recorded byte values are available to analysts and administrators.
+        </p>
+      </div>
+    );
+  let total: string | undefined;
+  if (volume) {
+    const values = [
+      volume.origin_bytes,
+      volume.response_bytes,
+      volume.connection_byte_limit,
+    ];
+    if (
+      values.every(
+        (value) =>
+          value.trim() === value && /^(?:0|[1-9][0-9]{0,18})$/.test(value),
+      )
+    ) {
+      const numbers = values.map((value) => BigInt(value));
+      const [origin, response, limit] = numbers;
+      if (
+        numbers.every((value) => value <= BigInt("9223372036854775807")) &&
+        limit > BigInt(0) &&
+        origin + response > limit
+      ) {
+        total = (origin + response).toString();
+      }
+    }
+  }
+  return (
+    <div role="group" aria-label="Recorded connection volume">
+      <h4>Recorded connection bytes</h4>
+      {total !== undefined && volume ? (
+        <>
+          <Facts
+            values={[
+              ["Origin recorded bytes", volume.origin_bytes + " bytes"],
+              ["Response recorded bytes", volume.response_bytes + " bytes"],
+              ["Recorded total", total + " bytes"],
+              [
+                "Original approved limit",
+                volume.connection_byte_limit + " bytes",
+              ],
+            ]}
+          />
+          <p className="small">
+            Origin plus response bytes strictly exceeded the limit in the
+            original baseline revision. Equality does not trigger. These are
+            recorded metadata counters; capture coverage remains unverified.
+          </p>
+        </>
+      ) : (
+        <>
+          <p role="alert">Original recorded volume could not be verified.</p>
+          <button type="button" className="text-button" onClick={retry}>
+            Refresh original evidence
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
 function EvidencePanel({
   target,
   openEvent,
@@ -146,6 +221,9 @@ function EvidencePanel({
   target: AlertRef;
   openEvent?: (id: string) => void;
 }) {
+  const { state } = useSession();
+  const mayReadVolume =
+    state.user?.role === "admin" || state.user?.role === "analyst";
   const pages = usePages();
   const query = useResource(
     "alert_evidence_api_v1_alerts__alert_id__evidence_get",
@@ -193,6 +271,13 @@ function EvidencePanel({
                 ) : (
                   <>
                     <h3>{reasons[entry.reason]}</h3>
+                    {entry.reason === "connection_byte_limit_exceeded" && (
+                      <VolumeFacts
+                        volume={entry.volume}
+                        restricted={!mayReadVolume}
+                        retry={() => void query.refetch()}
+                      />
+                    )}
                     <EventFacts event={entry.event} openEvent={openEvent} />
                     <p className="small">
                       Evaluation reference:{" "}

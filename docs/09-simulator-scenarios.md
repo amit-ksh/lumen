@@ -26,6 +26,11 @@ Simulator creates benign, fictional network behaviour to exercise ingestion/dete
 | SCN-008 Clock skew | Source time outside tolerance | Preserve times; mark skew |
 | SCN-009 Baseline change | Admin approves previously unapproved peer | Future match no longer triggers NET-001; audit change |
 | SCN-010 Invalid input | Malformed/oversized Zeek JSON | Safe rejection/dead-letter; worker continues |
+| SCN-011 Approved connection volume | Both recorded directional counters sum above the original approved limit | NET-004; equality, zero, missing counters and unknown identity preserve their precise non-positive outcomes |
+
+## Original connection-volume evidence
+
+[Checkpoint168](168-original-volume-evidence-dashboard.md) adds the opt-in `--volume-scenarios` application lab for SCN-011 and duplicate replay. Its seven reviewed volume records include zero, just below/equal/above 500 bytes, a missing counter, the exact sum of two signed 64-bit maximum counters and an unknown origin. Six configured events create two positive matches in one NET-004 alert. A later approval preserves original evidence, viewers retain the existing counter boundary, and inconsistent responses require explicit fresh reads. These are hand-authored fictional metadata, not generated device traffic or measured throughput. The ordinary forwarder and physical recovery acceptance remain open.
 
 ## Combined approval, invalid-input and visibility journey
 

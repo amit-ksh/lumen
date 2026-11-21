@@ -37,3 +37,6 @@ The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume
 
 
 [Checkpoint167](167-baseline-volume-dashboard.md) adds the baseline dashboard field, copied exact decimal limits, explicit disabled consent, acknowledgement binding and original-history display. Continue with volume evidence presentation and filters, assistance, forwarder, physical restore and combined upgrade acceptance.
+
+
+[Checkpoint168](168-original-volume-evidence-dashboard.md) adds original volume facts and filters, with an opt-in reviewed machine-API/worker/browser scenario. Assistance, ordinary forwarder, physical recovery and combined upgrade/promotion acceptance remain open.

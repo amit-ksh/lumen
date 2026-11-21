@@ -1,5 +1,6 @@
 # Traceability Matrix
 
+[Checkpoint168](168-original-volume-evidence-dashboard.md) adds MG-098, FR-014/018/019 and NFR-003/004/006 evidence for original volume facts, alert/incident filters, role restrictions, malformed response recovery and desktop/mobile accessibility.
 [Checkpoint167](167-baseline-volume-dashboard.md) adds MG-098 and FR-014/018/019, NFR-003/004/006 coverage for exact administrator review, acknowledgement mismatch, explicit disabling and immutable policy history on desktop and mobile.
 [Checkpoint166](166-connection-volume-runtime.md) adds MG-098 and FR-014/018/019, NFR-003/006/009/011 coverage for deterministic volume boundaries, original-policy dispatch, roles, replay, workers and exact retired evidence. Dashboard and assistance acceptance follow.
 [Checkpoint165](165-connection-volume-publication-api.md) adds MG-098, FR-014/018/019 and NFR-003/006 evidence for explicit limit publication, exact decimal readback, immutable history, role denial and inherited-value concurrency protection.
