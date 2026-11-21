@@ -1,6 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint159 - Investigation retirement approval and receipts
+## Current checkpoint160 - Administrator investigation retirement dashboard
+
+[Checkpoint160](160-investigation-retirement-dashboard.md) connects Settings, explicit case review, approval and durable receipt lookup on the schema 0030 branch. The shared demo remains on schema 0027. Under MG-066, rehearse the protected upgrade on an owned restored clone and then promote the verified change. Later retention classes, managed recovery under MG-067/103 and full release acceptance remain open.
+
+Six of the eight investigation-retirement milestones now have branch evidence. The two remaining milestones are the upgrade rehearsal and developer promotion. This count covers only this workflow. The full-application planning estimate remains 45% to 55% of the work outstanding. Fourteen of the 24 P0 through P2 groups have a local path for at least part of the group. Ten still have their main capability pending or externally gated. The [testing matrix](e2e-testing-guide.md#coverage-matrix) records the evidence per group.
+
+## Prior checkpoint159 - Investigation retirement approval and receipts
 
 [Checkpoint159](159-investigation-retirement-api.md) exposes the schema 0030 administrator approval and receipt routes for typed investigation retirement. The same-tenant receipt remains readable after the case disappears from investigation views.
 

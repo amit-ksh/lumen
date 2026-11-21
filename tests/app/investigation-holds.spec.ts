@@ -326,6 +326,19 @@ test("investigation hold review is unavailable to analyst and viewer roles", asy
       await route.continue();
     },
   );
+  await expect(
+    page.getByRole("button", {
+      name: "Review investigation retirement",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  expect(
+    (
+      await page.request.get(
+        path.replace("/retention-hold", "/retention-expiry") + "?kind=manual",
+      )
+    ).status(),
+  ).toBe(403);
   await expect(holds(page)).toHaveCount(0);
   expect((await page.request.get(path + "?kind=manual")).status()).toBe(403);
   await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -340,6 +353,19 @@ test("investigation hold review is unavailable to analyst and viewer roles", asy
   await expect(
     page.getByRole("heading", { name: title, exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole("button", {
+      name: "Review investigation retirement",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  expect(
+    (
+      await page.request.get(
+        path.replace("/retention-hold", "/retention-expiry") + "?kind=manual",
+      )
+    ).status(),
+  ).toBe(403);
   await expect(holds(page)).toHaveCount(0);
   expect((await page.request.get(path + "?kind=manual")).status()).toBe(403);
   expect(reads).toBe(0);
@@ -476,6 +502,18 @@ test("a concurrent human revision requires a fresh hold review", async ({
   await expect(
     holds(page).getByText("Hold active", { exact: true }),
   ).toBeVisible();
+  await page
+    .getByRole("button", {
+      name: "Review investigation retirement",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Protected by an active hold" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Review content removal" }),
+  ).toHaveCount(0);
 });
 
 test("network and sensor investigations review the matching typed hold", async ({

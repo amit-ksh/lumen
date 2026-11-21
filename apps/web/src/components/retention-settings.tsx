@@ -33,6 +33,7 @@ import {
 } from "./retention-intent";
 import { useSession } from "./session-provider";
 import { useRetentionRead } from "./retention-query";
+import { RetirementLookup } from "./investigation-retirement";
 import { BatchRetentionSettings } from "./batch-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
 
@@ -64,6 +65,12 @@ const policyCopy = {
     enable: "Enable historical heartbeat diagnostic retention",
     review:
       "The policy sets eligibility by server receipt time. Each batch of heartbeat diagnostic erasure requires separate approval.",
+  },
+  closed_investigation_days: {
+    edit: "Edit investigation policy",
+    enable: "Enable closed investigation retention",
+    review:
+      "This period determines when an administrator may retire a human-resolved case. Active holds protect the case. Each removal requires a separate approval.",
   },
 } satisfies Record<
   PolicyField,
@@ -311,7 +318,7 @@ export function RetentionSettings({
             Evidence used in investigations protects its source.
           </p>
           <p>
-            Other retention schedules for investigation history, configuration,
+            Other retention schedules for original evidence, configuration,
             audit records, backups, exports, and SIEM copies remain pending.
           </p>
         </details>
@@ -345,6 +352,45 @@ export function RetentionSettings({
           setDialog("heartbeat_diagnostics_days");
         }}
       />
+
+      <section className="panel" aria-label="Closed investigation retention">
+        <div className="panel-heading">
+          <div className="retention-heading">
+            <Icon icon={Archive01Icon} size={40} />
+            <h2>Closed investigation retention</h2>
+          </div>
+          <button
+            className="button"
+            disabled={!currentPolicy}
+            onClick={() => {
+              setNotice("");
+              setDialog("closed_investigation_days");
+            }}
+          >
+            Edit investigation policy
+          </button>
+        </div>
+        <p>
+          Review individual cases in Incidents. The period begins after human
+          resolution and advances with a later case update or hold release.
+        </p>
+        {policy.isFetching || policy.isPending ? (
+          <Loading text="Checking the investigation policy…" />
+        ) : policy.isError ? (
+          <ErrorPanel
+            error={policy.error}
+            retry={() => void policy.refetch()}
+          />
+        ) : (
+          <Facts
+            values={[
+              ["Period", period(policy.data.closed_investigation_days)],
+              ["Policy version", policy.data.version],
+            ]}
+          />
+        )}
+        <RetirementLookup />
+      </section>
 
       <section className="panel" aria-label="Synthetic source review">
         <div className="panel-heading">

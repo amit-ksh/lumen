@@ -197,6 +197,49 @@ def prepare(
                                 updated_at=saved_at,
                             )
                         )
+
+    if retention:
+        # Close the cases through the human workflow while the disposable clock is historical.
+        with TestClient(app, base_url="http://127.0.0.1") as client:
+            origin = {"Origin": runtime.settings.web_origin}
+            signed = client.post(
+                "/api/v1/auth/login",
+                headers=origin,
+                json={
+                    "tenant_slug": TENANT_SLUG,
+                    "username": "admin",
+                    "password": bundle.passwords[Role.ADMIN].get_secret_value(),
+                },
+            )
+            if signed.status_code != 200:
+                raise ValueError("owned_investigation_setup_login_failed")
+            headers = {**origin, "X-CSRF-Token": signed.json()["csrf_token"]}
+            for project in ("desktop", "mobile"):
+                opened = client.post(
+                    "/api/v1/incidents",
+                    headers=headers,
+                    json={
+                        "operation_id": str(uuid4()),
+                        "title": f"Fictional {project} retirement review",
+                        "summary": "Synthetic human-authored investigation content.",
+                    },
+                )
+                if opened.status_code != 200:
+                    raise ValueError("owned_retirement_case_required")
+                receipt = opened.json()
+                closed = client.patch(
+                    f"/api/v1/incidents/{receipt['incident_id']}/status",
+                    params={"kind": "manual"},
+                    headers=headers,
+                    json={
+                        "operation_id": str(uuid4()),
+                        "expected_version": receipt["resulting_version"],
+                        "status": "resolved",
+                        "rationale": "Completed fictional human review.",
+                    },
+                )
+                if closed.status_code != 200:
+                    raise ValueError("owned_retirement_closure_required")
     return ScenarioPreparation(
         events, replayed, completions, result.actions, authorities, tuple(retention_sources)
     )

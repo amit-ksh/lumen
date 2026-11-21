@@ -438,3 +438,168 @@ for (const batch of batchCases) {
     await accessible(page);
   });
 }
+
+test("reviews the closed investigation period and recovers the retired case after a lost response", async ({
+  page,
+}, info) => {
+  test.skip(
+    !accounts.retention_cases[info.project.name],
+    "Requires historical synthetic cases in the retention lab.",
+  );
+  await signIn(page);
+  await settings(page);
+  const panel = page.getByRole("region", {
+    name: "Closed investigation retention",
+    exact: true,
+  });
+  const policy = await (await page.request.get(policyPath)).json();
+  if (policy.closed_investigation_days !== 1) {
+    await panel
+      .getByRole("button", { name: "Edit investigation policy" })
+      .click();
+    const dialog = page.getByRole("dialog", {
+      name: "Edit investigation policy",
+    });
+    await dialog.getByLabel("Enable closed investigation retention").check();
+    await dialog.getByLabel("Retention period in days").fill("1");
+    await dialog
+      .getByLabel("Approval rationale")
+      .fill("Review synthetic investigation retirement");
+    await dialog.getByRole("button", { name: "Review policy change" }).click();
+    await dialog.getByLabel("I approve this retention policy.").check();
+    await dialog
+      .getByRole("button", { name: "Approve retention policy" })
+      .click();
+    await expect(dialog).toBeHidden();
+  }
+  await expect(panel.getByText("1 day", { exact: true })).toBeVisible();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Incidents", exact: true })
+    .click();
+  const title = "Fictional " + info.project.name + " retirement review";
+  await page
+    .getByRole("combobox", { name: "Record type", exact: true })
+    .selectOption("manual");
+  await page
+    .getByRole("button", { name: "Apply incidents filters", exact: true })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Review investigation: " + title,
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Review investigation retirement",
+      exact: true,
+    })
+    .click();
+  const screen = page.getByRole("region", {
+    name: "Investigation retirement",
+    exact: true,
+  });
+  await expect(
+    screen.getByText("Eligible for retirement", { exact: true }),
+  ).toBeVisible();
+  const trigger = screen.getByRole("button", {
+    name: "Review content removal",
+  });
+  await trigger.click();
+  const dialog = page.getByRole("dialog", {
+    name: "Retire investigation content",
+  });
+  const consent = dialog.getByLabel(
+    "I approve permanent removal of this investigation’s human-authored content.",
+  );
+  await expect(consent).not.toBeChecked();
+  await dialog
+    .getByRole("button", { name: "Retire content", exact: true })
+    .click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await accessible(page);
+  const titleHeading = dialog.getByRole("heading", {
+    name: "Retire investigation content",
+  });
+  await expect(titleHeading).toBeFocused();
+  await expect(titleHeading).toBeInViewport();
+  await dialog.screenshot({
+    path: info.outputPath("retirement-approval.png"),
+    scale: "css",
+  });
+  const writes: unknown[] = [];
+  let operation = "",
+    incident = "";
+  await page.route(/\/retention-expiry\?kind=manual$/, async (route) => {
+    if (route.request().method() !== "POST") return route.continue();
+    writes.push(route.request().postDataJSON());
+    if (writes.length === 1) return route.abort("failed");
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    const data = await response.json();
+    operation = data.operation_id;
+    incident = data.incident_id;
+    return route.abort("failed");
+  });
+  await consent.check();
+  await dialog
+    .getByRole("button", { name: "Retire content", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Close and review records" })
+    .click();
+  await screen
+    .getByRole("button", { name: "Review exact retry", exact: true })
+    .click();
+  await expect(consent).not.toBeChecked();
+  await consent.check();
+  await dialog
+    .getByRole("button", { name: "Retire content", exact: true })
+    .click();
+  await dialog
+    .getByRole("button", { name: "Close and review records" })
+    .click();
+  await expect(
+    screen.getByRole("heading", { name: "Retirement receipt", exact: true }),
+  ).toBeVisible();
+  await expect(
+    screen.getByText(operation, { exact: true }).first(),
+  ).toBeVisible();
+  expect(writes).toHaveLength(2);
+  expect(writes[1]).toEqual(writes[0]);
+  await accessible(page);
+  await screen.screenshot({
+    path: info.outputPath("retirement-receipt.png"),
+    scale: "css",
+  });
+  await settings(page);
+  await panel.getByText("Find a retirement receipt", { exact: true }).click();
+  await panel
+    .getByRole("combobox", { name: "Investigation type", exact: true })
+    .selectOption("manual");
+  await panel
+    .getByLabel("Investigation reference", { exact: true })
+    .fill(incident);
+  await panel
+    .getByLabel("Retirement operation reference", { exact: true })
+    .fill(operation);
+  await panel
+    .getByRole("button", { name: "Look up retirement receipt" })
+    .click();
+  await expect(
+    panel.getByRole("heading", { name: "Retirement receipt", exact: true }),
+  ).toBeVisible();
+  await expect(
+    panel.getByText(operation, { exact: true }).first(),
+  ).toBeVisible();
+  await accessible(page);
+  expect(
+    (
+      await page.request.get("/api/v1/incidents/" + incident + "?kind=manual")
+    ).status(),
+  ).toBe(404);
+});

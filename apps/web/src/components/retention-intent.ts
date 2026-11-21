@@ -40,6 +40,7 @@ const policyFields = [
   "expired_session_days",
   "revoked_credential_days",
   "heartbeat_diagnostics_days",
+  "closed_investigation_days",
 ] as const;
 export type PolicyField = (typeof policyFields)[number];
 export type BatchKind = keyof typeof batchStart;
@@ -270,8 +271,6 @@ export async function sendRetentionIntent(
         (field) =>
           field !== intent.field && policy[field] !== intent.source[field],
       ) ||
-      policy.closed_investigation_days !==
-        intent.source.closed_investigation_days ||
       policy.rationale !== intent.rationale ||
       policy.approved_by !== actor.id
     )

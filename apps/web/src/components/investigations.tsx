@@ -8,6 +8,7 @@ import { SavedFilters } from "./saved-filters";
 import { CsvSelection } from "./csv-selection";
 import { ErrorPanel, Icon, Loading, PageHeading, useResource } from "./ui";
 import { AlertRecord } from "./alert-record";
+import { InvestigationRetirement } from "./investigation-retirement";
 import { IncidentRecord } from "./incident-record";
 import { EventRecord } from "./events";
 import { WorkflowDialog } from "./workflow-action";
@@ -73,6 +74,10 @@ function InvestigationList({
     initialSelection ? [initialSelection] : [],
   );
   const [creating, setCreating] = useState(false);
+  const [retirement, setRetirement] = useState<{
+    target: IncidentRef;
+    title?: string;
+  }>();
   const selected = trail.at(-1);
   const { status: humanStatus, ...common } = filters;
   const alerts = useResource(
@@ -152,11 +157,26 @@ function InvestigationList({
     setFilters(next);
     setFilterForm((value) => value + 1);
   }
+  if (retirement && state.user?.role === "admin")
+    return (
+      <InvestigationRetirement
+        target={retirement.target}
+        title={retirement.title}
+        dispatched={() => setRetirement({ target: retirement.target })}
+        back={() => {
+          setRetirement(undefined);
+          setTrail([]);
+        }}
+      />
+    );
   if (selected?.resource === "incident")
     return (
       <IncidentRecord
         key={"incident:" + selected.target.kind + ":" + selected.target.id}
         target={selected.target}
+        reviewRetirement={(title) =>
+          setRetirement({ target: selected.target, title })
+        }
         back={back}
         openAlert={openAlert}
       />

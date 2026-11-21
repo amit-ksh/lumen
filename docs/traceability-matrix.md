@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint160](160-investigation-retirement-dashboard.md) adds dashboard acceptance for FR-016/018 and NFR-009/011. A lost approval response leads to a read of the original operation. A missing receipt requires fresh consent for an identical retry.
+
 [Checkpoint159](159-investigation-retirement-api.md) adds FR-016/018 and NFR-009/011 evidence for explicit public approval, scoped receipt recovery and response-loss reconciliation.
 
 [Checkpoint158](158-investigation-retirement-recovery.md) adds FR-016/018 and NFR-009/011 evidence for direct and portable exact recovery after approved investigation erasure.

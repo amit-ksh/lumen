@@ -19,6 +19,14 @@ import {
   type Policy,
   type Run,
 } from "../../apps/web/src/components/retention-intent.ts";
+import {
+  checkedReview,
+  checkedReceipt,
+  matchesApproval,
+  type Review,
+  type Approval,
+  type Receipt,
+} from "../../apps/web/src/components/investigation-retirement-intent.ts";
 import { id } from "./fixtures.mts";
 
 const actor = "385ee757-3205-499e-aac3-01ddaf4d5f0b";
@@ -437,4 +445,176 @@ test("session cleanup uses one reference and rejects inconsistent receipts and p
       code: "forbidden",
     },
   );
+});
+
+test("investigation policy edits preserve each independently approved period", async () => {
+  const base = {
+    ...policy,
+    version: 1,
+    completed_source_days: 21,
+    expired_session_days: 7,
+    heartbeat_diagnostics_days: 9,
+    revoked_credential_days: 4,
+    approved_at: ready,
+    approved_by: actor,
+    rationale: "Fictional prior policy",
+  };
+  const rationale = "Review synthetic investigation retention";
+  const intent = policyIntent(
+    base,
+    true,
+    "2",
+    rationale,
+    "closed_investigation_days",
+  );
+  const updated = {
+    ...base,
+    closed_investigation_days: 2,
+    version: 2,
+    approved_at: deadline,
+    rationale,
+  };
+  const good = harness(updated);
+  assert.deepEqual(await sendRetentionIntent(good.session, intent), {
+    kind: "policy",
+    policy: updated,
+  });
+  assert.deepEqual(good.calls, [
+    { body: { version: 1, closed_investigation_days: 2, rationale } },
+  ]);
+  await assert.rejects(
+    sendRetentionIntent(
+      harness({ ...updated, expired_session_days: 8 }).session,
+      intent,
+    ),
+    unconfirmed,
+  );
+});
+
+const target = { kind: "manual", id: source } as const;
+const review: Review = {
+  tenant_id: id,
+  kind: target.kind,
+  incident_id: target.id,
+  policy_version: 1,
+  investigation_version: 4,
+  hold_version: 2,
+  retention_days: 1,
+  closed_at: ready,
+  retention_age_basis_at: ready,
+  cutoff_at: ready,
+  timing: "age_reached",
+};
+const approval: Approval = {
+  days: 1,
+  actor,
+  body: {
+    operation_id: identifier,
+    confirm_content_retirement: true,
+    investigation_version: 4,
+    hold_version: 2,
+    policy_version: 1,
+    age_basis_at: ready,
+  },
+};
+const retirement: Receipt = {
+  tenant_id: id,
+  kind: target.kind,
+  incident_id: target.id,
+  operation_id: identifier,
+  policy_version: 1,
+  investigation_version: 4,
+  hold_version: 2,
+  retention_days: 1,
+  approved_by: actor,
+  age_basis_at: ready,
+  retired_at: deadline,
+};
+
+test("investigation eligibility binds the typed tenant target, hold and exact source clock", () => {
+  for (const change of [
+    {},
+    { timing: "held", hold_version: 3, retention_age_basis_at: null },
+    { timing: "policy_disabled", retention_days: null, cutoff_at: null },
+    { timing: "closure_unverified", retention_age_basis_at: null },
+    { timing: "not_resolved", retention_age_basis_at: null, closed_at: null },
+    { timing: "age_not_reached", cutoff_at: "2026-11-10T00:00:00.123455Z" },
+  ] satisfies Partial<Review>[]) {
+    const value = { ...review, ...change };
+    assert.equal(checkedReview(value, id, target), value);
+  }
+  for (const change of [
+    { tenant_id: actor },
+    { kind: "sensor" },
+    { incident_id: completion },
+    { policy_version: 0 },
+    { hold_version: 1 },
+    { timing: "age_not_reached" },
+    { retention_days: null },
+    { retention_age_basis_at: "2026-11-10T00:00:00.123455Z" },
+    { cutoff_at: "2026-11-10T00:00:00.123455Z" },
+  ] satisfies Partial<Review>[]) {
+    assert.throws(
+      () => checkedReview({ ...review, ...change }, id, target),
+      unconfirmed,
+    );
+  }
+  assert.equal(
+    matchesApproval(
+      { ...review, retention_age_basis_at: "2026-11-10T01:00:00.123456+01:00" },
+      approval,
+    ),
+    true,
+  );
+  for (const change of [
+    { timing: "held" },
+    { retention_days: 2 },
+    { hold_version: 4 },
+    { policy_version: 2 },
+    { investigation_version: 5 },
+    { retention_age_basis_at: "2026-11-10T00:00:00.123457Z" },
+  ] satisfies Partial<Review>[]) {
+    assert.equal(matchesApproval({ ...review, ...change }, approval), false);
+  }
+});
+
+test("a retirement receipt must match the approval and a fully elapsed retention period", () => {
+  assert.equal(
+    checkedReceipt(retirement, id, target, identifier, approval),
+    retirement,
+  );
+  for (const change of [
+    { tenant_id: actor },
+    { kind: "network" },
+    { incident_id: completion },
+    { approved_by: completion },
+    { operation_id: completion },
+    { policy_version: 2 },
+    { investigation_version: 5 },
+    { hold_version: 4 },
+    { retention_days: 2 },
+    { age_basis_at: "2026-11-10T00:00:00.123455Z" },
+  ] satisfies Partial<Receipt>[]) {
+    assert.throws(
+      () =>
+        checkedReceipt(
+          { ...retirement, ...change },
+          id,
+          target,
+          identifier,
+          approval,
+        ),
+      unconfirmed,
+    );
+  }
+  for (const change of [
+    { hold_version: 1 },
+    { retired_at: "2026-11-11T00:00:00.123455Z" },
+  ]) {
+    assert.throws(
+      () =>
+        checkedReceipt({ ...retirement, ...change }, id, target, identifier),
+      unconfirmed,
+    );
+  }
 });

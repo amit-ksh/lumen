@@ -16,7 +16,11 @@ import {
   sessionRunRead,
 } from "./retention-intent";
 
+import { expiryRead, retiredRead } from "./investigation-retirement-intent";
+
 type ReadOperation =
+  | typeof expiryRead
+  | typeof retiredRead
   | typeof policyRead
   | typeof credentialPreviewRead
   | typeof credentialRunRead

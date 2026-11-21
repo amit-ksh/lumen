@@ -32,6 +32,7 @@ export function ConfigurationDialog({
   close,
   reconcile,
   children,
+  focusTitle = false,
   eyebrow = "Administrator configuration",
   description = "Synthetic lab metadata only. Scope documentation and static approvals do not establish capture coverage or hardware identity.",
 }: {
@@ -41,6 +42,7 @@ export function ConfigurationDialog({
   children: ReactNode;
   description?: string;
   eyebrow?: string;
+  focusTitle?: boolean;
 }) {
   const element = useRef<HTMLDialogElement>(null);
   const locked = useRef(false),
@@ -50,11 +52,12 @@ export function ConfigurationDialog({
     const dialog = element.current;
     const opener = document.activeElement;
     dialog?.showModal();
+    if (focusTitle) dialog?.querySelector("h2")?.focus();
     return () => {
       dialog?.close();
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus();
     };
-  }, []);
+  }, [focusTitle]);
   const gate: ConfigurationGate = {
     begin() {
       if (locked.current || sent.current) return false;
@@ -85,7 +88,9 @@ export function ConfigurationDialog({
       }}
     >
       <p className="eyebrow">{eyebrow}</p>
-      <h2 id={heading}>{title}</h2>
+      <h2 id={heading} tabIndex={focusTitle ? -1 : undefined}>
+        {title}
+      </h2>
       <p>{description}</p>
       <ConfigurationContext.Provider value={gate}>
         {children}

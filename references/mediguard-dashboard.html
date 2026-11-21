@@ -1247,6 +1247,43 @@
             strokeWidth="1.5"
           />
         </symbol>
+        <symbol id="Archive01Icon" viewBox="0 0 24 24">
+          <path
+            d="M7 2.49988C5.44655 2.54668 4.51998 2.71993 3.87868 3.36123C3 4.23991 3 5.65413 3 8.48255V15.5001C3 18.3286 3 19.7428 3.87868 20.6215C4.75736 21.5001 6.17157 21.5001 9 21.5001H15C17.8284 21.5001 19.2426 21.5001 20.1213 20.6215C21 19.7428 21 18.3286 21 15.5001V8.48255C21 5.65413 21 4.23991 20.1213 3.36123C19.48 2.71993 18.5534 2.54668 17 2.49988"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M11 2.49988H13"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M11 5.49988H13"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M11 8.49988H13"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M12 16.4999C10.8954 16.4999 10 15.6044 10 14.4999C10 13.5105 10.4351 12.5211 10.7313 11.9622C10.8878 11.6667 11.2008 11.4999 11.5352 11.4999H12.4648C12.7992 11.4999 13.1122 11.6667 13.2687 11.9622C13.5649 12.5211 14 13.5105 14 14.4999C14 15.6044 13.1046 16.4999 12 16.4999Z"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.5"
+          />
+        </symbol>
         <symbol id="NoteEditIcon" viewBox="0 0 24 24">
           <path
             d="M15.5 2V5M6.5 2V5M11 2V5"
@@ -1862,6 +1899,22 @@
           </section>
           <section
             class="panel"
+            aria-label="Investigation retirement preview"
+            style="margin-top: 24px"
+          >
+            <div class="panelhead">
+              <h2 class="hold-preview-heading">
+                <span data-icon="Archive01Icon"></span>Investigation retirement
+              </h2>
+            </div>
+            <p class="sub">Protected by an active hold</p>
+            <p class="small muted">
+              Retirement requires human resolution, an elapsed retention period
+              and separate administrator approval.
+            </p>
+          </section>
+          <section
+            class="panel"
             aria-label="Investigation assistance preview"
             style="margin-top: 24px"
           >
@@ -2119,6 +2172,28 @@
                 Example only. Each approved batch clears diagnostics from up to
                 100 historical heartbeats. Latest diagnostics, receipts and
                 visibility evidence are retained.
+              </p>
+            </div>
+          </section>
+          <section
+            class="scope"
+            aria-label="Closed investigation retention preview"
+          >
+            <span
+              data-icon="Archive01Icon"
+              class="retention-preview-icon"
+            ></span>
+            <div>
+              <h3>Closed investigation retention</h3>
+              <dl>
+                <div>
+                  <dt>Period</dt>
+                  <dd>Disabled</dd>
+                </div>
+              </dl>
+              <p class="sub">
+                Administrators can look up a retirement receipt using the
+                investigation type, case reference and operation reference.
               </p>
             </div>
           </section>

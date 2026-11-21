@@ -33,6 +33,13 @@ test("light prototype supports evidence, safe notes, filters and uncertainty sta
   const hold = page.getByRole("region", {
     name: "Investigation retention hold preview",
   });
+  const retirement = page.getByRole("region", {
+    name: "Investigation retirement preview",
+  });
+  await expect(
+    retirement.getByText("Protected by an active hold", { exact: true }),
+  ).toBeVisible();
+  await expect(retirement.locator("svg")).toHaveCSS("width", "36px");
   await expect(hold.getByText("Hold active", { exact: true })).toBeVisible();
   await expect(
     hold.getByRole("button", { name: "Review release hold", exact: true }),
@@ -97,6 +104,7 @@ test("navigation, baseline history, accessibility and responsive light layout", 
         "Browser session retention",
         "Revoked sensor proof retention",
         "Heartbeat diagnostic retention",
+        "Closed investigation retention",
       ]) {
         const retention = page.getByRole("region", {
           name: title + " preview",

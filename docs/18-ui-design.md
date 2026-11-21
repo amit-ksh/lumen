@@ -203,3 +203,7 @@ as static. Real desktop and mobile acceptance uses an isolated synthetic lab.
 ## Historical heartbeat diagnostic retention
 
 [Checkpoint142](142-heartbeat-diagnostic-settings.md) adds a 40px pulse Hugeicon to the administrator Settings panel and reference mockup. The period, current policy revision and bounded count appear before approval. The receipt reports cleared diagnostics separately from preserved current contact, replay receipts and visibility evidence. An unknown result retains the original reference.
+
+## Closed investigation retirement
+
+In Settings, the archive icon and current period identify the administrator policy. In Incidents, the review opens a separate screen with the case type, reference, closure clock, hold revision and eligibility. The approval dialog opens at its title so a mobile user can read the removal scope before reaching the unchecked consent. The receipt gives structural references for lookup from Settings after the case leaves the list. The interactive screens and the light reference use the same archive icon. [Dashboard workflow](160-investigation-retirement-dashboard.md)

@@ -1,7 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Layers01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
+import {
+  Archive01Icon,
+  Layers01Icon,
+  PlusSignIcon,
+} from "@hugeicons/core-free-icons";
 import { useSession } from "./session-provider";
 import {
   ErrorPanel,
@@ -143,10 +147,12 @@ function MembersPanel({
 }
 
 export function IncidentRecord({
+  reviewRetirement,
   target,
   back,
   openAlert,
 }: {
+  reviewRetirement: (title: string) => void;
   target: IncidentRef;
   back: () => void;
   openAlert: (ref: AlertRef) => void;
@@ -376,12 +382,36 @@ export function IncidentRecord({
               )}
             </section>
             {state.user?.role === "admin" && (
-              <InvestigationHold
-                key={item.kind + ":" + item.id}
-                item={item}
-                stale={stale}
-                refreshInvestigation={refresh}
-              />
+              <>
+                <InvestigationHold
+                  key={item.kind + ":" + item.id}
+                  item={item}
+                  stale={stale}
+                  refreshInvestigation={refresh}
+                />
+                <section
+                  className="panel"
+                  aria-label="Investigation retirement"
+                >
+                  <div className="panel-heading">
+                    <div className="retention-heading">
+                      <Icon icon={Archive01Icon} size={36} />
+                      <h2>Investigation retirement</h2>
+                    </div>
+                    <button
+                      className="button secondary"
+                      disabled={stale}
+                      onClick={() => reviewRetirement(item.title)}
+                    >
+                      Review investigation retirement
+                    </button>
+                  </div>
+                  <p>
+                    Check the retention period and any active hold before
+                    reviewing content removal.
+                  </p>
+                </section>
+              </>
             )}
             <div className="detail-grid">
               <section className="panel" aria-labelledby="case-origin-title">
