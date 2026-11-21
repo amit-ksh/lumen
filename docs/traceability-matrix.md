@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint164](164-investigation-retirement-local-promotion.md) adds NFR-009/011 and FR-016/018/019 evidence for the protected shared developer upgrade, disabled policy, readiness and live desktop/mobile role acceptance.
+
 [Checkpoint163](163-connection-volume-policy-storage.md) adds MG-098 storage evidence for immutable per-connection limits, null upgrade behavior and protected rollback. Full volume detection acceptance follows its linked implementation plan.
 
 [Checkpoint162](162-retirement-network-evidence-recovery.md) adds FR-014/019 and NFR-009/011 evidence for consistent original match validation in API reads, direct restore comparison and portable recovery, including the NET-003 admission.

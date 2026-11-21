@@ -1,8 +1,12 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint163 - Connection volume policy storage
+## Current checkpoint164 - Investigation retirement on the local demo
 
-[Checkpoint163](163-connection-volume-policy-storage.md) adds the nullable exact connection limit and protected schema 0031 migration on `codex/mg098-volume`. Complete MG-098 through its [API, worker, evidence and scenario plan](mg098-connection-volume-plan.md). The field is internal while these dependent increments are developed. The user has approved protected retention promotion through `33b50b4` on `codex/mg066-retention`, using schema 0030. Keep those two branch scopes explicit when promoting.
+[Checkpoint164](164-investigation-retirement-local-promotion.md) records the user-approved schema 0030 promotion through `33b50b4`, protected by an exact encrypted backup and restore. The API, dashboard and worker pass readiness with investigation retirement disabled. All 18 live typed case views, six administrator retirement reviews, two policy reviews and role denials passed across desktop and mobile, with zero business mutations and verified audit continuity. All eight investigation-retirement milestones have local acceptance. Continue independent MG-098 work on `codex/mg098-volume` at `32a4a95` and later MG-066/067/103 acceptance.
+
+## Prior checkpoint163 - Connection volume policy storage
+
+[Checkpoint163](163-connection-volume-policy-storage.md) adds the nullable exact connection limit and protected schema 0031 migration on `codex/mg098-volume`. Complete MG-098 through its [API, worker, evidence and scenario plan](mg098-connection-volume-plan.md). The field is internal while these dependent increments are developed. The protected retention promotion is complete on shared schema 0030. The volume branch uses schema 0031 in its isolated test environment.
 
 ## Prior checkpoint162 - Original network evidence in retirement recovery
 

@@ -1,6 +1,8 @@
 # 12 — Risk Register
 
-[Checkpoint163](163-connection-volume-policy-storage.md) covers explicit limits, exact integer storage, inherited-policy preservation and refusal to erase configured limits on rollback for R-002/003/007. NET-004 activation requires original-policy task selection and complete evidence acceptance.
+[Checkpoint164](164-investigation-retirement-local-promotion.md) records explicit user approval and protected local upgrade for R-007/014/024/027/028, preserving historical rows, indexes and private configuration. Broader managed recovery and release acceptance remain open.
+
+[Checkpoint163](163-connection-volume-policy-storage.md) verifies exact integer storage and refusal to erase configured limits on rollback for R-002/003/007. ADR-0046 defines inherited-limit preservation for the pending publication increment. NET-004 activation requires original-policy task selection and complete evidence acceptance.
 
 [Checkpoint162](162-retirement-network-evidence-recovery.md) addresses R-007/014/027 by rejecting an unreadable original network match even when its membership and match counts survive. The shared upgrade remains subject to the recorded approval gate.
 

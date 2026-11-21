@@ -30,4 +30,4 @@ The existing network event stores nullable 64-bit counters and the original base
 
 ## Work status
 
-The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume-policy-storage.md) on `codex/mg098-volume`. The verified retention branch `codex/mg066-retention` ends at `33b50b4`, with shared schema 0030 promotion explicitly approved by the user on 21 November 2026. Continue with publication and task dispatch under the original-policy and compatibility requirements above. Full MG-098 acceptance requires the complete sequence above.
+The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume-policy-storage.md) on `codex/mg098-volume`. The user-approved retention implementation `33b50b4` is running on shared schema 0030, with live acceptance documented in [checkpoint 164](164-investigation-retirement-local-promotion.md) at `73d00b4`. Continue with publication and task dispatch under the original-policy and compatibility requirements above. Full MG-098 acceptance requires the complete sequence above.
