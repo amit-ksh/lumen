@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint160 - Administrator investigation retirement dashboard
+## Current checkpoint161 - Protected investigation retirement upgrade rehearsal
+
+[Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies two independent logical restores, exact empty rollback, refusal after policy or retirement history, and recovery of the original approved receipt on schema 0030. Seven of the eight investigation-retirement milestones are verified. The remaining milestone is protected promotion to the shared developer demo under MG-066. Later lifecycle classes, MG-067/103 and the release gates remain open.
+
+## Prior checkpoint160 - Administrator investigation retirement dashboard
 
 [Checkpoint160](160-investigation-retirement-dashboard.md) connects Settings, explicit case review, approval and durable receipt lookup on the schema 0030 branch. The shared demo remains on schema 0027. Under MG-066, rehearse the protected upgrade on an owned restored clone and then promote the verified change. Later retention classes, managed recovery under MG-067/103 and full release acceptance remain open.
 

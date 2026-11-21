@@ -339,6 +339,8 @@ The following command prepares independent, historical desktop and mobile cases.
 
 ### Recovery rehearsal
 
+For the schema 0030 retirement upgrade, restore the archived schema 0027 snapshot onto the test service, compare the historical rows and indexes, and upgrade the clone. Verify empty rollback before making a policy decision. After approving retirement on the clone, take a second archive and restore it into a different database. Verify the format 7 recovery record, the original receipt and the missing case there. The pre-approval clone must fail comparison with the trusted new record. [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md)
+
 Use owned synthetic clones and adapt the private archive procedure in the [backup and restore runbook](63-local-backup-and-restore.md) to the disposable source and current schema0027. Keep each reference/candidate offline from app writers, restore separately, check schema, exact rows, audit and role authority, and exercise a corrupted archive and failed restore. Verify a post-approval partial purge resumes the same authorized run after restoration. An older snapshot can pass database integrity checks while missing a retention fence, a browser-session cleanup receipt, a credential proof erasure, heartbeat diagnostic erasure, saved-filter cleanup receipt or investigation hold decision. Compare to a trusted current reference or separately authenticated captured record before any cutover. Follow the runbook for supplying loopback DSNs and a private record path through the operator environment without revealing values.
 
 ```powershell

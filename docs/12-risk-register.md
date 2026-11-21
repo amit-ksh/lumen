@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies R-007/014/024/027/028 on restored data, including an exact post-retirement restore and two independent rollback guards. Managed restore custody and production recovery remain open.
+
 [Checkpoint160](160-investigation-retirement-dashboard.md) addresses R-006/007/014/024/027/028 in the dashboard. The administrator reviews the evidence and affected content, can cancel, and can recover the exact receipt after the case disappears. A protected upgrade and separate custody of backup and exported copies remain open.
 
 [Checkpoint159](159-investigation-retirement-api.md) verifies administrator consent, tenant isolation and audit-bound receipt recovery for R-006/007/014/024/027/028. Dashboard acceptance and protected cutover remain open.

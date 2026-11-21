@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md) verifies upgrade and rollback on an exact developer clone plus a second restore after a synthetic approval. Promotion to the shared demo follows.
+
 [Checkpoint160](160-investigation-retirement-dashboard.md) connects administrator Settings, case eligibility, explicit content removal and durable receipt lookup in the schema 0030 branch lab. A protected rehearsal and deployment to the developer demo follow.
 
 [Checkpoint159](159-investigation-retirement-api.md) exposes the schema 0030 administrator approval and receipt routes for typed investigation retirement. The same-tenant receipt remains readable after the case disappears from investigation views.
