@@ -5,7 +5,7 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 from pydantic import Field, ValidationError
-from sqlalchemy import Table, and_, delete, or_, select, text, tuple_
+from sqlalchemy import Select, Table, and_, delete, or_, select, text, tuple_
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
@@ -62,6 +62,14 @@ class Journal:
     prefix_rows: int
     prefix_sha256: str | None
     seal: ErasureSeal | None
+    latest_audit: tuple[UUID, int, str] | None
+
+
+@dataclass(frozen=True)
+class VerifiedStage:
+    receipt: ErasureReceipt
+    scope: VerifiedPositiveExpiry
+    journal: Journal
 
 
 def _unavailable() -> ApiError:
@@ -146,6 +154,32 @@ def _metadata(chunk: PositiveErasureChunk, seal_digest: str) -> AuditMetadata:
     )
 
 
+def _chunk_events(tenant: UUID) -> Select[AuditEvent]:
+    return select(AuditEvent).where(
+        AuditEvent.tenant_id == tenant,
+        or_(
+            AuditEvent.action == POSITIVE_CHUNK_ACTION,
+            AuditEvent.resource_type == POSITIVE_CHUNK_RESOURCE,
+        ),
+    )
+
+
+def journal_operations(session: Session, tenant: UUID) -> set[UUID]:
+    stored = (
+        select(PositiveErasureChunk.erasure_id)
+        .where(PositiveErasureChunk.tenant_id == tenant)
+        .distinct()
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    )
+    audited = (
+        _chunk_events(tenant)
+        .with_only_columns(AuditEvent.resource_id)
+        .distinct()
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    )
+    return set(session.scalars(stored)) | set(session.scalars(audited))
+
+
 def _journal(session: Session, receipt: ErasureReceipt, authorized_sequence: int) -> Journal:
     tenant, operation = receipt.tenant_id, receipt.id
     chunks = session.scalars(
@@ -158,27 +192,20 @@ def _journal(session: Session, receipt: ErasureReceipt, authorized_sequence: int
         .limit(AUDIT_ENTRY_LIMIT + 1)
     ).all()
     events = session.scalars(
-        select(AuditEvent)
-        .where(
-            AuditEvent.tenant_id == tenant,
-            AuditEvent.resource_id == operation,
-            or_(
-                AuditEvent.action == POSITIVE_CHUNK_ACTION,
-                AuditEvent.resource_type == POSITIVE_CHUNK_RESOURCE,
-            ),
-        )
+        _chunk_events(tenant)
+        .where(AuditEvent.resource_id == operation)
         .limit(AUDIT_ENTRY_LIMIT + 1)
     ).all()
     if len(chunks) != len(events) or len(chunks) > AUDIT_ENTRY_LIMIT:
         raise _unavailable()
     if not chunks:
-        return Journal(0, 0, 0, None, None)
+        return Journal(0, 0, 0, None, None, None)
     seal = ErasureSeal.model_validate(chunks[0].initial_seal)
     seal_digest = _seal_digest(seal)
     audits = {event.id: event for event in events}
     phase = prefix_rows = 0
     previous_sequence = authorized_sequence
-    prefix_sha256 = None
+    prefix_sha256 = latest_audit = None
     for step, row in enumerate(chunks, start=1):
         audit = audits.pop(row.audit_id, None)
         if row.step != step or row.phase != phase or phase >= len(receipt.phase_manifest):
@@ -204,6 +231,7 @@ def _journal(session: Session, receipt: ErasureReceipt, authorized_sequence: int
         ):
             raise _unavailable()
         previous_sequence = audit.sequence
+        latest_audit = (audit.id, audit.sequence, audit.entry_hash)
         prefix_sha256 = row.prefix_sha256
         if finished:
             phase += 1
@@ -211,7 +239,45 @@ def _journal(session: Session, receipt: ErasureReceipt, authorized_sequence: int
             prefix_sha256 = None
     if audits:
         raise _unavailable()
-    return Journal(len(chunks), phase, prefix_rows, prefix_sha256, seal)
+    return Journal(len(chunks), phase, prefix_rows, prefix_sha256, seal, latest_audit)
+
+
+def _scan_suffix(
+    session: Session,
+    table: Table,
+    predicate: ColumnElement[bool],
+    planned: PhaseCommitment,
+    left: int,
+    seed: bytes,
+    selected_limit: int = 0,
+) -> tuple[list[tuple[object, ...]], bytes]:
+    keys = tuple(table.primary_key.columns)
+    running = prefix = seed
+    selected: list[tuple[object, ...]] = []
+    query = (
+        select(table)
+        .where(predicate)
+        .order_by(*keys)
+        .limit(left + 1)
+        .execution_options(yield_per=100)
+    )
+    count = 0
+    with session.execute(query) as rows:
+        for row in rows:
+            running = positive_erasure.phase_hash(running, tuple(row))
+            count += 1
+            if count <= selected_limit:
+                selected.append(tuple(row._mapping[key] for key in keys))
+                prefix = running
+    if count != left or running.hex() != planned.sha256:
+        raise _unavailable()
+    return selected, prefix
+
+
+def _phase_seed(table: Table, prefix_sha256: str | None) -> bytes:
+    if prefix_sha256 is None:
+        return positive_erasure.phase_seed(table)
+    return bytes.fromhex(prefix_sha256)
 
 
 def _remove_verified_prefix(
@@ -226,30 +292,8 @@ def _remove_verified_prefix(
     keys = tuple(table.primary_key.columns)
     left = planned.rows - journal.prefix_rows
     amount = min(CHUNK_LIMIT, left)
-    seed = (
-        bytes.fromhex(journal.prefix_sha256)
-        if journal.prefix_sha256
-        else positive_erasure.phase_seed(table)
-    )
-    running = prefix = seed
-    selected: list[tuple[object, ...]] = []
-    query = (
-        select(table)
-        .where(owned, predicate)
-        .order_by(*keys)
-        .limit(left + 1)
-        .execution_options(yield_per=100)
-    )
-    count = 0
-    with session.execute(query) as rows:
-        for row in rows:
-            running = positive_erasure.phase_hash(running, tuple(row))
-            count += 1
-            if count <= amount:
-                selected.append(tuple(row._mapping[key] for key in keys))
-                prefix = running
-    if count != left or running.hex() != planned.sha256:
-        raise _unavailable()
+    seed = _phase_seed(table, journal.prefix_sha256)
+    selected, prefix = _scan_suffix(session, table, owned & predicate, planned, left, seed, amount)
     if selected:
         deleted = {
             tuple(row._mapping[key] for key in keys): tuple(row)
@@ -267,6 +311,61 @@ def _remove_verified_prefix(
         if actual != prefix:
             raise _unavailable()
     return amount, prefix.hex()
+
+
+def _verified_stage(
+    session: Session, row: PositiveEvidenceErasure, audit: AuditEvent | None
+) -> VerifiedStage:
+    try:
+        receipt, approval, original_audit = positive_erasure.verified_authority(session, row, audit)
+        assert audit is not None
+        journal = _journal(session, receipt, audit.sequence)
+        seal = journal.seal
+        if seal is None:
+            plan = positive_erasure.verify_original_plan(session, receipt, approval, original_audit)
+            return VerifiedStage(receipt, plan.scope, journal)
+        scope = verified_scope(session, approval, original_audit)
+        if (
+            retained_rows_digest(session, scope, preserved_only=True) != seal.preserved_sha256
+            or _sealed_cases(session, scope, seal.cases) != seal.cases
+        ):
+            raise _unavailable()
+        return VerifiedStage(receipt, scope, journal)
+    except (RecoveryBlocked, ValidationError):
+        raise _unavailable() from None
+
+
+def _verified_targets(
+    session: Session, stage: VerifiedStage
+) -> tuple[tuple[Table, ColumnElement[bool]], ...]:
+    targets = positive_erasure.targets(stage.scope)
+    manifest = stage.receipt.phase_manifest
+    if tuple(table.name for table, _ in targets) != tuple(phase.table for phase in manifest):
+        raise _unavailable()
+    if any(
+        session.scalar(select(select(table).where(predicate).exists()))
+        for table, predicate in targets[: stage.journal.phase]
+    ):
+        raise _unavailable()
+    return targets
+
+
+def verify_stage(
+    session: Session, row: PositiveEvidenceErasure, audit: AuditEvent | None
+) -> VerifiedStage:
+    """Verify all phases under a stable tenant read or an offline snapshot."""
+    stage = _verified_stage(session, row, audit)
+    journal = stage.journal
+    if journal.seal is not None:
+        targets = _verified_targets(session, stage)
+        for phase in range(journal.phase, len(targets)):
+            table, predicate = targets[phase]
+            planned = stage.receipt.phase_manifest[phase]
+            current = phase == journal.phase
+            left = planned.rows - (journal.prefix_rows if current else 0)
+            seed = _phase_seed(table, journal.prefix_sha256 if current else None)
+            _scan_suffix(session, table, predicate, planned, left, seed)
+    return stage
 
 
 def advance(
@@ -303,42 +402,25 @@ def _advance(
     if row is None:
         raise ApiError(404, "not_found", "Resource not found")
     audit = positive_erasure.authorization_audit(session, tenant, operation)
-    try:
-        receipt, approval, original_audit = positive_erasure.verified_authority(session, row, audit)
-        assert audit is not None
-        journal = _journal(session, receipt, audit.sequence)
-        scope = verified_scope(session, approval, original_audit)
-        seal = journal.seal
-        if seal is None:
-            positive_erasure.verify_original_plan(session, receipt, approval, original_audit)
-            seal = ErasureSeal(
-                preserved_sha256=retained_rows_digest(session, scope, preserved_only=True),
-                cases=_sealed_cases(session, scope),
-            )
-        elif (
-            retained_rows_digest(session, scope, preserved_only=True) != seal.preserved_sha256
-            or _sealed_cases(session, scope, seal.cases) != seal.cases
-        ):
-            raise _unavailable()
-    except (RecoveryBlocked, ValidationError):
-        raise _unavailable() from None
+    stage = _verified_stage(session, row, audit)
+    receipt, scope, journal = stage.receipt, stage.scope, stage.journal
     if expected_step != journal.step:
         raise ApiError(409, "erasure_step_conflict", "Evidence removal progress changed")
-    targets = positive_erasure.targets(scope)
-    if tuple(table.name for table, _ in targets) != tuple(
-        phase.table for phase in receipt.phase_manifest
-    ):
-        raise _unavailable()
-    if any(
-        session.scalar(select(select(table).where(predicate).exists()))
-        for table, predicate in targets[: journal.phase]
-    ):
-        raise _unavailable()
+    targets = _verified_targets(session, stage)
     if journal.phase == len(targets):
         return Progress(journal.step, journal.phase, 0)
     if audit_count >= AUDIT_ENTRY_LIMIT:
         raise _unavailable()
 
+    seal = journal.seal
+    if seal is None:
+        try:
+            seal = ErasureSeal(
+                preserved_sha256=retained_rows_digest(session, scope, preserved_only=True),
+                cases=_sealed_cases(session, scope),
+            )
+        except (RecoveryBlocked, ValidationError):
+            raise _unavailable() from None
     table, predicate = targets[journal.phase]
     planned = receipt.phase_manifest[journal.phase]
     amount, prefix = _remove_verified_prefix(session, tenant, table, predicate, planned, journal)

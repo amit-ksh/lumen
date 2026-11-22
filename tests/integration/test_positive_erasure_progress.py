@@ -139,10 +139,7 @@ def test_chunk_failure_is_atomic_and_concurrent_retry_removes_once(
     with authorized(sensor_env, write=False) as context:
         assert positive_expiry.receipt(context, expiry.id) == expiry
     with recovery.snapshot(env.engine) as active:
-        with pytest.raises(
-            RecoveryBlocked, match="positive_evidence_erasure_progress_record_required"
-        ):
-            recovery.capture_record(active)
+        assert recovery.capture_record(active).version == 11
         with pytest.raises(RecoveryBlocked, match="^audit_lineage_mismatch$"):
             recovery.check_record(record, active)
 
@@ -166,10 +163,8 @@ def test_chunk_failure_is_atomic_and_concurrent_retry_removes_once(
         assert worker.advance(session, env.scope, authority.id, expected_step=1).next_phase == 2
 
 
-def test_run_splits_large_phase_and_resumes_to_exact_scope_absence(approval_scope, sensor_env):
-    env, values, _, _ = approval_scope
-    tenant, source_id = env.scope.tenant_id, values["review_source_id"]
-    source = {"id": str(source_id)}
+def _duplicate_ingest_history(env, source_id):
+    tenant = env.scope.tenant_id
     with transaction(env.engine) as session:
         batch = session.scalar(
             select(IngestBatch)
@@ -218,6 +213,13 @@ def test_run_splits_large_phase_and_resumes_to_exact_scope_absence(approval_scop
                 for identifier in identifiers
             ],
         )
+
+
+def test_run_splits_large_phase_and_resumes_to_exact_scope_absence(approval_scope, sensor_env):
+    env, values, _, _ = approval_scope
+    tenant, source_id = env.scope.tenant_id, values["review_source_id"]
+    source = {"id": str(source_id)}
+    _duplicate_ingest_history(env, source_id)
     expiry, plan, authority = _authorized_plan(sensor_env, source)
     successor = UUID(replay(sensor_env))
     progress = worker.Progress(0, 0, 0)

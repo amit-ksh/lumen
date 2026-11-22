@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint188](188-positive-erasure-recovery.md) maps MG-066, FR-012/014/018/019 and NFR-009/011 to exact receipt reconciliation, surviving row commitments, direct and portable restore, and resuming the correct chunk after restoration.
+
 [Checkpoint187](187-positive-erasure-chunks.md) maps MG-066, FR-012/014/018/019 and NFR-009/011 to the exact transactional removal, monotonic restart cursor, preserved source lineage and audited system progress.
 
 [Checkpoint186](186-positive-erasure-authorization.md) maps MG-066, FR-012/014/018/019 and NFR-009/011 to exact destructive consent, persisted phase commitments, monotonic audit, and direct and portable pre-execution restore verification.

@@ -213,11 +213,11 @@ def test_v5_requires_exact_saved_filter_fields_and_preserves_older_versions(case
             read_record(data, digest)
 
 
-@pytest.mark.parametrize("version", [6, 7, 8])
+@pytest.mark.parametrize("version", [6, 7, 8, 9, 10, 11])
 @pytest.mark.parametrize(
     "case", ["valid", "missing_count", "missing_digest", "old_version", "too_many", "boolean"]
 )
-def test_investigation_formats_require_bounded_coverage(version, case):
+def test_investigation_and_evidence_formats_require_bounded_coverage(version, case):
     payload = json.loads(valid_record().canonical_bytes())
     payload["version"] = version
     entry = payload["tenants"][0]
@@ -241,14 +241,23 @@ def test_investigation_formats_require_bounded_coverage(version, case):
     if version >= 7:
         field = "investigation_retirement"
         entry.update(investigation_retirement_count=1, investigation_retirement_sha256=DIGEST)
+    if version >= 9:
+        field = "positive_expiry"
+        entry.update(positive_expiry_count=1, positive_expiry_sha256=DIGEST)
+    if version >= 10:
+        field = "positive_erasure"
+        entry.update(positive_erasure_count=1, positive_erasure_sha256=DIGEST)
+    if version >= 11:
+        field = "positive_progress"
+        entry.update(positive_progress_count=1, positive_progress_sha256=DIGEST)
     if case == "missing_count":
         entry.pop(field + "_count")
     elif case == "missing_digest":
         entry.pop(field + "_sha256")
     elif case == "old_version":
-        payload["version"] = min(version - 1, 6)
+        payload["version"] = 6 if version == 8 else version - 1
     elif case == "too_many":
-        entry[field + "_count"] = version
+        entry[field + "_count"] = 2 if version >= 10 else version
     elif case == "boolean":
         entry[field + "_count"] = True
     data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")

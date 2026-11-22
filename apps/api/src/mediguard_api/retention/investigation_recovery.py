@@ -1,6 +1,7 @@
 """Verify retired cases without projecting erased human content into recovery records."""
 
 import json
+from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from ipaddress import IPv4Address, IPv6Address
@@ -602,7 +603,11 @@ def _case(
 
 
 def retirement_evidence(
-    session: Session, tenant: UUID, *, bind_failure_history: bool = True
+    session: Session,
+    tenant: UUID,
+    *,
+    bind_failure_history: bool = True,
+    verified_detectors: Mapping[UUID, str] | None = None,
 ) -> dict[UUID, tuple[object, ...]]:
     approvals = session.scalars(
         select(AuditEvent)
@@ -627,12 +632,21 @@ def retirement_evidence(
         or len(markers) > AUDIT_ENTRY_LIMIT
     ):
         raise RecoveryBlocked(AUDIT)
+    sealed = dict(verified_detectors or {})
     result: dict[UUID, tuple[object, ...]] = {}
     for marker in markers:
         audit = events.pop(marker.operation_id, None)
         result[marker.operation_id] = retirement_binding(
-            session, marker, audit, bind_failure_history=bind_failure_history
+            session,
+            marker,
+            audit,
+            bind_failure_history=bind_failure_history,
+            verified_detector=sealed.pop(marker.incident_id, None)
+            if marker.kind == "network"
+            else None,
         )
+    if sealed:
+        raise RecoveryBlocked(DETECTOR)
     if events:
         raise RecoveryBlocked(MISSING)
     return result

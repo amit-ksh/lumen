@@ -401,6 +401,15 @@ A stale worker step cannot delete another chunk. The current recovery path
 refuses progress until it can verify each seal and surviving phase at restore.
 [Checkpoint187](../187-positive-erasure-chunks.md)
 
+Portable format 11 and direct snapshot comparison require exact journal progress.
+Every recorded step binds to its ordered system audit and original authorized
+phase. Completed phases must remain empty. Each current and later suffix must
+reconstruct the original authorized hash from its verified prefix. The first
+chunk seal preserves the original retained expiry digest and retired detector
+proof while recovery rechecks the retained bindings. A copy with less verified
+progress cannot satisfy a later trusted record. Format 10 still covers approved
+but unstarted erasure. [Checkpoint188](../188-positive-erasure-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

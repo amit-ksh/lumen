@@ -13,8 +13,6 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import (
-    POSITIVE_CHUNK_ACTION,
-    POSITIVE_CHUNK_RESOURCE,
     POSITIVE_ERASURE_ACTION,
     POSITIVE_ERASURE_RESOURCE,
     AuditActor,
@@ -31,7 +29,6 @@ from mediguard_api.detection.temporal_models import FailureWindowSnapshot, Failu
 from mediguard_api.errors import ApiError
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.models import (
-    PositiveErasureChunk,
     PositiveEvidenceErasure,
     PositiveEvidenceExpiry,
 )
@@ -253,9 +250,9 @@ def verify_original_plan(
 def _verified_receipt(
     session: Session, row: PositiveEvidenceErasure, audit: AuditEvent | None
 ) -> ErasureReceipt:
-    result, approval, original_audit = verified_authority(session, row, audit)
-    verify_original_plan(session, result, approval, original_audit)
-    return result
+    from mediguard_api.retention.positive_erasure_progress import verify_stage
+
+    return verify_stage(session, row, audit).receipt
 
 
 def _guard(context: AuthContext, *, write: bool) -> UUID:
@@ -351,17 +348,9 @@ def authorize(
     return result
 
 
-def authorization_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
-    stored = select(PositiveErasureChunk.step).where(PositiveErasureChunk.tenant_id == tenant)
-    audited = select(AuditEvent.id).where(
-        AuditEvent.tenant_id == tenant,
-        or_(
-            AuditEvent.action == POSITIVE_CHUNK_ACTION,
-            AuditEvent.resource_type == POSITIVE_CHUNK_RESOURCE,
-        ),
-    )
-    if session.scalar(select(or_(stored.exists(), audited.exists()))):
-        raise RecoveryBlocked("positive_evidence_erasure_progress_record_required")
+def authorization_pairs(
+    session: Session, tenant: UUID
+) -> list[tuple[PositiveEvidenceErasure, AuditEvent]]:
     entries = session.scalars(_audit_query(tenant).limit(AUDIT_ENTRY_LIMIT + 1)).all()
     rows = session.scalars(
         select(PositiveEvidenceErasure)
@@ -375,12 +364,4 @@ def authorization_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[o
         or audit.keys() != {row.id for row in rows}
     ):
         raise RecoveryBlocked(MISMATCH)
-    bindings: dict[UUID, tuple[object, ...]] = {}
-    for row in rows:
-        entry = audit[row.id]
-        try:
-            verified = _verified_receipt(session, row, entry)
-        except (ApiError, ValidationError):
-            raise RecoveryBlocked(MISMATCH) from None
-        bindings[row.id] = (row.id, verified.expiry_id, entry.id, entry.sequence, entry.entry_hash)
-    return bindings
+    return [(row, audit[row.id]) for row in rows]

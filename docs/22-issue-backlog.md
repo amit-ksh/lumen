@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint188](188-positive-erasure-recovery.md) verifies the restore and durable receipt dependencies under MG-066. Continue with the bounded worker, Settings and protected promotion before the remaining configuration, identity and audit lifecycles.
+
 [Checkpoint187](187-positive-erasure-chunks.md) closes the bounded transactional execution increment under MG-066. Continued restore qualification across the journal and operator release remain required.
 
 [Checkpoint186](186-positive-erasure-authorization.md) closes the durable authorization and retained-state recovery increment under MG-066. The bounded execution journal, partial and completed verification, and release gates remain open.

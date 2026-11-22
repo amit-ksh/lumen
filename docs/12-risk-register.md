@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint188](188-positive-erasure-recovery.md) adds R-006/014/016/027 evidence for restored journal and scope integrity, refusal of older copies, exact resumed cleanup and rejection of modified local archive ciphertext. Managed recovery and operator rollout remain open.
+
 [Checkpoint187](187-positive-erasure-chunks.md) adds R-006/014/016/027 evidence for atomic chunk and audit rollback, sealed retired history, bounded ordered removal, and fail-closed restore of partial progress until the next verifier is installed.
 
 [Checkpoint186](186-positive-erasure-authorization.md) adds R-006/014/016/027 evidence for atomic consent and audit, wrong-role and foreign-tenant refusal, rollback protection and restore detection of an older state missing erasure authority.

@@ -26,7 +26,7 @@ from mediguard_api.investigations.models import (
     InvestigationHistory,
     InvestigationHoldRevision,
 )
-from mediguard_api.retention import positive_erasure
+from mediguard_api.retention import positive_erasure, positive_erasure_recovery
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.investigation_recovery import retirement_evidence
 from mediguard_api.retention.models import (
@@ -88,6 +88,7 @@ class RecoveryCoverage:
     investigation_retirement_count: int = 0
     positive_expiry_count: int = 0
     positive_erasure_count: int = 0
+    positive_progress_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -766,20 +767,27 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
-    positive_expiry_count = positive_erasure_count = 0
+    positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
-        trusted_removal = positive_erasure.authorization_evidence(reference, tenant)
-        restored_removal = positive_erasure.authorization_evidence(candidate, tenant)
-        if trusted_removal.keys() - restored_removal.keys():
+        trusted_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
+        restored_removal = positive_erasure_recovery.erasure_evidence(candidate, tenant)
+        if trusted_removal.authorizations.keys() - restored_removal.authorizations.keys():
             raise RecoveryBlocked(positive_erasure.MISSING)
-        if trusted_removal != restored_removal:
+        if trusted_removal.authorizations != restored_removal.authorizations:
             raise RecoveryBlocked(positive_erasure.MISMATCH)
-        positive_erasure_count += len(restored_removal)
-        trusted_expiry = expiry_evidence(reference, tenant)
-        restored_expiry = expiry_evidence(candidate, tenant)
+        if trusted_removal.progress != restored_removal.progress:
+            raise RecoveryBlocked(positive_erasure_recovery.MISMATCH)
+        positive_erasure_count += len(restored_removal.authorizations)
+        positive_progress_count += len(restored_removal.progress)
+        trusted_expiry = expiry_evidence(
+            reference, tenant, verified_retained_digests=trusted_removal.retained_expiry_digests
+        )
+        restored_expiry = expiry_evidence(
+            candidate, tenant, verified_retained_digests=restored_removal.retained_expiry_digests
+        )
         if trusted_expiry.keys() - restored_expiry.keys():
             raise RecoveryBlocked(MISSING_POSITIVE_EXPIRY)
         if trusted_expiry != restored_expiry:
@@ -830,8 +838,12 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
             raise RecoveryBlocked("investigation_hold_revision_mismatch")
         investigation_hold_count += len(found_holds)
         active_investigation_hold_count += active
-        expected_retirements = retirement_evidence(reference, tenant)
-        restored_retirements = retirement_evidence(candidate, tenant)
+        expected_retirements = retirement_evidence(
+            reference, tenant, verified_detectors=trusted_removal.detectors
+        )
+        restored_retirements = retirement_evidence(
+            candidate, tenant, verified_detectors=restored_removal.detectors
+        )
         if expected_retirements.keys() - restored_retirements.keys():
             raise RecoveryBlocked("missing_investigation_retirement_receipt")
         if expected_retirements != restored_retirements:
@@ -852,6 +864,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         investigation_retirement_count,
         positive_expiry_count,
         positive_erasure_count,
+        positive_progress_count,
     )
 
 
@@ -883,8 +896,10 @@ def capture_record(reference: Session) -> RecoveryRecord:
     records: list[TenantRecord] = []
     for tenant in tenants:
         head = _head(reference, tenant)
-        positive_removal = positive_erasure.authorization_evidence(reference, tenant)
-        positive_expiry = expiry_evidence(reference, tenant)
+        positive_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
+        positive_expiry = expiry_evidence(
+            reference, tenant, verified_retained_digests=positive_removal.retained_expiry_digests
+        )
         total_entries += head.last_sequence
         if total_entries > RECORD_AUDIT_LIMIT:
             raise RecoveryBlocked("recovery_record_limit")
@@ -901,7 +916,9 @@ def capture_record(reference: Session) -> RecoveryRecord:
         heartbeat = _heartbeat_evidence(reference, tenant)
         saved_filter = _saved_filter_evidence(reference, tenant)
         holds, _ = _hold_evidence(reference, tenant)
-        retirements = retirement_evidence(reference, tenant)
+        retirements = retirement_evidence(
+            reference, tenant, verified_detectors=positive_removal.detectors
+        )
         records.append(
             TenantRecord(
                 tenant_id=tenant,
@@ -925,10 +942,18 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 investigation_retirement_sha256=_binding_digest(retirements),
                 positive_expiry_count=len(positive_expiry),
                 positive_expiry_sha256=_binding_digest(positive_expiry),
-                positive_erasure_count=len(positive_removal),
-                positive_erasure_sha256=_binding_digest(positive_removal),
+                positive_erasure_count=len(positive_removal.authorizations),
+                positive_erasure_sha256=_binding_digest(positive_removal.authorizations),
+                positive_progress_count=len(positive_removal.progress),
+                positive_progress_sha256=_binding_digest(positive_removal.progress),
             )
         )
+    if any(entry.positive_progress_count for entry in records):
+        return RecoveryRecord(version=11, tenants=tuple(records))
+    records = [
+        entry.model_copy(update={"positive_progress_count": None, "positive_progress_sha256": None})
+        for entry in records
+    ]
     if any(entry.positive_erasure_count for entry in records):
         return RecoveryRecord(version=10, tenants=tuple(records))
     return RecoveryRecord(
@@ -950,7 +975,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
-    positive_expiry_count = positive_erasure_count = 0
+    positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     for entry in record.tenants:
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
@@ -959,20 +984,33 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         expected_hash = entry.audit_hashes[end - AUDIT_HASH_LENGTH : end] if end else ZERO_HASH
         if expected_hash != head.last_hash:
             raise RecoveryBlocked("audit_lineage_mismatch")
-        removal = positive_erasure.authorization_evidence(candidate, entry.tenant_id)
+        removal = positive_erasure_recovery.erasure_evidence(candidate, entry.tenant_id)
         if entry.positive_erasure_count is None:
-            if removal:
+            if removal.authorizations:
                 raise RecoveryBlocked(positive_erasure.LEGACY)
-        elif len(removal) < entry.positive_erasure_count:
+        elif len(removal.authorizations) < entry.positive_erasure_count:
             raise RecoveryBlocked(positive_erasure.MISSING)
         elif (
-            len(removal) != entry.positive_erasure_count
-            or _binding_digest(removal) != entry.positive_erasure_sha256
+            len(removal.authorizations) != entry.positive_erasure_count
+            or _binding_digest(removal.authorizations) != entry.positive_erasure_sha256
         ):
             raise RecoveryBlocked(positive_erasure.MISMATCH)
-        positive_erasure_count += len(removal)
+        positive_erasure_count += len(removal.authorizations)
+        if entry.positive_progress_count is None:
+            if removal.progress:
+                raise RecoveryBlocked(positive_erasure_recovery.LEGACY)
+        elif (
+            len(removal.progress) != entry.positive_progress_count
+            or _binding_digest(removal.progress) != entry.positive_progress_sha256
+        ):
+            raise RecoveryBlocked(positive_erasure_recovery.MISMATCH)
+        positive_progress_count += len(removal.progress)
         if entry.positive_expiry_count is not None:
-            positive_expiry = expiry_evidence(candidate, entry.tenant_id)
+            positive_expiry = expiry_evidence(
+                candidate,
+                entry.tenant_id,
+                verified_retained_digests=removal.retained_expiry_digests,
+            )
             if len(positive_expiry) < entry.positive_expiry_count:
                 raise RecoveryBlocked(MISSING_POSITIVE_EXPIRY)
             if (
@@ -1047,7 +1085,10 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         investigation_hold_count += hold_count
         active_investigation_hold_count += active
         retirements = retirement_evidence(
-            candidate, entry.tenant_id, bind_failure_history=record.version >= 8
+            candidate,
+            entry.tenant_id,
+            bind_failure_history=record.version >= 8,
+            verified_detectors=removal.detectors,
         )
         if entry.investigation_retirement_count is None:
             if retirements or end != len(entry.audit_hashes):
@@ -1079,6 +1120,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         investigation_retirement_count,
         positive_expiry_count,
         positive_erasure_count,
+        positive_progress_count,
     )
 
 

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint187 - Audited positive-evidence erasure chunks
+## Current checkpoint188 - Exact restore of positive-evidence erasure progress
+
+[Checkpoint188](188-positive-erasure-recovery.md) verifies direct and portable format 11 recovery of partial and completed erasure on isolated schema 0037. Three encrypted restores, exact receipt reconciliation and resumed deletion on the restored partial copy passed. Continue MG-066 with bounded worker scheduling and administrator Settings before protected promotion. The shared demo remains on approved schema 0030.
+
+## Prior checkpoint187 - Audited positive-evidence erasure chunks
 
 [Checkpoint187](187-positive-erasure-chunks.md) adds a transactional internal executor under schema 0037. Each bounded deletion carries a typed system audit and a durable prefix commitment. The first chunk seals the closed graph and retired case evidence. Continue MG-066 with direct and portable recovery of the journal and surviving suffixes before scheduling the worker or exposing execution in Settings.
 

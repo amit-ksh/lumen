@@ -1,6 +1,7 @@
 """Verify the authorized, still-retained positive evidence in a recovery snapshot."""
 
 import json
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from decimal import Decimal
 from hashlib import sha256
@@ -40,6 +41,7 @@ from mediguard_api.retention.models import PositiveEvidenceExpiry
 from mediguard_api.retention.positive_expiry import (
     VerifiedPositiveExpiry,
     verified_retained_scope,
+    verified_scope,
 )
 from mediguard_api.retention.recovery_record import AUDIT_ENTRY_LIMIT, RecoveryBlocked
 from mediguard_api.sources.models import SourceCompletion, SourceSession
@@ -142,7 +144,9 @@ def retained_rows_digest(
     return digest.hexdigest()
 
 
-def expiry_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
+def expiry_evidence(
+    session: Session, tenant: UUID, *, verified_retained_digests: Mapping[UUID, str] | None = None
+) -> dict[UUID, tuple[object, ...]]:
     entries = session.scalars(
         select(AuditEvent)
         .where(
@@ -167,12 +171,19 @@ def expiry_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, 
         or audit.keys() != {row.id for row in rows}
     ):
         raise RecoveryBlocked(MISMATCH)
+    sealed = verified_retained_digests or {}
+    if sealed.keys() - audit.keys():
+        raise RecoveryBlocked(MISMATCH)
     bindings: dict[UUID, tuple[object, ...]] = {}
     for row in rows:
         entry = audit[row.id]
         try:
-            scope = verified_retained_scope(session, row, entry)
-            retained = retained_rows_digest(session, scope)
+            if row.id in sealed:
+                verified_scope(session, row, entry)
+                retained = sealed[row.id]
+            else:
+                scope = verified_retained_scope(session, row, entry)
+                retained = retained_rows_digest(session, scope)
         except (ApiError, ValidationError):
             raise RecoveryBlocked(MISMATCH) from None
         bindings[row.id] = (row.id, entry.id, entry.sequence, entry.entry_hash, retained)
