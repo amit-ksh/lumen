@@ -44,3 +44,5 @@ The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume
 [Checkpoint169](169-cited-local-volume-assistance.md) adds local cited rule/reason assistance without disclosing counters into minimized facts. Provider taxonomy review remains gated under MG-075. Ordinary forwarder, physical recovery and combined upgrade/promotion acceptance follow.
 
 [Checkpoint170](170-volume-forwarder-acceptance.md) verifies ordinary TCP and real CLI crash/replay/rotation with exact original counters and policy references. Physical recovery and combined upgrade/promotion acceptance remain, alongside MG-075 and passive identity approval.
+
+[Checkpoint171](171-encrypted-volume-restore.md) verifies actual encrypted PostgreSQL restoration with exact counters, original and later limits, active human history, native retirement, restored roles and direct/portable tamper refusal. The combined developer-clone upgrade/rollback rehearsal and protected promotion remain.

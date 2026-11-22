@@ -1,5 +1,7 @@
 # Local encrypted backup and restore rehearsal
 
+[Checkpoint171](171-encrypted-volume-restore.md) extends this procedure with a real schema 0032 volume restore. It verifies exact policy/counter/history data, native retirement, direct/portable tamper refusal, restored roles and pg_amcheck in fresh owned test databases. The user-approved shared developer promotion remains schema 0030 as recorded in [checkpoint164](164-investigation-retirement-local-promotion.md). These are local logical-archive rehearsals; managed/off-host recovery and agreed RPO/RTO remain open.
+
 Status: locally verified checkpoint63, based on **308caef**. MG-067/NFR-009 and the
 minimum local P0 release gate.
 This does not complete managed/off-site backup, secret recovery, pilot DR or
@@ -13,7 +15,10 @@ the pinned Zeek image findings and rejected payload probe remain open gates.
 ## Direct rehearsal
 
 1. Verify the existing source is the explicitly enabled synthetic developer lab,
-   loopback5432 `mediguard_dev`, current schema0018 and valid seed marker. Verify
+   loopback5432 `mediguard_dev`, the exact approved source revision recorded in
+   [implementation state](implementation-state.md), and valid seed marker.
+   State that expected revision explicitly in the rehearsal before any operation;
+   historical checkpoint63 used schema0018. Verify
    the separate disposable test server on55432 and its own credentials from this
    repository. Preserve both existing databases, services and volumes.
 2. Open a read-only repeatable-read source transaction, export its snapshot, and

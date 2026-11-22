@@ -1,0 +1,31 @@
+# Checkpoint 171 - Encrypted volume backup and PostgreSQL restore
+
+[MG-098 and MG-067/103](22-issue-backlog.md) · [NFR-009/011](02-requirements-and-acceptance.md) · [ADR-0046](adr/ADR-0046-approved-connection-volume.md) · [Existing backup procedure](63-local-backup-and-restore.md)
+
+## Rehearsal plan
+
+Use two fresh UUID-named databases on the existing isolated loopback PostgreSQL 18.7 test service. Preserve the shared schema 0030 developer database and every pre-existing database. Use the established snapshot, DPAPI CurrentUser protection and binary Docker/pg_dump/pg_restore procedure. Store only encrypted archive/configuration artifacts and minimize aggregate reports.
+
+Populate the source through current migrations, synthetic seed and authenticated APIs. A legacy event precedes a 500-byte approval; the volume observations follow it. A later exact limit above JavaScript's safe integer range must leave the old volume evidence unchanged. Preserve a human note and resolution on an active manual investigation linked to the volume alert and explicitly retire the native volume case, whose retirement receipt binds the original detector graph. External AI stays off.
+
+Export one read-only repeatable-read snapshot and bind the logical archive, exact table/row digests, sequences, extensions, indexes, audit chain and portable recovery version 7. Verify encrypted archive and local test configuration roundtrip and ciphertext corruption refusal. A truncated single-transaction restore must fail without application tables; a complete restore must reproduce the reference exactly.
+
+Validate the restored database against the direct and portable recovery checks, original policy/counter facts, role restrictions, human case history and retirement receipt. Deliberately change a counter to equality and change directional counters while preserving a positive total; recovery must reject both, then pass after the original values are restored. Verify restored indexes with the existing pg_amcheck procedure. Remove only the two databases created by this rehearsal, checking their identities before cleanup.
+
+## Verification
+
+The initial rehearsal completed exact restoration but used a retired manual case for the native-detector tamper probe. Manual retirement intentionally erases its human alert attachments and has no retained detector binding; the portable retention record does not replace whole-database row comparison. The corrected dataset retires the native volume case and preserves an active human case. Both owned databases were removed after that first run. The corrected final run passed in 31.32 seconds, including guarded cleanup. No runtime defect or production-source change was required.
+
+This is a real PostgreSQL restore of an encrypted logical archive, not a physical cluster/PITR or off-host disaster-recovery claim. The source and restored candidate exactly matched all 62 tables, 252 rows, 220 valid indexes, sequences and extensions before any candidate authentication writes. The archive was 302,572 bytes and its DPAPI ciphertext 302,790 bytes. A modified ciphertext was refused; a half-truncated archive failed single-transaction restoration and left zero application tables. The complete archive restored successfully to that fresh empty database.
+
+The legacy observation was admitted before the 500-byte approval, leaving three event evaluations; the seven volume records captured that approval and produced 27. Later publication of `9007199254740993` left original evidence at 500. The restored analyst/admin reads returned exact directional counters including both `9223372036854775807` values. Viewers received null volume detail and raw-event denial. The active human case's note and resolved state matched exactly; the retired native case and its notes remained unavailable. Its administrator receipt and exact retry matched the original; other roles were denied receipt access.
+
+Direct recovery comparison and the checksummed portable version 7 record each verified the native retirement. Both refused an equality counter change with `investigation_retirement_detector_mismatch` and an equal-total directional change with `investigation_retirement_receipt_mismatch`. Restoring the original values returned both checks and the full table digests to their reference state. PostgreSQL `pg_amcheck` passed; Alembic reported no new upgrade operations. Recovered local test session/pepper configuration and seed delivery successfully authenticated all three roles. Analyst/admin local cited assistance worked with external AI disabled and counter fields still omitted from minimized facts.
+
+The run used current migrations, synthetic seed, actual authenticated APIs, `pg_export_snapshot`, binary-piped `pg_dump -Fc`, DPAPI CurrentUser protection, `pg_restore --single-transaction --exit-on-error --no-owner --no-privileges`, direct/portable recovery checks and `pg_amcheck --parent-check --rootdescend --heapallindexed`. The one-off local driver is `artifacts/checkpoint171-volume-restore.py`; its digest and tested implementation `04fd81c` are recorded in ignored `artifacts/checkpoint171-restore-report.json`. It reuses the established snapshot/DPAPI/binary Docker primitives. Ruff and syntax checks passed for the driver. Source and restore names, database OIDs and container identity were verified before dropping only those two owned databases; absence was confirmed. Only encrypted archive/configuration/record artifacts remain in the new private directory.
+
+The complete-path staged secret scan found zero findings across all eight changed documentation paths and verified all fourteen added local Markdown links. No production source, migration, dependency, credential or shared service changed. The web build, broad backend suites, Linux capacity/native Zeek and dependency/image audits were not repeated for this database restore increment; their existing release gates remain. Local test credential roundtrip does not establish production secret-manager, OS-account or off-host recovery.
+
+## Next
+
+Rehearse the combined schema 0030-to-0032 upgrade and rollback boundaries on an owned developer clone before protected promotion. Managed/off-host recovery, agreed RPO/RTO, MG-075 provider enablement, retained passive identity approval and the full application roadmap remain open.

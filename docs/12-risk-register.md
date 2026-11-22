@@ -1,5 +1,6 @@
 # 12 — Risk Register
 
+[Checkpoint171](171-encrypted-volume-restore.md) addresses R-007/014/027 with exact encrypted volume restore, original policy/counter integrity, retired native-case bindings, role-scoped reads and guarded owned-database cleanup. Managed/off-host recovery and agreed RPO/RTO remain open.
 [Checkpoint170](170-volume-forwarder-acceptance.md) addresses R-002/007/014/027 with exact volume counters and original policy references through real TCP, lost acknowledgements, process exclusion and restart/rotation. Physical restore and protected upgrade acceptance remain open.
 [Checkpoint169](169-cited-local-volume-assistance.md) addresses R-003/007 and AI disclosure risks with original positive-evidence validation, counter-minimized local explanations, complete citations and a pre-transport NET-004 provider refusal. Reviewed live enablement remains gated.
 [Checkpoint168](168-original-volume-evidence-dashboard.md) addresses R-002/003/007 with exact 20-digit totals, original-policy display after a later approval, strict viewer rendering and rejection of inconsistent counter facts. The source remains pinned; complete volume assistance and recovery acceptance remain open.

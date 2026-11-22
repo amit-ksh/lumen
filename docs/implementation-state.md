@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint170 - Volume forwarder acceptance
+## Current checkpoint171 - Encrypted volume restore
+
+[Checkpoint171](171-encrypted-volume-restore.md) restores a consistent encrypted logical archive into a fresh isolated PostgreSQL database. All 62 tables, 252 rows, 220 indexes, original volume/policy facts, active human history and native retirement match. Direct and portable checks reject equality and equal-total directional counter changes; restored roles, receipts, local assistance, pg_amcheck and model-drift checks pass. Both owned databases were removed; the scan found zero secrets across eight paths and verified fourteen local links. Continue MG-098 with the combined schema 0030-to-0032 upgrade/rollback rehearsal before protected promotion. Shared schema 0030, external AI and the full retained roadmap are unchanged.
+
+## Prior checkpoint170 - Volume forwarder acceptance
 
 [Checkpoint170](170-volume-forwarder-acceptance.md) verifies exact original volume evidence through ordinary TCP forwarding and actual CLI acknowledgement-loss/crash/restart/rotation. All nine selected PostgreSQL/TCP/CLI cases and 64 forwarder/catalog unit cases passed. The stopped isolated test database was safely resumed; shared services and credentials are unchanged. The complete-path scan found zero secrets across nine paths and verified ten added local links. Continue MG-098 with exact physical recovery and the combined protected schema 0030-to-0032 upgrade rehearsal before developer promotion. Broader retained features and release gates remain open.
 

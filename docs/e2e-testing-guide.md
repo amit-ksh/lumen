@@ -519,3 +519,7 @@ The opt-in volume browser command above also covers administrator/analyst prepar
 ```
 
 The gate checks the original 500-byte limit, two matches, maximum exact counters, original configuration, source completion, private spool, withheld post-commit acknowledgement, competing-process refusal, original batch recovery and changed-UID rotation without duplicates. Native Windows private-file and process checks make this a longer gate. Physical restore, combined upgrade and shared promotion remain separate.
+
+### Encrypted volume restore
+
+[Checkpoint171](171-encrypted-volume-restore.md) applies the [existing encrypted backup procedure](63-local-backup-and-restore.md) to a disposable schema 0032 volume lab. Exact row digests, original/later limits, active human history, native retirement, direct/portable tamper rejection, restored administrator/analyst/viewer reads and pg_amcheck passed. The two databases were created and removed by that rehearsal only; the shared schema 0030 developer database is untouched. This is local logical restoration, with managed/off-host recovery and agreed RPO/RTO still pending.
