@@ -11,6 +11,7 @@ import {
   heartbeatPreviewRead,
   heartbeatRunRead,
   policyRead,
+  positiveErasureRead,
   positiveEvidenceRead,
   positiveExpiryRead,
   runRead,
@@ -28,6 +29,7 @@ type ReadOperation =
   | typeof credentialRunRead
   | typeof candidateRead
   | typeof eligibilityRead
+  | typeof positiveErasureRead
   | typeof positiveEvidenceRead
   | typeof positiveExpiryRead
   | typeof heartbeatPreviewRead

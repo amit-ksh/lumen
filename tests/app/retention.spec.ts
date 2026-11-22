@@ -283,6 +283,73 @@ test("administrator recovers the exact positive evidence expiry receipt", async 
     }),
   ).toHaveCount(0);
   expect(submissions).toHaveLength(1);
+
+  async function openRemoval(current: typeof reopened) {
+    const summary = current.getByText("Evidence removal", { exact: true });
+    await summary.focus();
+    await page.keyboard.press("Enter");
+  }
+  await openRemoval(reopened);
+  const reviewRemoval = reopened.getByRole("button", {
+    name: "Review evidence removal",
+  });
+  await reviewRemoval.focus();
+  await page.keyboard.press("Enter");
+  const erasure = page.getByRole("dialog", {
+    name: "Authorize positive evidence removal",
+  });
+  await expect(erasure.getByRole("heading")).toBeFocused();
+  await expect(
+    erasure.getByText("Alert matches", { exact: true }),
+  ).toBeVisible();
+  await accessible(page);
+
+  const authorized = erasure.getByRole("button", {
+    name: "Authorize evidence removal",
+  });
+  const consent = erasure.getByLabel(
+    "I authorize permanent removal of the exact evidence rows listed.",
+  );
+  const removals: string[] = [];
+  await page.route(
+    "**/retention-positive-expiries/*/erasure",
+    async (route) => {
+      if (route.request().method() !== "POST") return route.continue();
+      removals.push(route.request().postDataJSON().operation_id);
+      const accepted = await route.fetch({ maxRetries: 0 });
+      expect(accepted.status()).toBe(200);
+      await route.abort();
+    },
+  );
+  await authorized.click();
+  await expect(consent).toBeFocused();
+  expect(removals).toHaveLength(0);
+  await consent.check();
+  await authorized.click();
+  await erasure
+    .getByRole("button", { name: "Refresh and review", exact: true })
+    .click();
+  await expect(erasure).toHaveCount(0);
+  await expect(
+    reopened.getByText("Removal authorized.", { exact: true }),
+  ).toBeVisible();
+  await expect(reopened.getByText(removals[0], { exact: true })).toBeVisible();
+  expect(removals).toHaveLength(1);
+  await accessible(page);
+
+  await page.reload();
+  const afterRemoval = await openDependencies();
+  await openRemoval(afterRemoval);
+  await expect(
+    afterRemoval.getByText("Removal authorized.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    afterRemoval.getByText(removals[0], { exact: true }),
+  ).toBeVisible();
+  await expect(
+    afterRemoval.getByRole("button", { name: "Review evidence removal" }),
+  ).toHaveCount(0);
+  expect(removals).toHaveLength(1);
 });
 
 test("administrator approves and disables the positive evidence period separately", async ({

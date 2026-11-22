@@ -483,6 +483,22 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get:
+    {
+      path: "/api/v1/retention-positive-expiries/{expiry_id}/erasure",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post:
+    {
+      path: "/api/v1/retention-positive-expiries/{expiry_id}/erasure",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
   positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get:
     {
       path: "/api/v1/retention-positive-expiries/{operation_id}",
@@ -1139,6 +1155,19 @@ export interface Inputs {
       operations["update_retention_policy_api_v1_retention_policy_patch"]["requestBody"]
     >["content"]["application/json"];
   };
+  positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get: {
+    path: NonNullable<
+      operations["positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get"]["parameters"]["path"]
+    >;
+  };
+  authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post: {
+    path: NonNullable<
+      operations["authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get: {
     path: NonNullable<
       operations["positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get"]["parameters"]["path"]
@@ -1374,6 +1403,8 @@ export interface Outputs {
   heartbeat_retention_preview_api_v1_retention_heartbeats_get: operations["heartbeat_retention_preview_api_v1_retention_heartbeats_get"]["responses"][200]["content"]["application/json"];
   retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
   update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
+  positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get: operations["positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get"]["responses"][200]["content"]["application/json"];
+  authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post: operations["authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post"]["responses"][200]["content"]["application/json"];
   positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get: operations["positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get"]["responses"][200]["content"]["application/json"];
   start_retention_run_api_v1_retention_runs_post: operations["start_retention_run_api_v1_retention_runs_post"]["responses"][200]["content"]["application/json"];
   retention_run_api_v1_retention_runs__run_id__get: operations["retention_run_api_v1_retention_runs__run_id__get"]["responses"][200]["content"]["application/json"];

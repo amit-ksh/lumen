@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint190](190-positive-erasure-settings.md) wires the administrator approval and progress readback under MG-066. Continue with the protected upgrade rehearsal and later retention lifecycles.
+
 [Checkpoint189](189-positive-erasure-worker.md) verifies normal worker dispatch, scope refusal and durable resume under MG-066. Continue with the administrator API and Settings before protected promotion.
 
 [Checkpoint188](188-positive-erasure-recovery.md) verifies the restore and durable receipt dependencies under MG-066. Continue with the bounded worker, Settings and protected promotion before the remaining configuration, identity and audit lifecycles.

@@ -371,6 +371,8 @@ Run each browser project in its own disposable lab so the first approval leaves 
 .venv/Scripts/python.exe -m scripts.app_e2e --positive-expiry-scenarios tests/app/retention.spec.ts --grep 'administrator recovers the exact positive evidence expiry receipt' --project mobile
 ~~~
 
+On the schema 0037 candidate, expand **Evidence removal** within the verified positive expiry receipt. Use **Review evidence removal** to inspect the ordered phase counts, then confirm permanent removal separately. A lost response can be reconciled through **Refresh and review**. Reopen the same expiry after reloading to compare its operation reference and progress. In the isolated test harness the browser can verify approval without starting a separate worker. The PostgreSQL API suite advances the operation through all phases and verifies exact completed counts. [Checkpoint190](190-positive-erasure-settings.md)
+
 ### Recovery rehearsal
 
 The schema 0035 candidate captures format 9 for positive expiry approvals and replay fences. Check the exact current approval and reject a pre-approval candidate with the trusted new record. [Positive expiry recovery](183-positive-expiry-recovery.md) Use a trusted direct reference or format 8 or later when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)

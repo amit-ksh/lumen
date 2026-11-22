@@ -1002,6 +1002,45 @@
         "title": "AuditPage",
         "type": "object"
       },
+      "AuthorizationView": {
+        "additionalProperties": false,
+        "properties": {
+          "authorized_at": {
+            "format": "date-time",
+            "title": "Authorized At",
+            "type": "string"
+          },
+          "expiry_id": {
+            "format": "uuid",
+            "title": "Expiry Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "id",
+          "expiry_id",
+          "authorized_at",
+          "plan_sha256"
+        ],
+        "title": "AuthorizationView",
+        "type": "object"
+      },
       "BaselineContext": {
         "properties": {
           "baseline_id": {
@@ -2360,6 +2399,178 @@
           "strictly_greater"
         ],
         "title": "EpisodeFact",
+        "type": "object"
+      },
+      "ErasureAuthorization": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_erasure": {
+            "const": true,
+            "title": "Confirm Erasure",
+            "type": "boolean"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm_erasure",
+          "operation_id",
+          "plan_sha256"
+        ],
+        "title": "ErasureAuthorization",
+        "type": "object"
+      },
+      "ErasurePhaseView": {
+        "additionalProperties": false,
+        "properties": {
+          "rows": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Rows",
+            "type": "string"
+          },
+          "table": {
+            "pattern": "^[a-z_]{1,48}$",
+            "title": "Table",
+            "type": "string"
+          }
+        },
+        "required": [
+          "table",
+          "rows"
+        ],
+        "title": "ErasurePhaseView",
+        "type": "object"
+      },
+      "ErasureProgressView": {
+        "additionalProperties": false,
+        "properties": {
+          "authorized_at": {
+            "format": "date-time",
+            "title": "Authorized At",
+            "type": "string"
+          },
+          "completed_phases": {
+            "maximum": 12.0,
+            "minimum": 0.0,
+            "title": "Completed Phases",
+            "type": "integer"
+          },
+          "expiry_id": {
+            "format": "uuid",
+            "title": "Expiry Id",
+            "type": "string"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/ErasurePhaseView"
+            },
+            "maxItems": 12,
+            "minItems": 12,
+            "title": "Phases",
+            "type": "array"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "removed_rows": {
+            "maxLength": 21,
+            "pattern": "^(?:0|[1-9][0-9]{0,20})$",
+            "title": "Removed Rows",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "authorized",
+              "deleting",
+              "completed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "step": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Step",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "expiry_id",
+          "plan_sha256",
+          "phases",
+          "status",
+          "operation_id",
+          "authorized_at",
+          "step",
+          "completed_phases",
+          "removed_rows"
+        ],
+        "title": "ErasureProgressView",
+        "type": "object"
+      },
+      "ErasureReviewView": {
+        "additionalProperties": false,
+        "properties": {
+          "expiry_id": {
+            "format": "uuid",
+            "title": "Expiry Id",
+            "type": "string"
+          },
+          "phases": {
+            "items": {
+              "$ref": "#/components/schemas/ErasurePhaseView"
+            },
+            "maxItems": 12,
+            "minItems": 12,
+            "title": "Phases",
+            "type": "array"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "status": {
+            "const": "review_ready",
+            "title": "Status",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "expiry_id",
+          "plan_sha256",
+          "phases",
+          "status"
+        ],
+        "title": "ErasureReviewView",
         "type": "object"
       },
       "ErrorDetail": {
@@ -22154,6 +22365,298 @@
           }
         },
         "summary": "Update Retention Policy",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-positive-expiries/{expiry_id}/erasure": {
+      "get": {
+        "operationId": "positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ErasureReviewView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErasureProgressView"
+                    }
+                  ],
+                  "title": "Response Positive Evidence Erasure Review Api V1 Retention Positive Expiries  Expiry Id  Erasure Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Positive Evidence Erasure Review",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "post": {
+        "operationId": "authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "expiry_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Expiry Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ErasureAuthorization"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizationView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Authorize Positive Evidence Erasure",
         "tags": [
           "source retention"
         ],

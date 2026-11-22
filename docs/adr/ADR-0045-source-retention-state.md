@@ -418,6 +418,13 @@ work for the batch. A damaged operation rolls back and is reported while other
 verified scopes can advance. The worker resumes from the exact stored prefix
 on restart. [Checkpoint189](../189-positive-erasure-worker.md)
 
+The administrator removal routes act on the authorized expiry ID. A reviewed
+plan lists exact counts and binds the separate confirmed operation to its plan
+digest. The same expiry reads back the verified authorization and progress after
+an uncertain response or reload. Approved operations keep their original scope.
+Progress is a projection of the verified journal and surviving row commitments.
+[Checkpoint190](../190-positive-erasure-settings.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

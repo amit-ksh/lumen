@@ -27,6 +27,7 @@ from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.detection.models import AlertMatch
 from mediguard_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
 from mediguard_api.errors import ApiError
+from mediguard_api.events.schemas import CounterText
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.models import (
     PositiveEvidenceErasure,
@@ -78,6 +79,44 @@ class ErasureReceipt(RetentionView):
     plan_sha256: PlanDigest
     retained_sha256: PlanDigest
     phase_manifest: tuple[PhaseCommitment, ...] = Field(min_length=12, max_length=12)
+
+
+class ErasurePhaseView(RetentionView):
+    table: str = Field(pattern=r"^[a-z_]{1,48}$")
+    rows: CounterText
+
+
+class ErasurePlanView(RetentionView):
+    tenant_id: UUID
+    expiry_id: UUID
+    plan_sha256: PlanDigest
+    phases: tuple[ErasurePhaseView, ...] = Field(min_length=12, max_length=12)
+
+
+class ErasureReviewView(ErasurePlanView):
+    status: Literal["review_ready"]
+
+
+class ErasureProgressView(ErasurePlanView):
+    status: Literal["authorized", "deleting", "completed"]
+    operation_id: UUID
+    authorized_at: AwareDatetime
+    step: int = Field(ge=0, le=AUDIT_ENTRY_LIMIT)
+    completed_phases: int = Field(ge=0, le=12)
+    removed_rows: str = Field(max_length=21, pattern=r"^(?:0|[1-9][0-9]{0,20})$")
+
+
+ErasureView = ErasureReviewView | ErasureProgressView
+
+
+class AuthorizationView(RetentionView):
+    model_config = ConfigDict(from_attributes=True)
+
+    tenant_id: UUID
+    id: UUID
+    expiry_id: UUID
+    authorized_at: AwareDatetime
+    plan_sha256: PlanDigest
 
 
 @dataclass(frozen=True)
@@ -270,6 +309,49 @@ def review(context: AuthContext, expiry_id: UUID) -> ErasurePlan:
     return _plan(context.session, *_approval(context.session, tenant, expiry_id))
 
 
+def _phase_views(phases: tuple[PhaseCommitment, ...]) -> tuple[ErasurePhaseView, ...]:
+    return tuple(ErasurePhaseView(table=phase.table, rows=str(phase.rows)) for phase in phases)
+
+
+def view(context: AuthContext, expiry_id: UUID) -> ErasureReviewView | ErasureProgressView:
+    from mediguard_api.retention.positive_erasure_progress import verify_stage
+
+    tenant = _guard(context, write=False)
+    session = context.session
+    approval, audit = _approval(session, tenant, expiry_id)
+    existing = _existing_authorization(session, tenant, expiry_id)
+    if existing is None:
+        plan = _plan(session, approval, audit)
+        return ErasureReviewView(
+            status="review_ready",
+            tenant_id=tenant,
+            expiry_id=expiry_id,
+            plan_sha256=plan.sha256,
+            phases=_phase_views(plan.phases),
+        )
+
+    row, entry = existing
+    stage = verify_stage(session, row, entry)
+    authorized, progress = stage.receipt, stage.journal
+    phases = authorized.phase_manifest
+    status: Literal["authorized", "deleting", "completed"] = "authorized"
+    if progress.step:
+        status = "completed" if progress.phase == len(phases) else "deleting"
+    removed = sum(phase.rows for phase in phases[: progress.phase]) + progress.prefix_rows
+    return ErasureProgressView(
+        status=status,
+        operation_id=authorized.id,
+        authorized_at=authorized.authorized_at,
+        step=progress.step,
+        completed_phases=progress.phase,
+        removed_rows=str(removed),
+        tenant_id=tenant,
+        expiry_id=expiry_id,
+        plan_sha256=authorized.plan_sha256,
+        phases=_phase_views(phases),
+    )
+
+
 def receipt(context: AuthContext, operation_id: UUID) -> ErasureReceipt:
     tenant = _guard(context, write=False)
     row = context.session.get(PositiveEvidenceErasure, (tenant, operation_id))
@@ -301,15 +383,7 @@ def authorize(
         raise _unavailable()
 
     approval, original_audit = _approval(session, tenant, expiry_id)
-    if (
-        session.scalar(
-            select(PositiveEvidenceErasure.id).where(
-                PositiveEvidenceErasure.tenant_id == tenant,
-                PositiveEvidenceErasure.expiry_id == expiry_id,
-            )
-        )
-        is not None
-    ):
+    if _existing_authorization(session, tenant, expiry_id) is not None:
         raise ApiError(409, "erasure_already_authorized", "Evidence removal was already authorized")
     plan = _plan(session, approval, original_audit)
     if not compare_digest(plan.sha256, request.plan_sha256):
@@ -346,6 +420,16 @@ def authorize(
     )
     session.flush()
     return result
+
+
+def _existing_authorization(
+    session: Session, tenant: UUID, expiry: UUID
+) -> tuple[PositiveEvidenceErasure, AuditEvent] | None:
+    try:
+        pairs = authorization_pairs(session, tenant)
+    except RecoveryBlocked:
+        raise _unavailable() from None
+    return next(((row, audit) for row, audit in pairs if row.expiry_id == expiry), None)
 
 
 def authorization_pairs(

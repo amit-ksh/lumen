@@ -16,6 +16,7 @@ from mediguard_api.errors import ApiError
 from mediguard_api.retention import (
     credentials,
     heartbeats,
+    positive_erasure,
     positive_evidence,
     positive_expiry,
     reads,
@@ -115,6 +116,28 @@ def positive_evidence_expiry_receipt(
     investigation_read_budget(request, context)
     context.session.execute(text("SET LOCAL transaction_timeout = '10s'"))
     return positive_expiry.receipt(context, operation_id)
+
+
+@router.get("/retention-positive-expiries/{expiry_id}/erasure")
+def positive_evidence_erasure_review(
+    expiry_id: UUID, context: Administrator, request: Request
+) -> positive_erasure.ErasureView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return positive_erasure.view(context, expiry_id)
+
+
+@router.post("/retention-positive-expiries/{expiry_id}/erasure")
+def authorize_positive_evidence_erasure(
+    expiry_id: UUID,
+    payload: positive_erasure.ErasureAuthorization,
+    context: Administrator,
+    request: Request,
+) -> positive_erasure.AuthorizationView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    result = positive_erasure.authorize(context, expiry_id, payload, request_id(request))
+    return positive_erasure.AuthorizationView.model_validate(result)
 
 
 @router.post("/retention-runs")

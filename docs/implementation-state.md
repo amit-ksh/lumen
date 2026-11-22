@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint189 - Bounded positive-evidence cleanup dispatch
+## Current checkpoint190 - Administrator positive-evidence removal
+
+[Checkpoint190](190-positive-erasure-settings.md) connects exact removal consent and verified progress to the administrator Settings workflow on isolated schema 0037. Continue MG-066 with the coordinated upgrade and rollback rehearsal for protected promotion, then the configuration, identity and audit lifecycles. The shared demo is on approved schema 0030.
+
+## Prior checkpoint189 - Bounded positive-evidence cleanup dispatch
 
 [Checkpoint189](189-positive-erasure-worker.md) adds the cleanup lane to the existing bounded worker. An authorized operation resumes from its committed journal and an unverified operation reports attention. Continue MG-066 with administrator API and Settings consent, progress and receipt readback. The shared demo is on approved schema 0030.
 

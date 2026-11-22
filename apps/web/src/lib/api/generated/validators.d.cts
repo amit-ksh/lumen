@@ -387,6 +387,18 @@ export function request_update_retention_policy_api_v1_retention_policy_patch(
 export function response_update_retention_policy_api_v1_retention_policy_patch(
   value: unknown,
 ): boolean;
+export function request_positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get(
+  value: unknown,
+): boolean;
+export function response_positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get(
+  value: unknown,
+): boolean;
+export function request_authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post(
+  value: unknown,
+): boolean;
+export function response_authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post(
+  value: unknown,
+): boolean;
 export function request_positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get(
   value: unknown,
 ): boolean;

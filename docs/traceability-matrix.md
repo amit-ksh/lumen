@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint190](190-positive-erasure-settings.md) maps MG-066, FR-012/014/018/019 and NFR-004/009/011 to administrator erasure consent, exact progress and durable receipt recovery through the application.
+
 [Checkpoint189](189-positive-erasure-worker.md) maps MG-066, FR-012/014/018/019 and NFR-009/011 to bounded scheduling, exact tenant and authorization guards, restart from durable progress and scope-safe failure reporting.
 
 [Checkpoint188](188-positive-erasure-recovery.md) maps MG-066, FR-012/014/018/019 and NFR-009/011 to exact receipt reconciliation, surviving row commitments, direct and portable restore, and resuming the correct chunk after restoration.

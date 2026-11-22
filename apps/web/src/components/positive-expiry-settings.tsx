@@ -20,6 +20,7 @@ import {
   type PositiveExpiryIntent,
   type PositiveExpiryReceipt,
 } from "./retention-intent";
+import { PositiveErasureSettings } from "./positive-erasure-settings";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Loading, Time } from "./ui";
@@ -101,10 +102,8 @@ function ReceiptFacts({ value }: { value: PositiveExpiryReceipt }) {
           ["Retired investigations", value.case_count],
         ]}
       />
-      <p>
-        Replay is closed for the recorded sources. Evidence rows remain
-        available for recovery.
-      </p>
+      <p>Replay is closed for the recorded sources.</p>
+      <PositiveErasureSettings key={value.id} expiry={value} />
     </>
   );
 }

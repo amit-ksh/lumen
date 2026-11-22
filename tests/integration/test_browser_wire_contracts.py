@@ -10,7 +10,6 @@ import pytest
 from mediguard_api.audit.models import AuditHead
 from mediguard_api.db import transaction
 from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.retention import positive_erasure
 from mediguard_api.retention import positive_erasure_progress as positive_worker
 from mediguard_api.retention.models import RetentionRun
 from mediguard_contracts.fixture_catalog import approved_fixtures
@@ -24,7 +23,6 @@ from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
 from tests.integration.test_ingestion import body as ingest_body
 from tests.integration.test_investigation_erasure import ACTION
-from tests.integration.test_retention_approval import authorized
 from tests.integration.test_sensor_gaps import drain as gap_drain
 from tests.integration.test_source_completion import complete, ready
 
@@ -783,25 +781,29 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         == positive_receipt["id"]
     )
 
-    approval_id = UUID(positive_receipt["id"])
-    with authorized(wire_sensor, write=False) as context:
-        plan = positive_erasure.review(context, approval_id)
-    with authorized(wire_sensor) as context:
-        erasure = positive_erasure.authorize(
-            context,
-            approval_id,
-            positive_erasure.ErasureAuthorization(
-                operation_id=uuid4(), plan_sha256=plan.sha256, confirm_erasure=True
-            ),
-            uuid4(),
-        )
+    erasure_route = "/api/v1/retention-positive-expiries/{expiry_id}/erasure"
+    expiry_path = {"expiry_id": positive_receipt["id"]}
+    plan = call("GET", erasure_route, path=expiry_path)
+    assert plan["status"] == "review_ready"
+    erasure = call(
+        "POST",
+        erasure_route,
+        path=expiry_path,
+        body={
+            "operation_id": str(uuid4()),
+            "plan_sha256": plan["plan_sha256"],
+            "confirm_erasure": True,
+        },
+    )
+    queued = call("GET", erasure_route, path=expiry_path)
+    assert queued["status"] == "authorized" and queued["step"] == 0
     erasure_events = call(
         "GET",
         "/api/v1/audit-events",
         query={
             "action": "retention.positive_evidence_erasure_authorized",
             "resource_type": "positive_evidence_erasure",
-            "resource_id": str(erasure.id),
+            "resource_id": erasure["id"],
         },
     )["items"]
     assert len(erasure_events) == 1
@@ -818,15 +820,18 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
 
     with transaction(env.auth.engine) as db_session:
-        progress = positive_worker.advance(db_session, env.auth.scope, erasure.id, expected_step=0)
-    assert progress.step == 1
+        progress = positive_worker.advance(
+            db_session, env.auth.scope, UUID(erasure["id"]), expected_step=0
+        )
+    active = call("GET", erasure_route, path=expiry_path)
+    assert active["status"] == "deleting" and active["step"] == progress.step == 1
     chunks = call(
         "GET",
         "/api/v1/audit-events",
         query={
             "action": "retention.positive_erasure_chunk",
             "resource_type": "positive_erasure_chunk",
-            "resource_id": str(erasure.id),
+            "resource_id": erasure["id"],
         },
     )["items"]
     assert len(chunks) == 1 and chunks[0]["actor_type"] == "system"
