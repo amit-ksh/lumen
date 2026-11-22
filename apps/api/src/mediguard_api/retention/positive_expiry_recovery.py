@@ -37,8 +37,10 @@ from mediguard_api.ingestion.models import (
     NetworkEvent,
 )
 from mediguard_api.retention.models import PositiveEvidenceExpiry
-from mediguard_api.retention.positive_evidence import verify_retained_component
-from mediguard_api.retention.positive_expiry import VerifiedPositiveExpiry, verified_scope
+from mediguard_api.retention.positive_expiry import (
+    VerifiedPositiveExpiry,
+    verified_retained_scope,
+)
 from mediguard_api.retention.recovery_record import AUDIT_ENTRY_LIMIT, RecoveryBlocked
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 
@@ -57,7 +59,13 @@ def _scalar(value: object) -> str:
     raise RecoveryBlocked(MISMATCH)
 
 
-def _retained_rows_digest(session: Session, scope: VerifiedPositiveExpiry) -> str:
+def canonical_row(values: tuple[object, ...]) -> bytes:
+    return json.dumps(values, ensure_ascii=True, separators=(",", ":"), default=_scalar).encode(
+        "ascii"
+    )
+
+
+def retained_rows_digest(session: Session, scope: VerifiedPositiveExpiry) -> str:
     tenant = scope.receipt.tenant_id
     sources = [source for source, _ in scope.sources]
     alerts = [alert for alert, _ in scope.alerts]
@@ -114,10 +122,7 @@ def _retained_rows_digest(session: Session, scope: VerifiedPositiveExpiry) -> st
             statement.order_by(*table.primary_key).execution_options(yield_per=100)
         ) as rows:
             for row in rows:
-                encoded = json.dumps(
-                    tuple(row), ensure_ascii=True, separators=(",", ":"), default=_scalar
-                ).encode("ascii")
-                digest.update(encoded + b"\n")
+                digest.update(canonical_row(tuple(row)) + b"\n")
     return digest.hexdigest()
 
 
@@ -150,11 +155,8 @@ def expiry_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, 
     for row in rows:
         entry = audit[row.id]
         try:
-            scope = verified_scope(session, row, entry)
-            verify_retained_component(
-                session, row, scope.sources, set(scope.cases), {alert for alert, _ in scope.alerts}
-            )
-            retained = _retained_rows_digest(session, scope)
+            scope = verified_retained_scope(session, row, entry)
+            retained = retained_rows_digest(session, scope)
         except (ApiError, ValidationError):
             raise RecoveryBlocked(MISMATCH) from None
         bindings[row.id] = (row.id, entry.id, entry.sequence, entry.entry_hash, retained)

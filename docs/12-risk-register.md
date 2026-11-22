@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint185](185-positive-erasure-plan.md) adds R-006/014/016/027 evidence for refusing incomplete approval history, binding exact target rows, validating RESTRICT ordering, bounding chunks and preserving a later source. Production deletion still requires durable phase and restore proof.
+
 [Checkpoint184](184-positive-expiry-settings.md) adds R-006/014/016/027 verification of administrator consent, cross-tenant receipt refusal and recovery of a committed approval after response loss or browser reload. Bounded evidence removal and managed backup remain open.
 
 [Checkpoint183](183-positive-expiry-recovery.md) adds R-006/014/016/027 evidence for exact approval and replay proof on recovery, including an older archive with a valid audit prefix. Managed backup and bounded evidence removal remain open.

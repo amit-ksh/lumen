@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint184 - Administrator positive-evidence expiry
+## Current checkpoint185 - Exact positive-evidence erasure plan
+
+[Checkpoint185](185-positive-erasure-plan.md) verifies 12 tenant-scoped row-removal phases against the PostgreSQL constraints and rehearses bounded deletion within a rolled-back savepoint. The plan binds each phase's exact rows and the retained recovery digest. All 42 PostgreSQL cases, strict checks, generated contract checks and the pinned production build passed. Next under MG-066 is durable execution authorization and phase proofs that the direct and portable restore paths can verify. The isolated candidate remains on schema 0035.
+
+## Prior checkpoint184 - Administrator positive-evidence expiry
 
 [Checkpoint184](184-positive-expiry-settings.md) connects exact administrator approval, the durable receipt and receipt discovery from any approved source in Settings on the isolated schema 0035 candidate. Desktop and mobile verified consent, response loss and reload. Continue MG-066 with tested bounded removal after expiry, then the remaining configuration, identity and audit lifecycles. MG-067/103 managed recovery and protected promotion remain open.
 

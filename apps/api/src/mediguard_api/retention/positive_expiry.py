@@ -28,7 +28,7 @@ from mediguard_api.retention.models import (
     PositiveEvidenceExpiryCase,
     PositiveEvidenceExpirySource,
 )
-from mediguard_api.retention.positive_evidence import assess
+from mediguard_api.retention.positive_evidence import assess, verify_retained_component
 from mediguard_api.retention.schemas import (
     PositiveEvidenceApproval,
     PositiveEvidenceApprovalReceipt,
@@ -62,7 +62,7 @@ def _audit_metadata(
     )
 
 
-def _approval_audit(session: Session, tenant: UUID, operation_id: UUID) -> AuditEvent | None:
+def approval_audit(session: Session, tenant: UUID, operation_id: UUID) -> AuditEvent | None:
     found = session.scalars(
         select(AuditEvent)
         .where(
@@ -156,7 +156,19 @@ def verified_scope(
         )
     ):
         raise unavailable()
-    return VerifiedPositiveExpiry(result, tuple(sources), tuple(cases), tuple(alerts))
+    return VerifiedPositiveExpiry(
+        result, tuple(sorted(sources)), tuple(sorted(cases)), tuple(sorted(alerts))
+    )
+
+
+def verified_retained_scope(
+    session: Session, row: PositiveEvidenceExpiry, audit: AuditEvent | None
+) -> VerifiedPositiveExpiry:
+    scope = verified_scope(session, row, audit)
+    verify_retained_component(
+        session, row, scope.sources, set(scope.cases), {alert for alert, _ in scope.alerts}
+    )
+    return scope
 
 
 def receipt(context: AuthContext, operation_id: UUID) -> PositiveEvidenceApprovalReceipt:
@@ -165,7 +177,7 @@ def receipt(context: AuthContext, operation_id: UUID) -> PositiveEvidenceApprova
     row = session.get(PositiveEvidenceExpiry, (tenant, operation_id))
     if row is None:
         raise ApiError(404, "not_found", "Resource not found")
-    return verified_scope(session, row, _approval_audit(session, tenant, operation_id)).receipt
+    return verified_scope(session, row, approval_audit(session, tenant, operation_id)).receipt
 
 
 def approve(
@@ -178,7 +190,7 @@ def approve(
     lock_tenant(session, scope, write=True)
 
     prior = session.get(PositiveEvidenceExpiry, (tenant, payload.operation_id))
-    audit = _approval_audit(session, tenant, payload.operation_id)
+    audit = approval_audit(session, tenant, payload.operation_id)
     if prior is not None:
         if (
             prior.review_source_id != source_id

@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint185](185-positive-erasure-plan.md) verifies exact pre-erasure scope and restricted leaf order under MG-066. Durable execution, restart and restore validation across partial and completed removal remain required.
+
 [Checkpoint184](184-positive-expiry-settings.md) adds the tenant-scoped approval and receipt routes and the connected administrator Settings workflow. MG-066 continues with bounded physical removal and recovery proof for that separately tested stage.
 
 [Checkpoint183](183-positive-expiry-recovery.md) adds direct and portable format 9 recovery of still-retained positive evidence, approvals and source fences. MG-066 still needs the administrator HTTP and Settings workflow and verified physical removal.

@@ -371,6 +371,16 @@ outcomes use readback without automatically resending consent. Evidence
 rows remain retained for recovery while bounded removal is developed.
 [Checkpoint184](../184-positive-expiry-settings.md)
 
+The internal erasure review starts from the verified current tenant's expiry
+approval and complete audit lineage. It binds the original retained format 9
+digest and exact primary-key-ordered contents of each removal phase. Its plan
+lists match and witness rows before the snapshots and leaves, then reuses the
+existing source cleanup phases. PostgreSQL RESTRICT and the original typed
+approval protect the preserved source, completion, case and alert identities.
+The worker's existing chunk primitive limits each owned selection to 500 rows.
+Removal requires durable authorization and a restore verifier for partial and
+complete progress. [Checkpoint185](../185-positive-erasure-plan.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

@@ -41,15 +41,18 @@ class Phase:
     table: Table
     counter: str
 
-    def scope(self, run: RetentionRun) -> ColumnElement[bool]:
-        owned = self.table.c.tenant_id == run.tenant_id
+    def source_scope(self, tenant: UUID, sources: tuple[UUID, ...]) -> ColumnElement[bool]:
+        owned = self.table.c.tenant_id == tenant
         if self.table is RuleEvaluation.__table__ or self.table is EventIdentityCandidate.__table__:
             source_events = select(NetworkEvent.id).where(
-                NetworkEvent.tenant_id == run.tenant_id,
-                NetworkEvent.source_session_id == run.source_session_id,
+                NetworkEvent.tenant_id == tenant,
+                NetworkEvent.source_session_id.in_(sources),
             )
             return owned & self.table.c.event_id.in_(source_events)
-        return owned & (self.table.c.source_session_id == run.source_session_id)
+        return owned & self.table.c.source_session_id.in_(sources)
+
+    def scope(self, run: RetentionRun) -> ColumnElement[bool]:
+        return self.source_scope(run.tenant_id, (run.source_session_id,))
 
     def remaining(self, session: Session, run: RetentionRun) -> bool:
         return bool(
@@ -58,23 +61,26 @@ class Phase:
             )
         )
 
-    def remove(self, session: Session, run: RetentionRun) -> int:
-        keys = tuple(self.table.primary_key.columns)
-        selected = (
-            select(*keys)
-            .where(self.scope(run))
-            .order_by(*keys)
-            .limit(CHUNK_LIMIT)
-            .with_for_update()
-            .cte("retention_chunk")
-            .prefix_with("MATERIALIZED")
-        )
-        statement = (
-            delete(self.table)
-            .where(self.table.c.tenant_id == run.tenant_id, tuple_(*keys).in_(select(*selected.c)))
-            .returning(literal(1))
-        )
-        return len(session.scalars(statement).all())
+
+def remove_chunk(
+    session: Session, table: Table, tenant: UUID, predicate: ColumnElement[bool]
+) -> int:
+    """Remove one primary-key-ordered chunk inside the caller's guarded transaction."""
+    keys = tuple(table.primary_key.columns)
+    owned = table.c.tenant_id == tenant
+    selected = (
+        select(*keys)
+        .where(owned, predicate)
+        .order_by(*keys)
+        .limit(CHUNK_LIMIT)
+        .with_for_update()
+        .cte("retention_chunk")
+        .prefix_with("MATERIALIZED")
+    )
+    statement = (
+        delete(table).where(owned, tuple_(*keys).in_(select(*selected.c))).returning(literal(1))
+    )
+    return len(session.scalars(statement).all())
 
 
 def _phase(model: type[Base], counter: str) -> Phase:
@@ -244,7 +250,7 @@ def complete(engine: Engine, lease: PurgeLease, clock: Callable[[], datetime]) -
         _protect(session, lease.scope, row)
         previous_phase = row.phase
         phase = PHASES[previous_phase]
-        removed = phase.remove(session, row)
+        removed = remove_chunk(session, phase.table, row.tenant_id, phase.scope(row))
         remaining = phase.remaining(session, row)
         if remaining and not removed:
             raise CleanupBlocked
