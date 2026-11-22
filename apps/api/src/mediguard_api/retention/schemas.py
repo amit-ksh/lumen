@@ -144,6 +144,38 @@ class PositiveEvidenceReview(RetentionView):
     timing: PositiveEvidenceTiming
 
 
+class PositiveEvidenceApproval(RequestContract):
+    confirm_expiry: Literal[True]
+    operation_id: UUID
+    policy_version: int = Field(strict=True, ge=1, le=2**31 - 1)
+    component_sha256: Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{64}$")]
+
+    @field_validator("confirm_expiry", mode="before")
+    @classmethod
+    def explicit_approval(cls, value: object) -> object:
+        if value is not True:
+            raise ValueError("Positive evidence expiry requires explicit confirmation")
+        return value
+
+
+class PositiveEvidenceApprovalReceipt(RetentionView):
+    model_config = ConfigDict(from_attributes=True)
+
+    tenant_id: UUID
+    id: UUID
+    review_source_id: UUID
+    policy_version: int = Field(ge=1, le=2**31 - 1)
+    retention_days: RetentionDays
+    approved_by: UUID
+    component_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    age_basis_at: AwareDatetime
+    eligible_at: AwareDatetime
+    approved_at: AwareDatetime
+    source_count: PositiveReviewCount
+    case_count: PositiveReviewCount
+    alert_count: PositiveReviewCount
+
+
 EligibilityReason = Literal[
     "eligible",
     "disabled",

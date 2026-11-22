@@ -2,6 +2,7 @@
 
 import json
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 from hashlib import sha256
 from uuid import UUID
@@ -38,8 +39,9 @@ from mediguard_api.retention.eligibility import (
     source_completion,
     source_ready_at,
 )
+from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.investigation_recovery import retirement_binding
-from mediguard_api.retention.models import RetentionRun
+from mediguard_api.retention.models import PositiveEvidenceExpirySource
 from mediguard_api.retention.recovery_record import RecoveryBlocked
 from mediguard_api.retention.schemas import (
     POSITIVE_REVIEW_LIMIT,
@@ -198,8 +200,10 @@ def _validate_memberships(
         NetworkIncident.id.in_(cases),
         NetworkIncident.alert_count != alert_count,
     )
-    fenced = select(RetentionRun.id).where(
-        RetentionRun.tenant_id == tenant, RetentionRun.source_session_id.in_(sources)
+    fenced = select(SourceSession.id).where(
+        SourceSession.tenant_id == tenant,
+        SourceSession.id.in_(sources),
+        ~source_is_active(SourceSession.tenant_id, SourceSession.id),
     )
     if session.scalar(select(or_(broken_alert.exists(), broken_case.exists(), fenced.exists()))):
         raise _unavailable()
@@ -252,7 +256,7 @@ def _unfinalized_sources(session: Session, tenant: UUID, sources: set[UUID]) -> 
 
 
 def _verified_sources(
-    session: Session, scope: TenantScope, ids: set[UUID], now: datetime
+    session: Session, scope: TenantScope, ids: set[UUID], now: datetime, *, lock_work: bool
 ) -> list[tuple[UUID, UUID, str, datetime]]:
     sources = session.scalars(
         select(SourceSession)
@@ -265,7 +269,7 @@ def _verified_sources(
     for source in sources:
         receipt = source_completion(session, source)
         if receipt is not None:
-            ready = source_ready_at(session, scope, source, receipt, now)
+            ready = source_ready_at(session, scope, source, receipt, now, lock_work=lock_work)
             if ready is not None:
                 result.append((source.id, receipt.id, receipt.facts_sha256, ready))
     return result
@@ -378,10 +382,26 @@ def _component_sha256(
     return digest.hexdigest()
 
 
+@dataclass(frozen=True)
+class ReviewedComponent:
+    view: PositiveEvidenceReview
+    source_completions: tuple[tuple[UUID, UUID], ...]
+    alerts: frozenset[UUID]
+    cases: frozenset[UUID]
+
+
 def review(
     session: Session, scope: TenantScope, source_id: UUID, now: datetime
 ) -> PositiveEvidenceReview:
+    return assess(session, scope, source_id, now).view
+
+
+def assess(
+    session: Session, scope: TenantScope, source_id: UUID, now: datetime, *, lock_work: bool = False
+) -> ReviewedComponent:
     tenant = scope.tenant_id
+    if session.get(PositiveEvidenceExpirySource, (tenant, source_id)) is not None:
+        raise ApiError(409, "already_expired", "Positive evidence was already approved for expiry")
     nodes = _dependencies(session, tenant, source_id)
     sources, alerts, cases = nodes["source"], nodes["alert"], nodes["network"]
     _validate_memberships(session, tenant, sources, alerts, cases)
@@ -439,6 +459,7 @@ def review(
 
     status: PositiveTimingStatus
     basis, deadline, component_sha256 = None, None, None
+    verified_sources: list[tuple[UUID, UUID, str, datetime]] = []
     if not alerts:
         status = "no_positive_evidence"
     elif days is None:
@@ -448,7 +469,7 @@ def review(
     elif unretired or manual:
         status = "investigation_pending"
     else:
-        verified_sources = _verified_sources(session, scope, sources, now)
+        verified_sources = _verified_sources(session, scope, sources, now, lock_work=lock_work)
         unfinished = len(sources) - len(verified_sources)
         if unfinished:
             status = "source_work_incomplete"
@@ -466,7 +487,7 @@ def review(
                 session, tenant, version, days, verified_sources, alerts, bindings
             )
             status = "age_reached" if now >= deadline else "age_not_reached"
-    return PositiveEvidenceReview(
+    view = PositiveEvidenceReview(
         tenant_id=tenant,
         source_session_id=source_id,
         source_count=len(sources),
@@ -485,4 +506,10 @@ def review(
             eligible_at=deadline,
             component_sha256=component_sha256,
         ),
+    )
+    return ReviewedComponent(
+        view,
+        tuple((source, completion) for source, completion, _, _ in verified_sources),
+        frozenset(alerts),
+        frozenset(cases),
     )

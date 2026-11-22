@@ -20,7 +20,8 @@ from mediguard_api.detection.temporal_models import (
 from mediguard_api.detection.worker import definition, volume_configured
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
-from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
+from mediguard_api.retention.guards import source_is_active
+from mediguard_api.retention.models import RetentionPolicyRevision
 from mediguard_api.retention.schemas import EligibilityReason
 from mediguard_api.sources.completion import facts_digest
 from mediguard_api.sources.models import SourceCompletion, SourceSession
@@ -97,15 +98,7 @@ def source_eligibility(
     now = server_time(now)
     policy = current_policy(session, scope)
     version = policy.version if policy is not None else 0
-    if (
-        session.scalar(
-            select(RetentionRun.id).where(
-                RetentionRun.tenant_id == scope.tenant_id,
-                RetentionRun.source_session_id == source_id,
-            )
-        )
-        is not None
-    ):
+    if not session.scalar(select(source_is_active(scope.tenant_id, source_id))):
         return SourceEligibility(source_id, version, "already_expired")
     if policy is None or policy.completed_source_days is None:
         return SourceEligibility(source_id, version, "disabled")

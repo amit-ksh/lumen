@@ -224,26 +224,39 @@ test("export audit facts agree with their action and resource without weakening 
   );
 });
 
-test("erasure audit facts require matching action, resource and an administrator event", () => {
-  const row = record({
-    action: "retention.investigation_content_erased",
-    resource_type: "investigation_retirement",
-    actor_type: "user",
-    actor_id: id,
-    metadata: {
-      outcome: "success",
-      fields_changed: [],
-      reason_code: "retention_approved",
-      investigation_retirement_sha256: "a".repeat(64),
-    },
+for (const [action, resource, metadata] of [
+  [
+    "retention.investigation_content_erased",
+    "investigation_retirement",
+    { investigation_retirement_sha256: "a".repeat(64) },
+  ],
+  [
+    "retention.positive_evidence_approved",
+    "positive_evidence_expiry",
+    { positive_evidence_approval_sha256: "b".repeat(64) },
+  ],
+] as const) {
+  test(`${action} requires the corresponding receipt and an administrator event`, () => {
+    const row = record({
+      action,
+      resource_type: resource,
+      actor_type: "user",
+      actor_id: id,
+      metadata: {
+        outcome: "success",
+        fields_changed: [],
+        reason_code: "retention_approved",
+        ...metadata,
+      },
+    });
+    assert.equal(checkedAuditRecord(row, id), row);
+    invalid(() => checkedAuditRecord({ ...row, action: "tenant.created" }, id));
+    invalid(() => checkedAuditRecord({ ...row, resource_type: "tenant" }, id));
+    invalid(() =>
+      checkedAuditRecord({ ...row, metadata: record().metadata }, id),
+    );
+    invalid(() =>
+      checkedAuditRecord({ ...row, actor_type: "system", actor_id: null }, id),
+    );
   });
-  assert.equal(checkedAuditRecord(row, id), row);
-  invalid(() => checkedAuditRecord({ ...row, action: "tenant.created" }, id));
-  invalid(() => checkedAuditRecord({ ...row, resource_type: "tenant" }, id));
-  invalid(() =>
-    checkedAuditRecord({ ...row, metadata: record().metadata }, id),
-  );
-  invalid(() =>
-    checkedAuditRecord({ ...row, actor_type: "system", actor_id: null }, id),
-  );
-});
+}

@@ -360,6 +360,8 @@ The following command prepares independent, historical desktop and mobile cases.
 
 **Network grouping after positive expiry.** Use `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_expiry_grouping.py` in the disposable PostgreSQL lab. The test seeds a closed grouping and sends two deliberate new reviewed sources plus duplicate batches. Verify one fresh active incident, exact old evidence, and rollback refusal for an approved grouping. No corresponding administration operation is exposed yet. [Grouping evidence](181-positive-expiry-network-grouping.md)
 
+**Atomic positive-evidence approval.** Run `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_expiry_approval.py` in the disposable PostgreSQL lab. The service uses a real administrator session, commits the exact audit and fences, and rejects stale reviews, foreign authority and overlapping approval. The test checks normal data and machine reads after approval. There is no operator approval route at this checkpoint. [Approval evidence](182-positive-expiry-approval-and-fences.md)
+
 ### Recovery rehearsal
 
 The current candidate captures format 8. Use a trusted direct reference or a format 8 record when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)

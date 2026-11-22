@@ -80,14 +80,15 @@ def alerts(context: AuthContext) -> AlertTotals:
     low = medium = 0
     times: list[datetime] = []
     for kind, model in (("network", NetworkAlert), ("sensor", SensorGapAlert)):
-        total, part_low, part_medium, latest = context.session.execute(
-            select(
-                func.count(),
-                func.count().filter(model.severity == "low"),
-                func.count().filter(model.severity == "medium"),
-                func.max(model.created_at),
-            ).where(model.tenant_id == context.identity.scope.tenant_id)
-        ).one()
+        statement = select(
+            func.count(),
+            func.count().filter(model.severity == "low"),
+            func.count().filter(model.severity == "medium"),
+            func.max(model.created_at),
+        ).where(model.tenant_id == context.identity.scope.tenant_id)
+        if kind == "network":
+            statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
+        total, part_low, part_medium, latest = context.session.execute(statement).one()
         counts[kind] = total
         low += part_low
         medium += part_medium

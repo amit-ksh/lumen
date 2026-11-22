@@ -1,0 +1,20 @@
+# Checkpoint 182 - Atomic positive-evidence approval and source fences
+
+[MG-066](22-issue-backlog.md) | [FR-012/014/018/019 and NFR-011](02-requirements-and-acceptance.md) | [ADR-0045](adr/ADR-0045-source-retention-state.md)
+
+The administrator service accepts explicit expiry consent, an operation UUID, the current policy version and the canonical component digest. It recomputes the review under the tenant writer lock and checks the exact eligibility time, policy, source work, investigations and evidence before using that approval. The prepared receipt and authorized source, case and alert membership are bound in a minimized typed audit digest. The same transaction persists the receipt and its member rows, fences the original sources and closes exactly the selected groups. Exact retries from the original approver return the bound receipt. A different source, actor, policy or component cannot reuse the operation.
+
+The ordinary source guard now recognizes positive expiry. Registration retries, ingest, completion and machine detail reads return the existing owned-source expiry response. The worker guard applies before leasing and before completing work. Event lists, counts, peers, exports and evidence reads inherit the same source fence. Closed network alerts are excluded from alert reads and dashboard counts. Historical validation can inspect still-retained events only through its own positive expiry operation, and the ordinary source fence always applies. The existing audit routes validate and project the typed approval hash.
+
+The caller is exercised with the real session and tenant authorization in the disposable PostgreSQL lab. The operator HTTP write and receipt routes remain pending until direct and portable recovery can prove the newly fenced state. The existing recovery verifier rejects positive approvals it cannot yet cover. There is no physical removal in this increment. The shared developer demo uses schema 0030 and the isolated code still uses schema 0035.
+
+## Verification
+
+- The first regression confirmed that a positively fenced source still returned HTTP 200 through the normal sensor detail route. After connecting the guard, the focused case returned HTTP 410 and the original retirement proof remained readable. The first expanded pass found a test using the wrong dashboard path, which was corrected to the existing dashboard summary endpoint.
+- All 106 required tests passed in the final PostgreSQL approval, storage, grouping, timing, source guard, browser wire and audit boundary run in 392.01 seconds. The approval tests exercised the exact deadline, stale scope, authority, lost-response retry semantics, a competing approval, full rollback after an injected closure failure, original source and registration replay refusal, and retained historical evidence.
+- All 357 typed client cases passed. Six real desktop and mobile audit and retention journeys passed in 52.5 seconds and cleaned their owned services. Ruff, formatting of 358 files, strict typing of 179 sources, Prettier, ESLint, OpenAPI and 97 browser operations, and the pinned Next.js production build passed. The offline wheel and source archive match all fourteen changed runtime modules and contain no private paths.
+- The full 30-path secret scan found zero findings and verified 17 local Markdown links. The shared developer demo at `73d00b4` returned HTTP 200 for its dashboard and API readiness. The approval service was exercised only in disposable synthetic PostgreSQL schemas.
+
+## Next MG-066 increment
+
+Use the verified receipt and exact audit binding in direct and portable recovery. Bind each original source identity and completion, closed grouping and retained evidence state. Reject backups that omit an approval or fence, inconsistent member scopes and reopened historical groups, while preserving previously supported recovery formats for their original scope. Then expose the typed confirmation and receipt workflow to the administrator. Physical cleanup needs bounded stages and a verifiable completed state.

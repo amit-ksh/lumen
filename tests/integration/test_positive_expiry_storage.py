@@ -6,14 +6,17 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import hash_entry, verify_chain
+from mediguard_api.audit.service import (
+    POSITIVE_EXPIRY_ACTION,
+    POSITIVE_EXPIRY_RESOURCE,
+    hash_entry,
+    verify_chain,
+)
 from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.investigations.models import InvestigationRetirement
 from mediguard_api.retention import recovery
 from mediguard_api.retention.models import (
-    POSITIVE_EXPIRY_ACTION,
-    POSITIVE_EXPIRY_RESOURCE,
     PositiveEvidenceExpiry,
     PositiveEvidenceExpiryCase,
     PositiveEvidenceExpirySource,

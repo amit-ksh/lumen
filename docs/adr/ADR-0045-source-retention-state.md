@@ -347,6 +347,14 @@ prior group remains structurally readable to recovery and keeps its identities.
 Normal human disposition and retirement leave grouping unchanged.
 [Checkpoint181](../181-positive-expiry-network-grouping.md)
 
+The approval service verifies exact current consent while holding the tenant
+writer lock. The same commit binds the audited authority and reviewed scope,
+writes the fences and ends the exact groups. Machine and human readers
+respect the durable source fences. Historical validation can inspect retained
+rows under the matching positive expiry operation and continues to enforce the
+ordinary source fence. Operator routes follow proof of positive-expiry recovery.
+[Checkpoint182](../182-positive-expiry-approval-and-fences.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

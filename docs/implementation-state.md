@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint181 - Separate expired network groups
+## Current checkpoint182 - Atomic positive-evidence approval and source fences
+
+[Checkpoint182](182-positive-expiry-approval-and-fences.md) connects the exact reviewed component to a durable approval, audit, source fences and closed groups in one transaction. All 106 required PostgreSQL cases, 357 client cases, six desktop/mobile journeys, static and production checks and the 30-path secret scan passed. MG-066 next needs direct and portable expiry recovery before the administrator HTTP and UI workflow, followed by verified bounded deletion. The shared developer demo remains on approved schema 0030.
+
+## Prior checkpoint181 - Separate expired network groups
 
 [Checkpoint181](181-positive-expiry-network-grouping.md) adds schema 0035 and separates future detector work from the exact closed grouping. Deliberate new synthetic runs can create or join the fresh group for the same bucket while preserving the original retirement proof. All 142 PostgreSQL cases, the final 14 warning-strict grouping and migration cases, four browser journeys, production builds and the changed-path scan passed. MG-066 next needs the atomic administrator transaction and source fences, followed by complete positive-expiry recovery and bounded erasure. The shared developer demo stays on the approved schema 0030.
 

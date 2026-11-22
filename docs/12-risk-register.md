@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint182](182-positive-expiry-approval-and-fences.md) adds R-006/014/016/027 evidence for committing or rolling back exact approval, grouping and source fences together. Operator exposure and physical deletion remain gated by direct and portable recovery proof.
+
 [Checkpoint181](181-positive-expiry-network-grouping.md) adds R-006/014/016/027 evidence for retaining approved historical membership and separating later valid detector work. Typed operator approval, source fences and verified erasure remain open.
 
 [Checkpoint180](180-positive-evidence-expiry-storage.md) adds R-006/014/016/027 evidence for preventing mismatched approval references and blocking rollback or recovery with uncovered expiry history. Generation handling, approval authority and erasure remain open.

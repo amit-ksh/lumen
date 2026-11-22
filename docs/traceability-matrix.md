@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint182](182-positive-expiry-approval-and-fences.md) maps MG-066, FR-012/014/018/019 and NFR-011 to exact current administrator consent, approval and audit rollback, scoped receipt readback and source replay exclusion.
+
 [Checkpoint181](181-positive-expiry-network-grouping.md) maps MG-066, FR-012/014/018/019 and NFR-011 to same-bucket fresh grouping, duplicate replay, exact historical scope and bounded rollback.
 
 [Checkpoint180](180-positive-evidence-expiry-storage.md) maps MG-066, FR-012/018/019 and NFR-011 to the bound approval cutoff, tenant-owned audit and member references, and guarded migration and recovery.

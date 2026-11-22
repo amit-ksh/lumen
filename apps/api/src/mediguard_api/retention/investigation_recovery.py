@@ -408,7 +408,7 @@ def _network(session: Session, item: NetworkIncident, *, bind_failure_history: b
     failure_digest = sha256()
     volume_count = failure_count = 0
     matches = (
-        network_match_rows(item.tenant_id)
+        network_match_rows(item.tenant_id, retained_positive_expiry=item.evidence_expiry_id)
         .add_columns(NetworkAlert)
         .where(NetworkAlert.id.in_(remaining.keys()))
         .order_by(RuleEvaluation.id)

@@ -8,10 +8,13 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from mediguard_api.audit.service import (
     INVESTIGATION_ERASURE_ACTION,
     INVESTIGATION_ERASURE_RESOURCE,
+    POSITIVE_EXPIRY_ACTION,
+    POSITIVE_EXPIRY_RESOURCE,
     AuditAction,
     AuditMetadataBase,
     ExportAudit,
     InvestigationRetirementHash,
+    PositiveEvidenceApprovalHash,
     ResourceType,
 )
 from mediguard_api.auth.schemas import RequestContract
@@ -72,6 +75,10 @@ class InvestigationErasureAuditMetadataView(AuditMetadataView):
     investigation_retirement_sha256: InvestigationRetirementHash
 
 
+class PositiveEvidenceApprovalAuditMetadataView(AuditMetadataView):
+    positive_evidence_approval_sha256: PositiveEvidenceApprovalHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -84,7 +91,12 @@ class AuditEventView(AuditView):
     resource_id: UUID
     occurred_at: AwareDatetime
     request_id: UUID
-    metadata: AuditMetadataView | ExportAuditMetadataView | InvestigationErasureAuditMetadataView
+    metadata: (
+        AuditMetadataView
+        | ExportAuditMetadataView
+        | InvestigationErasureAuditMetadataView
+        | PositiveEvidenceApprovalAuditMetadataView
+    )
     previous_hash: Hash
     entry_hash: Hash
 
@@ -98,13 +110,19 @@ class AuditEventView(AuditView):
         typed = isinstance(self.metadata, InvestigationErasureAuditMetadataView)
         if erasure != typed or erasure != (self.resource_type == INVESTIGATION_ERASURE_RESOURCE):
             raise ValueError("Invalid investigation erasure binding")
-        if erasure and (
+        positive_approval = self.action == POSITIVE_EXPIRY_ACTION
+        positive_typed = isinstance(self.metadata, PositiveEvidenceApprovalAuditMetadataView)
+        if positive_approval != positive_typed or positive_approval != (
+            self.resource_type == POSITIVE_EXPIRY_RESOURCE
+        ):
+            raise ValueError("Invalid positive evidence approval binding")
+        if (erasure or positive_approval) and (
             self.actor_type != "user"
             or self.metadata.outcome != "success"
             or self.metadata.reason_code != "retention_approved"
             or self.metadata.fields_changed
         ):
-            raise ValueError("Invalid investigation erasure approval")
+            raise ValueError("Invalid retention approval audit")
         return self
 
 

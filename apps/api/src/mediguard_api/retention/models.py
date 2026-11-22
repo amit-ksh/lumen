@@ -17,6 +17,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
+from mediguard_api.audit.service import POSITIVE_EXPIRY_ACTION, POSITIVE_EXPIRY_RESOURCE
 from mediguard_api.db import Base
 from mediguard_api.detection.leases import LeaseFields, lease_checks
 
@@ -104,10 +105,6 @@ class RetentionPolicyRevision(Base):
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-
-POSITIVE_EXPIRY_ACTION = "retention.positive_evidence_approved"
-POSITIVE_EXPIRY_RESOURCE = "positive_evidence_expiry"
 
 
 class PositiveEvidenceExpiry(Base):

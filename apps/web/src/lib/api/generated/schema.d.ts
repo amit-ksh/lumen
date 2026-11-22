@@ -1760,7 +1760,8 @@ export interface components {
         | "retention.sessions_removed"
         | "retention.credential_proofs_erased"
         | "retention.heartbeat_diagnostics_erased"
-        | "retention.investigation_content_erased";
+        | "retention.investigation_content_erased"
+        | "retention.positive_evidence_approved";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1784,7 +1785,8 @@ export interface components {
       metadata:
         | components["schemas"]["AuditMetadataView"]
         | components["schemas"]["ExportAuditMetadataView"]
-        | components["schemas"]["InvestigationErasureAuditMetadataView"];
+        | components["schemas"]["InvestigationErasureAuditMetadataView"]
+        | components["schemas"]["PositiveEvidenceApprovalAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -1832,6 +1834,7 @@ export interface components {
         | "saved_filter_retention_run"
         | "investigation_retention_hold"
         | "investigation_retirement"
+        | "positive_evidence_expiry"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -4463,6 +4466,38 @@ export interface components {
      * @enum {string}
      */
     PolicyTransport: "tcp" | "udp" | "icmp" | "unknown";
+    /** PositiveEvidenceApprovalAuditMetadataView */
+    PositiveEvidenceApprovalAuditMetadataView: {
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /** Positive Evidence Approval Sha256 */
+      positive_evidence_approval_sha256: string;
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved";
+    };
     /** PositiveEvidenceReview */
     PositiveEvidenceReview: {
       /** Alert Count */
@@ -6650,6 +6685,7 @@ export interface operations {
               | "retention.credential_proofs_erased"
               | "retention.heartbeat_diagnostics_erased"
               | "retention.investigation_content_erased"
+              | "retention.positive_evidence_approved"
             )
           | null;
         resource_type?:
@@ -6679,6 +6715,7 @@ export interface operations {
               | "saved_filter_retention_run"
               | "investigation_retention_hold"
               | "investigation_retirement"
+              | "positive_evidence_expiry"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"

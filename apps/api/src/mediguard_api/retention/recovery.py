@@ -14,7 +14,12 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import ZERO_HASH, verify_chain
+from mediguard_api.audit.service import (
+    POSITIVE_EXPIRY_ACTION,
+    POSITIVE_EXPIRY_RESOURCE,
+    ZERO_HASH,
+    verify_chain,
+)
 from mediguard_api.db import MIGRATION_HEAD
 from mediguard_api.investigations.models import (
     InvestigationHandle,
@@ -24,8 +29,6 @@ from mediguard_api.investigations.models import (
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.investigation_recovery import retirement_evidence
 from mediguard_api.retention.models import (
-    POSITIVE_EXPIRY_ACTION,
-    POSITIVE_EXPIRY_RESOURCE,
     CredentialRetentionRun,
     HeartbeatRetentionRun,
     PositiveEvidenceExpiry,

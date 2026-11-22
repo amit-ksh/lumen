@@ -47,6 +47,8 @@ export function checkedAuditRecord(
   tenant: string,
   id?: string,
 ): AuditRecord {
+  const positiveApproval =
+    row.action === "retention.positive_evidence_approved";
   if (
     row.tenant_id !== tenant ||
     (id !== undefined && row.id !== id) ||
@@ -58,7 +60,10 @@ export function checkedAuditRecord(
       "investigation_retirement_sha256" in row.metadata ||
     (row.action === "retention.investigation_content_erased") !==
       (row.resource_type === "investigation_retirement") ||
-    (row.action === "retention.investigation_content_erased" &&
+    positiveApproval !== "positive_evidence_approval_sha256" in row.metadata ||
+    positiveApproval !== (row.resource_type === "positive_evidence_expiry") ||
+    ((row.action === "retention.investigation_content_erased" ||
+      positiveApproval) &&
       (row.actor_type !== "user" ||
         row.metadata.outcome !== "success" ||
         row.metadata.reason_code !== "retention_approved" ||

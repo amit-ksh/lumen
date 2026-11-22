@@ -235,11 +235,12 @@ def incident_view(
 
 def load_alert(context: AuthContext, kind: Kind, identifier: UUID) -> Alert:
     model = NetworkAlert if kind == "network" else SensorGapAlert
-    result = context.session.scalar(
-        select(model).where(
-            model.tenant_id == context.identity.scope.tenant_id, model.id == identifier
-        )
+    statement = select(model).where(
+        model.tenant_id == context.identity.scope.tenant_id, model.id == identifier
     )
+    if kind == "network":
+        statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
+    result = context.session.scalar(statement)
     if result is None:
         raise ApiError(404, "alert_not_found", "Alert not found")
     return cast(Alert, result)
@@ -403,6 +404,7 @@ def search(
                     )
                 statement = statement.where(membership.exists())
             elif not incidents:
+                statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
                 if query.rule_id:
                     statement = statement.where(NetworkAlert.rule_id == query.rule_id)
                 if query.sensor_id:
@@ -447,7 +449,9 @@ def incident_detail(context: AuthContext, kind: IncidentKind, identifier: UUID) 
     return incident_view(context, load_incident(context, kind, identifier))
 
 
-def network_match_rows(tenant: UUID) -> Select[RuleEvaluation, NetworkEvent]:
+def network_match_rows(
+    tenant: UUID, *, retained_positive_expiry: UUID | None = None
+) -> Select[RuleEvaluation, NetworkEvent]:
     return (
         select(RuleEvaluation, NetworkEvent)
         .select_from(RuleEvaluation)
@@ -486,7 +490,11 @@ def network_match_rows(tenant: UUID) -> Select[RuleEvaluation, NetworkEvent]:
                 .correlate_except(WindowAdmission)
                 .exists(),
             ),
-            source_is_active(NetworkEvent.tenant_id, NetworkEvent.source_session_id),
+            source_is_active(
+                NetworkEvent.tenant_id,
+                NetworkEvent.source_session_id,
+                retained_positive_expiry=retained_positive_expiry,
+            ),
         )
     )
 

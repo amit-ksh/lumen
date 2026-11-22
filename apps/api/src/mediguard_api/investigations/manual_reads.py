@@ -28,21 +28,21 @@ def linked(
 ) -> Select[tuple[NetworkAlert | SensorGapAlert]]:
     tenant = context.identity.scope.tenant_id
     model = NetworkAlert if kind == "network" else SensorGapAlert
-    return cast(
-        Select[tuple[NetworkAlert | SensorGapAlert]],
-        (
-            select(model)
-            .join(
-                ManualIncidentAlert,
-                and_(
-                    ManualIncidentAlert.tenant_id == tenant,
-                    ManualIncidentAlert.kind == kind,
-                    ManualIncidentAlert.alert_id == model.id,
-                ),
-            )
-            .where(model.tenant_id == tenant, ManualIncidentAlert.case_id == item_id)
-        ),
+    statement = (
+        select(model)
+        .join(
+            ManualIncidentAlert,
+            and_(
+                ManualIncidentAlert.tenant_id == tenant,
+                ManualIncidentAlert.kind == kind,
+                ManualIncidentAlert.alert_id == model.id,
+            ),
+        )
+        .where(model.tenant_id == tenant, ManualIncidentAlert.case_id == item_id)
     )
+    if kind == "network":
+        statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
+    return cast(Select[tuple[NetworkAlert | SensorGapAlert]], statement)
 
 
 def page_rows(

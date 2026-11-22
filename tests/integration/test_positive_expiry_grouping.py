@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError
 
 from tests.conftest import migration_config
 from tests.integration.test_failure_windows import accept, drain, records
+from tests.integration.test_ingestion import body, send
 from tests.integration.test_investigation_reads import ALERTS, INCIDENTS, fetch
 from tests.integration.test_investigation_recovery import (
     retired_failure_window as retired_failure_window,
@@ -28,7 +29,7 @@ from tests.integration.test_positive_expiry_storage import (
     approval_scope as approval_scope,
 )
 from tests.integration.test_source_completion import complete
-from tests.integration.test_source_sessions import register
+from tests.integration.test_source_sessions import bearer, register
 
 pytestmark = pytest.mark.postgres
 
@@ -199,3 +200,24 @@ def test_empty_grouping_rollback_keeps_original_rows_and_unique_keys(timing_case
             (active,) = [row for row in new.get_indexes(table) if row["name"] == index]
             assert active["unique"]
             assert "evidence_expiry_id IS NULL" in active["dialect_options"]["postgresql_where"]
+
+
+def test_positive_expiry_closure_fences_original_source_and_reader_scope(
+    approval_scope, sensor_env
+):
+    env, values, _, alert, original = close_group(approval_scope)
+    source_id = str(values["review_source_id"])
+    sensor_path = f"/api/v1/sensor/source-sessions/{source_id}"
+    for response in (
+        env.client.get(sensor_path, headers=bearer(sensor_env)),
+        env.client.get(f"{sensor_path}/completion", headers=bearer(sensor_env)),
+        send(sensor_env, body({"id": source_id}, records=records("failures"))),
+    ):
+        assert response.status_code == 410, response.text
+        assert response.json()["error"]["code"] == "source_expired"
+    assert env.client.get(f"{ALERTS}/{alert}", params={"kind": "network"}).status_code == 404
+    assert fetch(env.client, ALERTS, kind="network")["items"] == []
+    events = env.client.get("/api/v1/events", params={"source_session_id": source_id})
+    assert events.status_code == 200 and events.json()["items"] == []
+    with transaction(env.engine) as session:
+        assert retirement_evidence(session, values["tenant_id"]) == original
