@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint173](173-approved-demo-service-recovery.md) adds MG-005 and NFR-001/005/007/009/011 operational evidence for restoring the approved services, current runtime/schema ownership, thirteen readiness checks, live role/accessibility review and preserved audit/retirement state under unchanged production budgets.
+
 [Checkpoint172](172-volume-upgrade-rehearsal.md) adds MG-098/067/103 and FR-014/018/019, NFR-009/011 evidence for a combined historical-schema upgrade, exact empty rollback, immutable approval-history protection, a second encrypted restore, restored role scope and current worker compatibility.
 
 [Checkpoint171](171-encrypted-volume-restore.md) adds MG-098/067/103, FR-014/018/019 and NFR-009/011 evidence for actual encrypted logical restoration, exact volume/history/configuration, portable retirement checks, counter-tamper refusal and restored role boundaries.

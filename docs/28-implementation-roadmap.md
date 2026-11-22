@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint173](173-approved-demo-service-recovery.md) restores the stopped approved schema 0030 developer services and verifies all thirteen readiness checks, desktop/mobile roles, accessibility and audit continuity. The schema 0032 volume candidate and protected promotion procedure are concrete; promotion and the retained volume capacity/resilience, lifecycle and release gates remain open.
+
 [Checkpoint172](172-volume-upgrade-rehearsal.md) verifies the combined schema 0030-to-0032 upgrade on an exact restored developer clone, empty rollback, immutable approved-history refusal, second encrypted restore, worker/role boundaries and guarded cleanup. MG-098 next needs protected developer promotion; passive identity and the full retained roadmap remain open.
 
 [Checkpoint171](171-encrypted-volume-restore.md) verifies an encrypted logical archive restored to real PostgreSQL with exact volume/configuration/human state, native retirement, counter-tamper refusal and role boundaries. MG-098 still needs the combined schema 0030-to-0032 upgrade rehearsal and protected promotion.

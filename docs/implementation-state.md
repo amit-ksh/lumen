@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint172 - Protected volume upgrade rehearsal
+## Current checkpoint173 - Approved demo services restored
+
+[Checkpoint173](173-approved-demo-service-recovery.md) restarts the stopped API, dashboard and worker from the clean, already-approved shared revision 73d00b4 on schema 0030. All thirteen readiness checks and the supported worker pass. The existing eighteen desktop/mobile case views, role boundaries, administrator review, accessibility and direct/portable audit checks pass, with zero business mutations. Initial late browser failures exposed HTTP 429; a normal 61-second pause between profiles preserves every assertion and yields zero limited reads. No budget or production code changed. The protected schema 0032 promotion candidate is f2d22f8, with the concrete backup/rollback/restart procedure in the checkpoint. Continue MG-098/099 volume capacity and the retained MG-066/067/103 work independently; no shared volume promotion is claimed.
+
+## Prior checkpoint172 - Protected volume upgrade rehearsal
 
 [Checkpoint172](172-volume-upgrade-rehearsal.md) verifies a read-only schema 0030 backup, exact restoration of 62 tables/638 rows/220 indexes, additive schema 0032 upgrade and empty rollback. Approved limit history survives explicit disabling and atomically prevents a combined downgrade, including after a second exact 672-row restore. Readiness, role boundaries, worker compatibility, direct/portable version 7 checks and pg_amcheck pass. PostgreSQL reparsing verifies differing deparsed CHECK representations without omitting constraints. Both owned databases were removed. The eight-path documentation scan found zero secrets and seventeen links resolved; five ignored-report digest findings were verified without scanner changes. The shared checkout remains clean at 73d00b4 on schema 0030. Continue MG-098 with concrete protected developer promotion. External AI and all retained feature/release gates remain unchanged.
 

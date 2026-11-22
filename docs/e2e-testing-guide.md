@@ -1,5 +1,7 @@
 # MediGuard end-to-end testing guide
 
+[Checkpoint173](173-approved-demo-service-recovery.md) restores the existing approved developer services at 73d00b4/schema 0030. All thirteen readiness checks and eighteen desktop/mobile investigation views pass. For read-only testing of both device profiles with the same accounts, leave a normal minute between profiles so the existing read budgets apply. An HTTP 429 requires waiting for the reported window and an explicit retry. No budget reset or limit increase is part of testing.
+
 [Revisions and environments](#revisions-and-environments) · [Quickstart](#quickstart) · [Windows setup](#windows-setup) · [First investigation](#first-investigation) · [Disposable lab](#disposable-lab) · [Coverage matrix](#coverage-matrix) · [Browser walkthroughs](#browser-walkthroughs) · [Sensor and detections](#sensor-and-detections) · [API checks](#api-checks) · [Retention and recovery](#retention-and-recovery) · [Automated checks](#automated-checks) · [Evidence](#evidence-and-open-gates) · [Troubleshooting](#troubleshooting) · [Tester checklist](#tester-checklist)
 
 ## Revisions and environments
