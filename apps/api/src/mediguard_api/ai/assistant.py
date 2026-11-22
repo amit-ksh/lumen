@@ -119,17 +119,25 @@ def _explanation(ref: str, facts: BundleFacts) -> CitedText:
     if isinstance(item, MatchFact):
         alert, event = index[item.alert_ref], index[item.event_ref]
         assert isinstance(alert, NetworkAlertFact) and isinstance(event, EventFact)
-        compared = (
-            "the recorded peer against the original baseline"
-            if alert.rule_id == "NET-001"
-            else f"destination port {event.responder_port} and transport {event.transport} "
-            "against the original baseline"
+        compared = {
+            "NET-001": "the recorded peer against the original baseline",
+            "NET-002": f"destination port {event.responder_port} and transport {event.transport} "
+            "against the original baseline",
+            "NET-004": "the sum of recorded origin and response bytes against the original "
+            "approved connection byte limit using a strictly-greater comparison",
+        }[alert.rule_id]
+        limitation = (
+            " Counter values and the numeric limit are omitted from these minimized facts; "
+            "review the cited original evidence for authorized arithmetic detail. Recorded "
+            "connection volume does not establish capture coverage or total device traffic."
+            if alert.rule_id == "NET-004"
+            else ""
         )
         return CitedText(
             text=f"{alert.rule_id} version {alert.rule_version} compared {compared}. "
             f"The original evaluation recorded {item.reason}; captured baseline revision "
             f"{event.baseline_revision_ref}. This is an investigative signal, "
-            "not established cause.",
+            "not established cause." + limitation,
             references=(alert.ref, item.ref, event.ref),
         )
     if isinstance(item, WindowFact):

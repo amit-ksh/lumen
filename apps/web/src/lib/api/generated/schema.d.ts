@@ -3971,7 +3971,8 @@ export interface components {
       reason:
         | "peer_not_approved"
         | "port_transport_not_approved"
-        | "failure_threshold";
+        | "failure_threshold"
+        | "connection_byte_limit_exceeded";
       /** Ref */
       ref: string;
     };
@@ -4051,7 +4052,7 @@ export interface components {
        * Rule Id
        * @enum {string}
        */
-      rule_id: "NET-001" | "NET-002" | "NET-003";
+      rule_id: "NET-001" | "NET-002" | "NET-003" | "NET-004";
       /** Rule Version */
       rule_version: number;
       /**

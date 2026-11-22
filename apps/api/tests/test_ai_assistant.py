@@ -90,7 +90,9 @@ def test_synthetic_gemini_http_reply_becomes_cited_assistance_without_private_da
     assert key not in result.model_dump_json()
 
 
-@pytest.mark.parametrize("rule", ["NET-001", "NET-002", "NET-003", "SYS-001", "mixed", "empty"])
+@pytest.mark.parametrize(
+    "rule", ["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001", "mixed", "empty"]
+)
 def test_ai_off_is_immediate_current_evidence_explanation_without_transport(rule, monkeypatch):
     from mediguard_api.ai.assistant import assist
 
@@ -269,3 +271,36 @@ def test_semantically_invalid_provider_reply_falls_back_atomically(change, reaso
     assert "Recorded human status: open" in result.summary
     assert "NET-001" in result.summary and "SYS-001" in result.summary
     assert all("resolved" != fact.text for fact in result.observed_facts)
+
+
+@pytest.mark.parametrize("mixed", [False, True])
+def test_volume_assistance_rejects_provider_before_transport_and_retains_local_citations(
+    mixed, monkeypatch
+):
+    from mediguard_api.ai.assembly import assemble
+    from mediguard_api.ai.assistant import assist
+    from mediguard_api.ai.gemini import Gemini
+    from test_evidence_assembly import AT, aliases, case, network, sensor
+
+    selected = (network("NET-004"), sensor()) if mixed else (network("NET-004"),)
+    facts = assemble(case(len(selected), "medium"), selected, aliases(), AT).minimized_evidence
+
+    def unexpected(*args, **kwargs):
+        raise AssertionError("Unreviewed volume taxonomy must not construct a provider client")
+
+    monkeypatch.setattr(httpx, "AsyncClient", unexpected)
+    provider = Gemini(SecretStr("fictional-volume-key-" + "q" * 32), "gemini-synthetic-001")
+    local = asyncio.run(assist(facts))
+    assert local.mode == "deterministic" and local.reason == "disabled"
+    assert "strictly-greater comparison" in local.summary
+    assert "Counter values and the numeric limit are omitted" in local.summary
+    assert "not establish capture coverage" in local.summary
+    guarded = asyncio.run(assist(facts, provider=provider))
+    assert guarded.mode == "deterministic" and guarded.reason == "invalid_configuration"
+    assert guarded.model_version is None
+    assert guarded.explanations == local.explanations
+    assert guarded.draft and guarded.explanations[0].references == (
+        facts.alerts[0].ref,
+        facts.matches[0].ref,
+        facts.events[0].ref,
+    )

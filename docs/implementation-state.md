@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint168 - Original volume evidence dashboard
+## Current checkpoint169 - Cited local volume assistance
+
+[Checkpoint169](169-cited-local-volume-assistance.md) adds a counter-minimized original NET-004 explanation and local citations while refusing the new taxonomy before provider transport. All 57 scoped PostgreSQL cases, 833 API unit tests, 354 clients, generated contracts, strict typing and the production build passed. All 22 volume cases passed their assertions; the initial run logged loopback proxy errors. The final separate eight-case assistance run passed without retries or those errors, including explicit human note save. The complete-path scan found zero secrets across 24 paths and verified 13 local links; the final three amended paths also passed with zero findings and five links resolving. Continue MG-098 with ordinary forwarder, physical recovery and combined upgrade/promotion acceptance. Shared schema 0030 and external AI remain unchanged.
+
+## Prior checkpoint168 - Original volume evidence dashboard
 
 [Checkpoint168](168-original-volume-evidence-dashboard.md) adds exact original counters/total/limit, viewer restrictions, NET-004 alert/incident filters and an opt-in reviewed application lab. All 18 volume browser cases, two default viewer journeys, four PostgreSQL lab cases, eight prototype cases, 354 client tests, static checks and production build passed. The staged scan found zero secrets across 16 paths and verified 17 added local Markdown links. Continue MG-098 with assistance, ordinary forwarder and physical recovery/upgrade acceptance. Shared schema 0030 is unchanged.
 

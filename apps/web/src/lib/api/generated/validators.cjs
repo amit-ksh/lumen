@@ -73215,7 +73215,7 @@ const schema216 = {
       type: "string",
     },
     rule_id: {
-      enum: ["NET-001", "NET-002", "NET-003"],
+      enum: ["NET-001", "NET-002", "NET-003", "NET-004"],
       title: "Rule Id",
       type: "string",
     },
@@ -73802,7 +73802,8 @@ function validate397(
                                     if (!(
                                       data12 === "NET-001" ||
                                       data12 === "NET-002" ||
-                                      data12 === "NET-003"
+                                      data12 === "NET-003" ||
+                                      data12 === "NET-004"
                                     )) {
                                       validate397.errors = [
                                         {
@@ -78037,6 +78038,7 @@ const schema221 = {
         "peer_not_approved",
         "port_transport_not_approved",
         "failure_threshold",
+        "connection_byte_limit_exceeded",
       ],
       title: "Reason",
       type: "string",
@@ -78191,7 +78193,8 @@ function validate407(
                 if (!(
                   data2 === "peer_not_approved" ||
                   data2 === "port_transport_not_approved" ||
-                  data2 === "failure_threshold"
+                  data2 === "failure_threshold" ||
+                  data2 === "connection_byte_limit_exceeded"
                 )) {
                   validate407.errors = [
                     {

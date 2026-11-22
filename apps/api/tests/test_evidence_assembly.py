@@ -76,6 +76,7 @@ def network(rule="NET-001", count=1, alert_id=12):
         "NET-001": "peer_not_approved",
         "NET-002": "port_transport_not_approved",
         "NET-003": "failure_threshold",
+        "NET-004": "connection_byte_limit_exceeded",
     }[rule]
     items = tuple(
         NetworkEvidence(
@@ -353,15 +354,31 @@ def test_duplicate_original_snapshot_is_not_silently_deduplicated_as_complete():
         )
 
 
-def test_volume_facts_remain_unavailable_until_assistance_projection_is_reviewed():
-    selected = network()
+def test_original_volume_reason_is_projected_without_restricted_arithmetic():
+    from mediguard_api.investigations.schemas import ConnectionVolume
+
+    selected = network("NET-004")
+    bundle = assemble(case(1, "medium"), (selected,), aliases(), AT)
     matched = selected.evidence.items[0]
     assert isinstance(matched, NetworkEvidence)
-    volume = matched.model_copy(update={"reason": "connection_byte_limit_exceeded"})
-    changed = replace(
-        selected,
-        alert=selected.alert.model_copy(update={"rule_id": "NET-004"}),
-        evidence=selected.evidence.model_copy(update={"items": (volume,)}),
+    detailed = matched.model_copy(
+        update={
+            "volume": ConnectionVolume(
+                origin_bytes=str(2**63 - 1),
+                response_bytes=str(2**63 - 1),
+                connection_byte_limit="500",
+            )
+        }
     )
-    with pytest.raises(ValueError, match="Volume assistance requires reviewed fact support"):
-        assemble(case(1, "medium"), (changed,), aliases(), AT)
+    changed = replace(
+        selected, evidence=selected.evidence.model_copy(update={"items": (detailed,)})
+    )
+    assert assemble(case(1, "medium"), (changed,), aliases(), AT) == bundle
+    assert bundle.minimized_evidence.matches[0].reason == "connection_byte_limit_exceeded"
+    assert "9223372036854775807" not in bundle.model_dump_json()
+    assert set(bundle.minimized_evidence.matches[0].model_dump()) == {
+        "ref",
+        "alert_ref",
+        "event_ref",
+        "reason",
+    }

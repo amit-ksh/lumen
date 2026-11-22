@@ -40,3 +40,5 @@ The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume
 
 
 [Checkpoint168](168-original-volume-evidence-dashboard.md) adds original volume facts and filters, with an opt-in reviewed machine-API/worker/browser scenario. Assistance, ordinary forwarder, physical recovery and combined upgrade/promotion acceptance remain open.
+
+[Checkpoint169](169-cited-local-volume-assistance.md) adds local cited rule/reason assistance without disclosing counters into minimized facts. Provider taxonomy review remains gated under MG-075. Ordinary forwarder, physical recovery and combined upgrade/promotion acceptance follow.

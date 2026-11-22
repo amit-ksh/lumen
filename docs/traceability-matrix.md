@@ -1,5 +1,6 @@
 # Traceability Matrix
 
+[Checkpoint169](169-cited-local-volume-assistance.md) extends MG-098 and MG-070/074, FR-014/021 and NFR-003/004/010 with local volume explanation, scoped citations, numerical-claim rejection and guarded provider fallback. MG-075 live conformance remains open.
 [Checkpoint168](168-original-volume-evidence-dashboard.md) adds MG-098, FR-014/018/019 and NFR-003/004/006 evidence for original volume facts, alert/incident filters, role restrictions, malformed response recovery and desktop/mobile accessibility.
 [Checkpoint167](167-baseline-volume-dashboard.md) adds MG-098 and FR-014/018/019, NFR-003/004/006 coverage for exact administrator review, acknowledgement mismatch, explicit disabling and immutable policy history on desktop and mobile.
 [Checkpoint166](166-connection-volume-runtime.md) adds MG-098 and FR-014/018/019, NFR-003/006/009/011 coverage for deterministic volume boundaries, original-policy dispatch, roles, replay, workers and exact retired evidence. Dashboard and assistance acceptance follow.

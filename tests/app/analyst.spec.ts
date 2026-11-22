@@ -227,22 +227,12 @@ test("local assistance requires edited source review and explicit human note sav
     name: "Investigation assistance",
     exact: true,
   });
-  const prepared = await captureJson(
-    page,
-    "POST",
-    (url) => url.pathname === `/api/v1/incidents/${id}/assistance`,
-    () =>
-      panel
-        .getByRole("button", {
-          name: "Prepare investigation draft",
-          exact: true,
-        })
-        .click(),
-  );
-  expect(prepared.status).toBe(200);
-  const output =
-    prepared.body as Outputs["investigation_assistance_api_v1_incidents__incident_id__assistance_post"];
-  expect(output.analysis.mode).toBe("deterministic");
+  await panel
+    .getByRole("button", {
+      name: "Prepare investigation draft",
+      exact: true,
+    })
+    .click();
   await expect(
     panel.getByRole("heading", {
       name: "Prepared investigation explanation",
@@ -252,6 +242,19 @@ test("local assistance requires edited source review and explicit human note sav
   await expect(
     panel.getByText("Local deterministic explanation", { exact: true }),
   ).toBeVisible();
+  await expect(
+    panel.getByText(
+      "External AI is disabled. This explanation was prepared locally.",
+      {
+        exact: true,
+      },
+    ),
+  ).toBeVisible();
+  const summary = await panel
+    .getByRole("region", { name: "Prepared explanation text", exact: true })
+    .textContent();
+  expect(summary).toBeTruthy();
+  const draft = "Draft for human review and editing.\n" + summary;
   expect(writes).toEqual([]);
   expect(
     (await read(page, `/api/v1/incidents/${id}?kind=manual`)).version,
@@ -273,8 +276,8 @@ test("local assistance requires edited source review and explicit human note sav
   );
   await expect(
     dialog.getByLabel("Investigation note", { exact: true }),
-  ).toHaveValue(output.analysis.draft);
-  const edited = "Human reviewed synthetic case.\n" + output.analysis.draft;
+  ).toHaveValue(draft);
+  const edited = "Human reviewed synthetic case.\n" + draft;
   await dialog.getByLabel("Investigation note", { exact: true }).fill(edited);
   await dialog
     .getByRole("button", { name: "Review note", exact: true })

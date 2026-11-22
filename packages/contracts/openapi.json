@@ -6059,7 +6059,8 @@
             "enum": [
               "peer_not_approved",
               "port_transport_not_approved",
-              "failure_threshold"
+              "failure_threshold",
+              "connection_byte_limit_exceeded"
             ],
             "title": "Reason",
             "type": "string"
@@ -6195,7 +6196,8 @@
             "enum": [
               "NET-001",
               "NET-002",
-              "NET-003"
+              "NET-003",
+              "NET-004"
             ],
             "title": "Rule Id",
             "type": "string"

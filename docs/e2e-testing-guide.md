@@ -505,3 +505,7 @@ Earlier checkout evidence:
 - [ ] Rehearse an owned backup and restore and compare exact recovered facts. Check corrupt input, partial purge continuation and stale/missing recovery proof, including covered WAL recovery when approval is later than the base backup. Track managed recovery under MG-067/103. [Recovery](#recovery-rehearsal)
 - [ ] Verify OCSF/ECS schema mappings and the mocked fixture sender with disclosure negatives. Track receiver qualification and approved application delivery under MG-084/111. [Adapters and SIEM](#adapters-and-approved-siem-fixture)
 - [ ] Run the applicable backend, browser, contract, build, capacity, recovery, scan and SBOM checks. For each in-progress, pending or gated matrix row, record the locally verified increment and the unmet acceptance prerequisite. Record pass/fail/skip counts and clean only owned lab resources. [Automated checks](#automated-checks) · [Coverage matrix](#coverage-matrix) · [Open gates](#evidence-and-open-gates)
+
+### Local connection-volume assistance
+
+The opt-in volume browser command above also covers administrator/analyst preparation, exact original evidence opened from citations and preservation of the prepared explanation and human case. [Checkpoint169](169-cited-local-volume-assistance.md) records verification. Numeric byte facts stay in authorized original evidence, outside minimized assistance. Viewer bundle reads remain minimized; viewer assistance is denied. Local explanation works with AI off; NET-004 provider disclosure/conformance is separately gated under MG-075.

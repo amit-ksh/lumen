@@ -32,3 +32,9 @@ Administrator and analyst positive-match reads expose the original counter value
 5. Add a packaged deterministic scenario and verify the ordinary forwarder, database, worker, API and browser paths. Rehearse the combined additive upgrade on an owned restored clone before any shared promotion.
 
 The schema foundation stores the field internally. Publication and detector activation require the subsequent contracts and dependent acceptance. [Implementation plan](../mg098-connection-volume-plan.md)
+
+## Local assistance projection
+
+[Checkpoint169](../169-cited-local-volume-assistance.md) extends the existing closed minimized fact shape with NET-004 and its original verified reason. The server validates the original positive predicate before projecting either a viewer bundle or analyst/admin assistance. No directional counters or numeric limit enter minimized facts. The local renderer reports the original comparison and reason with alert/match/event citations and explicitly directs authorized arithmetic review to original evidence. It cannot validate a numerical claim absent from that bundle. This preserves the existing viewer and provider data boundaries without adding default fields to older canonical facts.
+
+The Gemini adapter explicitly refuses selected NET-004 taxonomy before constructing an HTTP client, including mixed cases. Its live disclosure/conformance review remains MG-075. This gate retains optional volume assistance as planned future reviewed provider support; it grants no egress authority and does not alter the global disabled configuration.

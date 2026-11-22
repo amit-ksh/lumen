@@ -123,7 +123,7 @@ class AlertBase(View):
 
 class NetworkAlertFact(AlertBase):
     kind: Literal["network"]
-    rule_id: Literal["NET-001", "NET-002", "NET-003"]
+    rule_id: Literal["NET-001", "NET-002", "NET-003", "NET-004"]
     severity: Literal["medium"]
     identity_confidence: Literal["high"]
     time_basis: Literal["source_event_time"]
@@ -183,7 +183,12 @@ class MatchFact(View):
     ref: MatchRef
     alert_ref: AlertRef
     event_ref: EventRef
-    reason: Literal["peer_not_approved", "port_transport_not_approved", "failure_threshold"]
+    reason: Literal[
+        "peer_not_approved",
+        "port_transport_not_approved",
+        "failure_threshold",
+        "connection_byte_limit_exceeded",
+    ]
 
 
 class WindowFact(View):
@@ -290,6 +295,7 @@ class BundleFacts(View):
             "NET-001": "peer_not_approved",
             "NET-002": "port_transport_not_approved",
             "NET-003": "failure_threshold",
+            "NET-004": "connection_byte_limit_exceeded",
         }
         for alert in self.alerts:
             if self.case.kind != "manual" and alert.kind != self.case.kind:

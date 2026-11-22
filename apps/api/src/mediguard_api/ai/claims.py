@@ -213,7 +213,11 @@ def explained_alerts(ref: str, facts: BundleFacts, index: dict[str, View]) -> se
     item = index.get(ref)
     if isinstance(item, MatchFact):
         alert = index[item.alert_ref]
-        if isinstance(alert, NetworkAlertFact) and alert.rule_id in {"NET-001", "NET-002"}:
+        if isinstance(alert, NetworkAlertFact) and alert.rule_id in {
+            "NET-001",
+            "NET-002",
+            "NET-004",
+        }:
             return {alert.ref}
     elif isinstance(item, WindowFact):
         return {item.alert_ref}

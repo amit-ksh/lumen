@@ -1,5 +1,7 @@
 # 11 — Privacy and Data Classification
 
+[Checkpoint169](169-cited-local-volume-assistance.md) keeps connection-volume counters and numeric limits outside minimized assistance facts. The local bundle adds only the verified rule/reason and existing scoped aliases; original arithmetic stays behind the established evidence role checks. Selected NET-004 taxonomy is explicitly blocked at the provider boundary pending MG-075 review.
+
 [Checkpoint108](108-assistance-api.md) and [checkpoint109](109-assistance-review-ui.md)
 locally verify analyst/admin Origin/CSRF, tenant/actor and fresh-evidence checks
 around provider-free preparation. Citation maps stay local. The UI retains the

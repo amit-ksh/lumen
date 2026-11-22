@@ -91,8 +91,6 @@ def project_network_alert(
     windows_truncated: bool,
     alias: Aliases,
 ) -> NetworkAlertFact:
-    if alert.rule_id == "NET-004":
-        raise ValueError("Volume assistance requires reviewed fact support")
     return NetworkAlertFact(
         ref=alias("alert", f"network:{alert.id}"),
         kind=alert.kind,
@@ -166,8 +164,6 @@ def project_episode(episode: SensorEpisodeView, alias: Aliases) -> EpisodeFact:
 
 
 def project_match(alert_id: UUID, evidence: NetworkEvidence, alias: Aliases) -> MatchFact:
-    if evidence.reason == "connection_byte_limit_exceeded":
-        raise ValueError("Volume assistance requires reviewed fact support")
     return MatchFact(
         ref=alias("match", evidence.evaluation_id),
         alert_ref=alias("alert", f"network:{alert_id}"),

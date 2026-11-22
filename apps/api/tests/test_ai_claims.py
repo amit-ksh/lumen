@@ -53,7 +53,9 @@ def test_unsupported_observation_is_rejected_against_actual_cited_fact():
         validate_candidate(wrong, facts)
 
 
-@pytest.mark.parametrize("rule", ["NET-001", "NET-002", "NET-003", "SYS-001", "empty", "mixed"])
+@pytest.mark.parametrize(
+    "rule", ["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001", "empty", "mixed"]
+)
 def test_each_original_rule_empty_and_mixed_case_have_complete_cited_coverage(rule):
     from mediguard_api.ai.claims import validate_candidate
 
@@ -294,3 +296,30 @@ def test_observation_count_bound_uses_unique_truthful_claims(count, accepted):
     else:
         with pytest.raises(ClaimError, match="^invalid_output$"):
             validate_candidate(body, facts)
+
+
+@pytest.mark.parametrize(
+    "field", ["origin_bytes", "response_bytes", "connection_byte_limit", "total_bytes"]
+)
+def test_volume_arithmetic_is_not_an_eligible_minimized_claim(field):
+    from mediguard_api.ai.claims import ClaimError, validate_candidate
+
+    facts = evidence("NET-004")
+    body = candidate(
+        facts, observed_facts=[{"ref": facts.matches[0].ref, "field": field, "value": "500"}]
+    )
+    with pytest.raises(ClaimError, match="^unsupported_claim$"):
+        validate_candidate(body, facts)
+
+
+@pytest.mark.parametrize(
+    "kind", ["peer_context", "port_context", "connection_path", "sensor_contact_path"]
+)
+def test_volume_match_does_not_support_a_different_rule_hypothesis(kind):
+    from mediguard_api.ai.claims import ClaimError, validate_candidate
+
+    facts = evidence("NET-004")
+    with pytest.raises(ClaimError, match="^unsupported_claim$"):
+        validate_candidate(
+            candidate(facts, hypotheses=[{"kind": kind, "alert_ref": facts.alerts[0].ref}]), facts
+        )

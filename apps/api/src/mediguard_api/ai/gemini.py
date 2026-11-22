@@ -148,6 +148,9 @@ class Gemini:
 
     async def generate(self, evidence: BundleFacts) -> Reply:
         facts = checked_facts(evidence)
+        # NET-004 taxonomy requires a separate disclosure/conformance review under MG-075.
+        if any(alert.rule_id == "NET-004" for alert in facts.alerts):
+            raise ProviderError("invalid_configuration")
         body = json.dumps(
             {
                 "systemInstruction": {"parts": [{"text": POLICY}]},

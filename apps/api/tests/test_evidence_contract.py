@@ -423,6 +423,7 @@ def test_window_sample_must_disclose_missing_selected_match_snapshots():
     [
         ("NET-001", "peer_not_approved"),
         ("NET-002", "port_transport_not_approved"),
+        ("NET-004", "connection_byte_limit_exceeded"),
     ],
 )
 def test_other_network_rules_keep_their_original_predicate_and_no_failure_window(rule, reason):

@@ -1,5 +1,6 @@
 # 12 — Risk Register
 
+[Checkpoint169](169-cited-local-volume-assistance.md) addresses R-003/007 and AI disclosure risks with original positive-evidence validation, counter-minimized local explanations, complete citations and a pre-transport NET-004 provider refusal. Reviewed live enablement remains gated.
 [Checkpoint168](168-original-volume-evidence-dashboard.md) addresses R-002/003/007 with exact 20-digit totals, original-policy display after a later approval, strict viewer rendering and rejection of inconsistent counter facts. The source remains pinned; complete volume assistance and recovery acceptance remain open.
 [Checkpoint167](167-baseline-volume-dashboard.md) addresses R-002/003/007 by retaining exact decimal limits above JavaScript's safe integer range, binding the actual acknowledgement, preserving copied limits and requiring review for disabling. Original volume presentation and full scenario acceptance remain open.
 [Checkpoint166](166-connection-volume-runtime.md) addresses R-002/003/007/014/027 by binding tasks and positive evidence to the original approved volume limit, preserving old-source work completeness, restricting viewer counters and checking exact retired volume facts. Shared promotion and full MG-098 acceptance remain open.

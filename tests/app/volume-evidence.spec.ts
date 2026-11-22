@@ -311,3 +311,116 @@ test("viewer does not render unexpected counter fields in an altered response", 
     }),
   ).toHaveCount(2);
 });
+
+for (const role of ["admin", "analyst"] as const) {
+  test(
+    role +
+      " prepares a cited local volume explanation and reviews its original source",
+    async ({ page }, info) => {
+      await signin(page, role);
+      await filter(page, "Incidents");
+      const response = await page.request.get(
+        "/api/v1/incidents?rule_id=NET-004",
+      );
+      const selected = (await response.json()).items[0];
+      await page
+        .getByRole("button", {
+          name: "Review investigation: " + selected.title,
+          exact: true,
+        })
+        .click();
+      const path = "/api/v1/incidents/" + selected.id;
+      const before = await (
+        await page.request.get(path + "?kind=network")
+      ).json();
+      const panel = page.getByRole("region", {
+        name: "Investigation assistance",
+        exact: true,
+      });
+      const prepared = page.waitForResponse(
+        (r) =>
+          r.request().method() === "POST" &&
+          new URL(r.url()).pathname === path + "/assistance",
+      );
+      await panel
+        .getByRole("button", {
+          name: "Prepare investigation draft",
+          exact: true,
+        })
+        .click();
+      const result = await prepared;
+      expect(result.status()).toBe(200);
+      const output = await result.json();
+      expect(output.analysis.mode).toBe("deterministic");
+      expect(output.analysis.reason).toBe("disabled");
+      expect(output.analysis.model_version).toBeNull();
+      await expect(
+        panel.getByRole("heading", {
+          name: "Prepared investigation explanation",
+          exact: true,
+        }),
+      ).toBeFocused();
+      const text = panel.getByRole("region", {
+        name: "Prepared explanation text",
+        exact: true,
+      });
+      await expect(text).toContainText("connection_byte_limit_exceeded");
+      await expect(text).toContainText(
+        "Counter values and the numeric limit are omitted",
+      );
+      expect(JSON.stringify(output.bundle.minimized_evidence)).not.toContain(
+        '"connection_byte_limit":',
+      );
+      expect(output.analysis.summary).not.toContain("18446744073709551614");
+      await panel.locator(".assistance-structure > summary").click();
+      const explanation = panel.locator("section").filter({
+        has: page.getByRole("heading", {
+          name: "Original rule explanations",
+          exact: true,
+        }),
+      });
+      await explanation
+        .locator(".assistance-citations > summary")
+        .first()
+        .click();
+      await explanation
+        .getByRole("button", {
+          name: "Open network alert evidence",
+          exact: true,
+        })
+        .first()
+        .click();
+      await expect(
+        panel.getByRole("heading", {
+          name: "Cited alert evidence",
+          exact: true,
+        }),
+      ).toBeFocused();
+      await expect(
+        panel.getByText("18446744073709551614 bytes", { exact: true }),
+      ).toBeVisible();
+      await expect(text).toHaveText(output.analysis.summary);
+      await accessible(page);
+      await page.screenshot({
+        path: info.outputPath("volume-assistance-source.png"),
+        fullPage: true,
+      });
+      await panel
+        .getByRole("button", { name: "Back to prepared draft", exact: true })
+        .click();
+      await expect(
+        panel.getByRole("heading", {
+          name: "Prepared investigation explanation",
+          exact: true,
+        }),
+      ).toBeFocused();
+      expect(
+        await (await page.request.get(path + "?kind=network")).json(),
+      ).toEqual(before);
+      expect(
+        (await (await page.request.get(path + "/notes?kind=network")).json())
+          .items,
+      ).toEqual([]);
+    },
+  );
+}
