@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint172](172-volume-upgrade-rehearsal.md) verifies the combined schema 0030-to-0032 upgrade on an exact restored developer clone, empty rollback, immutable approved-history refusal, second encrypted restore, worker/role boundaries and guarded cleanup. MG-098 next needs protected developer promotion; passive identity and the full retained roadmap remain open.
+
 [Checkpoint171](171-encrypted-volume-restore.md) verifies an encrypted logical archive restored to real PostgreSQL with exact volume/configuration/human state, native retirement, counter-tamper refusal and role boundaries. MG-098 still needs the combined schema 0030-to-0032 upgrade rehearsal and protected promotion.
 [Checkpoint170](170-volume-forwarder-acceptance.md) verifies ordinary TCP volume forwarding and real CLI post-commit crash/recovery, exact original counters and duplicate-free rotation. Complete physical recovery and combined schema 0030-to-0032 upgrade/promotion acceptance under MG-098.
 [Checkpoint169](169-cited-local-volume-assistance.md) adds counter-minimized cited local NET-004 assistance with a pre-transport provider refusal. Complete ordinary forwarder, physical recovery and combined upgrade/promotion acceptance under MG-098; reviewed live assistance remains MG-075.

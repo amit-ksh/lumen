@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint171 - Encrypted volume restore
+## Current checkpoint172 - Protected volume upgrade rehearsal
+
+[Checkpoint172](172-volume-upgrade-rehearsal.md) verifies a read-only schema 0030 backup, exact restoration of 62 tables/638 rows/220 indexes, additive schema 0032 upgrade and empty rollback. Approved limit history survives explicit disabling and atomically prevents a combined downgrade, including after a second exact 672-row restore. Readiness, role boundaries, worker compatibility, direct/portable version 7 checks and pg_amcheck pass. PostgreSQL reparsing verifies differing deparsed CHECK representations without omitting constraints. Both owned databases were removed. The eight-path documentation scan found zero secrets and seventeen links resolved; five ignored-report digest findings were verified without scanner changes. The shared checkout remains clean at 73d00b4 on schema 0030. Continue MG-098 with concrete protected developer promotion. External AI and all retained feature/release gates remain unchanged.
+
+## Prior checkpoint171 - Encrypted volume restore
 
 [Checkpoint171](171-encrypted-volume-restore.md) restores a consistent encrypted logical archive into a fresh isolated PostgreSQL database. All 62 tables, 252 rows, 220 indexes, original volume/policy facts, active human history and native retirement match. Direct and portable checks reject equality and equal-total directional counter changes; restored roles, receipts, local assistance, pg_amcheck and model-drift checks pass. Both owned databases were removed; the scan found zero secrets across eight paths and verified fourteen local links. Continue MG-098 with the combined schema 0030-to-0032 upgrade/rollback rehearsal before protected promotion. Shared schema 0030, external AI and the full retained roadmap are unchanged.
 

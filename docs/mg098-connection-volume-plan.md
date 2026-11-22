@@ -30,6 +30,10 @@ The existing network event stores nullable 64-bit counters and the original base
 
 ## Work status
 
+Current: [checkpoint172](172-volume-upgrade-rehearsal.md) completes the combined developer-clone upgrade/rollback qualification after the dashboard, local assistance, ordinary forwarder and encrypted volume restore checkpoints below. The remaining connection-volume milestone is protected developer promotion with initial limits disabled and live role review. MG-075 provider enablement and the retained passive identity rule remain separately gated.
+
+The entries below record the successive dependency checkpoints.
+
 The schema 0031 foundation is verified in [checkpoint 163](163-connection-volume-policy-storage.md) on `codex/mg098-volume`. The user-approved retention implementation `33b50b4` is running on shared schema 0030, with live acceptance documented in [checkpoint 164](164-investigation-retirement-local-promotion.md) at `73d00b4`. [Checkpoint165](165-connection-volume-publication-api.md) verifies publication and readback through the normal API. Continue with original-policy task dispatch, evidence and the dashboard field under the compatibility requirements above. Full MG-098 acceptance requires the complete sequence above.
 
 

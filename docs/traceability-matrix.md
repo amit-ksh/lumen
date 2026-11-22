@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint172](172-volume-upgrade-rehearsal.md) adds MG-098/067/103 and FR-014/018/019, NFR-009/011 evidence for a combined historical-schema upgrade, exact empty rollback, immutable approval-history protection, a second encrypted restore, restored role scope and current worker compatibility.
+
 [Checkpoint171](171-encrypted-volume-restore.md) adds MG-098/067/103, FR-014/018/019 and NFR-009/011 evidence for actual encrypted logical restoration, exact volume/history/configuration, portable retirement checks, counter-tamper refusal and restored role boundaries.
 [Checkpoint170](170-volume-forwarder-acceptance.md) adds MG-098, FR-014/018 and NFR-003/006/009/011 evidence for ordinary volume forwarding, exact counter preservation, CLI crash/restart, original batch replay and unchanged detection identities.
 [Checkpoint169](169-cited-local-volume-assistance.md) extends MG-098 and MG-070/074, FR-014/021 and NFR-003/004/010 with local volume explanation, scoped citations, numerical-claim rejection and guarded provider fallback. MG-075 live conformance remains open.

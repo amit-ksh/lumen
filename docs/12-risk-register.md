@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint172](172-volume-upgrade-rehearsal.md) addresses R-007/014/027/028 with exact historical-data upgrade/rollback, an atomic refusal to erase disabled-but-approved limit history, a second encrypted restore and scoped role/worker checks. Deparsed CHECK differences are reparsed and compared by PostgreSQL. Shared promotion and managed recovery remain open.
+
 [Checkpoint171](171-encrypted-volume-restore.md) addresses R-007/014/027 with exact encrypted volume restore, original policy/counter integrity, retired native-case bindings, role-scoped reads and guarded owned-database cleanup. Managed/off-host recovery and agreed RPO/RTO remain open.
 [Checkpoint170](170-volume-forwarder-acceptance.md) addresses R-002/007/014/027 with exact volume counters and original policy references through real TCP, lost acknowledgements, process exclusion and restart/rotation. Physical restore and protected upgrade acceptance remain open.
 [Checkpoint169](169-cited-local-volume-assistance.md) addresses R-003/007 and AI disclosure risks with original positive-evidence validation, counter-minimized local explanations, complete citations and a pre-transport NET-004 provider refusal. Reviewed live enablement remains gated.
