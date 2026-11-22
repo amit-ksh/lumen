@@ -8,6 +8,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from mediguard_api.audit.service import (
     INVESTIGATION_ERASURE_ACTION,
     INVESTIGATION_ERASURE_RESOURCE,
+    POSITIVE_CHUNK_ACTION,
+    POSITIVE_CHUNK_RESOURCE,
     POSITIVE_ERASURE_ACTION,
     POSITIVE_ERASURE_RESOURCE,
     POSITIVE_EXPIRY_ACTION,
@@ -126,12 +128,15 @@ class AuditEventView(AuditView):
             raise ValueError("Invalid positive evidence approval binding")
         positive_erasure = self.action == POSITIVE_ERASURE_ACTION
         erasure_typed = isinstance(self.metadata, PositiveEvidenceErasureAuditMetadataView)
-        if positive_erasure != erasure_typed or positive_erasure != (
-            self.resource_type == POSITIVE_ERASURE_RESOURCE
+        positive_chunk = self.action == POSITIVE_CHUNK_ACTION
+        if (
+            (positive_erasure or positive_chunk) != erasure_typed
+            or positive_erasure != (self.resource_type == POSITIVE_ERASURE_RESOURCE)
+            or positive_chunk != (self.resource_type == POSITIVE_CHUNK_RESOURCE)
         ):
             raise ValueError("Invalid positive evidence erasure binding")
-        if (erasure or positive_approval or positive_erasure) and (
-            self.actor_type != "user"
+        if (erasure or positive_approval or positive_erasure or positive_chunk) and (
+            self.actor_type != ("system" if positive_chunk else "user")
             or self.metadata.outcome != "success"
             or self.metadata.reason_code != "retention_approved"
             or self.metadata.fields_changed

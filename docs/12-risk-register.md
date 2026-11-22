@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint187](187-positive-erasure-chunks.md) adds R-006/014/016/027 evidence for atomic chunk and audit rollback, sealed retired history, bounded ordered removal, and fail-closed restore of partial progress until the next verifier is installed.
+
 [Checkpoint186](186-positive-erasure-authorization.md) adds R-006/014/016/027 evidence for atomic consent and audit, wrong-role and foreign-tenant refusal, rollback protection and restore detection of an older state missing erasure authority.
 
 [Checkpoint185](185-positive-erasure-plan.md) adds R-006/014/016/027 evidence for refusing incomplete approval history, binding exact target rows, validating RESTRICT ordering, bounding chunks and preserving a later source. Production deletion still requires durable phase and restore proof.

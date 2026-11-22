@@ -11,6 +11,7 @@ from mediguard_api.audit.models import AuditHead
 from mediguard_api.db import transaction
 from mediguard_api.detection.__main__ import run_batch
 from mediguard_api.retention import positive_erasure
+from mediguard_api.retention import positive_erasure_progress as positive_worker
 from mediguard_api.retention.models import RetentionRun
 from mediguard_contracts.fixture_catalog import approved_fixtures
 
@@ -814,6 +815,26 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert (
         call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": erasure_event["id"]})
         == erasure_event
+    )
+
+    with transaction(env.auth.engine) as db_session:
+        progress = positive_worker.advance(db_session, env.auth.scope, erasure.id, expected_step=0)
+    assert progress.step == 1
+    chunks = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={
+            "action": "retention.positive_erasure_chunk",
+            "resource_type": "positive_erasure_chunk",
+            "resource_id": str(erasure.id),
+        },
+    )["items"]
+    assert len(chunks) == 1 and chunks[0]["actor_type"] == "system"
+    assert chunks[0]["actor_id"] is None
+    assert set(chunks[0]["metadata"]) == set(erasure_event["metadata"])
+    assert (
+        call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": chunks[0]["id"]})
+        == chunks[0]
     )
 
     # Real owned-schema corruption also exercises the third strict response variant.

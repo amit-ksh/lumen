@@ -23,6 +23,8 @@ POSITIVE_EXPIRY_RESOURCE: Final = "positive_evidence_expiry"
 PositiveEvidenceApprovalHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 POSITIVE_ERASURE_ACTION: Final = "retention.positive_evidence_erasure_authorized"
 POSITIVE_ERASURE_RESOURCE: Final = "positive_evidence_erasure"
+POSITIVE_CHUNK_ACTION: Final = "retention.positive_erasure_chunk"
+POSITIVE_CHUNK_RESOURCE: Final = "positive_erasure_chunk"
 PositiveEvidenceErasureHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 AuditAction = Literal[
@@ -82,6 +84,7 @@ AuditAction = Literal[
     "retention.investigation_content_erased",
     "retention.positive_evidence_approved",
     "retention.positive_evidence_erasure_authorized",
+    "retention.positive_erasure_chunk",
 ]
 ResourceType = Literal[
     "tenant",
@@ -111,6 +114,7 @@ ResourceType = Literal[
     "investigation_retirement",
     "positive_evidence_expiry",
     "positive_evidence_erasure",
+    "positive_erasure_chunk",
     "retention_policy",
     "retention_run",
     "session_retention_run",
@@ -235,12 +239,15 @@ def append_audit(
     has_positive_erasure = (
         metadata is not None and metadata.positive_evidence_erasure_sha256 is not None
     )
-    if positive_erasure != has_positive_erasure or positive_erasure != (
-        resource_type == POSITIVE_ERASURE_RESOURCE
+    positive_chunk = action == POSITIVE_CHUNK_ACTION
+    if (
+        (positive_erasure or positive_chunk) != has_positive_erasure
+        or positive_erasure != (resource_type == POSITIVE_ERASURE_RESOURCE)
+        or positive_chunk != (resource_type == POSITIVE_CHUNK_RESOURCE)
     ):
-        raise ValueError("Positive evidence erasure authority, resource and metadata must agree")
-    if (erasure or positive_approval or positive_erasure) and (
-        actor.actor_type != "user"
+        raise ValueError("Positive evidence erasure action, resource and metadata must agree")
+    if (erasure or positive_approval or positive_erasure or positive_chunk) and (
+        actor.actor_type != ("system" if positive_chunk else "user")
         or metadata is None
         or metadata.outcome != "success"
         or metadata.reason_code != "retention_approved"

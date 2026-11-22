@@ -15868,6 +15868,7 @@ const schema47 = {
                 "retention.investigation_content_erased",
                 "retention.positive_evidence_approved",
                 "retention.positive_evidence_erasure_authorized",
+                "retention.positive_erasure_chunk",
               ],
               type: "string",
             },
@@ -15906,6 +15907,7 @@ const schema47 = {
                 "investigation_retirement",
                 "positive_evidence_expiry",
                 "positive_evidence_erasure",
+                "positive_erasure_chunk",
                 "retention_policy",
                 "retention_run",
                 "session_retention_run",
@@ -16253,7 +16255,8 @@ function validate102(
                         data3 === "retention.investigation_content_erased" ||
                         data3 === "retention.positive_evidence_approved" ||
                         data3 ===
-                          "retention.positive_evidence_erasure_authorized"
+                          "retention.positive_evidence_erasure_authorized" ||
+                        data3 === "retention.positive_erasure_chunk"
                       )) {
                         const err7 = {
                           instancePath: instancePath + "/query/action",
@@ -16373,6 +16376,7 @@ function validate102(
                           data4 === "investigation_retirement" ||
                           data4 === "positive_evidence_expiry" ||
                           data4 === "positive_evidence_erasure" ||
+                          data4 === "positive_erasure_chunk" ||
                           data4 === "retention_policy" ||
                           data4 === "retention_run" ||
                           data4 === "session_retention_run" ||
@@ -16768,6 +16772,7 @@ const schema50 = {
         "retention.investigation_content_erased",
         "retention.positive_evidence_approved",
         "retention.positive_evidence_erasure_authorized",
+        "retention.positive_erasure_chunk",
       ],
       title: "Action",
       type: "string",
@@ -16845,6 +16850,7 @@ const schema50 = {
         "investigation_retirement",
         "positive_evidence_expiry",
         "positive_evidence_erasure",
+        "positive_erasure_chunk",
         "retention_policy",
         "retention_run",
         "session_retention_run",
@@ -19062,7 +19068,8 @@ function validate105(
               data0 === "retention.heartbeat_diagnostics_erased" ||
               data0 === "retention.investigation_content_erased" ||
               data0 === "retention.positive_evidence_approved" ||
-              data0 === "retention.positive_evidence_erasure_authorized"
+              data0 === "retention.positive_evidence_erasure_authorized" ||
+              data0 === "retention.positive_erasure_chunk"
             )) {
               validate105.errors = [
                 {
@@ -19699,6 +19706,7 @@ function validate105(
                                     data11 === "investigation_retirement" ||
                                     data11 === "positive_evidence_expiry" ||
                                     data11 === "positive_evidence_erasure" ||
+                                    data11 === "positive_erasure_chunk" ||
                                     data11 === "retention_policy" ||
                                     data11 === "retention_run" ||
                                     data11 === "session_retention_run" ||
@@ -20480,7 +20488,8 @@ function validate122(
               data0 === "retention.heartbeat_diagnostics_erased" ||
               data0 === "retention.investigation_content_erased" ||
               data0 === "retention.positive_evidence_approved" ||
-              data0 === "retention.positive_evidence_erasure_authorized"
+              data0 === "retention.positive_evidence_erasure_authorized" ||
+              data0 === "retention.positive_erasure_chunk"
             )) {
               validate122.errors = [
                 {
@@ -21117,6 +21126,7 @@ function validate122(
                                     data11 === "investigation_retirement" ||
                                     data11 === "positive_evidence_expiry" ||
                                     data11 === "positive_evidence_erasure" ||
+                                    data11 === "positive_erasure_chunk" ||
                                     data11 === "retention_policy" ||
                                     data11 === "retention_run" ||
                                     data11 === "session_retention_run" ||

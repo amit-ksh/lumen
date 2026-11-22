@@ -265,3 +265,28 @@ for (const [action, resource, metadata] of [
     );
   });
 }
+
+test("evidence removal progress requires its scoped system audit proof", () => {
+  const row = record({
+    action: "retention.positive_erasure_chunk",
+    resource_type: "positive_erasure_chunk",
+    actor_type: "system",
+    actor_id: null,
+    metadata: {
+      outcome: "success",
+      fields_changed: [],
+      reason_code: "retention_approved",
+      positive_evidence_erasure_sha256: "d".repeat(64),
+    },
+  });
+  assert.equal(checkedAuditRecord(row, id), row);
+  invalid(() =>
+    checkedAuditRecord({ ...row, actor_type: "user", actor_id: id }, id),
+  );
+  invalid(() =>
+    checkedAuditRecord({ ...row, resource_type: "retention_run" }, id),
+  );
+  invalid(() =>
+    checkedAuditRecord({ ...row, metadata: record().metadata }, id),
+  );
+});

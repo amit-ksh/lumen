@@ -1796,7 +1796,8 @@ export interface components {
         | "retention.heartbeat_diagnostics_erased"
         | "retention.investigation_content_erased"
         | "retention.positive_evidence_approved"
-        | "retention.positive_evidence_erasure_authorized";
+        | "retention.positive_evidence_erasure_authorized"
+        | "retention.positive_erasure_chunk";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1872,6 +1873,7 @@ export interface components {
         | "investigation_retirement"
         | "positive_evidence_expiry"
         | "positive_evidence_erasure"
+        | "positive_erasure_chunk"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -6825,6 +6827,7 @@ export interface operations {
               | "retention.investigation_content_erased"
               | "retention.positive_evidence_approved"
               | "retention.positive_evidence_erasure_authorized"
+              | "retention.positive_erasure_chunk"
             )
           | null;
         resource_type?:
@@ -6856,6 +6859,7 @@ export interface operations {
               | "investigation_retirement"
               | "positive_evidence_expiry"
               | "positive_evidence_erasure"
+              | "positive_erasure_chunk"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"

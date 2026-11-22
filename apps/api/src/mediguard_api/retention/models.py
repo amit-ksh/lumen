@@ -5,6 +5,7 @@ from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -320,6 +321,47 @@ class PositiveEvidenceErasure(Base):
     plan_sha256: Mapped[str] = mapped_column(String(64))
     retained_sha256: Mapped[str] = mapped_column(String(64))
     phase_manifest: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
+
+
+class PositiveErasureChunk(Base):
+    __tablename__ = "positive_erasure_chunks"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "erasure_id"],
+            ["positive_evidence_erasure_runs.tenant_id", "positive_evidence_erasure_runs.id"],
+            name="fk_positive_chunk_authorization",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "audit_id"],
+            ["audit_events.tenant_id", "audit_events.id"],
+            name="fk_positive_chunk_audit",
+            ondelete="RESTRICT",
+        ),
+        UniqueConstraint("tenant_id", "audit_id", name="uq_positive_chunk_audit"),
+        CheckConstraint(
+            "step > 0 AND phase BETWEEN 0 AND 11 AND removed_rows BETWEEN 0 AND 500 "
+            "AND prefix_rows >= removed_rows",
+            name="progress_shape",
+        ),
+        CheckConstraint("prefix_sha256 ~ '^[0-9a-f]{64}$'", name="prefix_digest"),
+        CheckConstraint(
+            "(step = 1) = (initial_seal IS NOT NULL) "
+            "AND (initial_seal IS NULL OR (jsonb_typeof(initial_seal) = 'object' "
+            "AND octet_length(initial_seal::text) <= 2097152))",
+            name="initial_seal",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    erasure_id: Mapped[UUID] = mapped_column(primary_key=True)
+    step: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    phase: Mapped[int] = mapped_column(Integer)
+    removed_rows: Mapped[int] = mapped_column(Integer)
+    prefix_rows: Mapped[int] = mapped_column(BigInteger)
+    prefix_sha256: Mapped[str] = mapped_column(String(64))
+    finished_phase: Mapped[bool] = mapped_column(Boolean)
+    initial_seal: Mapped[dict[str, object] | None] = mapped_column(JSONB(none_as_null=True))
+    audit_id: Mapped[UUID]
 
 
 class RetentionRun(LeaseFields, Base):

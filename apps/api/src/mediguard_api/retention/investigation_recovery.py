@@ -529,6 +529,7 @@ def _case(
     approval: AuditEvent,
     *,
     bind_failure_history: bool,
+    verified_detector: str | None,
 ) -> tuple[str, str | None]:
     models: dict[str, type[HumanIncident]] = {
         "manual": ManualIncident,
@@ -571,7 +572,13 @@ def _case(
         raise RecoveryBlocked("investigation_retirement_eligibility_mismatch")
     history = _history(session, marker, approval, _state(state(item)))
     if isinstance(item, NetworkIncident):
+        if verified_detector is not None:
+            if item.evidence_expiry_id is None:
+                raise RecoveryBlocked(DETECTOR)
+            return history, verified_detector
         return history, _network(session, item, bind_failure_history=bind_failure_history)
+    if verified_detector is not None:
+        raise RecoveryBlocked(DETECTOR)
     if isinstance(item, SensorGapIncident):
         return history, _sensor(session, item)
     if (
@@ -637,6 +644,7 @@ def retirement_binding(
     audit: AuditEvent | None,
     *,
     bind_failure_history: bool = True,
+    verified_detector: str | None = None,
 ) -> tuple[object, ...]:
     try:
         RetirementReceipt.model_validate(marker)
@@ -644,7 +652,13 @@ def retirement_binding(
             raise RecoveryBlocked(AUDIT)
     except ValidationError:
         raise RecoveryBlocked(AUDIT) from None
-    history, detector = _case(session, marker, audit, bind_failure_history=bind_failure_history)
+    history, detector = _case(
+        session,
+        marker,
+        audit,
+        bind_failure_history=bind_failure_history,
+        verified_detector=verified_detector,
+    )
     return (
         marker.operation_id,
         binding_digest(marker),

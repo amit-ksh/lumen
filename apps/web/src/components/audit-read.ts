@@ -51,6 +51,7 @@ export function checkedAuditRecord(
     row.action === "retention.positive_evidence_approved";
   const positiveErasure =
     row.action === "retention.positive_evidence_erasure_authorized";
+  const positiveChunk = row.action === "retention.positive_erasure_chunk";
   if (
     row.tenant_id !== tenant ||
     (id !== undefined && row.id !== id) ||
@@ -64,12 +65,15 @@ export function checkedAuditRecord(
       (row.resource_type === "investigation_retirement") ||
     positiveApproval !== "positive_evidence_approval_sha256" in row.metadata ||
     positiveApproval !== (row.resource_type === "positive_evidence_expiry") ||
-    positiveErasure !== "positive_evidence_erasure_sha256" in row.metadata ||
+    (positiveErasure || positiveChunk) !==
+      "positive_evidence_erasure_sha256" in row.metadata ||
+    positiveChunk !== (row.resource_type === "positive_erasure_chunk") ||
     positiveErasure !== (row.resource_type === "positive_evidence_erasure") ||
     ((row.action === "retention.investigation_content_erased" ||
       positiveApproval ||
-      positiveErasure) &&
-      (row.actor_type !== "user" ||
+      positiveErasure ||
+      positiveChunk) &&
+      (row.actor_type !== (positiveChunk ? "system" : "user") ||
         row.metadata.outcome !== "success" ||
         row.metadata.reason_code !== "retention_approved" ||
         row.metadata.fields_changed.length > 0))

@@ -13,6 +13,8 @@ from sqlalchemy.sql.elements import ColumnElement
 
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import (
+    POSITIVE_CHUNK_ACTION,
+    POSITIVE_CHUNK_RESOURCE,
     POSITIVE_ERASURE_ACTION,
     POSITIVE_ERASURE_RESOURCE,
     AuditActor,
@@ -28,7 +30,11 @@ from mediguard_api.detection.models import AlertMatch
 from mediguard_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
 from mediguard_api.errors import ApiError
 from mediguard_api.retention.eligibility import server_time
-from mediguard_api.retention.models import PositiveEvidenceErasure, PositiveEvidenceExpiry
+from mediguard_api.retention.models import (
+    PositiveErasureChunk,
+    PositiveEvidenceErasure,
+    PositiveEvidenceExpiry,
+)
 from mediguard_api.retention.positive_expiry import (
     VerifiedPositiveExpiry,
     approval_audit,
@@ -101,16 +107,24 @@ def targets(scope: VerifiedPositiveExpiry) -> tuple[tuple[Table, ColumnElement[b
     return tuple(selected)
 
 
+def phase_seed(table: Table) -> bytes:
+    return sha256(b"positive-evidence-erasure-phase-v1\0" + table.name.encode("ascii")).digest()
+
+
+def phase_hash(digest: bytes, row: tuple[object, ...]) -> bytes:
+    return sha256(digest + canonical_row(row)).digest()
+
+
 def _commitment(session: Session, table: Table, predicate: ColumnElement[bool]) -> PhaseCommitment:
     # Chain rows so a bounded worker can later prove a removed prefix against the surviving suffix.
-    digest = sha256(b"positive-evidence-erasure-phase-v1\0" + table.name.encode("ascii")).digest()
+    digest = phase_seed(table)
     count = 0
     query = (
         select(table).where(predicate).order_by(*table.primary_key).execution_options(yield_per=100)
     )
     with session.execute(query) as rows:
         for row in rows:
-            digest = sha256(digest + canonical_row(tuple(row))).digest()
+            digest = phase_hash(digest, tuple(row))
             count += 1
     return PhaseCommitment(table=table.name, rows=count, sha256=digest.hex())
 
@@ -185,7 +199,7 @@ def _audit_query(tenant: UUID) -> Select[AuditEvent]:
     )
 
 
-def _audit(session: Session, tenant: UUID, identifier: UUID) -> AuditEvent | None:
+def authorization_audit(session: Session, tenant: UUID, identifier: UUID) -> AuditEvent | None:
     entries = session.scalars(
         _audit_query(tenant).where(AuditEvent.resource_id == identifier).limit(2)
     ).all()
@@ -194,9 +208,9 @@ def _audit(session: Session, tenant: UUID, identifier: UUID) -> AuditEvent | Non
     return entries[0] if entries else None
 
 
-def _verified_receipt(
+def verified_authority(
     session: Session, row: PositiveEvidenceErasure, audit: AuditEvent | None
-) -> ErasureReceipt:
+) -> tuple[ErasureReceipt, PositiveEvidenceExpiry, AuditEvent]:
     try:
         result = ErasureReceipt.model_validate(row)
     except ValidationError:
@@ -217,6 +231,15 @@ def _verified_receipt(
         or audit.details != _metadata(result).model_dump(mode="json", exclude_none=True)
     ):
         raise _unavailable()
+    return result, approval, original_audit
+
+
+def verify_original_plan(
+    session: Session,
+    result: ErasureReceipt,
+    approval: PositiveEvidenceExpiry,
+    original_audit: AuditEvent,
+) -> ErasurePlan:
     plan = _plan(session, approval, original_audit)
     if (
         not compare_digest(result.plan_sha256, plan.sha256)
@@ -224,6 +247,14 @@ def _verified_receipt(
         or result.phase_manifest != plan.phases
     ):
         raise _unavailable()
+    return plan
+
+
+def _verified_receipt(
+    session: Session, row: PositiveEvidenceErasure, audit: AuditEvent | None
+) -> ErasureReceipt:
+    result, approval, original_audit = verified_authority(session, row, audit)
+    verify_original_plan(session, result, approval, original_audit)
     return result
 
 
@@ -247,7 +278,9 @@ def receipt(context: AuthContext, operation_id: UUID) -> ErasureReceipt:
     row = context.session.get(PositiveEvidenceErasure, (tenant, operation_id))
     if row is None:
         raise ApiError(404, "not_found", "Resource not found")
-    return _verified_receipt(context.session, row, _audit(context.session, tenant, operation_id))
+    return _verified_receipt(
+        context.session, row, authorization_audit(context.session, tenant, operation_id)
+    )
 
 
 def authorize(
@@ -256,7 +289,7 @@ def authorize(
     tenant = _guard(context, write=True)
     actor, session = context.identity.user.id, context.session
     prior = session.get(PositiveEvidenceErasure, (tenant, request.operation_id))
-    previous_audit = _audit(session, tenant, request.operation_id)
+    previous_audit = authorization_audit(session, tenant, request.operation_id)
     if prior is not None:
         if (
             prior.expiry_id != expiry_id
@@ -319,6 +352,16 @@ def authorize(
 
 
 def authorization_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
+    stored = select(PositiveErasureChunk.step).where(PositiveErasureChunk.tenant_id == tenant)
+    audited = select(AuditEvent.id).where(
+        AuditEvent.tenant_id == tenant,
+        or_(
+            AuditEvent.action == POSITIVE_CHUNK_ACTION,
+            AuditEvent.resource_type == POSITIVE_CHUNK_RESOURCE,
+        ),
+    )
+    if session.scalar(select(or_(stored.exists(), audited.exists()))):
+        raise RecoveryBlocked("positive_evidence_erasure_progress_record_required")
     entries = session.scalars(_audit_query(tenant).limit(AUDIT_ENTRY_LIMIT + 1)).all()
     rows = session.scalars(
         select(PositiveEvidenceErasure)

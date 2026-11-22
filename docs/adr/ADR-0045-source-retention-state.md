@@ -391,6 +391,16 @@ still-retained row graph. Format 9 remains available when no erasure
 authorization exists. The worker journal and protection across partially or
 fully removed evidence follow. [Checkpoint186](../186-positive-erasure-authorization.md)
 
+Schema 0037 journals a bounded prefix under a verified erasure authorization.
+Before deletion, the transaction verifies the whole surviving phase against the
+authorized count and commitment. It deletes at most 500 exact keys, confirms the
+actual deleted bytes through the returned rows, and records the new prefix and
+system audit in the same savepoint. The first chunk seals the preserved source
+and closed grouping rows and the retired network detector and history bindings.
+A stale worker step cannot delete another chunk. The current recovery path
+refuses progress until it can verify each seal and surviving phase at restore.
+[Checkpoint187](../187-positive-erasure-chunks.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

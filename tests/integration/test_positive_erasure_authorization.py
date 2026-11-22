@@ -9,6 +9,7 @@ import pytest
 from alembic import command
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import POSITIVE_ERASURE_ACTION
+from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.errors import ApiError
 from mediguard_api.retention import positive_erasure, recovery
@@ -16,7 +17,7 @@ from mediguard_api.retention.models import PositiveEvidenceErasure
 from mediguard_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
 from pydantic import ValidationError
 from sqlalchemy import select, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from tests.conftest import migration_config
 from tests.integration.auth_support import signin
@@ -143,6 +144,12 @@ def test_roles_and_competing_authority_share_only_one_scope(approval_scope, sens
         assert denied.value.status == expected
 
     signin(env)
+    with transaction(env.engine) as held:
+        lock_tenant(held, env.scope, write=True)
+        with pytest.raises(OperationalError) as busy, authorized(sensor_env) as context:
+            positive_erasure.authorize(context, expiry.id, requests[0], uuid4())
+        assert busy.value.orig.sqlstate == "55P03"
+
     barrier = Barrier(2, timeout=5)
 
     def record(request):
@@ -152,11 +159,22 @@ def test_roles_and_competing_authority_share_only_one_scope(approval_scope, sens
                 return positive_erasure.authorize(context, expiry.id, request, uuid4())
         except ApiError as error:
             return error.code
+        except OperationalError as error:
+            if getattr(error.orig, "sqlstate", None) != "55P03":
+                raise
+            return "55P03"
 
     with ThreadPoolExecutor(max_workers=2) as workers:
         results = list(workers.map(record, requests))
     (receipt,) = (row for row in results if isinstance(row, positive_erasure.ErasureReceipt))
-    assert results.count("erasure_already_authorized") == 1
+    (rejected,) = (row for row in results if isinstance(row, str))
+    assert rejected in {"erasure_already_authorized", "55P03"}
+    (competing,) = (request for request in requests if request.operation_id != receipt.id)
+    with (
+        authorized(sensor_env) as context,
+        pytest.raises(ApiError, match="^erasure_already_authorized$"),
+    ):
+        positive_erasure.authorize(context, expiry.id, competing, uuid4())
     with transaction(env.engine) as session:
         row = session.get(PositiveEvidenceErasure, (env.scope.tenant_id, receipt.id))
         assert row is not None

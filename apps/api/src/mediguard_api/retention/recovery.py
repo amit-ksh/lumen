@@ -883,8 +883,8 @@ def capture_record(reference: Session) -> RecoveryRecord:
     records: list[TenantRecord] = []
     for tenant in tenants:
         head = _head(reference, tenant)
-        positive_expiry = expiry_evidence(reference, tenant)
         positive_removal = positive_erasure.authorization_evidence(reference, tenant)
+        positive_expiry = expiry_evidence(reference, tenant)
         total_entries += head.last_sequence
         if total_entries > RECORD_AUDIT_LIMIT:
             raise RecoveryBlocked("recovery_record_limit")

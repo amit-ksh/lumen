@@ -65,12 +65,18 @@ def canonical_row(values: tuple[object, ...]) -> bytes:
     )
 
 
-def retained_rows_digest(session: Session, scope: VerifiedPositiveExpiry) -> str:
+def retained_rows_digest(
+    session: Session, scope: VerifiedPositiveExpiry, *, preserved_only: bool = False
+) -> str:
     tenant = scope.receipt.tenant_id
     sources = [source for source, _ in scope.sources]
     alerts = [alert for alert, _ in scope.alerts]
     # Keep the portable record compact and independent of database timezone.
-    digest = sha256(b"positive-evidence-retained-rows-v1\n")
+    digest = sha256(
+        b"positive-evidence-preserved-rows-v1\n"
+        if preserved_only
+        else b"positive-evidence-retained-rows-v1\n"
+    )
     tables = (
         (SourceSession, "id", sources),
         (SourceCompletion, "source_session_id", sources),
@@ -116,7 +122,17 @@ def retained_rows_digest(session: Session, scope: VerifiedPositiveExpiry) -> str
             .where(candidate.c.tenant_id == tenant, event.c.source_session_id.in_(sources)),
         )
     )
+    preserved = {
+        "source_sessions",
+        "source_completions",
+        "source_window_clocks",
+        "network_alerts",
+        "incident_alerts",
+        "network_incidents",
+    }
     for table, statement in statements:
+        if preserved_only and table.name not in preserved:
+            continue
         digest.update(table.name.encode("ascii") + b"\0")
         with session.execute(
             statement.order_by(*table.primary_key).execution_options(yield_per=100)

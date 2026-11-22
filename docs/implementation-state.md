@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint186 - Durable positive-evidence erasure authorization
+## Current checkpoint187 - Audited positive-evidence erasure chunks
+
+[Checkpoint187](187-positive-erasure-chunks.md) adds a transactional internal executor under schema 0037. Each bounded deletion carries a typed system audit and a durable prefix commitment. The first chunk seals the closed graph and retired case evidence. Continue MG-066 with direct and portable recovery of the journal and surviving suffixes before scheduling the worker or exposing execution in Settings.
+
+## Prior checkpoint186 - Durable positive-evidence erasure authorization
 
 [Checkpoint186](186-positive-erasure-authorization.md) binds a separate, explicitly confirmed removal decision to the verified plan under schema 0036. PostgreSQL records one authorization per expiry with its audited scope, original retained digest and 12 phase commitments. Direct and portable format 10 recovery distinguish the authorized retained state and reject missing or changed approval history. Continue MG-066 with the transactional worker journal and exact recovery at partial and completed deletion.
 

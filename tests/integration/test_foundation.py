@@ -81,6 +81,7 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "positive_evidence_expiry_cases",
             "positive_evidence_expiry_sources",
             "positive_evidence_erasure_runs",
+            "positive_erasure_chunks",
             "saved_filters",
             "saved_filter_retention_policies",
             "saved_filter_retention_runs",

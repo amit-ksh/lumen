@@ -763,7 +763,8 @@
               "retention.heartbeat_diagnostics_erased",
               "retention.investigation_content_erased",
               "retention.positive_evidence_approved",
-              "retention.positive_evidence_erasure_authorized"
+              "retention.positive_evidence_erasure_authorized",
+              "retention.positive_erasure_chunk"
             ],
             "title": "Action",
             "type": "string"
@@ -876,6 +877,7 @@
               "investigation_retirement",
               "positive_evidence_expiry",
               "positive_evidence_erasure",
+              "positive_erasure_chunk",
               "retention_policy",
               "retention_run",
               "session_retention_run",
@@ -12030,7 +12032,8 @@
                     "retention.heartbeat_diagnostics_erased",
                     "retention.investigation_content_erased",
                     "retention.positive_evidence_approved",
-                    "retention.positive_evidence_erasure_authorized"
+                    "retention.positive_evidence_erasure_authorized",
+                    "retention.positive_erasure_chunk"
                   ],
                   "type": "string"
                 },
@@ -12076,6 +12079,7 @@
                     "investigation_retirement",
                     "positive_evidence_expiry",
                     "positive_evidence_erasure",
+                    "positive_erasure_chunk",
                     "retention_policy",
                     "retention_run",
                     "session_retention_run",
