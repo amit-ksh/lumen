@@ -314,6 +314,14 @@ and refuses recorded setting history, including an approval recorded only in
 audit. A period alone leaves the positive-evidence graph protected.
 [Checkpoint177](../177-positive-evidence-retention-period.md)
 
+Positive evidence timing requires complete original source work, no attached
+manual investigation or hold, and verified retirement of every automatic group
+member. The administrator review verifies the relevant retirement proofs and
+original detector history under the existing read lock. Its UTC age basis
+includes subsequent retained source and detector activity. Reaching the period
+gives timing evidence for future approval. Existing positive-source pins remain
+in force. [Checkpoint178](../178-positive-evidence-retention-timing.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

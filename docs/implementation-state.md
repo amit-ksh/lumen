@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint177 - Positive evidence retention period
+## Current checkpoint178 - Verified positive evidence timing
+
+[Checkpoint178](178-positive-evidence-retention-timing.md) applies the configured period only after checking original source work, group dependencies, retirement proofs and audit. All 103 required PostgreSQL regressions, 356 client tests, four connected desktop/mobile journeys, production builds and static checks passed. The review grants no deletion authority. Next under MG-066 is exact, versioned component approval with durable source and grouping fences, followed by verified bounded erasure and recovery. The shared demo is on the approved schema 0030.
+
+## Prior checkpoint177 - Positive evidence retention period
 
 [Checkpoint177](177-positive-evidence-retention-period.md) adds the independent, default-disabled positive-evidence period to schema 0033 and the existing administrator policy and Settings approval flow. The period does not queue work, fence a source or change its evidence pins. Prior fields carry forward, and downgrade refuses recorded history or matching approval audits.
 

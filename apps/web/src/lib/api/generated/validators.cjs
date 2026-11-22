@@ -96907,6 +96907,7 @@ const schema283 = {
       type: "string",
     },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
+    timing: { $ref: "urn:mediguard:api#/$defs/PositiveEvidenceTiming" },
     unfinalized_source_count: {
       maximum: 10000,
       minimum: 0,
@@ -96931,9 +96932,518 @@ const schema283 = {
     "held_network_count",
     "held_manual_count",
     "unfinalized_source_count",
+    "timing",
   ],
   title: "PositiveEvidenceReview",
   type: "object",
+};
+const schema284 = {
+  additionalProperties: false,
+  properties: {
+    age_basis_at: {
+      anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
+      title: "Age Basis At",
+    },
+    eligible_at: {
+      anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
+      title: "Eligible At",
+    },
+    policy_version: {
+      maximum: 2147483647,
+      minimum: 0,
+      title: "Policy Version",
+      type: "integer",
+    },
+    retention_days: {
+      anyOf: [{ maximum: 3650, minimum: 1, type: "integer" }, { type: "null" }],
+      title: "Retention Days",
+    },
+    status: {
+      enum: [
+        "no_positive_evidence",
+        "policy_disabled",
+        "held",
+        "investigation_pending",
+        "source_work_incomplete",
+        "age_not_reached",
+        "age_reached",
+      ],
+      title: "Status",
+      type: "string",
+    },
+  },
+  required: [
+    "status",
+    "policy_version",
+    "retention_days",
+    "age_basis_at",
+    "eligible_at",
+  ],
+  title: "PositiveEvidenceTiming",
+  type: "object",
+};
+
+function validate507(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate507.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.status === undefined && (missing0 = "status")) ||
+        (data.policy_version === undefined && (missing0 = "policy_version")) ||
+        (data.retention_days === undefined && (missing0 = "retention_days")) ||
+        (data.age_basis_at === undefined && (missing0 = "age_basis_at")) ||
+        (data.eligible_at === undefined && (missing0 = "eligible_at"))
+      ) {
+        validate507.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(
+            key0 === "age_basis_at" ||
+            key0 === "eligible_at" ||
+            key0 === "policy_version" ||
+            key0 === "retention_days" ||
+            key0 === "status"
+          )) {
+            validate507.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.age_basis_at !== undefined) {
+            let data0 = data.age_basis_at;
+            const _errs2 = errors;
+            const _errs3 = errors;
+            let valid1 = false;
+            const _errs4 = errors;
+            if (errors === _errs4) {
+              if (errors === _errs4) {
+                if (typeof data0 === "string") {
+                  if (!formats4.validate(data0)) {
+                    const err0 = {
+                      instancePath: instancePath + "/age_basis_at",
+                      schemaPath: "#/properties/age_basis_at/anyOf/0/format",
+                      keyword: "format",
+                      params: { format: "date-time" },
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err0];
+                    } else {
+                      vErrors.push(err0);
+                    }
+                    errors++;
+                  }
+                } else {
+                  const err1 = {
+                    instancePath: instancePath + "/age_basis_at",
+                    schemaPath: "#/properties/age_basis_at/anyOf/0/type",
+                    keyword: "type",
+                    params: { type: "string" },
+                  };
+                  if (vErrors === null) {
+                    vErrors = [err1];
+                  } else {
+                    vErrors.push(err1);
+                  }
+                  errors++;
+                }
+              }
+            }
+            var _valid0 = _errs4 === errors;
+            valid1 = valid1 || _valid0;
+            const _errs6 = errors;
+            if (data0 !== null) {
+              const err2 = {
+                instancePath: instancePath + "/age_basis_at",
+                schemaPath: "#/properties/age_basis_at/anyOf/1/type",
+                keyword: "type",
+                params: { type: "null" },
+              };
+              if (vErrors === null) {
+                vErrors = [err2];
+              } else {
+                vErrors.push(err2);
+              }
+              errors++;
+            }
+            var _valid0 = _errs6 === errors;
+            valid1 = valid1 || _valid0;
+            if (!valid1) {
+              const err3 = {
+                instancePath: instancePath + "/age_basis_at",
+                schemaPath: "#/properties/age_basis_at/anyOf",
+                keyword: "anyOf",
+                params: {},
+              };
+              if (vErrors === null) {
+                vErrors = [err3];
+              } else {
+                vErrors.push(err3);
+              }
+              errors++;
+              validate507.errors = vErrors;
+              return false;
+            } else {
+              errors = _errs3;
+              if (vErrors !== null) {
+                if (_errs3) {
+                  vErrors.length = _errs3;
+                } else {
+                  vErrors = null;
+                }
+              }
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.eligible_at !== undefined) {
+              let data1 = data.eligible_at;
+              const _errs8 = errors;
+              const _errs9 = errors;
+              let valid2 = false;
+              const _errs10 = errors;
+              if (errors === _errs10) {
+                if (errors === _errs10) {
+                  if (typeof data1 === "string") {
+                    if (!formats4.validate(data1)) {
+                      const err4 = {
+                        instancePath: instancePath + "/eligible_at",
+                        schemaPath: "#/properties/eligible_at/anyOf/0/format",
+                        keyword: "format",
+                        params: { format: "date-time" },
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err4];
+                      } else {
+                        vErrors.push(err4);
+                      }
+                      errors++;
+                    }
+                  } else {
+                    const err5 = {
+                      instancePath: instancePath + "/eligible_at",
+                      schemaPath: "#/properties/eligible_at/anyOf/0/type",
+                      keyword: "type",
+                      params: { type: "string" },
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err5];
+                    } else {
+                      vErrors.push(err5);
+                    }
+                    errors++;
+                  }
+                }
+              }
+              var _valid1 = _errs10 === errors;
+              valid2 = valid2 || _valid1;
+              const _errs12 = errors;
+              if (data1 !== null) {
+                const err6 = {
+                  instancePath: instancePath + "/eligible_at",
+                  schemaPath: "#/properties/eligible_at/anyOf/1/type",
+                  keyword: "type",
+                  params: { type: "null" },
+                };
+                if (vErrors === null) {
+                  vErrors = [err6];
+                } else {
+                  vErrors.push(err6);
+                }
+                errors++;
+              }
+              var _valid1 = _errs12 === errors;
+              valid2 = valid2 || _valid1;
+              if (!valid2) {
+                const err7 = {
+                  instancePath: instancePath + "/eligible_at",
+                  schemaPath: "#/properties/eligible_at/anyOf",
+                  keyword: "anyOf",
+                  params: {},
+                };
+                if (vErrors === null) {
+                  vErrors = [err7];
+                } else {
+                  vErrors.push(err7);
+                }
+                errors++;
+                validate507.errors = vErrors;
+                return false;
+              } else {
+                errors = _errs9;
+                if (vErrors !== null) {
+                  if (_errs9) {
+                    vErrors.length = _errs9;
+                  } else {
+                    vErrors = null;
+                  }
+                }
+              }
+              var valid0 = _errs8 === errors;
+            } else {
+              var valid0 = true;
+            }
+            if (valid0) {
+              if (data.policy_version !== undefined) {
+                let data2 = data.policy_version;
+                const _errs14 = errors;
+                if (!(
+                  typeof data2 == "number" &&
+                  !(data2 % 1) &&
+                  !isNaN(data2) &&
+                  isFinite(data2)
+                )) {
+                  validate507.errors = [
+                    {
+                      instancePath: instancePath + "/policy_version",
+                      schemaPath: "#/properties/policy_version/type",
+                      keyword: "type",
+                      params: { type: "integer" },
+                    },
+                  ];
+                  return false;
+                }
+                if (errors === _errs14) {
+                  if (typeof data2 == "number" && isFinite(data2)) {
+                    if (data2 > 2147483647 || isNaN(data2)) {
+                      validate507.errors = [
+                        {
+                          instancePath: instancePath + "/policy_version",
+                          schemaPath: "#/properties/policy_version/maximum",
+                          keyword: "maximum",
+                          params: { comparison: "<=", limit: 2147483647 },
+                        },
+                      ];
+                      return false;
+                    } else {
+                      if (data2 < 0 || isNaN(data2)) {
+                        validate507.errors = [
+                          {
+                            instancePath: instancePath + "/policy_version",
+                            schemaPath: "#/properties/policy_version/minimum",
+                            keyword: "minimum",
+                            params: { comparison: ">=", limit: 0 },
+                          },
+                        ];
+                        return false;
+                      }
+                    }
+                  }
+                }
+                var valid0 = _errs14 === errors;
+              } else {
+                var valid0 = true;
+              }
+              if (valid0) {
+                if (data.retention_days !== undefined) {
+                  let data3 = data.retention_days;
+                  const _errs16 = errors;
+                  const _errs17 = errors;
+                  let valid3 = false;
+                  const _errs18 = errors;
+                  if (!(
+                    typeof data3 == "number" &&
+                    !(data3 % 1) &&
+                    !isNaN(data3) &&
+                    isFinite(data3)
+                  )) {
+                    const err8 = {
+                      instancePath: instancePath + "/retention_days",
+                      schemaPath: "#/properties/retention_days/anyOf/0/type",
+                      keyword: "type",
+                      params: { type: "integer" },
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err8];
+                    } else {
+                      vErrors.push(err8);
+                    }
+                    errors++;
+                  }
+                  if (errors === _errs18) {
+                    if (typeof data3 == "number" && isFinite(data3)) {
+                      if (data3 > 3650 || isNaN(data3)) {
+                        const err9 = {
+                          instancePath: instancePath + "/retention_days",
+                          schemaPath:
+                            "#/properties/retention_days/anyOf/0/maximum",
+                          keyword: "maximum",
+                          params: { comparison: "<=", limit: 3650 },
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err9];
+                        } else {
+                          vErrors.push(err9);
+                        }
+                        errors++;
+                      } else {
+                        if (data3 < 1 || isNaN(data3)) {
+                          const err10 = {
+                            instancePath: instancePath + "/retention_days",
+                            schemaPath:
+                              "#/properties/retention_days/anyOf/0/minimum",
+                            keyword: "minimum",
+                            params: { comparison: ">=", limit: 1 },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err10];
+                          } else {
+                            vErrors.push(err10);
+                          }
+                          errors++;
+                        }
+                      }
+                    }
+                  }
+                  var _valid2 = _errs18 === errors;
+                  valid3 = valid3 || _valid2;
+                  const _errs20 = errors;
+                  if (data3 !== null) {
+                    const err11 = {
+                      instancePath: instancePath + "/retention_days",
+                      schemaPath: "#/properties/retention_days/anyOf/1/type",
+                      keyword: "type",
+                      params: { type: "null" },
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err11];
+                    } else {
+                      vErrors.push(err11);
+                    }
+                    errors++;
+                  }
+                  var _valid2 = _errs20 === errors;
+                  valid3 = valid3 || _valid2;
+                  if (!valid3) {
+                    const err12 = {
+                      instancePath: instancePath + "/retention_days",
+                      schemaPath: "#/properties/retention_days/anyOf",
+                      keyword: "anyOf",
+                      params: {},
+                    };
+                    if (vErrors === null) {
+                      vErrors = [err12];
+                    } else {
+                      vErrors.push(err12);
+                    }
+                    errors++;
+                    validate507.errors = vErrors;
+                    return false;
+                  } else {
+                    errors = _errs17;
+                    if (vErrors !== null) {
+                      if (_errs17) {
+                        vErrors.length = _errs17;
+                      } else {
+                        vErrors = null;
+                      }
+                    }
+                  }
+                  var valid0 = _errs16 === errors;
+                } else {
+                  var valid0 = true;
+                }
+                if (valid0) {
+                  if (data.status !== undefined) {
+                    let data4 = data.status;
+                    const _errs22 = errors;
+                    if (typeof data4 !== "string") {
+                      validate507.errors = [
+                        {
+                          instancePath: instancePath + "/status",
+                          schemaPath: "#/properties/status/type",
+                          keyword: "type",
+                          params: { type: "string" },
+                        },
+                      ];
+                      return false;
+                    }
+                    if (!(
+                      data4 === "no_positive_evidence" ||
+                      data4 === "policy_disabled" ||
+                      data4 === "held" ||
+                      data4 === "investigation_pending" ||
+                      data4 === "source_work_incomplete" ||
+                      data4 === "age_not_reached" ||
+                      data4 === "age_reached"
+                    )) {
+                      validate507.errors = [
+                        {
+                          instancePath: instancePath + "/status",
+                          schemaPath: "#/properties/status/enum",
+                          keyword: "enum",
+                          params: {
+                            allowedValues: schema284.properties.status.enum,
+                          },
+                        },
+                      ];
+                      return false;
+                    }
+                    var valid0 = _errs22 === errors;
+                  } else {
+                    var valid0 = true;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate507.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate507.errors = vErrors;
+  return errors === 0;
+}
+validate507.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
 };
 
 function validate506(
@@ -96975,7 +97485,8 @@ function validate506(
         (data.held_manual_count === undefined &&
           (missing0 = "held_manual_count")) ||
         (data.unfinalized_source_count === undefined &&
-          (missing0 = "unfinalized_source_count"))
+          (missing0 = "unfinalized_source_count")) ||
+        (data.timing === undefined && (missing0 = "timing"))
       ) {
         validate506.errors = [
           {
@@ -97397,71 +97908,31 @@ function validate506(
                           var valid0 = true;
                         }
                         if (valid0) {
-                          if (data.unfinalized_source_count !== undefined) {
-                            let data8 = data.unfinalized_source_count;
+                          if (data.timing !== undefined) {
                             const _errs18 = errors;
-                            if (!(
-                              typeof data8 == "number" &&
-                              !(data8 % 1) &&
-                              !isNaN(data8) &&
-                              isFinite(data8)
-                            )) {
-                              validate506.errors = [
-                                {
-                                  instancePath:
-                                    instancePath + "/unfinalized_source_count",
-                                  schemaPath:
-                                    "#/properties/unfinalized_source_count/type",
-                                  keyword: "type",
-                                  params: { type: "integer" },
-                                },
-                              ];
-                              return false;
-                            }
-                            if (errors === _errs18) {
-                              if (typeof data8 == "number" && isFinite(data8)) {
-                                if (data8 > 10000 || isNaN(data8)) {
-                                  validate506.errors = [
-                                    {
-                                      instancePath:
-                                        instancePath +
-                                        "/unfinalized_source_count",
-                                      schemaPath:
-                                        "#/properties/unfinalized_source_count/maximum",
-                                      keyword: "maximum",
-                                      params: {
-                                        comparison: "<=",
-                                        limit: 10000,
-                                      },
-                                    },
-                                  ];
-                                  return false;
-                                } else {
-                                  if (data8 < 0 || isNaN(data8)) {
-                                    validate506.errors = [
-                                      {
-                                        instancePath:
-                                          instancePath +
-                                          "/unfinalized_source_count",
-                                        schemaPath:
-                                          "#/properties/unfinalized_source_count/minimum",
-                                        keyword: "minimum",
-                                        params: { comparison: ">=", limit: 0 },
-                                      },
-                                    ];
-                                    return false;
-                                  }
-                                }
-                              }
+                            if (
+                              !validate507(data.timing, {
+                                instancePath: instancePath + "/timing",
+                                parentData: data,
+                                parentDataProperty: "timing",
+                                rootData,
+                                dynamicAnchors,
+                              })
+                            ) {
+                              vErrors =
+                                vErrors === null
+                                  ? validate507.errors
+                                  : vErrors.concat(validate507.errors);
+                              errors = vErrors.length;
                             }
                             var valid0 = _errs18 === errors;
                           } else {
                             var valid0 = true;
                           }
                           if (valid0) {
-                            if (data.unretired_network_count !== undefined) {
-                              let data9 = data.unretired_network_count;
-                              const _errs20 = errors;
+                            if (data.unfinalized_source_count !== undefined) {
+                              let data9 = data.unfinalized_source_count;
+                              const _errs19 = errors;
                               if (!(
                                 typeof data9 == "number" &&
                                 !(data9 % 1) &&
@@ -97471,16 +97942,17 @@ function validate506(
                                 validate506.errors = [
                                   {
                                     instancePath:
-                                      instancePath + "/unretired_network_count",
+                                      instancePath +
+                                      "/unfinalized_source_count",
                                     schemaPath:
-                                      "#/properties/unretired_network_count/type",
+                                      "#/properties/unfinalized_source_count/type",
                                     keyword: "type",
                                     params: { type: "integer" },
                                   },
                                 ];
                                 return false;
                               }
-                              if (errors === _errs20) {
+                              if (errors === _errs19) {
                                 if (
                                   typeof data9 == "number" &&
                                   isFinite(data9)
@@ -97490,9 +97962,9 @@ function validate506(
                                       {
                                         instancePath:
                                           instancePath +
-                                          "/unretired_network_count",
+                                          "/unfinalized_source_count",
                                         schemaPath:
-                                          "#/properties/unretired_network_count/maximum",
+                                          "#/properties/unfinalized_source_count/maximum",
                                         keyword: "maximum",
                                         params: {
                                           comparison: "<=",
@@ -97507,9 +97979,9 @@ function validate506(
                                         {
                                           instancePath:
                                             instancePath +
-                                            "/unretired_network_count",
+                                            "/unfinalized_source_count",
                                           schemaPath:
-                                            "#/properties/unretired_network_count/minimum",
+                                            "#/properties/unfinalized_source_count/minimum",
                                           keyword: "minimum",
                                           params: {
                                             comparison: ">=",
@@ -97522,9 +97994,79 @@ function validate506(
                                   }
                                 }
                               }
-                              var valid0 = _errs20 === errors;
+                              var valid0 = _errs19 === errors;
                             } else {
                               var valid0 = true;
+                            }
+                            if (valid0) {
+                              if (data.unretired_network_count !== undefined) {
+                                let data10 = data.unretired_network_count;
+                                const _errs21 = errors;
+                                if (!(
+                                  typeof data10 == "number" &&
+                                  !(data10 % 1) &&
+                                  !isNaN(data10) &&
+                                  isFinite(data10)
+                                )) {
+                                  validate506.errors = [
+                                    {
+                                      instancePath:
+                                        instancePath +
+                                        "/unretired_network_count",
+                                      schemaPath:
+                                        "#/properties/unretired_network_count/type",
+                                      keyword: "type",
+                                      params: { type: "integer" },
+                                    },
+                                  ];
+                                  return false;
+                                }
+                                if (errors === _errs21) {
+                                  if (
+                                    typeof data10 == "number" &&
+                                    isFinite(data10)
+                                  ) {
+                                    if (data10 > 10000 || isNaN(data10)) {
+                                      validate506.errors = [
+                                        {
+                                          instancePath:
+                                            instancePath +
+                                            "/unretired_network_count",
+                                          schemaPath:
+                                            "#/properties/unretired_network_count/maximum",
+                                          keyword: "maximum",
+                                          params: {
+                                            comparison: "<=",
+                                            limit: 10000,
+                                          },
+                                        },
+                                      ];
+                                      return false;
+                                    } else {
+                                      if (data10 < 0 || isNaN(data10)) {
+                                        validate506.errors = [
+                                          {
+                                            instancePath:
+                                              instancePath +
+                                              "/unretired_network_count",
+                                            schemaPath:
+                                              "#/properties/unretired_network_count/minimum",
+                                            keyword: "minimum",
+                                            params: {
+                                              comparison: ">=",
+                                              limit: 0,
+                                            },
+                                          },
+                                        ];
+                                        return false;
+                                      }
+                                    }
+                                  }
+                                }
+                                var valid0 = _errs21 === errors;
+                              } else {
+                                var valid0 = true;
+                              }
                             }
                           }
                         }
@@ -97603,8 +98145,8 @@ validate505.evaluated = {
 };
 
 exports.request_start_credential_retention_run_api_v1_retention_credential_runs_post =
-  validate508;
-const schema284 = {
+  validate510;
+const schema285 = {
   $id: "urn:mediguard:request:start_credential_retention_run_api_v1_retention_credential_runs_post",
   type: "object",
   additionalProperties: false,
@@ -97613,7 +98155,7 @@ const schema284 = {
   },
   required: ["body"],
 };
-const schema285 = {
+const schema286 = {
   additionalProperties: false,
   properties: {
     operation_id: { format: "uuid", title: "Operation Id", type: "string" },
@@ -97629,7 +98171,7 @@ const schema285 = {
   type: "object",
 };
 
-function validate509(
+function validate511(
   data,
   {
     instancePath = "",
@@ -97641,7 +98183,7 @@ function validate509(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate509.evaluated;
+  const evaluated0 = validate511.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -97655,7 +98197,7 @@ function validate509(
         (data.operation_id === undefined && (missing0 = "operation_id")) ||
         (data.policy_version === undefined && (missing0 = "policy_version"))
       ) {
-        validate509.errors = [
+        validate511.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -97668,7 +98210,7 @@ function validate509(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "operation_id" || key0 === "policy_version")) {
-            validate509.errors = [
+            validate511.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -97688,7 +98230,7 @@ function validate509(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate509.errors = [
+                    validate511.errors = [
                       {
                         instancePath: instancePath + "/operation_id",
                         schemaPath: "#/properties/operation_id/format",
@@ -97699,7 +98241,7 @@ function validate509(
                     return false;
                   }
                 } else {
-                  validate509.errors = [
+                  validate511.errors = [
                     {
                       instancePath: instancePath + "/operation_id",
                       schemaPath: "#/properties/operation_id/type",
@@ -97725,7 +98267,7 @@ function validate509(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate509.errors = [
+                validate511.errors = [
                   {
                     instancePath: instancePath + "/policy_version",
                     schemaPath: "#/properties/policy_version/type",
@@ -97738,7 +98280,7 @@ function validate509(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483647 || isNaN(data1)) {
-                    validate509.errors = [
+                    validate511.errors = [
                       {
                         instancePath: instancePath + "/policy_version",
                         schemaPath: "#/properties/policy_version/maximum",
@@ -97749,7 +98291,7 @@ function validate509(
                     return false;
                   } else {
                     if (data1 < 1 || isNaN(data1)) {
-                      validate509.errors = [
+                      validate511.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/minimum",
@@ -97770,7 +98312,7 @@ function validate509(
         }
       }
     } else {
-      validate509.errors = [
+      validate511.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -97781,16 +98323,16 @@ function validate509(
       return false;
     }
   }
-  validate509.errors = vErrors;
+  validate511.errors = vErrors;
   return errors === 0;
 }
-validate509.evaluated = {
+validate511.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate508(
+function validate510(
   data,
   {
     instancePath = "",
@@ -97803,7 +98345,7 @@ function validate508(
   /*# sourceURL="urn:mediguard:request:start_credential_retention_run_api_v1_retention_credential_runs_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate508.evaluated;
+  const evaluated0 = validate510.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -97814,7 +98356,7 @@ function validate508(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate508.errors = [
+        validate510.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -97827,7 +98369,7 @@ function validate508(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate508.errors = [
+            validate510.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -97842,7 +98384,7 @@ function validate508(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate509(data.body, {
+              !validate511(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -97852,15 +98394,15 @@ function validate508(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate509.errors
-                  : vErrors.concat(validate509.errors);
+                  ? validate511.errors
+                  : vErrors.concat(validate511.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate508.errors = [
+      validate510.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -97871,22 +98413,22 @@ function validate508(
       return false;
     }
   }
-  validate508.errors = vErrors;
+  validate510.errors = vErrors;
   return errors === 0;
 }
-validate508.evaluated = {
+validate510.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_start_credential_retention_run_api_v1_retention_credential_runs_post =
-  validate511;
-const schema286 = {
+  validate513;
+const schema287 = {
   $id: "urn:mediguard:response:start_credential_retention_run_api_v1_retention_credential_runs_post",
   $ref: "urn:mediguard:api#/$defs/CredentialRetentionRunView",
 };
-const schema287 = {
+const schema288 = {
   additionalProperties: false,
   properties: {
     approved_by: { format: "uuid", title: "Approved By", type: "string" },
@@ -97927,7 +98469,7 @@ const schema287 = {
   type: "object",
 };
 
-function validate512(
+function validate514(
   data,
   {
     instancePath = "",
@@ -97939,7 +98481,7 @@ function validate512(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate512.evaluated;
+  const evaluated0 = validate514.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -97959,7 +98501,7 @@ function validate512(
         (data.cutoff_at === undefined && (missing0 = "cutoff_at")) ||
         (data.proofs_erased === undefined && (missing0 = "proofs_erased"))
       ) {
-        validate512.errors = [
+        validate514.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -97981,7 +98523,7 @@ function validate512(
             key0 === "retention_days" ||
             key0 === "tenant_id"
           )) {
-            validate512.errors = [
+            validate514.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -98001,7 +98543,7 @@ function validate512(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate512.errors = [
+                    validate514.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -98012,7 +98554,7 @@ function validate512(
                     return false;
                   }
                 } else {
-                  validate512.errors = [
+                  validate514.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -98036,7 +98578,7 @@ function validate512(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate512.errors = [
+                      validate514.errors = [
                         {
                           instancePath: instancePath + "/cutoff_at",
                           schemaPath: "#/properties/cutoff_at/format",
@@ -98047,7 +98589,7 @@ function validate512(
                       return false;
                     }
                   } else {
-                    validate512.errors = [
+                    validate514.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/type",
@@ -98071,7 +98613,7 @@ function validate512(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats4.validate(data2)) {
-                        validate512.errors = [
+                        validate514.errors = [
                           {
                             instancePath: instancePath + "/executed_at",
                             schemaPath: "#/properties/executed_at/format",
@@ -98082,7 +98624,7 @@ function validate512(
                         return false;
                       }
                     } else {
-                      validate512.errors = [
+                      validate514.errors = [
                         {
                           instancePath: instancePath + "/executed_at",
                           schemaPath: "#/properties/executed_at/type",
@@ -98106,7 +98648,7 @@ function validate512(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate512.errors = [
+                          validate514.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/format",
@@ -98117,7 +98659,7 @@ function validate512(
                           return false;
                         }
                       } else {
-                        validate512.errors = [
+                        validate514.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/type",
@@ -98143,7 +98685,7 @@ function validate512(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate512.errors = [
+                      validate514.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/type",
@@ -98156,7 +98698,7 @@ function validate512(
                     if (errors === _errs10) {
                       if (typeof data4 == "number" && isFinite(data4)) {
                         if (data4 > 2147483647 || isNaN(data4)) {
-                          validate512.errors = [
+                          validate514.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/maximum",
@@ -98167,7 +98709,7 @@ function validate512(
                           return false;
                         } else {
                           if (data4 < 1 || isNaN(data4)) {
-                            validate512.errors = [
+                            validate514.errors = [
                               {
                                 instancePath: instancePath + "/policy_version",
                                 schemaPath:
@@ -98195,7 +98737,7 @@ function validate512(
                         !isNaN(data5) &&
                         isFinite(data5)
                       )) {
-                        validate512.errors = [
+                        validate514.errors = [
                           {
                             instancePath: instancePath + "/proofs_erased",
                             schemaPath: "#/properties/proofs_erased/type",
@@ -98208,7 +98750,7 @@ function validate512(
                       if (errors === _errs12) {
                         if (typeof data5 == "number" && isFinite(data5)) {
                           if (data5 > 100 || isNaN(data5)) {
-                            validate512.errors = [
+                            validate514.errors = [
                               {
                                 instancePath: instancePath + "/proofs_erased",
                                 schemaPath:
@@ -98220,7 +98762,7 @@ function validate512(
                             return false;
                           } else {
                             if (data5 < 0 || isNaN(data5)) {
-                              validate512.errors = [
+                              validate514.errors = [
                                 {
                                   instancePath: instancePath + "/proofs_erased",
                                   schemaPath:
@@ -98248,7 +98790,7 @@ function validate512(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate512.errors = [
+                          validate514.errors = [
                             {
                               instancePath: instancePath + "/retention_days",
                               schemaPath: "#/properties/retention_days/type",
@@ -98261,7 +98803,7 @@ function validate512(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 3650 || isNaN(data6)) {
-                              validate512.errors = [
+                              validate514.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/retention_days",
@@ -98274,7 +98816,7 @@ function validate512(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate512.errors = [
+                                validate514.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/retention_days",
@@ -98301,7 +98843,7 @@ function validate512(
                             if (errors === _errs16) {
                               if (typeof data7 === "string") {
                                 if (!formats0.test(data7)) {
-                                  validate512.errors = [
+                                  validate514.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath:
@@ -98313,7 +98855,7 @@ function validate512(
                                   return false;
                                 }
                               } else {
-                                validate512.errors = [
+                                validate514.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/type",
@@ -98333,223 +98875,6 @@ function validate512(
                     }
                   }
                 }
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate512.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate512.errors = vErrors;
-  return errors === 0;
-}
-validate512.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate511(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:start_credential_retention_run_api_v1_retention_credential_runs_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate511.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate512(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate512.errors
-        : vErrors.concat(validate512.errors);
-    errors = vErrors.length;
-  }
-  validate511.errors = vErrors;
-  return errors === 0;
-}
-validate511.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_credential_retention_run_api_v1_retention_credential_runs__run_id__get =
-  validate514;
-const schema288 = {
-  $id: "urn:mediguard:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    path: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        run_id: { format: "uuid", title: "Run Id", type: "string" },
-      },
-      required: ["run_id"],
-    },
-  },
-  required: ["path"],
-};
-
-function validate514(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate514.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.path === undefined && (missing0 = "path")) {
-        validate514.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "path")) {
-            validate514.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.path !== undefined) {
-            let data0 = data.path;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
-                let missing1;
-                if (data0.run_id === undefined && (missing1 = "run_id")) {
-                  validate514.errors = [
-                    {
-                      instancePath: instancePath + "/path",
-                      schemaPath: "#/properties/path/required",
-                      keyword: "required",
-                      params: { missingProperty: missing1 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  const _errs4 = errors;
-                  for (const key1 in data0) {
-                    if (!(key1 === "run_id")) {
-                      validate514.errors = [
-                        {
-                          instancePath: instancePath + "/path",
-                          schemaPath: "#/properties/path/additionalProperties",
-                          keyword: "additionalProperties",
-                          params: { additionalProperty: key1 },
-                        },
-                      ];
-                      return false;
-                      break;
-                    }
-                  }
-                  if (_errs4 === errors) {
-                    if (data0.run_id !== undefined) {
-                      let data1 = data0.run_id;
-                      const _errs5 = errors;
-                      if (errors === _errs5) {
-                        if (errors === _errs5) {
-                          if (typeof data1 === "string") {
-                            if (!formats0.test(data1)) {
-                              validate514.errors = [
-                                {
-                                  instancePath: instancePath + "/path/run_id",
-                                  schemaPath:
-                                    "#/properties/path/properties/run_id/format",
-                                  keyword: "format",
-                                  params: { format: "uuid" },
-                                },
-                              ];
-                              return false;
-                            }
-                          } else {
-                            validate514.errors = [
-                              {
-                                instancePath: instancePath + "/path/run_id",
-                                schemaPath:
-                                  "#/properties/path/properties/run_id/type",
-                                keyword: "type",
-                                params: { type: "string" },
-                              },
-                            ];
-                            return false;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              } else {
-                validate514.errors = [
-                  {
-                    instancePath: instancePath + "/path",
-                    schemaPath: "#/properties/path/type",
-                    keyword: "type",
-                    params: { type: "object" },
-                  },
-                ];
-                return false;
               }
             }
           }
@@ -98576,11 +98901,67 @@ validate514.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_credential_retention_run_api_v1_retention_credential_runs__run_id__get =
-  validate515;
+function validate513(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:start_credential_retention_run_api_v1_retention_credential_runs_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate513.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate514(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate514.errors
+        : vErrors.concat(validate514.errors);
+    errors = vErrors.length;
+  }
+  validate513.errors = vErrors;
+  return errors === 0;
+}
+validate513.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_credential_retention_run_api_v1_retention_credential_runs__run_id__get =
+  validate516;
 const schema289 = {
-  $id: "urn:mediguard:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/CredentialRetentionRunView",
+  $id: "urn:mediguard:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    path: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        run_id: { format: "uuid", title: "Run Id", type: "string" },
+      },
+      required: ["run_id"],
+    },
+  },
+  required: ["path"],
 };
 
 function validate516(
@@ -98593,9 +98974,170 @@ function validate516(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate516.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.path === undefined && (missing0 = "path")) {
+        validate516.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "path")) {
+            validate516.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.path !== undefined) {
+            let data0 = data.path;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+                let missing1;
+                if (data0.run_id === undefined && (missing1 = "run_id")) {
+                  validate516.errors = [
+                    {
+                      instancePath: instancePath + "/path",
+                      schemaPath: "#/properties/path/required",
+                      keyword: "required",
+                      params: { missingProperty: missing1 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  const _errs4 = errors;
+                  for (const key1 in data0) {
+                    if (!(key1 === "run_id")) {
+                      validate516.errors = [
+                        {
+                          instancePath: instancePath + "/path",
+                          schemaPath: "#/properties/path/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key1 },
+                        },
+                      ];
+                      return false;
+                      break;
+                    }
+                  }
+                  if (_errs4 === errors) {
+                    if (data0.run_id !== undefined) {
+                      let data1 = data0.run_id;
+                      const _errs5 = errors;
+                      if (errors === _errs5) {
+                        if (errors === _errs5) {
+                          if (typeof data1 === "string") {
+                            if (!formats0.test(data1)) {
+                              validate516.errors = [
+                                {
+                                  instancePath: instancePath + "/path/run_id",
+                                  schemaPath:
+                                    "#/properties/path/properties/run_id/format",
+                                  keyword: "format",
+                                  params: { format: "uuid" },
+                                },
+                              ];
+                              return false;
+                            }
+                          } else {
+                            validate516.errors = [
+                              {
+                                instancePath: instancePath + "/path/run_id",
+                                schemaPath:
+                                  "#/properties/path/properties/run_id/type",
+                                keyword: "type",
+                                params: { type: "string" },
+                              },
+                            ];
+                            return false;
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              } else {
+                validate516.errors = [
+                  {
+                    instancePath: instancePath + "/path",
+                    schemaPath: "#/properties/path/type",
+                    keyword: "type",
+                    params: { type: "object" },
+                  },
+                ];
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate516.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate516.errors = vErrors;
+  return errors === 0;
+}
+validate516.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_credential_retention_run_api_v1_retention_credential_runs__run_id__get =
+  validate517;
+const schema290 = {
+  $id: "urn:mediguard:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
+  $ref: "urn:mediguard:api#/$defs/CredentialRetentionRunView",
+};
+
+function validate518(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate518.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -98615,7 +99157,7 @@ function validate516(
         (data.cutoff_at === undefined && (missing0 = "cutoff_at")) ||
         (data.proofs_erased === undefined && (missing0 = "proofs_erased"))
       ) {
-        validate516.errors = [
+        validate518.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -98637,7 +99179,7 @@ function validate516(
             key0 === "retention_days" ||
             key0 === "tenant_id"
           )) {
-            validate516.errors = [
+            validate518.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -98657,7 +99199,7 @@ function validate516(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate516.errors = [
+                    validate518.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -98668,7 +99210,7 @@ function validate516(
                     return false;
                   }
                 } else {
-                  validate516.errors = [
+                  validate518.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -98692,7 +99234,7 @@ function validate516(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate516.errors = [
+                      validate518.errors = [
                         {
                           instancePath: instancePath + "/cutoff_at",
                           schemaPath: "#/properties/cutoff_at/format",
@@ -98703,7 +99245,7 @@ function validate516(
                       return false;
                     }
                   } else {
-                    validate516.errors = [
+                    validate518.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/type",
@@ -98727,7 +99269,7 @@ function validate516(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats4.validate(data2)) {
-                        validate516.errors = [
+                        validate518.errors = [
                           {
                             instancePath: instancePath + "/executed_at",
                             schemaPath: "#/properties/executed_at/format",
@@ -98738,7 +99280,7 @@ function validate516(
                         return false;
                       }
                     } else {
-                      validate516.errors = [
+                      validate518.errors = [
                         {
                           instancePath: instancePath + "/executed_at",
                           schemaPath: "#/properties/executed_at/type",
@@ -98762,7 +99304,7 @@ function validate516(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate516.errors = [
+                          validate518.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/format",
@@ -98773,7 +99315,7 @@ function validate516(
                           return false;
                         }
                       } else {
-                        validate516.errors = [
+                        validate518.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/type",
@@ -98799,7 +99341,7 @@ function validate516(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate516.errors = [
+                      validate518.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/type",
@@ -98812,7 +99354,7 @@ function validate516(
                     if (errors === _errs10) {
                       if (typeof data4 == "number" && isFinite(data4)) {
                         if (data4 > 2147483647 || isNaN(data4)) {
-                          validate516.errors = [
+                          validate518.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/maximum",
@@ -98823,7 +99365,7 @@ function validate516(
                           return false;
                         } else {
                           if (data4 < 1 || isNaN(data4)) {
-                            validate516.errors = [
+                            validate518.errors = [
                               {
                                 instancePath: instancePath + "/policy_version",
                                 schemaPath:
@@ -98851,7 +99393,7 @@ function validate516(
                         !isNaN(data5) &&
                         isFinite(data5)
                       )) {
-                        validate516.errors = [
+                        validate518.errors = [
                           {
                             instancePath: instancePath + "/proofs_erased",
                             schemaPath: "#/properties/proofs_erased/type",
@@ -98864,7 +99406,7 @@ function validate516(
                       if (errors === _errs12) {
                         if (typeof data5 == "number" && isFinite(data5)) {
                           if (data5 > 100 || isNaN(data5)) {
-                            validate516.errors = [
+                            validate518.errors = [
                               {
                                 instancePath: instancePath + "/proofs_erased",
                                 schemaPath:
@@ -98876,7 +99418,7 @@ function validate516(
                             return false;
                           } else {
                             if (data5 < 0 || isNaN(data5)) {
-                              validate516.errors = [
+                              validate518.errors = [
                                 {
                                   instancePath: instancePath + "/proofs_erased",
                                   schemaPath:
@@ -98904,7 +99446,7 @@ function validate516(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate516.errors = [
+                          validate518.errors = [
                             {
                               instancePath: instancePath + "/retention_days",
                               schemaPath: "#/properties/retention_days/type",
@@ -98917,7 +99459,7 @@ function validate516(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 3650 || isNaN(data6)) {
-                              validate516.errors = [
+                              validate518.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/retention_days",
@@ -98930,7 +99472,7 @@ function validate516(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate516.errors = [
+                                validate518.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/retention_days",
@@ -98957,7 +99499,7 @@ function validate516(
                             if (errors === _errs16) {
                               if (typeof data7 === "string") {
                                 if (!formats0.test(data7)) {
-                                  validate516.errors = [
+                                  validate518.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath:
@@ -98969,7 +99511,7 @@ function validate516(
                                   return false;
                                 }
                               } else {
-                                validate516.errors = [
+                                validate518.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/type",
@@ -98995,115 +99537,6 @@ function validate516(
         }
       }
     } else {
-      validate516.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate516.errors = vErrors;
-  return errors === 0;
-}
-validate516.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate515(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate515.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate516(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate516.errors
-        : vErrors.concat(validate516.errors);
-    errors = vErrors.length;
-  }
-  validate515.errors = vErrors;
-  return errors === 0;
-}
-validate515.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_credential_retention_preview_api_v1_retention_credentials_get =
-  validate518;
-const schema291 = {
-  $id: "urn:mediguard:request:credential_retention_preview_api_v1_retention_credentials_get",
-  type: "object",
-  additionalProperties: false,
-  properties: {},
-  required: [],
-};
-
-function validate518(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate518.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      for (const key0 in data) {
-        validate518.errors = [
-          {
-            instancePath,
-            schemaPath: "#/additionalProperties",
-            keyword: "additionalProperties",
-            params: { additionalProperty: key0 },
-          },
-        ];
-        return false;
-        break;
-      }
-    } else {
       validate518.errors = [
         {
           instancePath,
@@ -99124,13 +99557,122 @@ validate518.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_credential_retention_preview_api_v1_retention_credentials_get =
-  validate519;
+function validate517(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate517.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate518(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate518.errors
+        : vErrors.concat(validate518.errors);
+    errors = vErrors.length;
+  }
+  validate517.errors = vErrors;
+  return errors === 0;
+}
+validate517.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_credential_retention_preview_api_v1_retention_credentials_get =
+  validate520;
 const schema292 = {
+  $id: "urn:mediguard:request:credential_retention_preview_api_v1_retention_credentials_get",
+  type: "object",
+  additionalProperties: false,
+  properties: {},
+  required: [],
+};
+
+function validate520(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:request:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate520.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      for (const key0 in data) {
+        validate520.errors = [
+          {
+            instancePath,
+            schemaPath: "#/additionalProperties",
+            keyword: "additionalProperties",
+            params: { additionalProperty: key0 },
+          },
+        ];
+        return false;
+        break;
+      }
+    } else {
+      validate520.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate520.errors = vErrors;
+  return errors === 0;
+}
+validate520.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_credential_retention_preview_api_v1_retention_credentials_get =
+  validate521;
+const schema293 = {
   $id: "urn:mediguard:response:credential_retention_preview_api_v1_retention_credentials_get",
   $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
 };
-const schema293 = {
+const schema294 = {
   additionalProperties: false,
   properties: {
     cutoff_at: {
@@ -99163,7 +99705,7 @@ const schema293 = {
   type: "object",
 };
 
-function validate520(
+function validate522(
   data,
   {
     instancePath = "",
@@ -99175,7 +99717,7 @@ function validate520(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate520.evaluated;
+  const evaluated0 = validate522.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -99193,7 +99735,7 @@ function validate520(
           (missing0 = "eligible_in_next_batch")) ||
         (data.more_eligible === undefined && (missing0 = "more_eligible"))
       ) {
-        validate520.errors = [
+        validate522.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -99212,7 +99754,7 @@ function validate520(
             key0 === "policy_version" ||
             key0 === "tenant_id"
           )) {
-            validate520.errors = [
+            validate522.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -99296,7 +99838,7 @@ function validate520(
                 vErrors.push(err3);
               }
               errors++;
-              validate520.errors = vErrors;
+              validate522.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -99322,7 +99864,7 @@ function validate520(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate520.errors = [
+                validate522.errors = [
                   {
                     instancePath: instancePath + "/eligible_in_next_batch",
                     schemaPath: "#/properties/eligible_in_next_batch/type",
@@ -99335,7 +99877,7 @@ function validate520(
               if (errors === _errs8) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 100 || isNaN(data1)) {
-                    validate520.errors = [
+                    validate522.errors = [
                       {
                         instancePath: instancePath + "/eligible_in_next_batch",
                         schemaPath:
@@ -99347,7 +99889,7 @@ function validate520(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate520.errors = [
+                      validate522.errors = [
                         {
                           instancePath:
                             instancePath + "/eligible_in_next_batch",
@@ -99370,7 +99912,7 @@ function validate520(
               if (data.more_eligible !== undefined) {
                 const _errs10 = errors;
                 if (typeof data.more_eligible !== "boolean") {
-                  validate520.errors = [
+                  validate522.errors = [
                     {
                       instancePath: instancePath + "/more_eligible",
                       schemaPath: "#/properties/more_eligible/type",
@@ -99394,7 +99936,7 @@ function validate520(
                     !isNaN(data3) &&
                     isFinite(data3)
                   )) {
-                    validate520.errors = [
+                    validate522.errors = [
                       {
                         instancePath: instancePath + "/policy_version",
                         schemaPath: "#/properties/policy_version/type",
@@ -99407,7 +99949,7 @@ function validate520(
                   if (errors === _errs12) {
                     if (typeof data3 == "number" && isFinite(data3)) {
                       if (data3 > 2147483647 || isNaN(data3)) {
-                        validate520.errors = [
+                        validate522.errors = [
                           {
                             instancePath: instancePath + "/policy_version",
                             schemaPath: "#/properties/policy_version/maximum",
@@ -99418,7 +99960,7 @@ function validate520(
                         return false;
                       } else {
                         if (data3 < 0 || isNaN(data3)) {
-                          validate520.errors = [
+                          validate522.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/minimum",
@@ -99443,7 +99985,7 @@ function validate520(
                       if (errors === _errs14) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate520.errors = [
+                            validate522.errors = [
                               {
                                 instancePath: instancePath + "/tenant_id",
                                 schemaPath: "#/properties/tenant_id/format",
@@ -99454,7 +99996,7 @@ function validate520(
                             return false;
                           }
                         } else {
-                          validate520.errors = [
+                          validate522.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/type",
@@ -99472,313 +100014,6 @@ function validate520(
                   }
                 }
               }
-            }
-          }
-        }
-      }
-    } else {
-      validate520.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate520.errors = vErrors;
-  return errors === 0;
-}
-validate520.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate519(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate519.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate520(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate520.errors
-        : vErrors.concat(validate520.errors);
-    errors = vErrors.length;
-  }
-  validate519.errors = vErrors;
-  return errors === 0;
-}
-validate519.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post =
-  validate522;
-const schema294 = {
-  $id: "urn:mediguard:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
-  },
-  required: ["body"],
-};
-
-function validate523(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  let vErrors = null;
-  let errors = 0;
-  const evaluated0 = validate523.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        (data.operation_id === undefined && (missing0 = "operation_id")) ||
-        (data.policy_version === undefined && (missing0 = "policy_version"))
-      ) {
-        validate523.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "operation_id" || key0 === "policy_version")) {
-            validate523.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.operation_id !== undefined) {
-            let data0 = data.operation_id;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (errors === _errs2) {
-                if (typeof data0 === "string") {
-                  if (!formats0.test(data0)) {
-                    validate523.errors = [
-                      {
-                        instancePath: instancePath + "/operation_id",
-                        schemaPath: "#/properties/operation_id/format",
-                        keyword: "format",
-                        params: { format: "uuid" },
-                      },
-                    ];
-                    return false;
-                  }
-                } else {
-                  validate523.errors = [
-                    {
-                      instancePath: instancePath + "/operation_id",
-                      schemaPath: "#/properties/operation_id/type",
-                      keyword: "type",
-                      params: { type: "string" },
-                    },
-                  ];
-                  return false;
-                }
-              }
-            }
-            var valid0 = _errs2 === errors;
-          } else {
-            var valid0 = true;
-          }
-          if (valid0) {
-            if (data.policy_version !== undefined) {
-              let data1 = data.policy_version;
-              const _errs4 = errors;
-              if (!(
-                typeof data1 == "number" &&
-                !(data1 % 1) &&
-                !isNaN(data1) &&
-                isFinite(data1)
-              )) {
-                validate523.errors = [
-                  {
-                    instancePath: instancePath + "/policy_version",
-                    schemaPath: "#/properties/policy_version/type",
-                    keyword: "type",
-                    params: { type: "integer" },
-                  },
-                ];
-                return false;
-              }
-              if (errors === _errs4) {
-                if (typeof data1 == "number" && isFinite(data1)) {
-                  if (data1 > 2147483647 || isNaN(data1)) {
-                    validate523.errors = [
-                      {
-                        instancePath: instancePath + "/policy_version",
-                        schemaPath: "#/properties/policy_version/maximum",
-                        keyword: "maximum",
-                        params: { comparison: "<=", limit: 2147483647 },
-                      },
-                    ];
-                    return false;
-                  } else {
-                    if (data1 < 1 || isNaN(data1)) {
-                      validate523.errors = [
-                        {
-                          instancePath: instancePath + "/policy_version",
-                          schemaPath: "#/properties/policy_version/minimum",
-                          keyword: "minimum",
-                          params: { comparison: ">=", limit: 1 },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                }
-              }
-              var valid0 = _errs4 === errors;
-            } else {
-              var valid0 = true;
-            }
-          }
-        }
-      }
-    } else {
-      validate523.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate523.errors = vErrors;
-  return errors === 0;
-}
-validate523.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate522(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate522.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.body === undefined && (missing0 = "body")) {
-        validate522.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "body")) {
-            validate522.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.body !== undefined) {
-            if (
-              !validate523(data.body, {
-                instancePath: instancePath + "/body",
-                parentData: data,
-                parentDataProperty: "body",
-                rootData,
-                dynamicAnchors,
-              })
-            ) {
-              vErrors =
-                vErrors === null
-                  ? validate523.errors
-                  : vErrors.concat(validate523.errors);
-              errors = vErrors.length;
             }
           }
         }
@@ -99804,13 +100039,320 @@ validate522.evaluated = {
   dynamicItems: false,
 };
 
+function validate521(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate521.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate522(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate522.errors
+        : vErrors.concat(validate522.errors);
+    errors = vErrors.length;
+  }
+  validate521.errors = vErrors;
+  return errors === 0;
+}
+validate521.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post =
+  validate524;
+const schema295 = {
+  $id: "urn:mediguard:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+  },
+  required: ["body"],
+};
+
+function validate525(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate525.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.operation_id === undefined && (missing0 = "operation_id")) ||
+        (data.policy_version === undefined && (missing0 = "policy_version"))
+      ) {
+        validate525.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "operation_id" || key0 === "policy_version")) {
+            validate525.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.operation_id !== undefined) {
+            let data0 = data.operation_id;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (errors === _errs2) {
+                if (typeof data0 === "string") {
+                  if (!formats0.test(data0)) {
+                    validate525.errors = [
+                      {
+                        instancePath: instancePath + "/operation_id",
+                        schemaPath: "#/properties/operation_id/format",
+                        keyword: "format",
+                        params: { format: "uuid" },
+                      },
+                    ];
+                    return false;
+                  }
+                } else {
+                  validate525.errors = [
+                    {
+                      instancePath: instancePath + "/operation_id",
+                      schemaPath: "#/properties/operation_id/type",
+                      keyword: "type",
+                      params: { type: "string" },
+                    },
+                  ];
+                  return false;
+                }
+              }
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.policy_version !== undefined) {
+              let data1 = data.policy_version;
+              const _errs4 = errors;
+              if (!(
+                typeof data1 == "number" &&
+                !(data1 % 1) &&
+                !isNaN(data1) &&
+                isFinite(data1)
+              )) {
+                validate525.errors = [
+                  {
+                    instancePath: instancePath + "/policy_version",
+                    schemaPath: "#/properties/policy_version/type",
+                    keyword: "type",
+                    params: { type: "integer" },
+                  },
+                ];
+                return false;
+              }
+              if (errors === _errs4) {
+                if (typeof data1 == "number" && isFinite(data1)) {
+                  if (data1 > 2147483647 || isNaN(data1)) {
+                    validate525.errors = [
+                      {
+                        instancePath: instancePath + "/policy_version",
+                        schemaPath: "#/properties/policy_version/maximum",
+                        keyword: "maximum",
+                        params: { comparison: "<=", limit: 2147483647 },
+                      },
+                    ];
+                    return false;
+                  } else {
+                    if (data1 < 1 || isNaN(data1)) {
+                      validate525.errors = [
+                        {
+                          instancePath: instancePath + "/policy_version",
+                          schemaPath: "#/properties/policy_version/minimum",
+                          keyword: "minimum",
+                          params: { comparison: ">=", limit: 1 },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                }
+              }
+              var valid0 = _errs4 === errors;
+            } else {
+              var valid0 = true;
+            }
+          }
+        }
+      }
+    } else {
+      validate525.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate525.errors = vErrors;
+  return errors === 0;
+}
+validate525.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+function validate524(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate524.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.body === undefined && (missing0 = "body")) {
+        validate524.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "body")) {
+            validate524.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.body !== undefined) {
+            if (
+              !validate525(data.body, {
+                instancePath: instancePath + "/body",
+                parentData: data,
+                parentDataProperty: "body",
+                rootData,
+                dynamicAnchors,
+              })
+            ) {
+              vErrors =
+                vErrors === null
+                  ? validate525.errors
+                  : vErrors.concat(validate525.errors);
+              errors = vErrors.length;
+            }
+          }
+        }
+      }
+    } else {
+      validate524.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate524.errors = vErrors;
+  return errors === 0;
+}
+validate524.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
 exports.response_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post =
-  validate525;
-const schema296 = {
+  validate527;
+const schema297 = {
   $id: "urn:mediguard:response:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
   $ref: "urn:mediguard:api#/$defs/HeartbeatRetentionRunView",
 };
-const schema297 = {
+const schema298 = {
   additionalProperties: false,
   properties: {
     approved_by: { format: "uuid", title: "Approved By", type: "string" },
@@ -99851,7 +100393,7 @@ const schema297 = {
   type: "object",
 };
 
-function validate526(
+function validate528(
   data,
   {
     instancePath = "",
@@ -99863,7 +100405,7 @@ function validate526(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate526.evaluated;
+  const evaluated0 = validate528.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -99884,7 +100426,7 @@ function validate526(
         (data.diagnostics_erased === undefined &&
           (missing0 = "diagnostics_erased"))
       ) {
-        validate526.errors = [
+        validate528.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -99906,7 +100448,7 @@ function validate526(
             key0 === "retention_days" ||
             key0 === "tenant_id"
           )) {
-            validate526.errors = [
+            validate528.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -99926,7 +100468,7 @@ function validate526(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate526.errors = [
+                    validate528.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -99937,7 +100479,7 @@ function validate526(
                     return false;
                   }
                 } else {
-                  validate526.errors = [
+                  validate528.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -99961,7 +100503,7 @@ function validate526(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate526.errors = [
+                      validate528.errors = [
                         {
                           instancePath: instancePath + "/cutoff_at",
                           schemaPath: "#/properties/cutoff_at/format",
@@ -99972,7 +100514,7 @@ function validate526(
                       return false;
                     }
                   } else {
-                    validate526.errors = [
+                    validate528.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/type",
@@ -99998,7 +100540,7 @@ function validate526(
                   !isNaN(data2) &&
                   isFinite(data2)
                 )) {
-                  validate526.errors = [
+                  validate528.errors = [
                     {
                       instancePath: instancePath + "/diagnostics_erased",
                       schemaPath: "#/properties/diagnostics_erased/type",
@@ -100011,7 +100553,7 @@ function validate526(
                 if (errors === _errs6) {
                   if (typeof data2 == "number" && isFinite(data2)) {
                     if (data2 > 100 || isNaN(data2)) {
-                      validate526.errors = [
+                      validate528.errors = [
                         {
                           instancePath: instancePath + "/diagnostics_erased",
                           schemaPath: "#/properties/diagnostics_erased/maximum",
@@ -100022,7 +100564,7 @@ function validate526(
                       return false;
                     } else {
                       if (data2 < 0 || isNaN(data2)) {
-                        validate526.errors = [
+                        validate528.errors = [
                           {
                             instancePath: instancePath + "/diagnostics_erased",
                             schemaPath:
@@ -100048,7 +100590,7 @@ function validate526(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats4.validate(data3)) {
-                          validate526.errors = [
+                          validate528.errors = [
                             {
                               instancePath: instancePath + "/executed_at",
                               schemaPath: "#/properties/executed_at/format",
@@ -100059,7 +100601,7 @@ function validate526(
                           return false;
                         }
                       } else {
-                        validate526.errors = [
+                        validate528.errors = [
                           {
                             instancePath: instancePath + "/executed_at",
                             schemaPath: "#/properties/executed_at/type",
@@ -100083,7 +100625,7 @@ function validate526(
                       if (errors === _errs10) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate526.errors = [
+                            validate528.errors = [
                               {
                                 instancePath: instancePath + "/id",
                                 schemaPath: "#/properties/id/format",
@@ -100094,7 +100636,7 @@ function validate526(
                             return false;
                           }
                         } else {
-                          validate526.errors = [
+                          validate528.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/type",
@@ -100120,7 +100662,7 @@ function validate526(
                         !isNaN(data5) &&
                         isFinite(data5)
                       )) {
-                        validate526.errors = [
+                        validate528.errors = [
                           {
                             instancePath: instancePath + "/policy_version",
                             schemaPath: "#/properties/policy_version/type",
@@ -100133,7 +100675,7 @@ function validate526(
                       if (errors === _errs12) {
                         if (typeof data5 == "number" && isFinite(data5)) {
                           if (data5 > 2147483647 || isNaN(data5)) {
-                            validate526.errors = [
+                            validate528.errors = [
                               {
                                 instancePath: instancePath + "/policy_version",
                                 schemaPath:
@@ -100145,7 +100687,7 @@ function validate526(
                             return false;
                           } else {
                             if (data5 < 1 || isNaN(data5)) {
-                              validate526.errors = [
+                              validate528.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/policy_version",
@@ -100174,7 +100716,7 @@ function validate526(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate526.errors = [
+                          validate528.errors = [
                             {
                               instancePath: instancePath + "/retention_days",
                               schemaPath: "#/properties/retention_days/type",
@@ -100187,7 +100729,7 @@ function validate526(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 3650 || isNaN(data6)) {
-                              validate526.errors = [
+                              validate528.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/retention_days",
@@ -100200,7 +100742,7 @@ function validate526(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate526.errors = [
+                                validate528.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/retention_days",
@@ -100227,7 +100769,7 @@ function validate526(
                             if (errors === _errs16) {
                               if (typeof data7 === "string") {
                                 if (!formats0.test(data7)) {
-                                  validate526.errors = [
+                                  validate528.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath:
@@ -100239,7 +100781,7 @@ function validate526(
                                   return false;
                                 }
                               } else {
-                                validate526.errors = [
+                                validate528.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/type",
@@ -100259,223 +100801,6 @@ function validate526(
                     }
                   }
                 }
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate526.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate526.errors = vErrors;
-  return errors === 0;
-}
-validate526.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate525(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate525.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate526(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate526.errors
-        : vErrors.concat(validate526.errors);
-    errors = vErrors.length;
-  }
-  validate525.errors = vErrors;
-  return errors === 0;
-}
-validate525.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get =
-  validate528;
-const schema298 = {
-  $id: "urn:mediguard:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    path: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        run_id: { format: "uuid", title: "Run Id", type: "string" },
-      },
-      required: ["run_id"],
-    },
-  },
-  required: ["path"],
-};
-
-function validate528(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate528.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.path === undefined && (missing0 = "path")) {
-        validate528.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "path")) {
-            validate528.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.path !== undefined) {
-            let data0 = data.path;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
-                let missing1;
-                if (data0.run_id === undefined && (missing1 = "run_id")) {
-                  validate528.errors = [
-                    {
-                      instancePath: instancePath + "/path",
-                      schemaPath: "#/properties/path/required",
-                      keyword: "required",
-                      params: { missingProperty: missing1 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  const _errs4 = errors;
-                  for (const key1 in data0) {
-                    if (!(key1 === "run_id")) {
-                      validate528.errors = [
-                        {
-                          instancePath: instancePath + "/path",
-                          schemaPath: "#/properties/path/additionalProperties",
-                          keyword: "additionalProperties",
-                          params: { additionalProperty: key1 },
-                        },
-                      ];
-                      return false;
-                      break;
-                    }
-                  }
-                  if (_errs4 === errors) {
-                    if (data0.run_id !== undefined) {
-                      let data1 = data0.run_id;
-                      const _errs5 = errors;
-                      if (errors === _errs5) {
-                        if (errors === _errs5) {
-                          if (typeof data1 === "string") {
-                            if (!formats0.test(data1)) {
-                              validate528.errors = [
-                                {
-                                  instancePath: instancePath + "/path/run_id",
-                                  schemaPath:
-                                    "#/properties/path/properties/run_id/format",
-                                  keyword: "format",
-                                  params: { format: "uuid" },
-                                },
-                              ];
-                              return false;
-                            }
-                          } else {
-                            validate528.errors = [
-                              {
-                                instancePath: instancePath + "/path/run_id",
-                                schemaPath:
-                                  "#/properties/path/properties/run_id/type",
-                                keyword: "type",
-                                params: { type: "string" },
-                              },
-                            ];
-                            return false;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              } else {
-                validate528.errors = [
-                  {
-                    instancePath: instancePath + "/path",
-                    schemaPath: "#/properties/path/type",
-                    keyword: "type",
-                    params: { type: "object" },
-                  },
-                ];
-                return false;
               }
             }
           }
@@ -100502,11 +100827,67 @@ validate528.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get =
-  validate529;
+function validate527(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate527.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate528(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate528.errors
+        : vErrors.concat(validate528.errors);
+    errors = vErrors.length;
+  }
+  validate527.errors = vErrors;
+  return errors === 0;
+}
+validate527.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get =
+  validate530;
 const schema299 = {
-  $id: "urn:mediguard:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/HeartbeatRetentionRunView",
+  $id: "urn:mediguard:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    path: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        run_id: { format: "uuid", title: "Run Id", type: "string" },
+      },
+      required: ["run_id"],
+    },
+  },
+  required: ["path"],
 };
 
 function validate530(
@@ -100519,9 +100900,170 @@ function validate530(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate530.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.path === undefined && (missing0 = "path")) {
+        validate530.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "path")) {
+            validate530.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.path !== undefined) {
+            let data0 = data.path;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+                let missing1;
+                if (data0.run_id === undefined && (missing1 = "run_id")) {
+                  validate530.errors = [
+                    {
+                      instancePath: instancePath + "/path",
+                      schemaPath: "#/properties/path/required",
+                      keyword: "required",
+                      params: { missingProperty: missing1 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  const _errs4 = errors;
+                  for (const key1 in data0) {
+                    if (!(key1 === "run_id")) {
+                      validate530.errors = [
+                        {
+                          instancePath: instancePath + "/path",
+                          schemaPath: "#/properties/path/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key1 },
+                        },
+                      ];
+                      return false;
+                      break;
+                    }
+                  }
+                  if (_errs4 === errors) {
+                    if (data0.run_id !== undefined) {
+                      let data1 = data0.run_id;
+                      const _errs5 = errors;
+                      if (errors === _errs5) {
+                        if (errors === _errs5) {
+                          if (typeof data1 === "string") {
+                            if (!formats0.test(data1)) {
+                              validate530.errors = [
+                                {
+                                  instancePath: instancePath + "/path/run_id",
+                                  schemaPath:
+                                    "#/properties/path/properties/run_id/format",
+                                  keyword: "format",
+                                  params: { format: "uuid" },
+                                },
+                              ];
+                              return false;
+                            }
+                          } else {
+                            validate530.errors = [
+                              {
+                                instancePath: instancePath + "/path/run_id",
+                                schemaPath:
+                                  "#/properties/path/properties/run_id/type",
+                                keyword: "type",
+                                params: { type: "string" },
+                              },
+                            ];
+                            return false;
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              } else {
+                validate530.errors = [
+                  {
+                    instancePath: instancePath + "/path",
+                    schemaPath: "#/properties/path/type",
+                    keyword: "type",
+                    params: { type: "object" },
+                  },
+                ];
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate530.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate530.errors = vErrors;
+  return errors === 0;
+}
+validate530.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get =
+  validate531;
+const schema300 = {
+  $id: "urn:mediguard:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
+  $ref: "urn:mediguard:api#/$defs/HeartbeatRetentionRunView",
+};
+
+function validate532(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate532.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -100542,7 +101084,7 @@ function validate530(
         (data.diagnostics_erased === undefined &&
           (missing0 = "diagnostics_erased"))
       ) {
-        validate530.errors = [
+        validate532.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -100564,7 +101106,7 @@ function validate530(
             key0 === "retention_days" ||
             key0 === "tenant_id"
           )) {
-            validate530.errors = [
+            validate532.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -100584,7 +101126,7 @@ function validate530(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate530.errors = [
+                    validate532.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -100595,7 +101137,7 @@ function validate530(
                     return false;
                   }
                 } else {
-                  validate530.errors = [
+                  validate532.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -100619,7 +101161,7 @@ function validate530(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate530.errors = [
+                      validate532.errors = [
                         {
                           instancePath: instancePath + "/cutoff_at",
                           schemaPath: "#/properties/cutoff_at/format",
@@ -100630,7 +101172,7 @@ function validate530(
                       return false;
                     }
                   } else {
-                    validate530.errors = [
+                    validate532.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/type",
@@ -100656,7 +101198,7 @@ function validate530(
                   !isNaN(data2) &&
                   isFinite(data2)
                 )) {
-                  validate530.errors = [
+                  validate532.errors = [
                     {
                       instancePath: instancePath + "/diagnostics_erased",
                       schemaPath: "#/properties/diagnostics_erased/type",
@@ -100669,7 +101211,7 @@ function validate530(
                 if (errors === _errs6) {
                   if (typeof data2 == "number" && isFinite(data2)) {
                     if (data2 > 100 || isNaN(data2)) {
-                      validate530.errors = [
+                      validate532.errors = [
                         {
                           instancePath: instancePath + "/diagnostics_erased",
                           schemaPath: "#/properties/diagnostics_erased/maximum",
@@ -100680,7 +101222,7 @@ function validate530(
                       return false;
                     } else {
                       if (data2 < 0 || isNaN(data2)) {
-                        validate530.errors = [
+                        validate532.errors = [
                           {
                             instancePath: instancePath + "/diagnostics_erased",
                             schemaPath:
@@ -100706,7 +101248,7 @@ function validate530(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats4.validate(data3)) {
-                          validate530.errors = [
+                          validate532.errors = [
                             {
                               instancePath: instancePath + "/executed_at",
                               schemaPath: "#/properties/executed_at/format",
@@ -100717,7 +101259,7 @@ function validate530(
                           return false;
                         }
                       } else {
-                        validate530.errors = [
+                        validate532.errors = [
                           {
                             instancePath: instancePath + "/executed_at",
                             schemaPath: "#/properties/executed_at/type",
@@ -100741,7 +101283,7 @@ function validate530(
                       if (errors === _errs10) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate530.errors = [
+                            validate532.errors = [
                               {
                                 instancePath: instancePath + "/id",
                                 schemaPath: "#/properties/id/format",
@@ -100752,7 +101294,7 @@ function validate530(
                             return false;
                           }
                         } else {
-                          validate530.errors = [
+                          validate532.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/type",
@@ -100778,7 +101320,7 @@ function validate530(
                         !isNaN(data5) &&
                         isFinite(data5)
                       )) {
-                        validate530.errors = [
+                        validate532.errors = [
                           {
                             instancePath: instancePath + "/policy_version",
                             schemaPath: "#/properties/policy_version/type",
@@ -100791,7 +101333,7 @@ function validate530(
                       if (errors === _errs12) {
                         if (typeof data5 == "number" && isFinite(data5)) {
                           if (data5 > 2147483647 || isNaN(data5)) {
-                            validate530.errors = [
+                            validate532.errors = [
                               {
                                 instancePath: instancePath + "/policy_version",
                                 schemaPath:
@@ -100803,7 +101345,7 @@ function validate530(
                             return false;
                           } else {
                             if (data5 < 1 || isNaN(data5)) {
-                              validate530.errors = [
+                              validate532.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/policy_version",
@@ -100832,7 +101374,7 @@ function validate530(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate530.errors = [
+                          validate532.errors = [
                             {
                               instancePath: instancePath + "/retention_days",
                               schemaPath: "#/properties/retention_days/type",
@@ -100845,7 +101387,7 @@ function validate530(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 3650 || isNaN(data6)) {
-                              validate530.errors = [
+                              validate532.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/retention_days",
@@ -100858,7 +101400,7 @@ function validate530(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate530.errors = [
+                                validate532.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/retention_days",
@@ -100885,7 +101427,7 @@ function validate530(
                             if (errors === _errs16) {
                               if (typeof data7 === "string") {
                                 if (!formats0.test(data7)) {
-                                  validate530.errors = [
+                                  validate532.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath:
@@ -100897,7 +101439,7 @@ function validate530(
                                   return false;
                                 }
                               } else {
-                                validate530.errors = [
+                                validate532.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/type",
@@ -100923,115 +101465,6 @@ function validate530(
         }
       }
     } else {
-      validate530.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate530.errors = vErrors;
-  return errors === 0;
-}
-validate530.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate529(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate529.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate530(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate530.errors
-        : vErrors.concat(validate530.errors);
-    errors = vErrors.length;
-  }
-  validate529.errors = vErrors;
-  return errors === 0;
-}
-validate529.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_heartbeat_retention_preview_api_v1_retention_heartbeats_get =
-  validate532;
-const schema301 = {
-  $id: "urn:mediguard:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
-  type: "object",
-  additionalProperties: false,
-  properties: {},
-  required: [],
-};
-
-function validate532(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate532.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      for (const key0 in data) {
-        validate532.errors = [
-          {
-            instancePath,
-            schemaPath: "#/additionalProperties",
-            keyword: "additionalProperties",
-            params: { additionalProperty: key0 },
-          },
-        ];
-        return false;
-        break;
-      }
-    } else {
       validate532.errors = [
         {
           instancePath,
@@ -101052,11 +101485,58 @@ validate532.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_heartbeat_retention_preview_api_v1_retention_heartbeats_get =
-  validate533;
+function validate531(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate531.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate532(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate532.errors
+        : vErrors.concat(validate532.errors);
+    errors = vErrors.length;
+  }
+  validate531.errors = vErrors;
+  return errors === 0;
+}
+validate531.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_heartbeat_retention_preview_api_v1_retention_heartbeats_get =
+  validate534;
 const schema302 = {
-  $id: "urn:mediguard:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+  $id: "urn:mediguard:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
+  type: "object",
+  additionalProperties: false,
+  properties: {},
+  required: [],
 };
 
 function validate534(
@@ -101069,9 +101549,71 @@ function validate534(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate534.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      for (const key0 in data) {
+        validate534.errors = [
+          {
+            instancePath,
+            schemaPath: "#/additionalProperties",
+            keyword: "additionalProperties",
+            params: { additionalProperty: key0 },
+          },
+        ];
+        return false;
+        break;
+      }
+    } else {
+      validate534.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate534.errors = vErrors;
+  return errors === 0;
+}
+validate534.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_heartbeat_retention_preview_api_v1_retention_heartbeats_get =
+  validate535;
+const schema303 = {
+  $id: "urn:mediguard:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
+  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+};
+
+function validate536(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate536.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -101089,7 +101631,7 @@ function validate534(
           (missing0 = "eligible_in_next_batch")) ||
         (data.more_eligible === undefined && (missing0 = "more_eligible"))
       ) {
-        validate534.errors = [
+        validate536.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -101108,7 +101650,7 @@ function validate534(
             key0 === "policy_version" ||
             key0 === "tenant_id"
           )) {
-            validate534.errors = [
+            validate536.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -101192,7 +101734,7 @@ function validate534(
                 vErrors.push(err3);
               }
               errors++;
-              validate534.errors = vErrors;
+              validate536.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -101218,7 +101760,7 @@ function validate534(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate534.errors = [
+                validate536.errors = [
                   {
                     instancePath: instancePath + "/eligible_in_next_batch",
                     schemaPath: "#/properties/eligible_in_next_batch/type",
@@ -101231,7 +101773,7 @@ function validate534(
               if (errors === _errs8) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 100 || isNaN(data1)) {
-                    validate534.errors = [
+                    validate536.errors = [
                       {
                         instancePath: instancePath + "/eligible_in_next_batch",
                         schemaPath:
@@ -101243,7 +101785,7 @@ function validate534(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate534.errors = [
+                      validate536.errors = [
                         {
                           instancePath:
                             instancePath + "/eligible_in_next_batch",
@@ -101266,7 +101808,7 @@ function validate534(
               if (data.more_eligible !== undefined) {
                 const _errs10 = errors;
                 if (typeof data.more_eligible !== "boolean") {
-                  validate534.errors = [
+                  validate536.errors = [
                     {
                       instancePath: instancePath + "/more_eligible",
                       schemaPath: "#/properties/more_eligible/type",
@@ -101290,7 +101832,7 @@ function validate534(
                     !isNaN(data3) &&
                     isFinite(data3)
                   )) {
-                    validate534.errors = [
+                    validate536.errors = [
                       {
                         instancePath: instancePath + "/policy_version",
                         schemaPath: "#/properties/policy_version/type",
@@ -101303,7 +101845,7 @@ function validate534(
                   if (errors === _errs12) {
                     if (typeof data3 == "number" && isFinite(data3)) {
                       if (data3 > 2147483647 || isNaN(data3)) {
-                        validate534.errors = [
+                        validate536.errors = [
                           {
                             instancePath: instancePath + "/policy_version",
                             schemaPath: "#/properties/policy_version/maximum",
@@ -101314,7 +101856,7 @@ function validate534(
                         return false;
                       } else {
                         if (data3 < 0 || isNaN(data3)) {
-                          validate534.errors = [
+                          validate536.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/minimum",
@@ -101339,7 +101881,7 @@ function validate534(
                       if (errors === _errs14) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate534.errors = [
+                            validate536.errors = [
                               {
                                 instancePath: instancePath + "/tenant_id",
                                 schemaPath: "#/properties/tenant_id/format",
@@ -101350,7 +101892,7 @@ function validate534(
                             return false;
                           }
                         } else {
-                          validate534.errors = [
+                          validate536.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/type",
@@ -101373,114 +101915,6 @@ function validate534(
         }
       }
     } else {
-      validate534.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate534.errors = vErrors;
-  return errors === 0;
-}
-validate534.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate533(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate533.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate534(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate534.errors
-        : vErrors.concat(validate534.errors);
-    errors = vErrors.length;
-  }
-  validate533.errors = vErrors;
-  return errors === 0;
-}
-validate533.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_retention_policy_api_v1_retention_policy_get = validate536;
-const schema304 = {
-  $id: "urn:mediguard:request:retention_policy_api_v1_retention_policy_get",
-  type: "object",
-  additionalProperties: false,
-  properties: {},
-  required: [],
-};
-
-function validate536(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:retention_policy_api_v1_retention_policy_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate536.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      for (const key0 in data) {
-        validate536.errors = [
-          {
-            instancePath,
-            schemaPath: "#/additionalProperties",
-            keyword: "additionalProperties",
-            params: { additionalProperty: key0 },
-          },
-        ];
-        return false;
-        break;
-      }
-    } else {
       validate536.errors = [
         {
           instancePath,
@@ -101501,12 +101935,120 @@ validate536.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_retention_policy_api_v1_retention_policy_get = validate537;
+function validate535(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate535.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate536(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate536.errors
+        : vErrors.concat(validate536.errors);
+    errors = vErrors.length;
+  }
+  validate535.errors = vErrors;
+  return errors === 0;
+}
+validate535.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_retention_policy_api_v1_retention_policy_get = validate538;
 const schema305 = {
+  $id: "urn:mediguard:request:retention_policy_api_v1_retention_policy_get",
+  type: "object",
+  additionalProperties: false,
+  properties: {},
+  required: [],
+};
+
+function validate538(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:request:retention_policy_api_v1_retention_policy_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate538.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      for (const key0 in data) {
+        validate538.errors = [
+          {
+            instancePath,
+            schemaPath: "#/additionalProperties",
+            keyword: "additionalProperties",
+            params: { additionalProperty: key0 },
+          },
+        ];
+        return false;
+        break;
+      }
+    } else {
+      validate538.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate538.errors = vErrors;
+  return errors === 0;
+}
+validate538.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_retention_policy_api_v1_retention_policy_get = validate539;
+const schema306 = {
   $id: "urn:mediguard:response:retention_policy_api_v1_retention_policy_get",
   $ref: "urn:mediguard:api#/$defs/RetentionPolicyView",
 };
-const schema306 = {
+const schema307 = {
   additionalProperties: false,
   properties: {
     approved_at: {
@@ -101570,7 +102112,7 @@ const schema306 = {
   type: "object",
 };
 
-function validate538(
+function validate540(
   data,
   {
     instancePath = "",
@@ -101582,7 +102124,7 @@ function validate538(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate538.evaluated;
+  const evaluated0 = validate540.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -101611,7 +102153,7 @@ function validate538(
         (data.approved_by === undefined && (missing0 = "approved_by")) ||
         (data.rationale === undefined && (missing0 = "rationale"))
       ) {
-        validate538.errors = [
+        validate540.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -101623,8 +102165,8 @@ function validate538(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema306.properties, key0)) {
-            validate538.errors = [
+          if (!func1.call(schema307.properties, key0)) {
+            validate540.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -101708,7 +102250,7 @@ function validate538(
                 vErrors.push(err3);
               }
               errors++;
-              validate538.errors = vErrors;
+              validate540.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -101796,7 +102338,7 @@ function validate538(
                   vErrors.push(err7);
                 }
                 errors++;
-                validate538.errors = vErrors;
+                validate540.errors = vErrors;
                 return false;
               } else {
                 errors = _errs9;
@@ -101909,7 +102451,7 @@ function validate538(
                     vErrors.push(err12);
                   }
                   errors++;
-                  validate538.errors = vErrors;
+                  validate540.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs15;
@@ -102021,7 +102563,7 @@ function validate538(
                       vErrors.push(err17);
                     }
                     errors++;
-                    validate538.errors = vErrors;
+                    validate540.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs21;
@@ -102134,7 +102676,7 @@ function validate538(
                         vErrors.push(err22);
                       }
                       errors++;
-                      validate538.errors = vErrors;
+                      validate540.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs27;
@@ -102251,7 +102793,7 @@ function validate538(
                           vErrors.push(err27);
                         }
                         errors++;
-                        validate538.errors = vErrors;
+                        validate540.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs33;
@@ -102368,7 +102910,7 @@ function validate538(
                             vErrors.push(err32);
                           }
                           errors++;
-                          validate538.errors = vErrors;
+                          validate540.errors = vErrors;
                           return false;
                         } else {
                           errors = _errs39;
@@ -102456,7 +102998,7 @@ function validate538(
                               vErrors.push(err36);
                             }
                             errors++;
-                            validate538.errors = vErrors;
+                            validate540.errors = vErrors;
                             return false;
                           } else {
                             errors = _errs45;
@@ -102574,7 +103116,7 @@ function validate538(
                                 vErrors.push(err41);
                               }
                               errors++;
-                              validate538.errors = vErrors;
+                              validate540.errors = vErrors;
                               return false;
                             } else {
                               errors = _errs51;
@@ -102598,7 +103140,7 @@ function validate538(
                                 if (errors === _errs56) {
                                   if (typeof data9 === "string") {
                                     if (!formats0.test(data9)) {
-                                      validate538.errors = [
+                                      validate540.errors = [
                                         {
                                           instancePath:
                                             instancePath + "/tenant_id",
@@ -102611,7 +103153,7 @@ function validate538(
                                       return false;
                                     }
                                   } else {
-                                    validate538.errors = [
+                                    validate540.errors = [
                                       {
                                         instancePath:
                                           instancePath + "/tenant_id",
@@ -102639,7 +103181,7 @@ function validate538(
                                   !isNaN(data10) &&
                                   isFinite(data10)
                                 )) {
-                                  validate538.errors = [
+                                  validate540.errors = [
                                     {
                                       instancePath: instancePath + "/version",
                                       schemaPath: "#/properties/version/type",
@@ -102655,7 +103197,7 @@ function validate538(
                                     isFinite(data10)
                                   ) {
                                     if (data10 > 2147483647 || isNaN(data10)) {
-                                      validate538.errors = [
+                                      validate540.errors = [
                                         {
                                           instancePath:
                                             instancePath + "/version",
@@ -102671,7 +103213,7 @@ function validate538(
                                       return false;
                                     } else {
                                       if (data10 < 0 || isNaN(data10)) {
-                                        validate538.errors = [
+                                        validate540.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/version",
@@ -102706,7 +103248,7 @@ function validate538(
         }
       }
     } else {
-      validate538.errors = [
+      validate540.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -102717,16 +103259,16 @@ function validate538(
       return false;
     }
   }
-  validate538.errors = vErrors;
+  validate540.errors = vErrors;
   return errors === 0;
 }
-validate538.evaluated = {
+validate540.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate537(
+function validate539(
   data,
   {
     instancePath = "",
@@ -102739,7 +103281,7 @@ function validate537(
   /*# sourceURL="urn:mediguard:response:retention_policy_api_v1_retention_policy_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate537.evaluated;
+  const evaluated0 = validate539.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -102747,7 +103289,7 @@ function validate537(
     evaluated0.items = undefined;
   }
   if (
-    !validate538(data, {
+    !validate540(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -102757,22 +103299,22 @@ function validate537(
   ) {
     vErrors =
       vErrors === null
-        ? validate538.errors
-        : vErrors.concat(validate538.errors);
+        ? validate540.errors
+        : vErrors.concat(validate540.errors);
     errors = vErrors.length;
   }
-  validate537.errors = vErrors;
+  validate539.errors = vErrors;
   return errors === 0;
 }
-validate537.evaluated = {
+validate539.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_update_retention_policy_api_v1_retention_policy_patch =
-  validate540;
-const schema307 = {
+  validate542;
+const schema308 = {
   $id: "urn:mediguard:request:update_retention_policy_api_v1_retention_policy_patch",
   type: "object",
   additionalProperties: false,
@@ -102781,7 +103323,7 @@ const schema307 = {
   },
   required: ["body"],
 };
-const schema308 = {
+const schema309 = {
   additionalProperties: false,
   properties: {
     closed_investigation_days: {
@@ -102826,7 +103368,7 @@ const schema308 = {
   type: "object",
 };
 
-function validate541(
+function validate543(
   data,
   {
     instancePath = "",
@@ -102838,7 +103380,7 @@ function validate541(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate541.evaluated;
+  const evaluated0 = validate543.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -102852,7 +103394,7 @@ function validate541(
         (data.version === undefined && (missing0 = "version")) ||
         (data.rationale === undefined && (missing0 = "rationale"))
       ) {
-        validate541.errors = [
+        validate543.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -102874,7 +103416,7 @@ function validate541(
             key0 === "revoked_credential_days" ||
             key0 === "version"
           )) {
-            validate541.errors = [
+            validate543.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -102981,7 +103523,7 @@ function validate541(
                 vErrors.push(err4);
               }
               errors++;
-              validate541.errors = vErrors;
+              validate543.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -103090,7 +103632,7 @@ function validate541(
                   vErrors.push(err9);
                 }
                 errors++;
-                validate541.errors = vErrors;
+                validate543.errors = vErrors;
                 return false;
               } else {
                 errors = _errs9;
@@ -103201,7 +103743,7 @@ function validate541(
                     vErrors.push(err14);
                   }
                   errors++;
-                  validate541.errors = vErrors;
+                  validate543.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs15;
@@ -103318,7 +103860,7 @@ function validate541(
                       vErrors.push(err19);
                     }
                     errors++;
-                    validate541.errors = vErrors;
+                    validate543.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs21;
@@ -103431,7 +103973,7 @@ function validate541(
                         vErrors.push(err24);
                       }
                       errors++;
-                      validate541.errors = vErrors;
+                      validate543.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs27;
@@ -103454,7 +103996,7 @@ function validate541(
                       if (errors === _errs32) {
                         if (typeof data5 === "string") {
                           if (func2(data5) > 500) {
-                            validate541.errors = [
+                            validate543.errors = [
                               {
                                 instancePath: instancePath + "/rationale",
                                 schemaPath: "#/properties/rationale/maxLength",
@@ -103465,7 +104007,7 @@ function validate541(
                             return false;
                           } else {
                             if (func2(data5) < 10) {
-                              validate541.errors = [
+                              validate543.errors = [
                                 {
                                   instancePath: instancePath + "/rationale",
                                   schemaPath:
@@ -103478,7 +104020,7 @@ function validate541(
                             }
                           }
                         } else {
-                          validate541.errors = [
+                          validate543.errors = [
                             {
                               instancePath: instancePath + "/rationale",
                               schemaPath: "#/properties/rationale/type",
@@ -103594,7 +104136,7 @@ function validate541(
                             vErrors.push(err29);
                           }
                           errors++;
-                          validate541.errors = vErrors;
+                          validate543.errors = vErrors;
                           return false;
                         } else {
                           errors = _errs35;
@@ -103620,7 +104162,7 @@ function validate541(
                             !isNaN(data7) &&
                             isFinite(data7)
                           )) {
-                            validate541.errors = [
+                            validate543.errors = [
                               {
                                 instancePath: instancePath + "/version",
                                 schemaPath: "#/properties/version/type",
@@ -103633,7 +104175,7 @@ function validate541(
                           if (errors === _errs40) {
                             if (typeof data7 == "number" && isFinite(data7)) {
                               if (data7 > 2147483647 || isNaN(data7)) {
-                                validate541.errors = [
+                                validate543.errors = [
                                   {
                                     instancePath: instancePath + "/version",
                                     schemaPath: "#/properties/version/maximum",
@@ -103647,7 +104189,7 @@ function validate541(
                                 return false;
                               } else {
                                 if (data7 < 0 || isNaN(data7)) {
-                                  validate541.errors = [
+                                  validate543.errors = [
                                     {
                                       instancePath: instancePath + "/version",
                                       schemaPath:
@@ -103675,7 +104217,7 @@ function validate541(
         }
       }
     } else {
-      validate541.errors = [
+      validate543.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -103686,16 +104228,16 @@ function validate541(
       return false;
     }
   }
-  validate541.errors = vErrors;
+  validate543.errors = vErrors;
   return errors === 0;
 }
-validate541.evaluated = {
+validate543.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate540(
+function validate542(
   data,
   {
     instancePath = "",
@@ -103708,7 +104250,7 @@ function validate540(
   /*# sourceURL="urn:mediguard:request:update_retention_policy_api_v1_retention_policy_patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate540.evaluated;
+  const evaluated0 = validate542.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -103719,7 +104261,7 @@ function validate540(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate540.errors = [
+        validate542.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -103732,7 +104274,7 @@ function validate540(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate540.errors = [
+            validate542.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -103747,7 +104289,7 @@ function validate540(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate541(data.body, {
+              !validate543(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -103757,15 +104299,15 @@ function validate540(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate541.errors
-                  : vErrors.concat(validate541.errors);
+                  ? validate543.errors
+                  : vErrors.concat(validate543.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate540.errors = [
+      validate542.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -103776,23 +104318,23 @@ function validate540(
       return false;
     }
   }
-  validate540.errors = vErrors;
+  validate542.errors = vErrors;
   return errors === 0;
 }
-validate540.evaluated = {
+validate542.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_update_retention_policy_api_v1_retention_policy_patch =
-  validate543;
-const schema309 = {
+  validate545;
+const schema310 = {
   $id: "urn:mediguard:response:update_retention_policy_api_v1_retention_policy_patch",
   $ref: "urn:mediguard:api#/$defs/RetentionPolicyView",
 };
 
-function validate544(
+function validate546(
   data,
   {
     instancePath = "",
@@ -103804,7 +104346,7 @@ function validate544(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate544.evaluated;
+  const evaluated0 = validate546.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -103833,7 +104375,7 @@ function validate544(
         (data.approved_by === undefined && (missing0 = "approved_by")) ||
         (data.rationale === undefined && (missing0 = "rationale"))
       ) {
-        validate544.errors = [
+        validate546.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -103845,8 +104387,8 @@ function validate544(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema306.properties, key0)) {
-            validate544.errors = [
+          if (!func1.call(schema307.properties, key0)) {
+            validate546.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -103930,7 +104472,7 @@ function validate544(
                 vErrors.push(err3);
               }
               errors++;
-              validate544.errors = vErrors;
+              validate546.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -104018,7 +104560,7 @@ function validate544(
                   vErrors.push(err7);
                 }
                 errors++;
-                validate544.errors = vErrors;
+                validate546.errors = vErrors;
                 return false;
               } else {
                 errors = _errs9;
@@ -104131,7 +104673,7 @@ function validate544(
                     vErrors.push(err12);
                   }
                   errors++;
-                  validate544.errors = vErrors;
+                  validate546.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs15;
@@ -104243,7 +104785,7 @@ function validate544(
                       vErrors.push(err17);
                     }
                     errors++;
-                    validate544.errors = vErrors;
+                    validate546.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs21;
@@ -104356,7 +104898,7 @@ function validate544(
                         vErrors.push(err22);
                       }
                       errors++;
-                      validate544.errors = vErrors;
+                      validate546.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs27;
@@ -104473,7 +105015,7 @@ function validate544(
                           vErrors.push(err27);
                         }
                         errors++;
-                        validate544.errors = vErrors;
+                        validate546.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs33;
@@ -104590,7 +105132,7 @@ function validate544(
                             vErrors.push(err32);
                           }
                           errors++;
-                          validate544.errors = vErrors;
+                          validate546.errors = vErrors;
                           return false;
                         } else {
                           errors = _errs39;
@@ -104678,7 +105220,7 @@ function validate544(
                               vErrors.push(err36);
                             }
                             errors++;
-                            validate544.errors = vErrors;
+                            validate546.errors = vErrors;
                             return false;
                           } else {
                             errors = _errs45;
@@ -104796,7 +105338,7 @@ function validate544(
                                 vErrors.push(err41);
                               }
                               errors++;
-                              validate544.errors = vErrors;
+                              validate546.errors = vErrors;
                               return false;
                             } else {
                               errors = _errs51;
@@ -104820,7 +105362,7 @@ function validate544(
                                 if (errors === _errs56) {
                                   if (typeof data9 === "string") {
                                     if (!formats0.test(data9)) {
-                                      validate544.errors = [
+                                      validate546.errors = [
                                         {
                                           instancePath:
                                             instancePath + "/tenant_id",
@@ -104833,7 +105375,7 @@ function validate544(
                                       return false;
                                     }
                                   } else {
-                                    validate544.errors = [
+                                    validate546.errors = [
                                       {
                                         instancePath:
                                           instancePath + "/tenant_id",
@@ -104861,7 +105403,7 @@ function validate544(
                                   !isNaN(data10) &&
                                   isFinite(data10)
                                 )) {
-                                  validate544.errors = [
+                                  validate546.errors = [
                                     {
                                       instancePath: instancePath + "/version",
                                       schemaPath: "#/properties/version/type",
@@ -104877,7 +105419,7 @@ function validate544(
                                     isFinite(data10)
                                   ) {
                                     if (data10 > 2147483647 || isNaN(data10)) {
-                                      validate544.errors = [
+                                      validate546.errors = [
                                         {
                                           instancePath:
                                             instancePath + "/version",
@@ -104893,7 +105435,7 @@ function validate544(
                                       return false;
                                     } else {
                                       if (data10 < 0 || isNaN(data10)) {
-                                        validate544.errors = [
+                                        validate546.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/version",
@@ -104928,7 +105470,7 @@ function validate544(
         }
       }
     } else {
-      validate544.errors = [
+      validate546.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -104939,16 +105481,16 @@ function validate544(
       return false;
     }
   }
-  validate544.errors = vErrors;
+  validate546.errors = vErrors;
   return errors === 0;
 }
-validate544.evaluated = {
+validate546.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate543(
+function validate545(
   data,
   {
     instancePath = "",
@@ -104961,7 +105503,7 @@ function validate543(
   /*# sourceURL="urn:mediguard:response:update_retention_policy_api_v1_retention_policy_patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate543.evaluated;
+  const evaluated0 = validate545.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -104969,7 +105511,7 @@ function validate543(
     evaluated0.items = undefined;
   }
   if (
-    !validate544(data, {
+    !validate546(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -104979,21 +105521,21 @@ function validate543(
   ) {
     vErrors =
       vErrors === null
-        ? validate544.errors
-        : vErrors.concat(validate544.errors);
+        ? validate546.errors
+        : vErrors.concat(validate546.errors);
     errors = vErrors.length;
   }
-  validate543.errors = vErrors;
+  validate545.errors = vErrors;
   return errors === 0;
 }
-validate543.evaluated = {
+validate545.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_start_retention_run_api_v1_retention_runs_post = validate546;
-const schema311 = {
+exports.request_start_retention_run_api_v1_retention_runs_post = validate548;
+const schema312 = {
   $id: "urn:mediguard:request:start_retention_run_api_v1_retention_runs_post",
   type: "object",
   additionalProperties: false,
@@ -105002,7 +105544,7 @@ const schema311 = {
   },
   required: ["body"],
 };
-const schema312 = {
+const schema313 = {
   additionalProperties: false,
   properties: {
     operation_id: { format: "uuid", title: "Operation Id", type: "string" },
@@ -105023,7 +105565,7 @@ const schema312 = {
   type: "object",
 };
 
-function validate547(
+function validate549(
   data,
   {
     instancePath = "",
@@ -105035,7 +105577,7 @@ function validate547(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate547.evaluated;
+  const evaluated0 = validate549.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -105051,7 +105593,7 @@ function validate547(
         (data.source_session_id === undefined &&
           (missing0 = "source_session_id"))
       ) {
-        validate547.errors = [
+        validate549.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -105068,7 +105610,7 @@ function validate547(
             key0 === "policy_version" ||
             key0 === "source_session_id"
           )) {
-            validate547.errors = [
+            validate549.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -105088,7 +105630,7 @@ function validate547(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate547.errors = [
+                    validate549.errors = [
                       {
                         instancePath: instancePath + "/operation_id",
                         schemaPath: "#/properties/operation_id/format",
@@ -105099,7 +105641,7 @@ function validate547(
                     return false;
                   }
                 } else {
-                  validate547.errors = [
+                  validate549.errors = [
                     {
                       instancePath: instancePath + "/operation_id",
                       schemaPath: "#/properties/operation_id/type",
@@ -105125,7 +105667,7 @@ function validate547(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate547.errors = [
+                validate549.errors = [
                   {
                     instancePath: instancePath + "/policy_version",
                     schemaPath: "#/properties/policy_version/type",
@@ -105138,7 +105680,7 @@ function validate547(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483647 || isNaN(data1)) {
-                    validate547.errors = [
+                    validate549.errors = [
                       {
                         instancePath: instancePath + "/policy_version",
                         schemaPath: "#/properties/policy_version/maximum",
@@ -105149,7 +105691,7 @@ function validate547(
                     return false;
                   } else {
                     if (data1 < 1 || isNaN(data1)) {
-                      validate547.errors = [
+                      validate549.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/minimum",
@@ -105174,7 +105716,7 @@ function validate547(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats0.test(data2)) {
-                        validate547.errors = [
+                        validate549.errors = [
                           {
                             instancePath: instancePath + "/source_session_id",
                             schemaPath: "#/properties/source_session_id/format",
@@ -105185,7 +105727,7 @@ function validate547(
                         return false;
                       }
                     } else {
-                      validate547.errors = [
+                      validate549.errors = [
                         {
                           instancePath: instancePath + "/source_session_id",
                           schemaPath: "#/properties/source_session_id/type",
@@ -105206,7 +105748,7 @@ function validate547(
         }
       }
     } else {
-      validate547.errors = [
+      validate549.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -105217,16 +105759,16 @@ function validate547(
       return false;
     }
   }
-  validate547.errors = vErrors;
+  validate549.errors = vErrors;
   return errors === 0;
 }
-validate547.evaluated = {
+validate549.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate546(
+function validate548(
   data,
   {
     instancePath = "",
@@ -105239,7 +105781,7 @@ function validate546(
   /*# sourceURL="urn:mediguard:request:start_retention_run_api_v1_retention_runs_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate546.evaluated;
+  const evaluated0 = validate548.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -105250,7 +105792,7 @@ function validate546(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate546.errors = [
+        validate548.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -105263,7 +105805,7 @@ function validate546(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate546.errors = [
+            validate548.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -105278,7 +105820,7 @@ function validate546(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate547(data.body, {
+              !validate549(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -105288,15 +105830,15 @@ function validate546(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate547.errors
-                  : vErrors.concat(validate547.errors);
+                  ? validate549.errors
+                  : vErrors.concat(validate549.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate546.errors = [
+      validate548.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -105307,21 +105849,21 @@ function validate546(
       return false;
     }
   }
-  validate546.errors = vErrors;
+  validate548.errors = vErrors;
   return errors === 0;
 }
-validate546.evaluated = {
+validate548.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_start_retention_run_api_v1_retention_runs_post = validate549;
-const schema313 = {
+exports.response_start_retention_run_api_v1_retention_runs_post = validate551;
+const schema314 = {
   $id: "urn:mediguard:response:start_retention_run_api_v1_retention_runs_post",
   $ref: "urn:mediguard:api#/$defs/RetentionRunView",
 };
-const schema314 = {
+const schema315 = {
   additionalProperties: false,
   properties: {
     approved_by: { format: "uuid", title: "Approved By", type: "string" },
@@ -105413,7 +105955,7 @@ const schema314 = {
   title: "RetentionRunView",
   type: "object",
 };
-const schema315 = {
+const schema316 = {
   additionalProperties: false,
   properties: {
     admissions_removed: {
@@ -105486,7 +106028,7 @@ const schema315 = {
   type: "object",
 };
 
-function validate551(
+function validate553(
   data,
   {
     instancePath = "",
@@ -105498,7 +106040,7 @@ function validate551(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate551.evaluated;
+  const evaluated0 = validate553.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -105525,7 +106067,7 @@ function validate551(
           (missing0 = "batches_removed")) ||
         (data.events_removed === undefined && (missing0 = "events_removed"))
       ) {
-        validate551.errors = [
+        validate553.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -105537,8 +106079,8 @@ function validate551(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema315.properties, key0)) {
-            validate551.errors = [
+          if (!func1.call(schema316.properties, key0)) {
+            validate553.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -105557,7 +106099,7 @@ function validate551(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 19) {
-                  validate551.errors = [
+                  validate553.errors = [
                     {
                       instancePath: instancePath + "/admissions_removed",
                       schemaPath: "#/properties/admissions_removed/maxLength",
@@ -105568,7 +106110,7 @@ function validate551(
                   return false;
                 } else {
                   if (!pattern7.test(data0)) {
-                    validate551.errors = [
+                    validate553.errors = [
                       {
                         instancePath: instancePath + "/admissions_removed",
                         schemaPath: "#/properties/admissions_removed/pattern",
@@ -105580,7 +106122,7 @@ function validate551(
                   }
                 }
               } else {
-                validate551.errors = [
+                validate553.errors = [
                   {
                     instancePath: instancePath + "/admissions_removed",
                     schemaPath: "#/properties/admissions_removed/type",
@@ -105602,7 +106144,7 @@ function validate551(
               if (errors === _errs4) {
                 if (typeof data1 === "string") {
                   if (func2(data1) > 19) {
-                    validate551.errors = [
+                    validate553.errors = [
                       {
                         instancePath: instancePath + "/anchors_removed",
                         schemaPath: "#/properties/anchors_removed/maxLength",
@@ -105613,7 +106155,7 @@ function validate551(
                     return false;
                   } else {
                     if (!pattern7.test(data1)) {
-                      validate551.errors = [
+                      validate553.errors = [
                         {
                           instancePath: instancePath + "/anchors_removed",
                           schemaPath: "#/properties/anchors_removed/pattern",
@@ -105625,7 +106167,7 @@ function validate551(
                     }
                   }
                 } else {
-                  validate551.errors = [
+                  validate553.errors = [
                     {
                       instancePath: instancePath + "/anchors_removed",
                       schemaPath: "#/properties/anchors_removed/type",
@@ -105647,7 +106189,7 @@ function validate551(
                 if (errors === _errs6) {
                   if (typeof data2 === "string") {
                     if (func2(data2) > 19) {
-                      validate551.errors = [
+                      validate553.errors = [
                         {
                           instancePath: instancePath + "/batches_removed",
                           schemaPath: "#/properties/batches_removed/maxLength",
@@ -105658,7 +106200,7 @@ function validate551(
                       return false;
                     } else {
                       if (!pattern7.test(data2)) {
-                        validate551.errors = [
+                        validate553.errors = [
                           {
                             instancePath: instancePath + "/batches_removed",
                             schemaPath: "#/properties/batches_removed/pattern",
@@ -105670,7 +106212,7 @@ function validate551(
                       }
                     }
                   } else {
-                    validate551.errors = [
+                    validate553.errors = [
                       {
                         instancePath: instancePath + "/batches_removed",
                         schemaPath: "#/properties/batches_removed/type",
@@ -105692,7 +106234,7 @@ function validate551(
                   if (errors === _errs8) {
                     if (typeof data3 === "string") {
                       if (func2(data3) > 19) {
-                        validate551.errors = [
+                        validate553.errors = [
                           {
                             instancePath: instancePath + "/candidates_removed",
                             schemaPath:
@@ -105704,7 +106246,7 @@ function validate551(
                         return false;
                       } else {
                         if (!pattern7.test(data3)) {
-                          validate551.errors = [
+                          validate553.errors = [
                             {
                               instancePath:
                                 instancePath + "/candidates_removed",
@@ -105718,7 +106260,7 @@ function validate551(
                         }
                       }
                     } else {
-                      validate551.errors = [
+                      validate553.errors = [
                         {
                           instancePath: instancePath + "/candidates_removed",
                           schemaPath: "#/properties/candidates_removed/type",
@@ -105740,7 +106282,7 @@ function validate551(
                     if (errors === _errs10) {
                       if (typeof data4 === "string") {
                         if (func2(data4) > 19) {
-                          validate551.errors = [
+                          validate553.errors = [
                             {
                               instancePath:
                                 instancePath + "/evaluations_removed",
@@ -105753,7 +106295,7 @@ function validate551(
                           return false;
                         } else {
                           if (!pattern7.test(data4)) {
-                            validate551.errors = [
+                            validate553.errors = [
                               {
                                 instancePath:
                                   instancePath + "/evaluations_removed",
@@ -105767,7 +106309,7 @@ function validate551(
                           }
                         }
                       } else {
-                        validate551.errors = [
+                        validate553.errors = [
                           {
                             instancePath: instancePath + "/evaluations_removed",
                             schemaPath: "#/properties/evaluations_removed/type",
@@ -105789,7 +106331,7 @@ function validate551(
                       if (errors === _errs12) {
                         if (typeof data5 === "string") {
                           if (func2(data5) > 19) {
-                            validate551.errors = [
+                            validate553.errors = [
                               {
                                 instancePath: instancePath + "/events_removed",
                                 schemaPath:
@@ -105801,7 +106343,7 @@ function validate551(
                             return false;
                           } else {
                             if (!pattern7.test(data5)) {
-                              validate551.errors = [
+                              validate553.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/events_removed",
@@ -105817,7 +106359,7 @@ function validate551(
                             }
                           }
                         } else {
-                          validate551.errors = [
+                          validate553.errors = [
                             {
                               instancePath: instancePath + "/events_removed",
                               schemaPath: "#/properties/events_removed/type",
@@ -105839,7 +106381,7 @@ function validate551(
                         if (errors === _errs14) {
                           if (typeof data6 === "string") {
                             if (func2(data6) > 19) {
-                              validate551.errors = [
+                              validate553.errors = [
                                 {
                                   instancePath: instancePath + "/jobs_removed",
                                   schemaPath:
@@ -105851,7 +106393,7 @@ function validate551(
                               return false;
                             } else {
                               if (!pattern7.test(data6)) {
-                                validate551.errors = [
+                                validate553.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/jobs_removed",
@@ -105867,7 +106409,7 @@ function validate551(
                               }
                             }
                           } else {
-                            validate551.errors = [
+                            validate553.errors = [
                               {
                                 instancePath: instancePath + "/jobs_removed",
                                 schemaPath: "#/properties/jobs_removed/type",
@@ -105889,7 +106431,7 @@ function validate551(
                           if (errors === _errs16) {
                             if (typeof data7 === "string") {
                               if (func2(data7) > 19) {
-                                validate551.errors = [
+                                validate553.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/results_removed",
@@ -105902,7 +106444,7 @@ function validate551(
                                 return false;
                               } else {
                                 if (!pattern7.test(data7)) {
-                                  validate551.errors = [
+                                  validate553.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/results_removed",
@@ -105918,7 +106460,7 @@ function validate551(
                                 }
                               }
                             } else {
-                              validate551.errors = [
+                              validate553.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/results_removed",
@@ -105942,7 +106484,7 @@ function validate551(
                             if (errors === _errs18) {
                               if (typeof data8 === "string") {
                                 if (func2(data8) > 19) {
-                                  validate551.errors = [
+                                  validate553.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/tasks_removed",
@@ -105955,7 +106497,7 @@ function validate551(
                                   return false;
                                 } else {
                                   if (!pattern7.test(data8)) {
-                                    validate551.errors = [
+                                    validate553.errors = [
                                       {
                                         instancePath:
                                           instancePath + "/tasks_removed",
@@ -105971,7 +106513,7 @@ function validate551(
                                   }
                                 }
                               } else {
-                                validate551.errors = [
+                                validate553.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/tasks_removed",
@@ -105999,7 +106541,7 @@ function validate551(
         }
       }
     } else {
-      validate551.errors = [
+      validate553.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -106010,10 +106552,10 @@ function validate551(
       return false;
     }
   }
-  validate551.errors = vErrors;
+  validate553.errors = vErrors;
   return errors === 0;
 }
-validate551.evaluated = {
+validate553.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
@@ -106021,7 +106563,7 @@ validate551.evaluated = {
 
 const pattern166 = new RegExp("^[1-9][0-9]{0,18}$", "u");
 
-function validate550(
+function validate552(
   data,
   {
     instancePath = "",
@@ -106033,7 +106575,7 @@ function validate550(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate550.evaluated;
+  const evaluated0 = validate552.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -106065,7 +106607,7 @@ function validate550(
         (data.error_code === undefined && (missing0 = "error_code")) ||
         (data.counts === undefined && (missing0 = "counts"))
       ) {
-        validate550.errors = [
+        validate552.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -106077,8 +106619,8 @@ function validate550(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema314.properties, key0)) {
-            validate550.errors = [
+          if (!func1.call(schema315.properties, key0)) {
+            validate552.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -106098,7 +106640,7 @@ function validate550(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate550.errors = [
+                    validate552.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -106109,7 +106651,7 @@ function validate550(
                     return false;
                   }
                 } else {
-                  validate550.errors = [
+                  validate552.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -106135,7 +106677,7 @@ function validate550(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate550.errors = [
+                validate552.errors = [
                   {
                     instancePath: instancePath + "/attempts",
                     schemaPath: "#/properties/attempts/type",
@@ -106148,7 +106690,7 @@ function validate550(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 10 || isNaN(data1)) {
-                    validate550.errors = [
+                    validate552.errors = [
                       {
                         instancePath: instancePath + "/attempts",
                         schemaPath: "#/properties/attempts/maximum",
@@ -106159,7 +106701,7 @@ function validate550(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate550.errors = [
+                      validate552.errors = [
                         {
                           instancePath: instancePath + "/attempts",
                           schemaPath: "#/properties/attempts/minimum",
@@ -106184,7 +106726,7 @@ function validate550(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats4.validate(data2)) {
-                        validate550.errors = [
+                        validate552.errors = [
                           {
                             instancePath: instancePath + "/available_at",
                             schemaPath: "#/properties/available_at/format",
@@ -106195,7 +106737,7 @@ function validate550(
                         return false;
                       }
                     } else {
-                      validate550.errors = [
+                      validate552.errors = [
                         {
                           instancePath: instancePath + "/available_at",
                           schemaPath: "#/properties/available_at/type",
@@ -106219,7 +106761,7 @@ function validate550(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate550.errors = [
+                          validate552.errors = [
                             {
                               instancePath: instancePath + "/completion_id",
                               schemaPath: "#/properties/completion_id/format",
@@ -106230,7 +106772,7 @@ function validate550(
                           return false;
                         }
                       } else {
-                        validate550.errors = [
+                        validate552.errors = [
                           {
                             instancePath: instancePath + "/completion_id",
                             schemaPath: "#/properties/completion_id/type",
@@ -106250,7 +106792,7 @@ function validate550(
                   if (data.counts !== undefined) {
                     const _errs10 = errors;
                     if (
-                      !validate551(data.counts, {
+                      !validate553(data.counts, {
                         instancePath: instancePath + "/counts",
                         parentData: data,
                         parentDataProperty: "counts",
@@ -106260,8 +106802,8 @@ function validate550(
                     ) {
                       vErrors =
                         vErrors === null
-                          ? validate551.errors
-                          : vErrors.concat(validate551.errors);
+                          ? validate553.errors
+                          : vErrors.concat(validate553.errors);
                       errors = vErrors.length;
                     }
                     var valid0 = _errs10 === errors;
@@ -106276,7 +106818,7 @@ function validate550(
                         if (errors === _errs11) {
                           if (typeof data5 === "string") {
                             if (!formats4.validate(data5)) {
-                              validate550.errors = [
+                              validate552.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/eligible_after",
@@ -106289,7 +106831,7 @@ function validate550(
                               return false;
                             }
                           } else {
-                            validate550.errors = [
+                            validate552.errors = [
                               {
                                 instancePath: instancePath + "/eligible_after",
                                 schemaPath: "#/properties/eligible_after/type",
@@ -106336,7 +106878,7 @@ function validate550(
                             keyword: "enum",
                             params: {
                               allowedValues:
-                                schema314.properties.error_code.anyOf[0].enum,
+                                schema315.properties.error_code.anyOf[0].enum,
                             },
                           };
                           if (vErrors === null) {
@@ -106378,7 +106920,7 @@ function validate550(
                             vErrors.push(err3);
                           }
                           errors++;
-                          validate550.errors = vErrors;
+                          validate552.errors = vErrors;
                           return false;
                         } else {
                           errors = _errs14;
@@ -106402,7 +106944,7 @@ function validate550(
                             if (errors === _errs19) {
                               if (typeof data7 === "string") {
                                 if (!formats4.validate(data7)) {
-                                  validate550.errors = [
+                                  validate552.errors = [
                                     {
                                       instancePath: instancePath + "/fenced_at",
                                       schemaPath:
@@ -106414,7 +106956,7 @@ function validate550(
                                   return false;
                                 }
                               } else {
-                                validate550.errors = [
+                                validate552.errors = [
                                   {
                                     instancePath: instancePath + "/fenced_at",
                                     schemaPath: "#/properties/fenced_at/type",
@@ -106506,7 +107048,7 @@ function validate550(
                                 vErrors.push(err7);
                               }
                               errors++;
-                              validate550.errors = vErrors;
+                              validate552.errors = vErrors;
                               return false;
                             } else {
                               errors = _errs22;
@@ -106530,7 +107072,7 @@ function validate550(
                                 if (errors === _errs27) {
                                   if (typeof data9 === "string") {
                                     if (!formats0.test(data9)) {
-                                      validate550.errors = [
+                                      validate552.errors = [
                                         {
                                           instancePath: instancePath + "/id",
                                           schemaPath: "#/properties/id/format",
@@ -106541,7 +107083,7 @@ function validate550(
                                       return false;
                                     }
                                   } else {
-                                    validate550.errors = [
+                                    validate552.errors = [
                                       {
                                         instancePath: instancePath + "/id",
                                         schemaPath: "#/properties/id/type",
@@ -106567,7 +107109,7 @@ function validate550(
                                   !isNaN(data10) &&
                                   isFinite(data10)
                                 )) {
-                                  validate550.errors = [
+                                  validate552.errors = [
                                     {
                                       instancePath: instancePath + "/phase",
                                       schemaPath: "#/properties/phase/type",
@@ -106583,7 +107125,7 @@ function validate550(
                                     isFinite(data10)
                                   ) {
                                     if (data10 > 9 || isNaN(data10)) {
-                                      validate550.errors = [
+                                      validate552.errors = [
                                         {
                                           instancePath: instancePath + "/phase",
                                           schemaPath:
@@ -106598,7 +107140,7 @@ function validate550(
                                       return false;
                                     } else {
                                       if (data10 < 0 || isNaN(data10)) {
-                                        validate550.errors = [
+                                        validate552.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/phase",
@@ -106630,7 +107172,7 @@ function validate550(
                                     !isNaN(data11) &&
                                     isFinite(data11)
                                   )) {
-                                    validate550.errors = [
+                                    validate552.errors = [
                                       {
                                         instancePath:
                                           instancePath + "/policy_version",
@@ -106651,7 +107193,7 @@ function validate550(
                                         data11 > 2147483647 ||
                                         isNaN(data11)
                                       ) {
-                                        validate550.errors = [
+                                        validate552.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/policy_version",
@@ -106667,7 +107209,7 @@ function validate550(
                                         return false;
                                       } else {
                                         if (data11 < 1 || isNaN(data11)) {
-                                          validate550.errors = [
+                                          validate552.errors = [
                                             {
                                               instancePath:
                                                 instancePath +
@@ -106700,7 +107242,7 @@ function validate550(
                                       !isNaN(data12) &&
                                       isFinite(data12)
                                     )) {
-                                      validate550.errors = [
+                                      validate552.errors = [
                                         {
                                           instancePath:
                                             instancePath + "/retention_days",
@@ -106718,7 +107260,7 @@ function validate550(
                                         isFinite(data12)
                                       ) {
                                         if (data12 > 3650 || isNaN(data12)) {
-                                          validate550.errors = [
+                                          validate552.errors = [
                                             {
                                               instancePath:
                                                 instancePath +
@@ -106735,7 +107277,7 @@ function validate550(
                                           return false;
                                         } else {
                                           if (data12 < 1 || isNaN(data12)) {
-                                            validate550.errors = [
+                                            validate552.errors = [
                                               {
                                                 instancePath:
                                                   instancePath +
@@ -106766,7 +107308,7 @@ function validate550(
                                         if (errors === _errs35) {
                                           if (typeof data13 === "string") {
                                             if (!formats4.validate(data13)) {
-                                              validate550.errors = [
+                                              validate552.errors = [
                                                 {
                                                   instancePath:
                                                     instancePath +
@@ -106782,7 +107324,7 @@ function validate550(
                                               return false;
                                             }
                                           } else {
-                                            validate550.errors = [
+                                            validate552.errors = [
                                               {
                                                 instancePath:
                                                   instancePath +
@@ -106811,7 +107353,7 @@ function validate550(
                                           if (errors === _errs37) {
                                             if (typeof data14 === "string") {
                                               if (!formats0.test(data14)) {
-                                                validate550.errors = [
+                                                validate552.errors = [
                                                   {
                                                     instancePath:
                                                       instancePath +
@@ -106825,7 +107367,7 @@ function validate550(
                                                 return false;
                                               }
                                             } else {
-                                              validate550.errors = [
+                                              validate552.errors = [
                                                 {
                                                   instancePath:
                                                     instancePath +
@@ -106849,7 +107391,7 @@ function validate550(
                                           let data15 = data.state;
                                           const _errs39 = errors;
                                           if (typeof data15 !== "string") {
-                                            validate550.errors = [
+                                            validate552.errors = [
                                               {
                                                 instancePath:
                                                   instancePath + "/state",
@@ -106867,7 +107409,7 @@ function validate550(
                                             data15 === "done" ||
                                             data15 === "failed"
                                           )) {
-                                            validate550.errors = [
+                                            validate552.errors = [
                                               {
                                                 instancePath:
                                                   instancePath + "/state",
@@ -106876,7 +107418,7 @@ function validate550(
                                                 keyword: "enum",
                                                 params: {
                                                   allowedValues:
-                                                    schema314.properties.state
+                                                    schema315.properties.state
                                                       .enum,
                                                 },
                                               },
@@ -106897,7 +107439,7 @@ function validate550(
                                                   typeof data16 === "string"
                                                 ) {
                                                   if (!formats0.test(data16)) {
-                                                    validate550.errors = [
+                                                    validate552.errors = [
                                                       {
                                                         instancePath:
                                                           instancePath +
@@ -106913,7 +107455,7 @@ function validate550(
                                                     return false;
                                                   }
                                                 } else {
-                                                  validate550.errors = [
+                                                  validate552.errors = [
                                                     {
                                                       instancePath:
                                                         instancePath +
@@ -106943,7 +107485,7 @@ function validate550(
                                                   typeof data17 === "string"
                                                 ) {
                                                   if (func2(data17) > 19) {
-                                                    validate550.errors = [
+                                                    validate552.errors = [
                                                       {
                                                         instancePath:
                                                           instancePath +
@@ -106959,7 +107501,7 @@ function validate550(
                                                     if (
                                                       !pattern166.test(data17)
                                                     ) {
-                                                      validate550.errors = [
+                                                      validate552.errors = [
                                                         {
                                                           instancePath:
                                                             instancePath +
@@ -106977,7 +107519,7 @@ function validate550(
                                                     }
                                                   }
                                                 } else {
-                                                  validate550.errors = [
+                                                  validate552.errors = [
                                                     {
                                                       instancePath:
                                                         instancePath +
@@ -107017,7 +107559,7 @@ function validate550(
         }
       }
     } else {
-      validate550.errors = [
+      validate552.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -107028,16 +107570,16 @@ function validate550(
       return false;
     }
   }
-  validate550.errors = vErrors;
+  validate552.errors = vErrors;
   return errors === 0;
 }
-validate550.evaluated = {
+validate552.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate549(
+function validate551(
   data,
   {
     instancePath = "",
@@ -107050,7 +107592,7 @@ function validate549(
   /*# sourceURL="urn:mediguard:response:start_retention_run_api_v1_retention_runs_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate549.evaluated;
+  const evaluated0 = validate551.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -107058,7 +107600,7 @@ function validate549(
     evaluated0.items = undefined;
   }
   if (
-    !validate550(data, {
+    !validate552(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -107068,21 +107610,21 @@ function validate549(
   ) {
     vErrors =
       vErrors === null
-        ? validate550.errors
-        : vErrors.concat(validate550.errors);
+        ? validate552.errors
+        : vErrors.concat(validate552.errors);
     errors = vErrors.length;
   }
-  validate549.errors = vErrors;
+  validate551.errors = vErrors;
   return errors === 0;
 }
-validate549.evaluated = {
+validate551.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_retention_run_api_v1_retention_runs__run_id__get = validate554;
-const schema316 = {
+exports.request_retention_run_api_v1_retention_runs__run_id__get = validate556;
+const schema317 = {
   $id: "urn:mediguard:request:retention_run_api_v1_retention_runs__run_id__get",
   type: "object",
   additionalProperties: false,
@@ -107099,7 +107641,7 @@ const schema316 = {
   required: ["path"],
 };
 
-function validate554(
+function validate556(
   data,
   {
     instancePath = "",
@@ -107112,7 +107654,7 @@ function validate554(
   /*# sourceURL="urn:mediguard:request:retention_run_api_v1_retention_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate554.evaluated;
+  const evaluated0 = validate556.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -107123,7 +107665,7 @@ function validate554(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.path === undefined && (missing0 = "path")) {
-        validate554.errors = [
+        validate556.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -107136,7 +107678,7 @@ function validate554(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path")) {
-            validate554.errors = [
+            validate556.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -107156,7 +107698,7 @@ function validate554(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.run_id === undefined && (missing1 = "run_id")) {
-                  validate554.errors = [
+                  validate556.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -107169,7 +107711,7 @@ function validate554(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "run_id")) {
-                      validate554.errors = [
+                      validate556.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -107189,7 +107731,7 @@ function validate554(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate554.errors = [
+                              validate556.errors = [
                                 {
                                   instancePath: instancePath + "/path/run_id",
                                   schemaPath:
@@ -107201,7 +107743,7 @@ function validate554(
                               return false;
                             }
                           } else {
-                            validate554.errors = [
+                            validate556.errors = [
                               {
                                 instancePath: instancePath + "/path/run_id",
                                 schemaPath:
@@ -107218,7 +107760,7 @@ function validate554(
                   }
                 }
               } else {
-                validate554.errors = [
+                validate556.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -107227,1028 +107769,6 @@ function validate554(
                   },
                 ];
                 return false;
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate554.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate554.errors = vErrors;
-  return errors === 0;
-}
-validate554.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.response_retention_run_api_v1_retention_runs__run_id__get = validate555;
-const schema317 = {
-  $id: "urn:mediguard:response:retention_run_api_v1_retention_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/RetentionRunView",
-};
-
-function validate556(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  let vErrors = null;
-  let errors = 0;
-  const evaluated0 = validate556.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
-        (data.id === undefined && (missing0 = "id")) ||
-        (data.source_session_id === undefined &&
-          (missing0 = "source_session_id")) ||
-        (data.completion_id === undefined && (missing0 = "completion_id")) ||
-        (data.version === undefined && (missing0 = "version")) ||
-        (data.policy_version === undefined && (missing0 = "policy_version")) ||
-        (data.retention_days === undefined && (missing0 = "retention_days")) ||
-        (data.approved_by === undefined && (missing0 = "approved_by")) ||
-        (data.fenced_at === undefined && (missing0 = "fenced_at")) ||
-        (data.source_ready_at === undefined &&
-          (missing0 = "source_ready_at")) ||
-        (data.eligible_after === undefined && (missing0 = "eligible_after")) ||
-        (data.finished_at === undefined && (missing0 = "finished_at")) ||
-        (data.available_at === undefined && (missing0 = "available_at")) ||
-        (data.state === undefined && (missing0 = "state")) ||
-        (data.phase === undefined && (missing0 = "phase")) ||
-        (data.attempts === undefined && (missing0 = "attempts")) ||
-        (data.error_code === undefined && (missing0 = "error_code")) ||
-        (data.counts === undefined && (missing0 = "counts"))
-      ) {
-        validate556.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!func1.call(schema314.properties, key0)) {
-            validate556.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.approved_by !== undefined) {
-            let data0 = data.approved_by;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (errors === _errs2) {
-                if (typeof data0 === "string") {
-                  if (!formats0.test(data0)) {
-                    validate556.errors = [
-                      {
-                        instancePath: instancePath + "/approved_by",
-                        schemaPath: "#/properties/approved_by/format",
-                        keyword: "format",
-                        params: { format: "uuid" },
-                      },
-                    ];
-                    return false;
-                  }
-                } else {
-                  validate556.errors = [
-                    {
-                      instancePath: instancePath + "/approved_by",
-                      schemaPath: "#/properties/approved_by/type",
-                      keyword: "type",
-                      params: { type: "string" },
-                    },
-                  ];
-                  return false;
-                }
-              }
-            }
-            var valid0 = _errs2 === errors;
-          } else {
-            var valid0 = true;
-          }
-          if (valid0) {
-            if (data.attempts !== undefined) {
-              let data1 = data.attempts;
-              const _errs4 = errors;
-              if (!(
-                typeof data1 == "number" &&
-                !(data1 % 1) &&
-                !isNaN(data1) &&
-                isFinite(data1)
-              )) {
-                validate556.errors = [
-                  {
-                    instancePath: instancePath + "/attempts",
-                    schemaPath: "#/properties/attempts/type",
-                    keyword: "type",
-                    params: { type: "integer" },
-                  },
-                ];
-                return false;
-              }
-              if (errors === _errs4) {
-                if (typeof data1 == "number" && isFinite(data1)) {
-                  if (data1 > 10 || isNaN(data1)) {
-                    validate556.errors = [
-                      {
-                        instancePath: instancePath + "/attempts",
-                        schemaPath: "#/properties/attempts/maximum",
-                        keyword: "maximum",
-                        params: { comparison: "<=", limit: 10 },
-                      },
-                    ];
-                    return false;
-                  } else {
-                    if (data1 < 0 || isNaN(data1)) {
-                      validate556.errors = [
-                        {
-                          instancePath: instancePath + "/attempts",
-                          schemaPath: "#/properties/attempts/minimum",
-                          keyword: "minimum",
-                          params: { comparison: ">=", limit: 0 },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                }
-              }
-              var valid0 = _errs4 === errors;
-            } else {
-              var valid0 = true;
-            }
-            if (valid0) {
-              if (data.available_at !== undefined) {
-                let data2 = data.available_at;
-                const _errs6 = errors;
-                if (errors === _errs6) {
-                  if (errors === _errs6) {
-                    if (typeof data2 === "string") {
-                      if (!formats4.validate(data2)) {
-                        validate556.errors = [
-                          {
-                            instancePath: instancePath + "/available_at",
-                            schemaPath: "#/properties/available_at/format",
-                            keyword: "format",
-                            params: { format: "date-time" },
-                          },
-                        ];
-                        return false;
-                      }
-                    } else {
-                      validate556.errors = [
-                        {
-                          instancePath: instancePath + "/available_at",
-                          schemaPath: "#/properties/available_at/type",
-                          keyword: "type",
-                          params: { type: "string" },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                }
-                var valid0 = _errs6 === errors;
-              } else {
-                var valid0 = true;
-              }
-              if (valid0) {
-                if (data.completion_id !== undefined) {
-                  let data3 = data.completion_id;
-                  const _errs8 = errors;
-                  if (errors === _errs8) {
-                    if (errors === _errs8) {
-                      if (typeof data3 === "string") {
-                        if (!formats0.test(data3)) {
-                          validate556.errors = [
-                            {
-                              instancePath: instancePath + "/completion_id",
-                              schemaPath: "#/properties/completion_id/format",
-                              keyword: "format",
-                              params: { format: "uuid" },
-                            },
-                          ];
-                          return false;
-                        }
-                      } else {
-                        validate556.errors = [
-                          {
-                            instancePath: instancePath + "/completion_id",
-                            schemaPath: "#/properties/completion_id/type",
-                            keyword: "type",
-                            params: { type: "string" },
-                          },
-                        ];
-                        return false;
-                      }
-                    }
-                  }
-                  var valid0 = _errs8 === errors;
-                } else {
-                  var valid0 = true;
-                }
-                if (valid0) {
-                  if (data.counts !== undefined) {
-                    const _errs10 = errors;
-                    if (
-                      !validate551(data.counts, {
-                        instancePath: instancePath + "/counts",
-                        parentData: data,
-                        parentDataProperty: "counts",
-                        rootData,
-                        dynamicAnchors,
-                      })
-                    ) {
-                      vErrors =
-                        vErrors === null
-                          ? validate551.errors
-                          : vErrors.concat(validate551.errors);
-                      errors = vErrors.length;
-                    }
-                    var valid0 = _errs10 === errors;
-                  } else {
-                    var valid0 = true;
-                  }
-                  if (valid0) {
-                    if (data.eligible_after !== undefined) {
-                      let data5 = data.eligible_after;
-                      const _errs11 = errors;
-                      if (errors === _errs11) {
-                        if (errors === _errs11) {
-                          if (typeof data5 === "string") {
-                            if (!formats4.validate(data5)) {
-                              validate556.errors = [
-                                {
-                                  instancePath:
-                                    instancePath + "/eligible_after",
-                                  schemaPath:
-                                    "#/properties/eligible_after/format",
-                                  keyword: "format",
-                                  params: { format: "date-time" },
-                                },
-                              ];
-                              return false;
-                            }
-                          } else {
-                            validate556.errors = [
-                              {
-                                instancePath: instancePath + "/eligible_after",
-                                schemaPath: "#/properties/eligible_after/type",
-                                keyword: "type",
-                                params: { type: "string" },
-                              },
-                            ];
-                            return false;
-                          }
-                        }
-                      }
-                      var valid0 = _errs11 === errors;
-                    } else {
-                      var valid0 = true;
-                    }
-                    if (valid0) {
-                      if (data.error_code !== undefined) {
-                        let data6 = data.error_code;
-                        const _errs13 = errors;
-                        const _errs14 = errors;
-                        let valid1 = false;
-                        const _errs15 = errors;
-                        if (typeof data6 !== "string") {
-                          const err0 = {
-                            instancePath: instancePath + "/error_code",
-                            schemaPath: "#/properties/error_code/anyOf/0/type",
-                            keyword: "type",
-                            params: { type: "string" },
-                          };
-                          if (vErrors === null) {
-                            vErrors = [err0];
-                          } else {
-                            vErrors.push(err0);
-                          }
-                          errors++;
-                        }
-                        if (!(
-                          data6 === "evaluation_failed" ||
-                          data6 === "lease_attempts_exhausted"
-                        )) {
-                          const err1 = {
-                            instancePath: instancePath + "/error_code",
-                            schemaPath: "#/properties/error_code/anyOf/0/enum",
-                            keyword: "enum",
-                            params: {
-                              allowedValues:
-                                schema314.properties.error_code.anyOf[0].enum,
-                            },
-                          };
-                          if (vErrors === null) {
-                            vErrors = [err1];
-                          } else {
-                            vErrors.push(err1);
-                          }
-                          errors++;
-                        }
-                        var _valid0 = _errs15 === errors;
-                        valid1 = valid1 || _valid0;
-                        const _errs17 = errors;
-                        if (data6 !== null) {
-                          const err2 = {
-                            instancePath: instancePath + "/error_code",
-                            schemaPath: "#/properties/error_code/anyOf/1/type",
-                            keyword: "type",
-                            params: { type: "null" },
-                          };
-                          if (vErrors === null) {
-                            vErrors = [err2];
-                          } else {
-                            vErrors.push(err2);
-                          }
-                          errors++;
-                        }
-                        var _valid0 = _errs17 === errors;
-                        valid1 = valid1 || _valid0;
-                        if (!valid1) {
-                          const err3 = {
-                            instancePath: instancePath + "/error_code",
-                            schemaPath: "#/properties/error_code/anyOf",
-                            keyword: "anyOf",
-                            params: {},
-                          };
-                          if (vErrors === null) {
-                            vErrors = [err3];
-                          } else {
-                            vErrors.push(err3);
-                          }
-                          errors++;
-                          validate556.errors = vErrors;
-                          return false;
-                        } else {
-                          errors = _errs14;
-                          if (vErrors !== null) {
-                            if (_errs14) {
-                              vErrors.length = _errs14;
-                            } else {
-                              vErrors = null;
-                            }
-                          }
-                        }
-                        var valid0 = _errs13 === errors;
-                      } else {
-                        var valid0 = true;
-                      }
-                      if (valid0) {
-                        if (data.fenced_at !== undefined) {
-                          let data7 = data.fenced_at;
-                          const _errs19 = errors;
-                          if (errors === _errs19) {
-                            if (errors === _errs19) {
-                              if (typeof data7 === "string") {
-                                if (!formats4.validate(data7)) {
-                                  validate556.errors = [
-                                    {
-                                      instancePath: instancePath + "/fenced_at",
-                                      schemaPath:
-                                        "#/properties/fenced_at/format",
-                                      keyword: "format",
-                                      params: { format: "date-time" },
-                                    },
-                                  ];
-                                  return false;
-                                }
-                              } else {
-                                validate556.errors = [
-                                  {
-                                    instancePath: instancePath + "/fenced_at",
-                                    schemaPath: "#/properties/fenced_at/type",
-                                    keyword: "type",
-                                    params: { type: "string" },
-                                  },
-                                ];
-                                return false;
-                              }
-                            }
-                          }
-                          var valid0 = _errs19 === errors;
-                        } else {
-                          var valid0 = true;
-                        }
-                        if (valid0) {
-                          if (data.finished_at !== undefined) {
-                            let data8 = data.finished_at;
-                            const _errs21 = errors;
-                            const _errs22 = errors;
-                            let valid2 = false;
-                            const _errs23 = errors;
-                            if (errors === _errs23) {
-                              if (errors === _errs23) {
-                                if (typeof data8 === "string") {
-                                  if (!formats4.validate(data8)) {
-                                    const err4 = {
-                                      instancePath:
-                                        instancePath + "/finished_at",
-                                      schemaPath:
-                                        "#/properties/finished_at/anyOf/0/format",
-                                      keyword: "format",
-                                      params: { format: "date-time" },
-                                    };
-                                    if (vErrors === null) {
-                                      vErrors = [err4];
-                                    } else {
-                                      vErrors.push(err4);
-                                    }
-                                    errors++;
-                                  }
-                                } else {
-                                  const err5 = {
-                                    instancePath: instancePath + "/finished_at",
-                                    schemaPath:
-                                      "#/properties/finished_at/anyOf/0/type",
-                                    keyword: "type",
-                                    params: { type: "string" },
-                                  };
-                                  if (vErrors === null) {
-                                    vErrors = [err5];
-                                  } else {
-                                    vErrors.push(err5);
-                                  }
-                                  errors++;
-                                }
-                              }
-                            }
-                            var _valid1 = _errs23 === errors;
-                            valid2 = valid2 || _valid1;
-                            const _errs25 = errors;
-                            if (data8 !== null) {
-                              const err6 = {
-                                instancePath: instancePath + "/finished_at",
-                                schemaPath:
-                                  "#/properties/finished_at/anyOf/1/type",
-                                keyword: "type",
-                                params: { type: "null" },
-                              };
-                              if (vErrors === null) {
-                                vErrors = [err6];
-                              } else {
-                                vErrors.push(err6);
-                              }
-                              errors++;
-                            }
-                            var _valid1 = _errs25 === errors;
-                            valid2 = valid2 || _valid1;
-                            if (!valid2) {
-                              const err7 = {
-                                instancePath: instancePath + "/finished_at",
-                                schemaPath: "#/properties/finished_at/anyOf",
-                                keyword: "anyOf",
-                                params: {},
-                              };
-                              if (vErrors === null) {
-                                vErrors = [err7];
-                              } else {
-                                vErrors.push(err7);
-                              }
-                              errors++;
-                              validate556.errors = vErrors;
-                              return false;
-                            } else {
-                              errors = _errs22;
-                              if (vErrors !== null) {
-                                if (_errs22) {
-                                  vErrors.length = _errs22;
-                                } else {
-                                  vErrors = null;
-                                }
-                              }
-                            }
-                            var valid0 = _errs21 === errors;
-                          } else {
-                            var valid0 = true;
-                          }
-                          if (valid0) {
-                            if (data.id !== undefined) {
-                              let data9 = data.id;
-                              const _errs27 = errors;
-                              if (errors === _errs27) {
-                                if (errors === _errs27) {
-                                  if (typeof data9 === "string") {
-                                    if (!formats0.test(data9)) {
-                                      validate556.errors = [
-                                        {
-                                          instancePath: instancePath + "/id",
-                                          schemaPath: "#/properties/id/format",
-                                          keyword: "format",
-                                          params: { format: "uuid" },
-                                        },
-                                      ];
-                                      return false;
-                                    }
-                                  } else {
-                                    validate556.errors = [
-                                      {
-                                        instancePath: instancePath + "/id",
-                                        schemaPath: "#/properties/id/type",
-                                        keyword: "type",
-                                        params: { type: "string" },
-                                      },
-                                    ];
-                                    return false;
-                                  }
-                                }
-                              }
-                              var valid0 = _errs27 === errors;
-                            } else {
-                              var valid0 = true;
-                            }
-                            if (valid0) {
-                              if (data.phase !== undefined) {
-                                let data10 = data.phase;
-                                const _errs29 = errors;
-                                if (!(
-                                  typeof data10 == "number" &&
-                                  !(data10 % 1) &&
-                                  !isNaN(data10) &&
-                                  isFinite(data10)
-                                )) {
-                                  validate556.errors = [
-                                    {
-                                      instancePath: instancePath + "/phase",
-                                      schemaPath: "#/properties/phase/type",
-                                      keyword: "type",
-                                      params: { type: "integer" },
-                                    },
-                                  ];
-                                  return false;
-                                }
-                                if (errors === _errs29) {
-                                  if (
-                                    typeof data10 == "number" &&
-                                    isFinite(data10)
-                                  ) {
-                                    if (data10 > 9 || isNaN(data10)) {
-                                      validate556.errors = [
-                                        {
-                                          instancePath: instancePath + "/phase",
-                                          schemaPath:
-                                            "#/properties/phase/maximum",
-                                          keyword: "maximum",
-                                          params: {
-                                            comparison: "<=",
-                                            limit: 9,
-                                          },
-                                        },
-                                      ];
-                                      return false;
-                                    } else {
-                                      if (data10 < 0 || isNaN(data10)) {
-                                        validate556.errors = [
-                                          {
-                                            instancePath:
-                                              instancePath + "/phase",
-                                            schemaPath:
-                                              "#/properties/phase/minimum",
-                                            keyword: "minimum",
-                                            params: {
-                                              comparison: ">=",
-                                              limit: 0,
-                                            },
-                                          },
-                                        ];
-                                        return false;
-                                      }
-                                    }
-                                  }
-                                }
-                                var valid0 = _errs29 === errors;
-                              } else {
-                                var valid0 = true;
-                              }
-                              if (valid0) {
-                                if (data.policy_version !== undefined) {
-                                  let data11 = data.policy_version;
-                                  const _errs31 = errors;
-                                  if (!(
-                                    typeof data11 == "number" &&
-                                    !(data11 % 1) &&
-                                    !isNaN(data11) &&
-                                    isFinite(data11)
-                                  )) {
-                                    validate556.errors = [
-                                      {
-                                        instancePath:
-                                          instancePath + "/policy_version",
-                                        schemaPath:
-                                          "#/properties/policy_version/type",
-                                        keyword: "type",
-                                        params: { type: "integer" },
-                                      },
-                                    ];
-                                    return false;
-                                  }
-                                  if (errors === _errs31) {
-                                    if (
-                                      typeof data11 == "number" &&
-                                      isFinite(data11)
-                                    ) {
-                                      if (
-                                        data11 > 2147483647 ||
-                                        isNaN(data11)
-                                      ) {
-                                        validate556.errors = [
-                                          {
-                                            instancePath:
-                                              instancePath + "/policy_version",
-                                            schemaPath:
-                                              "#/properties/policy_version/maximum",
-                                            keyword: "maximum",
-                                            params: {
-                                              comparison: "<=",
-                                              limit: 2147483647,
-                                            },
-                                          },
-                                        ];
-                                        return false;
-                                      } else {
-                                        if (data11 < 1 || isNaN(data11)) {
-                                          validate556.errors = [
-                                            {
-                                              instancePath:
-                                                instancePath +
-                                                "/policy_version",
-                                              schemaPath:
-                                                "#/properties/policy_version/minimum",
-                                              keyword: "minimum",
-                                              params: {
-                                                comparison: ">=",
-                                                limit: 1,
-                                              },
-                                            },
-                                          ];
-                                          return false;
-                                        }
-                                      }
-                                    }
-                                  }
-                                  var valid0 = _errs31 === errors;
-                                } else {
-                                  var valid0 = true;
-                                }
-                                if (valid0) {
-                                  if (data.retention_days !== undefined) {
-                                    let data12 = data.retention_days;
-                                    const _errs33 = errors;
-                                    if (!(
-                                      typeof data12 == "number" &&
-                                      !(data12 % 1) &&
-                                      !isNaN(data12) &&
-                                      isFinite(data12)
-                                    )) {
-                                      validate556.errors = [
-                                        {
-                                          instancePath:
-                                            instancePath + "/retention_days",
-                                          schemaPath:
-                                            "#/properties/retention_days/type",
-                                          keyword: "type",
-                                          params: { type: "integer" },
-                                        },
-                                      ];
-                                      return false;
-                                    }
-                                    if (errors === _errs33) {
-                                      if (
-                                        typeof data12 == "number" &&
-                                        isFinite(data12)
-                                      ) {
-                                        if (data12 > 3650 || isNaN(data12)) {
-                                          validate556.errors = [
-                                            {
-                                              instancePath:
-                                                instancePath +
-                                                "/retention_days",
-                                              schemaPath:
-                                                "#/properties/retention_days/maximum",
-                                              keyword: "maximum",
-                                              params: {
-                                                comparison: "<=",
-                                                limit: 3650,
-                                              },
-                                            },
-                                          ];
-                                          return false;
-                                        } else {
-                                          if (data12 < 1 || isNaN(data12)) {
-                                            validate556.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath +
-                                                  "/retention_days",
-                                                schemaPath:
-                                                  "#/properties/retention_days/minimum",
-                                                keyword: "minimum",
-                                                params: {
-                                                  comparison: ">=",
-                                                  limit: 1,
-                                                },
-                                              },
-                                            ];
-                                            return false;
-                                          }
-                                        }
-                                      }
-                                    }
-                                    var valid0 = _errs33 === errors;
-                                  } else {
-                                    var valid0 = true;
-                                  }
-                                  if (valid0) {
-                                    if (data.source_ready_at !== undefined) {
-                                      let data13 = data.source_ready_at;
-                                      const _errs35 = errors;
-                                      if (errors === _errs35) {
-                                        if (errors === _errs35) {
-                                          if (typeof data13 === "string") {
-                                            if (!formats4.validate(data13)) {
-                                              validate556.errors = [
-                                                {
-                                                  instancePath:
-                                                    instancePath +
-                                                    "/source_ready_at",
-                                                  schemaPath:
-                                                    "#/properties/source_ready_at/format",
-                                                  keyword: "format",
-                                                  params: {
-                                                    format: "date-time",
-                                                  },
-                                                },
-                                              ];
-                                              return false;
-                                            }
-                                          } else {
-                                            validate556.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath +
-                                                  "/source_ready_at",
-                                                schemaPath:
-                                                  "#/properties/source_ready_at/type",
-                                                keyword: "type",
-                                                params: { type: "string" },
-                                              },
-                                            ];
-                                            return false;
-                                          }
-                                        }
-                                      }
-                                      var valid0 = _errs35 === errors;
-                                    } else {
-                                      var valid0 = true;
-                                    }
-                                    if (valid0) {
-                                      if (
-                                        data.source_session_id !== undefined
-                                      ) {
-                                        let data14 = data.source_session_id;
-                                        const _errs37 = errors;
-                                        if (errors === _errs37) {
-                                          if (errors === _errs37) {
-                                            if (typeof data14 === "string") {
-                                              if (!formats0.test(data14)) {
-                                                validate556.errors = [
-                                                  {
-                                                    instancePath:
-                                                      instancePath +
-                                                      "/source_session_id",
-                                                    schemaPath:
-                                                      "#/properties/source_session_id/format",
-                                                    keyword: "format",
-                                                    params: { format: "uuid" },
-                                                  },
-                                                ];
-                                                return false;
-                                              }
-                                            } else {
-                                              validate556.errors = [
-                                                {
-                                                  instancePath:
-                                                    instancePath +
-                                                    "/source_session_id",
-                                                  schemaPath:
-                                                    "#/properties/source_session_id/type",
-                                                  keyword: "type",
-                                                  params: { type: "string" },
-                                                },
-                                              ];
-                                              return false;
-                                            }
-                                          }
-                                        }
-                                        var valid0 = _errs37 === errors;
-                                      } else {
-                                        var valid0 = true;
-                                      }
-                                      if (valid0) {
-                                        if (data.state !== undefined) {
-                                          let data15 = data.state;
-                                          const _errs39 = errors;
-                                          if (typeof data15 !== "string") {
-                                            validate556.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath + "/state",
-                                                schemaPath:
-                                                  "#/properties/state/type",
-                                                keyword: "type",
-                                                params: { type: "string" },
-                                              },
-                                            ];
-                                            return false;
-                                          }
-                                          if (!(
-                                            data15 === "pending" ||
-                                            data15 === "leased" ||
-                                            data15 === "done" ||
-                                            data15 === "failed"
-                                          )) {
-                                            validate556.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath + "/state",
-                                                schemaPath:
-                                                  "#/properties/state/enum",
-                                                keyword: "enum",
-                                                params: {
-                                                  allowedValues:
-                                                    schema314.properties.state
-                                                      .enum,
-                                                },
-                                              },
-                                            ];
-                                            return false;
-                                          }
-                                          var valid0 = _errs39 === errors;
-                                        } else {
-                                          var valid0 = true;
-                                        }
-                                        if (valid0) {
-                                          if (data.tenant_id !== undefined) {
-                                            let data16 = data.tenant_id;
-                                            const _errs41 = errors;
-                                            if (errors === _errs41) {
-                                              if (errors === _errs41) {
-                                                if (
-                                                  typeof data16 === "string"
-                                                ) {
-                                                  if (!formats0.test(data16)) {
-                                                    validate556.errors = [
-                                                      {
-                                                        instancePath:
-                                                          instancePath +
-                                                          "/tenant_id",
-                                                        schemaPath:
-                                                          "#/properties/tenant_id/format",
-                                                        keyword: "format",
-                                                        params: {
-                                                          format: "uuid",
-                                                        },
-                                                      },
-                                                    ];
-                                                    return false;
-                                                  }
-                                                } else {
-                                                  validate556.errors = [
-                                                    {
-                                                      instancePath:
-                                                        instancePath +
-                                                        "/tenant_id",
-                                                      schemaPath:
-                                                        "#/properties/tenant_id/type",
-                                                      keyword: "type",
-                                                      params: {
-                                                        type: "string",
-                                                      },
-                                                    },
-                                                  ];
-                                                  return false;
-                                                }
-                                              }
-                                            }
-                                            var valid0 = _errs41 === errors;
-                                          } else {
-                                            var valid0 = true;
-                                          }
-                                          if (valid0) {
-                                            if (data.version !== undefined) {
-                                              let data17 = data.version;
-                                              const _errs43 = errors;
-                                              if (errors === _errs43) {
-                                                if (
-                                                  typeof data17 === "string"
-                                                ) {
-                                                  if (func2(data17) > 19) {
-                                                    validate556.errors = [
-                                                      {
-                                                        instancePath:
-                                                          instancePath +
-                                                          "/version",
-                                                        schemaPath:
-                                                          "#/properties/version/maxLength",
-                                                        keyword: "maxLength",
-                                                        params: { limit: 19 },
-                                                      },
-                                                    ];
-                                                    return false;
-                                                  } else {
-                                                    if (
-                                                      !pattern166.test(data17)
-                                                    ) {
-                                                      validate556.errors = [
-                                                        {
-                                                          instancePath:
-                                                            instancePath +
-                                                            "/version",
-                                                          schemaPath:
-                                                            "#/properties/version/pattern",
-                                                          keyword: "pattern",
-                                                          params: {
-                                                            pattern:
-                                                              "^[1-9][0-9]{0,18}$",
-                                                          },
-                                                        },
-                                                      ];
-                                                      return false;
-                                                    }
-                                                  }
-                                                } else {
-                                                  validate556.errors = [
-                                                    {
-                                                      instancePath:
-                                                        instancePath +
-                                                        "/version",
-                                                      schemaPath:
-                                                        "#/properties/version/type",
-                                                      keyword: "type",
-                                                      params: {
-                                                        type: "string",
-                                                      },
-                                                    },
-                                                  ];
-                                                  return false;
-                                                }
-                                              }
-                                              var valid0 = _errs43 === errors;
-                                            } else {
-                                              var valid0 = true;
-                                            }
-                                          }
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
               }
             }
           }
@@ -108275,391 +107795,13 @@ validate556.evaluated = {
   dynamicItems: false,
 };
 
-function validate555(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:retention_run_api_v1_retention_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate555.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate556(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate556.errors
-        : vErrors.concat(validate556.errors);
-    errors = vErrors.length;
-  }
-  validate555.errors = vErrors;
-  return errors === 0;
-}
-validate555.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_retry_retention_run_api_v1_retention_runs__run_id__retry_post =
-  validate559;
-const schema319 = {
-  $id: "urn:mediguard:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    path: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        run_id: { format: "uuid", title: "Run Id", type: "string" },
-      },
-      required: ["run_id"],
-    },
-    body: { $ref: "urn:mediguard:api#/$defs/RetentionRetry" },
-  },
-  required: ["path", "body"],
-};
-const schema320 = {
-  additionalProperties: false,
-  properties: {
-    expected_version: {
-      maxLength: 19,
-      pattern: "^[1-9][0-9]{0,18}$",
-      title: "Expected Version",
-      type: "string",
-    },
-  },
-  required: ["expected_version"],
-  title: "RetentionRetry",
-  type: "object",
-};
-
-function validate560(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  let vErrors = null;
-  let errors = 0;
-  const evaluated0 = validate560.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        data.expected_version === undefined &&
-        (missing0 = "expected_version")
-      ) {
-        validate560.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "expected_version")) {
-            validate560.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.expected_version !== undefined) {
-            let data0 = data.expected_version;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (typeof data0 === "string") {
-                if (func2(data0) > 19) {
-                  validate560.errors = [
-                    {
-                      instancePath: instancePath + "/expected_version",
-                      schemaPath: "#/properties/expected_version/maxLength",
-                      keyword: "maxLength",
-                      params: { limit: 19 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  if (!pattern166.test(data0)) {
-                    validate560.errors = [
-                      {
-                        instancePath: instancePath + "/expected_version",
-                        schemaPath: "#/properties/expected_version/pattern",
-                        keyword: "pattern",
-                        params: { pattern: "^[1-9][0-9]{0,18}$" },
-                      },
-                    ];
-                    return false;
-                  }
-                }
-              } else {
-                validate560.errors = [
-                  {
-                    instancePath: instancePath + "/expected_version",
-                    schemaPath: "#/properties/expected_version/type",
-                    keyword: "type",
-                    params: { type: "string" },
-                  },
-                ];
-                return false;
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate560.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate560.errors = vErrors;
-  return errors === 0;
-}
-validate560.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate559(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate559.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        (data.path === undefined && (missing0 = "path")) ||
-        (data.body === undefined && (missing0 = "body"))
-      ) {
-        validate559.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "path" || key0 === "body")) {
-            validate559.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.path !== undefined) {
-            let data0 = data.path;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
-                let missing1;
-                if (data0.run_id === undefined && (missing1 = "run_id")) {
-                  validate559.errors = [
-                    {
-                      instancePath: instancePath + "/path",
-                      schemaPath: "#/properties/path/required",
-                      keyword: "required",
-                      params: { missingProperty: missing1 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  const _errs4 = errors;
-                  for (const key1 in data0) {
-                    if (!(key1 === "run_id")) {
-                      validate559.errors = [
-                        {
-                          instancePath: instancePath + "/path",
-                          schemaPath: "#/properties/path/additionalProperties",
-                          keyword: "additionalProperties",
-                          params: { additionalProperty: key1 },
-                        },
-                      ];
-                      return false;
-                      break;
-                    }
-                  }
-                  if (_errs4 === errors) {
-                    if (data0.run_id !== undefined) {
-                      let data1 = data0.run_id;
-                      const _errs5 = errors;
-                      if (errors === _errs5) {
-                        if (errors === _errs5) {
-                          if (typeof data1 === "string") {
-                            if (!formats0.test(data1)) {
-                              validate559.errors = [
-                                {
-                                  instancePath: instancePath + "/path/run_id",
-                                  schemaPath:
-                                    "#/properties/path/properties/run_id/format",
-                                  keyword: "format",
-                                  params: { format: "uuid" },
-                                },
-                              ];
-                              return false;
-                            }
-                          } else {
-                            validate559.errors = [
-                              {
-                                instancePath: instancePath + "/path/run_id",
-                                schemaPath:
-                                  "#/properties/path/properties/run_id/type",
-                                keyword: "type",
-                                params: { type: "string" },
-                              },
-                            ];
-                            return false;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              } else {
-                validate559.errors = [
-                  {
-                    instancePath: instancePath + "/path",
-                    schemaPath: "#/properties/path/type",
-                    keyword: "type",
-                    params: { type: "object" },
-                  },
-                ];
-                return false;
-              }
-            }
-            var valid0 = _errs2 === errors;
-          } else {
-            var valid0 = true;
-          }
-          if (valid0) {
-            if (data.body !== undefined) {
-              const _errs7 = errors;
-              if (
-                !validate560(data.body, {
-                  instancePath: instancePath + "/body",
-                  parentData: data,
-                  parentDataProperty: "body",
-                  rootData,
-                  dynamicAnchors,
-                })
-              ) {
-                vErrors =
-                  vErrors === null
-                    ? validate560.errors
-                    : vErrors.concat(validate560.errors);
-                errors = vErrors.length;
-              }
-              var valid0 = _errs7 === errors;
-            } else {
-              var valid0 = true;
-            }
-          }
-        }
-      }
-    } else {
-      validate559.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate559.errors = vErrors;
-  return errors === 0;
-}
-validate559.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.response_retry_retention_run_api_v1_retention_runs__run_id__retry_post =
-  validate562;
-const schema321 = {
-  $id: "urn:mediguard:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
+exports.response_retention_run_api_v1_retention_runs__run_id__get = validate557;
+const schema318 = {
+  $id: "urn:mediguard:response:retention_run_api_v1_retention_runs__run_id__get",
   $ref: "urn:mediguard:api#/$defs/RetentionRunView",
 };
 
-function validate563(
+function validate558(
   data,
   {
     instancePath = "",
@@ -108671,7 +107813,7 @@ function validate563(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate563.evaluated;
+  const evaluated0 = validate558.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -108703,7 +107845,7 @@ function validate563(
         (data.error_code === undefined && (missing0 = "error_code")) ||
         (data.counts === undefined && (missing0 = "counts"))
       ) {
-        validate563.errors = [
+        validate558.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -108715,8 +107857,8 @@ function validate563(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema314.properties, key0)) {
-            validate563.errors = [
+          if (!func1.call(schema315.properties, key0)) {
+            validate558.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -108736,7 +107878,7 @@ function validate563(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate563.errors = [
+                    validate558.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -108747,7 +107889,7 @@ function validate563(
                     return false;
                   }
                 } else {
-                  validate563.errors = [
+                  validate558.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -108773,7 +107915,7 @@ function validate563(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate563.errors = [
+                validate558.errors = [
                   {
                     instancePath: instancePath + "/attempts",
                     schemaPath: "#/properties/attempts/type",
@@ -108786,7 +107928,7 @@ function validate563(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 10 || isNaN(data1)) {
-                    validate563.errors = [
+                    validate558.errors = [
                       {
                         instancePath: instancePath + "/attempts",
                         schemaPath: "#/properties/attempts/maximum",
@@ -108797,7 +107939,7 @@ function validate563(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate563.errors = [
+                      validate558.errors = [
                         {
                           instancePath: instancePath + "/attempts",
                           schemaPath: "#/properties/attempts/minimum",
@@ -108822,7 +107964,7 @@ function validate563(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats4.validate(data2)) {
-                        validate563.errors = [
+                        validate558.errors = [
                           {
                             instancePath: instancePath + "/available_at",
                             schemaPath: "#/properties/available_at/format",
@@ -108833,7 +107975,7 @@ function validate563(
                         return false;
                       }
                     } else {
-                      validate563.errors = [
+                      validate558.errors = [
                         {
                           instancePath: instancePath + "/available_at",
                           schemaPath: "#/properties/available_at/type",
@@ -108857,7 +107999,7 @@ function validate563(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate563.errors = [
+                          validate558.errors = [
                             {
                               instancePath: instancePath + "/completion_id",
                               schemaPath: "#/properties/completion_id/format",
@@ -108868,7 +108010,7 @@ function validate563(
                           return false;
                         }
                       } else {
-                        validate563.errors = [
+                        validate558.errors = [
                           {
                             instancePath: instancePath + "/completion_id",
                             schemaPath: "#/properties/completion_id/type",
@@ -108888,7 +108030,7 @@ function validate563(
                   if (data.counts !== undefined) {
                     const _errs10 = errors;
                     if (
-                      !validate551(data.counts, {
+                      !validate553(data.counts, {
                         instancePath: instancePath + "/counts",
                         parentData: data,
                         parentDataProperty: "counts",
@@ -108898,8 +108040,8 @@ function validate563(
                     ) {
                       vErrors =
                         vErrors === null
-                          ? validate551.errors
-                          : vErrors.concat(validate551.errors);
+                          ? validate553.errors
+                          : vErrors.concat(validate553.errors);
                       errors = vErrors.length;
                     }
                     var valid0 = _errs10 === errors;
@@ -108914,7 +108056,7 @@ function validate563(
                         if (errors === _errs11) {
                           if (typeof data5 === "string") {
                             if (!formats4.validate(data5)) {
-                              validate563.errors = [
+                              validate558.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/eligible_after",
@@ -108927,7 +108069,7 @@ function validate563(
                               return false;
                             }
                           } else {
-                            validate563.errors = [
+                            validate558.errors = [
                               {
                                 instancePath: instancePath + "/eligible_after",
                                 schemaPath: "#/properties/eligible_after/type",
@@ -108974,7 +108116,7 @@ function validate563(
                             keyword: "enum",
                             params: {
                               allowedValues:
-                                schema314.properties.error_code.anyOf[0].enum,
+                                schema315.properties.error_code.anyOf[0].enum,
                             },
                           };
                           if (vErrors === null) {
@@ -109016,7 +108158,7 @@ function validate563(
                             vErrors.push(err3);
                           }
                           errors++;
-                          validate563.errors = vErrors;
+                          validate558.errors = vErrors;
                           return false;
                         } else {
                           errors = _errs14;
@@ -109040,7 +108182,7 @@ function validate563(
                             if (errors === _errs19) {
                               if (typeof data7 === "string") {
                                 if (!formats4.validate(data7)) {
-                                  validate563.errors = [
+                                  validate558.errors = [
                                     {
                                       instancePath: instancePath + "/fenced_at",
                                       schemaPath:
@@ -109052,7 +108194,7 @@ function validate563(
                                   return false;
                                 }
                               } else {
-                                validate563.errors = [
+                                validate558.errors = [
                                   {
                                     instancePath: instancePath + "/fenced_at",
                                     schemaPath: "#/properties/fenced_at/type",
@@ -109144,7 +108286,7 @@ function validate563(
                                 vErrors.push(err7);
                               }
                               errors++;
-                              validate563.errors = vErrors;
+                              validate558.errors = vErrors;
                               return false;
                             } else {
                               errors = _errs22;
@@ -109168,7 +108310,7 @@ function validate563(
                                 if (errors === _errs27) {
                                   if (typeof data9 === "string") {
                                     if (!formats0.test(data9)) {
-                                      validate563.errors = [
+                                      validate558.errors = [
                                         {
                                           instancePath: instancePath + "/id",
                                           schemaPath: "#/properties/id/format",
@@ -109179,7 +108321,7 @@ function validate563(
                                       return false;
                                     }
                                   } else {
-                                    validate563.errors = [
+                                    validate558.errors = [
                                       {
                                         instancePath: instancePath + "/id",
                                         schemaPath: "#/properties/id/type",
@@ -109205,7 +108347,7 @@ function validate563(
                                   !isNaN(data10) &&
                                   isFinite(data10)
                                 )) {
-                                  validate563.errors = [
+                                  validate558.errors = [
                                     {
                                       instancePath: instancePath + "/phase",
                                       schemaPath: "#/properties/phase/type",
@@ -109221,7 +108363,7 @@ function validate563(
                                     isFinite(data10)
                                   ) {
                                     if (data10 > 9 || isNaN(data10)) {
-                                      validate563.errors = [
+                                      validate558.errors = [
                                         {
                                           instancePath: instancePath + "/phase",
                                           schemaPath:
@@ -109236,7 +108378,7 @@ function validate563(
                                       return false;
                                     } else {
                                       if (data10 < 0 || isNaN(data10)) {
-                                        validate563.errors = [
+                                        validate558.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/phase",
@@ -109268,7 +108410,7 @@ function validate563(
                                     !isNaN(data11) &&
                                     isFinite(data11)
                                   )) {
-                                    validate563.errors = [
+                                    validate558.errors = [
                                       {
                                         instancePath:
                                           instancePath + "/policy_version",
@@ -109289,7 +108431,7 @@ function validate563(
                                         data11 > 2147483647 ||
                                         isNaN(data11)
                                       ) {
-                                        validate563.errors = [
+                                        validate558.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/policy_version",
@@ -109305,7 +108447,7 @@ function validate563(
                                         return false;
                                       } else {
                                         if (data11 < 1 || isNaN(data11)) {
-                                          validate563.errors = [
+                                          validate558.errors = [
                                             {
                                               instancePath:
                                                 instancePath +
@@ -109338,7 +108480,7 @@ function validate563(
                                       !isNaN(data12) &&
                                       isFinite(data12)
                                     )) {
-                                      validate563.errors = [
+                                      validate558.errors = [
                                         {
                                           instancePath:
                                             instancePath + "/retention_days",
@@ -109356,7 +108498,7 @@ function validate563(
                                         isFinite(data12)
                                       ) {
                                         if (data12 > 3650 || isNaN(data12)) {
-                                          validate563.errors = [
+                                          validate558.errors = [
                                             {
                                               instancePath:
                                                 instancePath +
@@ -109373,7 +108515,7 @@ function validate563(
                                           return false;
                                         } else {
                                           if (data12 < 1 || isNaN(data12)) {
-                                            validate563.errors = [
+                                            validate558.errors = [
                                               {
                                                 instancePath:
                                                   instancePath +
@@ -109404,7 +108546,7 @@ function validate563(
                                         if (errors === _errs35) {
                                           if (typeof data13 === "string") {
                                             if (!formats4.validate(data13)) {
-                                              validate563.errors = [
+                                              validate558.errors = [
                                                 {
                                                   instancePath:
                                                     instancePath +
@@ -109420,7 +108562,7 @@ function validate563(
                                               return false;
                                             }
                                           } else {
-                                            validate563.errors = [
+                                            validate558.errors = [
                                               {
                                                 instancePath:
                                                   instancePath +
@@ -109449,7 +108591,7 @@ function validate563(
                                           if (errors === _errs37) {
                                             if (typeof data14 === "string") {
                                               if (!formats0.test(data14)) {
-                                                validate563.errors = [
+                                                validate558.errors = [
                                                   {
                                                     instancePath:
                                                       instancePath +
@@ -109463,7 +108605,7 @@ function validate563(
                                                 return false;
                                               }
                                             } else {
-                                              validate563.errors = [
+                                              validate558.errors = [
                                                 {
                                                   instancePath:
                                                     instancePath +
@@ -109487,7 +108629,7 @@ function validate563(
                                           let data15 = data.state;
                                           const _errs39 = errors;
                                           if (typeof data15 !== "string") {
-                                            validate563.errors = [
+                                            validate558.errors = [
                                               {
                                                 instancePath:
                                                   instancePath + "/state",
@@ -109505,7 +108647,7 @@ function validate563(
                                             data15 === "done" ||
                                             data15 === "failed"
                                           )) {
-                                            validate563.errors = [
+                                            validate558.errors = [
                                               {
                                                 instancePath:
                                                   instancePath + "/state",
@@ -109514,7 +108656,7 @@ function validate563(
                                                 keyword: "enum",
                                                 params: {
                                                   allowedValues:
-                                                    schema314.properties.state
+                                                    schema315.properties.state
                                                       .enum,
                                                 },
                                               },
@@ -109535,7 +108677,7 @@ function validate563(
                                                   typeof data16 === "string"
                                                 ) {
                                                   if (!formats0.test(data16)) {
-                                                    validate563.errors = [
+                                                    validate558.errors = [
                                                       {
                                                         instancePath:
                                                           instancePath +
@@ -109551,7 +108693,7 @@ function validate563(
                                                     return false;
                                                   }
                                                 } else {
-                                                  validate563.errors = [
+                                                  validate558.errors = [
                                                     {
                                                       instancePath:
                                                         instancePath +
@@ -109581,7 +108723,7 @@ function validate563(
                                                   typeof data17 === "string"
                                                 ) {
                                                   if (func2(data17) > 19) {
-                                                    validate563.errors = [
+                                                    validate558.errors = [
                                                       {
                                                         instancePath:
                                                           instancePath +
@@ -109597,7 +108739,7 @@ function validate563(
                                                     if (
                                                       !pattern166.test(data17)
                                                     ) {
-                                                      validate563.errors = [
+                                                      validate558.errors = [
                                                         {
                                                           instancePath:
                                                             instancePath +
@@ -109615,7 +108757,7 @@ function validate563(
                                                     }
                                                   }
                                                 } else {
-                                                  validate563.errors = [
+                                                  validate558.errors = [
                                                     {
                                                       instancePath:
                                                         instancePath +
@@ -109655,7 +108797,7 @@ function validate563(
         }
       }
     } else {
-      validate563.errors = [
+      validate558.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -109666,13 +108808,91 @@ function validate563(
       return false;
     }
   }
-  validate563.errors = vErrors;
+  validate558.errors = vErrors;
   return errors === 0;
 }
-validate563.evaluated = {
+validate558.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
+};
+
+function validate557(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:retention_run_api_v1_retention_runs__run_id__get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate557.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate558(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate558.errors
+        : vErrors.concat(validate558.errors);
+    errors = vErrors.length;
+  }
+  validate557.errors = vErrors;
+  return errors === 0;
+}
+validate557.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_retry_retention_run_api_v1_retention_runs__run_id__retry_post =
+  validate561;
+const schema320 = {
+  $id: "urn:mediguard:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    path: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        run_id: { format: "uuid", title: "Run Id", type: "string" },
+      },
+      required: ["run_id"],
+    },
+    body: { $ref: "urn:mediguard:api#/$defs/RetentionRetry" },
+  },
+  required: ["path", "body"],
+};
+const schema321 = {
+  additionalProperties: false,
+  properties: {
+    expected_version: {
+      maxLength: 19,
+      pattern: "^[1-9][0-9]{0,18}$",
+      title: "Expected Version",
+      type: "string",
+    },
+  },
+  required: ["expected_version"],
+  title: "RetentionRetry",
+  type: "object",
 };
 
 function validate562(
@@ -109685,8 +108905,7 @@ function validate562(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
-    null;
+  let vErrors = null;
   let errors = 0;
   const evaluated0 = validate562.evaluated;
   if (evaluated0.dynamicProps) {
@@ -109695,20 +108914,93 @@ function validate562(
   if (evaluated0.dynamicItems) {
     evaluated0.items = undefined;
   }
-  if (
-    !validate563(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate563.errors
-        : vErrors.concat(validate563.errors);
-    errors = vErrors.length;
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        data.expected_version === undefined &&
+        (missing0 = "expected_version")
+      ) {
+        validate562.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "expected_version")) {
+            validate562.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.expected_version !== undefined) {
+            let data0 = data.expected_version;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (typeof data0 === "string") {
+                if (func2(data0) > 19) {
+                  validate562.errors = [
+                    {
+                      instancePath: instancePath + "/expected_version",
+                      schemaPath: "#/properties/expected_version/maxLength",
+                      keyword: "maxLength",
+                      params: { limit: 19 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  if (!pattern166.test(data0)) {
+                    validate562.errors = [
+                      {
+                        instancePath: instancePath + "/expected_version",
+                        schemaPath: "#/properties/expected_version/pattern",
+                        keyword: "pattern",
+                        params: { pattern: "^[1-9][0-9]{0,18}$" },
+                      },
+                    ];
+                    return false;
+                  }
+                }
+              } else {
+                validate562.errors = [
+                  {
+                    instancePath: instancePath + "/expected_version",
+                    schemaPath: "#/properties/expected_version/type",
+                    keyword: "type",
+                    params: { type: "string" },
+                  },
+                ];
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate562.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
   }
   validate562.errors = vErrors;
   return errors === 0;
@@ -109719,19 +109011,197 @@ validate562.evaluated = {
   dynamicItems: false,
 };
 
-exports.request_start_session_retention_run_api_v1_retention_session_runs_post =
-  validate566;
-const schema323 = {
-  $id: "urn:mediguard:request:start_session_retention_run_api_v1_retention_session_runs_post",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
-  },
-  required: ["body"],
+function validate561(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate561.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.path === undefined && (missing0 = "path")) ||
+        (data.body === undefined && (missing0 = "body"))
+      ) {
+        validate561.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "path" || key0 === "body")) {
+            validate561.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.path !== undefined) {
+            let data0 = data.path;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+                let missing1;
+                if (data0.run_id === undefined && (missing1 = "run_id")) {
+                  validate561.errors = [
+                    {
+                      instancePath: instancePath + "/path",
+                      schemaPath: "#/properties/path/required",
+                      keyword: "required",
+                      params: { missingProperty: missing1 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  const _errs4 = errors;
+                  for (const key1 in data0) {
+                    if (!(key1 === "run_id")) {
+                      validate561.errors = [
+                        {
+                          instancePath: instancePath + "/path",
+                          schemaPath: "#/properties/path/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key1 },
+                        },
+                      ];
+                      return false;
+                      break;
+                    }
+                  }
+                  if (_errs4 === errors) {
+                    if (data0.run_id !== undefined) {
+                      let data1 = data0.run_id;
+                      const _errs5 = errors;
+                      if (errors === _errs5) {
+                        if (errors === _errs5) {
+                          if (typeof data1 === "string") {
+                            if (!formats0.test(data1)) {
+                              validate561.errors = [
+                                {
+                                  instancePath: instancePath + "/path/run_id",
+                                  schemaPath:
+                                    "#/properties/path/properties/run_id/format",
+                                  keyword: "format",
+                                  params: { format: "uuid" },
+                                },
+                              ];
+                              return false;
+                            }
+                          } else {
+                            validate561.errors = [
+                              {
+                                instancePath: instancePath + "/path/run_id",
+                                schemaPath:
+                                  "#/properties/path/properties/run_id/type",
+                                keyword: "type",
+                                params: { type: "string" },
+                              },
+                            ];
+                            return false;
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              } else {
+                validate561.errors = [
+                  {
+                    instancePath: instancePath + "/path",
+                    schemaPath: "#/properties/path/type",
+                    keyword: "type",
+                    params: { type: "object" },
+                  },
+                ];
+                return false;
+              }
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.body !== undefined) {
+              const _errs7 = errors;
+              if (
+                !validate562(data.body, {
+                  instancePath: instancePath + "/body",
+                  parentData: data,
+                  parentDataProperty: "body",
+                  rootData,
+                  dynamicAnchors,
+                })
+              ) {
+                vErrors =
+                  vErrors === null
+                    ? validate562.errors
+                    : vErrors.concat(validate562.errors);
+                errors = vErrors.length;
+              }
+              var valid0 = _errs7 === errors;
+            } else {
+              var valid0 = true;
+            }
+          }
+        }
+      }
+    } else {
+      validate561.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate561.errors = vErrors;
+  return errors === 0;
+}
+validate561.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
 };
 
-function validate567(
+exports.response_retry_retention_run_api_v1_retention_runs__run_id__retry_post =
+  validate564;
+const schema322 = {
+  $id: "urn:mediguard:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
+  $ref: "urn:mediguard:api#/$defs/RetentionRunView",
+};
+
+function validate565(
   data,
   {
     instancePath = "",
@@ -109743,7 +109213,1079 @@ function validate567(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate567.evaluated;
+  const evaluated0 = validate565.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
+        (data.id === undefined && (missing0 = "id")) ||
+        (data.source_session_id === undefined &&
+          (missing0 = "source_session_id")) ||
+        (data.completion_id === undefined && (missing0 = "completion_id")) ||
+        (data.version === undefined && (missing0 = "version")) ||
+        (data.policy_version === undefined && (missing0 = "policy_version")) ||
+        (data.retention_days === undefined && (missing0 = "retention_days")) ||
+        (data.approved_by === undefined && (missing0 = "approved_by")) ||
+        (data.fenced_at === undefined && (missing0 = "fenced_at")) ||
+        (data.source_ready_at === undefined &&
+          (missing0 = "source_ready_at")) ||
+        (data.eligible_after === undefined && (missing0 = "eligible_after")) ||
+        (data.finished_at === undefined && (missing0 = "finished_at")) ||
+        (data.available_at === undefined && (missing0 = "available_at")) ||
+        (data.state === undefined && (missing0 = "state")) ||
+        (data.phase === undefined && (missing0 = "phase")) ||
+        (data.attempts === undefined && (missing0 = "attempts")) ||
+        (data.error_code === undefined && (missing0 = "error_code")) ||
+        (data.counts === undefined && (missing0 = "counts"))
+      ) {
+        validate565.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!func1.call(schema315.properties, key0)) {
+            validate565.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.approved_by !== undefined) {
+            let data0 = data.approved_by;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (errors === _errs2) {
+                if (typeof data0 === "string") {
+                  if (!formats0.test(data0)) {
+                    validate565.errors = [
+                      {
+                        instancePath: instancePath + "/approved_by",
+                        schemaPath: "#/properties/approved_by/format",
+                        keyword: "format",
+                        params: { format: "uuid" },
+                      },
+                    ];
+                    return false;
+                  }
+                } else {
+                  validate565.errors = [
+                    {
+                      instancePath: instancePath + "/approved_by",
+                      schemaPath: "#/properties/approved_by/type",
+                      keyword: "type",
+                      params: { type: "string" },
+                    },
+                  ];
+                  return false;
+                }
+              }
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.attempts !== undefined) {
+              let data1 = data.attempts;
+              const _errs4 = errors;
+              if (!(
+                typeof data1 == "number" &&
+                !(data1 % 1) &&
+                !isNaN(data1) &&
+                isFinite(data1)
+              )) {
+                validate565.errors = [
+                  {
+                    instancePath: instancePath + "/attempts",
+                    schemaPath: "#/properties/attempts/type",
+                    keyword: "type",
+                    params: { type: "integer" },
+                  },
+                ];
+                return false;
+              }
+              if (errors === _errs4) {
+                if (typeof data1 == "number" && isFinite(data1)) {
+                  if (data1 > 10 || isNaN(data1)) {
+                    validate565.errors = [
+                      {
+                        instancePath: instancePath + "/attempts",
+                        schemaPath: "#/properties/attempts/maximum",
+                        keyword: "maximum",
+                        params: { comparison: "<=", limit: 10 },
+                      },
+                    ];
+                    return false;
+                  } else {
+                    if (data1 < 0 || isNaN(data1)) {
+                      validate565.errors = [
+                        {
+                          instancePath: instancePath + "/attempts",
+                          schemaPath: "#/properties/attempts/minimum",
+                          keyword: "minimum",
+                          params: { comparison: ">=", limit: 0 },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                }
+              }
+              var valid0 = _errs4 === errors;
+            } else {
+              var valid0 = true;
+            }
+            if (valid0) {
+              if (data.available_at !== undefined) {
+                let data2 = data.available_at;
+                const _errs6 = errors;
+                if (errors === _errs6) {
+                  if (errors === _errs6) {
+                    if (typeof data2 === "string") {
+                      if (!formats4.validate(data2)) {
+                        validate565.errors = [
+                          {
+                            instancePath: instancePath + "/available_at",
+                            schemaPath: "#/properties/available_at/format",
+                            keyword: "format",
+                            params: { format: "date-time" },
+                          },
+                        ];
+                        return false;
+                      }
+                    } else {
+                      validate565.errors = [
+                        {
+                          instancePath: instancePath + "/available_at",
+                          schemaPath: "#/properties/available_at/type",
+                          keyword: "type",
+                          params: { type: "string" },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                }
+                var valid0 = _errs6 === errors;
+              } else {
+                var valid0 = true;
+              }
+              if (valid0) {
+                if (data.completion_id !== undefined) {
+                  let data3 = data.completion_id;
+                  const _errs8 = errors;
+                  if (errors === _errs8) {
+                    if (errors === _errs8) {
+                      if (typeof data3 === "string") {
+                        if (!formats0.test(data3)) {
+                          validate565.errors = [
+                            {
+                              instancePath: instancePath + "/completion_id",
+                              schemaPath: "#/properties/completion_id/format",
+                              keyword: "format",
+                              params: { format: "uuid" },
+                            },
+                          ];
+                          return false;
+                        }
+                      } else {
+                        validate565.errors = [
+                          {
+                            instancePath: instancePath + "/completion_id",
+                            schemaPath: "#/properties/completion_id/type",
+                            keyword: "type",
+                            params: { type: "string" },
+                          },
+                        ];
+                        return false;
+                      }
+                    }
+                  }
+                  var valid0 = _errs8 === errors;
+                } else {
+                  var valid0 = true;
+                }
+                if (valid0) {
+                  if (data.counts !== undefined) {
+                    const _errs10 = errors;
+                    if (
+                      !validate553(data.counts, {
+                        instancePath: instancePath + "/counts",
+                        parentData: data,
+                        parentDataProperty: "counts",
+                        rootData,
+                        dynamicAnchors,
+                      })
+                    ) {
+                      vErrors =
+                        vErrors === null
+                          ? validate553.errors
+                          : vErrors.concat(validate553.errors);
+                      errors = vErrors.length;
+                    }
+                    var valid0 = _errs10 === errors;
+                  } else {
+                    var valid0 = true;
+                  }
+                  if (valid0) {
+                    if (data.eligible_after !== undefined) {
+                      let data5 = data.eligible_after;
+                      const _errs11 = errors;
+                      if (errors === _errs11) {
+                        if (errors === _errs11) {
+                          if (typeof data5 === "string") {
+                            if (!formats4.validate(data5)) {
+                              validate565.errors = [
+                                {
+                                  instancePath:
+                                    instancePath + "/eligible_after",
+                                  schemaPath:
+                                    "#/properties/eligible_after/format",
+                                  keyword: "format",
+                                  params: { format: "date-time" },
+                                },
+                              ];
+                              return false;
+                            }
+                          } else {
+                            validate565.errors = [
+                              {
+                                instancePath: instancePath + "/eligible_after",
+                                schemaPath: "#/properties/eligible_after/type",
+                                keyword: "type",
+                                params: { type: "string" },
+                              },
+                            ];
+                            return false;
+                          }
+                        }
+                      }
+                      var valid0 = _errs11 === errors;
+                    } else {
+                      var valid0 = true;
+                    }
+                    if (valid0) {
+                      if (data.error_code !== undefined) {
+                        let data6 = data.error_code;
+                        const _errs13 = errors;
+                        const _errs14 = errors;
+                        let valid1 = false;
+                        const _errs15 = errors;
+                        if (typeof data6 !== "string") {
+                          const err0 = {
+                            instancePath: instancePath + "/error_code",
+                            schemaPath: "#/properties/error_code/anyOf/0/type",
+                            keyword: "type",
+                            params: { type: "string" },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err0];
+                          } else {
+                            vErrors.push(err0);
+                          }
+                          errors++;
+                        }
+                        if (!(
+                          data6 === "evaluation_failed" ||
+                          data6 === "lease_attempts_exhausted"
+                        )) {
+                          const err1 = {
+                            instancePath: instancePath + "/error_code",
+                            schemaPath: "#/properties/error_code/anyOf/0/enum",
+                            keyword: "enum",
+                            params: {
+                              allowedValues:
+                                schema315.properties.error_code.anyOf[0].enum,
+                            },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err1];
+                          } else {
+                            vErrors.push(err1);
+                          }
+                          errors++;
+                        }
+                        var _valid0 = _errs15 === errors;
+                        valid1 = valid1 || _valid0;
+                        const _errs17 = errors;
+                        if (data6 !== null) {
+                          const err2 = {
+                            instancePath: instancePath + "/error_code",
+                            schemaPath: "#/properties/error_code/anyOf/1/type",
+                            keyword: "type",
+                            params: { type: "null" },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err2];
+                          } else {
+                            vErrors.push(err2);
+                          }
+                          errors++;
+                        }
+                        var _valid0 = _errs17 === errors;
+                        valid1 = valid1 || _valid0;
+                        if (!valid1) {
+                          const err3 = {
+                            instancePath: instancePath + "/error_code",
+                            schemaPath: "#/properties/error_code/anyOf",
+                            keyword: "anyOf",
+                            params: {},
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err3];
+                          } else {
+                            vErrors.push(err3);
+                          }
+                          errors++;
+                          validate565.errors = vErrors;
+                          return false;
+                        } else {
+                          errors = _errs14;
+                          if (vErrors !== null) {
+                            if (_errs14) {
+                              vErrors.length = _errs14;
+                            } else {
+                              vErrors = null;
+                            }
+                          }
+                        }
+                        var valid0 = _errs13 === errors;
+                      } else {
+                        var valid0 = true;
+                      }
+                      if (valid0) {
+                        if (data.fenced_at !== undefined) {
+                          let data7 = data.fenced_at;
+                          const _errs19 = errors;
+                          if (errors === _errs19) {
+                            if (errors === _errs19) {
+                              if (typeof data7 === "string") {
+                                if (!formats4.validate(data7)) {
+                                  validate565.errors = [
+                                    {
+                                      instancePath: instancePath + "/fenced_at",
+                                      schemaPath:
+                                        "#/properties/fenced_at/format",
+                                      keyword: "format",
+                                      params: { format: "date-time" },
+                                    },
+                                  ];
+                                  return false;
+                                }
+                              } else {
+                                validate565.errors = [
+                                  {
+                                    instancePath: instancePath + "/fenced_at",
+                                    schemaPath: "#/properties/fenced_at/type",
+                                    keyword: "type",
+                                    params: { type: "string" },
+                                  },
+                                ];
+                                return false;
+                              }
+                            }
+                          }
+                          var valid0 = _errs19 === errors;
+                        } else {
+                          var valid0 = true;
+                        }
+                        if (valid0) {
+                          if (data.finished_at !== undefined) {
+                            let data8 = data.finished_at;
+                            const _errs21 = errors;
+                            const _errs22 = errors;
+                            let valid2 = false;
+                            const _errs23 = errors;
+                            if (errors === _errs23) {
+                              if (errors === _errs23) {
+                                if (typeof data8 === "string") {
+                                  if (!formats4.validate(data8)) {
+                                    const err4 = {
+                                      instancePath:
+                                        instancePath + "/finished_at",
+                                      schemaPath:
+                                        "#/properties/finished_at/anyOf/0/format",
+                                      keyword: "format",
+                                      params: { format: "date-time" },
+                                    };
+                                    if (vErrors === null) {
+                                      vErrors = [err4];
+                                    } else {
+                                      vErrors.push(err4);
+                                    }
+                                    errors++;
+                                  }
+                                } else {
+                                  const err5 = {
+                                    instancePath: instancePath + "/finished_at",
+                                    schemaPath:
+                                      "#/properties/finished_at/anyOf/0/type",
+                                    keyword: "type",
+                                    params: { type: "string" },
+                                  };
+                                  if (vErrors === null) {
+                                    vErrors = [err5];
+                                  } else {
+                                    vErrors.push(err5);
+                                  }
+                                  errors++;
+                                }
+                              }
+                            }
+                            var _valid1 = _errs23 === errors;
+                            valid2 = valid2 || _valid1;
+                            const _errs25 = errors;
+                            if (data8 !== null) {
+                              const err6 = {
+                                instancePath: instancePath + "/finished_at",
+                                schemaPath:
+                                  "#/properties/finished_at/anyOf/1/type",
+                                keyword: "type",
+                                params: { type: "null" },
+                              };
+                              if (vErrors === null) {
+                                vErrors = [err6];
+                              } else {
+                                vErrors.push(err6);
+                              }
+                              errors++;
+                            }
+                            var _valid1 = _errs25 === errors;
+                            valid2 = valid2 || _valid1;
+                            if (!valid2) {
+                              const err7 = {
+                                instancePath: instancePath + "/finished_at",
+                                schemaPath: "#/properties/finished_at/anyOf",
+                                keyword: "anyOf",
+                                params: {},
+                              };
+                              if (vErrors === null) {
+                                vErrors = [err7];
+                              } else {
+                                vErrors.push(err7);
+                              }
+                              errors++;
+                              validate565.errors = vErrors;
+                              return false;
+                            } else {
+                              errors = _errs22;
+                              if (vErrors !== null) {
+                                if (_errs22) {
+                                  vErrors.length = _errs22;
+                                } else {
+                                  vErrors = null;
+                                }
+                              }
+                            }
+                            var valid0 = _errs21 === errors;
+                          } else {
+                            var valid0 = true;
+                          }
+                          if (valid0) {
+                            if (data.id !== undefined) {
+                              let data9 = data.id;
+                              const _errs27 = errors;
+                              if (errors === _errs27) {
+                                if (errors === _errs27) {
+                                  if (typeof data9 === "string") {
+                                    if (!formats0.test(data9)) {
+                                      validate565.errors = [
+                                        {
+                                          instancePath: instancePath + "/id",
+                                          schemaPath: "#/properties/id/format",
+                                          keyword: "format",
+                                          params: { format: "uuid" },
+                                        },
+                                      ];
+                                      return false;
+                                    }
+                                  } else {
+                                    validate565.errors = [
+                                      {
+                                        instancePath: instancePath + "/id",
+                                        schemaPath: "#/properties/id/type",
+                                        keyword: "type",
+                                        params: { type: "string" },
+                                      },
+                                    ];
+                                    return false;
+                                  }
+                                }
+                              }
+                              var valid0 = _errs27 === errors;
+                            } else {
+                              var valid0 = true;
+                            }
+                            if (valid0) {
+                              if (data.phase !== undefined) {
+                                let data10 = data.phase;
+                                const _errs29 = errors;
+                                if (!(
+                                  typeof data10 == "number" &&
+                                  !(data10 % 1) &&
+                                  !isNaN(data10) &&
+                                  isFinite(data10)
+                                )) {
+                                  validate565.errors = [
+                                    {
+                                      instancePath: instancePath + "/phase",
+                                      schemaPath: "#/properties/phase/type",
+                                      keyword: "type",
+                                      params: { type: "integer" },
+                                    },
+                                  ];
+                                  return false;
+                                }
+                                if (errors === _errs29) {
+                                  if (
+                                    typeof data10 == "number" &&
+                                    isFinite(data10)
+                                  ) {
+                                    if (data10 > 9 || isNaN(data10)) {
+                                      validate565.errors = [
+                                        {
+                                          instancePath: instancePath + "/phase",
+                                          schemaPath:
+                                            "#/properties/phase/maximum",
+                                          keyword: "maximum",
+                                          params: {
+                                            comparison: "<=",
+                                            limit: 9,
+                                          },
+                                        },
+                                      ];
+                                      return false;
+                                    } else {
+                                      if (data10 < 0 || isNaN(data10)) {
+                                        validate565.errors = [
+                                          {
+                                            instancePath:
+                                              instancePath + "/phase",
+                                            schemaPath:
+                                              "#/properties/phase/minimum",
+                                            keyword: "minimum",
+                                            params: {
+                                              comparison: ">=",
+                                              limit: 0,
+                                            },
+                                          },
+                                        ];
+                                        return false;
+                                      }
+                                    }
+                                  }
+                                }
+                                var valid0 = _errs29 === errors;
+                              } else {
+                                var valid0 = true;
+                              }
+                              if (valid0) {
+                                if (data.policy_version !== undefined) {
+                                  let data11 = data.policy_version;
+                                  const _errs31 = errors;
+                                  if (!(
+                                    typeof data11 == "number" &&
+                                    !(data11 % 1) &&
+                                    !isNaN(data11) &&
+                                    isFinite(data11)
+                                  )) {
+                                    validate565.errors = [
+                                      {
+                                        instancePath:
+                                          instancePath + "/policy_version",
+                                        schemaPath:
+                                          "#/properties/policy_version/type",
+                                        keyword: "type",
+                                        params: { type: "integer" },
+                                      },
+                                    ];
+                                    return false;
+                                  }
+                                  if (errors === _errs31) {
+                                    if (
+                                      typeof data11 == "number" &&
+                                      isFinite(data11)
+                                    ) {
+                                      if (
+                                        data11 > 2147483647 ||
+                                        isNaN(data11)
+                                      ) {
+                                        validate565.errors = [
+                                          {
+                                            instancePath:
+                                              instancePath + "/policy_version",
+                                            schemaPath:
+                                              "#/properties/policy_version/maximum",
+                                            keyword: "maximum",
+                                            params: {
+                                              comparison: "<=",
+                                              limit: 2147483647,
+                                            },
+                                          },
+                                        ];
+                                        return false;
+                                      } else {
+                                        if (data11 < 1 || isNaN(data11)) {
+                                          validate565.errors = [
+                                            {
+                                              instancePath:
+                                                instancePath +
+                                                "/policy_version",
+                                              schemaPath:
+                                                "#/properties/policy_version/minimum",
+                                              keyword: "minimum",
+                                              params: {
+                                                comparison: ">=",
+                                                limit: 1,
+                                              },
+                                            },
+                                          ];
+                                          return false;
+                                        }
+                                      }
+                                    }
+                                  }
+                                  var valid0 = _errs31 === errors;
+                                } else {
+                                  var valid0 = true;
+                                }
+                                if (valid0) {
+                                  if (data.retention_days !== undefined) {
+                                    let data12 = data.retention_days;
+                                    const _errs33 = errors;
+                                    if (!(
+                                      typeof data12 == "number" &&
+                                      !(data12 % 1) &&
+                                      !isNaN(data12) &&
+                                      isFinite(data12)
+                                    )) {
+                                      validate565.errors = [
+                                        {
+                                          instancePath:
+                                            instancePath + "/retention_days",
+                                          schemaPath:
+                                            "#/properties/retention_days/type",
+                                          keyword: "type",
+                                          params: { type: "integer" },
+                                        },
+                                      ];
+                                      return false;
+                                    }
+                                    if (errors === _errs33) {
+                                      if (
+                                        typeof data12 == "number" &&
+                                        isFinite(data12)
+                                      ) {
+                                        if (data12 > 3650 || isNaN(data12)) {
+                                          validate565.errors = [
+                                            {
+                                              instancePath:
+                                                instancePath +
+                                                "/retention_days",
+                                              schemaPath:
+                                                "#/properties/retention_days/maximum",
+                                              keyword: "maximum",
+                                              params: {
+                                                comparison: "<=",
+                                                limit: 3650,
+                                              },
+                                            },
+                                          ];
+                                          return false;
+                                        } else {
+                                          if (data12 < 1 || isNaN(data12)) {
+                                            validate565.errors = [
+                                              {
+                                                instancePath:
+                                                  instancePath +
+                                                  "/retention_days",
+                                                schemaPath:
+                                                  "#/properties/retention_days/minimum",
+                                                keyword: "minimum",
+                                                params: {
+                                                  comparison: ">=",
+                                                  limit: 1,
+                                                },
+                                              },
+                                            ];
+                                            return false;
+                                          }
+                                        }
+                                      }
+                                    }
+                                    var valid0 = _errs33 === errors;
+                                  } else {
+                                    var valid0 = true;
+                                  }
+                                  if (valid0) {
+                                    if (data.source_ready_at !== undefined) {
+                                      let data13 = data.source_ready_at;
+                                      const _errs35 = errors;
+                                      if (errors === _errs35) {
+                                        if (errors === _errs35) {
+                                          if (typeof data13 === "string") {
+                                            if (!formats4.validate(data13)) {
+                                              validate565.errors = [
+                                                {
+                                                  instancePath:
+                                                    instancePath +
+                                                    "/source_ready_at",
+                                                  schemaPath:
+                                                    "#/properties/source_ready_at/format",
+                                                  keyword: "format",
+                                                  params: {
+                                                    format: "date-time",
+                                                  },
+                                                },
+                                              ];
+                                              return false;
+                                            }
+                                          } else {
+                                            validate565.errors = [
+                                              {
+                                                instancePath:
+                                                  instancePath +
+                                                  "/source_ready_at",
+                                                schemaPath:
+                                                  "#/properties/source_ready_at/type",
+                                                keyword: "type",
+                                                params: { type: "string" },
+                                              },
+                                            ];
+                                            return false;
+                                          }
+                                        }
+                                      }
+                                      var valid0 = _errs35 === errors;
+                                    } else {
+                                      var valid0 = true;
+                                    }
+                                    if (valid0) {
+                                      if (
+                                        data.source_session_id !== undefined
+                                      ) {
+                                        let data14 = data.source_session_id;
+                                        const _errs37 = errors;
+                                        if (errors === _errs37) {
+                                          if (errors === _errs37) {
+                                            if (typeof data14 === "string") {
+                                              if (!formats0.test(data14)) {
+                                                validate565.errors = [
+                                                  {
+                                                    instancePath:
+                                                      instancePath +
+                                                      "/source_session_id",
+                                                    schemaPath:
+                                                      "#/properties/source_session_id/format",
+                                                    keyword: "format",
+                                                    params: { format: "uuid" },
+                                                  },
+                                                ];
+                                                return false;
+                                              }
+                                            } else {
+                                              validate565.errors = [
+                                                {
+                                                  instancePath:
+                                                    instancePath +
+                                                    "/source_session_id",
+                                                  schemaPath:
+                                                    "#/properties/source_session_id/type",
+                                                  keyword: "type",
+                                                  params: { type: "string" },
+                                                },
+                                              ];
+                                              return false;
+                                            }
+                                          }
+                                        }
+                                        var valid0 = _errs37 === errors;
+                                      } else {
+                                        var valid0 = true;
+                                      }
+                                      if (valid0) {
+                                        if (data.state !== undefined) {
+                                          let data15 = data.state;
+                                          const _errs39 = errors;
+                                          if (typeof data15 !== "string") {
+                                            validate565.errors = [
+                                              {
+                                                instancePath:
+                                                  instancePath + "/state",
+                                                schemaPath:
+                                                  "#/properties/state/type",
+                                                keyword: "type",
+                                                params: { type: "string" },
+                                              },
+                                            ];
+                                            return false;
+                                          }
+                                          if (!(
+                                            data15 === "pending" ||
+                                            data15 === "leased" ||
+                                            data15 === "done" ||
+                                            data15 === "failed"
+                                          )) {
+                                            validate565.errors = [
+                                              {
+                                                instancePath:
+                                                  instancePath + "/state",
+                                                schemaPath:
+                                                  "#/properties/state/enum",
+                                                keyword: "enum",
+                                                params: {
+                                                  allowedValues:
+                                                    schema315.properties.state
+                                                      .enum,
+                                                },
+                                              },
+                                            ];
+                                            return false;
+                                          }
+                                          var valid0 = _errs39 === errors;
+                                        } else {
+                                          var valid0 = true;
+                                        }
+                                        if (valid0) {
+                                          if (data.tenant_id !== undefined) {
+                                            let data16 = data.tenant_id;
+                                            const _errs41 = errors;
+                                            if (errors === _errs41) {
+                                              if (errors === _errs41) {
+                                                if (
+                                                  typeof data16 === "string"
+                                                ) {
+                                                  if (!formats0.test(data16)) {
+                                                    validate565.errors = [
+                                                      {
+                                                        instancePath:
+                                                          instancePath +
+                                                          "/tenant_id",
+                                                        schemaPath:
+                                                          "#/properties/tenant_id/format",
+                                                        keyword: "format",
+                                                        params: {
+                                                          format: "uuid",
+                                                        },
+                                                      },
+                                                    ];
+                                                    return false;
+                                                  }
+                                                } else {
+                                                  validate565.errors = [
+                                                    {
+                                                      instancePath:
+                                                        instancePath +
+                                                        "/tenant_id",
+                                                      schemaPath:
+                                                        "#/properties/tenant_id/type",
+                                                      keyword: "type",
+                                                      params: {
+                                                        type: "string",
+                                                      },
+                                                    },
+                                                  ];
+                                                  return false;
+                                                }
+                                              }
+                                            }
+                                            var valid0 = _errs41 === errors;
+                                          } else {
+                                            var valid0 = true;
+                                          }
+                                          if (valid0) {
+                                            if (data.version !== undefined) {
+                                              let data17 = data.version;
+                                              const _errs43 = errors;
+                                              if (errors === _errs43) {
+                                                if (
+                                                  typeof data17 === "string"
+                                                ) {
+                                                  if (func2(data17) > 19) {
+                                                    validate565.errors = [
+                                                      {
+                                                        instancePath:
+                                                          instancePath +
+                                                          "/version",
+                                                        schemaPath:
+                                                          "#/properties/version/maxLength",
+                                                        keyword: "maxLength",
+                                                        params: { limit: 19 },
+                                                      },
+                                                    ];
+                                                    return false;
+                                                  } else {
+                                                    if (
+                                                      !pattern166.test(data17)
+                                                    ) {
+                                                      validate565.errors = [
+                                                        {
+                                                          instancePath:
+                                                            instancePath +
+                                                            "/version",
+                                                          schemaPath:
+                                                            "#/properties/version/pattern",
+                                                          keyword: "pattern",
+                                                          params: {
+                                                            pattern:
+                                                              "^[1-9][0-9]{0,18}$",
+                                                          },
+                                                        },
+                                                      ];
+                                                      return false;
+                                                    }
+                                                  }
+                                                } else {
+                                                  validate565.errors = [
+                                                    {
+                                                      instancePath:
+                                                        instancePath +
+                                                        "/version",
+                                                      schemaPath:
+                                                        "#/properties/version/type",
+                                                      keyword: "type",
+                                                      params: {
+                                                        type: "string",
+                                                      },
+                                                    },
+                                                  ];
+                                                  return false;
+                                                }
+                                              }
+                                              var valid0 = _errs43 === errors;
+                                            } else {
+                                              var valid0 = true;
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate565.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate565.errors = vErrors;
+  return errors === 0;
+}
+validate565.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+function validate564(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate564.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate565(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate565.errors
+        : vErrors.concat(validate565.errors);
+    errors = vErrors.length;
+  }
+  validate564.errors = vErrors;
+  return errors === 0;
+}
+validate564.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_start_session_retention_run_api_v1_retention_session_runs_post =
+  validate568;
+const schema324 = {
+  $id: "urn:mediguard:request:start_session_retention_run_api_v1_retention_session_runs_post",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+  },
+  required: ["body"],
+};
+
+function validate569(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate569.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -109757,7 +110299,7 @@ function validate567(
         (data.operation_id === undefined && (missing0 = "operation_id")) ||
         (data.policy_version === undefined && (missing0 = "policy_version"))
       ) {
-        validate567.errors = [
+        validate569.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -109770,7 +110312,7 @@ function validate567(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "operation_id" || key0 === "policy_version")) {
-            validate567.errors = [
+            validate569.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -109790,7 +110332,7 @@ function validate567(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate567.errors = [
+                    validate569.errors = [
                       {
                         instancePath: instancePath + "/operation_id",
                         schemaPath: "#/properties/operation_id/format",
@@ -109801,7 +110343,7 @@ function validate567(
                     return false;
                   }
                 } else {
-                  validate567.errors = [
+                  validate569.errors = [
                     {
                       instancePath: instancePath + "/operation_id",
                       schemaPath: "#/properties/operation_id/type",
@@ -109827,7 +110369,7 @@ function validate567(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate567.errors = [
+                validate569.errors = [
                   {
                     instancePath: instancePath + "/policy_version",
                     schemaPath: "#/properties/policy_version/type",
@@ -109840,7 +110382,7 @@ function validate567(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483647 || isNaN(data1)) {
-                    validate567.errors = [
+                    validate569.errors = [
                       {
                         instancePath: instancePath + "/policy_version",
                         schemaPath: "#/properties/policy_version/maximum",
@@ -109851,7 +110393,7 @@ function validate567(
                     return false;
                   } else {
                     if (data1 < 1 || isNaN(data1)) {
-                      validate567.errors = [
+                      validate569.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/minimum",
@@ -109872,7 +110414,7 @@ function validate567(
         }
       }
     } else {
-      validate567.errors = [
+      validate569.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -109883,16 +110425,16 @@ function validate567(
       return false;
     }
   }
-  validate567.errors = vErrors;
+  validate569.errors = vErrors;
   return errors === 0;
 }
-validate567.evaluated = {
+validate569.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate566(
+function validate568(
   data,
   {
     instancePath = "",
@@ -109905,7 +110447,7 @@ function validate566(
   /*# sourceURL="urn:mediguard:request:start_session_retention_run_api_v1_retention_session_runs_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate566.evaluated;
+  const evaluated0 = validate568.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -109916,7 +110458,7 @@ function validate566(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate566.errors = [
+        validate568.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -109929,7 +110471,7 @@ function validate566(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate566.errors = [
+            validate568.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -109944,7 +110486,7 @@ function validate566(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate567(data.body, {
+              !validate569(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -109954,15 +110496,15 @@ function validate566(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate567.errors
-                  : vErrors.concat(validate567.errors);
+                  ? validate569.errors
+                  : vErrors.concat(validate569.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate566.errors = [
+      validate568.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -109973,22 +110515,22 @@ function validate566(
       return false;
     }
   }
-  validate566.errors = vErrors;
+  validate568.errors = vErrors;
   return errors === 0;
 }
-validate566.evaluated = {
+validate568.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_start_session_retention_run_api_v1_retention_session_runs_post =
-  validate569;
-const schema325 = {
+  validate571;
+const schema326 = {
   $id: "urn:mediguard:response:start_session_retention_run_api_v1_retention_session_runs_post",
   $ref: "urn:mediguard:api#/$defs/SessionRetentionRunView",
 };
-const schema326 = {
+const schema327 = {
   additionalProperties: false,
   properties: {
     approved_by: { format: "uuid", title: "Approved By", type: "string" },
@@ -110029,7 +110571,7 @@ const schema326 = {
   type: "object",
 };
 
-function validate570(
+function validate572(
   data,
   {
     instancePath = "",
@@ -110041,7 +110583,7 @@ function validate570(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate570.evaluated;
+  const evaluated0 = validate572.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -110061,7 +110603,7 @@ function validate570(
         (data.cutoff_at === undefined && (missing0 = "cutoff_at")) ||
         (data.sessions_removed === undefined && (missing0 = "sessions_removed"))
       ) {
-        validate570.errors = [
+        validate572.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -110083,7 +110625,7 @@ function validate570(
             key0 === "sessions_removed" ||
             key0 === "tenant_id"
           )) {
-            validate570.errors = [
+            validate572.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -110103,7 +110645,7 @@ function validate570(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate570.errors = [
+                    validate572.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -110114,7 +110656,7 @@ function validate570(
                     return false;
                   }
                 } else {
-                  validate570.errors = [
+                  validate572.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -110138,7 +110680,7 @@ function validate570(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate570.errors = [
+                      validate572.errors = [
                         {
                           instancePath: instancePath + "/cutoff_at",
                           schemaPath: "#/properties/cutoff_at/format",
@@ -110149,7 +110691,7 @@ function validate570(
                       return false;
                     }
                   } else {
-                    validate570.errors = [
+                    validate572.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/type",
@@ -110173,7 +110715,7 @@ function validate570(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats4.validate(data2)) {
-                        validate570.errors = [
+                        validate572.errors = [
                           {
                             instancePath: instancePath + "/executed_at",
                             schemaPath: "#/properties/executed_at/format",
@@ -110184,7 +110726,7 @@ function validate570(
                         return false;
                       }
                     } else {
-                      validate570.errors = [
+                      validate572.errors = [
                         {
                           instancePath: instancePath + "/executed_at",
                           schemaPath: "#/properties/executed_at/type",
@@ -110208,7 +110750,7 @@ function validate570(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate570.errors = [
+                          validate572.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/format",
@@ -110219,7 +110761,7 @@ function validate570(
                           return false;
                         }
                       } else {
-                        validate570.errors = [
+                        validate572.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/type",
@@ -110245,7 +110787,7 @@ function validate570(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate570.errors = [
+                      validate572.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/type",
@@ -110258,7 +110800,7 @@ function validate570(
                     if (errors === _errs10) {
                       if (typeof data4 == "number" && isFinite(data4)) {
                         if (data4 > 2147483647 || isNaN(data4)) {
-                          validate570.errors = [
+                          validate572.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/maximum",
@@ -110269,7 +110811,7 @@ function validate570(
                           return false;
                         } else {
                           if (data4 < 1 || isNaN(data4)) {
-                            validate570.errors = [
+                            validate572.errors = [
                               {
                                 instancePath: instancePath + "/policy_version",
                                 schemaPath:
@@ -110297,7 +110839,7 @@ function validate570(
                         !isNaN(data5) &&
                         isFinite(data5)
                       )) {
-                        validate570.errors = [
+                        validate572.errors = [
                           {
                             instancePath: instancePath + "/retention_days",
                             schemaPath: "#/properties/retention_days/type",
@@ -110310,7 +110852,7 @@ function validate570(
                       if (errors === _errs12) {
                         if (typeof data5 == "number" && isFinite(data5)) {
                           if (data5 > 3650 || isNaN(data5)) {
-                            validate570.errors = [
+                            validate572.errors = [
                               {
                                 instancePath: instancePath + "/retention_days",
                                 schemaPath:
@@ -110322,7 +110864,7 @@ function validate570(
                             return false;
                           } else {
                             if (data5 < 1 || isNaN(data5)) {
-                              validate570.errors = [
+                              validate572.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/retention_days",
@@ -110351,7 +110893,7 @@ function validate570(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate570.errors = [
+                          validate572.errors = [
                             {
                               instancePath: instancePath + "/sessions_removed",
                               schemaPath: "#/properties/sessions_removed/type",
@@ -110364,7 +110906,7 @@ function validate570(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 100 || isNaN(data6)) {
-                              validate570.errors = [
+                              validate572.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/sessions_removed",
@@ -110377,7 +110919,7 @@ function validate570(
                               return false;
                             } else {
                               if (data6 < 0 || isNaN(data6)) {
-                                validate570.errors = [
+                                validate572.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/sessions_removed",
@@ -110404,7 +110946,7 @@ function validate570(
                             if (errors === _errs16) {
                               if (typeof data7 === "string") {
                                 if (!formats0.test(data7)) {
-                                  validate570.errors = [
+                                  validate572.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath:
@@ -110416,7 +110958,7 @@ function validate570(
                                   return false;
                                 }
                               } else {
-                                validate570.errors = [
+                                validate572.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/type",
@@ -110436,223 +110978,6 @@ function validate570(
                     }
                   }
                 }
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate570.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate570.errors = vErrors;
-  return errors === 0;
-}
-validate570.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate569(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:start_session_retention_run_api_v1_retention_session_runs_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate569.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate570(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate570.errors
-        : vErrors.concat(validate570.errors);
-    errors = vErrors.length;
-  }
-  validate569.errors = vErrors;
-  return errors === 0;
-}
-validate569.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_session_retention_run_api_v1_retention_session_runs__run_id__get =
-  validate572;
-const schema327 = {
-  $id: "urn:mediguard:request:session_retention_run_api_v1_retention_session_runs__run_id__get",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    path: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        run_id: { format: "uuid", title: "Run Id", type: "string" },
-      },
-      required: ["run_id"],
-    },
-  },
-  required: ["path"],
-};
-
-function validate572(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate572.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.path === undefined && (missing0 = "path")) {
-        validate572.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "path")) {
-            validate572.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.path !== undefined) {
-            let data0 = data.path;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
-                let missing1;
-                if (data0.run_id === undefined && (missing1 = "run_id")) {
-                  validate572.errors = [
-                    {
-                      instancePath: instancePath + "/path",
-                      schemaPath: "#/properties/path/required",
-                      keyword: "required",
-                      params: { missingProperty: missing1 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  const _errs4 = errors;
-                  for (const key1 in data0) {
-                    if (!(key1 === "run_id")) {
-                      validate572.errors = [
-                        {
-                          instancePath: instancePath + "/path",
-                          schemaPath: "#/properties/path/additionalProperties",
-                          keyword: "additionalProperties",
-                          params: { additionalProperty: key1 },
-                        },
-                      ];
-                      return false;
-                      break;
-                    }
-                  }
-                  if (_errs4 === errors) {
-                    if (data0.run_id !== undefined) {
-                      let data1 = data0.run_id;
-                      const _errs5 = errors;
-                      if (errors === _errs5) {
-                        if (errors === _errs5) {
-                          if (typeof data1 === "string") {
-                            if (!formats0.test(data1)) {
-                              validate572.errors = [
-                                {
-                                  instancePath: instancePath + "/path/run_id",
-                                  schemaPath:
-                                    "#/properties/path/properties/run_id/format",
-                                  keyword: "format",
-                                  params: { format: "uuid" },
-                                },
-                              ];
-                              return false;
-                            }
-                          } else {
-                            validate572.errors = [
-                              {
-                                instancePath: instancePath + "/path/run_id",
-                                schemaPath:
-                                  "#/properties/path/properties/run_id/type",
-                                keyword: "type",
-                                params: { type: "string" },
-                              },
-                            ];
-                            return false;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              } else {
-                validate572.errors = [
-                  {
-                    instancePath: instancePath + "/path",
-                    schemaPath: "#/properties/path/type",
-                    keyword: "type",
-                    params: { type: "object" },
-                  },
-                ];
-                return false;
               }
             }
           }
@@ -110679,11 +111004,67 @@ validate572.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_session_retention_run_api_v1_retention_session_runs__run_id__get =
-  validate573;
+function validate571(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:start_session_retention_run_api_v1_retention_session_runs_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate571.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate572(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate572.errors
+        : vErrors.concat(validate572.errors);
+    errors = vErrors.length;
+  }
+  validate571.errors = vErrors;
+  return errors === 0;
+}
+validate571.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_session_retention_run_api_v1_retention_session_runs__run_id__get =
+  validate574;
 const schema328 = {
-  $id: "urn:mediguard:response:session_retention_run_api_v1_retention_session_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionRunView",
+  $id: "urn:mediguard:request:session_retention_run_api_v1_retention_session_runs__run_id__get",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    path: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        run_id: { format: "uuid", title: "Run Id", type: "string" },
+      },
+      required: ["run_id"],
+    },
+  },
+  required: ["path"],
 };
 
 function validate574(
@@ -110696,9 +111077,170 @@ function validate574(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate574.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.path === undefined && (missing0 = "path")) {
+        validate574.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "path")) {
+            validate574.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.path !== undefined) {
+            let data0 = data.path;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+                let missing1;
+                if (data0.run_id === undefined && (missing1 = "run_id")) {
+                  validate574.errors = [
+                    {
+                      instancePath: instancePath + "/path",
+                      schemaPath: "#/properties/path/required",
+                      keyword: "required",
+                      params: { missingProperty: missing1 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  const _errs4 = errors;
+                  for (const key1 in data0) {
+                    if (!(key1 === "run_id")) {
+                      validate574.errors = [
+                        {
+                          instancePath: instancePath + "/path",
+                          schemaPath: "#/properties/path/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key1 },
+                        },
+                      ];
+                      return false;
+                      break;
+                    }
+                  }
+                  if (_errs4 === errors) {
+                    if (data0.run_id !== undefined) {
+                      let data1 = data0.run_id;
+                      const _errs5 = errors;
+                      if (errors === _errs5) {
+                        if (errors === _errs5) {
+                          if (typeof data1 === "string") {
+                            if (!formats0.test(data1)) {
+                              validate574.errors = [
+                                {
+                                  instancePath: instancePath + "/path/run_id",
+                                  schemaPath:
+                                    "#/properties/path/properties/run_id/format",
+                                  keyword: "format",
+                                  params: { format: "uuid" },
+                                },
+                              ];
+                              return false;
+                            }
+                          } else {
+                            validate574.errors = [
+                              {
+                                instancePath: instancePath + "/path/run_id",
+                                schemaPath:
+                                  "#/properties/path/properties/run_id/type",
+                                keyword: "type",
+                                params: { type: "string" },
+                              },
+                            ];
+                            return false;
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              } else {
+                validate574.errors = [
+                  {
+                    instancePath: instancePath + "/path",
+                    schemaPath: "#/properties/path/type",
+                    keyword: "type",
+                    params: { type: "object" },
+                  },
+                ];
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate574.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate574.errors = vErrors;
+  return errors === 0;
+}
+validate574.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_session_retention_run_api_v1_retention_session_runs__run_id__get =
+  validate575;
+const schema329 = {
+  $id: "urn:mediguard:response:session_retention_run_api_v1_retention_session_runs__run_id__get",
+  $ref: "urn:mediguard:api#/$defs/SessionRetentionRunView",
+};
+
+function validate576(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate576.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -110718,7 +111260,7 @@ function validate574(
         (data.cutoff_at === undefined && (missing0 = "cutoff_at")) ||
         (data.sessions_removed === undefined && (missing0 = "sessions_removed"))
       ) {
-        validate574.errors = [
+        validate576.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -110740,7 +111282,7 @@ function validate574(
             key0 === "sessions_removed" ||
             key0 === "tenant_id"
           )) {
-            validate574.errors = [
+            validate576.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -110760,7 +111302,7 @@ function validate574(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats0.test(data0)) {
-                    validate574.errors = [
+                    validate576.errors = [
                       {
                         instancePath: instancePath + "/approved_by",
                         schemaPath: "#/properties/approved_by/format",
@@ -110771,7 +111313,7 @@ function validate574(
                     return false;
                   }
                 } else {
-                  validate574.errors = [
+                  validate576.errors = [
                     {
                       instancePath: instancePath + "/approved_by",
                       schemaPath: "#/properties/approved_by/type",
@@ -110795,7 +111337,7 @@ function validate574(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate574.errors = [
+                      validate576.errors = [
                         {
                           instancePath: instancePath + "/cutoff_at",
                           schemaPath: "#/properties/cutoff_at/format",
@@ -110806,7 +111348,7 @@ function validate574(
                       return false;
                     }
                   } else {
-                    validate574.errors = [
+                    validate576.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/type",
@@ -110830,7 +111372,7 @@ function validate574(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats4.validate(data2)) {
-                        validate574.errors = [
+                        validate576.errors = [
                           {
                             instancePath: instancePath + "/executed_at",
                             schemaPath: "#/properties/executed_at/format",
@@ -110841,7 +111383,7 @@ function validate574(
                         return false;
                       }
                     } else {
-                      validate574.errors = [
+                      validate576.errors = [
                         {
                           instancePath: instancePath + "/executed_at",
                           schemaPath: "#/properties/executed_at/type",
@@ -110865,7 +111407,7 @@ function validate574(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate574.errors = [
+                          validate576.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/format",
@@ -110876,7 +111418,7 @@ function validate574(
                           return false;
                         }
                       } else {
-                        validate574.errors = [
+                        validate576.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/type",
@@ -110902,7 +111444,7 @@ function validate574(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate574.errors = [
+                      validate576.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/type",
@@ -110915,7 +111457,7 @@ function validate574(
                     if (errors === _errs10) {
                       if (typeof data4 == "number" && isFinite(data4)) {
                         if (data4 > 2147483647 || isNaN(data4)) {
-                          validate574.errors = [
+                          validate576.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/maximum",
@@ -110926,7 +111468,7 @@ function validate574(
                           return false;
                         } else {
                           if (data4 < 1 || isNaN(data4)) {
-                            validate574.errors = [
+                            validate576.errors = [
                               {
                                 instancePath: instancePath + "/policy_version",
                                 schemaPath:
@@ -110954,7 +111496,7 @@ function validate574(
                         !isNaN(data5) &&
                         isFinite(data5)
                       )) {
-                        validate574.errors = [
+                        validate576.errors = [
                           {
                             instancePath: instancePath + "/retention_days",
                             schemaPath: "#/properties/retention_days/type",
@@ -110967,7 +111509,7 @@ function validate574(
                       if (errors === _errs12) {
                         if (typeof data5 == "number" && isFinite(data5)) {
                           if (data5 > 3650 || isNaN(data5)) {
-                            validate574.errors = [
+                            validate576.errors = [
                               {
                                 instancePath: instancePath + "/retention_days",
                                 schemaPath:
@@ -110979,7 +111521,7 @@ function validate574(
                             return false;
                           } else {
                             if (data5 < 1 || isNaN(data5)) {
-                              validate574.errors = [
+                              validate576.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/retention_days",
@@ -111008,7 +111550,7 @@ function validate574(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate574.errors = [
+                          validate576.errors = [
                             {
                               instancePath: instancePath + "/sessions_removed",
                               schemaPath: "#/properties/sessions_removed/type",
@@ -111021,7 +111563,7 @@ function validate574(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 100 || isNaN(data6)) {
-                              validate574.errors = [
+                              validate576.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/sessions_removed",
@@ -111034,7 +111576,7 @@ function validate574(
                               return false;
                             } else {
                               if (data6 < 0 || isNaN(data6)) {
-                                validate574.errors = [
+                                validate576.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/sessions_removed",
@@ -111061,7 +111603,7 @@ function validate574(
                             if (errors === _errs16) {
                               if (typeof data7 === "string") {
                                 if (!formats0.test(data7)) {
-                                  validate574.errors = [
+                                  validate576.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath:
@@ -111073,7 +111615,7 @@ function validate574(
                                   return false;
                                 }
                               } else {
-                                validate574.errors = [
+                                validate576.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/type",
@@ -111099,115 +111641,6 @@ function validate574(
         }
       }
     } else {
-      validate574.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate574.errors = vErrors;
-  return errors === 0;
-}
-validate574.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate573(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate573.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate574(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate574.errors
-        : vErrors.concat(validate574.errors);
-    errors = vErrors.length;
-  }
-  validate573.errors = vErrors;
-  return errors === 0;
-}
-validate573.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_session_retention_preview_api_v1_retention_sessions_get =
-  validate576;
-const schema330 = {
-  $id: "urn:mediguard:request:session_retention_preview_api_v1_retention_sessions_get",
-  type: "object",
-  additionalProperties: false,
-  properties: {},
-  required: [],
-};
-
-function validate576(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate576.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      for (const key0 in data) {
-        validate576.errors = [
-          {
-            instancePath,
-            schemaPath: "#/additionalProperties",
-            keyword: "additionalProperties",
-            params: { additionalProperty: key0 },
-          },
-        ];
-        return false;
-        break;
-      }
-    } else {
       validate576.errors = [
         {
           instancePath,
@@ -111228,11 +111661,58 @@ validate576.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_session_retention_preview_api_v1_retention_sessions_get =
-  validate577;
+function validate575(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate575.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate576(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate576.errors
+        : vErrors.concat(validate576.errors);
+    errors = vErrors.length;
+  }
+  validate575.errors = vErrors;
+  return errors === 0;
+}
+validate575.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_session_retention_preview_api_v1_retention_sessions_get =
+  validate578;
 const schema331 = {
-  $id: "urn:mediguard:response:session_retention_preview_api_v1_retention_sessions_get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+  $id: "urn:mediguard:request:session_retention_preview_api_v1_retention_sessions_get",
+  type: "object",
+  additionalProperties: false,
+  properties: {},
+  required: [],
 };
 
 function validate578(
@@ -111245,9 +111725,71 @@ function validate578(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate578.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      for (const key0 in data) {
+        validate578.errors = [
+          {
+            instancePath,
+            schemaPath: "#/additionalProperties",
+            keyword: "additionalProperties",
+            params: { additionalProperty: key0 },
+          },
+        ];
+        return false;
+        break;
+      }
+    } else {
+      validate578.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate578.errors = vErrors;
+  return errors === 0;
+}
+validate578.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_session_retention_preview_api_v1_retention_sessions_get =
+  validate579;
+const schema332 = {
+  $id: "urn:mediguard:response:session_retention_preview_api_v1_retention_sessions_get",
+  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+};
+
+function validate580(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate580.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -111265,7 +111807,7 @@ function validate578(
           (missing0 = "eligible_in_next_batch")) ||
         (data.more_eligible === undefined && (missing0 = "more_eligible"))
       ) {
-        validate578.errors = [
+        validate580.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -111284,7 +111826,7 @@ function validate578(
             key0 === "policy_version" ||
             key0 === "tenant_id"
           )) {
-            validate578.errors = [
+            validate580.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -111368,7 +111910,7 @@ function validate578(
                 vErrors.push(err3);
               }
               errors++;
-              validate578.errors = vErrors;
+              validate580.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -111394,7 +111936,7 @@ function validate578(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate578.errors = [
+                validate580.errors = [
                   {
                     instancePath: instancePath + "/eligible_in_next_batch",
                     schemaPath: "#/properties/eligible_in_next_batch/type",
@@ -111407,7 +111949,7 @@ function validate578(
               if (errors === _errs8) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 100 || isNaN(data1)) {
-                    validate578.errors = [
+                    validate580.errors = [
                       {
                         instancePath: instancePath + "/eligible_in_next_batch",
                         schemaPath:
@@ -111419,7 +111961,7 @@ function validate578(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate578.errors = [
+                      validate580.errors = [
                         {
                           instancePath:
                             instancePath + "/eligible_in_next_batch",
@@ -111442,7 +111984,7 @@ function validate578(
               if (data.more_eligible !== undefined) {
                 const _errs10 = errors;
                 if (typeof data.more_eligible !== "boolean") {
-                  validate578.errors = [
+                  validate580.errors = [
                     {
                       instancePath: instancePath + "/more_eligible",
                       schemaPath: "#/properties/more_eligible/type",
@@ -111466,7 +112008,7 @@ function validate578(
                     !isNaN(data3) &&
                     isFinite(data3)
                   )) {
-                    validate578.errors = [
+                    validate580.errors = [
                       {
                         instancePath: instancePath + "/policy_version",
                         schemaPath: "#/properties/policy_version/type",
@@ -111479,7 +112021,7 @@ function validate578(
                   if (errors === _errs12) {
                     if (typeof data3 == "number" && isFinite(data3)) {
                       if (data3 > 2147483647 || isNaN(data3)) {
-                        validate578.errors = [
+                        validate580.errors = [
                           {
                             instancePath: instancePath + "/policy_version",
                             schemaPath: "#/properties/policy_version/maximum",
@@ -111490,7 +112032,7 @@ function validate578(
                         return false;
                       } else {
                         if (data3 < 0 || isNaN(data3)) {
-                          validate578.errors = [
+                          validate580.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/minimum",
@@ -111515,7 +112057,7 @@ function validate578(
                       if (errors === _errs14) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate578.errors = [
+                            validate580.errors = [
                               {
                                 instancePath: instancePath + "/tenant_id",
                                 schemaPath: "#/properties/tenant_id/format",
@@ -111526,7 +112068,7 @@ function validate578(
                             return false;
                           }
                         } else {
-                          validate578.errors = [
+                          validate580.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/type",
@@ -111543,228 +112085,6 @@ function validate578(
                     var valid0 = true;
                   }
                 }
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate578.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate578.errors = vErrors;
-  return errors === 0;
-}
-validate578.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate577(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate577.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate578(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate578.errors
-        : vErrors.concat(validate578.errors);
-    errors = vErrors.length;
-  }
-  validate577.errors = vErrors;
-  return errors === 0;
-}
-validate577.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_saved_filters_api_v1_saved_filters_get = validate580;
-const schema333 = {
-  $id: "urn:mediguard:request:saved_filters_api_v1_saved_filters_get",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    query: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        resource: {
-          enum: ["events", "alerts", "incidents"],
-          title: "Resource",
-          type: "string",
-        },
-      },
-      required: ["resource"],
-    },
-  },
-  required: ["query"],
-};
-
-function validate580(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:saved_filters_api_v1_saved_filters_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate580.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.query === undefined && (missing0 = "query")) {
-        validate580.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "query")) {
-            validate580.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.query !== undefined) {
-            let data0 = data.query;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
-                let missing1;
-                if (data0.resource === undefined && (missing1 = "resource")) {
-                  validate580.errors = [
-                    {
-                      instancePath: instancePath + "/query",
-                      schemaPath: "#/properties/query/required",
-                      keyword: "required",
-                      params: { missingProperty: missing1 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  const _errs4 = errors;
-                  for (const key1 in data0) {
-                    if (!(key1 === "resource")) {
-                      validate580.errors = [
-                        {
-                          instancePath: instancePath + "/query",
-                          schemaPath: "#/properties/query/additionalProperties",
-                          keyword: "additionalProperties",
-                          params: { additionalProperty: key1 },
-                        },
-                      ];
-                      return false;
-                      break;
-                    }
-                  }
-                  if (_errs4 === errors) {
-                    if (data0.resource !== undefined) {
-                      let data1 = data0.resource;
-                      if (typeof data1 !== "string") {
-                        validate580.errors = [
-                          {
-                            instancePath: instancePath + "/query/resource",
-                            schemaPath:
-                              "#/properties/query/properties/resource/type",
-                            keyword: "type",
-                            params: { type: "string" },
-                          },
-                        ];
-                        return false;
-                      }
-                      if (!(
-                        data1 === "events" ||
-                        data1 === "alerts" ||
-                        data1 === "incidents"
-                      )) {
-                        validate580.errors = [
-                          {
-                            instancePath: instancePath + "/query/resource",
-                            schemaPath:
-                              "#/properties/query/properties/resource/enum",
-                            keyword: "enum",
-                            params: {
-                              allowedValues:
-                                schema333.properties.query.properties.resource
-                                  .enum,
-                            },
-                          },
-                        ];
-                        return false;
-                      }
-                    }
-                  }
-                }
-              } else {
-                validate580.errors = [
-                  {
-                    instancePath: instancePath + "/query",
-                    schemaPath: "#/properties/query/type",
-                    keyword: "type",
-                    params: { type: "object" },
-                  },
-                ];
-                return false;
               }
             }
           }
@@ -111791,12 +112111,234 @@ validate580.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_saved_filters_api_v1_saved_filters_get = validate581;
+function validate579(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate579.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate580(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate580.errors
+        : vErrors.concat(validate580.errors);
+    errors = vErrors.length;
+  }
+  validate579.errors = vErrors;
+  return errors === 0;
+}
+validate579.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_saved_filters_api_v1_saved_filters_get = validate582;
 const schema334 = {
+  $id: "urn:mediguard:request:saved_filters_api_v1_saved_filters_get",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    query: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        resource: {
+          enum: ["events", "alerts", "incidents"],
+          title: "Resource",
+          type: "string",
+        },
+      },
+      required: ["resource"],
+    },
+  },
+  required: ["query"],
+};
+
+function validate582(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:request:saved_filters_api_v1_saved_filters_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate582.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.query === undefined && (missing0 = "query")) {
+        validate582.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "query")) {
+            validate582.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.query !== undefined) {
+            let data0 = data.query;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+                let missing1;
+                if (data0.resource === undefined && (missing1 = "resource")) {
+                  validate582.errors = [
+                    {
+                      instancePath: instancePath + "/query",
+                      schemaPath: "#/properties/query/required",
+                      keyword: "required",
+                      params: { missingProperty: missing1 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  const _errs4 = errors;
+                  for (const key1 in data0) {
+                    if (!(key1 === "resource")) {
+                      validate582.errors = [
+                        {
+                          instancePath: instancePath + "/query",
+                          schemaPath: "#/properties/query/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key1 },
+                        },
+                      ];
+                      return false;
+                      break;
+                    }
+                  }
+                  if (_errs4 === errors) {
+                    if (data0.resource !== undefined) {
+                      let data1 = data0.resource;
+                      if (typeof data1 !== "string") {
+                        validate582.errors = [
+                          {
+                            instancePath: instancePath + "/query/resource",
+                            schemaPath:
+                              "#/properties/query/properties/resource/type",
+                            keyword: "type",
+                            params: { type: "string" },
+                          },
+                        ];
+                        return false;
+                      }
+                      if (!(
+                        data1 === "events" ||
+                        data1 === "alerts" ||
+                        data1 === "incidents"
+                      )) {
+                        validate582.errors = [
+                          {
+                            instancePath: instancePath + "/query/resource",
+                            schemaPath:
+                              "#/properties/query/properties/resource/enum",
+                            keyword: "enum",
+                            params: {
+                              allowedValues:
+                                schema334.properties.query.properties.resource
+                                  .enum,
+                            },
+                          },
+                        ];
+                        return false;
+                      }
+                    }
+                  }
+                }
+              } else {
+                validate582.errors = [
+                  {
+                    instancePath: instancePath + "/query",
+                    schemaPath: "#/properties/query/type",
+                    keyword: "type",
+                    params: { type: "object" },
+                  },
+                ];
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate582.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate582.errors = vErrors;
+  return errors === 0;
+}
+validate582.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_saved_filters_api_v1_saved_filters_get = validate583;
+const schema335 = {
   $id: "urn:mediguard:response:saved_filters_api_v1_saved_filters_get",
   $ref: "urn:mediguard:api#/$defs/SavedFilterList",
 };
-const schema335 = {
+const schema336 = {
   additionalProperties: false,
   properties: {
     items: {
@@ -111810,7 +112352,7 @@ const schema335 = {
   title: "SavedFilterList",
   type: "object",
 };
-const schema336 = {
+const schema337 = {
   additionalProperties: false,
   properties: {
     created_at: { format: "date-time", title: "Created At", type: "string" },
@@ -111849,7 +112391,7 @@ const schema336 = {
   title: "SavedFilterView",
   type: "object",
 };
-const schema337 = {
+const schema338 = {
   additionalProperties: false,
   properties: {
     filters: { $ref: "urn:mediguard:api#/$defs/EventFilters" },
@@ -111859,7 +112401,7 @@ const schema337 = {
   title: "EventSelection",
   type: "object",
 };
-const schema338 = {
+const schema339 = {
   additionalProperties: false,
   properties: {
     capture_segment_id: {
@@ -111972,7 +112514,7 @@ const schema338 = {
   type: "object",
 };
 
-function validate585(
+function validate587(
   data,
   {
     instancePath = "",
@@ -111984,7 +112526,7 @@ function validate585(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate585.evaluated;
+  const evaluated0 = validate587.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -111995,8 +112537,8 @@ function validate585(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       const _errs1 = errors;
       for (const key0 in data) {
-        if (!func1.call(schema338.properties, key0)) {
-          validate585.errors = [
+        if (!func1.call(schema339.properties, key0)) {
+          validate587.errors = [
             {
               instancePath,
               schemaPath: "#/additionalProperties",
@@ -112081,7 +112623,7 @@ function validate585(
               vErrors.push(err3);
             }
             errors++;
-            validate585.errors = vErrors;
+            validate587.errors = vErrors;
             return false;
           } else {
             errors = _errs3;
@@ -112169,7 +112711,7 @@ function validate585(
                 vErrors.push(err7);
               }
               errors++;
-              validate585.errors = vErrors;
+              validate587.errors = vErrors;
               return false;
             } else {
               errors = _errs9;
@@ -112217,7 +112759,7 @@ function validate585(
                   keyword: "enum",
                   params: {
                     allowedValues:
-                      schema338.properties.identity_status.anyOf[0].enum,
+                      schema339.properties.identity_status.anyOf[0].enum,
                   },
                 };
                 if (vErrors === null) {
@@ -112259,7 +112801,7 @@ function validate585(
                   vErrors.push(err11);
                 }
                 errors++;
-                validate585.errors = vErrors;
+                validate587.errors = vErrors;
                 return false;
               } else {
                 errors = _errs15;
@@ -112399,7 +112941,7 @@ function validate585(
                     vErrors.push(err18);
                   }
                   errors++;
-                  validate585.errors = vErrors;
+                  validate587.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs21;
@@ -112541,7 +113083,7 @@ function validate585(
                       vErrors.push(err25);
                     }
                     errors++;
-                    validate585.errors = vErrors;
+                    validate587.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs27;
@@ -112711,7 +113253,7 @@ function validate585(
                         vErrors.push(err33);
                       }
                       errors++;
-                      validate585.errors = vErrors;
+                      validate587.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs33;
@@ -112820,7 +113362,7 @@ function validate585(
                           vErrors.push(err38);
                         }
                         errors++;
-                        validate585.errors = vErrors;
+                        validate587.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs44;
@@ -112993,7 +113535,7 @@ function validate585(
                             vErrors.push(err46);
                           }
                           errors++;
-                          validate585.errors = vErrors;
+                          validate587.errors = vErrors;
                           return false;
                         } else {
                           errors = _errs50;
@@ -113106,7 +113648,7 @@ function validate585(
                               vErrors.push(err51);
                             }
                             errors++;
-                            validate585.errors = vErrors;
+                            validate587.errors = vErrors;
                             return false;
                           } else {
                             errors = _errs61;
@@ -113197,7 +113739,7 @@ function validate585(
                                 vErrors.push(err55);
                               }
                               errors++;
-                              validate585.errors = vErrors;
+                              validate587.errors = vErrors;
                               return false;
                             } else {
                               errors = _errs67;
@@ -113293,7 +113835,7 @@ function validate585(
                                   vErrors.push(err59);
                                 }
                                 errors++;
-                                validate585.errors = vErrors;
+                                validate587.errors = vErrors;
                                 return false;
                               } else {
                                 errors = _errs73;
@@ -113344,7 +113886,7 @@ function validate585(
                                     keyword: "enum",
                                     params: {
                                       allowedValues:
-                                        schema338.properties.time_quality
+                                        schema339.properties.time_quality
                                           .anyOf[0].enum,
                                     },
                                   };
@@ -113391,7 +113933,7 @@ function validate585(
                                     vErrors.push(err63);
                                   }
                                   errors++;
-                                  validate585.errors = vErrors;
+                                  validate587.errors = vErrors;
                                   return false;
                                 } else {
                                   errors = _errs79;
@@ -113442,7 +113984,7 @@ function validate585(
                                       keyword: "enum",
                                       params: {
                                         allowedValues:
-                                          schema338.properties.transport
+                                          schema339.properties.transport
                                             .anyOf[0].enum,
                                       },
                                     };
@@ -113487,7 +114029,7 @@ function validate585(
                                       vErrors.push(err67);
                                     }
                                     errors++;
-                                    validate585.errors = vErrors;
+                                    validate587.errors = vErrors;
                                     return false;
                                   } else {
                                     errors = _errs85;
@@ -113517,7 +114059,7 @@ function validate585(
         }
       }
     } else {
-      validate585.errors = [
+      validate587.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -113528,16 +114070,16 @@ function validate585(
       return false;
     }
   }
-  validate585.errors = vErrors;
+  validate587.errors = vErrors;
   return errors === 0;
 }
-validate585.evaluated = {
+validate587.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate584(
+function validate586(
   data,
   {
     instancePath = "",
@@ -113549,7 +114091,7 @@ function validate584(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate584.evaluated;
+  const evaluated0 = validate586.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -113563,7 +114105,7 @@ function validate584(
         (data.resource === undefined && (missing0 = "resource")) ||
         (data.filters === undefined && (missing0 = "filters"))
       ) {
-        validate584.errors = [
+        validate586.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -113576,7 +114118,7 @@ function validate584(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "filters" || key0 === "resource")) {
-            validate584.errors = [
+            validate586.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -113592,7 +114134,7 @@ function validate584(
           if (data.filters !== undefined) {
             const _errs2 = errors;
             if (
-              !validate585(data.filters, {
+              !validate587(data.filters, {
                 instancePath: instancePath + "/filters",
                 parentData: data,
                 parentDataProperty: "filters",
@@ -113602,8 +114144,8 @@ function validate584(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate585.errors
-                  : vErrors.concat(validate585.errors);
+                  ? validate587.errors
+                  : vErrors.concat(validate587.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -113615,7 +114157,7 @@ function validate584(
               let data1 = data.resource;
               const _errs3 = errors;
               if (typeof data1 !== "string") {
-                validate584.errors = [
+                validate586.errors = [
                   {
                     instancePath: instancePath + "/resource",
                     schemaPath: "#/properties/resource/type",
@@ -113626,7 +114168,7 @@ function validate584(
                 return false;
               }
               if ("events" !== data1) {
-                validate584.errors = [
+                validate586.errors = [
                   {
                     instancePath: instancePath + "/resource",
                     schemaPath: "#/properties/resource/const",
@@ -113644,7 +114186,7 @@ function validate584(
         }
       }
     } else {
-      validate584.errors = [
+      validate586.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -113655,16 +114197,16 @@ function validate584(
       return false;
     }
   }
-  validate584.errors = vErrors;
+  validate586.errors = vErrors;
   return errors === 0;
 }
-validate584.evaluated = {
+validate586.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-const schema339 = {
+const schema340 = {
   additionalProperties: false,
   properties: {
     filters: { $ref: "urn:mediguard:api#/$defs/AlertFilters" },
@@ -113674,7 +114216,7 @@ const schema339 = {
   title: "AlertSelection",
   type: "object",
 };
-const schema340 = {
+const schema341 = {
   additionalProperties: false,
   properties: {
     created_from: {
@@ -113739,7 +114281,7 @@ const schema340 = {
   type: "object",
 };
 
-function validate589(
+function validate591(
   data,
   {
     instancePath = "",
@@ -113751,7 +114293,7 @@ function validate589(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate589.evaluated;
+  const evaluated0 = validate591.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -113771,7 +114313,7 @@ function validate589(
           key0 === "sensor_id" ||
           key0 === "severity"
         )) {
-          validate589.errors = [
+          validate591.errors = [
             {
               instancePath,
               schemaPath: "#/additionalProperties",
@@ -113904,7 +114446,7 @@ function validate589(
               vErrors.push(err6);
             }
             errors++;
-            validate589.errors = vErrors;
+            validate591.errors = vErrors;
             return false;
           } else {
             errors = _errs3;
@@ -114044,7 +114586,7 @@ function validate589(
                 vErrors.push(err13);
               }
               errors++;
-              validate589.errors = vErrors;
+              validate591.errors = vErrors;
               return false;
             } else {
               errors = _errs9;
@@ -114132,7 +114674,7 @@ function validate589(
                   vErrors.push(err17);
                 }
                 errors++;
-                validate589.errors = vErrors;
+                validate591.errors = vErrors;
                 return false;
               } else {
                 errors = _errs15;
@@ -114175,7 +114717,7 @@ function validate589(
                     schemaPath: "#/properties/kind/anyOf/0/enum",
                     keyword: "enum",
                     params: {
-                      allowedValues: schema340.properties.kind.anyOf[0].enum,
+                      allowedValues: schema341.properties.kind.anyOf[0].enum,
                     },
                   };
                   if (vErrors === null) {
@@ -114217,7 +114759,7 @@ function validate589(
                     vErrors.push(err21);
                   }
                   errors++;
-                  validate589.errors = vErrors;
+                  validate591.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs21;
@@ -114267,7 +114809,7 @@ function validate589(
                       keyword: "enum",
                       params: {
                         allowedValues:
-                          schema340.properties.rule_id.anyOf[0].enum,
+                          schema341.properties.rule_id.anyOf[0].enum,
                       },
                     };
                     if (vErrors === null) {
@@ -114309,7 +114851,7 @@ function validate589(
                       vErrors.push(err25);
                     }
                     errors++;
-                    validate589.errors = vErrors;
+                    validate591.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs27;
@@ -114398,7 +114940,7 @@ function validate589(
                         vErrors.push(err29);
                       }
                       errors++;
-                      validate589.errors = vErrors;
+                      validate591.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs33;
@@ -114442,7 +114984,7 @@ function validate589(
                           keyword: "enum",
                           params: {
                             allowedValues:
-                              schema340.properties.severity.anyOf[0].enum,
+                              schema341.properties.severity.anyOf[0].enum,
                           },
                         };
                         if (vErrors === null) {
@@ -114484,7 +115026,7 @@ function validate589(
                           vErrors.push(err33);
                         }
                         errors++;
-                        validate589.errors = vErrors;
+                        validate591.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs39;
@@ -114508,7 +115050,7 @@ function validate589(
         }
       }
     } else {
-      validate589.errors = [
+      validate591.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -114519,16 +115061,16 @@ function validate589(
       return false;
     }
   }
-  validate589.errors = vErrors;
+  validate591.errors = vErrors;
   return errors === 0;
 }
-validate589.evaluated = {
+validate591.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate588(
+function validate590(
   data,
   {
     instancePath = "",
@@ -114540,7 +115082,7 @@ function validate588(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate588.evaluated;
+  const evaluated0 = validate590.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -114554,7 +115096,7 @@ function validate588(
         (data.resource === undefined && (missing0 = "resource")) ||
         (data.filters === undefined && (missing0 = "filters"))
       ) {
-        validate588.errors = [
+        validate590.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -114567,7 +115109,7 @@ function validate588(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "filters" || key0 === "resource")) {
-            validate588.errors = [
+            validate590.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -114583,7 +115125,7 @@ function validate588(
           if (data.filters !== undefined) {
             const _errs2 = errors;
             if (
-              !validate589(data.filters, {
+              !validate591(data.filters, {
                 instancePath: instancePath + "/filters",
                 parentData: data,
                 parentDataProperty: "filters",
@@ -114593,8 +115135,8 @@ function validate588(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate589.errors
-                  : vErrors.concat(validate589.errors);
+                  ? validate591.errors
+                  : vErrors.concat(validate591.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -114606,7 +115148,7 @@ function validate588(
               let data1 = data.resource;
               const _errs3 = errors;
               if (typeof data1 !== "string") {
-                validate588.errors = [
+                validate590.errors = [
                   {
                     instancePath: instancePath + "/resource",
                     schemaPath: "#/properties/resource/type",
@@ -114617,7 +115159,7 @@ function validate588(
                 return false;
               }
               if ("alerts" !== data1) {
-                validate588.errors = [
+                validate590.errors = [
                   {
                     instancePath: instancePath + "/resource",
                     schemaPath: "#/properties/resource/const",
@@ -114635,7 +115177,7 @@ function validate588(
         }
       }
     } else {
-      validate588.errors = [
+      validate590.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -114646,16 +115188,16 @@ function validate588(
       return false;
     }
   }
-  validate588.errors = vErrors;
+  validate590.errors = vErrors;
   return errors === 0;
 }
-validate588.evaluated = {
+validate590.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-const schema341 = {
+const schema342 = {
   additionalProperties: false,
   properties: {
     filters: { $ref: "urn:mediguard:api#/$defs/IncidentFilters" },
@@ -114665,7 +115207,7 @@ const schema341 = {
   title: "IncidentSelection",
   type: "object",
 };
-const schema342 = {
+const schema343 = {
   additionalProperties: false,
   properties: {
     created_from: {
@@ -114737,7 +115279,7 @@ const schema342 = {
   type: "object",
 };
 
-function validate593(
+function validate595(
   data,
   {
     instancePath = "",
@@ -114749,7 +115291,7 @@ function validate593(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate593.evaluated;
+  const evaluated0 = validate595.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -114770,7 +115312,7 @@ function validate593(
           key0 === "severity" ||
           key0 === "status"
         )) {
-          validate593.errors = [
+          validate595.errors = [
             {
               instancePath,
               schemaPath: "#/additionalProperties",
@@ -114903,7 +115445,7 @@ function validate593(
               vErrors.push(err6);
             }
             errors++;
-            validate593.errors = vErrors;
+            validate595.errors = vErrors;
             return false;
           } else {
             errors = _errs3;
@@ -115043,7 +115585,7 @@ function validate593(
                 vErrors.push(err13);
               }
               errors++;
-              validate593.errors = vErrors;
+              validate595.errors = vErrors;
               return false;
             } else {
               errors = _errs9;
@@ -115131,7 +115673,7 @@ function validate593(
                   vErrors.push(err17);
                 }
                 errors++;
-                validate593.errors = vErrors;
+                validate595.errors = vErrors;
                 return false;
               } else {
                 errors = _errs15;
@@ -115178,7 +115720,7 @@ function validate593(
                     schemaPath: "#/properties/kind/anyOf/0/enum",
                     keyword: "enum",
                     params: {
-                      allowedValues: schema342.properties.kind.anyOf[0].enum,
+                      allowedValues: schema343.properties.kind.anyOf[0].enum,
                     },
                   };
                   if (vErrors === null) {
@@ -115220,7 +115762,7 @@ function validate593(
                     vErrors.push(err21);
                   }
                   errors++;
-                  validate593.errors = vErrors;
+                  validate595.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs21;
@@ -115270,7 +115812,7 @@ function validate593(
                       keyword: "enum",
                       params: {
                         allowedValues:
-                          schema342.properties.rule_id.anyOf[0].enum,
+                          schema343.properties.rule_id.anyOf[0].enum,
                       },
                     };
                     if (vErrors === null) {
@@ -115312,7 +115854,7 @@ function validate593(
                       vErrors.push(err25);
                     }
                     errors++;
-                    validate593.errors = vErrors;
+                    validate595.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs27;
@@ -115401,7 +115943,7 @@ function validate593(
                         vErrors.push(err29);
                       }
                       errors++;
-                      validate593.errors = vErrors;
+                      validate595.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs33;
@@ -115445,7 +115987,7 @@ function validate593(
                           keyword: "enum",
                           params: {
                             allowedValues:
-                              schema342.properties.severity.anyOf[0].enum,
+                              schema343.properties.severity.anyOf[0].enum,
                           },
                         };
                         if (vErrors === null) {
@@ -115487,7 +116029,7 @@ function validate593(
                           vErrors.push(err33);
                         }
                         errors++;
-                        validate593.errors = vErrors;
+                        validate595.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs39;
@@ -115535,7 +116077,7 @@ function validate593(
                             keyword: "enum",
                             params: {
                               allowedValues:
-                                schema342.properties.status.anyOf[0].enum,
+                                schema343.properties.status.anyOf[0].enum,
                             },
                           };
                           if (vErrors === null) {
@@ -115577,7 +116119,7 @@ function validate593(
                             vErrors.push(err37);
                           }
                           errors++;
-                          validate593.errors = vErrors;
+                          validate595.errors = vErrors;
                           return false;
                         } else {
                           errors = _errs45;
@@ -115602,7 +116144,7 @@ function validate593(
         }
       }
     } else {
-      validate593.errors = [
+      validate595.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -115613,16 +116155,16 @@ function validate593(
       return false;
     }
   }
-  validate593.errors = vErrors;
+  validate595.errors = vErrors;
   return errors === 0;
 }
-validate593.evaluated = {
+validate595.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate592(
+function validate594(
   data,
   {
     instancePath = "",
@@ -115634,7 +116176,7 @@ function validate592(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate592.evaluated;
+  const evaluated0 = validate594.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -115648,7 +116190,7 @@ function validate592(
         (data.resource === undefined && (missing0 = "resource")) ||
         (data.filters === undefined && (missing0 = "filters"))
       ) {
-        validate592.errors = [
+        validate594.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -115661,7 +116203,7 @@ function validate592(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "filters" || key0 === "resource")) {
-            validate592.errors = [
+            validate594.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -115677,7 +116219,7 @@ function validate592(
           if (data.filters !== undefined) {
             const _errs2 = errors;
             if (
-              !validate593(data.filters, {
+              !validate595(data.filters, {
                 instancePath: instancePath + "/filters",
                 parentData: data,
                 parentDataProperty: "filters",
@@ -115687,8 +116229,8 @@ function validate592(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate593.errors
-                  : vErrors.concat(validate593.errors);
+                  ? validate595.errors
+                  : vErrors.concat(validate595.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -115700,7 +116242,7 @@ function validate592(
               let data1 = data.resource;
               const _errs3 = errors;
               if (typeof data1 !== "string") {
-                validate592.errors = [
+                validate594.errors = [
                   {
                     instancePath: instancePath + "/resource",
                     schemaPath: "#/properties/resource/type",
@@ -115711,7 +116253,7 @@ function validate592(
                 return false;
               }
               if ("incidents" !== data1) {
-                validate592.errors = [
+                validate594.errors = [
                   {
                     instancePath: instancePath + "/resource",
                     schemaPath: "#/properties/resource/const",
@@ -115729,7 +116271,7 @@ function validate592(
         }
       }
     } else {
-      validate592.errors = [
+      validate594.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -115740,16 +116282,16 @@ function validate592(
       return false;
     }
   }
-  validate592.errors = vErrors;
+  validate594.errors = vErrors;
   return errors === 0;
 }
-validate592.evaluated = {
+validate594.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate583(
+function validate585(
   data,
   {
     instancePath = "",
@@ -115761,7 +116303,7 @@ function validate583(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate583.evaluated;
+  const evaluated0 = validate585.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -115782,7 +116324,7 @@ function validate583(
         (data.created_at === undefined && (missing0 = "created_at")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate583.errors = [
+        validate585.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -115794,8 +116336,8 @@ function validate583(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema336.properties, key0)) {
-            validate583.errors = [
+          if (!func1.call(schema337.properties, key0)) {
+            validate585.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -115815,7 +116357,7 @@ function validate583(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats4.validate(data0)) {
-                    validate583.errors = [
+                    validate585.errors = [
                       {
                         instancePath: instancePath + "/created_at",
                         schemaPath: "#/properties/created_at/format",
@@ -115826,7 +116368,7 @@ function validate583(
                     return false;
                   }
                 } else {
-                  validate583.errors = [
+                  validate585.errors = [
                     {
                       instancePath: instancePath + "/created_at",
                       schemaPath: "#/properties/created_at/type",
@@ -115850,7 +116392,7 @@ function validate583(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate583.errors = [
+                      validate585.errors = [
                         {
                           instancePath: instancePath + "/id",
                           schemaPath: "#/properties/id/format",
@@ -115861,7 +116403,7 @@ function validate583(
                       return false;
                     }
                   } else {
-                    validate583.errors = [
+                    validate585.errors = [
                       {
                         instancePath: instancePath + "/id",
                         schemaPath: "#/properties/id/type",
@@ -115884,7 +116426,7 @@ function validate583(
                 if (errors === _errs6) {
                   if (typeof data2 === "string") {
                     if (func2(data2) > 64) {
-                      validate583.errors = [
+                      validate585.errors = [
                         {
                           instancePath: instancePath + "/name",
                           schemaPath: "#/properties/name/maxLength",
@@ -115895,7 +116437,7 @@ function validate583(
                       return false;
                     } else {
                       if (func2(data2) < 1) {
-                        validate583.errors = [
+                        validate585.errors = [
                           {
                             instancePath: instancePath + "/name",
                             schemaPath: "#/properties/name/minLength",
@@ -115907,7 +116449,7 @@ function validate583(
                       }
                     }
                   } else {
-                    validate583.errors = [
+                    validate585.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/type",
@@ -115930,7 +116472,7 @@ function validate583(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate583.errors = [
+                          validate585.errors = [
                             {
                               instancePath: instancePath + "/owner_id",
                               schemaPath: "#/properties/owner_id/format",
@@ -115941,7 +116483,7 @@ function validate583(
                           return false;
                         }
                       } else {
-                        validate583.errors = [
+                        validate585.errors = [
                           {
                             instancePath: instancePath + "/owner_id",
                             schemaPath: "#/properties/owner_id/type",
@@ -115967,7 +116509,7 @@ function validate583(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate583.errors = [
+                      validate585.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/type",
@@ -115978,7 +116520,7 @@ function validate583(
                       return false;
                     }
                     if (1 !== data4) {
-                      validate583.errors = [
+                      validate585.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/const",
@@ -116001,7 +116543,7 @@ function validate583(
                       let passing0 = null;
                       const _errs14 = errors;
                       if (
-                        !validate584(data5, {
+                        !validate586(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -116011,8 +116553,8 @@ function validate583(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate584.errors
-                            : vErrors.concat(validate584.errors);
+                            ? validate586.errors
+                            : vErrors.concat(validate586.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs14 === errors;
@@ -116023,7 +116565,7 @@ function validate583(
                       }
                       const _errs15 = errors;
                       if (
-                        !validate588(data5, {
+                        !validate590(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -116033,8 +116575,8 @@ function validate583(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate588.errors
-                            : vErrors.concat(validate588.errors);
+                            ? validate590.errors
+                            : vErrors.concat(validate590.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs15 === errors;
@@ -116051,7 +116593,7 @@ function validate583(
                         }
                         const _errs16 = errors;
                         if (
-                          !validate592(data5, {
+                          !validate594(data5, {
                             instancePath: instancePath + "/selection",
                             parentData: data,
                             parentDataProperty: "selection",
@@ -116061,8 +116603,8 @@ function validate583(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate592.errors
-                              : vErrors.concat(validate592.errors);
+                              ? validate594.errors
+                              : vErrors.concat(validate594.errors);
                           errors = vErrors.length;
                         }
                         var _valid0 = _errs16 === errors;
@@ -116092,7 +116634,7 @@ function validate583(
                           vErrors.push(err0);
                         }
                         errors++;
-                        validate583.errors = vErrors;
+                        validate585.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs13;
@@ -116116,7 +116658,7 @@ function validate583(
                           if (errors === _errs17) {
                             if (typeof data6 === "string") {
                               if (!formats0.test(data6)) {
-                                validate583.errors = [
+                                validate585.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/format",
@@ -116127,7 +116669,7 @@ function validate583(
                                 return false;
                               }
                             } else {
-                              validate583.errors = [
+                              validate585.errors = [
                                 {
                                   instancePath: instancePath + "/tenant_id",
                                   schemaPath: "#/properties/tenant_id/type",
@@ -116151,7 +116693,7 @@ function validate583(
                             if (errors === _errs19) {
                               if (typeof data7 === "string") {
                                 if (!formats4.validate(data7)) {
-                                  validate583.errors = [
+                                  validate585.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/updated_at",
@@ -116164,7 +116706,7 @@ function validate583(
                                   return false;
                                 }
                               } else {
-                                validate583.errors = [
+                                validate585.errors = [
                                   {
                                     instancePath: instancePath + "/updated_at",
                                     schemaPath: "#/properties/updated_at/type",
@@ -116190,7 +116732,7 @@ function validate583(
                               !isNaN(data8) &&
                               isFinite(data8)
                             )) {
-                              validate583.errors = [
+                              validate585.errors = [
                                 {
                                   instancePath: instancePath + "/version",
                                   schemaPath: "#/properties/version/type",
@@ -116203,7 +116745,7 @@ function validate583(
                             if (errors === _errs21) {
                               if (typeof data8 == "number" && isFinite(data8)) {
                                 if (data8 > 2147483647 || isNaN(data8)) {
-                                  validate583.errors = [
+                                  validate585.errors = [
                                     {
                                       instancePath: instancePath + "/version",
                                       schemaPath:
@@ -116218,7 +116760,7 @@ function validate583(
                                   return false;
                                 } else {
                                   if (data8 < 1 || isNaN(data8)) {
-                                    validate583.errors = [
+                                    validate585.errors = [
                                       {
                                         instancePath: instancePath + "/version",
                                         schemaPath:
@@ -116247,7 +116789,7 @@ function validate583(
         }
       }
     } else {
-      validate583.errors = [
+      validate585.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -116258,16 +116800,16 @@ function validate583(
       return false;
     }
   }
-  validate583.errors = vErrors;
+  validate585.errors = vErrors;
   return errors === 0;
 }
-validate583.evaluated = {
+validate585.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate582(
+function validate584(
   data,
   {
     instancePath = "",
@@ -116279,7 +116821,7 @@ function validate582(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate582.evaluated;
+  const evaluated0 = validate584.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -116290,7 +116832,7 @@ function validate582(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.items === undefined && (missing0 = "items")) {
-        validate582.errors = [
+        validate584.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -116303,7 +116845,7 @@ function validate582(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "items")) {
-            validate582.errors = [
+            validate584.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -116322,7 +116864,7 @@ function validate582(
             if (errors === _errs2) {
               if (Array.isArray(data0)) {
                 if (data0.length > 50) {
-                  validate582.errors = [
+                  validate584.errors = [
                     {
                       instancePath: instancePath + "/items",
                       schemaPath: "#/properties/items/maxItems",
@@ -116337,7 +116879,7 @@ function validate582(
                   for (let i0 = 0; i0 < len0; i0++) {
                     const _errs4 = errors;
                     if (
-                      !validate583(data0[i0], {
+                      !validate585(data0[i0], {
                         instancePath: instancePath + "/items/" + i0,
                         parentData: data0,
                         parentDataProperty: i0,
@@ -116347,8 +116889,8 @@ function validate582(
                     ) {
                       vErrors =
                         vErrors === null
-                          ? validate583.errors
-                          : vErrors.concat(validate583.errors);
+                          ? validate585.errors
+                          : vErrors.concat(validate585.errors);
                       errors = vErrors.length;
                     }
                     var valid1 = _errs4 === errors;
@@ -116358,7 +116900,7 @@ function validate582(
                   }
                 }
               } else {
-                validate582.errors = [
+                validate584.errors = [
                   {
                     instancePath: instancePath + "/items",
                     schemaPath: "#/properties/items/type",
@@ -116373,7 +116915,7 @@ function validate582(
         }
       }
     } else {
-      validate582.errors = [
+      validate584.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -116384,16 +116926,16 @@ function validate582(
       return false;
     }
   }
-  validate582.errors = vErrors;
+  validate584.errors = vErrors;
   return errors === 0;
 }
-validate582.evaluated = {
+validate584.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate581(
+function validate583(
   data,
   {
     instancePath = "",
@@ -116406,7 +116948,7 @@ function validate581(
   /*# sourceURL="urn:mediguard:response:saved_filters_api_v1_saved_filters_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate581.evaluated;
+  const evaluated0 = validate583.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -116414,7 +116956,7 @@ function validate581(
     evaluated0.items = undefined;
   }
   if (
-    !validate582(data, {
+    !validate584(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -116424,28 +116966,28 @@ function validate581(
   ) {
     vErrors =
       vErrors === null
-        ? validate582.errors
-        : vErrors.concat(validate582.errors);
+        ? validate584.errors
+        : vErrors.concat(validate584.errors);
     errors = vErrors.length;
   }
-  validate581.errors = vErrors;
+  validate583.errors = vErrors;
   return errors === 0;
 }
-validate581.evaluated = {
+validate583.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_create_saved_filter_api_v1_saved_filters_post = validate598;
-const schema343 = {
+exports.request_create_saved_filter_api_v1_saved_filters_post = validate600;
+const schema344 = {
   $id: "urn:mediguard:request:create_saved_filter_api_v1_saved_filters_post",
   type: "object",
   additionalProperties: false,
   properties: { body: { $ref: "urn:mediguard:api#/$defs/SavedFilterCreate" } },
   required: ["body"],
 };
-const schema344 = {
+const schema345 = {
   additionalProperties: false,
   properties: {
     name: { maxLength: 64, minLength: 1, title: "Name", type: "string" },
@@ -116463,7 +117005,7 @@ const schema344 = {
   type: "object",
 };
 
-function validate599(
+function validate601(
   data,
   {
     instancePath = "",
@@ -116475,7 +117017,7 @@ function validate599(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate599.evaluated;
+  const evaluated0 = validate601.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -116489,7 +117031,7 @@ function validate599(
         (data.name === undefined && (missing0 = "name")) ||
         (data.selection === undefined && (missing0 = "selection"))
       ) {
-        validate599.errors = [
+        validate601.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -116502,7 +117044,7 @@ function validate599(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "name" || key0 === "selection")) {
-            validate599.errors = [
+            validate601.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -116521,7 +117063,7 @@ function validate599(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 64) {
-                  validate599.errors = [
+                  validate601.errors = [
                     {
                       instancePath: instancePath + "/name",
                       schemaPath: "#/properties/name/maxLength",
@@ -116532,7 +117074,7 @@ function validate599(
                   return false;
                 } else {
                   if (func2(data0) < 1) {
-                    validate599.errors = [
+                    validate601.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/minLength",
@@ -116544,7 +117086,7 @@ function validate599(
                   }
                 }
               } else {
-                validate599.errors = [
+                validate601.errors = [
                   {
                     instancePath: instancePath + "/name",
                     schemaPath: "#/properties/name/type",
@@ -116568,7 +117110,7 @@ function validate599(
               let passing0 = null;
               const _errs6 = errors;
               if (
-                !validate584(data1, {
+                !validate586(data1, {
                   instancePath: instancePath + "/selection",
                   parentData: data,
                   parentDataProperty: "selection",
@@ -116578,8 +117120,8 @@ function validate599(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate584.errors
-                    : vErrors.concat(validate584.errors);
+                    ? validate586.errors
+                    : vErrors.concat(validate586.errors);
                 errors = vErrors.length;
               }
               var _valid0 = _errs6 === errors;
@@ -116590,7 +117132,7 @@ function validate599(
               }
               const _errs7 = errors;
               if (
-                !validate588(data1, {
+                !validate590(data1, {
                   instancePath: instancePath + "/selection",
                   parentData: data,
                   parentDataProperty: "selection",
@@ -116600,8 +117142,8 @@ function validate599(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate588.errors
-                    : vErrors.concat(validate588.errors);
+                    ? validate590.errors
+                    : vErrors.concat(validate590.errors);
                 errors = vErrors.length;
               }
               var _valid0 = _errs7 === errors;
@@ -116618,7 +117160,7 @@ function validate599(
                 }
                 const _errs8 = errors;
                 if (
-                  !validate592(data1, {
+                  !validate594(data1, {
                     instancePath: instancePath + "/selection",
                     parentData: data,
                     parentDataProperty: "selection",
@@ -116628,8 +117170,8 @@ function validate599(
                 ) {
                   vErrors =
                     vErrors === null
-                      ? validate592.errors
-                      : vErrors.concat(validate592.errors);
+                      ? validate594.errors
+                      : vErrors.concat(validate594.errors);
                   errors = vErrors.length;
                 }
                 var _valid0 = _errs8 === errors;
@@ -116659,7 +117201,7 @@ function validate599(
                   vErrors.push(err0);
                 }
                 errors++;
-                validate599.errors = vErrors;
+                validate601.errors = vErrors;
                 return false;
               } else {
                 errors = _errs5;
@@ -116679,7 +117221,7 @@ function validate599(
         }
       }
     } else {
-      validate599.errors = [
+      validate601.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -116690,16 +117232,16 @@ function validate599(
       return false;
     }
   }
-  validate599.errors = vErrors;
+  validate601.errors = vErrors;
   return errors === 0;
 }
-validate599.evaluated = {
+validate601.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate598(
+function validate600(
   data,
   {
     instancePath = "",
@@ -116712,7 +117254,7 @@ function validate598(
   /*# sourceURL="urn:mediguard:request:create_saved_filter_api_v1_saved_filters_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate598.evaluated;
+  const evaluated0 = validate600.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -116723,7 +117265,7 @@ function validate598(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate598.errors = [
+        validate600.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -116736,7 +117278,7 @@ function validate598(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate598.errors = [
+            validate600.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -116751,7 +117293,7 @@ function validate598(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate599(data.body, {
+              !validate601(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -116761,15 +117303,15 @@ function validate598(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate599.errors
-                  : vErrors.concat(validate599.errors);
+                  ? validate601.errors
+                  : vErrors.concat(validate601.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate598.errors = [
+      validate600.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -116780,22 +117322,22 @@ function validate598(
       return false;
     }
   }
-  validate598.errors = vErrors;
+  validate600.errors = vErrors;
   return errors === 0;
 }
-validate598.evaluated = {
+validate600.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_create_saved_filter_api_v1_saved_filters_post = validate604;
-const schema345 = {
+exports.response_create_saved_filter_api_v1_saved_filters_post = validate606;
+const schema346 = {
   $id: "urn:mediguard:response:create_saved_filter_api_v1_saved_filters_post",
   $ref: "urn:mediguard:api#/$defs/SavedFilterView",
 };
 
-function validate605(
+function validate607(
   data,
   {
     instancePath = "",
@@ -116807,7 +117349,7 @@ function validate605(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate605.evaluated;
+  const evaluated0 = validate607.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -116828,7 +117370,7 @@ function validate605(
         (data.created_at === undefined && (missing0 = "created_at")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate605.errors = [
+        validate607.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -116840,8 +117382,8 @@ function validate605(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema336.properties, key0)) {
-            validate605.errors = [
+          if (!func1.call(schema337.properties, key0)) {
+            validate607.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -116861,7 +117403,7 @@ function validate605(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats4.validate(data0)) {
-                    validate605.errors = [
+                    validate607.errors = [
                       {
                         instancePath: instancePath + "/created_at",
                         schemaPath: "#/properties/created_at/format",
@@ -116872,7 +117414,7 @@ function validate605(
                     return false;
                   }
                 } else {
-                  validate605.errors = [
+                  validate607.errors = [
                     {
                       instancePath: instancePath + "/created_at",
                       schemaPath: "#/properties/created_at/type",
@@ -116896,7 +117438,7 @@ function validate605(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate605.errors = [
+                      validate607.errors = [
                         {
                           instancePath: instancePath + "/id",
                           schemaPath: "#/properties/id/format",
@@ -116907,7 +117449,7 @@ function validate605(
                       return false;
                     }
                   } else {
-                    validate605.errors = [
+                    validate607.errors = [
                       {
                         instancePath: instancePath + "/id",
                         schemaPath: "#/properties/id/type",
@@ -116930,7 +117472,7 @@ function validate605(
                 if (errors === _errs6) {
                   if (typeof data2 === "string") {
                     if (func2(data2) > 64) {
-                      validate605.errors = [
+                      validate607.errors = [
                         {
                           instancePath: instancePath + "/name",
                           schemaPath: "#/properties/name/maxLength",
@@ -116941,7 +117483,7 @@ function validate605(
                       return false;
                     } else {
                       if (func2(data2) < 1) {
-                        validate605.errors = [
+                        validate607.errors = [
                           {
                             instancePath: instancePath + "/name",
                             schemaPath: "#/properties/name/minLength",
@@ -116953,7 +117495,7 @@ function validate605(
                       }
                     }
                   } else {
-                    validate605.errors = [
+                    validate607.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/type",
@@ -116976,7 +117518,7 @@ function validate605(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate605.errors = [
+                          validate607.errors = [
                             {
                               instancePath: instancePath + "/owner_id",
                               schemaPath: "#/properties/owner_id/format",
@@ -116987,7 +117529,7 @@ function validate605(
                           return false;
                         }
                       } else {
-                        validate605.errors = [
+                        validate607.errors = [
                           {
                             instancePath: instancePath + "/owner_id",
                             schemaPath: "#/properties/owner_id/type",
@@ -117013,7 +117555,7 @@ function validate605(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate605.errors = [
+                      validate607.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/type",
@@ -117024,7 +117566,7 @@ function validate605(
                       return false;
                     }
                     if (1 !== data4) {
-                      validate605.errors = [
+                      validate607.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/const",
@@ -117047,7 +117589,7 @@ function validate605(
                       let passing0 = null;
                       const _errs14 = errors;
                       if (
-                        !validate584(data5, {
+                        !validate586(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -117057,8 +117599,8 @@ function validate605(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate584.errors
-                            : vErrors.concat(validate584.errors);
+                            ? validate586.errors
+                            : vErrors.concat(validate586.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs14 === errors;
@@ -117069,7 +117611,7 @@ function validate605(
                       }
                       const _errs15 = errors;
                       if (
-                        !validate588(data5, {
+                        !validate590(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -117079,8 +117621,8 @@ function validate605(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate588.errors
-                            : vErrors.concat(validate588.errors);
+                            ? validate590.errors
+                            : vErrors.concat(validate590.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs15 === errors;
@@ -117097,7 +117639,7 @@ function validate605(
                         }
                         const _errs16 = errors;
                         if (
-                          !validate592(data5, {
+                          !validate594(data5, {
                             instancePath: instancePath + "/selection",
                             parentData: data,
                             parentDataProperty: "selection",
@@ -117107,8 +117649,8 @@ function validate605(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate592.errors
-                              : vErrors.concat(validate592.errors);
+                              ? validate594.errors
+                              : vErrors.concat(validate594.errors);
                           errors = vErrors.length;
                         }
                         var _valid0 = _errs16 === errors;
@@ -117138,7 +117680,7 @@ function validate605(
                           vErrors.push(err0);
                         }
                         errors++;
-                        validate605.errors = vErrors;
+                        validate607.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs13;
@@ -117162,7 +117704,7 @@ function validate605(
                           if (errors === _errs17) {
                             if (typeof data6 === "string") {
                               if (!formats0.test(data6)) {
-                                validate605.errors = [
+                                validate607.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/format",
@@ -117173,7 +117715,7 @@ function validate605(
                                 return false;
                               }
                             } else {
-                              validate605.errors = [
+                              validate607.errors = [
                                 {
                                   instancePath: instancePath + "/tenant_id",
                                   schemaPath: "#/properties/tenant_id/type",
@@ -117197,7 +117739,7 @@ function validate605(
                             if (errors === _errs19) {
                               if (typeof data7 === "string") {
                                 if (!formats4.validate(data7)) {
-                                  validate605.errors = [
+                                  validate607.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/updated_at",
@@ -117210,7 +117752,7 @@ function validate605(
                                   return false;
                                 }
                               } else {
-                                validate605.errors = [
+                                validate607.errors = [
                                   {
                                     instancePath: instancePath + "/updated_at",
                                     schemaPath: "#/properties/updated_at/type",
@@ -117236,7 +117778,7 @@ function validate605(
                               !isNaN(data8) &&
                               isFinite(data8)
                             )) {
-                              validate605.errors = [
+                              validate607.errors = [
                                 {
                                   instancePath: instancePath + "/version",
                                   schemaPath: "#/properties/version/type",
@@ -117249,7 +117791,7 @@ function validate605(
                             if (errors === _errs21) {
                               if (typeof data8 == "number" && isFinite(data8)) {
                                 if (data8 > 2147483647 || isNaN(data8)) {
-                                  validate605.errors = [
+                                  validate607.errors = [
                                     {
                                       instancePath: instancePath + "/version",
                                       schemaPath:
@@ -117264,7 +117806,7 @@ function validate605(
                                   return false;
                                 } else {
                                   if (data8 < 1 || isNaN(data8)) {
-                                    validate605.errors = [
+                                    validate607.errors = [
                                       {
                                         instancePath: instancePath + "/version",
                                         schemaPath:
@@ -117293,7 +117835,7 @@ function validate605(
         }
       }
     } else {
-      validate605.errors = [
+      validate607.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -117304,16 +117846,16 @@ function validate605(
       return false;
     }
   }
-  validate605.errors = vErrors;
+  validate607.errors = vErrors;
   return errors === 0;
 }
-validate605.evaluated = {
+validate607.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate604(
+function validate606(
   data,
   {
     instancePath = "",
@@ -117326,7 +117868,7 @@ function validate604(
   /*# sourceURL="urn:mediguard:response:create_saved_filter_api_v1_saved_filters_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate604.evaluated;
+  const evaluated0 = validate606.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -117334,7 +117876,7 @@ function validate604(
     evaluated0.items = undefined;
   }
   if (
-    !validate605(data, {
+    !validate607(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -117344,22 +117886,22 @@ function validate604(
   ) {
     vErrors =
       vErrors === null
-        ? validate605.errors
-        : vErrors.concat(validate605.errors);
+        ? validate607.errors
+        : vErrors.concat(validate607.errors);
     errors = vErrors.length;
   }
-  validate604.errors = vErrors;
+  validate606.errors = vErrors;
   return errors === 0;
 }
-validate604.evaluated = {
+validate606.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_saved_filter_retention_policy_api_v1_saved_filters_retention_get =
-  validate610;
-const schema347 = {
+  validate612;
+const schema348 = {
   $id: "urn:mediguard:request:saved_filter_retention_policy_api_v1_saved_filters_retention_get",
   type: "object",
   additionalProperties: false,
@@ -117367,7 +117909,7 @@ const schema347 = {
   required: [],
 };
 
-function validate610(
+function validate612(
   data,
   {
     instancePath = "",
@@ -117380,7 +117922,7 @@ function validate610(
   /*# sourceURL="urn:mediguard:request:saved_filter_retention_policy_api_v1_saved_filters_retention_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate610.evaluated;
+  const evaluated0 = validate612.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -117390,7 +117932,7 @@ function validate610(
   if (errors === 0) {
     if (data && typeof data == "object" && !Array.isArray(data)) {
       for (const key0 in data) {
-        validate610.errors = [
+        validate612.errors = [
           {
             instancePath,
             schemaPath: "#/additionalProperties",
@@ -117402,7 +117944,7 @@ function validate610(
         break;
       }
     } else {
-      validate610.errors = [
+      validate612.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -117413,22 +117955,22 @@ function validate610(
       return false;
     }
   }
-  validate610.errors = vErrors;
+  validate612.errors = vErrors;
   return errors === 0;
 }
-validate610.evaluated = {
+validate612.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_saved_filter_retention_policy_api_v1_saved_filters_retention_get =
-  validate611;
-const schema348 = {
+  validate613;
+const schema349 = {
   $id: "urn:mediguard:response:saved_filter_retention_policy_api_v1_saved_filters_retention_get",
   $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionPolicyView",
 };
-const schema349 = {
+const schema350 = {
   additionalProperties: false,
   properties: {
     approved_at: {
@@ -117459,7 +118001,7 @@ const schema349 = {
   type: "object",
 };
 
-function validate612(
+function validate614(
   data,
   {
     instancePath = "",
@@ -117471,7 +118013,7 @@ function validate612(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate612.evaluated;
+  const evaluated0 = validate614.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -117488,7 +118030,7 @@ function validate612(
         (data.retention_days === undefined && (missing0 = "retention_days")) ||
         (data.approved_at === undefined && (missing0 = "approved_at"))
       ) {
-        validate612.errors = [
+        validate614.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -117507,7 +118049,7 @@ function validate612(
             key0 === "tenant_id" ||
             key0 === "version"
           )) {
-            validate612.errors = [
+            validate614.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -117591,7 +118133,7 @@ function validate612(
                 vErrors.push(err3);
               }
               errors++;
-              validate612.errors = vErrors;
+              validate614.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -117615,7 +118157,7 @@ function validate612(
                 if (errors === _errs8) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate612.errors = [
+                      validate614.errors = [
                         {
                           instancePath: instancePath + "/owner_id",
                           schemaPath: "#/properties/owner_id/format",
@@ -117626,7 +118168,7 @@ function validate612(
                       return false;
                     }
                   } else {
-                    validate612.errors = [
+                    validate614.errors = [
                       {
                         instancePath: instancePath + "/owner_id",
                         schemaPath: "#/properties/owner_id/type",
@@ -117735,7 +118277,7 @@ function validate612(
                     vErrors.push(err8);
                   }
                   errors++;
-                  validate612.errors = vErrors;
+                  validate614.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs11;
@@ -117759,7 +118301,7 @@ function validate612(
                     if (errors === _errs16) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate612.errors = [
+                          validate614.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/format",
@@ -117770,7 +118312,7 @@ function validate612(
                           return false;
                         }
                       } else {
-                        validate612.errors = [
+                        validate614.errors = [
                           {
                             instancePath: instancePath + "/tenant_id",
                             schemaPath: "#/properties/tenant_id/type",
@@ -117796,7 +118338,7 @@ function validate612(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate612.errors = [
+                      validate614.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/type",
@@ -117809,7 +118351,7 @@ function validate612(
                     if (errors === _errs18) {
                       if (typeof data4 == "number" && isFinite(data4)) {
                         if (data4 > 2147483647 || isNaN(data4)) {
-                          validate612.errors = [
+                          validate614.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/maximum",
@@ -117820,7 +118362,7 @@ function validate612(
                           return false;
                         } else {
                           if (data4 < 0 || isNaN(data4)) {
-                            validate612.errors = [
+                            validate614.errors = [
                               {
                                 instancePath: instancePath + "/version",
                                 schemaPath: "#/properties/version/minimum",
@@ -117844,7 +118386,7 @@ function validate612(
         }
       }
     } else {
-      validate612.errors = [
+      validate614.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -117855,16 +118397,16 @@ function validate612(
       return false;
     }
   }
-  validate612.errors = vErrors;
+  validate614.errors = vErrors;
   return errors === 0;
 }
-validate612.evaluated = {
+validate614.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate611(
+function validate613(
   data,
   {
     instancePath = "",
@@ -117877,7 +118419,7 @@ function validate611(
   /*# sourceURL="urn:mediguard:response:saved_filter_retention_policy_api_v1_saved_filters_retention_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate611.evaluated;
+  const evaluated0 = validate613.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -117885,7 +118427,7 @@ function validate611(
     evaluated0.items = undefined;
   }
   if (
-    !validate612(data, {
+    !validate614(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -117895,22 +118437,22 @@ function validate611(
   ) {
     vErrors =
       vErrors === null
-        ? validate612.errors
-        : vErrors.concat(validate612.errors);
+        ? validate614.errors
+        : vErrors.concat(validate614.errors);
     errors = vErrors.length;
   }
-  validate611.errors = vErrors;
+  validate613.errors = vErrors;
   return errors === 0;
 }
-validate611.evaluated = {
+validate613.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch =
-  validate614;
-const schema350 = {
+  validate616;
+const schema351 = {
   $id: "urn:mediguard:request:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch",
   type: "object",
   additionalProperties: false,
@@ -117919,7 +118461,7 @@ const schema350 = {
   },
   required: ["body"],
 };
-const schema351 = {
+const schema352 = {
   additionalProperties: false,
   properties: {
     retention_days: {
@@ -117938,7 +118480,7 @@ const schema351 = {
   type: "object",
 };
 
-function validate615(
+function validate617(
   data,
   {
     instancePath = "",
@@ -117950,7 +118492,7 @@ function validate615(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate615.evaluated;
+  const evaluated0 = validate617.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -117964,7 +118506,7 @@ function validate615(
         (data.version === undefined && (missing0 = "version")) ||
         (data.retention_days === undefined && (missing0 = "retention_days"))
       ) {
-        validate615.errors = [
+        validate617.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -117977,7 +118519,7 @@ function validate615(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "retention_days" || key0 === "version")) {
-            validate615.errors = [
+            validate617.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -118080,7 +118622,7 @@ function validate615(
                 vErrors.push(err4);
               }
               errors++;
-              validate615.errors = vErrors;
+              validate617.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -118106,7 +118648,7 @@ function validate615(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate615.errors = [
+                validate617.errors = [
                   {
                     instancePath: instancePath + "/version",
                     schemaPath: "#/properties/version/type",
@@ -118119,7 +118661,7 @@ function validate615(
               if (errors === _errs8) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483647 || isNaN(data1)) {
-                    validate615.errors = [
+                    validate617.errors = [
                       {
                         instancePath: instancePath + "/version",
                         schemaPath: "#/properties/version/maximum",
@@ -118130,7 +118672,7 @@ function validate615(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate615.errors = [
+                      validate617.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/minimum",
@@ -118151,7 +118693,7 @@ function validate615(
         }
       }
     } else {
-      validate615.errors = [
+      validate617.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -118162,16 +118704,16 @@ function validate615(
       return false;
     }
   }
-  validate615.errors = vErrors;
+  validate617.errors = vErrors;
   return errors === 0;
 }
-validate615.evaluated = {
+validate617.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate614(
+function validate616(
   data,
   {
     instancePath = "",
@@ -118184,7 +118726,7 @@ function validate614(
   /*# sourceURL="urn:mediguard:request:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate614.evaluated;
+  const evaluated0 = validate616.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -118195,7 +118737,7 @@ function validate614(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate614.errors = [
+        validate616.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -118208,7 +118750,7 @@ function validate614(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate614.errors = [
+            validate616.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -118223,7 +118765,7 @@ function validate614(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate615(data.body, {
+              !validate617(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -118233,15 +118775,15 @@ function validate614(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate615.errors
-                  : vErrors.concat(validate615.errors);
+                  ? validate617.errors
+                  : vErrors.concat(validate617.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate614.errors = [
+      validate616.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -118252,23 +118794,23 @@ function validate614(
       return false;
     }
   }
-  validate614.errors = vErrors;
+  validate616.errors = vErrors;
   return errors === 0;
 }
-validate614.evaluated = {
+validate616.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch =
-  validate617;
-const schema352 = {
+  validate619;
+const schema353 = {
   $id: "urn:mediguard:response:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch",
   $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionPolicyView",
 };
 
-function validate618(
+function validate620(
   data,
   {
     instancePath = "",
@@ -118280,7 +118822,7 @@ function validate618(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate618.evaluated;
+  const evaluated0 = validate620.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -118297,7 +118839,7 @@ function validate618(
         (data.retention_days === undefined && (missing0 = "retention_days")) ||
         (data.approved_at === undefined && (missing0 = "approved_at"))
       ) {
-        validate618.errors = [
+        validate620.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -118316,7 +118858,7 @@ function validate618(
             key0 === "tenant_id" ||
             key0 === "version"
           )) {
-            validate618.errors = [
+            validate620.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -118400,7 +118942,7 @@ function validate618(
                 vErrors.push(err3);
               }
               errors++;
-              validate618.errors = vErrors;
+              validate620.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -118424,7 +118966,7 @@ function validate618(
                 if (errors === _errs8) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate618.errors = [
+                      validate620.errors = [
                         {
                           instancePath: instancePath + "/owner_id",
                           schemaPath: "#/properties/owner_id/format",
@@ -118435,7 +118977,7 @@ function validate618(
                       return false;
                     }
                   } else {
-                    validate618.errors = [
+                    validate620.errors = [
                       {
                         instancePath: instancePath + "/owner_id",
                         schemaPath: "#/properties/owner_id/type",
@@ -118544,7 +119086,7 @@ function validate618(
                     vErrors.push(err8);
                   }
                   errors++;
-                  validate618.errors = vErrors;
+                  validate620.errors = vErrors;
                   return false;
                 } else {
                   errors = _errs11;
@@ -118568,7 +119110,7 @@ function validate618(
                     if (errors === _errs16) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate618.errors = [
+                          validate620.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/format",
@@ -118579,7 +119121,7 @@ function validate618(
                           return false;
                         }
                       } else {
-                        validate618.errors = [
+                        validate620.errors = [
                           {
                             instancePath: instancePath + "/tenant_id",
                             schemaPath: "#/properties/tenant_id/type",
@@ -118605,7 +119147,7 @@ function validate618(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate618.errors = [
+                      validate620.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/type",
@@ -118618,7 +119160,7 @@ function validate618(
                     if (errors === _errs18) {
                       if (typeof data4 == "number" && isFinite(data4)) {
                         if (data4 > 2147483647 || isNaN(data4)) {
-                          validate618.errors = [
+                          validate620.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/maximum",
@@ -118629,7 +119171,7 @@ function validate618(
                           return false;
                         } else {
                           if (data4 < 0 || isNaN(data4)) {
-                            validate618.errors = [
+                            validate620.errors = [
                               {
                                 instancePath: instancePath + "/version",
                                 schemaPath: "#/properties/version/minimum",
@@ -118653,115 +119195,6 @@ function validate618(
         }
       }
     } else {
-      validate618.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate618.errors = vErrors;
-  return errors === 0;
-}
-validate618.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate617(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate617.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate618(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate618.errors
-        : vErrors.concat(validate618.errors);
-    errors = vErrors.length;
-  }
-  validate617.errors = vErrors;
-  return errors === 0;
-}
-validate617.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get =
-  validate620;
-const schema354 = {
-  $id: "urn:mediguard:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get",
-  type: "object",
-  additionalProperties: false,
-  properties: {},
-  required: [],
-};
-
-function validate620(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate620.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      for (const key0 in data) {
-        validate620.errors = [
-          {
-            instancePath,
-            schemaPath: "#/additionalProperties",
-            keyword: "additionalProperties",
-            params: { additionalProperty: key0 },
-          },
-        ];
-        return false;
-        break;
-      }
-    } else {
       validate620.errors = [
         {
           instancePath,
@@ -118782,13 +119215,122 @@ validate620.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get =
-  validate621;
+function validate619(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate619.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate620(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate620.errors
+        : vErrors.concat(validate620.errors);
+    errors = vErrors.length;
+  }
+  validate619.errors = vErrors;
+  return errors === 0;
+}
+validate619.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get =
+  validate622;
 const schema355 = {
+  $id: "urn:mediguard:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get",
+  type: "object",
+  additionalProperties: false,
+  properties: {},
+  required: [],
+};
+
+function validate622(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate622.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      for (const key0 in data) {
+        validate622.errors = [
+          {
+            instancePath,
+            schemaPath: "#/additionalProperties",
+            keyword: "additionalProperties",
+            params: { additionalProperty: key0 },
+          },
+        ];
+        return false;
+        break;
+      }
+    } else {
+      validate622.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate622.errors = vErrors;
+  return errors === 0;
+}
+validate622.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get =
+  validate623;
+const schema356 = {
   $id: "urn:mediguard:response:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get",
   $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionPreview",
 };
-const schema356 = {
+const schema357 = {
   additionalProperties: false,
   properties: {
     cutoff_at: {
@@ -118823,7 +119365,7 @@ const schema356 = {
   type: "object",
 };
 
-function validate622(
+function validate624(
   data,
   {
     instancePath = "",
@@ -118835,7 +119377,7 @@ function validate622(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate622.evaluated;
+  const evaluated0 = validate624.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -118854,7 +119396,7 @@ function validate622(
         (data.more_eligible === undefined && (missing0 = "more_eligible")) ||
         (data.owner_id === undefined && (missing0 = "owner_id"))
       ) {
-        validate622.errors = [
+        validate624.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -118874,7 +119416,7 @@ function validate622(
             key0 === "policy_version" ||
             key0 === "tenant_id"
           )) {
-            validate622.errors = [
+            validate624.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -118958,7 +119500,7 @@ function validate622(
                 vErrors.push(err3);
               }
               errors++;
-              validate622.errors = vErrors;
+              validate624.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -118984,7 +119526,7 @@ function validate622(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate622.errors = [
+                validate624.errors = [
                   {
                     instancePath: instancePath + "/eligible_in_next_batch",
                     schemaPath: "#/properties/eligible_in_next_batch/type",
@@ -118997,7 +119539,7 @@ function validate622(
               if (errors === _errs8) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 100 || isNaN(data1)) {
-                    validate622.errors = [
+                    validate624.errors = [
                       {
                         instancePath: instancePath + "/eligible_in_next_batch",
                         schemaPath:
@@ -119009,7 +119551,7 @@ function validate622(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate622.errors = [
+                      validate624.errors = [
                         {
                           instancePath:
                             instancePath + "/eligible_in_next_batch",
@@ -119032,7 +119574,7 @@ function validate622(
               if (data.more_eligible !== undefined) {
                 const _errs10 = errors;
                 if (typeof data.more_eligible !== "boolean") {
-                  validate622.errors = [
+                  validate624.errors = [
                     {
                       instancePath: instancePath + "/more_eligible",
                       schemaPath: "#/properties/more_eligible/type",
@@ -119054,7 +119596,7 @@ function validate622(
                     if (errors === _errs12) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate622.errors = [
+                          validate624.errors = [
                             {
                               instancePath: instancePath + "/owner_id",
                               schemaPath: "#/properties/owner_id/format",
@@ -119065,7 +119607,7 @@ function validate622(
                           return false;
                         }
                       } else {
-                        validate622.errors = [
+                        validate624.errors = [
                           {
                             instancePath: instancePath + "/owner_id",
                             schemaPath: "#/properties/owner_id/type",
@@ -119091,7 +119633,7 @@ function validate622(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate622.errors = [
+                      validate624.errors = [
                         {
                           instancePath: instancePath + "/policy_version",
                           schemaPath: "#/properties/policy_version/type",
@@ -119104,7 +119646,7 @@ function validate622(
                     if (errors === _errs14) {
                       if (typeof data4 == "number" && isFinite(data4)) {
                         if (data4 > 2147483647 || isNaN(data4)) {
-                          validate622.errors = [
+                          validate624.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/maximum",
@@ -119115,7 +119657,7 @@ function validate622(
                           return false;
                         } else {
                           if (data4 < 0 || isNaN(data4)) {
-                            validate622.errors = [
+                            validate624.errors = [
                               {
                                 instancePath: instancePath + "/policy_version",
                                 schemaPath:
@@ -119141,7 +119683,7 @@ function validate622(
                         if (errors === _errs16) {
                           if (typeof data5 === "string") {
                             if (!formats0.test(data5)) {
-                              validate622.errors = [
+                              validate624.errors = [
                                 {
                                   instancePath: instancePath + "/tenant_id",
                                   schemaPath: "#/properties/tenant_id/format",
@@ -119152,7 +119694,7 @@ function validate622(
                               return false;
                             }
                           } else {
-                            validate622.errors = [
+                            validate624.errors = [
                               {
                                 instancePath: instancePath + "/tenant_id",
                                 schemaPath: "#/properties/tenant_id/type",
@@ -119171,313 +119713,6 @@ function validate622(
                   }
                 }
               }
-            }
-          }
-        }
-      }
-    } else {
-      validate622.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate622.errors = vErrors;
-  return errors === 0;
-}
-validate622.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate621(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate621.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate622(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate622.errors
-        : vErrors.concat(validate622.errors);
-    errors = vErrors.length;
-  }
-  validate621.errors = vErrors;
-  return errors === 0;
-}
-validate621.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post =
-  validate624;
-const schema357 = {
-  $id: "urn:mediguard:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
-  },
-  required: ["body"],
-};
-
-function validate625(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  let vErrors = null;
-  let errors = 0;
-  const evaluated0 = validate625.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        (data.operation_id === undefined && (missing0 = "operation_id")) ||
-        (data.policy_version === undefined && (missing0 = "policy_version"))
-      ) {
-        validate625.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "operation_id" || key0 === "policy_version")) {
-            validate625.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.operation_id !== undefined) {
-            let data0 = data.operation_id;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (errors === _errs2) {
-                if (typeof data0 === "string") {
-                  if (!formats0.test(data0)) {
-                    validate625.errors = [
-                      {
-                        instancePath: instancePath + "/operation_id",
-                        schemaPath: "#/properties/operation_id/format",
-                        keyword: "format",
-                        params: { format: "uuid" },
-                      },
-                    ];
-                    return false;
-                  }
-                } else {
-                  validate625.errors = [
-                    {
-                      instancePath: instancePath + "/operation_id",
-                      schemaPath: "#/properties/operation_id/type",
-                      keyword: "type",
-                      params: { type: "string" },
-                    },
-                  ];
-                  return false;
-                }
-              }
-            }
-            var valid0 = _errs2 === errors;
-          } else {
-            var valid0 = true;
-          }
-          if (valid0) {
-            if (data.policy_version !== undefined) {
-              let data1 = data.policy_version;
-              const _errs4 = errors;
-              if (!(
-                typeof data1 == "number" &&
-                !(data1 % 1) &&
-                !isNaN(data1) &&
-                isFinite(data1)
-              )) {
-                validate625.errors = [
-                  {
-                    instancePath: instancePath + "/policy_version",
-                    schemaPath: "#/properties/policy_version/type",
-                    keyword: "type",
-                    params: { type: "integer" },
-                  },
-                ];
-                return false;
-              }
-              if (errors === _errs4) {
-                if (typeof data1 == "number" && isFinite(data1)) {
-                  if (data1 > 2147483647 || isNaN(data1)) {
-                    validate625.errors = [
-                      {
-                        instancePath: instancePath + "/policy_version",
-                        schemaPath: "#/properties/policy_version/maximum",
-                        keyword: "maximum",
-                        params: { comparison: "<=", limit: 2147483647 },
-                      },
-                    ];
-                    return false;
-                  } else {
-                    if (data1 < 1 || isNaN(data1)) {
-                      validate625.errors = [
-                        {
-                          instancePath: instancePath + "/policy_version",
-                          schemaPath: "#/properties/policy_version/minimum",
-                          keyword: "minimum",
-                          params: { comparison: ">=", limit: 1 },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                }
-              }
-              var valid0 = _errs4 === errors;
-            } else {
-              var valid0 = true;
-            }
-          }
-        }
-      }
-    } else {
-      validate625.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate625.errors = vErrors;
-  return errors === 0;
-}
-validate625.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate624(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate624.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.body === undefined && (missing0 = "body")) {
-        validate624.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "body")) {
-            validate624.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.body !== undefined) {
-            if (
-              !validate625(data.body, {
-                instancePath: instancePath + "/body",
-                parentData: data,
-                parentDataProperty: "body",
-                rootData,
-                dynamicAnchors,
-              })
-            ) {
-              vErrors =
-                vErrors === null
-                  ? validate625.errors
-                  : vErrors.concat(validate625.errors);
-              errors = vErrors.length;
             }
           }
         }
@@ -119503,13 +119738,320 @@ validate624.evaluated = {
   dynamicItems: false,
 };
 
+function validate623(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate623.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate624(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate624.errors
+        : vErrors.concat(validate624.errors);
+    errors = vErrors.length;
+  }
+  validate623.errors = vErrors;
+  return errors === 0;
+}
+validate623.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post =
+  validate626;
+const schema358 = {
+  $id: "urn:mediguard:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+  },
+  required: ["body"],
+};
+
+function validate627(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate627.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.operation_id === undefined && (missing0 = "operation_id")) ||
+        (data.policy_version === undefined && (missing0 = "policy_version"))
+      ) {
+        validate627.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "operation_id" || key0 === "policy_version")) {
+            validate627.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.operation_id !== undefined) {
+            let data0 = data.operation_id;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (errors === _errs2) {
+                if (typeof data0 === "string") {
+                  if (!formats0.test(data0)) {
+                    validate627.errors = [
+                      {
+                        instancePath: instancePath + "/operation_id",
+                        schemaPath: "#/properties/operation_id/format",
+                        keyword: "format",
+                        params: { format: "uuid" },
+                      },
+                    ];
+                    return false;
+                  }
+                } else {
+                  validate627.errors = [
+                    {
+                      instancePath: instancePath + "/operation_id",
+                      schemaPath: "#/properties/operation_id/type",
+                      keyword: "type",
+                      params: { type: "string" },
+                    },
+                  ];
+                  return false;
+                }
+              }
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.policy_version !== undefined) {
+              let data1 = data.policy_version;
+              const _errs4 = errors;
+              if (!(
+                typeof data1 == "number" &&
+                !(data1 % 1) &&
+                !isNaN(data1) &&
+                isFinite(data1)
+              )) {
+                validate627.errors = [
+                  {
+                    instancePath: instancePath + "/policy_version",
+                    schemaPath: "#/properties/policy_version/type",
+                    keyword: "type",
+                    params: { type: "integer" },
+                  },
+                ];
+                return false;
+              }
+              if (errors === _errs4) {
+                if (typeof data1 == "number" && isFinite(data1)) {
+                  if (data1 > 2147483647 || isNaN(data1)) {
+                    validate627.errors = [
+                      {
+                        instancePath: instancePath + "/policy_version",
+                        schemaPath: "#/properties/policy_version/maximum",
+                        keyword: "maximum",
+                        params: { comparison: "<=", limit: 2147483647 },
+                      },
+                    ];
+                    return false;
+                  } else {
+                    if (data1 < 1 || isNaN(data1)) {
+                      validate627.errors = [
+                        {
+                          instancePath: instancePath + "/policy_version",
+                          schemaPath: "#/properties/policy_version/minimum",
+                          keyword: "minimum",
+                          params: { comparison: ">=", limit: 1 },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                }
+              }
+              var valid0 = _errs4 === errors;
+            } else {
+              var valid0 = true;
+            }
+          }
+        }
+      }
+    } else {
+      validate627.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate627.errors = vErrors;
+  return errors === 0;
+}
+validate627.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+function validate626(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate626.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.body === undefined && (missing0 = "body")) {
+        validate626.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "body")) {
+            validate626.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.body !== undefined) {
+            if (
+              !validate627(data.body, {
+                instancePath: instancePath + "/body",
+                parentData: data,
+                parentDataProperty: "body",
+                rootData,
+                dynamicAnchors,
+              })
+            ) {
+              vErrors =
+                vErrors === null
+                  ? validate627.errors
+                  : vErrors.concat(validate627.errors);
+              errors = vErrors.length;
+            }
+          }
+        }
+      }
+    } else {
+      validate626.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate626.errors = vErrors;
+  return errors === 0;
+}
+validate626.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
 exports.response_start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post =
-  validate627;
-const schema359 = {
+  validate629;
+const schema360 = {
   $id: "urn:mediguard:response:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post",
   $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionRunView",
 };
-const schema360 = {
+const schema361 = {
   additionalProperties: false,
   properties: {
     cutoff_at: { format: "date-time", title: "Cutoff At", type: "string" },
@@ -119552,7 +120094,7 @@ const schema360 = {
   type: "object",
 };
 
-function validate628(
+function validate630(
   data,
   {
     instancePath = "",
@@ -119564,7 +120106,7 @@ function validate628(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate628.evaluated;
+  const evaluated0 = validate630.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -119586,7 +120128,7 @@ function validate628(
           (missing0 = "includes_events")) ||
         (data.filters_removed === undefined && (missing0 = "filters_removed"))
       ) {
-        validate628.errors = [
+        validate630.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -119598,8 +120140,8 @@ function validate628(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema360.properties, key0)) {
-            validate628.errors = [
+          if (!func1.call(schema361.properties, key0)) {
+            validate630.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -119619,7 +120161,7 @@ function validate628(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats4.validate(data0)) {
-                    validate628.errors = [
+                    validate630.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/format",
@@ -119630,7 +120172,7 @@ function validate628(
                     return false;
                   }
                 } else {
-                  validate628.errors = [
+                  validate630.errors = [
                     {
                       instancePath: instancePath + "/cutoff_at",
                       schemaPath: "#/properties/cutoff_at/type",
@@ -119654,7 +120196,7 @@ function validate628(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate628.errors = [
+                      validate630.errors = [
                         {
                           instancePath: instancePath + "/executed_at",
                           schemaPath: "#/properties/executed_at/format",
@@ -119665,7 +120207,7 @@ function validate628(
                       return false;
                     }
                   } else {
-                    validate628.errors = [
+                    validate630.errors = [
                       {
                         instancePath: instancePath + "/executed_at",
                         schemaPath: "#/properties/executed_at/type",
@@ -119691,7 +120233,7 @@ function validate628(
                   !isNaN(data2) &&
                   isFinite(data2)
                 )) {
-                  validate628.errors = [
+                  validate630.errors = [
                     {
                       instancePath: instancePath + "/filters_removed",
                       schemaPath: "#/properties/filters_removed/type",
@@ -119704,7 +120246,7 @@ function validate628(
                 if (errors === _errs6) {
                   if (typeof data2 == "number" && isFinite(data2)) {
                     if (data2 > 100 || isNaN(data2)) {
-                      validate628.errors = [
+                      validate630.errors = [
                         {
                           instancePath: instancePath + "/filters_removed",
                           schemaPath: "#/properties/filters_removed/maximum",
@@ -119715,7 +120257,7 @@ function validate628(
                       return false;
                     } else {
                       if (data2 < 0 || isNaN(data2)) {
-                        validate628.errors = [
+                        validate630.errors = [
                           {
                             instancePath: instancePath + "/filters_removed",
                             schemaPath: "#/properties/filters_removed/minimum",
@@ -119740,7 +120282,7 @@ function validate628(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate628.errors = [
+                          validate630.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/format",
@@ -119751,7 +120293,7 @@ function validate628(
                           return false;
                         }
                       } else {
-                        validate628.errors = [
+                        validate630.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/type",
@@ -119771,7 +120313,7 @@ function validate628(
                   if (data.includes_events !== undefined) {
                     const _errs10 = errors;
                     if (typeof data.includes_events !== "boolean") {
-                      validate628.errors = [
+                      validate630.errors = [
                         {
                           instancePath: instancePath + "/includes_events",
                           schemaPath: "#/properties/includes_events/type",
@@ -119793,7 +120335,7 @@ function validate628(
                         if (errors === _errs12) {
                           if (typeof data5 === "string") {
                             if (!formats0.test(data5)) {
-                              validate628.errors = [
+                              validate630.errors = [
                                 {
                                   instancePath: instancePath + "/owner_id",
                                   schemaPath: "#/properties/owner_id/format",
@@ -119804,7 +120346,7 @@ function validate628(
                               return false;
                             }
                           } else {
-                            validate628.errors = [
+                            validate630.errors = [
                               {
                                 instancePath: instancePath + "/owner_id",
                                 schemaPath: "#/properties/owner_id/type",
@@ -119830,7 +120372,7 @@ function validate628(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate628.errors = [
+                          validate630.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/type",
@@ -119843,7 +120385,7 @@ function validate628(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 2147483647 || isNaN(data6)) {
-                              validate628.errors = [
+                              validate630.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/policy_version",
@@ -119859,7 +120401,7 @@ function validate628(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate628.errors = [
+                                validate630.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/policy_version",
@@ -119888,7 +120430,7 @@ function validate628(
                             !isNaN(data7) &&
                             isFinite(data7)
                           )) {
-                            validate628.errors = [
+                            validate630.errors = [
                               {
                                 instancePath: instancePath + "/retention_days",
                                 schemaPath: "#/properties/retention_days/type",
@@ -119901,7 +120443,7 @@ function validate628(
                           if (errors === _errs16) {
                             if (typeof data7 == "number" && isFinite(data7)) {
                               if (data7 > 3650 || isNaN(data7)) {
-                                validate628.errors = [
+                                validate630.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/retention_days",
@@ -119914,7 +120456,7 @@ function validate628(
                                 return false;
                               } else {
                                 if (data7 < 1 || isNaN(data7)) {
-                                  validate628.errors = [
+                                  validate630.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/retention_days",
@@ -119941,7 +120483,7 @@ function validate628(
                               if (errors === _errs18) {
                                 if (typeof data8 === "string") {
                                   if (!formats0.test(data8)) {
-                                    validate628.errors = [
+                                    validate630.errors = [
                                       {
                                         instancePath:
                                           instancePath + "/tenant_id",
@@ -119954,7 +120496,7 @@ function validate628(
                                     return false;
                                   }
                                 } else {
-                                  validate628.errors = [
+                                  validate630.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath: "#/properties/tenant_id/type",
@@ -119975,223 +120517,6 @@ function validate628(
                     }
                   }
                 }
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate628.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate628.errors = vErrors;
-  return errors === 0;
-}
-validate628.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate627(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate627.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate628(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate628.errors
-        : vErrors.concat(validate628.errors);
-    errors = vErrors.length;
-  }
-  validate627.errors = vErrors;
-  return errors === 0;
-}
-validate627.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get =
-  validate630;
-const schema361 = {
-  $id: "urn:mediguard:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    path: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        run_id: { format: "uuid", title: "Run Id", type: "string" },
-      },
-      required: ["run_id"],
-    },
-  },
-  required: ["path"],
-};
-
-function validate630(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate630.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.path === undefined && (missing0 = "path")) {
-        validate630.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "path")) {
-            validate630.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.path !== undefined) {
-            let data0 = data.path;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
-                let missing1;
-                if (data0.run_id === undefined && (missing1 = "run_id")) {
-                  validate630.errors = [
-                    {
-                      instancePath: instancePath + "/path",
-                      schemaPath: "#/properties/path/required",
-                      keyword: "required",
-                      params: { missingProperty: missing1 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  const _errs4 = errors;
-                  for (const key1 in data0) {
-                    if (!(key1 === "run_id")) {
-                      validate630.errors = [
-                        {
-                          instancePath: instancePath + "/path",
-                          schemaPath: "#/properties/path/additionalProperties",
-                          keyword: "additionalProperties",
-                          params: { additionalProperty: key1 },
-                        },
-                      ];
-                      return false;
-                      break;
-                    }
-                  }
-                  if (_errs4 === errors) {
-                    if (data0.run_id !== undefined) {
-                      let data1 = data0.run_id;
-                      const _errs5 = errors;
-                      if (errors === _errs5) {
-                        if (errors === _errs5) {
-                          if (typeof data1 === "string") {
-                            if (!formats0.test(data1)) {
-                              validate630.errors = [
-                                {
-                                  instancePath: instancePath + "/path/run_id",
-                                  schemaPath:
-                                    "#/properties/path/properties/run_id/format",
-                                  keyword: "format",
-                                  params: { format: "uuid" },
-                                },
-                              ];
-                              return false;
-                            }
-                          } else {
-                            validate630.errors = [
-                              {
-                                instancePath: instancePath + "/path/run_id",
-                                schemaPath:
-                                  "#/properties/path/properties/run_id/type",
-                                keyword: "type",
-                                params: { type: "string" },
-                              },
-                            ];
-                            return false;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              } else {
-                validate630.errors = [
-                  {
-                    instancePath: instancePath + "/path",
-                    schemaPath: "#/properties/path/type",
-                    keyword: "type",
-                    params: { type: "object" },
-                  },
-                ];
-                return false;
               }
             }
           }
@@ -120218,11 +120543,67 @@ validate630.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get =
-  validate631;
+function validate629(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate629.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate630(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate630.errors
+        : vErrors.concat(validate630.errors);
+    errors = vErrors.length;
+  }
+  validate629.errors = vErrors;
+  return errors === 0;
+}
+validate629.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get =
+  validate632;
 const schema362 = {
-  $id: "urn:mediguard:response:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionRunView",
+  $id: "urn:mediguard:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    path: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        run_id: { format: "uuid", title: "Run Id", type: "string" },
+      },
+      required: ["run_id"],
+    },
+  },
+  required: ["path"],
 };
 
 function validate632(
@@ -120235,9 +120616,170 @@ function validate632(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate632.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.path === undefined && (missing0 = "path")) {
+        validate632.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "path")) {
+            validate632.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.path !== undefined) {
+            let data0 = data.path;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+                let missing1;
+                if (data0.run_id === undefined && (missing1 = "run_id")) {
+                  validate632.errors = [
+                    {
+                      instancePath: instancePath + "/path",
+                      schemaPath: "#/properties/path/required",
+                      keyword: "required",
+                      params: { missingProperty: missing1 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  const _errs4 = errors;
+                  for (const key1 in data0) {
+                    if (!(key1 === "run_id")) {
+                      validate632.errors = [
+                        {
+                          instancePath: instancePath + "/path",
+                          schemaPath: "#/properties/path/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key1 },
+                        },
+                      ];
+                      return false;
+                      break;
+                    }
+                  }
+                  if (_errs4 === errors) {
+                    if (data0.run_id !== undefined) {
+                      let data1 = data0.run_id;
+                      const _errs5 = errors;
+                      if (errors === _errs5) {
+                        if (errors === _errs5) {
+                          if (typeof data1 === "string") {
+                            if (!formats0.test(data1)) {
+                              validate632.errors = [
+                                {
+                                  instancePath: instancePath + "/path/run_id",
+                                  schemaPath:
+                                    "#/properties/path/properties/run_id/format",
+                                  keyword: "format",
+                                  params: { format: "uuid" },
+                                },
+                              ];
+                              return false;
+                            }
+                          } else {
+                            validate632.errors = [
+                              {
+                                instancePath: instancePath + "/path/run_id",
+                                schemaPath:
+                                  "#/properties/path/properties/run_id/type",
+                                keyword: "type",
+                                params: { type: "string" },
+                              },
+                            ];
+                            return false;
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              } else {
+                validate632.errors = [
+                  {
+                    instancePath: instancePath + "/path",
+                    schemaPath: "#/properties/path/type",
+                    keyword: "type",
+                    params: { type: "object" },
+                  },
+                ];
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate632.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate632.errors = vErrors;
+  return errors === 0;
+}
+validate632.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get =
+  validate633;
+const schema363 = {
+  $id: "urn:mediguard:response:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
+  $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionRunView",
+};
+
+function validate634(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate634.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -120259,7 +120801,7 @@ function validate632(
           (missing0 = "includes_events")) ||
         (data.filters_removed === undefined && (missing0 = "filters_removed"))
       ) {
-        validate632.errors = [
+        validate634.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -120271,8 +120813,8 @@ function validate632(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema360.properties, key0)) {
-            validate632.errors = [
+          if (!func1.call(schema361.properties, key0)) {
+            validate634.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -120292,7 +120834,7 @@ function validate632(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats4.validate(data0)) {
-                    validate632.errors = [
+                    validate634.errors = [
                       {
                         instancePath: instancePath + "/cutoff_at",
                         schemaPath: "#/properties/cutoff_at/format",
@@ -120303,7 +120845,7 @@ function validate632(
                     return false;
                   }
                 } else {
-                  validate632.errors = [
+                  validate634.errors = [
                     {
                       instancePath: instancePath + "/cutoff_at",
                       schemaPath: "#/properties/cutoff_at/type",
@@ -120327,7 +120869,7 @@ function validate632(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats4.validate(data1)) {
-                      validate632.errors = [
+                      validate634.errors = [
                         {
                           instancePath: instancePath + "/executed_at",
                           schemaPath: "#/properties/executed_at/format",
@@ -120338,7 +120880,7 @@ function validate632(
                       return false;
                     }
                   } else {
-                    validate632.errors = [
+                    validate634.errors = [
                       {
                         instancePath: instancePath + "/executed_at",
                         schemaPath: "#/properties/executed_at/type",
@@ -120364,7 +120906,7 @@ function validate632(
                   !isNaN(data2) &&
                   isFinite(data2)
                 )) {
-                  validate632.errors = [
+                  validate634.errors = [
                     {
                       instancePath: instancePath + "/filters_removed",
                       schemaPath: "#/properties/filters_removed/type",
@@ -120377,7 +120919,7 @@ function validate632(
                 if (errors === _errs6) {
                   if (typeof data2 == "number" && isFinite(data2)) {
                     if (data2 > 100 || isNaN(data2)) {
-                      validate632.errors = [
+                      validate634.errors = [
                         {
                           instancePath: instancePath + "/filters_removed",
                           schemaPath: "#/properties/filters_removed/maximum",
@@ -120388,7 +120930,7 @@ function validate632(
                       return false;
                     } else {
                       if (data2 < 0 || isNaN(data2)) {
-                        validate632.errors = [
+                        validate634.errors = [
                           {
                             instancePath: instancePath + "/filters_removed",
                             schemaPath: "#/properties/filters_removed/minimum",
@@ -120413,7 +120955,7 @@ function validate632(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate632.errors = [
+                          validate634.errors = [
                             {
                               instancePath: instancePath + "/id",
                               schemaPath: "#/properties/id/format",
@@ -120424,7 +120966,7 @@ function validate632(
                           return false;
                         }
                       } else {
-                        validate632.errors = [
+                        validate634.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/type",
@@ -120444,7 +120986,7 @@ function validate632(
                   if (data.includes_events !== undefined) {
                     const _errs10 = errors;
                     if (typeof data.includes_events !== "boolean") {
-                      validate632.errors = [
+                      validate634.errors = [
                         {
                           instancePath: instancePath + "/includes_events",
                           schemaPath: "#/properties/includes_events/type",
@@ -120466,7 +121008,7 @@ function validate632(
                         if (errors === _errs12) {
                           if (typeof data5 === "string") {
                             if (!formats0.test(data5)) {
-                              validate632.errors = [
+                              validate634.errors = [
                                 {
                                   instancePath: instancePath + "/owner_id",
                                   schemaPath: "#/properties/owner_id/format",
@@ -120477,7 +121019,7 @@ function validate632(
                               return false;
                             }
                           } else {
-                            validate632.errors = [
+                            validate634.errors = [
                               {
                                 instancePath: instancePath + "/owner_id",
                                 schemaPath: "#/properties/owner_id/type",
@@ -120503,7 +121045,7 @@ function validate632(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate632.errors = [
+                          validate634.errors = [
                             {
                               instancePath: instancePath + "/policy_version",
                               schemaPath: "#/properties/policy_version/type",
@@ -120516,7 +121058,7 @@ function validate632(
                         if (errors === _errs14) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 2147483647 || isNaN(data6)) {
-                              validate632.errors = [
+                              validate634.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/policy_version",
@@ -120532,7 +121074,7 @@ function validate632(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate632.errors = [
+                                validate634.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/policy_version",
@@ -120561,7 +121103,7 @@ function validate632(
                             !isNaN(data7) &&
                             isFinite(data7)
                           )) {
-                            validate632.errors = [
+                            validate634.errors = [
                               {
                                 instancePath: instancePath + "/retention_days",
                                 schemaPath: "#/properties/retention_days/type",
@@ -120574,7 +121116,7 @@ function validate632(
                           if (errors === _errs16) {
                             if (typeof data7 == "number" && isFinite(data7)) {
                               if (data7 > 3650 || isNaN(data7)) {
-                                validate632.errors = [
+                                validate634.errors = [
                                   {
                                     instancePath:
                                       instancePath + "/retention_days",
@@ -120587,7 +121129,7 @@ function validate632(
                                 return false;
                               } else {
                                 if (data7 < 1 || isNaN(data7)) {
-                                  validate632.errors = [
+                                  validate634.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/retention_days",
@@ -120614,7 +121156,7 @@ function validate632(
                               if (errors === _errs18) {
                                 if (typeof data8 === "string") {
                                   if (!formats0.test(data8)) {
-                                    validate632.errors = [
+                                    validate634.errors = [
                                       {
                                         instancePath:
                                           instancePath + "/tenant_id",
@@ -120627,7 +121169,7 @@ function validate632(
                                     return false;
                                   }
                                 } else {
-                                  validate632.errors = [
+                                  validate634.errors = [
                                     {
                                       instancePath: instancePath + "/tenant_id",
                                       schemaPath: "#/properties/tenant_id/type",
@@ -120654,7 +121196,7 @@ function validate632(
         }
       }
     } else {
-      validate632.errors = [
+      validate634.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -120665,16 +121207,16 @@ function validate632(
       return false;
     }
   }
-  validate632.errors = vErrors;
+  validate634.errors = vErrors;
   return errors === 0;
 }
-validate632.evaluated = {
+validate634.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate631(
+function validate633(
   data,
   {
     instancePath = "",
@@ -120687,7 +121229,7 @@ function validate631(
   /*# sourceURL="urn:mediguard:response:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate631.evaluated;
+  const evaluated0 = validate633.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -120695,7 +121237,7 @@ function validate631(
     evaluated0.items = undefined;
   }
   if (
-    !validate632(data, {
+    !validate634(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -120705,22 +121247,22 @@ function validate631(
   ) {
     vErrors =
       vErrors === null
-        ? validate632.errors
-        : vErrors.concat(validate632.errors);
+        ? validate634.errors
+        : vErrors.concat(validate634.errors);
     errors = vErrors.length;
   }
-  validate631.errors = vErrors;
+  validate633.errors = vErrors;
   return errors === 0;
 }
-validate631.evaluated = {
+validate633.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_delete_saved_filter_api_v1_saved_filters__filter_id__delete =
-  validate634;
-const schema364 = {
+  validate636;
+const schema365 = {
   $id: "urn:mediguard:request:delete_saved_filter_api_v1_saved_filters__filter_id__delete",
   type: "object",
   additionalProperties: false,
@@ -120737,7 +121279,7 @@ const schema364 = {
   },
   required: ["path", "body"],
 };
-const schema365 = {
+const schema366 = {
   additionalProperties: false,
   properties: {
     version: {
@@ -120752,7 +121294,7 @@ const schema365 = {
   type: "object",
 };
 
-function validate635(
+function validate637(
   data,
   {
     instancePath = "",
@@ -120764,7 +121306,7 @@ function validate635(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate635.evaluated;
+  const evaluated0 = validate637.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -120775,7 +121317,7 @@ function validate635(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.version === undefined && (missing0 = "version")) {
-        validate635.errors = [
+        validate637.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -120788,7 +121330,7 @@ function validate635(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "version")) {
-            validate635.errors = [
+            validate637.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -120810,7 +121352,7 @@ function validate635(
               !isNaN(data0) &&
               isFinite(data0)
             )) {
-              validate635.errors = [
+              validate637.errors = [
                 {
                   instancePath: instancePath + "/version",
                   schemaPath: "#/properties/version/type",
@@ -120823,7 +121365,7 @@ function validate635(
             if (errors === _errs2) {
               if (typeof data0 == "number" && isFinite(data0)) {
                 if (data0 > 2147483647 || isNaN(data0)) {
-                  validate635.errors = [
+                  validate637.errors = [
                     {
                       instancePath: instancePath + "/version",
                       schemaPath: "#/properties/version/maximum",
@@ -120834,7 +121376,7 @@ function validate635(
                   return false;
                 } else {
                   if (data0 < 1 || isNaN(data0)) {
-                    validate635.errors = [
+                    validate637.errors = [
                       {
                         instancePath: instancePath + "/version",
                         schemaPath: "#/properties/version/minimum",
@@ -120851,7 +121393,7 @@ function validate635(
         }
       }
     } else {
-      validate635.errors = [
+      validate637.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -120862,16 +121404,16 @@ function validate635(
       return false;
     }
   }
-  validate635.errors = vErrors;
+  validate637.errors = vErrors;
   return errors === 0;
 }
-validate635.evaluated = {
+validate637.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate634(
+function validate636(
   data,
   {
     instancePath = "",
@@ -120884,7 +121426,7 @@ function validate634(
   /*# sourceURL="urn:mediguard:request:delete_saved_filter_api_v1_saved_filters__filter_id__delete" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate634.evaluated;
+  const evaluated0 = validate636.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -120898,7 +121440,7 @@ function validate634(
         (data.path === undefined && (missing0 = "path")) ||
         (data.body === undefined && (missing0 = "body"))
       ) {
-        validate634.errors = [
+        validate636.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -120911,7 +121453,7 @@ function validate634(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path" || key0 === "body")) {
-            validate634.errors = [
+            validate636.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -120931,7 +121473,7 @@ function validate634(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.filter_id === undefined && (missing1 = "filter_id")) {
-                  validate634.errors = [
+                  validate636.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -120944,7 +121486,7 @@ function validate634(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "filter_id")) {
-                      validate634.errors = [
+                      validate636.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -120964,7 +121506,7 @@ function validate634(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate634.errors = [
+                              validate636.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/path/filter_id",
@@ -120977,7 +121519,7 @@ function validate634(
                               return false;
                             }
                           } else {
-                            validate634.errors = [
+                            validate636.errors = [
                               {
                                 instancePath: instancePath + "/path/filter_id",
                                 schemaPath:
@@ -120994,7 +121536,7 @@ function validate634(
                   }
                 }
               } else {
-                validate634.errors = [
+                validate636.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -121013,7 +121555,7 @@ function validate634(
             if (data.body !== undefined) {
               const _errs7 = errors;
               if (
-                !validate635(data.body, {
+                !validate637(data.body, {
                   instancePath: instancePath + "/body",
                   parentData: data,
                   parentDataProperty: "body",
@@ -121023,8 +121565,8 @@ function validate634(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate635.errors
-                    : vErrors.concat(validate635.errors);
+                    ? validate637.errors
+                    : vErrors.concat(validate637.errors);
                 errors = vErrors.length;
               }
               var valid0 = _errs7 === errors;
@@ -121035,7 +121577,7 @@ function validate634(
         }
       }
     } else {
-      validate634.errors = [
+      validate636.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -121046,22 +121588,22 @@ function validate634(
       return false;
     }
   }
-  validate634.errors = vErrors;
+  validate636.errors = vErrors;
   return errors === 0;
 }
-validate634.evaluated = {
+validate636.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_delete_saved_filter_api_v1_saved_filters__filter_id__delete =
-  validate637;
-const schema366 = {
+  validate639;
+const schema367 = {
   $id: "urn:mediguard:response:delete_saved_filter_api_v1_saved_filters__filter_id__delete",
   $ref: "urn:mediguard:api#/$defs/SavedFilterDeleted",
 };
-const schema367 = {
+const schema368 = {
   additionalProperties: false,
   properties: {
     deleted_version: {
@@ -121084,7 +121626,7 @@ const schema367 = {
   type: "object",
 };
 
-function validate638(
+function validate640(
   data,
   {
     instancePath = "",
@@ -121096,7 +121638,7 @@ function validate638(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate638.evaluated;
+  const evaluated0 = validate640.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -121113,7 +121655,7 @@ function validate638(
         (data.resource === undefined && (missing0 = "resource")) ||
         (data.deleted_version === undefined && (missing0 = "deleted_version"))
       ) {
-        validate638.errors = [
+        validate640.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -121132,7 +121674,7 @@ function validate638(
             key0 === "resource" ||
             key0 === "tenant_id"
           )) {
-            validate638.errors = [
+            validate640.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -121154,7 +121696,7 @@ function validate638(
               !isNaN(data0) &&
               isFinite(data0)
             )) {
-              validate638.errors = [
+              validate640.errors = [
                 {
                   instancePath: instancePath + "/deleted_version",
                   schemaPath: "#/properties/deleted_version/type",
@@ -121167,7 +121709,7 @@ function validate638(
             if (errors === _errs2) {
               if (typeof data0 == "number" && isFinite(data0)) {
                 if (data0 > 2147483647 || isNaN(data0)) {
-                  validate638.errors = [
+                  validate640.errors = [
                     {
                       instancePath: instancePath + "/deleted_version",
                       schemaPath: "#/properties/deleted_version/maximum",
@@ -121178,7 +121720,7 @@ function validate638(
                   return false;
                 } else {
                   if (data0 < 1 || isNaN(data0)) {
-                    validate638.errors = [
+                    validate640.errors = [
                       {
                         instancePath: instancePath + "/deleted_version",
                         schemaPath: "#/properties/deleted_version/minimum",
@@ -121203,7 +121745,7 @@ function validate638(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate638.errors = [
+                      validate640.errors = [
                         {
                           instancePath: instancePath + "/id",
                           schemaPath: "#/properties/id/format",
@@ -121214,7 +121756,7 @@ function validate638(
                       return false;
                     }
                   } else {
-                    validate638.errors = [
+                    validate640.errors = [
                       {
                         instancePath: instancePath + "/id",
                         schemaPath: "#/properties/id/type",
@@ -121238,7 +121780,7 @@ function validate638(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats0.test(data2)) {
-                        validate638.errors = [
+                        validate640.errors = [
                           {
                             instancePath: instancePath + "/owner_id",
                             schemaPath: "#/properties/owner_id/format",
@@ -121249,7 +121791,7 @@ function validate638(
                         return false;
                       }
                     } else {
-                      validate638.errors = [
+                      validate640.errors = [
                         {
                           instancePath: instancePath + "/owner_id",
                           schemaPath: "#/properties/owner_id/type",
@@ -121270,7 +121812,7 @@ function validate638(
                   let data3 = data.resource;
                   const _errs8 = errors;
                   if (typeof data3 !== "string") {
-                    validate638.errors = [
+                    validate640.errors = [
                       {
                         instancePath: instancePath + "/resource",
                         schemaPath: "#/properties/resource/type",
@@ -121285,13 +121827,13 @@ function validate638(
                     data3 === "alerts" ||
                     data3 === "incidents"
                   )) {
-                    validate638.errors = [
+                    validate640.errors = [
                       {
                         instancePath: instancePath + "/resource",
                         schemaPath: "#/properties/resource/enum",
                         keyword: "enum",
                         params: {
-                          allowedValues: schema367.properties.resource.enum,
+                          allowedValues: schema368.properties.resource.enum,
                         },
                       },
                     ];
@@ -121309,7 +121851,7 @@ function validate638(
                       if (errors === _errs10) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate638.errors = [
+                            validate640.errors = [
                               {
                                 instancePath: instancePath + "/tenant_id",
                                 schemaPath: "#/properties/tenant_id/format",
@@ -121320,7 +121862,7 @@ function validate638(
                             return false;
                           }
                         } else {
-                          validate638.errors = [
+                          validate640.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/type",
@@ -121337,223 +121879,6 @@ function validate638(
                     var valid0 = true;
                   }
                 }
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate638.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate638.errors = vErrors;
-  return errors === 0;
-}
-validate638.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-function validate637(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:delete_saved_filter_api_v1_saved_filters__filter_id__delete" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate637.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate638(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate638.errors
-        : vErrors.concat(validate638.errors);
-    errors = vErrors.length;
-  }
-  validate637.errors = vErrors;
-  return errors === 0;
-}
-validate637.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_saved_filter_api_v1_saved_filters__filter_id__get = validate640;
-const schema368 = {
-  $id: "urn:mediguard:request:saved_filter_api_v1_saved_filters__filter_id__get",
-  type: "object",
-  additionalProperties: false,
-  properties: {
-    path: {
-      type: "object",
-      additionalProperties: false,
-      properties: {
-        filter_id: { format: "uuid", title: "Filter Id", type: "string" },
-      },
-      required: ["filter_id"],
-    },
-  },
-  required: ["path"],
-};
-
-function validate640(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:request:saved_filter_api_v1_saved_filters__filter_id__get" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate640.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (data.path === undefined && (missing0 = "path")) {
-        validate640.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(key0 === "path")) {
-            validate640.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.path !== undefined) {
-            let data0 = data.path;
-            const _errs2 = errors;
-            if (errors === _errs2) {
-              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
-                let missing1;
-                if (data0.filter_id === undefined && (missing1 = "filter_id")) {
-                  validate640.errors = [
-                    {
-                      instancePath: instancePath + "/path",
-                      schemaPath: "#/properties/path/required",
-                      keyword: "required",
-                      params: { missingProperty: missing1 },
-                    },
-                  ];
-                  return false;
-                } else {
-                  const _errs4 = errors;
-                  for (const key1 in data0) {
-                    if (!(key1 === "filter_id")) {
-                      validate640.errors = [
-                        {
-                          instancePath: instancePath + "/path",
-                          schemaPath: "#/properties/path/additionalProperties",
-                          keyword: "additionalProperties",
-                          params: { additionalProperty: key1 },
-                        },
-                      ];
-                      return false;
-                      break;
-                    }
-                  }
-                  if (_errs4 === errors) {
-                    if (data0.filter_id !== undefined) {
-                      let data1 = data0.filter_id;
-                      const _errs5 = errors;
-                      if (errors === _errs5) {
-                        if (errors === _errs5) {
-                          if (typeof data1 === "string") {
-                            if (!formats0.test(data1)) {
-                              validate640.errors = [
-                                {
-                                  instancePath:
-                                    instancePath + "/path/filter_id",
-                                  schemaPath:
-                                    "#/properties/path/properties/filter_id/format",
-                                  keyword: "format",
-                                  params: { format: "uuid" },
-                                },
-                              ];
-                              return false;
-                            }
-                          } else {
-                            validate640.errors = [
-                              {
-                                instancePath: instancePath + "/path/filter_id",
-                                schemaPath:
-                                  "#/properties/path/properties/filter_id/type",
-                                keyword: "type",
-                                params: { type: "string" },
-                              },
-                            ];
-                            return false;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              } else {
-                validate640.errors = [
-                  {
-                    instancePath: instancePath + "/path",
-                    schemaPath: "#/properties/path/type",
-                    keyword: "type",
-                    params: { type: "object" },
-                  },
-                ];
-                return false;
               }
             }
           }
@@ -121580,11 +121905,66 @@ validate640.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_saved_filter_api_v1_saved_filters__filter_id__get =
-  validate641;
+function validate639(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:delete_saved_filter_api_v1_saved_filters__filter_id__delete" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate639.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate640(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate640.errors
+        : vErrors.concat(validate640.errors);
+    errors = vErrors.length;
+  }
+  validate639.errors = vErrors;
+  return errors === 0;
+}
+validate639.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.request_saved_filter_api_v1_saved_filters__filter_id__get = validate642;
 const schema369 = {
-  $id: "urn:mediguard:response:saved_filter_api_v1_saved_filters__filter_id__get",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterView",
+  $id: "urn:mediguard:request:saved_filter_api_v1_saved_filters__filter_id__get",
+  type: "object",
+  additionalProperties: false,
+  properties: {
+    path: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        filter_id: { format: "uuid", title: "Filter Id", type: "string" },
+      },
+      required: ["filter_id"],
+    },
+  },
+  required: ["path"],
 };
 
 function validate642(
@@ -121597,9 +121977,171 @@ function validate642(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:saved_filter_api_v1_saved_filters__filter_id__get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate642.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (data.path === undefined && (missing0 = "path")) {
+        validate642.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(key0 === "path")) {
+            validate642.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.path !== undefined) {
+            let data0 = data.path;
+            const _errs2 = errors;
+            if (errors === _errs2) {
+              if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
+                let missing1;
+                if (data0.filter_id === undefined && (missing1 = "filter_id")) {
+                  validate642.errors = [
+                    {
+                      instancePath: instancePath + "/path",
+                      schemaPath: "#/properties/path/required",
+                      keyword: "required",
+                      params: { missingProperty: missing1 },
+                    },
+                  ];
+                  return false;
+                } else {
+                  const _errs4 = errors;
+                  for (const key1 in data0) {
+                    if (!(key1 === "filter_id")) {
+                      validate642.errors = [
+                        {
+                          instancePath: instancePath + "/path",
+                          schemaPath: "#/properties/path/additionalProperties",
+                          keyword: "additionalProperties",
+                          params: { additionalProperty: key1 },
+                        },
+                      ];
+                      return false;
+                      break;
+                    }
+                  }
+                  if (_errs4 === errors) {
+                    if (data0.filter_id !== undefined) {
+                      let data1 = data0.filter_id;
+                      const _errs5 = errors;
+                      if (errors === _errs5) {
+                        if (errors === _errs5) {
+                          if (typeof data1 === "string") {
+                            if (!formats0.test(data1)) {
+                              validate642.errors = [
+                                {
+                                  instancePath:
+                                    instancePath + "/path/filter_id",
+                                  schemaPath:
+                                    "#/properties/path/properties/filter_id/format",
+                                  keyword: "format",
+                                  params: { format: "uuid" },
+                                },
+                              ];
+                              return false;
+                            }
+                          } else {
+                            validate642.errors = [
+                              {
+                                instancePath: instancePath + "/path/filter_id",
+                                schemaPath:
+                                  "#/properties/path/properties/filter_id/type",
+                                keyword: "type",
+                                params: { type: "string" },
+                              },
+                            ];
+                            return false;
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              } else {
+                validate642.errors = [
+                  {
+                    instancePath: instancePath + "/path",
+                    schemaPath: "#/properties/path/type",
+                    keyword: "type",
+                    params: { type: "object" },
+                  },
+                ];
+                return false;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate642.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate642.errors = vErrors;
+  return errors === 0;
+}
+validate642.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+exports.response_saved_filter_api_v1_saved_filters__filter_id__get =
+  validate643;
+const schema370 = {
+  $id: "urn:mediguard:response:saved_filter_api_v1_saved_filters__filter_id__get",
+  $ref: "urn:mediguard:api#/$defs/SavedFilterView",
+};
+
+function validate644(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate644.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -121620,7 +122162,7 @@ function validate642(
         (data.created_at === undefined && (missing0 = "created_at")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate642.errors = [
+        validate644.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -121632,8 +122174,8 @@ function validate642(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema336.properties, key0)) {
-            validate642.errors = [
+          if (!func1.call(schema337.properties, key0)) {
+            validate644.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -121653,7 +122195,7 @@ function validate642(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats4.validate(data0)) {
-                    validate642.errors = [
+                    validate644.errors = [
                       {
                         instancePath: instancePath + "/created_at",
                         schemaPath: "#/properties/created_at/format",
@@ -121664,7 +122206,7 @@ function validate642(
                     return false;
                   }
                 } else {
-                  validate642.errors = [
+                  validate644.errors = [
                     {
                       instancePath: instancePath + "/created_at",
                       schemaPath: "#/properties/created_at/type",
@@ -121688,7 +122230,7 @@ function validate642(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate642.errors = [
+                      validate644.errors = [
                         {
                           instancePath: instancePath + "/id",
                           schemaPath: "#/properties/id/format",
@@ -121699,7 +122241,7 @@ function validate642(
                       return false;
                     }
                   } else {
-                    validate642.errors = [
+                    validate644.errors = [
                       {
                         instancePath: instancePath + "/id",
                         schemaPath: "#/properties/id/type",
@@ -121722,7 +122264,7 @@ function validate642(
                 if (errors === _errs6) {
                   if (typeof data2 === "string") {
                     if (func2(data2) > 64) {
-                      validate642.errors = [
+                      validate644.errors = [
                         {
                           instancePath: instancePath + "/name",
                           schemaPath: "#/properties/name/maxLength",
@@ -121733,7 +122275,7 @@ function validate642(
                       return false;
                     } else {
                       if (func2(data2) < 1) {
-                        validate642.errors = [
+                        validate644.errors = [
                           {
                             instancePath: instancePath + "/name",
                             schemaPath: "#/properties/name/minLength",
@@ -121745,7 +122287,7 @@ function validate642(
                       }
                     }
                   } else {
-                    validate642.errors = [
+                    validate644.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/type",
@@ -121768,7 +122310,7 @@ function validate642(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate642.errors = [
+                          validate644.errors = [
                             {
                               instancePath: instancePath + "/owner_id",
                               schemaPath: "#/properties/owner_id/format",
@@ -121779,7 +122321,7 @@ function validate642(
                           return false;
                         }
                       } else {
-                        validate642.errors = [
+                        validate644.errors = [
                           {
                             instancePath: instancePath + "/owner_id",
                             schemaPath: "#/properties/owner_id/type",
@@ -121805,7 +122347,7 @@ function validate642(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate642.errors = [
+                      validate644.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/type",
@@ -121816,7 +122358,7 @@ function validate642(
                       return false;
                     }
                     if (1 !== data4) {
-                      validate642.errors = [
+                      validate644.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/const",
@@ -121839,7 +122381,7 @@ function validate642(
                       let passing0 = null;
                       const _errs14 = errors;
                       if (
-                        !validate584(data5, {
+                        !validate586(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -121849,8 +122391,8 @@ function validate642(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate584.errors
-                            : vErrors.concat(validate584.errors);
+                            ? validate586.errors
+                            : vErrors.concat(validate586.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs14 === errors;
@@ -121861,7 +122403,7 @@ function validate642(
                       }
                       const _errs15 = errors;
                       if (
-                        !validate588(data5, {
+                        !validate590(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -121871,8 +122413,8 @@ function validate642(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate588.errors
-                            : vErrors.concat(validate588.errors);
+                            ? validate590.errors
+                            : vErrors.concat(validate590.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs15 === errors;
@@ -121889,7 +122431,7 @@ function validate642(
                         }
                         const _errs16 = errors;
                         if (
-                          !validate592(data5, {
+                          !validate594(data5, {
                             instancePath: instancePath + "/selection",
                             parentData: data,
                             parentDataProperty: "selection",
@@ -121899,8 +122441,8 @@ function validate642(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate592.errors
-                              : vErrors.concat(validate592.errors);
+                              ? validate594.errors
+                              : vErrors.concat(validate594.errors);
                           errors = vErrors.length;
                         }
                         var _valid0 = _errs16 === errors;
@@ -121930,7 +122472,7 @@ function validate642(
                           vErrors.push(err0);
                         }
                         errors++;
-                        validate642.errors = vErrors;
+                        validate644.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs13;
@@ -121954,7 +122496,7 @@ function validate642(
                           if (errors === _errs17) {
                             if (typeof data6 === "string") {
                               if (!formats0.test(data6)) {
-                                validate642.errors = [
+                                validate644.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/format",
@@ -121965,7 +122507,7 @@ function validate642(
                                 return false;
                               }
                             } else {
-                              validate642.errors = [
+                              validate644.errors = [
                                 {
                                   instancePath: instancePath + "/tenant_id",
                                   schemaPath: "#/properties/tenant_id/type",
@@ -121989,7 +122531,7 @@ function validate642(
                             if (errors === _errs19) {
                               if (typeof data7 === "string") {
                                 if (!formats4.validate(data7)) {
-                                  validate642.errors = [
+                                  validate644.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/updated_at",
@@ -122002,7 +122544,7 @@ function validate642(
                                   return false;
                                 }
                               } else {
-                                validate642.errors = [
+                                validate644.errors = [
                                   {
                                     instancePath: instancePath + "/updated_at",
                                     schemaPath: "#/properties/updated_at/type",
@@ -122028,7 +122570,7 @@ function validate642(
                               !isNaN(data8) &&
                               isFinite(data8)
                             )) {
-                              validate642.errors = [
+                              validate644.errors = [
                                 {
                                   instancePath: instancePath + "/version",
                                   schemaPath: "#/properties/version/type",
@@ -122041,7 +122583,7 @@ function validate642(
                             if (errors === _errs21) {
                               if (typeof data8 == "number" && isFinite(data8)) {
                                 if (data8 > 2147483647 || isNaN(data8)) {
-                                  validate642.errors = [
+                                  validate644.errors = [
                                     {
                                       instancePath: instancePath + "/version",
                                       schemaPath:
@@ -122056,7 +122598,7 @@ function validate642(
                                   return false;
                                 } else {
                                   if (data8 < 1 || isNaN(data8)) {
-                                    validate642.errors = [
+                                    validate644.errors = [
                                       {
                                         instancePath: instancePath + "/version",
                                         schemaPath:
@@ -122085,7 +122627,7 @@ function validate642(
         }
       }
     } else {
-      validate642.errors = [
+      validate644.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -122096,16 +122638,16 @@ function validate642(
       return false;
     }
   }
-  validate642.errors = vErrors;
+  validate644.errors = vErrors;
   return errors === 0;
 }
-validate642.evaluated = {
+validate644.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate641(
+function validate643(
   data,
   {
     instancePath = "",
@@ -122118,7 +122660,7 @@ function validate641(
   /*# sourceURL="urn:mediguard:response:saved_filter_api_v1_saved_filters__filter_id__get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate641.evaluated;
+  const evaluated0 = validate643.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -122126,7 +122668,7 @@ function validate641(
     evaluated0.items = undefined;
   }
   if (
-    !validate642(data, {
+    !validate644(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -122136,22 +122678,22 @@ function validate641(
   ) {
     vErrors =
       vErrors === null
-        ? validate642.errors
-        : vErrors.concat(validate642.errors);
+        ? validate644.errors
+        : vErrors.concat(validate644.errors);
     errors = vErrors.length;
   }
-  validate641.errors = vErrors;
+  validate643.errors = vErrors;
   return errors === 0;
 }
-validate641.evaluated = {
+validate643.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_update_saved_filter_api_v1_saved_filters__filter_id__patch =
-  validate647;
-const schema371 = {
+  validate649;
+const schema372 = {
   $id: "urn:mediguard:request:update_saved_filter_api_v1_saved_filters__filter_id__patch",
   type: "object",
   additionalProperties: false,
@@ -122168,7 +122710,7 @@ const schema371 = {
   },
   required: ["path", "body"],
 };
-const schema372 = {
+const schema373 = {
   additionalProperties: false,
   properties: {
     name: { maxLength: 64, minLength: 1, title: "Name", type: "string" },
@@ -122192,7 +122734,7 @@ const schema372 = {
   type: "object",
 };
 
-function validate648(
+function validate650(
   data,
   {
     instancePath = "",
@@ -122204,7 +122746,7 @@ function validate648(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate648.evaluated;
+  const evaluated0 = validate650.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -122219,7 +122761,7 @@ function validate648(
         (data.selection === undefined && (missing0 = "selection")) ||
         (data.version === undefined && (missing0 = "version"))
       ) {
-        validate648.errors = [
+        validate650.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -122236,7 +122778,7 @@ function validate648(
             key0 === "selection" ||
             key0 === "version"
           )) {
-            validate648.errors = [
+            validate650.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -122255,7 +122797,7 @@ function validate648(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 64) {
-                  validate648.errors = [
+                  validate650.errors = [
                     {
                       instancePath: instancePath + "/name",
                       schemaPath: "#/properties/name/maxLength",
@@ -122266,7 +122808,7 @@ function validate648(
                   return false;
                 } else {
                   if (func2(data0) < 1) {
-                    validate648.errors = [
+                    validate650.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/minLength",
@@ -122278,7 +122820,7 @@ function validate648(
                   }
                 }
               } else {
-                validate648.errors = [
+                validate650.errors = [
                   {
                     instancePath: instancePath + "/name",
                     schemaPath: "#/properties/name/type",
@@ -122302,7 +122844,7 @@ function validate648(
               let passing0 = null;
               const _errs6 = errors;
               if (
-                !validate584(data1, {
+                !validate586(data1, {
                   instancePath: instancePath + "/selection",
                   parentData: data,
                   parentDataProperty: "selection",
@@ -122312,8 +122854,8 @@ function validate648(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate584.errors
-                    : vErrors.concat(validate584.errors);
+                    ? validate586.errors
+                    : vErrors.concat(validate586.errors);
                 errors = vErrors.length;
               }
               var _valid0 = _errs6 === errors;
@@ -122324,7 +122866,7 @@ function validate648(
               }
               const _errs7 = errors;
               if (
-                !validate588(data1, {
+                !validate590(data1, {
                   instancePath: instancePath + "/selection",
                   parentData: data,
                   parentDataProperty: "selection",
@@ -122334,8 +122876,8 @@ function validate648(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate588.errors
-                    : vErrors.concat(validate588.errors);
+                    ? validate590.errors
+                    : vErrors.concat(validate590.errors);
                 errors = vErrors.length;
               }
               var _valid0 = _errs7 === errors;
@@ -122352,7 +122894,7 @@ function validate648(
                 }
                 const _errs8 = errors;
                 if (
-                  !validate592(data1, {
+                  !validate594(data1, {
                     instancePath: instancePath + "/selection",
                     parentData: data,
                     parentDataProperty: "selection",
@@ -122362,8 +122904,8 @@ function validate648(
                 ) {
                   vErrors =
                     vErrors === null
-                      ? validate592.errors
-                      : vErrors.concat(validate592.errors);
+                      ? validate594.errors
+                      : vErrors.concat(validate594.errors);
                   errors = vErrors.length;
                 }
                 var _valid0 = _errs8 === errors;
@@ -122393,7 +122935,7 @@ function validate648(
                   vErrors.push(err0);
                 }
                 errors++;
-                validate648.errors = vErrors;
+                validate650.errors = vErrors;
                 return false;
               } else {
                 errors = _errs5;
@@ -122419,7 +122961,7 @@ function validate648(
                   !isNaN(data2) &&
                   isFinite(data2)
                 )) {
-                  validate648.errors = [
+                  validate650.errors = [
                     {
                       instancePath: instancePath + "/version",
                       schemaPath: "#/properties/version/type",
@@ -122432,7 +122974,7 @@ function validate648(
                 if (errors === _errs9) {
                   if (typeof data2 == "number" && isFinite(data2)) {
                     if (data2 > 2147483647 || isNaN(data2)) {
-                      validate648.errors = [
+                      validate650.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/maximum",
@@ -122443,7 +122985,7 @@ function validate648(
                       return false;
                     } else {
                       if (data2 < 1 || isNaN(data2)) {
-                        validate648.errors = [
+                        validate650.errors = [
                           {
                             instancePath: instancePath + "/version",
                             schemaPath: "#/properties/version/minimum",
@@ -122465,7 +123007,7 @@ function validate648(
         }
       }
     } else {
-      validate648.errors = [
+      validate650.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -122476,16 +123018,16 @@ function validate648(
       return false;
     }
   }
-  validate648.errors = vErrors;
+  validate650.errors = vErrors;
   return errors === 0;
 }
-validate648.evaluated = {
+validate650.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate647(
+function validate649(
   data,
   {
     instancePath = "",
@@ -122498,7 +123040,7 @@ function validate647(
   /*# sourceURL="urn:mediguard:request:update_saved_filter_api_v1_saved_filters__filter_id__patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate647.evaluated;
+  const evaluated0 = validate649.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -122512,7 +123054,7 @@ function validate647(
         (data.path === undefined && (missing0 = "path")) ||
         (data.body === undefined && (missing0 = "body"))
       ) {
-        validate647.errors = [
+        validate649.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -122525,7 +123067,7 @@ function validate647(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path" || key0 === "body")) {
-            validate647.errors = [
+            validate649.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -122545,7 +123087,7 @@ function validate647(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.filter_id === undefined && (missing1 = "filter_id")) {
-                  validate647.errors = [
+                  validate649.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -122558,7 +123100,7 @@ function validate647(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "filter_id")) {
-                      validate647.errors = [
+                      validate649.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -122578,7 +123120,7 @@ function validate647(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate647.errors = [
+                              validate649.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/path/filter_id",
@@ -122591,7 +123133,7 @@ function validate647(
                               return false;
                             }
                           } else {
-                            validate647.errors = [
+                            validate649.errors = [
                               {
                                 instancePath: instancePath + "/path/filter_id",
                                 schemaPath:
@@ -122608,7 +123150,7 @@ function validate647(
                   }
                 }
               } else {
-                validate647.errors = [
+                validate649.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -122627,7 +123169,7 @@ function validate647(
             if (data.body !== undefined) {
               const _errs7 = errors;
               if (
-                !validate648(data.body, {
+                !validate650(data.body, {
                   instancePath: instancePath + "/body",
                   parentData: data,
                   parentDataProperty: "body",
@@ -122637,8 +123179,8 @@ function validate647(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate648.errors
-                    : vErrors.concat(validate648.errors);
+                    ? validate650.errors
+                    : vErrors.concat(validate650.errors);
                 errors = vErrors.length;
               }
               var valid0 = _errs7 === errors;
@@ -122649,7 +123191,7 @@ function validate647(
         }
       }
     } else {
-      validate647.errors = [
+      validate649.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -122660,23 +123202,23 @@ function validate647(
       return false;
     }
   }
-  validate647.errors = vErrors;
+  validate649.errors = vErrors;
   return errors === 0;
 }
-validate647.evaluated = {
+validate649.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_update_saved_filter_api_v1_saved_filters__filter_id__patch =
-  validate653;
-const schema373 = {
+  validate655;
+const schema374 = {
   $id: "urn:mediguard:response:update_saved_filter_api_v1_saved_filters__filter_id__patch",
   $ref: "urn:mediguard:api#/$defs/SavedFilterView",
 };
 
-function validate654(
+function validate656(
   data,
   {
     instancePath = "",
@@ -122688,7 +123230,7 @@ function validate654(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate654.evaluated;
+  const evaluated0 = validate656.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -122709,7 +123251,7 @@ function validate654(
         (data.created_at === undefined && (missing0 = "created_at")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate654.errors = [
+        validate656.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -122721,8 +123263,8 @@ function validate654(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema336.properties, key0)) {
-            validate654.errors = [
+          if (!func1.call(schema337.properties, key0)) {
+            validate656.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -122742,7 +123284,7 @@ function validate654(
               if (errors === _errs2) {
                 if (typeof data0 === "string") {
                   if (!formats4.validate(data0)) {
-                    validate654.errors = [
+                    validate656.errors = [
                       {
                         instancePath: instancePath + "/created_at",
                         schemaPath: "#/properties/created_at/format",
@@ -122753,7 +123295,7 @@ function validate654(
                     return false;
                   }
                 } else {
-                  validate654.errors = [
+                  validate656.errors = [
                     {
                       instancePath: instancePath + "/created_at",
                       schemaPath: "#/properties/created_at/type",
@@ -122777,7 +123319,7 @@ function validate654(
                 if (errors === _errs4) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate654.errors = [
+                      validate656.errors = [
                         {
                           instancePath: instancePath + "/id",
                           schemaPath: "#/properties/id/format",
@@ -122788,7 +123330,7 @@ function validate654(
                       return false;
                     }
                   } else {
-                    validate654.errors = [
+                    validate656.errors = [
                       {
                         instancePath: instancePath + "/id",
                         schemaPath: "#/properties/id/type",
@@ -122811,7 +123353,7 @@ function validate654(
                 if (errors === _errs6) {
                   if (typeof data2 === "string") {
                     if (func2(data2) > 64) {
-                      validate654.errors = [
+                      validate656.errors = [
                         {
                           instancePath: instancePath + "/name",
                           schemaPath: "#/properties/name/maxLength",
@@ -122822,7 +123364,7 @@ function validate654(
                       return false;
                     } else {
                       if (func2(data2) < 1) {
-                        validate654.errors = [
+                        validate656.errors = [
                           {
                             instancePath: instancePath + "/name",
                             schemaPath: "#/properties/name/minLength",
@@ -122834,7 +123376,7 @@ function validate654(
                       }
                     }
                   } else {
-                    validate654.errors = [
+                    validate656.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/type",
@@ -122857,7 +123399,7 @@ function validate654(
                     if (errors === _errs8) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate654.errors = [
+                          validate656.errors = [
                             {
                               instancePath: instancePath + "/owner_id",
                               schemaPath: "#/properties/owner_id/format",
@@ -122868,7 +123410,7 @@ function validate654(
                           return false;
                         }
                       } else {
-                        validate654.errors = [
+                        validate656.errors = [
                           {
                             instancePath: instancePath + "/owner_id",
                             schemaPath: "#/properties/owner_id/type",
@@ -122894,7 +123436,7 @@ function validate654(
                       !isNaN(data4) &&
                       isFinite(data4)
                     )) {
-                      validate654.errors = [
+                      validate656.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/type",
@@ -122905,7 +123447,7 @@ function validate654(
                       return false;
                     }
                     if (1 !== data4) {
-                      validate654.errors = [
+                      validate656.errors = [
                         {
                           instancePath: instancePath + "/schema_version",
                           schemaPath: "#/properties/schema_version/const",
@@ -122928,7 +123470,7 @@ function validate654(
                       let passing0 = null;
                       const _errs14 = errors;
                       if (
-                        !validate584(data5, {
+                        !validate586(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -122938,8 +123480,8 @@ function validate654(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate584.errors
-                            : vErrors.concat(validate584.errors);
+                            ? validate586.errors
+                            : vErrors.concat(validate586.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs14 === errors;
@@ -122950,7 +123492,7 @@ function validate654(
                       }
                       const _errs15 = errors;
                       if (
-                        !validate588(data5, {
+                        !validate590(data5, {
                           instancePath: instancePath + "/selection",
                           parentData: data,
                           parentDataProperty: "selection",
@@ -122960,8 +123502,8 @@ function validate654(
                       ) {
                         vErrors =
                           vErrors === null
-                            ? validate588.errors
-                            : vErrors.concat(validate588.errors);
+                            ? validate590.errors
+                            : vErrors.concat(validate590.errors);
                         errors = vErrors.length;
                       }
                       var _valid0 = _errs15 === errors;
@@ -122978,7 +123520,7 @@ function validate654(
                         }
                         const _errs16 = errors;
                         if (
-                          !validate592(data5, {
+                          !validate594(data5, {
                             instancePath: instancePath + "/selection",
                             parentData: data,
                             parentDataProperty: "selection",
@@ -122988,8 +123530,8 @@ function validate654(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate592.errors
-                              : vErrors.concat(validate592.errors);
+                              ? validate594.errors
+                              : vErrors.concat(validate594.errors);
                           errors = vErrors.length;
                         }
                         var _valid0 = _errs16 === errors;
@@ -123019,7 +123561,7 @@ function validate654(
                           vErrors.push(err0);
                         }
                         errors++;
-                        validate654.errors = vErrors;
+                        validate656.errors = vErrors;
                         return false;
                       } else {
                         errors = _errs13;
@@ -123043,7 +123585,7 @@ function validate654(
                           if (errors === _errs17) {
                             if (typeof data6 === "string") {
                               if (!formats0.test(data6)) {
-                                validate654.errors = [
+                                validate656.errors = [
                                   {
                                     instancePath: instancePath + "/tenant_id",
                                     schemaPath: "#/properties/tenant_id/format",
@@ -123054,7 +123596,7 @@ function validate654(
                                 return false;
                               }
                             } else {
-                              validate654.errors = [
+                              validate656.errors = [
                                 {
                                   instancePath: instancePath + "/tenant_id",
                                   schemaPath: "#/properties/tenant_id/type",
@@ -123078,7 +123620,7 @@ function validate654(
                             if (errors === _errs19) {
                               if (typeof data7 === "string") {
                                 if (!formats4.validate(data7)) {
-                                  validate654.errors = [
+                                  validate656.errors = [
                                     {
                                       instancePath:
                                         instancePath + "/updated_at",
@@ -123091,7 +123633,7 @@ function validate654(
                                   return false;
                                 }
                               } else {
-                                validate654.errors = [
+                                validate656.errors = [
                                   {
                                     instancePath: instancePath + "/updated_at",
                                     schemaPath: "#/properties/updated_at/type",
@@ -123117,7 +123659,7 @@ function validate654(
                               !isNaN(data8) &&
                               isFinite(data8)
                             )) {
-                              validate654.errors = [
+                              validate656.errors = [
                                 {
                                   instancePath: instancePath + "/version",
                                   schemaPath: "#/properties/version/type",
@@ -123130,7 +123672,7 @@ function validate654(
                             if (errors === _errs21) {
                               if (typeof data8 == "number" && isFinite(data8)) {
                                 if (data8 > 2147483647 || isNaN(data8)) {
-                                  validate654.errors = [
+                                  validate656.errors = [
                                     {
                                       instancePath: instancePath + "/version",
                                       schemaPath:
@@ -123145,7 +123687,7 @@ function validate654(
                                   return false;
                                 } else {
                                   if (data8 < 1 || isNaN(data8)) {
-                                    validate654.errors = [
+                                    validate656.errors = [
                                       {
                                         instancePath: instancePath + "/version",
                                         schemaPath:
@@ -123174,7 +123716,7 @@ function validate654(
         }
       }
     } else {
-      validate654.errors = [
+      validate656.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -123185,16 +123727,16 @@ function validate654(
       return false;
     }
   }
-  validate654.errors = vErrors;
+  validate656.errors = vErrors;
   return errors === 0;
 }
-validate654.evaluated = {
+validate656.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate653(
+function validate655(
   data,
   {
     instancePath = "",
@@ -123207,7 +123749,7 @@ function validate653(
   /*# sourceURL="urn:mediguard:response:update_saved_filter_api_v1_saved_filters__filter_id__patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate653.evaluated;
+  const evaluated0 = validate655.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -123215,7 +123757,7 @@ function validate653(
     evaluated0.items = undefined;
   }
   if (
-    !validate654(data, {
+    !validate656(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -123225,21 +123767,21 @@ function validate653(
   ) {
     vErrors =
       vErrors === null
-        ? validate654.errors
-        : vErrors.concat(validate654.errors);
+        ? validate656.errors
+        : vErrors.concat(validate656.errors);
     errors = vErrors.length;
   }
-  validate653.errors = vErrors;
+  validate655.errors = vErrors;
   return errors === 0;
 }
-validate653.evaluated = {
+validate655.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_sensors_api_v1_sensors_get = validate659;
-const schema375 = {
+exports.request_sensors_api_v1_sensors_get = validate661;
+const schema376 = {
   $id: "urn:mediguard:request:sensors_api_v1_sensors_get",
   type: "object",
   additionalProperties: false,
@@ -123266,7 +123808,7 @@ const schema375 = {
   required: [],
 };
 
-function validate659(
+function validate661(
   data,
   {
     instancePath = "",
@@ -123279,7 +123821,7 @@ function validate659(
   /*# sourceURL="urn:mediguard:request:sensors_api_v1_sensors_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate659.evaluated;
+  const evaluated0 = validate661.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -123291,7 +123833,7 @@ function validate659(
       const _errs1 = errors;
       for (const key0 in data) {
         if (!(key0 === "query")) {
-          validate659.errors = [
+          validate661.errors = [
             {
               instancePath,
               schemaPath: "#/additionalProperties",
@@ -123312,7 +123854,7 @@ function validate659(
               const _errs4 = errors;
               for (const key1 in data0) {
                 if (!(key1 === "limit" || key1 === "after")) {
-                  validate659.errors = [
+                  validate661.errors = [
                     {
                       instancePath: instancePath + "/query",
                       schemaPath: "#/properties/query/additionalProperties",
@@ -123334,7 +123876,7 @@ function validate659(
                     !isNaN(data1) &&
                     isFinite(data1)
                   )) {
-                    validate659.errors = [
+                    validate661.errors = [
                       {
                         instancePath: instancePath + "/query/limit",
                         schemaPath: "#/properties/query/properties/limit/type",
@@ -123347,7 +123889,7 @@ function validate659(
                   if (errors === _errs5) {
                     if (typeof data1 == "number" && isFinite(data1)) {
                       if (data1 > 100 || isNaN(data1)) {
-                        validate659.errors = [
+                        validate661.errors = [
                           {
                             instancePath: instancePath + "/query/limit",
                             schemaPath:
@@ -123359,7 +123901,7 @@ function validate659(
                         return false;
                       } else {
                         if (data1 < 1 || isNaN(data1)) {
-                          validate659.errors = [
+                          validate661.errors = [
                             {
                               instancePath: instancePath + "/query/limit",
                               schemaPath:
@@ -123452,7 +123994,7 @@ function validate659(
                         vErrors.push(err3);
                       }
                       errors++;
-                      validate659.errors = vErrors;
+                      validate661.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs8;
@@ -123471,7 +124013,7 @@ function validate659(
                 }
               }
             } else {
-              validate659.errors = [
+              validate661.errors = [
                 {
                   instancePath: instancePath + "/query",
                   schemaPath: "#/properties/query/type",
@@ -123485,7 +124027,7 @@ function validate659(
         }
       }
     } else {
-      validate659.errors = [
+      validate661.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -123496,21 +124038,21 @@ function validate659(
       return false;
     }
   }
-  validate659.errors = vErrors;
+  validate661.errors = vErrors;
   return errors === 0;
 }
-validate659.evaluated = {
+validate661.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_sensors_api_v1_sensors_get = validate660;
-const schema376 = {
+exports.response_sensors_api_v1_sensors_get = validate662;
+const schema377 = {
   $id: "urn:mediguard:response:sensors_api_v1_sensors_get",
   $ref: "urn:mediguard:api#/$defs/SensorPage",
 };
-const schema377 = {
+const schema378 = {
   properties: {
     items: {
       items: { $ref: "urn:mediguard:api#/$defs/SensorView" },
@@ -123527,7 +124069,7 @@ const schema377 = {
   type: "object",
   additionalProperties: false,
 };
-const schema378 = {
+const schema379 = {
   properties: {
     capture_mode: { $ref: "urn:mediguard:api#/$defs/CaptureMode" },
     capture_scope: { title: "Capture Scope", type: "string" },
@@ -123590,13 +124132,13 @@ const schema378 = {
   type: "object",
   additionalProperties: false,
 };
-const schema379 = {
+const schema380 = {
   enum: ["fixture", "pcap_replay", "live"],
   title: "CaptureMode",
   type: "string",
 };
 
-function validate663(
+function validate665(
   data,
   {
     instancePath = "",
@@ -123608,7 +124150,7 @@ function validate663(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate663.evaluated;
+  const evaluated0 = validate665.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -123616,7 +124158,7 @@ function validate663(
     evaluated0.items = undefined;
   }
   if (typeof data !== "string") {
-    validate663.errors = [
+    validate665.errors = [
       {
         instancePath,
         schemaPath: "#/type",
@@ -123627,22 +124169,22 @@ function validate663(
     return false;
   }
   if (!(data === "fixture" || data === "pcap_replay" || data === "live")) {
-    validate663.errors = [
+    validate665.errors = [
       {
         instancePath,
         schemaPath: "#/enum",
         keyword: "enum",
-        params: { allowedValues: schema379.enum },
+        params: { allowedValues: schema380.enum },
       },
     ];
     return false;
   }
-  validate663.errors = vErrors;
+  validate665.errors = vErrors;
   return errors === 0;
 }
-validate663.evaluated = { dynamicProps: false, dynamicItems: false };
+validate665.evaluated = { dynamicProps: false, dynamicItems: false };
 
-const schema380 = {
+const schema381 = {
   properties: {
     heartbeat_age_seconds: {
       anyOf: [{ type: "number" }, { type: "null" }],
@@ -123671,7 +124213,7 @@ const schema380 = {
   additionalProperties: false,
 };
 
-function validate665(
+function validate667(
   data,
   {
     instancePath = "",
@@ -123683,7 +124225,7 @@ function validate665(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate665.evaluated;
+  const evaluated0 = validate667.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -123699,7 +124241,7 @@ function validate665(
         (data.heartbeat_age_seconds === undefined &&
           (missing0 = "heartbeat_age_seconds"))
       ) {
-        validate665.errors = [
+        validate667.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -123716,7 +124258,7 @@ function validate665(
             key0 === "reason" ||
             key0 === "state"
           )) {
-            validate665.errors = [
+            validate667.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -123781,7 +124323,7 @@ function validate665(
                 vErrors.push(err2);
               }
               errors++;
-              validate665.errors = vErrors;
+              validate667.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -123802,7 +124344,7 @@ function validate665(
               let data1 = data.reason;
               const _errs8 = errors;
               if (typeof data1 !== "string") {
-                validate665.errors = [
+                validate667.errors = [
                   {
                     instancePath: instancePath + "/reason",
                     schemaPath: "#/properties/reason/type",
@@ -123819,12 +124361,12 @@ function validate665(
                 data1 === "heartbeat_overdue" ||
                 data1 === "server_clock_uncertain"
               )) {
-                validate665.errors = [
+                validate667.errors = [
                   {
                     instancePath: instancePath + "/reason",
                     schemaPath: "#/properties/reason/enum",
                     keyword: "enum",
-                    params: { allowedValues: schema380.properties.reason.enum },
+                    params: { allowedValues: schema381.properties.reason.enum },
                   },
                 ];
                 return false;
@@ -123838,7 +124380,7 @@ function validate665(
                 let data2 = data.state;
                 const _errs10 = errors;
                 if (typeof data2 !== "string") {
-                  validate665.errors = [
+                  validate667.errors = [
                     {
                       instancePath: instancePath + "/state",
                       schemaPath: "#/properties/state/type",
@@ -123853,13 +124395,13 @@ function validate665(
                   data2 === "recent" ||
                   data2 === "stale"
                 )) {
-                  validate665.errors = [
+                  validate667.errors = [
                     {
                       instancePath: instancePath + "/state",
                       schemaPath: "#/properties/state/enum",
                       keyword: "enum",
                       params: {
-                        allowedValues: schema380.properties.state.enum,
+                        allowedValues: schema381.properties.state.enum,
                       },
                     },
                   ];
@@ -123874,7 +124416,7 @@ function validate665(
         }
       }
     } else {
-      validate665.errors = [
+      validate667.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -123885,16 +124427,16 @@ function validate665(
       return false;
     }
   }
-  validate665.errors = vErrors;
+  validate667.errors = vErrors;
   return errors === 0;
 }
-validate665.evaluated = {
+validate667.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-const schema381 = {
+const schema382 = {
   additionalProperties: false,
   properties: {
     capture_drops: {
@@ -123944,13 +124486,13 @@ const schema381 = {
   type: "object",
 };
 const pattern176 = new RegExp("^[0-9][0-9A-Za-z.+-]*$", "u");
-const schema382 = {
+const schema383 = {
   enum: ["unknown", "running", "stopped", "not_applicable"],
   title: "ReportedCaptureState",
   type: "string",
 };
 
-function validate668(
+function validate670(
   data,
   {
     instancePath = "",
@@ -123962,7 +124504,7 @@ function validate668(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate668.evaluated;
+  const evaluated0 = validate670.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -123970,7 +124512,7 @@ function validate668(
     evaluated0.items = undefined;
   }
   if (typeof data !== "string") {
-    validate668.errors = [
+    validate670.errors = [
       {
         instancePath,
         schemaPath: "#/type",
@@ -123986,22 +124528,22 @@ function validate668(
     data === "stopped" ||
     data === "not_applicable"
   )) {
-    validate668.errors = [
+    validate670.errors = [
       {
         instancePath,
         schemaPath: "#/enum",
         keyword: "enum",
-        params: { allowedValues: schema382.enum },
+        params: { allowedValues: schema383.enum },
       },
     ];
     return false;
   }
-  validate668.errors = vErrors;
+  validate670.errors = vErrors;
   return errors === 0;
 }
-validate668.evaluated = { dynamicProps: false, dynamicItems: false };
+validate670.evaluated = { dynamicProps: false, dynamicItems: false };
 
-function validate667(
+function validate669(
   data,
   {
     instancePath = "",
@@ -124013,7 +124555,7 @@ function validate667(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate667.evaluated;
+  const evaluated0 = validate669.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -124031,7 +124573,7 @@ function validate667(
           key0 === "reported_capture_state" ||
           key0 === "zeek_version"
         )) {
-          validate667.errors = [
+          validate669.errors = [
             {
               instancePath,
               schemaPath: "#/additionalProperties",
@@ -124134,7 +124676,7 @@ function validate667(
               vErrors.push(err4);
             }
             errors++;
-            validate667.errors = vErrors;
+            validate669.errors = vErrors;
             return false;
           } else {
             errors = _errs3;
@@ -124253,7 +124795,7 @@ function validate667(
                 vErrors.push(err10);
               }
               errors++;
-              validate667.errors = vErrors;
+              validate669.errors = vErrors;
               return false;
             } else {
               errors = _errs9;
@@ -124362,7 +124904,7 @@ function validate667(
                   vErrors.push(err15);
                 }
                 errors++;
-                validate667.errors = vErrors;
+                validate669.errors = vErrors;
                 return false;
               } else {
                 errors = _errs15;
@@ -124382,7 +124924,7 @@ function validate667(
               if (data.reported_capture_state !== undefined) {
                 const _errs20 = errors;
                 if (
-                  !validate668(data.reported_capture_state, {
+                  !validate670(data.reported_capture_state, {
                     instancePath: instancePath + "/reported_capture_state",
                     parentData: data,
                     parentDataProperty: "reported_capture_state",
@@ -124392,8 +124934,8 @@ function validate667(
                 ) {
                   vErrors =
                     vErrors === null
-                      ? validate668.errors
-                      : vErrors.concat(validate668.errors);
+                      ? validate670.errors
+                      : vErrors.concat(validate670.errors);
                   errors = vErrors.length;
                 }
                 var valid0 = _errs20 === errors;
@@ -124503,7 +125045,7 @@ function validate667(
                       vErrors.push(err21);
                     }
                     errors++;
-                    validate667.errors = vErrors;
+                    validate669.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs22;
@@ -124525,7 +125067,7 @@ function validate667(
         }
       }
     } else {
-      validate667.errors = [
+      validate669.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -124536,16 +125078,16 @@ function validate667(
       return false;
     }
   }
-  validate667.errors = vErrors;
+  validate669.errors = vErrors;
   return errors === 0;
 }
-validate667.evaluated = {
+validate669.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate662(
+function validate664(
   data,
   {
     instancePath = "",
@@ -124557,7 +125099,7 @@ function validate662(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate662.evaluated;
+  const evaluated0 = validate664.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -124589,7 +125131,7 @@ function validate662(
         (data.reported_diagnostics === undefined &&
           (missing0 = "reported_diagnostics"))
       ) {
-        validate662.errors = [
+        validate664.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -124601,8 +125143,8 @@ function validate662(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema378.properties, key0)) {
-            validate662.errors = [
+          if (!func1.call(schema379.properties, key0)) {
+            validate664.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -124618,7 +125160,7 @@ function validate662(
           if (data.capture_mode !== undefined) {
             const _errs2 = errors;
             if (
-              !validate663(data.capture_mode, {
+              !validate665(data.capture_mode, {
                 instancePath: instancePath + "/capture_mode",
                 parentData: data,
                 parentDataProperty: "capture_mode",
@@ -124628,8 +125170,8 @@ function validate662(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate663.errors
-                  : vErrors.concat(validate663.errors);
+                  ? validate665.errors
+                  : vErrors.concat(validate665.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -124640,7 +125182,7 @@ function validate662(
             if (data.capture_scope !== undefined) {
               const _errs3 = errors;
               if (typeof data.capture_scope !== "string") {
-                validate662.errors = [
+                validate664.errors = [
                   {
                     instancePath: instancePath + "/capture_scope",
                     schemaPath: "#/properties/capture_scope/type",
@@ -124662,7 +125204,7 @@ function validate662(
                   if (errors === _errs5) {
                     if (typeof data2 === "string") {
                       if (!formats0.test(data2)) {
-                        validate662.errors = [
+                        validate664.errors = [
                           {
                             instancePath: instancePath + "/capture_segment_id",
                             schemaPath:
@@ -124674,7 +125216,7 @@ function validate662(
                         return false;
                       }
                     } else {
-                      validate662.errors = [
+                      validate664.errors = [
                         {
                           instancePath: instancePath + "/capture_segment_id",
                           schemaPath: "#/properties/capture_segment_id/type",
@@ -124694,7 +125236,7 @@ function validate662(
                 if (data.coverage_note !== undefined) {
                   const _errs7 = errors;
                   if (typeof data.coverage_note !== "string") {
-                    validate662.errors = [
+                    validate664.errors = [
                       {
                         instancePath: instancePath + "/coverage_note",
                         schemaPath: "#/properties/coverage_note/type",
@@ -124716,7 +125258,7 @@ function validate662(
                       if (errors === _errs9) {
                         if (typeof data4 === "string") {
                           if (!formats4.validate(data4)) {
-                            validate662.errors = [
+                            validate664.errors = [
                               {
                                 instancePath: instancePath + "/created_at",
                                 schemaPath: "#/properties/created_at/format",
@@ -124727,7 +125269,7 @@ function validate662(
                             return false;
                           }
                         } else {
-                          validate662.errors = [
+                          validate664.errors = [
                             {
                               instancePath: instancePath + "/created_at",
                               schemaPath: "#/properties/created_at/type",
@@ -124748,7 +125290,7 @@ function validate662(
                       let data5 = data.credential_status;
                       const _errs11 = errors;
                       if (typeof data5 !== "string") {
-                        validate662.errors = [
+                        validate664.errors = [
                           {
                             instancePath: instancePath + "/credential_status",
                             schemaPath: "#/properties/credential_status/type",
@@ -124764,14 +125306,14 @@ function validate662(
                         data5 === "key_unavailable" ||
                         data5 === "rotation_required"
                       )) {
-                        validate662.errors = [
+                        validate664.errors = [
                           {
                             instancePath: instancePath + "/credential_status",
                             schemaPath: "#/properties/credential_status/enum",
                             keyword: "enum",
                             params: {
                               allowedValues:
-                                schema378.properties.credential_status.enum,
+                                schema379.properties.credential_status.enum,
                             },
                           },
                         ];
@@ -124785,7 +125327,7 @@ function validate662(
                       if (data.health !== undefined) {
                         const _errs13 = errors;
                         if (
-                          !validate665(data.health, {
+                          !validate667(data.health, {
                             instancePath: instancePath + "/health",
                             parentData: data,
                             parentDataProperty: "health",
@@ -124795,8 +125337,8 @@ function validate662(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate665.errors
-                              : vErrors.concat(validate665.errors);
+                              ? validate667.errors
+                              : vErrors.concat(validate667.errors);
                           errors = vErrors.length;
                         }
                         var valid0 = _errs13 === errors;
@@ -124813,7 +125355,7 @@ function validate662(
                             !isNaN(data7) &&
                             isFinite(data7)
                           )) {
-                            validate662.errors = [
+                            validate664.errors = [
                               {
                                 instancePath:
                                   instancePath + "/heartbeat_sequence",
@@ -124837,7 +125379,7 @@ function validate662(
                               if (errors === _errs16) {
                                 if (typeof data8 === "string") {
                                   if (!formats0.test(data8)) {
-                                    validate662.errors = [
+                                    validate664.errors = [
                                       {
                                         instancePath: instancePath + "/id",
                                         schemaPath: "#/properties/id/format",
@@ -124848,7 +125390,7 @@ function validate662(
                                     return false;
                                   }
                                 } else {
-                                  validate662.errors = [
+                                  validate664.errors = [
                                     {
                                       instancePath: instancePath + "/id",
                                       schemaPath: "#/properties/id/type",
@@ -124941,7 +125483,7 @@ function validate662(
                                   vErrors.push(err3);
                                 }
                                 errors++;
-                                validate662.errors = vErrors;
+                                validate664.errors = vErrors;
                                 return false;
                               } else {
                                 errors = _errs19;
@@ -124961,7 +125503,7 @@ function validate662(
                               if (data.name !== undefined) {
                                 const _errs24 = errors;
                                 if (typeof data.name !== "string") {
-                                  validate662.errors = [
+                                  validate664.errors = [
                                     {
                                       instancePath: instancePath + "/name",
                                       schemaPath: "#/properties/name/type",
@@ -124983,7 +125525,7 @@ function validate662(
                                   let valid2 = false;
                                   const _errs28 = errors;
                                   if (
-                                    !validate667(data11, {
+                                    !validate669(data11, {
                                       instancePath:
                                         instancePath + "/reported_diagnostics",
                                       parentData: data,
@@ -124995,8 +125537,8 @@ function validate662(
                                   ) {
                                     vErrors =
                                       vErrors === null
-                                        ? validate667.errors
-                                        : vErrors.concat(validate667.errors);
+                                        ? validate669.errors
+                                        : vErrors.concat(validate669.errors);
                                     errors = vErrors.length;
                                   }
                                   var _valid1 = _errs28 === errors;
@@ -125035,7 +125577,7 @@ function validate662(
                                       vErrors.push(err5);
                                     }
                                     errors++;
-                                    validate662.errors = vErrors;
+                                    validate664.errors = vErrors;
                                     return false;
                                   } else {
                                     errors = _errs27;
@@ -125110,7 +125652,7 @@ function validate662(
                                         vErrors.push(err8);
                                       }
                                       errors++;
-                                      validate662.errors = vErrors;
+                                      validate664.errors = vErrors;
                                       return false;
                                     } else {
                                       errors = _errs32;
@@ -125130,7 +125672,7 @@ function validate662(
                                     if (data.slug !== undefined) {
                                       const _errs37 = errors;
                                       if (typeof data.slug !== "string") {
-                                        validate662.errors = [
+                                        validate664.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/slug",
@@ -125154,7 +125696,7 @@ function validate662(
                                           if (errors === _errs39) {
                                             if (typeof data14 === "string") {
                                               if (!formats0.test(data14)) {
-                                                validate662.errors = [
+                                                validate664.errors = [
                                                   {
                                                     instancePath:
                                                       instancePath +
@@ -125168,7 +125710,7 @@ function validate662(
                                                 return false;
                                               }
                                             } else {
-                                              validate662.errors = [
+                                              validate664.errors = [
                                                 {
                                                   instancePath:
                                                     instancePath + "/tenant_id",
@@ -125196,7 +125738,7 @@ function validate662(
                                             !isNaN(data15) &&
                                             isFinite(data15)
                                           )) {
-                                            validate662.errors = [
+                                            validate664.errors = [
                                               {
                                                 instancePath:
                                                   instancePath + "/version",
@@ -125230,7 +125772,7 @@ function validate662(
         }
       }
     } else {
-      validate662.errors = [
+      validate664.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -125241,16 +125783,16 @@ function validate662(
       return false;
     }
   }
-  validate662.errors = vErrors;
+  validate664.errors = vErrors;
   return errors === 0;
 }
-validate662.evaluated = {
+validate664.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate661(
+function validate663(
   data,
   {
     instancePath = "",
@@ -125262,7 +125804,7 @@ function validate661(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate661.evaluated;
+  const evaluated0 = validate663.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -125276,7 +125818,7 @@ function validate661(
         (data.items === undefined && (missing0 = "items")) ||
         (data.next_cursor === undefined && (missing0 = "next_cursor"))
       ) {
-        validate661.errors = [
+        validate663.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -125289,7 +125831,7 @@ function validate661(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "items" || key0 === "next_cursor")) {
-            validate661.errors = [
+            validate663.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -125312,7 +125854,7 @@ function validate661(
                 for (let i0 = 0; i0 < len0; i0++) {
                   const _errs4 = errors;
                   if (
-                    !validate662(data0[i0], {
+                    !validate664(data0[i0], {
                       instancePath: instancePath + "/items/" + i0,
                       parentData: data0,
                       parentDataProperty: i0,
@@ -125322,8 +125864,8 @@ function validate661(
                   ) {
                     vErrors =
                       vErrors === null
-                        ? validate662.errors
-                        : vErrors.concat(validate662.errors);
+                        ? validate664.errors
+                        : vErrors.concat(validate664.errors);
                     errors = vErrors.length;
                   }
                   var valid1 = _errs4 === errors;
@@ -125332,7 +125874,7 @@ function validate661(
                   }
                 }
               } else {
-                validate661.errors = [
+                validate663.errors = [
                   {
                     instancePath: instancePath + "/items",
                     schemaPath: "#/properties/items/type",
@@ -125419,7 +125961,7 @@ function validate661(
                   vErrors.push(err3);
                 }
                 errors++;
-                validate661.errors = vErrors;
+                validate663.errors = vErrors;
                 return false;
               } else {
                 errors = _errs6;
@@ -125439,7 +125981,7 @@ function validate661(
         }
       }
     } else {
-      validate661.errors = [
+      validate663.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -125450,16 +125992,16 @@ function validate661(
       return false;
     }
   }
-  validate661.errors = vErrors;
+  validate663.errors = vErrors;
   return errors === 0;
 }
-validate661.evaluated = {
+validate663.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate660(
+function validate662(
   data,
   {
     instancePath = "",
@@ -125472,7 +126014,7 @@ function validate660(
   /*# sourceURL="urn:mediguard:response:sensors_api_v1_sensors_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate660.evaluated;
+  const evaluated0 = validate662.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -125480,7 +126022,7 @@ function validate660(
     evaluated0.items = undefined;
   }
   if (
-    !validate661(data, {
+    !validate663(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -125490,28 +126032,28 @@ function validate660(
   ) {
     vErrors =
       vErrors === null
-        ? validate661.errors
-        : vErrors.concat(validate661.errors);
+        ? validate663.errors
+        : vErrors.concat(validate663.errors);
     errors = vErrors.length;
   }
-  validate660.errors = vErrors;
+  validate662.errors = vErrors;
   return errors === 0;
 }
-validate660.evaluated = {
+validate662.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_create_sensor_api_v1_sensors_post = validate673;
-const schema383 = {
+exports.request_create_sensor_api_v1_sensors_post = validate675;
+const schema384 = {
   $id: "urn:mediguard:request:create_sensor_api_v1_sensors_post",
   type: "object",
   additionalProperties: false,
   properties: { body: { $ref: "urn:mediguard:api#/$defs/SensorCreate" } },
   required: ["body"],
 };
-const schema384 = {
+const schema385 = {
   additionalProperties: false,
   properties: {
     capture_mode: {
@@ -125544,7 +126086,7 @@ const schema384 = {
   type: "object",
 };
 
-function validate674(
+function validate676(
   data,
   {
     instancePath = "",
@@ -125556,7 +126098,7 @@ function validate674(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate674.evaluated;
+  const evaluated0 = validate676.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -125572,7 +126114,7 @@ function validate674(
         (data.capture_segment_id === undefined &&
           (missing0 = "capture_segment_id"))
       ) {
-        validate674.errors = [
+        validate676.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -125591,7 +126133,7 @@ function validate674(
             key0 === "sensor_interface" ||
             key0 === "slug"
           )) {
-            validate674.errors = [
+            validate676.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -125607,7 +126149,7 @@ function validate674(
           if (data.capture_mode !== undefined) {
             const _errs2 = errors;
             if (
-              !validate663(data.capture_mode, {
+              !validate665(data.capture_mode, {
                 instancePath: instancePath + "/capture_mode",
                 parentData: data,
                 parentDataProperty: "capture_mode",
@@ -125617,8 +126159,8 @@ function validate674(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate663.errors
-                  : vErrors.concat(validate663.errors);
+                  ? validate665.errors
+                  : vErrors.concat(validate665.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -125633,7 +126175,7 @@ function validate674(
                 if (errors === _errs3) {
                   if (typeof data1 === "string") {
                     if (!formats0.test(data1)) {
-                      validate674.errors = [
+                      validate676.errors = [
                         {
                           instancePath: instancePath + "/capture_segment_id",
                           schemaPath: "#/properties/capture_segment_id/format",
@@ -125644,7 +126186,7 @@ function validate674(
                       return false;
                     }
                   } else {
-                    validate674.errors = [
+                    validate676.errors = [
                       {
                         instancePath: instancePath + "/capture_segment_id",
                         schemaPath: "#/properties/capture_segment_id/type",
@@ -125667,7 +126209,7 @@ function validate674(
                 if (errors === _errs5) {
                   if (typeof data2 === "string") {
                     if (func2(data2) > 100) {
-                      validate674.errors = [
+                      validate676.errors = [
                         {
                           instancePath: instancePath + "/name",
                           schemaPath: "#/properties/name/maxLength",
@@ -125678,7 +126220,7 @@ function validate674(
                       return false;
                     } else {
                       if (func2(data2) < 1) {
-                        validate674.errors = [
+                        validate676.errors = [
                           {
                             instancePath: instancePath + "/name",
                             schemaPath: "#/properties/name/minLength",
@@ -125690,7 +126232,7 @@ function validate674(
                       }
                     }
                   } else {
-                    validate674.errors = [
+                    validate676.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/type",
@@ -125793,7 +126335,7 @@ function validate674(
                       vErrors.push(err4);
                     }
                     errors++;
-                    validate674.errors = vErrors;
+                    validate676.errors = vErrors;
                     return false;
                   } else {
                     errors = _errs8;
@@ -125816,7 +126358,7 @@ function validate674(
                     if (errors === _errs13) {
                       if (typeof data4 === "string") {
                         if (func2(data4) > 63) {
-                          validate674.errors = [
+                          validate676.errors = [
                             {
                               instancePath: instancePath + "/slug",
                               schemaPath: "#/properties/slug/maxLength",
@@ -125827,7 +126369,7 @@ function validate674(
                           return false;
                         } else {
                           if (func2(data4) < 2) {
-                            validate674.errors = [
+                            validate676.errors = [
                               {
                                 instancePath: instancePath + "/slug",
                                 schemaPath: "#/properties/slug/minLength",
@@ -125838,7 +126380,7 @@ function validate674(
                             return false;
                           } else {
                             if (!pattern42.test(data4)) {
-                              validate674.errors = [
+                              validate676.errors = [
                                 {
                                   instancePath: instancePath + "/slug",
                                   schemaPath: "#/properties/slug/pattern",
@@ -125851,7 +126393,7 @@ function validate674(
                           }
                         }
                       } else {
-                        validate674.errors = [
+                        validate676.errors = [
                           {
                             instancePath: instancePath + "/slug",
                             schemaPath: "#/properties/slug/type",
@@ -125873,7 +126415,7 @@ function validate674(
         }
       }
     } else {
-      validate674.errors = [
+      validate676.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -125884,16 +126426,16 @@ function validate674(
       return false;
     }
   }
-  validate674.errors = vErrors;
+  validate676.errors = vErrors;
   return errors === 0;
 }
-validate674.evaluated = {
+validate676.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate673(
+function validate675(
   data,
   {
     instancePath = "",
@@ -125906,7 +126448,7 @@ function validate673(
   /*# sourceURL="urn:mediguard:request:create_sensor_api_v1_sensors_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate673.evaluated;
+  const evaluated0 = validate675.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -125917,7 +126459,7 @@ function validate673(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate673.errors = [
+        validate675.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -125930,7 +126472,7 @@ function validate673(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate673.errors = [
+            validate675.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -125945,7 +126487,7 @@ function validate673(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate674(data.body, {
+              !validate676(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -125955,15 +126497,15 @@ function validate673(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate674.errors
-                  : vErrors.concat(validate674.errors);
+                  ? validate676.errors
+                  : vErrors.concat(validate676.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate673.errors = [
+      validate675.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -125974,21 +126516,21 @@ function validate673(
       return false;
     }
   }
-  validate673.errors = vErrors;
+  validate675.errors = vErrors;
   return errors === 0;
 }
-validate673.evaluated = {
+validate675.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_create_sensor_api_v1_sensors_post = validate677;
-const schema385 = {
+exports.response_create_sensor_api_v1_sensors_post = validate679;
+const schema386 = {
   $id: "urn:mediguard:response:create_sensor_api_v1_sensors_post",
   $ref: "urn:mediguard:api#/$defs/IssuedCredentialView",
 };
-const schema386 = {
+const schema387 = {
   properties: {
     sensor: { $ref: "urn:mediguard:api#/$defs/SensorView" },
     token: { title: "Token", type: "string", writeOnly: false },
@@ -125999,7 +126541,7 @@ const schema386 = {
   additionalProperties: false,
 };
 
-function validate678(
+function validate680(
   data,
   {
     instancePath = "",
@@ -126011,7 +126553,7 @@ function validate678(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate678.evaluated;
+  const evaluated0 = validate680.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -126025,7 +126567,7 @@ function validate678(
         (data.sensor === undefined && (missing0 = "sensor")) ||
         (data.token === undefined && (missing0 = "token"))
       ) {
-        validate678.errors = [
+        validate680.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -126038,7 +126580,7 @@ function validate678(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "sensor" || key0 === "token")) {
-            validate678.errors = [
+            validate680.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -126054,7 +126596,7 @@ function validate678(
           if (data.sensor !== undefined) {
             const _errs2 = errors;
             if (
-              !validate662(data.sensor, {
+              !validate664(data.sensor, {
                 instancePath: instancePath + "/sensor",
                 parentData: data,
                 parentDataProperty: "sensor",
@@ -126064,8 +126606,8 @@ function validate678(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate662.errors
-                  : vErrors.concat(validate662.errors);
+                  ? validate664.errors
+                  : vErrors.concat(validate664.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -126076,7 +126618,7 @@ function validate678(
             if (data.token !== undefined) {
               const _errs3 = errors;
               if (typeof data.token !== "string") {
-                validate678.errors = [
+                validate680.errors = [
                   {
                     instancePath: instancePath + "/token",
                     schemaPath: "#/properties/token/type",
@@ -126094,7 +126636,7 @@ function validate678(
         }
       }
     } else {
-      validate678.errors = [
+      validate680.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -126105,16 +126647,16 @@ function validate678(
       return false;
     }
   }
-  validate678.errors = vErrors;
+  validate680.errors = vErrors;
   return errors === 0;
 }
-validate678.evaluated = {
+validate680.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate677(
+function validate679(
   data,
   {
     instancePath = "",
@@ -126127,7 +126669,7 @@ function validate677(
   /*# sourceURL="urn:mediguard:response:create_sensor_api_v1_sensors_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate677.evaluated;
+  const evaluated0 = validate679.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -126135,7 +126677,7 @@ function validate677(
     evaluated0.items = undefined;
   }
   if (
-    !validate678(data, {
+    !validate680(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -126145,21 +126687,21 @@ function validate677(
   ) {
     vErrors =
       vErrors === null
-        ? validate678.errors
-        : vErrors.concat(validate678.errors);
+        ? validate680.errors
+        : vErrors.concat(validate680.errors);
     errors = vErrors.length;
   }
-  validate677.errors = vErrors;
+  validate679.errors = vErrors;
   return errors === 0;
 }
-validate677.evaluated = {
+validate679.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_sensor_detail_api_v1_sensors__sensor_id__get = validate681;
-const schema387 = {
+exports.request_sensor_detail_api_v1_sensors__sensor_id__get = validate683;
+const schema388 = {
   $id: "urn:mediguard:request:sensor_detail_api_v1_sensors__sensor_id__get",
   type: "object",
   additionalProperties: false,
@@ -126176,7 +126718,7 @@ const schema387 = {
   required: ["path"],
 };
 
-function validate681(
+function validate683(
   data,
   {
     instancePath = "",
@@ -126189,7 +126731,7 @@ function validate681(
   /*# sourceURL="urn:mediguard:request:sensor_detail_api_v1_sensors__sensor_id__get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate681.evaluated;
+  const evaluated0 = validate683.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -126200,7 +126742,7 @@ function validate681(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.path === undefined && (missing0 = "path")) {
-        validate681.errors = [
+        validate683.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -126213,7 +126755,7 @@ function validate681(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path")) {
-            validate681.errors = [
+            validate683.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -126233,7 +126775,7 @@ function validate681(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.sensor_id === undefined && (missing1 = "sensor_id")) {
-                  validate681.errors = [
+                  validate683.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -126246,7 +126788,7 @@ function validate681(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "sensor_id")) {
-                      validate681.errors = [
+                      validate683.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -126266,7 +126808,7 @@ function validate681(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate681.errors = [
+                              validate683.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/path/sensor_id",
@@ -126279,7 +126821,7 @@ function validate681(
                               return false;
                             }
                           } else {
-                            validate681.errors = [
+                            validate683.errors = [
                               {
                                 instancePath: instancePath + "/path/sensor_id",
                                 schemaPath:
@@ -126296,7 +126838,7 @@ function validate681(
                   }
                 }
               } else {
-                validate681.errors = [
+                validate683.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -126305,717 +126847,6 @@ function validate681(
                   },
                 ];
                 return false;
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate681.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate681.errors = vErrors;
-  return errors === 0;
-}
-validate681.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.response_sensor_detail_api_v1_sensors__sensor_id__get = validate682;
-const schema388 = {
-  $id: "urn:mediguard:response:sensor_detail_api_v1_sensors__sensor_id__get",
-  $ref: "urn:mediguard:api#/$defs/SensorView",
-};
-
-function validate683(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  let vErrors = null;
-  let errors = 0;
-  const evaluated0 = validate683.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        (data.id === undefined && (missing0 = "id")) ||
-        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
-        (data.slug === undefined && (missing0 = "slug")) ||
-        (data.name === undefined && (missing0 = "name")) ||
-        (data.capture_segment_id === undefined &&
-          (missing0 = "capture_segment_id")) ||
-        (data.capture_scope === undefined && (missing0 = "capture_scope")) ||
-        (data.capture_mode === undefined && (missing0 = "capture_mode")) ||
-        (data.sensor_interface === undefined &&
-          (missing0 = "sensor_interface")) ||
-        (data.version === undefined && (missing0 = "version")) ||
-        (data.created_at === undefined && (missing0 = "created_at")) ||
-        (data.last_seen_at === undefined && (missing0 = "last_seen_at")) ||
-        (data.heartbeat_sequence === undefined &&
-          (missing0 = "heartbeat_sequence")) ||
-        (data.credential_status === undefined &&
-          (missing0 = "credential_status")) ||
-        (data.health === undefined && (missing0 = "health")) ||
-        (data.reported_diagnostics === undefined &&
-          (missing0 = "reported_diagnostics"))
-      ) {
-        validate683.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!func1.call(schema378.properties, key0)) {
-            validate683.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.capture_mode !== undefined) {
-            const _errs2 = errors;
-            if (
-              !validate663(data.capture_mode, {
-                instancePath: instancePath + "/capture_mode",
-                parentData: data,
-                parentDataProperty: "capture_mode",
-                rootData,
-                dynamicAnchors,
-              })
-            ) {
-              vErrors =
-                vErrors === null
-                  ? validate663.errors
-                  : vErrors.concat(validate663.errors);
-              errors = vErrors.length;
-            }
-            var valid0 = _errs2 === errors;
-          } else {
-            var valid0 = true;
-          }
-          if (valid0) {
-            if (data.capture_scope !== undefined) {
-              const _errs3 = errors;
-              if (typeof data.capture_scope !== "string") {
-                validate683.errors = [
-                  {
-                    instancePath: instancePath + "/capture_scope",
-                    schemaPath: "#/properties/capture_scope/type",
-                    keyword: "type",
-                    params: { type: "string" },
-                  },
-                ];
-                return false;
-              }
-              var valid0 = _errs3 === errors;
-            } else {
-              var valid0 = true;
-            }
-            if (valid0) {
-              if (data.capture_segment_id !== undefined) {
-                let data2 = data.capture_segment_id;
-                const _errs5 = errors;
-                if (errors === _errs5) {
-                  if (errors === _errs5) {
-                    if (typeof data2 === "string") {
-                      if (!formats0.test(data2)) {
-                        validate683.errors = [
-                          {
-                            instancePath: instancePath + "/capture_segment_id",
-                            schemaPath:
-                              "#/properties/capture_segment_id/format",
-                            keyword: "format",
-                            params: { format: "uuid" },
-                          },
-                        ];
-                        return false;
-                      }
-                    } else {
-                      validate683.errors = [
-                        {
-                          instancePath: instancePath + "/capture_segment_id",
-                          schemaPath: "#/properties/capture_segment_id/type",
-                          keyword: "type",
-                          params: { type: "string" },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                }
-                var valid0 = _errs5 === errors;
-              } else {
-                var valid0 = true;
-              }
-              if (valid0) {
-                if (data.coverage_note !== undefined) {
-                  const _errs7 = errors;
-                  if (typeof data.coverage_note !== "string") {
-                    validate683.errors = [
-                      {
-                        instancePath: instancePath + "/coverage_note",
-                        schemaPath: "#/properties/coverage_note/type",
-                        keyword: "type",
-                        params: { type: "string" },
-                      },
-                    ];
-                    return false;
-                  }
-                  var valid0 = _errs7 === errors;
-                } else {
-                  var valid0 = true;
-                }
-                if (valid0) {
-                  if (data.created_at !== undefined) {
-                    let data4 = data.created_at;
-                    const _errs9 = errors;
-                    if (errors === _errs9) {
-                      if (errors === _errs9) {
-                        if (typeof data4 === "string") {
-                          if (!formats4.validate(data4)) {
-                            validate683.errors = [
-                              {
-                                instancePath: instancePath + "/created_at",
-                                schemaPath: "#/properties/created_at/format",
-                                keyword: "format",
-                                params: { format: "date-time" },
-                              },
-                            ];
-                            return false;
-                          }
-                        } else {
-                          validate683.errors = [
-                            {
-                              instancePath: instancePath + "/created_at",
-                              schemaPath: "#/properties/created_at/type",
-                              keyword: "type",
-                              params: { type: "string" },
-                            },
-                          ];
-                          return false;
-                        }
-                      }
-                    }
-                    var valid0 = _errs9 === errors;
-                  } else {
-                    var valid0 = true;
-                  }
-                  if (valid0) {
-                    if (data.credential_status !== undefined) {
-                      let data5 = data.credential_status;
-                      const _errs11 = errors;
-                      if (typeof data5 !== "string") {
-                        validate683.errors = [
-                          {
-                            instancePath: instancePath + "/credential_status",
-                            schemaPath: "#/properties/credential_status/type",
-                            keyword: "type",
-                            params: { type: "string" },
-                          },
-                        ];
-                        return false;
-                      }
-                      if (!(
-                        data5 === "active" ||
-                        data5 === "revoked" ||
-                        data5 === "key_unavailable" ||
-                        data5 === "rotation_required"
-                      )) {
-                        validate683.errors = [
-                          {
-                            instancePath: instancePath + "/credential_status",
-                            schemaPath: "#/properties/credential_status/enum",
-                            keyword: "enum",
-                            params: {
-                              allowedValues:
-                                schema378.properties.credential_status.enum,
-                            },
-                          },
-                        ];
-                        return false;
-                      }
-                      var valid0 = _errs11 === errors;
-                    } else {
-                      var valid0 = true;
-                    }
-                    if (valid0) {
-                      if (data.health !== undefined) {
-                        const _errs13 = errors;
-                        if (
-                          !validate665(data.health, {
-                            instancePath: instancePath + "/health",
-                            parentData: data,
-                            parentDataProperty: "health",
-                            rootData,
-                            dynamicAnchors,
-                          })
-                        ) {
-                          vErrors =
-                            vErrors === null
-                              ? validate665.errors
-                              : vErrors.concat(validate665.errors);
-                          errors = vErrors.length;
-                        }
-                        var valid0 = _errs13 === errors;
-                      } else {
-                        var valid0 = true;
-                      }
-                      if (valid0) {
-                        if (data.heartbeat_sequence !== undefined) {
-                          let data7 = data.heartbeat_sequence;
-                          const _errs14 = errors;
-                          if (!(
-                            typeof data7 == "number" &&
-                            !(data7 % 1) &&
-                            !isNaN(data7) &&
-                            isFinite(data7)
-                          )) {
-                            validate683.errors = [
-                              {
-                                instancePath:
-                                  instancePath + "/heartbeat_sequence",
-                                schemaPath:
-                                  "#/properties/heartbeat_sequence/type",
-                                keyword: "type",
-                                params: { type: "integer" },
-                              },
-                            ];
-                            return false;
-                          }
-                          var valid0 = _errs14 === errors;
-                        } else {
-                          var valid0 = true;
-                        }
-                        if (valid0) {
-                          if (data.id !== undefined) {
-                            let data8 = data.id;
-                            const _errs16 = errors;
-                            if (errors === _errs16) {
-                              if (errors === _errs16) {
-                                if (typeof data8 === "string") {
-                                  if (!formats0.test(data8)) {
-                                    validate683.errors = [
-                                      {
-                                        instancePath: instancePath + "/id",
-                                        schemaPath: "#/properties/id/format",
-                                        keyword: "format",
-                                        params: { format: "uuid" },
-                                      },
-                                    ];
-                                    return false;
-                                  }
-                                } else {
-                                  validate683.errors = [
-                                    {
-                                      instancePath: instancePath + "/id",
-                                      schemaPath: "#/properties/id/type",
-                                      keyword: "type",
-                                      params: { type: "string" },
-                                    },
-                                  ];
-                                  return false;
-                                }
-                              }
-                            }
-                            var valid0 = _errs16 === errors;
-                          } else {
-                            var valid0 = true;
-                          }
-                          if (valid0) {
-                            if (data.last_seen_at !== undefined) {
-                              let data9 = data.last_seen_at;
-                              const _errs18 = errors;
-                              const _errs19 = errors;
-                              let valid1 = false;
-                              const _errs20 = errors;
-                              if (errors === _errs20) {
-                                if (errors === _errs20) {
-                                  if (typeof data9 === "string") {
-                                    if (!formats4.validate(data9)) {
-                                      const err0 = {
-                                        instancePath:
-                                          instancePath + "/last_seen_at",
-                                        schemaPath:
-                                          "#/properties/last_seen_at/anyOf/0/format",
-                                        keyword: "format",
-                                        params: { format: "date-time" },
-                                      };
-                                      if (vErrors === null) {
-                                        vErrors = [err0];
-                                      } else {
-                                        vErrors.push(err0);
-                                      }
-                                      errors++;
-                                    }
-                                  } else {
-                                    const err1 = {
-                                      instancePath:
-                                        instancePath + "/last_seen_at",
-                                      schemaPath:
-                                        "#/properties/last_seen_at/anyOf/0/type",
-                                      keyword: "type",
-                                      params: { type: "string" },
-                                    };
-                                    if (vErrors === null) {
-                                      vErrors = [err1];
-                                    } else {
-                                      vErrors.push(err1);
-                                    }
-                                    errors++;
-                                  }
-                                }
-                              }
-                              var _valid0 = _errs20 === errors;
-                              valid1 = valid1 || _valid0;
-                              const _errs22 = errors;
-                              if (data9 !== null) {
-                                const err2 = {
-                                  instancePath: instancePath + "/last_seen_at",
-                                  schemaPath:
-                                    "#/properties/last_seen_at/anyOf/1/type",
-                                  keyword: "type",
-                                  params: { type: "null" },
-                                };
-                                if (vErrors === null) {
-                                  vErrors = [err2];
-                                } else {
-                                  vErrors.push(err2);
-                                }
-                                errors++;
-                              }
-                              var _valid0 = _errs22 === errors;
-                              valid1 = valid1 || _valid0;
-                              if (!valid1) {
-                                const err3 = {
-                                  instancePath: instancePath + "/last_seen_at",
-                                  schemaPath: "#/properties/last_seen_at/anyOf",
-                                  keyword: "anyOf",
-                                  params: {},
-                                };
-                                if (vErrors === null) {
-                                  vErrors = [err3];
-                                } else {
-                                  vErrors.push(err3);
-                                }
-                                errors++;
-                                validate683.errors = vErrors;
-                                return false;
-                              } else {
-                                errors = _errs19;
-                                if (vErrors !== null) {
-                                  if (_errs19) {
-                                    vErrors.length = _errs19;
-                                  } else {
-                                    vErrors = null;
-                                  }
-                                }
-                              }
-                              var valid0 = _errs18 === errors;
-                            } else {
-                              var valid0 = true;
-                            }
-                            if (valid0) {
-                              if (data.name !== undefined) {
-                                const _errs24 = errors;
-                                if (typeof data.name !== "string") {
-                                  validate683.errors = [
-                                    {
-                                      instancePath: instancePath + "/name",
-                                      schemaPath: "#/properties/name/type",
-                                      keyword: "type",
-                                      params: { type: "string" },
-                                    },
-                                  ];
-                                  return false;
-                                }
-                                var valid0 = _errs24 === errors;
-                              } else {
-                                var valid0 = true;
-                              }
-                              if (valid0) {
-                                if (data.reported_diagnostics !== undefined) {
-                                  let data11 = data.reported_diagnostics;
-                                  const _errs26 = errors;
-                                  const _errs27 = errors;
-                                  let valid2 = false;
-                                  const _errs28 = errors;
-                                  if (
-                                    !validate667(data11, {
-                                      instancePath:
-                                        instancePath + "/reported_diagnostics",
-                                      parentData: data,
-                                      parentDataProperty:
-                                        "reported_diagnostics",
-                                      rootData,
-                                      dynamicAnchors,
-                                    })
-                                  ) {
-                                    vErrors =
-                                      vErrors === null
-                                        ? validate667.errors
-                                        : vErrors.concat(validate667.errors);
-                                    errors = vErrors.length;
-                                  }
-                                  var _valid1 = _errs28 === errors;
-                                  valid2 = valid2 || _valid1;
-                                  const _errs29 = errors;
-                                  if (data11 !== null) {
-                                    const err4 = {
-                                      instancePath:
-                                        instancePath + "/reported_diagnostics",
-                                      schemaPath:
-                                        "#/properties/reported_diagnostics/anyOf/1/type",
-                                      keyword: "type",
-                                      params: { type: "null" },
-                                    };
-                                    if (vErrors === null) {
-                                      vErrors = [err4];
-                                    } else {
-                                      vErrors.push(err4);
-                                    }
-                                    errors++;
-                                  }
-                                  var _valid1 = _errs29 === errors;
-                                  valid2 = valid2 || _valid1;
-                                  if (!valid2) {
-                                    const err5 = {
-                                      instancePath:
-                                        instancePath + "/reported_diagnostics",
-                                      schemaPath:
-                                        "#/properties/reported_diagnostics/anyOf",
-                                      keyword: "anyOf",
-                                      params: {},
-                                    };
-                                    if (vErrors === null) {
-                                      vErrors = [err5];
-                                    } else {
-                                      vErrors.push(err5);
-                                    }
-                                    errors++;
-                                    validate683.errors = vErrors;
-                                    return false;
-                                  } else {
-                                    errors = _errs27;
-                                    if (vErrors !== null) {
-                                      if (_errs27) {
-                                        vErrors.length = _errs27;
-                                      } else {
-                                        vErrors = null;
-                                      }
-                                    }
-                                  }
-                                  var valid0 = _errs26 === errors;
-                                } else {
-                                  var valid0 = true;
-                                }
-                                if (valid0) {
-                                  if (data.sensor_interface !== undefined) {
-                                    let data12 = data.sensor_interface;
-                                    const _errs31 = errors;
-                                    const _errs32 = errors;
-                                    let valid3 = false;
-                                    const _errs33 = errors;
-                                    if (typeof data12 !== "string") {
-                                      const err6 = {
-                                        instancePath:
-                                          instancePath + "/sensor_interface",
-                                        schemaPath:
-                                          "#/properties/sensor_interface/anyOf/0/type",
-                                        keyword: "type",
-                                        params: { type: "string" },
-                                      };
-                                      if (vErrors === null) {
-                                        vErrors = [err6];
-                                      } else {
-                                        vErrors.push(err6);
-                                      }
-                                      errors++;
-                                    }
-                                    var _valid2 = _errs33 === errors;
-                                    valid3 = valid3 || _valid2;
-                                    const _errs35 = errors;
-                                    if (data12 !== null) {
-                                      const err7 = {
-                                        instancePath:
-                                          instancePath + "/sensor_interface",
-                                        schemaPath:
-                                          "#/properties/sensor_interface/anyOf/1/type",
-                                        keyword: "type",
-                                        params: { type: "null" },
-                                      };
-                                      if (vErrors === null) {
-                                        vErrors = [err7];
-                                      } else {
-                                        vErrors.push(err7);
-                                      }
-                                      errors++;
-                                    }
-                                    var _valid2 = _errs35 === errors;
-                                    valid3 = valid3 || _valid2;
-                                    if (!valid3) {
-                                      const err8 = {
-                                        instancePath:
-                                          instancePath + "/sensor_interface",
-                                        schemaPath:
-                                          "#/properties/sensor_interface/anyOf",
-                                        keyword: "anyOf",
-                                        params: {},
-                                      };
-                                      if (vErrors === null) {
-                                        vErrors = [err8];
-                                      } else {
-                                        vErrors.push(err8);
-                                      }
-                                      errors++;
-                                      validate683.errors = vErrors;
-                                      return false;
-                                    } else {
-                                      errors = _errs32;
-                                      if (vErrors !== null) {
-                                        if (_errs32) {
-                                          vErrors.length = _errs32;
-                                        } else {
-                                          vErrors = null;
-                                        }
-                                      }
-                                    }
-                                    var valid0 = _errs31 === errors;
-                                  } else {
-                                    var valid0 = true;
-                                  }
-                                  if (valid0) {
-                                    if (data.slug !== undefined) {
-                                      const _errs37 = errors;
-                                      if (typeof data.slug !== "string") {
-                                        validate683.errors = [
-                                          {
-                                            instancePath:
-                                              instancePath + "/slug",
-                                            schemaPath:
-                                              "#/properties/slug/type",
-                                            keyword: "type",
-                                            params: { type: "string" },
-                                          },
-                                        ];
-                                        return false;
-                                      }
-                                      var valid0 = _errs37 === errors;
-                                    } else {
-                                      var valid0 = true;
-                                    }
-                                    if (valid0) {
-                                      if (data.tenant_id !== undefined) {
-                                        let data14 = data.tenant_id;
-                                        const _errs39 = errors;
-                                        if (errors === _errs39) {
-                                          if (errors === _errs39) {
-                                            if (typeof data14 === "string") {
-                                              if (!formats0.test(data14)) {
-                                                validate683.errors = [
-                                                  {
-                                                    instancePath:
-                                                      instancePath +
-                                                      "/tenant_id",
-                                                    schemaPath:
-                                                      "#/properties/tenant_id/format",
-                                                    keyword: "format",
-                                                    params: { format: "uuid" },
-                                                  },
-                                                ];
-                                                return false;
-                                              }
-                                            } else {
-                                              validate683.errors = [
-                                                {
-                                                  instancePath:
-                                                    instancePath + "/tenant_id",
-                                                  schemaPath:
-                                                    "#/properties/tenant_id/type",
-                                                  keyword: "type",
-                                                  params: { type: "string" },
-                                                },
-                                              ];
-                                              return false;
-                                            }
-                                          }
-                                        }
-                                        var valid0 = _errs39 === errors;
-                                      } else {
-                                        var valid0 = true;
-                                      }
-                                      if (valid0) {
-                                        if (data.version !== undefined) {
-                                          let data15 = data.version;
-                                          const _errs41 = errors;
-                                          if (!(
-                                            typeof data15 == "number" &&
-                                            !(data15 % 1) &&
-                                            !isNaN(data15) &&
-                                            isFinite(data15)
-                                          )) {
-                                            validate683.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath + "/version",
-                                                schemaPath:
-                                                  "#/properties/version/type",
-                                                keyword: "type",
-                                                params: { type: "integer" },
-                                              },
-                                            ];
-                                            return false;
-                                          }
-                                          var valid0 = _errs41 === errors;
-                                        } else {
-                                          var valid0 = true;
-                                        }
-                                      }
-                                    }
-                                  }
-                                }
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
               }
             }
           }
@@ -127042,7 +126873,718 @@ validate683.evaluated = {
   dynamicItems: false,
 };
 
-function validate682(
+exports.response_sensor_detail_api_v1_sensors__sensor_id__get = validate684;
+const schema389 = {
+  $id: "urn:mediguard:response:sensor_detail_api_v1_sensors__sensor_id__get",
+  $ref: "urn:mediguard:api#/$defs/SensorView",
+};
+
+function validate685(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate685.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.id === undefined && (missing0 = "id")) ||
+        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
+        (data.slug === undefined && (missing0 = "slug")) ||
+        (data.name === undefined && (missing0 = "name")) ||
+        (data.capture_segment_id === undefined &&
+          (missing0 = "capture_segment_id")) ||
+        (data.capture_scope === undefined && (missing0 = "capture_scope")) ||
+        (data.capture_mode === undefined && (missing0 = "capture_mode")) ||
+        (data.sensor_interface === undefined &&
+          (missing0 = "sensor_interface")) ||
+        (data.version === undefined && (missing0 = "version")) ||
+        (data.created_at === undefined && (missing0 = "created_at")) ||
+        (data.last_seen_at === undefined && (missing0 = "last_seen_at")) ||
+        (data.heartbeat_sequence === undefined &&
+          (missing0 = "heartbeat_sequence")) ||
+        (data.credential_status === undefined &&
+          (missing0 = "credential_status")) ||
+        (data.health === undefined && (missing0 = "health")) ||
+        (data.reported_diagnostics === undefined &&
+          (missing0 = "reported_diagnostics"))
+      ) {
+        validate685.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!func1.call(schema379.properties, key0)) {
+            validate685.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.capture_mode !== undefined) {
+            const _errs2 = errors;
+            if (
+              !validate665(data.capture_mode, {
+                instancePath: instancePath + "/capture_mode",
+                parentData: data,
+                parentDataProperty: "capture_mode",
+                rootData,
+                dynamicAnchors,
+              })
+            ) {
+              vErrors =
+                vErrors === null
+                  ? validate665.errors
+                  : vErrors.concat(validate665.errors);
+              errors = vErrors.length;
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.capture_scope !== undefined) {
+              const _errs3 = errors;
+              if (typeof data.capture_scope !== "string") {
+                validate685.errors = [
+                  {
+                    instancePath: instancePath + "/capture_scope",
+                    schemaPath: "#/properties/capture_scope/type",
+                    keyword: "type",
+                    params: { type: "string" },
+                  },
+                ];
+                return false;
+              }
+              var valid0 = _errs3 === errors;
+            } else {
+              var valid0 = true;
+            }
+            if (valid0) {
+              if (data.capture_segment_id !== undefined) {
+                let data2 = data.capture_segment_id;
+                const _errs5 = errors;
+                if (errors === _errs5) {
+                  if (errors === _errs5) {
+                    if (typeof data2 === "string") {
+                      if (!formats0.test(data2)) {
+                        validate685.errors = [
+                          {
+                            instancePath: instancePath + "/capture_segment_id",
+                            schemaPath:
+                              "#/properties/capture_segment_id/format",
+                            keyword: "format",
+                            params: { format: "uuid" },
+                          },
+                        ];
+                        return false;
+                      }
+                    } else {
+                      validate685.errors = [
+                        {
+                          instancePath: instancePath + "/capture_segment_id",
+                          schemaPath: "#/properties/capture_segment_id/type",
+                          keyword: "type",
+                          params: { type: "string" },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                }
+                var valid0 = _errs5 === errors;
+              } else {
+                var valid0 = true;
+              }
+              if (valid0) {
+                if (data.coverage_note !== undefined) {
+                  const _errs7 = errors;
+                  if (typeof data.coverage_note !== "string") {
+                    validate685.errors = [
+                      {
+                        instancePath: instancePath + "/coverage_note",
+                        schemaPath: "#/properties/coverage_note/type",
+                        keyword: "type",
+                        params: { type: "string" },
+                      },
+                    ];
+                    return false;
+                  }
+                  var valid0 = _errs7 === errors;
+                } else {
+                  var valid0 = true;
+                }
+                if (valid0) {
+                  if (data.created_at !== undefined) {
+                    let data4 = data.created_at;
+                    const _errs9 = errors;
+                    if (errors === _errs9) {
+                      if (errors === _errs9) {
+                        if (typeof data4 === "string") {
+                          if (!formats4.validate(data4)) {
+                            validate685.errors = [
+                              {
+                                instancePath: instancePath + "/created_at",
+                                schemaPath: "#/properties/created_at/format",
+                                keyword: "format",
+                                params: { format: "date-time" },
+                              },
+                            ];
+                            return false;
+                          }
+                        } else {
+                          validate685.errors = [
+                            {
+                              instancePath: instancePath + "/created_at",
+                              schemaPath: "#/properties/created_at/type",
+                              keyword: "type",
+                              params: { type: "string" },
+                            },
+                          ];
+                          return false;
+                        }
+                      }
+                    }
+                    var valid0 = _errs9 === errors;
+                  } else {
+                    var valid0 = true;
+                  }
+                  if (valid0) {
+                    if (data.credential_status !== undefined) {
+                      let data5 = data.credential_status;
+                      const _errs11 = errors;
+                      if (typeof data5 !== "string") {
+                        validate685.errors = [
+                          {
+                            instancePath: instancePath + "/credential_status",
+                            schemaPath: "#/properties/credential_status/type",
+                            keyword: "type",
+                            params: { type: "string" },
+                          },
+                        ];
+                        return false;
+                      }
+                      if (!(
+                        data5 === "active" ||
+                        data5 === "revoked" ||
+                        data5 === "key_unavailable" ||
+                        data5 === "rotation_required"
+                      )) {
+                        validate685.errors = [
+                          {
+                            instancePath: instancePath + "/credential_status",
+                            schemaPath: "#/properties/credential_status/enum",
+                            keyword: "enum",
+                            params: {
+                              allowedValues:
+                                schema379.properties.credential_status.enum,
+                            },
+                          },
+                        ];
+                        return false;
+                      }
+                      var valid0 = _errs11 === errors;
+                    } else {
+                      var valid0 = true;
+                    }
+                    if (valid0) {
+                      if (data.health !== undefined) {
+                        const _errs13 = errors;
+                        if (
+                          !validate667(data.health, {
+                            instancePath: instancePath + "/health",
+                            parentData: data,
+                            parentDataProperty: "health",
+                            rootData,
+                            dynamicAnchors,
+                          })
+                        ) {
+                          vErrors =
+                            vErrors === null
+                              ? validate667.errors
+                              : vErrors.concat(validate667.errors);
+                          errors = vErrors.length;
+                        }
+                        var valid0 = _errs13 === errors;
+                      } else {
+                        var valid0 = true;
+                      }
+                      if (valid0) {
+                        if (data.heartbeat_sequence !== undefined) {
+                          let data7 = data.heartbeat_sequence;
+                          const _errs14 = errors;
+                          if (!(
+                            typeof data7 == "number" &&
+                            !(data7 % 1) &&
+                            !isNaN(data7) &&
+                            isFinite(data7)
+                          )) {
+                            validate685.errors = [
+                              {
+                                instancePath:
+                                  instancePath + "/heartbeat_sequence",
+                                schemaPath:
+                                  "#/properties/heartbeat_sequence/type",
+                                keyword: "type",
+                                params: { type: "integer" },
+                              },
+                            ];
+                            return false;
+                          }
+                          var valid0 = _errs14 === errors;
+                        } else {
+                          var valid0 = true;
+                        }
+                        if (valid0) {
+                          if (data.id !== undefined) {
+                            let data8 = data.id;
+                            const _errs16 = errors;
+                            if (errors === _errs16) {
+                              if (errors === _errs16) {
+                                if (typeof data8 === "string") {
+                                  if (!formats0.test(data8)) {
+                                    validate685.errors = [
+                                      {
+                                        instancePath: instancePath + "/id",
+                                        schemaPath: "#/properties/id/format",
+                                        keyword: "format",
+                                        params: { format: "uuid" },
+                                      },
+                                    ];
+                                    return false;
+                                  }
+                                } else {
+                                  validate685.errors = [
+                                    {
+                                      instancePath: instancePath + "/id",
+                                      schemaPath: "#/properties/id/type",
+                                      keyword: "type",
+                                      params: { type: "string" },
+                                    },
+                                  ];
+                                  return false;
+                                }
+                              }
+                            }
+                            var valid0 = _errs16 === errors;
+                          } else {
+                            var valid0 = true;
+                          }
+                          if (valid0) {
+                            if (data.last_seen_at !== undefined) {
+                              let data9 = data.last_seen_at;
+                              const _errs18 = errors;
+                              const _errs19 = errors;
+                              let valid1 = false;
+                              const _errs20 = errors;
+                              if (errors === _errs20) {
+                                if (errors === _errs20) {
+                                  if (typeof data9 === "string") {
+                                    if (!formats4.validate(data9)) {
+                                      const err0 = {
+                                        instancePath:
+                                          instancePath + "/last_seen_at",
+                                        schemaPath:
+                                          "#/properties/last_seen_at/anyOf/0/format",
+                                        keyword: "format",
+                                        params: { format: "date-time" },
+                                      };
+                                      if (vErrors === null) {
+                                        vErrors = [err0];
+                                      } else {
+                                        vErrors.push(err0);
+                                      }
+                                      errors++;
+                                    }
+                                  } else {
+                                    const err1 = {
+                                      instancePath:
+                                        instancePath + "/last_seen_at",
+                                      schemaPath:
+                                        "#/properties/last_seen_at/anyOf/0/type",
+                                      keyword: "type",
+                                      params: { type: "string" },
+                                    };
+                                    if (vErrors === null) {
+                                      vErrors = [err1];
+                                    } else {
+                                      vErrors.push(err1);
+                                    }
+                                    errors++;
+                                  }
+                                }
+                              }
+                              var _valid0 = _errs20 === errors;
+                              valid1 = valid1 || _valid0;
+                              const _errs22 = errors;
+                              if (data9 !== null) {
+                                const err2 = {
+                                  instancePath: instancePath + "/last_seen_at",
+                                  schemaPath:
+                                    "#/properties/last_seen_at/anyOf/1/type",
+                                  keyword: "type",
+                                  params: { type: "null" },
+                                };
+                                if (vErrors === null) {
+                                  vErrors = [err2];
+                                } else {
+                                  vErrors.push(err2);
+                                }
+                                errors++;
+                              }
+                              var _valid0 = _errs22 === errors;
+                              valid1 = valid1 || _valid0;
+                              if (!valid1) {
+                                const err3 = {
+                                  instancePath: instancePath + "/last_seen_at",
+                                  schemaPath: "#/properties/last_seen_at/anyOf",
+                                  keyword: "anyOf",
+                                  params: {},
+                                };
+                                if (vErrors === null) {
+                                  vErrors = [err3];
+                                } else {
+                                  vErrors.push(err3);
+                                }
+                                errors++;
+                                validate685.errors = vErrors;
+                                return false;
+                              } else {
+                                errors = _errs19;
+                                if (vErrors !== null) {
+                                  if (_errs19) {
+                                    vErrors.length = _errs19;
+                                  } else {
+                                    vErrors = null;
+                                  }
+                                }
+                              }
+                              var valid0 = _errs18 === errors;
+                            } else {
+                              var valid0 = true;
+                            }
+                            if (valid0) {
+                              if (data.name !== undefined) {
+                                const _errs24 = errors;
+                                if (typeof data.name !== "string") {
+                                  validate685.errors = [
+                                    {
+                                      instancePath: instancePath + "/name",
+                                      schemaPath: "#/properties/name/type",
+                                      keyword: "type",
+                                      params: { type: "string" },
+                                    },
+                                  ];
+                                  return false;
+                                }
+                                var valid0 = _errs24 === errors;
+                              } else {
+                                var valid0 = true;
+                              }
+                              if (valid0) {
+                                if (data.reported_diagnostics !== undefined) {
+                                  let data11 = data.reported_diagnostics;
+                                  const _errs26 = errors;
+                                  const _errs27 = errors;
+                                  let valid2 = false;
+                                  const _errs28 = errors;
+                                  if (
+                                    !validate669(data11, {
+                                      instancePath:
+                                        instancePath + "/reported_diagnostics",
+                                      parentData: data,
+                                      parentDataProperty:
+                                        "reported_diagnostics",
+                                      rootData,
+                                      dynamicAnchors,
+                                    })
+                                  ) {
+                                    vErrors =
+                                      vErrors === null
+                                        ? validate669.errors
+                                        : vErrors.concat(validate669.errors);
+                                    errors = vErrors.length;
+                                  }
+                                  var _valid1 = _errs28 === errors;
+                                  valid2 = valid2 || _valid1;
+                                  const _errs29 = errors;
+                                  if (data11 !== null) {
+                                    const err4 = {
+                                      instancePath:
+                                        instancePath + "/reported_diagnostics",
+                                      schemaPath:
+                                        "#/properties/reported_diagnostics/anyOf/1/type",
+                                      keyword: "type",
+                                      params: { type: "null" },
+                                    };
+                                    if (vErrors === null) {
+                                      vErrors = [err4];
+                                    } else {
+                                      vErrors.push(err4);
+                                    }
+                                    errors++;
+                                  }
+                                  var _valid1 = _errs29 === errors;
+                                  valid2 = valid2 || _valid1;
+                                  if (!valid2) {
+                                    const err5 = {
+                                      instancePath:
+                                        instancePath + "/reported_diagnostics",
+                                      schemaPath:
+                                        "#/properties/reported_diagnostics/anyOf",
+                                      keyword: "anyOf",
+                                      params: {},
+                                    };
+                                    if (vErrors === null) {
+                                      vErrors = [err5];
+                                    } else {
+                                      vErrors.push(err5);
+                                    }
+                                    errors++;
+                                    validate685.errors = vErrors;
+                                    return false;
+                                  } else {
+                                    errors = _errs27;
+                                    if (vErrors !== null) {
+                                      if (_errs27) {
+                                        vErrors.length = _errs27;
+                                      } else {
+                                        vErrors = null;
+                                      }
+                                    }
+                                  }
+                                  var valid0 = _errs26 === errors;
+                                } else {
+                                  var valid0 = true;
+                                }
+                                if (valid0) {
+                                  if (data.sensor_interface !== undefined) {
+                                    let data12 = data.sensor_interface;
+                                    const _errs31 = errors;
+                                    const _errs32 = errors;
+                                    let valid3 = false;
+                                    const _errs33 = errors;
+                                    if (typeof data12 !== "string") {
+                                      const err6 = {
+                                        instancePath:
+                                          instancePath + "/sensor_interface",
+                                        schemaPath:
+                                          "#/properties/sensor_interface/anyOf/0/type",
+                                        keyword: "type",
+                                        params: { type: "string" },
+                                      };
+                                      if (vErrors === null) {
+                                        vErrors = [err6];
+                                      } else {
+                                        vErrors.push(err6);
+                                      }
+                                      errors++;
+                                    }
+                                    var _valid2 = _errs33 === errors;
+                                    valid3 = valid3 || _valid2;
+                                    const _errs35 = errors;
+                                    if (data12 !== null) {
+                                      const err7 = {
+                                        instancePath:
+                                          instancePath + "/sensor_interface",
+                                        schemaPath:
+                                          "#/properties/sensor_interface/anyOf/1/type",
+                                        keyword: "type",
+                                        params: { type: "null" },
+                                      };
+                                      if (vErrors === null) {
+                                        vErrors = [err7];
+                                      } else {
+                                        vErrors.push(err7);
+                                      }
+                                      errors++;
+                                    }
+                                    var _valid2 = _errs35 === errors;
+                                    valid3 = valid3 || _valid2;
+                                    if (!valid3) {
+                                      const err8 = {
+                                        instancePath:
+                                          instancePath + "/sensor_interface",
+                                        schemaPath:
+                                          "#/properties/sensor_interface/anyOf",
+                                        keyword: "anyOf",
+                                        params: {},
+                                      };
+                                      if (vErrors === null) {
+                                        vErrors = [err8];
+                                      } else {
+                                        vErrors.push(err8);
+                                      }
+                                      errors++;
+                                      validate685.errors = vErrors;
+                                      return false;
+                                    } else {
+                                      errors = _errs32;
+                                      if (vErrors !== null) {
+                                        if (_errs32) {
+                                          vErrors.length = _errs32;
+                                        } else {
+                                          vErrors = null;
+                                        }
+                                      }
+                                    }
+                                    var valid0 = _errs31 === errors;
+                                  } else {
+                                    var valid0 = true;
+                                  }
+                                  if (valid0) {
+                                    if (data.slug !== undefined) {
+                                      const _errs37 = errors;
+                                      if (typeof data.slug !== "string") {
+                                        validate685.errors = [
+                                          {
+                                            instancePath:
+                                              instancePath + "/slug",
+                                            schemaPath:
+                                              "#/properties/slug/type",
+                                            keyword: "type",
+                                            params: { type: "string" },
+                                          },
+                                        ];
+                                        return false;
+                                      }
+                                      var valid0 = _errs37 === errors;
+                                    } else {
+                                      var valid0 = true;
+                                    }
+                                    if (valid0) {
+                                      if (data.tenant_id !== undefined) {
+                                        let data14 = data.tenant_id;
+                                        const _errs39 = errors;
+                                        if (errors === _errs39) {
+                                          if (errors === _errs39) {
+                                            if (typeof data14 === "string") {
+                                              if (!formats0.test(data14)) {
+                                                validate685.errors = [
+                                                  {
+                                                    instancePath:
+                                                      instancePath +
+                                                      "/tenant_id",
+                                                    schemaPath:
+                                                      "#/properties/tenant_id/format",
+                                                    keyword: "format",
+                                                    params: { format: "uuid" },
+                                                  },
+                                                ];
+                                                return false;
+                                              }
+                                            } else {
+                                              validate685.errors = [
+                                                {
+                                                  instancePath:
+                                                    instancePath + "/tenant_id",
+                                                  schemaPath:
+                                                    "#/properties/tenant_id/type",
+                                                  keyword: "type",
+                                                  params: { type: "string" },
+                                                },
+                                              ];
+                                              return false;
+                                            }
+                                          }
+                                        }
+                                        var valid0 = _errs39 === errors;
+                                      } else {
+                                        var valid0 = true;
+                                      }
+                                      if (valid0) {
+                                        if (data.version !== undefined) {
+                                          let data15 = data.version;
+                                          const _errs41 = errors;
+                                          if (!(
+                                            typeof data15 == "number" &&
+                                            !(data15 % 1) &&
+                                            !isNaN(data15) &&
+                                            isFinite(data15)
+                                          )) {
+                                            validate685.errors = [
+                                              {
+                                                instancePath:
+                                                  instancePath + "/version",
+                                                schemaPath:
+                                                  "#/properties/version/type",
+                                                keyword: "type",
+                                                params: { type: "integer" },
+                                              },
+                                            ];
+                                            return false;
+                                          }
+                                          var valid0 = _errs41 === errors;
+                                        } else {
+                                          var valid0 = true;
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate685.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate685.errors = vErrors;
+  return errors === 0;
+}
+validate685.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+function validate684(
   data,
   {
     instancePath = "",
@@ -127055,7 +127597,7 @@ function validate682(
   /*# sourceURL="urn:mediguard:response:sensor_detail_api_v1_sensors__sensor_id__get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate682.evaluated;
+  const evaluated0 = validate684.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -127063,7 +127605,7 @@ function validate682(
     evaluated0.items = undefined;
   }
   if (
-    !validate683(data, {
+    !validate685(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -127073,21 +127615,21 @@ function validate682(
   ) {
     vErrors =
       vErrors === null
-        ? validate683.errors
-        : vErrors.concat(validate683.errors);
+        ? validate685.errors
+        : vErrors.concat(validate685.errors);
     errors = vErrors.length;
   }
-  validate682.errors = vErrors;
+  validate684.errors = vErrors;
   return errors === 0;
 }
-validate682.evaluated = {
+validate684.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_rename_sensor_api_v1_sensors__sensor_id__patch = validate688;
-const schema390 = {
+exports.request_rename_sensor_api_v1_sensors__sensor_id__patch = validate690;
+const schema391 = {
   $id: "urn:mediguard:request:rename_sensor_api_v1_sensors__sensor_id__patch",
   type: "object",
   additionalProperties: false,
@@ -127104,7 +127646,7 @@ const schema390 = {
   },
   required: ["path", "body"],
 };
-const schema391 = {
+const schema392 = {
   additionalProperties: false,
   properties: {
     name: { maxLength: 100, minLength: 1, title: "Name", type: "string" },
@@ -127120,7 +127662,7 @@ const schema391 = {
   type: "object",
 };
 
-function validate689(
+function validate691(
   data,
   {
     instancePath = "",
@@ -127132,7 +127674,7 @@ function validate689(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate689.evaluated;
+  const evaluated0 = validate691.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -127146,7 +127688,7 @@ function validate689(
         (data.version === undefined && (missing0 = "version")) ||
         (data.name === undefined && (missing0 = "name"))
       ) {
-        validate689.errors = [
+        validate691.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -127159,7 +127701,7 @@ function validate689(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "name" || key0 === "version")) {
-            validate689.errors = [
+            validate691.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -127178,7 +127720,7 @@ function validate689(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 100) {
-                  validate689.errors = [
+                  validate691.errors = [
                     {
                       instancePath: instancePath + "/name",
                       schemaPath: "#/properties/name/maxLength",
@@ -127189,7 +127731,7 @@ function validate689(
                   return false;
                 } else {
                   if (func2(data0) < 1) {
-                    validate689.errors = [
+                    validate691.errors = [
                       {
                         instancePath: instancePath + "/name",
                         schemaPath: "#/properties/name/minLength",
@@ -127201,7 +127743,7 @@ function validate689(
                   }
                 }
               } else {
-                validate689.errors = [
+                validate691.errors = [
                   {
                     instancePath: instancePath + "/name",
                     schemaPath: "#/properties/name/type",
@@ -127226,7 +127768,7 @@ function validate689(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate689.errors = [
+                validate691.errors = [
                   {
                     instancePath: instancePath + "/version",
                     schemaPath: "#/properties/version/type",
@@ -127239,7 +127781,7 @@ function validate689(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483646 || isNaN(data1)) {
-                    validate689.errors = [
+                    validate691.errors = [
                       {
                         instancePath: instancePath + "/version",
                         schemaPath: "#/properties/version/maximum",
@@ -127250,7 +127792,7 @@ function validate689(
                     return false;
                   } else {
                     if (data1 < 1 || isNaN(data1)) {
-                      validate689.errors = [
+                      validate691.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/minimum",
@@ -127271,7 +127813,7 @@ function validate689(
         }
       }
     } else {
-      validate689.errors = [
+      validate691.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -127282,16 +127824,16 @@ function validate689(
       return false;
     }
   }
-  validate689.errors = vErrors;
+  validate691.errors = vErrors;
   return errors === 0;
 }
-validate689.evaluated = {
+validate691.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate688(
+function validate690(
   data,
   {
     instancePath = "",
@@ -127304,7 +127846,7 @@ function validate688(
   /*# sourceURL="urn:mediguard:request:rename_sensor_api_v1_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate688.evaluated;
+  const evaluated0 = validate690.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -127318,7 +127860,7 @@ function validate688(
         (data.path === undefined && (missing0 = "path")) ||
         (data.body === undefined && (missing0 = "body"))
       ) {
-        validate688.errors = [
+        validate690.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -127331,7 +127873,7 @@ function validate688(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path" || key0 === "body")) {
-            validate688.errors = [
+            validate690.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -127351,7 +127893,7 @@ function validate688(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.sensor_id === undefined && (missing1 = "sensor_id")) {
-                  validate688.errors = [
+                  validate690.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -127364,7 +127906,7 @@ function validate688(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "sensor_id")) {
-                      validate688.errors = [
+                      validate690.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -127384,7 +127926,7 @@ function validate688(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate688.errors = [
+                              validate690.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/path/sensor_id",
@@ -127397,7 +127939,7 @@ function validate688(
                               return false;
                             }
                           } else {
-                            validate688.errors = [
+                            validate690.errors = [
                               {
                                 instancePath: instancePath + "/path/sensor_id",
                                 schemaPath:
@@ -127414,7 +127956,7 @@ function validate688(
                   }
                 }
               } else {
-                validate688.errors = [
+                validate690.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -127433,7 +127975,7 @@ function validate688(
             if (data.body !== undefined) {
               const _errs7 = errors;
               if (
-                !validate689(data.body, {
+                !validate691(data.body, {
                   instancePath: instancePath + "/body",
                   parentData: data,
                   parentDataProperty: "body",
@@ -127443,8 +127985,8 @@ function validate688(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate689.errors
-                    : vErrors.concat(validate689.errors);
+                    ? validate691.errors
+                    : vErrors.concat(validate691.errors);
                 errors = vErrors.length;
               }
               var valid0 = _errs7 === errors;
@@ -127455,7 +127997,7 @@ function validate688(
         }
       }
     } else {
-      validate688.errors = [
+      validate690.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -127466,22 +128008,22 @@ function validate688(
       return false;
     }
   }
-  validate688.errors = vErrors;
+  validate690.errors = vErrors;
   return errors === 0;
 }
-validate688.evaluated = {
+validate690.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_rename_sensor_api_v1_sensors__sensor_id__patch = validate691;
-const schema392 = {
+exports.response_rename_sensor_api_v1_sensors__sensor_id__patch = validate693;
+const schema393 = {
   $id: "urn:mediguard:response:rename_sensor_api_v1_sensors__sensor_id__patch",
   $ref: "urn:mediguard:api#/$defs/SensorView",
 };
 
-function validate692(
+function validate694(
   data,
   {
     instancePath = "",
@@ -127493,7 +128035,7 @@ function validate692(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate692.evaluated;
+  const evaluated0 = validate694.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -127525,7 +128067,7 @@ function validate692(
         (data.reported_diagnostics === undefined &&
           (missing0 = "reported_diagnostics"))
       ) {
-        validate692.errors = [
+        validate694.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -127537,8 +128079,8 @@ function validate692(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema378.properties, key0)) {
-            validate692.errors = [
+          if (!func1.call(schema379.properties, key0)) {
+            validate694.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -127554,7 +128096,7 @@ function validate692(
           if (data.capture_mode !== undefined) {
             const _errs2 = errors;
             if (
-              !validate663(data.capture_mode, {
+              !validate665(data.capture_mode, {
                 instancePath: instancePath + "/capture_mode",
                 parentData: data,
                 parentDataProperty: "capture_mode",
@@ -127564,8 +128106,8 @@ function validate692(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate663.errors
-                  : vErrors.concat(validate663.errors);
+                  ? validate665.errors
+                  : vErrors.concat(validate665.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -127576,7 +128118,7 @@ function validate692(
             if (data.capture_scope !== undefined) {
               const _errs3 = errors;
               if (typeof data.capture_scope !== "string") {
-                validate692.errors = [
+                validate694.errors = [
                   {
                     instancePath: instancePath + "/capture_scope",
                     schemaPath: "#/properties/capture_scope/type",
@@ -127598,7 +128140,7 @@ function validate692(
                   if (errors === _errs5) {
                     if (typeof data2 === "string") {
                       if (!formats0.test(data2)) {
-                        validate692.errors = [
+                        validate694.errors = [
                           {
                             instancePath: instancePath + "/capture_segment_id",
                             schemaPath:
@@ -127610,7 +128152,7 @@ function validate692(
                         return false;
                       }
                     } else {
-                      validate692.errors = [
+                      validate694.errors = [
                         {
                           instancePath: instancePath + "/capture_segment_id",
                           schemaPath: "#/properties/capture_segment_id/type",
@@ -127630,7 +128172,7 @@ function validate692(
                 if (data.coverage_note !== undefined) {
                   const _errs7 = errors;
                   if (typeof data.coverage_note !== "string") {
-                    validate692.errors = [
+                    validate694.errors = [
                       {
                         instancePath: instancePath + "/coverage_note",
                         schemaPath: "#/properties/coverage_note/type",
@@ -127652,7 +128194,7 @@ function validate692(
                       if (errors === _errs9) {
                         if (typeof data4 === "string") {
                           if (!formats4.validate(data4)) {
-                            validate692.errors = [
+                            validate694.errors = [
                               {
                                 instancePath: instancePath + "/created_at",
                                 schemaPath: "#/properties/created_at/format",
@@ -127663,7 +128205,7 @@ function validate692(
                             return false;
                           }
                         } else {
-                          validate692.errors = [
+                          validate694.errors = [
                             {
                               instancePath: instancePath + "/created_at",
                               schemaPath: "#/properties/created_at/type",
@@ -127684,7 +128226,7 @@ function validate692(
                       let data5 = data.credential_status;
                       const _errs11 = errors;
                       if (typeof data5 !== "string") {
-                        validate692.errors = [
+                        validate694.errors = [
                           {
                             instancePath: instancePath + "/credential_status",
                             schemaPath: "#/properties/credential_status/type",
@@ -127700,14 +128242,14 @@ function validate692(
                         data5 === "key_unavailable" ||
                         data5 === "rotation_required"
                       )) {
-                        validate692.errors = [
+                        validate694.errors = [
                           {
                             instancePath: instancePath + "/credential_status",
                             schemaPath: "#/properties/credential_status/enum",
                             keyword: "enum",
                             params: {
                               allowedValues:
-                                schema378.properties.credential_status.enum,
+                                schema379.properties.credential_status.enum,
                             },
                           },
                         ];
@@ -127721,7 +128263,7 @@ function validate692(
                       if (data.health !== undefined) {
                         const _errs13 = errors;
                         if (
-                          !validate665(data.health, {
+                          !validate667(data.health, {
                             instancePath: instancePath + "/health",
                             parentData: data,
                             parentDataProperty: "health",
@@ -127731,8 +128273,8 @@ function validate692(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate665.errors
-                              : vErrors.concat(validate665.errors);
+                              ? validate667.errors
+                              : vErrors.concat(validate667.errors);
                           errors = vErrors.length;
                         }
                         var valid0 = _errs13 === errors;
@@ -127749,7 +128291,7 @@ function validate692(
                             !isNaN(data7) &&
                             isFinite(data7)
                           )) {
-                            validate692.errors = [
+                            validate694.errors = [
                               {
                                 instancePath:
                                   instancePath + "/heartbeat_sequence",
@@ -127773,7 +128315,7 @@ function validate692(
                               if (errors === _errs16) {
                                 if (typeof data8 === "string") {
                                   if (!formats0.test(data8)) {
-                                    validate692.errors = [
+                                    validate694.errors = [
                                       {
                                         instancePath: instancePath + "/id",
                                         schemaPath: "#/properties/id/format",
@@ -127784,7 +128326,7 @@ function validate692(
                                     return false;
                                   }
                                 } else {
-                                  validate692.errors = [
+                                  validate694.errors = [
                                     {
                                       instancePath: instancePath + "/id",
                                       schemaPath: "#/properties/id/type",
@@ -127877,7 +128419,7 @@ function validate692(
                                   vErrors.push(err3);
                                 }
                                 errors++;
-                                validate692.errors = vErrors;
+                                validate694.errors = vErrors;
                                 return false;
                               } else {
                                 errors = _errs19;
@@ -127897,7 +128439,7 @@ function validate692(
                               if (data.name !== undefined) {
                                 const _errs24 = errors;
                                 if (typeof data.name !== "string") {
-                                  validate692.errors = [
+                                  validate694.errors = [
                                     {
                                       instancePath: instancePath + "/name",
                                       schemaPath: "#/properties/name/type",
@@ -127919,7 +128461,7 @@ function validate692(
                                   let valid2 = false;
                                   const _errs28 = errors;
                                   if (
-                                    !validate667(data11, {
+                                    !validate669(data11, {
                                       instancePath:
                                         instancePath + "/reported_diagnostics",
                                       parentData: data,
@@ -127931,8 +128473,8 @@ function validate692(
                                   ) {
                                     vErrors =
                                       vErrors === null
-                                        ? validate667.errors
-                                        : vErrors.concat(validate667.errors);
+                                        ? validate669.errors
+                                        : vErrors.concat(validate669.errors);
                                     errors = vErrors.length;
                                   }
                                   var _valid1 = _errs28 === errors;
@@ -127971,7 +128513,7 @@ function validate692(
                                       vErrors.push(err5);
                                     }
                                     errors++;
-                                    validate692.errors = vErrors;
+                                    validate694.errors = vErrors;
                                     return false;
                                   } else {
                                     errors = _errs27;
@@ -128046,7 +128588,7 @@ function validate692(
                                         vErrors.push(err8);
                                       }
                                       errors++;
-                                      validate692.errors = vErrors;
+                                      validate694.errors = vErrors;
                                       return false;
                                     } else {
                                       errors = _errs32;
@@ -128066,7 +128608,7 @@ function validate692(
                                     if (data.slug !== undefined) {
                                       const _errs37 = errors;
                                       if (typeof data.slug !== "string") {
-                                        validate692.errors = [
+                                        validate694.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/slug",
@@ -128090,7 +128632,7 @@ function validate692(
                                           if (errors === _errs39) {
                                             if (typeof data14 === "string") {
                                               if (!formats0.test(data14)) {
-                                                validate692.errors = [
+                                                validate694.errors = [
                                                   {
                                                     instancePath:
                                                       instancePath +
@@ -128104,7 +128646,7 @@ function validate692(
                                                 return false;
                                               }
                                             } else {
-                                              validate692.errors = [
+                                              validate694.errors = [
                                                 {
                                                   instancePath:
                                                     instancePath + "/tenant_id",
@@ -128132,7 +128674,7 @@ function validate692(
                                             !isNaN(data15) &&
                                             isFinite(data15)
                                           )) {
-                                            validate692.errors = [
+                                            validate694.errors = [
                                               {
                                                 instancePath:
                                                   instancePath + "/version",
@@ -128166,7 +128708,7 @@ function validate692(
         }
       }
     } else {
-      validate692.errors = [
+      validate694.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -128177,16 +128719,16 @@ function validate692(
       return false;
     }
   }
-  validate692.errors = vErrors;
+  validate694.errors = vErrors;
   return errors === 0;
 }
-validate692.evaluated = {
+validate694.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate691(
+function validate693(
   data,
   {
     instancePath = "",
@@ -128199,7 +128741,7 @@ function validate691(
   /*# sourceURL="urn:mediguard:response:rename_sensor_api_v1_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate691.evaluated;
+  const evaluated0 = validate693.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -128207,7 +128749,7 @@ function validate691(
     evaluated0.items = undefined;
   }
   if (
-    !validate692(data, {
+    !validate694(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -128217,22 +128759,22 @@ function validate691(
   ) {
     vErrors =
       vErrors === null
-        ? validate692.errors
-        : vErrors.concat(validate692.errors);
+        ? validate694.errors
+        : vErrors.concat(validate694.errors);
     errors = vErrors.length;
   }
-  validate691.errors = vErrors;
+  validate693.errors = vErrors;
   return errors === 0;
 }
-validate691.evaluated = {
+validate693.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_revoke_token_api_v1_sensors__sensor_id__revoke_token_post =
-  validate697;
-const schema394 = {
+  validate699;
+const schema395 = {
   $id: "urn:mediguard:request:revoke_token_api_v1_sensors__sensor_id__revoke_token_post",
   type: "object",
   additionalProperties: false,
@@ -128249,7 +128791,7 @@ const schema394 = {
   },
   required: ["path", "body"],
 };
-const schema395 = {
+const schema396 = {
   additionalProperties: false,
   properties: {
     rationale: {
@@ -128270,7 +128812,7 @@ const schema395 = {
   type: "object",
 };
 
-function validate698(
+function validate700(
   data,
   {
     instancePath = "",
@@ -128282,7 +128824,7 @@ function validate698(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate698.evaluated;
+  const evaluated0 = validate700.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -128296,7 +128838,7 @@ function validate698(
         (data.version === undefined && (missing0 = "version")) ||
         (data.rationale === undefined && (missing0 = "rationale"))
       ) {
-        validate698.errors = [
+        validate700.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -128309,7 +128851,7 @@ function validate698(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "rationale" || key0 === "version")) {
-            validate698.errors = [
+            validate700.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -128328,7 +128870,7 @@ function validate698(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 500) {
-                  validate698.errors = [
+                  validate700.errors = [
                     {
                       instancePath: instancePath + "/rationale",
                       schemaPath: "#/properties/rationale/maxLength",
@@ -128339,7 +128881,7 @@ function validate698(
                   return false;
                 } else {
                   if (func2(data0) < 10) {
-                    validate698.errors = [
+                    validate700.errors = [
                       {
                         instancePath: instancePath + "/rationale",
                         schemaPath: "#/properties/rationale/minLength",
@@ -128351,7 +128893,7 @@ function validate698(
                   }
                 }
               } else {
-                validate698.errors = [
+                validate700.errors = [
                   {
                     instancePath: instancePath + "/rationale",
                     schemaPath: "#/properties/rationale/type",
@@ -128376,7 +128918,7 @@ function validate698(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate698.errors = [
+                validate700.errors = [
                   {
                     instancePath: instancePath + "/version",
                     schemaPath: "#/properties/version/type",
@@ -128389,7 +128931,7 @@ function validate698(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483646 || isNaN(data1)) {
-                    validate698.errors = [
+                    validate700.errors = [
                       {
                         instancePath: instancePath + "/version",
                         schemaPath: "#/properties/version/maximum",
@@ -128400,7 +128942,7 @@ function validate698(
                     return false;
                   } else {
                     if (data1 < 1 || isNaN(data1)) {
-                      validate698.errors = [
+                      validate700.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/minimum",
@@ -128421,7 +128963,7 @@ function validate698(
         }
       }
     } else {
-      validate698.errors = [
+      validate700.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -128432,16 +128974,16 @@ function validate698(
       return false;
     }
   }
-  validate698.errors = vErrors;
+  validate700.errors = vErrors;
   return errors === 0;
 }
-validate698.evaluated = {
+validate700.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate697(
+function validate699(
   data,
   {
     instancePath = "",
@@ -128454,7 +128996,7 @@ function validate697(
   /*# sourceURL="urn:mediguard:request:revoke_token_api_v1_sensors__sensor_id__revoke_token_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate697.evaluated;
+  const evaluated0 = validate699.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -128468,7 +129010,7 @@ function validate697(
         (data.path === undefined && (missing0 = "path")) ||
         (data.body === undefined && (missing0 = "body"))
       ) {
-        validate697.errors = [
+        validate699.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -128481,7 +129023,7 @@ function validate697(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path" || key0 === "body")) {
-            validate697.errors = [
+            validate699.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -128501,7 +129043,7 @@ function validate697(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.sensor_id === undefined && (missing1 = "sensor_id")) {
-                  validate697.errors = [
+                  validate699.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -128514,7 +129056,7 @@ function validate697(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "sensor_id")) {
-                      validate697.errors = [
+                      validate699.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -128534,7 +129076,7 @@ function validate697(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate697.errors = [
+                              validate699.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/path/sensor_id",
@@ -128547,7 +129089,7 @@ function validate697(
                               return false;
                             }
                           } else {
-                            validate697.errors = [
+                            validate699.errors = [
                               {
                                 instancePath: instancePath + "/path/sensor_id",
                                 schemaPath:
@@ -128564,7 +129106,7 @@ function validate697(
                   }
                 }
               } else {
-                validate697.errors = [
+                validate699.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -128583,7 +129125,7 @@ function validate697(
             if (data.body !== undefined) {
               const _errs7 = errors;
               if (
-                !validate698(data.body, {
+                !validate700(data.body, {
                   instancePath: instancePath + "/body",
                   parentData: data,
                   parentDataProperty: "body",
@@ -128593,8 +129135,8 @@ function validate697(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate698.errors
-                    : vErrors.concat(validate698.errors);
+                    ? validate700.errors
+                    : vErrors.concat(validate700.errors);
                 errors = vErrors.length;
               }
               var valid0 = _errs7 === errors;
@@ -128605,7 +129147,7 @@ function validate697(
         }
       }
     } else {
-      validate697.errors = [
+      validate699.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -128616,23 +129158,23 @@ function validate697(
       return false;
     }
   }
-  validate697.errors = vErrors;
+  validate699.errors = vErrors;
   return errors === 0;
 }
-validate697.evaluated = {
+validate699.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_revoke_token_api_v1_sensors__sensor_id__revoke_token_post =
-  validate700;
-const schema396 = {
+  validate702;
+const schema397 = {
   $id: "urn:mediguard:response:revoke_token_api_v1_sensors__sensor_id__revoke_token_post",
   $ref: "urn:mediguard:api#/$defs/SensorView",
 };
 
-function validate701(
+function validate703(
   data,
   {
     instancePath = "",
@@ -128644,7 +129186,7 @@ function validate701(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate701.evaluated;
+  const evaluated0 = validate703.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -128676,7 +129218,7 @@ function validate701(
         (data.reported_diagnostics === undefined &&
           (missing0 = "reported_diagnostics"))
       ) {
-        validate701.errors = [
+        validate703.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -128688,8 +129230,8 @@ function validate701(
       } else {
         const _errs1 = errors;
         for (const key0 in data) {
-          if (!func1.call(schema378.properties, key0)) {
-            validate701.errors = [
+          if (!func1.call(schema379.properties, key0)) {
+            validate703.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -128705,7 +129247,7 @@ function validate701(
           if (data.capture_mode !== undefined) {
             const _errs2 = errors;
             if (
-              !validate663(data.capture_mode, {
+              !validate665(data.capture_mode, {
                 instancePath: instancePath + "/capture_mode",
                 parentData: data,
                 parentDataProperty: "capture_mode",
@@ -128715,8 +129257,8 @@ function validate701(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate663.errors
-                  : vErrors.concat(validate663.errors);
+                  ? validate665.errors
+                  : vErrors.concat(validate665.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -128727,7 +129269,7 @@ function validate701(
             if (data.capture_scope !== undefined) {
               const _errs3 = errors;
               if (typeof data.capture_scope !== "string") {
-                validate701.errors = [
+                validate703.errors = [
                   {
                     instancePath: instancePath + "/capture_scope",
                     schemaPath: "#/properties/capture_scope/type",
@@ -128749,7 +129291,7 @@ function validate701(
                   if (errors === _errs5) {
                     if (typeof data2 === "string") {
                       if (!formats0.test(data2)) {
-                        validate701.errors = [
+                        validate703.errors = [
                           {
                             instancePath: instancePath + "/capture_segment_id",
                             schemaPath:
@@ -128761,7 +129303,7 @@ function validate701(
                         return false;
                       }
                     } else {
-                      validate701.errors = [
+                      validate703.errors = [
                         {
                           instancePath: instancePath + "/capture_segment_id",
                           schemaPath: "#/properties/capture_segment_id/type",
@@ -128781,7 +129323,7 @@ function validate701(
                 if (data.coverage_note !== undefined) {
                   const _errs7 = errors;
                   if (typeof data.coverage_note !== "string") {
-                    validate701.errors = [
+                    validate703.errors = [
                       {
                         instancePath: instancePath + "/coverage_note",
                         schemaPath: "#/properties/coverage_note/type",
@@ -128803,7 +129345,7 @@ function validate701(
                       if (errors === _errs9) {
                         if (typeof data4 === "string") {
                           if (!formats4.validate(data4)) {
-                            validate701.errors = [
+                            validate703.errors = [
                               {
                                 instancePath: instancePath + "/created_at",
                                 schemaPath: "#/properties/created_at/format",
@@ -128814,7 +129356,7 @@ function validate701(
                             return false;
                           }
                         } else {
-                          validate701.errors = [
+                          validate703.errors = [
                             {
                               instancePath: instancePath + "/created_at",
                               schemaPath: "#/properties/created_at/type",
@@ -128835,7 +129377,7 @@ function validate701(
                       let data5 = data.credential_status;
                       const _errs11 = errors;
                       if (typeof data5 !== "string") {
-                        validate701.errors = [
+                        validate703.errors = [
                           {
                             instancePath: instancePath + "/credential_status",
                             schemaPath: "#/properties/credential_status/type",
@@ -128851,14 +129393,14 @@ function validate701(
                         data5 === "key_unavailable" ||
                         data5 === "rotation_required"
                       )) {
-                        validate701.errors = [
+                        validate703.errors = [
                           {
                             instancePath: instancePath + "/credential_status",
                             schemaPath: "#/properties/credential_status/enum",
                             keyword: "enum",
                             params: {
                               allowedValues:
-                                schema378.properties.credential_status.enum,
+                                schema379.properties.credential_status.enum,
                             },
                           },
                         ];
@@ -128872,7 +129414,7 @@ function validate701(
                       if (data.health !== undefined) {
                         const _errs13 = errors;
                         if (
-                          !validate665(data.health, {
+                          !validate667(data.health, {
                             instancePath: instancePath + "/health",
                             parentData: data,
                             parentDataProperty: "health",
@@ -128882,8 +129424,8 @@ function validate701(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate665.errors
-                              : vErrors.concat(validate665.errors);
+                              ? validate667.errors
+                              : vErrors.concat(validate667.errors);
                           errors = vErrors.length;
                         }
                         var valid0 = _errs13 === errors;
@@ -128900,7 +129442,7 @@ function validate701(
                             !isNaN(data7) &&
                             isFinite(data7)
                           )) {
-                            validate701.errors = [
+                            validate703.errors = [
                               {
                                 instancePath:
                                   instancePath + "/heartbeat_sequence",
@@ -128924,7 +129466,7 @@ function validate701(
                               if (errors === _errs16) {
                                 if (typeof data8 === "string") {
                                   if (!formats0.test(data8)) {
-                                    validate701.errors = [
+                                    validate703.errors = [
                                       {
                                         instancePath: instancePath + "/id",
                                         schemaPath: "#/properties/id/format",
@@ -128935,7 +129477,7 @@ function validate701(
                                     return false;
                                   }
                                 } else {
-                                  validate701.errors = [
+                                  validate703.errors = [
                                     {
                                       instancePath: instancePath + "/id",
                                       schemaPath: "#/properties/id/type",
@@ -129028,7 +129570,7 @@ function validate701(
                                   vErrors.push(err3);
                                 }
                                 errors++;
-                                validate701.errors = vErrors;
+                                validate703.errors = vErrors;
                                 return false;
                               } else {
                                 errors = _errs19;
@@ -129048,7 +129590,7 @@ function validate701(
                               if (data.name !== undefined) {
                                 const _errs24 = errors;
                                 if (typeof data.name !== "string") {
-                                  validate701.errors = [
+                                  validate703.errors = [
                                     {
                                       instancePath: instancePath + "/name",
                                       schemaPath: "#/properties/name/type",
@@ -129070,7 +129612,7 @@ function validate701(
                                   let valid2 = false;
                                   const _errs28 = errors;
                                   if (
-                                    !validate667(data11, {
+                                    !validate669(data11, {
                                       instancePath:
                                         instancePath + "/reported_diagnostics",
                                       parentData: data,
@@ -129082,8 +129624,8 @@ function validate701(
                                   ) {
                                     vErrors =
                                       vErrors === null
-                                        ? validate667.errors
-                                        : vErrors.concat(validate667.errors);
+                                        ? validate669.errors
+                                        : vErrors.concat(validate669.errors);
                                     errors = vErrors.length;
                                   }
                                   var _valid1 = _errs28 === errors;
@@ -129122,7 +129664,7 @@ function validate701(
                                       vErrors.push(err5);
                                     }
                                     errors++;
-                                    validate701.errors = vErrors;
+                                    validate703.errors = vErrors;
                                     return false;
                                   } else {
                                     errors = _errs27;
@@ -129197,7 +129739,7 @@ function validate701(
                                         vErrors.push(err8);
                                       }
                                       errors++;
-                                      validate701.errors = vErrors;
+                                      validate703.errors = vErrors;
                                       return false;
                                     } else {
                                       errors = _errs32;
@@ -129217,7 +129759,7 @@ function validate701(
                                     if (data.slug !== undefined) {
                                       const _errs37 = errors;
                                       if (typeof data.slug !== "string") {
-                                        validate701.errors = [
+                                        validate703.errors = [
                                           {
                                             instancePath:
                                               instancePath + "/slug",
@@ -129241,7 +129783,7 @@ function validate701(
                                           if (errors === _errs39) {
                                             if (typeof data14 === "string") {
                                               if (!formats0.test(data14)) {
-                                                validate701.errors = [
+                                                validate703.errors = [
                                                   {
                                                     instancePath:
                                                       instancePath +
@@ -129255,7 +129797,7 @@ function validate701(
                                                 return false;
                                               }
                                             } else {
-                                              validate701.errors = [
+                                              validate703.errors = [
                                                 {
                                                   instancePath:
                                                     instancePath + "/tenant_id",
@@ -129283,7 +129825,7 @@ function validate701(
                                             !isNaN(data15) &&
                                             isFinite(data15)
                                           )) {
-                                            validate701.errors = [
+                                            validate703.errors = [
                                               {
                                                 instancePath:
                                                   instancePath + "/version",
@@ -129317,7 +129859,7 @@ function validate701(
         }
       }
     } else {
-      validate701.errors = [
+      validate703.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -129328,16 +129870,16 @@ function validate701(
       return false;
     }
   }
-  validate701.errors = vErrors;
+  validate703.errors = vErrors;
   return errors === 0;
 }
-validate701.evaluated = {
+validate703.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate700(
+function validate702(
   data,
   {
     instancePath = "",
@@ -129350,7 +129892,7 @@ function validate700(
   /*# sourceURL="urn:mediguard:response:revoke_token_api_v1_sensors__sensor_id__revoke_token_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate700.evaluated;
+  const evaluated0 = validate702.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -129358,7 +129900,7 @@ function validate700(
     evaluated0.items = undefined;
   }
   if (
-    !validate701(data, {
+    !validate703(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -129368,22 +129910,22 @@ function validate700(
   ) {
     vErrors =
       vErrors === null
-        ? validate701.errors
-        : vErrors.concat(validate701.errors);
+        ? validate703.errors
+        : vErrors.concat(validate703.errors);
     errors = vErrors.length;
   }
-  validate700.errors = vErrors;
+  validate702.errors = vErrors;
   return errors === 0;
 }
-validate700.evaluated = {
+validate702.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_rotate_token_api_v1_sensors__sensor_id__rotate_token_post =
-  validate706;
-const schema398 = {
+  validate708;
+const schema399 = {
   $id: "urn:mediguard:request:rotate_token_api_v1_sensors__sensor_id__rotate_token_post",
   type: "object",
   additionalProperties: false,
@@ -129401,7 +129943,7 @@ const schema398 = {
   required: ["path", "body"],
 };
 
-function validate707(
+function validate709(
   data,
   {
     instancePath = "",
@@ -129413,7 +129955,7 @@ function validate707(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate707.evaluated;
+  const evaluated0 = validate709.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -129427,7 +129969,7 @@ function validate707(
         (data.version === undefined && (missing0 = "version")) ||
         (data.rationale === undefined && (missing0 = "rationale"))
       ) {
-        validate707.errors = [
+        validate709.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -129440,7 +129982,7 @@ function validate707(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "rationale" || key0 === "version")) {
-            validate707.errors = [
+            validate709.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -129459,7 +130001,7 @@ function validate707(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 500) {
-                  validate707.errors = [
+                  validate709.errors = [
                     {
                       instancePath: instancePath + "/rationale",
                       schemaPath: "#/properties/rationale/maxLength",
@@ -129470,7 +130012,7 @@ function validate707(
                   return false;
                 } else {
                   if (func2(data0) < 10) {
-                    validate707.errors = [
+                    validate709.errors = [
                       {
                         instancePath: instancePath + "/rationale",
                         schemaPath: "#/properties/rationale/minLength",
@@ -129482,7 +130024,7 @@ function validate707(
                   }
                 }
               } else {
-                validate707.errors = [
+                validate709.errors = [
                   {
                     instancePath: instancePath + "/rationale",
                     schemaPath: "#/properties/rationale/type",
@@ -129507,7 +130049,7 @@ function validate707(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate707.errors = [
+                validate709.errors = [
                   {
                     instancePath: instancePath + "/version",
                     schemaPath: "#/properties/version/type",
@@ -129520,7 +130062,7 @@ function validate707(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483646 || isNaN(data1)) {
-                    validate707.errors = [
+                    validate709.errors = [
                       {
                         instancePath: instancePath + "/version",
                         schemaPath: "#/properties/version/maximum",
@@ -129531,7 +130073,7 @@ function validate707(
                     return false;
                   } else {
                     if (data1 < 1 || isNaN(data1)) {
-                      validate707.errors = [
+                      validate709.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/minimum",
@@ -129552,7 +130094,7 @@ function validate707(
         }
       }
     } else {
-      validate707.errors = [
+      validate709.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -129563,16 +130105,16 @@ function validate707(
       return false;
     }
   }
-  validate707.errors = vErrors;
+  validate709.errors = vErrors;
   return errors === 0;
 }
-validate707.evaluated = {
+validate709.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate706(
+function validate708(
   data,
   {
     instancePath = "",
@@ -129585,7 +130127,7 @@ function validate706(
   /*# sourceURL="urn:mediguard:request:rotate_token_api_v1_sensors__sensor_id__rotate_token_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate706.evaluated;
+  const evaluated0 = validate708.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -129599,7 +130141,7 @@ function validate706(
         (data.path === undefined && (missing0 = "path")) ||
         (data.body === undefined && (missing0 = "body"))
       ) {
-        validate706.errors = [
+        validate708.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -129612,7 +130154,7 @@ function validate706(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path" || key0 === "body")) {
-            validate706.errors = [
+            validate708.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -129632,7 +130174,7 @@ function validate706(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.sensor_id === undefined && (missing1 = "sensor_id")) {
-                  validate706.errors = [
+                  validate708.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -129645,7 +130187,7 @@ function validate706(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "sensor_id")) {
-                      validate706.errors = [
+                      validate708.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -129665,7 +130207,7 @@ function validate706(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate706.errors = [
+                              validate708.errors = [
                                 {
                                   instancePath:
                                     instancePath + "/path/sensor_id",
@@ -129678,7 +130220,7 @@ function validate706(
                               return false;
                             }
                           } else {
-                            validate706.errors = [
+                            validate708.errors = [
                               {
                                 instancePath: instancePath + "/path/sensor_id",
                                 schemaPath:
@@ -129695,7 +130237,7 @@ function validate706(
                   }
                 }
               } else {
-                validate706.errors = [
+                validate708.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -129714,7 +130256,7 @@ function validate706(
             if (data.body !== undefined) {
               const _errs7 = errors;
               if (
-                !validate707(data.body, {
+                !validate709(data.body, {
                   instancePath: instancePath + "/body",
                   parentData: data,
                   parentDataProperty: "body",
@@ -129724,8 +130266,8 @@ function validate706(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate707.errors
-                    : vErrors.concat(validate707.errors);
+                    ? validate709.errors
+                    : vErrors.concat(validate709.errors);
                 errors = vErrors.length;
               }
               var valid0 = _errs7 === errors;
@@ -129736,7 +130278,7 @@ function validate706(
         }
       }
     } else {
-      validate706.errors = [
+      validate708.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -129747,23 +130289,23 @@ function validate706(
       return false;
     }
   }
-  validate706.errors = vErrors;
+  validate708.errors = vErrors;
   return errors === 0;
 }
-validate706.evaluated = {
+validate708.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.response_rotate_token_api_v1_sensors__sensor_id__rotate_token_post =
-  validate709;
-const schema400 = {
+  validate711;
+const schema401 = {
   $id: "urn:mediguard:response:rotate_token_api_v1_sensors__sensor_id__rotate_token_post",
   $ref: "urn:mediguard:api#/$defs/IssuedCredentialView",
 };
 
-function validate710(
+function validate712(
   data,
   {
     instancePath = "",
@@ -129775,7 +130317,7 @@ function validate710(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate710.evaluated;
+  const evaluated0 = validate712.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -129789,7 +130331,7 @@ function validate710(
         (data.sensor === undefined && (missing0 = "sensor")) ||
         (data.token === undefined && (missing0 = "token"))
       ) {
-        validate710.errors = [
+        validate712.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -129802,7 +130344,7 @@ function validate710(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "sensor" || key0 === "token")) {
-            validate710.errors = [
+            validate712.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -129818,7 +130360,7 @@ function validate710(
           if (data.sensor !== undefined) {
             const _errs2 = errors;
             if (
-              !validate662(data.sensor, {
+              !validate664(data.sensor, {
                 instancePath: instancePath + "/sensor",
                 parentData: data,
                 parentDataProperty: "sensor",
@@ -129828,8 +130370,8 @@ function validate710(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate662.errors
-                  : vErrors.concat(validate662.errors);
+                  ? validate664.errors
+                  : vErrors.concat(validate664.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -129840,7 +130382,7 @@ function validate710(
             if (data.token !== undefined) {
               const _errs3 = errors;
               if (typeof data.token !== "string") {
-                validate710.errors = [
+                validate712.errors = [
                   {
                     instancePath: instancePath + "/token",
                     schemaPath: "#/properties/token/type",
@@ -129858,7 +130400,7 @@ function validate710(
         }
       }
     } else {
-      validate710.errors = [
+      validate712.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -129869,16 +130411,16 @@ function validate710(
       return false;
     }
   }
-  validate710.errors = vErrors;
+  validate712.errors = vErrors;
   return errors === 0;
 }
-validate710.evaluated = {
+validate712.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate709(
+function validate711(
   data,
   {
     instancePath = "",
@@ -129891,7 +130433,7 @@ function validate709(
   /*# sourceURL="urn:mediguard:response:rotate_token_api_v1_sensors__sensor_id__rotate_token_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate709.evaluated;
+  const evaluated0 = validate711.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -129899,7 +130441,7 @@ function validate709(
     evaluated0.items = undefined;
   }
   if (
-    !validate710(data, {
+    !validate712(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -129909,21 +130451,21 @@ function validate709(
   ) {
     vErrors =
       vErrors === null
-        ? validate710.errors
-        : vErrors.concat(validate710.errors);
+        ? validate712.errors
+        : vErrors.concat(validate712.errors);
     errors = vErrors.length;
   }
-  validate709.errors = vErrors;
+  validate711.errors = vErrors;
   return errors === 0;
 }
-validate709.evaluated = {
+validate711.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_workspace_settings_api_v1_settings_get = validate713;
-const schema402 = {
+exports.request_workspace_settings_api_v1_settings_get = validate715;
+const schema403 = {
   $id: "urn:mediguard:request:workspace_settings_api_v1_settings_get",
   type: "object",
   additionalProperties: false,
@@ -129931,7 +130473,7 @@ const schema402 = {
   required: [],
 };
 
-function validate713(
+function validate715(
   data,
   {
     instancePath = "",
@@ -129944,7 +130486,7 @@ function validate713(
   /*# sourceURL="urn:mediguard:request:workspace_settings_api_v1_settings_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate713.evaluated;
+  const evaluated0 = validate715.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -129954,7 +130496,7 @@ function validate713(
   if (errors === 0) {
     if (data && typeof data == "object" && !Array.isArray(data)) {
       for (const key0 in data) {
-        validate713.errors = [
+        validate715.errors = [
           {
             instancePath,
             schemaPath: "#/additionalProperties",
@@ -129966,7 +130508,7 @@ function validate713(
         break;
       }
     } else {
-      validate713.errors = [
+      validate715.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -129977,17 +130519,17 @@ function validate713(
       return false;
     }
   }
-  validate713.errors = vErrors;
+  validate715.errors = vErrors;
   return errors === 0;
 }
-validate713.evaluated = {
+validate715.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_workspace_settings_api_v1_settings_get = validate714;
-const schema403 = {
+exports.response_workspace_settings_api_v1_settings_get = validate716;
+const schema404 = {
   $id: "urn:mediguard:response:workspace_settings_api_v1_settings_get",
   oneOf: [
     { $ref: "urn:mediguard:api#/$defs/InheritedWorkspace" },
@@ -129995,7 +130537,7 @@ const schema403 = {
   ],
   title: "Response Workspace Settings Api V1 Settings Get",
 };
-const schema404 = {
+const schema405 = {
   additionalProperties: false,
   properties: {
     boundaries: { $ref: "urn:mediguard:api#/$defs/BoundaryFacts" },
@@ -130028,7 +130570,7 @@ const schema404 = {
   title: "InheritedWorkspace",
   type: "object",
 };
-const schema405 = {
+const schema406 = {
   additionalProperties: false,
   properties: {
     data_mode: {
@@ -130079,7 +130621,7 @@ const schema405 = {
   type: "object",
 };
 
-function validate716(
+function validate718(
   data,
   {
     instancePath = "",
@@ -130091,7 +130633,7 @@ function validate716(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate716.evaluated;
+  const evaluated0 = validate718.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -130110,7 +130652,7 @@ function validate716(
         (data.theme === undefined && (missing0 = "theme")) ||
         (data.retention === undefined && (missing0 = "retention"))
       ) {
-        validate716.errors = [
+        validate718.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -130130,7 +130672,7 @@ function validate716(
             key0 === "source_registration" ||
             key0 === "theme"
           )) {
-            validate716.errors = [
+            validate718.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -130147,7 +130689,7 @@ function validate716(
             let data0 = data.data_mode;
             const _errs2 = errors;
             if (typeof data0 !== "string") {
-              validate716.errors = [
+              validate718.errors = [
                 {
                   instancePath: instancePath + "/data_mode",
                   schemaPath: "#/properties/data_mode/type",
@@ -130158,7 +130700,7 @@ function validate716(
               return false;
             }
             if ("synthetic_metadata_only" !== data0) {
-              validate716.errors = [
+              validate718.errors = [
                 {
                   instancePath: instancePath + "/data_mode",
                   schemaPath: "#/properties/data_mode/const",
@@ -130177,7 +130719,7 @@ function validate716(
               let data1 = data.dns_sni;
               const _errs4 = errors;
               if (typeof data1 !== "string") {
-                validate716.errors = [
+                validate718.errors = [
                   {
                     instancePath: instancePath + "/dns_sni",
                     schemaPath: "#/properties/dns_sni/type",
@@ -130188,7 +130730,7 @@ function validate716(
                 return false;
               }
               if ("unavailable_pending_boundary_review" !== data1) {
-                validate716.errors = [
+                validate718.errors = [
                   {
                     instancePath: instancePath + "/dns_sni",
                     schemaPath: "#/properties/dns_sni/const",
@@ -130209,7 +130751,7 @@ function validate716(
                 let data2 = data.external_ai;
                 const _errs6 = errors;
                 if (typeof data2 !== "string") {
-                  validate716.errors = [
+                  validate718.errors = [
                     {
                       instancePath: instancePath + "/external_ai",
                       schemaPath: "#/properties/external_ai/type",
@@ -130220,7 +130762,7 @@ function validate716(
                   return false;
                 }
                 if ("disabled_pending_review" !== data2) {
-                  validate716.errors = [
+                  validate718.errors = [
                     {
                       instancePath: instancePath + "/external_ai",
                       schemaPath: "#/properties/external_ai/const",
@@ -130239,7 +130781,7 @@ function validate716(
                   let data3 = data.retention;
                   const _errs8 = errors;
                   if (typeof data3 !== "string") {
-                    validate716.errors = [
+                    validate718.errors = [
                       {
                         instancePath: instancePath + "/retention",
                         schemaPath: "#/properties/retention/type",
@@ -130254,13 +130796,13 @@ function validate716(
                     data3 === "source_retention_disabled" ||
                     data3 === "source_retention_enabled"
                   )) {
-                    validate716.errors = [
+                    validate718.errors = [
                       {
                         instancePath: instancePath + "/retention",
                         schemaPath: "#/properties/retention/enum",
                         keyword: "enum",
                         params: {
-                          allowedValues: schema405.properties.retention.enum,
+                          allowedValues: schema406.properties.retention.enum,
                         },
                       },
                     ];
@@ -130275,7 +130817,7 @@ function validate716(
                     let data4 = data.source_registration;
                     const _errs10 = errors;
                     if (typeof data4 !== "string") {
-                      validate716.errors = [
+                      validate718.errors = [
                         {
                           instancePath: instancePath + "/source_registration",
                           schemaPath: "#/properties/source_registration/type",
@@ -130286,7 +130828,7 @@ function validate716(
                       return false;
                     }
                     if ("reviewed_fixtures_only" !== data4) {
-                      validate716.errors = [
+                      validate718.errors = [
                         {
                           instancePath: instancePath + "/source_registration",
                           schemaPath: "#/properties/source_registration/const",
@@ -130305,7 +130847,7 @@ function validate716(
                       let data5 = data.theme;
                       const _errs12 = errors;
                       if (typeof data5 !== "string") {
-                        validate716.errors = [
+                        validate718.errors = [
                           {
                             instancePath: instancePath + "/theme",
                             schemaPath: "#/properties/theme/type",
@@ -130316,7 +130858,7 @@ function validate716(
                         return false;
                       }
                       if ("light" !== data5) {
-                        validate716.errors = [
+                        validate718.errors = [
                           {
                             instancePath: instancePath + "/theme",
                             schemaPath: "#/properties/theme/const",
@@ -130338,7 +130880,7 @@ function validate716(
         }
       }
     } else {
-      validate716.errors = [
+      validate718.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -130349,16 +130891,16 @@ function validate716(
       return false;
     }
   }
-  validate716.errors = vErrors;
+  validate718.errors = vErrors;
   return errors === 0;
 }
-validate716.evaluated = {
+validate718.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate715(
+function validate717(
   data,
   {
     instancePath = "",
@@ -130370,7 +130912,7 @@ function validate715(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate715.evaluated;
+  const evaluated0 = validate717.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -130389,7 +130931,7 @@ function validate715(
         (data.updated_by === undefined && (missing0 = "updated_by")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate715.errors = [
+        validate717.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -130410,7 +130952,7 @@ function validate715(
             key0 === "updated_by" ||
             key0 === "version"
           )) {
-            validate715.errors = [
+            validate717.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -130426,7 +130968,7 @@ function validate715(
           if (data.boundaries !== undefined) {
             const _errs2 = errors;
             if (
-              !validate716(data.boundaries, {
+              !validate718(data.boundaries, {
                 instancePath: instancePath + "/boundaries",
                 parentData: data,
                 parentDataProperty: "boundaries",
@@ -130436,8 +130978,8 @@ function validate715(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate716.errors
-                  : vErrors.concat(validate716.errors);
+                  ? validate718.errors
+                  : vErrors.concat(validate718.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -130451,7 +130993,7 @@ function validate715(
               if (errors === _errs3) {
                 if (typeof data1 === "string") {
                   if (func2(data1) > 100) {
-                    validate715.errors = [
+                    validate717.errors = [
                       {
                         instancePath: instancePath + "/display_label",
                         schemaPath: "#/properties/display_label/maxLength",
@@ -130462,7 +131004,7 @@ function validate715(
                     return false;
                   } else {
                     if (func2(data1) < 1) {
-                      validate715.errors = [
+                      validate717.errors = [
                         {
                           instancePath: instancePath + "/display_label",
                           schemaPath: "#/properties/display_label/minLength",
@@ -130474,7 +131016,7 @@ function validate715(
                     }
                   }
                 } else {
-                  validate715.errors = [
+                  validate717.errors = [
                     {
                       instancePath: instancePath + "/display_label",
                       schemaPath: "#/properties/display_label/type",
@@ -130494,7 +131036,7 @@ function validate715(
                 let data2 = data.origin;
                 const _errs5 = errors;
                 if (typeof data2 !== "string") {
-                  validate715.errors = [
+                  validate717.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/type",
@@ -130505,7 +131047,7 @@ function validate715(
                   return false;
                 }
                 if ("tenant_registration" !== data2) {
-                  validate715.errors = [
+                  validate717.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/const",
@@ -130527,7 +131069,7 @@ function validate715(
                     if (errors === _errs7) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate715.errors = [
+                          validate717.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/format",
@@ -130538,7 +131080,7 @@ function validate715(
                           return false;
                         }
                       } else {
-                        validate715.errors = [
+                        validate717.errors = [
                           {
                             instancePath: instancePath + "/tenant_id",
                             schemaPath: "#/properties/tenant_id/type",
@@ -130558,7 +131100,7 @@ function validate715(
                   if (data.updated_at !== undefined) {
                     const _errs9 = errors;
                     if (data.updated_at !== null) {
-                      validate715.errors = [
+                      validate717.errors = [
                         {
                           instancePath: instancePath + "/updated_at",
                           schemaPath: "#/properties/updated_at/type",
@@ -130576,7 +131118,7 @@ function validate715(
                     if (data.updated_by !== undefined) {
                       const _errs11 = errors;
                       if (data.updated_by !== null) {
-                        validate715.errors = [
+                        validate717.errors = [
                           {
                             instancePath: instancePath + "/updated_by",
                             schemaPath: "#/properties/updated_by/type",
@@ -130600,7 +131142,7 @@ function validate715(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate715.errors = [
+                          validate717.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/type",
@@ -130611,7 +131153,7 @@ function validate715(
                           return false;
                         }
                         if (0 !== data6) {
-                          validate715.errors = [
+                          validate717.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/const",
@@ -130634,7 +131176,7 @@ function validate715(
         }
       }
     } else {
-      validate715.errors = [
+      validate717.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -130645,16 +131187,16 @@ function validate715(
       return false;
     }
   }
-  validate715.errors = vErrors;
+  validate717.errors = vErrors;
   return errors === 0;
 }
-validate715.evaluated = {
+validate717.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-const schema406 = {
+const schema407 = {
   additionalProperties: false,
   properties: {
     boundaries: { $ref: "urn:mediguard:api#/$defs/BoundaryFacts" },
@@ -130693,7 +131235,7 @@ const schema406 = {
   type: "object",
 };
 
-function validate719(
+function validate721(
   data,
   {
     instancePath = "",
@@ -130705,7 +131247,7 @@ function validate719(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate719.evaluated;
+  const evaluated0 = validate721.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -130724,7 +131266,7 @@ function validate719(
         (data.updated_by === undefined && (missing0 = "updated_by")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate719.errors = [
+        validate721.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -130745,7 +131287,7 @@ function validate719(
             key0 === "updated_by" ||
             key0 === "version"
           )) {
-            validate719.errors = [
+            validate721.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -130761,7 +131303,7 @@ function validate719(
           if (data.boundaries !== undefined) {
             const _errs2 = errors;
             if (
-              !validate716(data.boundaries, {
+              !validate718(data.boundaries, {
                 instancePath: instancePath + "/boundaries",
                 parentData: data,
                 parentDataProperty: "boundaries",
@@ -130771,8 +131313,8 @@ function validate719(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate716.errors
-                  : vErrors.concat(validate716.errors);
+                  ? validate718.errors
+                  : vErrors.concat(validate718.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -130786,7 +131328,7 @@ function validate719(
               if (errors === _errs3) {
                 if (typeof data1 === "string") {
                   if (func2(data1) > 100) {
-                    validate719.errors = [
+                    validate721.errors = [
                       {
                         instancePath: instancePath + "/display_label",
                         schemaPath: "#/properties/display_label/maxLength",
@@ -130797,7 +131339,7 @@ function validate719(
                     return false;
                   } else {
                     if (func2(data1) < 1) {
-                      validate719.errors = [
+                      validate721.errors = [
                         {
                           instancePath: instancePath + "/display_label",
                           schemaPath: "#/properties/display_label/minLength",
@@ -130809,7 +131351,7 @@ function validate719(
                     }
                   }
                 } else {
-                  validate719.errors = [
+                  validate721.errors = [
                     {
                       instancePath: instancePath + "/display_label",
                       schemaPath: "#/properties/display_label/type",
@@ -130829,7 +131371,7 @@ function validate719(
                 let data2 = data.origin;
                 const _errs5 = errors;
                 if (typeof data2 !== "string") {
-                  validate719.errors = [
+                  validate721.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/type",
@@ -130840,7 +131382,7 @@ function validate719(
                   return false;
                 }
                 if ("administrator_override" !== data2) {
-                  validate719.errors = [
+                  validate721.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/const",
@@ -130862,7 +131404,7 @@ function validate719(
                     if (errors === _errs7) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate719.errors = [
+                          validate721.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/format",
@@ -130873,7 +131415,7 @@ function validate719(
                           return false;
                         }
                       } else {
-                        validate719.errors = [
+                        validate721.errors = [
                           {
                             instancePath: instancePath + "/tenant_id",
                             schemaPath: "#/properties/tenant_id/type",
@@ -130897,7 +131439,7 @@ function validate719(
                       if (errors === _errs9) {
                         if (typeof data4 === "string") {
                           if (!formats4.validate(data4)) {
-                            validate719.errors = [
+                            validate721.errors = [
                               {
                                 instancePath: instancePath + "/updated_at",
                                 schemaPath: "#/properties/updated_at/format",
@@ -130908,7 +131450,7 @@ function validate719(
                             return false;
                           }
                         } else {
-                          validate719.errors = [
+                          validate721.errors = [
                             {
                               instancePath: instancePath + "/updated_at",
                               schemaPath: "#/properties/updated_at/type",
@@ -130932,7 +131474,7 @@ function validate719(
                         if (errors === _errs11) {
                           if (typeof data5 === "string") {
                             if (!formats0.test(data5)) {
-                              validate719.errors = [
+                              validate721.errors = [
                                 {
                                   instancePath: instancePath + "/updated_by",
                                   schemaPath: "#/properties/updated_by/format",
@@ -130943,7 +131485,7 @@ function validate719(
                               return false;
                             }
                           } else {
-                            validate719.errors = [
+                            validate721.errors = [
                               {
                                 instancePath: instancePath + "/updated_by",
                                 schemaPath: "#/properties/updated_by/type",
@@ -130969,7 +131511,7 @@ function validate719(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate719.errors = [
+                          validate721.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/type",
@@ -130982,7 +131524,7 @@ function validate719(
                         if (errors === _errs13) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 2147483647 || isNaN(data6)) {
-                              validate719.errors = [
+                              validate721.errors = [
                                 {
                                   instancePath: instancePath + "/version",
                                   schemaPath: "#/properties/version/maximum",
@@ -130996,7 +131538,7 @@ function validate719(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate719.errors = [
+                                validate721.errors = [
                                   {
                                     instancePath: instancePath + "/version",
                                     schemaPath: "#/properties/version/minimum",
@@ -131022,7 +131564,7 @@ function validate719(
         }
       }
     } else {
-      validate719.errors = [
+      validate721.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -131033,16 +131575,16 @@ function validate719(
       return false;
     }
   }
-  validate719.errors = vErrors;
+  validate721.errors = vErrors;
   return errors === 0;
 }
-validate719.evaluated = {
+validate721.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate714(
+function validate716(
   data,
   {
     instancePath = "",
@@ -131055,7 +131597,7 @@ function validate714(
   /*# sourceURL="urn:mediguard:response:workspace_settings_api_v1_settings_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate714.evaluated;
+  const evaluated0 = validate716.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -131067,7 +131609,7 @@ function validate714(
   let passing0 = null;
   const _errs1 = errors;
   if (
-    !validate715(data, {
+    !validate717(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -131077,8 +131619,8 @@ function validate714(
   ) {
     vErrors =
       vErrors === null
-        ? validate715.errors
-        : vErrors.concat(validate715.errors);
+        ? validate717.errors
+        : vErrors.concat(validate717.errors);
     errors = vErrors.length;
   }
   var _valid0 = _errs1 === errors;
@@ -131089,7 +131631,7 @@ function validate714(
   }
   const _errs2 = errors;
   if (
-    !validate719(data, {
+    !validate721(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -131099,8 +131641,8 @@ function validate714(
   ) {
     vErrors =
       vErrors === null
-        ? validate719.errors
-        : vErrors.concat(validate719.errors);
+        ? validate721.errors
+        : vErrors.concat(validate721.errors);
     errors = vErrors.length;
   }
   var _valid0 = _errs2 === errors;
@@ -131129,7 +131671,7 @@ function validate714(
       vErrors.push(err0);
     }
     errors++;
-    validate714.errors = vErrors;
+    validate716.errors = vErrors;
     return false;
   } else {
     errors = _errs0;
@@ -131141,21 +131683,21 @@ function validate714(
       }
     }
   }
-  validate714.errors = vErrors;
+  validate716.errors = vErrors;
   evaluated0.props = props0;
   return errors === 0;
 }
-validate714.evaluated = { dynamicProps: true, dynamicItems: false };
+validate716.evaluated = { dynamicProps: true, dynamicItems: false };
 
-exports.request_update_workspace_settings_api_v1_settings_patch = validate722;
-const schema407 = {
+exports.request_update_workspace_settings_api_v1_settings_patch = validate724;
+const schema408 = {
   $id: "urn:mediguard:request:update_workspace_settings_api_v1_settings_patch",
   type: "object",
   additionalProperties: false,
   properties: { body: { $ref: "urn:mediguard:api#/$defs/WorkspacePatch" } },
   required: ["body"],
 };
-const schema408 = {
+const schema409 = {
   additionalProperties: false,
   properties: {
     display_label: {
@@ -131176,7 +131718,7 @@ const schema408 = {
   type: "object",
 };
 
-function validate723(
+function validate725(
   data,
   {
     instancePath = "",
@@ -131188,7 +131730,7 @@ function validate723(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate723.evaluated;
+  const evaluated0 = validate725.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -131202,7 +131744,7 @@ function validate723(
         (data.version === undefined && (missing0 = "version")) ||
         (data.display_label === undefined && (missing0 = "display_label"))
       ) {
-        validate723.errors = [
+        validate725.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -131215,7 +131757,7 @@ function validate723(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "display_label" || key0 === "version")) {
-            validate723.errors = [
+            validate725.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -131234,7 +131776,7 @@ function validate723(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 100) {
-                  validate723.errors = [
+                  validate725.errors = [
                     {
                       instancePath: instancePath + "/display_label",
                       schemaPath: "#/properties/display_label/maxLength",
@@ -131245,7 +131787,7 @@ function validate723(
                   return false;
                 } else {
                   if (func2(data0) < 1) {
-                    validate723.errors = [
+                    validate725.errors = [
                       {
                         instancePath: instancePath + "/display_label",
                         schemaPath: "#/properties/display_label/minLength",
@@ -131257,7 +131799,7 @@ function validate723(
                   }
                 }
               } else {
-                validate723.errors = [
+                validate725.errors = [
                   {
                     instancePath: instancePath + "/display_label",
                     schemaPath: "#/properties/display_label/type",
@@ -131282,7 +131824,7 @@ function validate723(
                 !isNaN(data1) &&
                 isFinite(data1)
               )) {
-                validate723.errors = [
+                validate725.errors = [
                   {
                     instancePath: instancePath + "/version",
                     schemaPath: "#/properties/version/type",
@@ -131295,7 +131837,7 @@ function validate723(
               if (errors === _errs4) {
                 if (typeof data1 == "number" && isFinite(data1)) {
                   if (data1 > 2147483647 || isNaN(data1)) {
-                    validate723.errors = [
+                    validate725.errors = [
                       {
                         instancePath: instancePath + "/version",
                         schemaPath: "#/properties/version/maximum",
@@ -131306,7 +131848,7 @@ function validate723(
                     return false;
                   } else {
                     if (data1 < 0 || isNaN(data1)) {
-                      validate723.errors = [
+                      validate725.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/minimum",
@@ -131327,7 +131869,7 @@ function validate723(
         }
       }
     } else {
-      validate723.errors = [
+      validate725.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -131338,16 +131880,16 @@ function validate723(
       return false;
     }
   }
-  validate723.errors = vErrors;
+  validate725.errors = vErrors;
   return errors === 0;
 }
-validate723.evaluated = {
+validate725.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate722(
+function validate724(
   data,
   {
     instancePath = "",
@@ -131360,7 +131902,7 @@ function validate722(
   /*# sourceURL="urn:mediguard:request:update_workspace_settings_api_v1_settings_patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate722.evaluated;
+  const evaluated0 = validate724.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -131371,7 +131913,7 @@ function validate722(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate722.errors = [
+        validate724.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -131384,7 +131926,7 @@ function validate722(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate722.errors = [
+            validate724.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -131399,7 +131941,7 @@ function validate722(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate723(data.body, {
+              !validate725(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -131409,15 +131951,15 @@ function validate722(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate723.errors
-                  : vErrors.concat(validate723.errors);
+                  ? validate725.errors
+                  : vErrors.concat(validate725.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate722.errors = [
+      validate724.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -131428,17 +131970,17 @@ function validate722(
       return false;
     }
   }
-  validate722.errors = vErrors;
+  validate724.errors = vErrors;
   return errors === 0;
 }
-validate722.evaluated = {
+validate724.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_update_workspace_settings_api_v1_settings_patch = validate725;
-const schema409 = {
+exports.response_update_workspace_settings_api_v1_settings_patch = validate727;
+const schema410 = {
   $id: "urn:mediguard:response:update_workspace_settings_api_v1_settings_patch",
   oneOf: [
     { $ref: "urn:mediguard:api#/$defs/InheritedWorkspace" },
@@ -131447,7 +131989,7 @@ const schema409 = {
   title: "Response Update Workspace Settings Api V1 Settings Patch",
 };
 
-function validate726(
+function validate728(
   data,
   {
     instancePath = "",
@@ -131459,7 +132001,7 @@ function validate726(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate726.evaluated;
+  const evaluated0 = validate728.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -131478,7 +132020,7 @@ function validate726(
         (data.updated_by === undefined && (missing0 = "updated_by")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate726.errors = [
+        validate728.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -131499,7 +132041,7 @@ function validate726(
             key0 === "updated_by" ||
             key0 === "version"
           )) {
-            validate726.errors = [
+            validate728.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -131515,7 +132057,7 @@ function validate726(
           if (data.boundaries !== undefined) {
             const _errs2 = errors;
             if (
-              !validate716(data.boundaries, {
+              !validate718(data.boundaries, {
                 instancePath: instancePath + "/boundaries",
                 parentData: data,
                 parentDataProperty: "boundaries",
@@ -131525,8 +132067,8 @@ function validate726(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate716.errors
-                  : vErrors.concat(validate716.errors);
+                  ? validate718.errors
+                  : vErrors.concat(validate718.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -131540,7 +132082,7 @@ function validate726(
               if (errors === _errs3) {
                 if (typeof data1 === "string") {
                   if (func2(data1) > 100) {
-                    validate726.errors = [
+                    validate728.errors = [
                       {
                         instancePath: instancePath + "/display_label",
                         schemaPath: "#/properties/display_label/maxLength",
@@ -131551,7 +132093,7 @@ function validate726(
                     return false;
                   } else {
                     if (func2(data1) < 1) {
-                      validate726.errors = [
+                      validate728.errors = [
                         {
                           instancePath: instancePath + "/display_label",
                           schemaPath: "#/properties/display_label/minLength",
@@ -131563,7 +132105,7 @@ function validate726(
                     }
                   }
                 } else {
-                  validate726.errors = [
+                  validate728.errors = [
                     {
                       instancePath: instancePath + "/display_label",
                       schemaPath: "#/properties/display_label/type",
@@ -131583,7 +132125,7 @@ function validate726(
                 let data2 = data.origin;
                 const _errs5 = errors;
                 if (typeof data2 !== "string") {
-                  validate726.errors = [
+                  validate728.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/type",
@@ -131594,7 +132136,7 @@ function validate726(
                   return false;
                 }
                 if ("tenant_registration" !== data2) {
-                  validate726.errors = [
+                  validate728.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/const",
@@ -131616,7 +132158,7 @@ function validate726(
                     if (errors === _errs7) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate726.errors = [
+                          validate728.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/format",
@@ -131627,7 +132169,7 @@ function validate726(
                           return false;
                         }
                       } else {
-                        validate726.errors = [
+                        validate728.errors = [
                           {
                             instancePath: instancePath + "/tenant_id",
                             schemaPath: "#/properties/tenant_id/type",
@@ -131647,7 +132189,7 @@ function validate726(
                   if (data.updated_at !== undefined) {
                     const _errs9 = errors;
                     if (data.updated_at !== null) {
-                      validate726.errors = [
+                      validate728.errors = [
                         {
                           instancePath: instancePath + "/updated_at",
                           schemaPath: "#/properties/updated_at/type",
@@ -131665,7 +132207,7 @@ function validate726(
                     if (data.updated_by !== undefined) {
                       const _errs11 = errors;
                       if (data.updated_by !== null) {
-                        validate726.errors = [
+                        validate728.errors = [
                           {
                             instancePath: instancePath + "/updated_by",
                             schemaPath: "#/properties/updated_by/type",
@@ -131689,7 +132231,7 @@ function validate726(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate726.errors = [
+                          validate728.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/type",
@@ -131700,7 +132242,7 @@ function validate726(
                           return false;
                         }
                         if (0 !== data6) {
-                          validate726.errors = [
+                          validate728.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/const",
@@ -131723,7 +132265,7 @@ function validate726(
         }
       }
     } else {
-      validate726.errors = [
+      validate728.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -131734,16 +132276,16 @@ function validate726(
       return false;
     }
   }
-  validate726.errors = vErrors;
+  validate728.errors = vErrors;
   return errors === 0;
 }
-validate726.evaluated = {
+validate728.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate729(
+function validate731(
   data,
   {
     instancePath = "",
@@ -131755,7 +132297,7 @@ function validate729(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate729.evaluated;
+  const evaluated0 = validate731.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -131774,7 +132316,7 @@ function validate729(
         (data.updated_by === undefined && (missing0 = "updated_by")) ||
         (data.updated_at === undefined && (missing0 = "updated_at"))
       ) {
-        validate729.errors = [
+        validate731.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -131795,7 +132337,7 @@ function validate729(
             key0 === "updated_by" ||
             key0 === "version"
           )) {
-            validate729.errors = [
+            validate731.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -131811,7 +132353,7 @@ function validate729(
           if (data.boundaries !== undefined) {
             const _errs2 = errors;
             if (
-              !validate716(data.boundaries, {
+              !validate718(data.boundaries, {
                 instancePath: instancePath + "/boundaries",
                 parentData: data,
                 parentDataProperty: "boundaries",
@@ -131821,8 +132363,8 @@ function validate729(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate716.errors
-                  : vErrors.concat(validate716.errors);
+                  ? validate718.errors
+                  : vErrors.concat(validate718.errors);
               errors = vErrors.length;
             }
             var valid0 = _errs2 === errors;
@@ -131836,7 +132378,7 @@ function validate729(
               if (errors === _errs3) {
                 if (typeof data1 === "string") {
                   if (func2(data1) > 100) {
-                    validate729.errors = [
+                    validate731.errors = [
                       {
                         instancePath: instancePath + "/display_label",
                         schemaPath: "#/properties/display_label/maxLength",
@@ -131847,7 +132389,7 @@ function validate729(
                     return false;
                   } else {
                     if (func2(data1) < 1) {
-                      validate729.errors = [
+                      validate731.errors = [
                         {
                           instancePath: instancePath + "/display_label",
                           schemaPath: "#/properties/display_label/minLength",
@@ -131859,7 +132401,7 @@ function validate729(
                     }
                   }
                 } else {
-                  validate729.errors = [
+                  validate731.errors = [
                     {
                       instancePath: instancePath + "/display_label",
                       schemaPath: "#/properties/display_label/type",
@@ -131879,7 +132421,7 @@ function validate729(
                 let data2 = data.origin;
                 const _errs5 = errors;
                 if (typeof data2 !== "string") {
-                  validate729.errors = [
+                  validate731.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/type",
@@ -131890,7 +132432,7 @@ function validate729(
                   return false;
                 }
                 if ("administrator_override" !== data2) {
-                  validate729.errors = [
+                  validate731.errors = [
                     {
                       instancePath: instancePath + "/origin",
                       schemaPath: "#/properties/origin/const",
@@ -131912,7 +132454,7 @@ function validate729(
                     if (errors === _errs7) {
                       if (typeof data3 === "string") {
                         if (!formats0.test(data3)) {
-                          validate729.errors = [
+                          validate731.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/format",
@@ -131923,7 +132465,7 @@ function validate729(
                           return false;
                         }
                       } else {
-                        validate729.errors = [
+                        validate731.errors = [
                           {
                             instancePath: instancePath + "/tenant_id",
                             schemaPath: "#/properties/tenant_id/type",
@@ -131947,7 +132489,7 @@ function validate729(
                       if (errors === _errs9) {
                         if (typeof data4 === "string") {
                           if (!formats4.validate(data4)) {
-                            validate729.errors = [
+                            validate731.errors = [
                               {
                                 instancePath: instancePath + "/updated_at",
                                 schemaPath: "#/properties/updated_at/format",
@@ -131958,7 +132500,7 @@ function validate729(
                             return false;
                           }
                         } else {
-                          validate729.errors = [
+                          validate731.errors = [
                             {
                               instancePath: instancePath + "/updated_at",
                               schemaPath: "#/properties/updated_at/type",
@@ -131982,7 +132524,7 @@ function validate729(
                         if (errors === _errs11) {
                           if (typeof data5 === "string") {
                             if (!formats0.test(data5)) {
-                              validate729.errors = [
+                              validate731.errors = [
                                 {
                                   instancePath: instancePath + "/updated_by",
                                   schemaPath: "#/properties/updated_by/format",
@@ -131993,7 +132535,7 @@ function validate729(
                               return false;
                             }
                           } else {
-                            validate729.errors = [
+                            validate731.errors = [
                               {
                                 instancePath: instancePath + "/updated_by",
                                 schemaPath: "#/properties/updated_by/type",
@@ -132019,7 +132561,7 @@ function validate729(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate729.errors = [
+                          validate731.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/type",
@@ -132032,7 +132574,7 @@ function validate729(
                         if (errors === _errs13) {
                           if (typeof data6 == "number" && isFinite(data6)) {
                             if (data6 > 2147483647 || isNaN(data6)) {
-                              validate729.errors = [
+                              validate731.errors = [
                                 {
                                   instancePath: instancePath + "/version",
                                   schemaPath: "#/properties/version/maximum",
@@ -132046,7 +132588,7 @@ function validate729(
                               return false;
                             } else {
                               if (data6 < 1 || isNaN(data6)) {
-                                validate729.errors = [
+                                validate731.errors = [
                                   {
                                     instancePath: instancePath + "/version",
                                     schemaPath: "#/properties/version/minimum",
@@ -132072,7 +132614,7 @@ function validate729(
         }
       }
     } else {
-      validate729.errors = [
+      validate731.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -132083,16 +132625,16 @@ function validate729(
       return false;
     }
   }
-  validate729.errors = vErrors;
+  validate731.errors = vErrors;
   return errors === 0;
 }
-validate729.evaluated = {
+validate731.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate725(
+function validate727(
   data,
   {
     instancePath = "",
@@ -132105,7 +132647,7 @@ function validate725(
   /*# sourceURL="urn:mediguard:response:update_workspace_settings_api_v1_settings_patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate725.evaluated;
+  const evaluated0 = validate727.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -132117,7 +132659,7 @@ function validate725(
   let passing0 = null;
   const _errs1 = errors;
   if (
-    !validate726(data, {
+    !validate728(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -132127,8 +132669,8 @@ function validate725(
   ) {
     vErrors =
       vErrors === null
-        ? validate726.errors
-        : vErrors.concat(validate726.errors);
+        ? validate728.errors
+        : vErrors.concat(validate728.errors);
     errors = vErrors.length;
   }
   var _valid0 = _errs1 === errors;
@@ -132139,7 +132681,7 @@ function validate725(
   }
   const _errs2 = errors;
   if (
-    !validate729(data, {
+    !validate731(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -132149,8 +132691,8 @@ function validate725(
   ) {
     vErrors =
       vErrors === null
-        ? validate729.errors
-        : vErrors.concat(validate729.errors);
+        ? validate731.errors
+        : vErrors.concat(validate731.errors);
     errors = vErrors.length;
   }
   var _valid0 = _errs2 === errors;
@@ -132179,7 +132721,7 @@ function validate725(
       vErrors.push(err0);
     }
     errors++;
-    validate725.errors = vErrors;
+    validate727.errors = vErrors;
     return false;
   } else {
     errors = _errs0;
@@ -132191,14 +132733,14 @@ function validate725(
       }
     }
   }
-  validate725.errors = vErrors;
+  validate727.errors = vErrors;
   evaluated0.props = props0;
   return errors === 0;
 }
-validate725.evaluated = { dynamicProps: true, dynamicItems: false };
+validate727.evaluated = { dynamicProps: true, dynamicItems: false };
 
-exports.request_users_api_v1_users_get = validate732;
-const schema412 = {
+exports.request_users_api_v1_users_get = validate734;
+const schema413 = {
   $id: "urn:mediguard:request:users_api_v1_users_get",
   type: "object",
   additionalProperties: false,
@@ -132225,7 +132767,7 @@ const schema412 = {
   required: [],
 };
 
-function validate732(
+function validate734(
   data,
   {
     instancePath = "",
@@ -132238,7 +132780,7 @@ function validate732(
   /*# sourceURL="urn:mediguard:request:users_api_v1_users_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate732.evaluated;
+  const evaluated0 = validate734.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -132250,7 +132792,7 @@ function validate732(
       const _errs1 = errors;
       for (const key0 in data) {
         if (!(key0 === "query")) {
-          validate732.errors = [
+          validate734.errors = [
             {
               instancePath,
               schemaPath: "#/additionalProperties",
@@ -132271,7 +132813,7 @@ function validate732(
               const _errs4 = errors;
               for (const key1 in data0) {
                 if (!(key1 === "limit" || key1 === "after")) {
-                  validate732.errors = [
+                  validate734.errors = [
                     {
                       instancePath: instancePath + "/query",
                       schemaPath: "#/properties/query/additionalProperties",
@@ -132293,7 +132835,7 @@ function validate732(
                     !isNaN(data1) &&
                     isFinite(data1)
                   )) {
-                    validate732.errors = [
+                    validate734.errors = [
                       {
                         instancePath: instancePath + "/query/limit",
                         schemaPath: "#/properties/query/properties/limit/type",
@@ -132306,7 +132848,7 @@ function validate732(
                   if (errors === _errs5) {
                     if (typeof data1 == "number" && isFinite(data1)) {
                       if (data1 > 100 || isNaN(data1)) {
-                        validate732.errors = [
+                        validate734.errors = [
                           {
                             instancePath: instancePath + "/query/limit",
                             schemaPath:
@@ -132318,7 +132860,7 @@ function validate732(
                         return false;
                       } else {
                         if (data1 < 1 || isNaN(data1)) {
-                          validate732.errors = [
+                          validate734.errors = [
                             {
                               instancePath: instancePath + "/query/limit",
                               schemaPath:
@@ -132411,7 +132953,7 @@ function validate732(
                         vErrors.push(err3);
                       }
                       errors++;
-                      validate732.errors = vErrors;
+                      validate734.errors = vErrors;
                       return false;
                     } else {
                       errors = _errs8;
@@ -132430,7 +132972,7 @@ function validate732(
                 }
               }
             } else {
-              validate732.errors = [
+              validate734.errors = [
                 {
                   instancePath: instancePath + "/query",
                   schemaPath: "#/properties/query/type",
@@ -132444,7 +132986,7 @@ function validate732(
         }
       }
     } else {
-      validate732.errors = [
+      validate734.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -132455,21 +132997,21 @@ function validate732(
       return false;
     }
   }
-  validate732.errors = vErrors;
+  validate734.errors = vErrors;
   return errors === 0;
 }
-validate732.evaluated = {
+validate734.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_users_api_v1_users_get = validate733;
-const schema413 = {
+exports.response_users_api_v1_users_get = validate735;
+const schema414 = {
   $id: "urn:mediguard:response:users_api_v1_users_get",
   $ref: "urn:mediguard:api#/$defs/UserPage",
 };
-const schema414 = {
+const schema415 = {
   properties: {
     items: {
       items: { $ref: "urn:mediguard:api#/$defs/UserView" },
@@ -132487,7 +133029,7 @@ const schema414 = {
   additionalProperties: false,
 };
 
-function validate734(
+function validate736(
   data,
   {
     instancePath = "",
@@ -132499,7 +133041,7 @@ function validate734(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate734.evaluated;
+  const evaluated0 = validate736.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -132513,7 +133055,7 @@ function validate734(
         (data.items === undefined && (missing0 = "items")) ||
         (data.next_cursor === undefined && (missing0 = "next_cursor"))
       ) {
-        validate734.errors = [
+        validate736.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -132526,7 +133068,7 @@ function validate734(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "items" || key0 === "next_cursor")) {
-            validate734.errors = [
+            validate736.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -132569,7 +133111,7 @@ function validate734(
                   }
                 }
               } else {
-                validate734.errors = [
+                validate736.errors = [
                   {
                     instancePath: instancePath + "/items",
                     schemaPath: "#/properties/items/type",
@@ -132656,7 +133198,7 @@ function validate734(
                   vErrors.push(err3);
                 }
                 errors++;
-                validate734.errors = vErrors;
+                validate736.errors = vErrors;
                 return false;
               } else {
                 errors = _errs6;
@@ -132676,7 +133218,7 @@ function validate734(
         }
       }
     } else {
-      validate734.errors = [
+      validate736.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -132687,16 +133229,16 @@ function validate734(
       return false;
     }
   }
-  validate734.errors = vErrors;
+  validate736.errors = vErrors;
   return errors === 0;
 }
-validate734.evaluated = {
+validate736.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate733(
+function validate735(
   data,
   {
     instancePath = "",
@@ -132709,7 +133251,7 @@ function validate733(
   /*# sourceURL="urn:mediguard:response:users_api_v1_users_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate733.evaluated;
+  const evaluated0 = validate735.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -132717,7 +133259,7 @@ function validate733(
     evaluated0.items = undefined;
   }
   if (
-    !validate734(data, {
+    !validate736(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -132727,28 +133269,28 @@ function validate733(
   ) {
     vErrors =
       vErrors === null
-        ? validate734.errors
-        : vErrors.concat(validate734.errors);
+        ? validate736.errors
+        : vErrors.concat(validate736.errors);
     errors = vErrors.length;
   }
-  validate733.errors = vErrors;
+  validate735.errors = vErrors;
   return errors === 0;
 }
-validate733.evaluated = {
+validate735.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_create_user_api_v1_users_post = validate737;
-const schema415 = {
+exports.request_create_user_api_v1_users_post = validate739;
+const schema416 = {
   $id: "urn:mediguard:request:create_user_api_v1_users_post",
   type: "object",
   additionalProperties: false,
   properties: { body: { $ref: "urn:mediguard:api#/$defs/UserCreate" } },
   required: ["body"],
 };
-const schema416 = {
+const schema417 = {
   additionalProperties: false,
   properties: {
     display_name: {
@@ -132778,7 +133320,7 @@ const schema416 = {
   type: "object",
 };
 
-function validate738(
+function validate740(
   data,
   {
     instancePath = "",
@@ -132790,7 +133332,7 @@ function validate738(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate738.evaluated;
+  const evaluated0 = validate740.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -132806,7 +133348,7 @@ function validate738(
         (data.display_name === undefined && (missing0 = "display_name")) ||
         (data.role === undefined && (missing0 = "role"))
       ) {
-        validate738.errors = [
+        validate740.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -132824,7 +133366,7 @@ function validate738(
             key0 === "role" ||
             key0 === "username"
           )) {
-            validate738.errors = [
+            validate740.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -132843,7 +133385,7 @@ function validate738(
             if (errors === _errs2) {
               if (typeof data0 === "string") {
                 if (func2(data0) > 100) {
-                  validate738.errors = [
+                  validate740.errors = [
                     {
                       instancePath: instancePath + "/display_name",
                       schemaPath: "#/properties/display_name/maxLength",
@@ -132854,7 +133396,7 @@ function validate738(
                   return false;
                 } else {
                   if (func2(data0) < 1) {
-                    validate738.errors = [
+                    validate740.errors = [
                       {
                         instancePath: instancePath + "/display_name",
                         schemaPath: "#/properties/display_name/minLength",
@@ -132866,7 +133408,7 @@ function validate738(
                   }
                 }
               } else {
-                validate738.errors = [
+                validate740.errors = [
                   {
                     instancePath: instancePath + "/display_name",
                     schemaPath: "#/properties/display_name/type",
@@ -132888,7 +133430,7 @@ function validate738(
               if (errors === _errs4) {
                 if (typeof data1 === "string") {
                   if (func2(data1) > 512) {
-                    validate738.errors = [
+                    validate740.errors = [
                       {
                         instancePath: instancePath + "/password",
                         schemaPath: "#/properties/password/maxLength",
@@ -132899,7 +133441,7 @@ function validate738(
                     return false;
                   } else {
                     if (func2(data1) < 12) {
-                      validate738.errors = [
+                      validate740.errors = [
                         {
                           instancePath: instancePath + "/password",
                           schemaPath: "#/properties/password/minLength",
@@ -132911,7 +133453,7 @@ function validate738(
                     }
                   }
                 } else {
-                  validate738.errors = [
+                  validate740.errors = [
                     {
                       instancePath: instancePath + "/password",
                       schemaPath: "#/properties/password/type",
@@ -132955,7 +133497,7 @@ function validate738(
                   if (errors === _errs7) {
                     if (typeof data3 === "string") {
                       if (func2(data3) > 254) {
-                        validate738.errors = [
+                        validate740.errors = [
                           {
                             instancePath: instancePath + "/username",
                             schemaPath: "#/properties/username/maxLength",
@@ -132966,7 +133508,7 @@ function validate738(
                         return false;
                       } else {
                         if (func2(data3) < 1) {
-                          validate738.errors = [
+                          validate740.errors = [
                             {
                               instancePath: instancePath + "/username",
                               schemaPath: "#/properties/username/minLength",
@@ -132977,7 +133519,7 @@ function validate738(
                           return false;
                         } else {
                           if (!pattern43.test(data3)) {
-                            validate738.errors = [
+                            validate740.errors = [
                               {
                                 instancePath: instancePath + "/username",
                                 schemaPath: "#/properties/username/pattern",
@@ -132990,7 +133532,7 @@ function validate738(
                         }
                       }
                     } else {
-                      validate738.errors = [
+                      validate740.errors = [
                         {
                           instancePath: instancePath + "/username",
                           schemaPath: "#/properties/username/type",
@@ -133011,7 +133553,7 @@ function validate738(
         }
       }
     } else {
-      validate738.errors = [
+      validate740.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -133022,16 +133564,16 @@ function validate738(
       return false;
     }
   }
-  validate738.errors = vErrors;
+  validate740.errors = vErrors;
   return errors === 0;
 }
-validate738.evaluated = {
+validate740.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate737(
+function validate739(
   data,
   {
     instancePath = "",
@@ -133044,7 +133586,7 @@ function validate737(
   /*# sourceURL="urn:mediguard:request:create_user_api_v1_users_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate737.evaluated;
+  const evaluated0 = validate739.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -133055,7 +133597,7 @@ function validate737(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.body === undefined && (missing0 = "body")) {
-        validate737.errors = [
+        validate739.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -133068,7 +133610,7 @@ function validate737(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "body")) {
-            validate737.errors = [
+            validate739.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -133083,7 +133625,7 @@ function validate737(
         if (_errs1 === errors) {
           if (data.body !== undefined) {
             if (
-              !validate738(data.body, {
+              !validate740(data.body, {
                 instancePath: instancePath + "/body",
                 parentData: data,
                 parentDataProperty: "body",
@@ -133093,15 +133635,15 @@ function validate737(
             ) {
               vErrors =
                 vErrors === null
-                  ? validate738.errors
-                  : vErrors.concat(validate738.errors);
+                  ? validate740.errors
+                  : vErrors.concat(validate740.errors);
               errors = vErrors.length;
             }
           }
         }
       }
     } else {
-      validate737.errors = [
+      validate739.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -133112,22 +133654,22 @@ function validate737(
       return false;
     }
   }
-  validate737.errors = vErrors;
+  validate739.errors = vErrors;
   return errors === 0;
 }
-validate737.evaluated = {
+validate739.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_create_user_api_v1_users_post = validate741;
-const schema417 = {
+exports.response_create_user_api_v1_users_post = validate743;
+const schema418 = {
   $id: "urn:mediguard:response:create_user_api_v1_users_post",
   $ref: "urn:mediguard:api#/$defs/UserView",
 };
 
-function validate742(
+function validate744(
   data,
   {
     instancePath = "",
@@ -133139,7 +133681,7 @@ function validate742(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate742.evaluated;
+  const evaluated0 = validate744.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -133158,7 +133700,7 @@ function validate742(
         (data.active === undefined && (missing0 = "active")) ||
         (data.version === undefined && (missing0 = "version"))
       ) {
-        validate742.errors = [
+        validate744.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -133179,7 +133721,7 @@ function validate742(
             key0 === "username" ||
             key0 === "version"
           )) {
-            validate742.errors = [
+            validate744.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -133195,7 +133737,7 @@ function validate742(
           if (data.active !== undefined) {
             const _errs2 = errors;
             if (typeof data.active !== "boolean") {
-              validate742.errors = [
+              validate744.errors = [
                 {
                   instancePath: instancePath + "/active",
                   schemaPath: "#/properties/active/type",
@@ -133213,7 +133755,7 @@ function validate742(
             if (data.display_name !== undefined) {
               const _errs4 = errors;
               if (typeof data.display_name !== "string") {
-                validate742.errors = [
+                validate744.errors = [
                   {
                     instancePath: instancePath + "/display_name",
                     schemaPath: "#/properties/display_name/type",
@@ -133235,7 +133777,7 @@ function validate742(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats0.test(data2)) {
-                        validate742.errors = [
+                        validate744.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/format",
@@ -133246,7 +133788,7 @@ function validate742(
                         return false;
                       }
                     } else {
-                      validate742.errors = [
+                      validate744.errors = [
                         {
                           instancePath: instancePath + "/id",
                           schemaPath: "#/properties/id/type",
@@ -133292,7 +133834,7 @@ function validate742(
                       if (errors === _errs9) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate742.errors = [
+                            validate744.errors = [
                               {
                                 instancePath: instancePath + "/tenant_id",
                                 schemaPath: "#/properties/tenant_id/format",
@@ -133303,7 +133845,7 @@ function validate742(
                             return false;
                           }
                         } else {
-                          validate742.errors = [
+                          validate744.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/type",
@@ -133323,7 +133865,7 @@ function validate742(
                     if (data.username !== undefined) {
                       const _errs11 = errors;
                       if (typeof data.username !== "string") {
-                        validate742.errors = [
+                        validate744.errors = [
                           {
                             instancePath: instancePath + "/username",
                             schemaPath: "#/properties/username/type",
@@ -133347,7 +133889,7 @@ function validate742(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate742.errors = [
+                          validate744.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/type",
@@ -133370,7 +133912,7 @@ function validate742(
         }
       }
     } else {
-      validate742.errors = [
+      validate744.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -133381,16 +133923,16 @@ function validate742(
       return false;
     }
   }
-  validate742.errors = vErrors;
+  validate744.errors = vErrors;
   return errors === 0;
 }
-validate742.evaluated = {
+validate744.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate741(
+function validate743(
   data,
   {
     instancePath = "",
@@ -133403,7 +133945,7 @@ function validate741(
   /*# sourceURL="urn:mediguard:response:create_user_api_v1_users_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate741.evaluated;
+  const evaluated0 = validate743.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -133411,7 +133953,7 @@ function validate741(
     evaluated0.items = undefined;
   }
   if (
-    !validate742(data, {
+    !validate744(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -133421,21 +133963,21 @@ function validate741(
   ) {
     vErrors =
       vErrors === null
-        ? validate742.errors
-        : vErrors.concat(validate742.errors);
+        ? validate744.errors
+        : vErrors.concat(validate744.errors);
     errors = vErrors.length;
   }
-  validate741.errors = vErrors;
+  validate743.errors = vErrors;
   return errors === 0;
 }
-validate741.evaluated = {
+validate743.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_user_detail_api_v1_users__user_id__get = validate745;
-const schema419 = {
+exports.request_user_detail_api_v1_users__user_id__get = validate747;
+const schema420 = {
   $id: "urn:mediguard:request:user_detail_api_v1_users__user_id__get",
   type: "object",
   additionalProperties: false,
@@ -133452,7 +133994,7 @@ const schema419 = {
   required: ["path"],
 };
 
-function validate745(
+function validate747(
   data,
   {
     instancePath = "",
@@ -133465,7 +134007,7 @@ function validate745(
   /*# sourceURL="urn:mediguard:request:user_detail_api_v1_users__user_id__get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate745.evaluated;
+  const evaluated0 = validate747.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -133476,7 +134018,7 @@ function validate745(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.path === undefined && (missing0 = "path")) {
-        validate745.errors = [
+        validate747.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -133489,7 +134031,7 @@ function validate745(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path")) {
-            validate745.errors = [
+            validate747.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -133509,7 +134051,7 @@ function validate745(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.user_id === undefined && (missing1 = "user_id")) {
-                  validate745.errors = [
+                  validate747.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -133522,7 +134064,7 @@ function validate745(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "user_id")) {
-                      validate745.errors = [
+                      validate747.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -133542,7 +134084,7 @@ function validate745(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate745.errors = [
+                              validate747.errors = [
                                 {
                                   instancePath: instancePath + "/path/user_id",
                                   schemaPath:
@@ -133554,7 +134096,7 @@ function validate745(
                               return false;
                             }
                           } else {
-                            validate745.errors = [
+                            validate747.errors = [
                               {
                                 instancePath: instancePath + "/path/user_id",
                                 schemaPath:
@@ -133571,7 +134113,7 @@ function validate745(
                   }
                 }
               } else {
-                validate745.errors = [
+                validate747.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -133580,275 +134122,6 @@ function validate745(
                   },
                 ];
                 return false;
-              }
-            }
-          }
-        }
-      }
-    } else {
-      validate745.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate745.errors = vErrors;
-  return errors === 0;
-}
-validate745.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.response_user_detail_api_v1_users__user_id__get = validate746;
-const schema420 = {
-  $id: "urn:mediguard:response:user_detail_api_v1_users__user_id__get",
-  $ref: "urn:mediguard:api#/$defs/UserView",
-};
-
-function validate747(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  let vErrors = null;
-  let errors = 0;
-  const evaluated0 = validate747.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        (data.id === undefined && (missing0 = "id")) ||
-        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
-        (data.username === undefined && (missing0 = "username")) ||
-        (data.display_name === undefined && (missing0 = "display_name")) ||
-        (data.role === undefined && (missing0 = "role")) ||
-        (data.active === undefined && (missing0 = "active")) ||
-        (data.version === undefined && (missing0 = "version"))
-      ) {
-        validate747.errors = [
-          {
-            instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
-          },
-        ];
-        return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(
-            key0 === "active" ||
-            key0 === "display_name" ||
-            key0 === "id" ||
-            key0 === "role" ||
-            key0 === "tenant_id" ||
-            key0 === "username" ||
-            key0 === "version"
-          )) {
-            validate747.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.active !== undefined) {
-            const _errs2 = errors;
-            if (typeof data.active !== "boolean") {
-              validate747.errors = [
-                {
-                  instancePath: instancePath + "/active",
-                  schemaPath: "#/properties/active/type",
-                  keyword: "type",
-                  params: { type: "boolean" },
-                },
-              ];
-              return false;
-            }
-            var valid0 = _errs2 === errors;
-          } else {
-            var valid0 = true;
-          }
-          if (valid0) {
-            if (data.display_name !== undefined) {
-              const _errs4 = errors;
-              if (typeof data.display_name !== "string") {
-                validate747.errors = [
-                  {
-                    instancePath: instancePath + "/display_name",
-                    schemaPath: "#/properties/display_name/type",
-                    keyword: "type",
-                    params: { type: "string" },
-                  },
-                ];
-                return false;
-              }
-              var valid0 = _errs4 === errors;
-            } else {
-              var valid0 = true;
-            }
-            if (valid0) {
-              if (data.id !== undefined) {
-                let data2 = data.id;
-                const _errs6 = errors;
-                if (errors === _errs6) {
-                  if (errors === _errs6) {
-                    if (typeof data2 === "string") {
-                      if (!formats0.test(data2)) {
-                        validate747.errors = [
-                          {
-                            instancePath: instancePath + "/id",
-                            schemaPath: "#/properties/id/format",
-                            keyword: "format",
-                            params: { format: "uuid" },
-                          },
-                        ];
-                        return false;
-                      }
-                    } else {
-                      validate747.errors = [
-                        {
-                          instancePath: instancePath + "/id",
-                          schemaPath: "#/properties/id/type",
-                          keyword: "type",
-                          params: { type: "string" },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                }
-                var valid0 = _errs6 === errors;
-              } else {
-                var valid0 = true;
-              }
-              if (valid0) {
-                if (data.role !== undefined) {
-                  const _errs8 = errors;
-                  if (
-                    !validate137(data.role, {
-                      instancePath: instancePath + "/role",
-                      parentData: data,
-                      parentDataProperty: "role",
-                      rootData,
-                      dynamicAnchors,
-                    })
-                  ) {
-                    vErrors =
-                      vErrors === null
-                        ? validate137.errors
-                        : vErrors.concat(validate137.errors);
-                    errors = vErrors.length;
-                  }
-                  var valid0 = _errs8 === errors;
-                } else {
-                  var valid0 = true;
-                }
-                if (valid0) {
-                  if (data.tenant_id !== undefined) {
-                    let data4 = data.tenant_id;
-                    const _errs9 = errors;
-                    if (errors === _errs9) {
-                      if (errors === _errs9) {
-                        if (typeof data4 === "string") {
-                          if (!formats0.test(data4)) {
-                            validate747.errors = [
-                              {
-                                instancePath: instancePath + "/tenant_id",
-                                schemaPath: "#/properties/tenant_id/format",
-                                keyword: "format",
-                                params: { format: "uuid" },
-                              },
-                            ];
-                            return false;
-                          }
-                        } else {
-                          validate747.errors = [
-                            {
-                              instancePath: instancePath + "/tenant_id",
-                              schemaPath: "#/properties/tenant_id/type",
-                              keyword: "type",
-                              params: { type: "string" },
-                            },
-                          ];
-                          return false;
-                        }
-                      }
-                    }
-                    var valid0 = _errs9 === errors;
-                  } else {
-                    var valid0 = true;
-                  }
-                  if (valid0) {
-                    if (data.username !== undefined) {
-                      const _errs11 = errors;
-                      if (typeof data.username !== "string") {
-                        validate747.errors = [
-                          {
-                            instancePath: instancePath + "/username",
-                            schemaPath: "#/properties/username/type",
-                            keyword: "type",
-                            params: { type: "string" },
-                          },
-                        ];
-                        return false;
-                      }
-                      var valid0 = _errs11 === errors;
-                    } else {
-                      var valid0 = true;
-                    }
-                    if (valid0) {
-                      if (data.version !== undefined) {
-                        let data6 = data.version;
-                        const _errs13 = errors;
-                        if (!(
-                          typeof data6 == "number" &&
-                          !(data6 % 1) &&
-                          !isNaN(data6) &&
-                          isFinite(data6)
-                        )) {
-                          validate747.errors = [
-                            {
-                              instancePath: instancePath + "/version",
-                              schemaPath: "#/properties/version/type",
-                              keyword: "type",
-                              params: { type: "integer" },
-                            },
-                          ];
-                          return false;
-                        }
-                        var valid0 = _errs13 === errors;
-                      } else {
-                        var valid0 = true;
-                      }
-                    }
-                  }
-                }
               }
             }
           }
@@ -133875,7 +134148,276 @@ validate747.evaluated = {
   dynamicItems: false,
 };
 
-function validate746(
+exports.response_user_detail_api_v1_users__user_id__get = validate748;
+const schema421 = {
+  $id: "urn:mediguard:response:user_detail_api_v1_users__user_id__get",
+  $ref: "urn:mediguard:api#/$defs/UserView",
+};
+
+function validate749(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate749.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.id === undefined && (missing0 = "id")) ||
+        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
+        (data.username === undefined && (missing0 = "username")) ||
+        (data.display_name === undefined && (missing0 = "display_name")) ||
+        (data.role === undefined && (missing0 = "role")) ||
+        (data.active === undefined && (missing0 = "active")) ||
+        (data.version === undefined && (missing0 = "version"))
+      ) {
+        validate749.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(
+            key0 === "active" ||
+            key0 === "display_name" ||
+            key0 === "id" ||
+            key0 === "role" ||
+            key0 === "tenant_id" ||
+            key0 === "username" ||
+            key0 === "version"
+          )) {
+            validate749.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.active !== undefined) {
+            const _errs2 = errors;
+            if (typeof data.active !== "boolean") {
+              validate749.errors = [
+                {
+                  instancePath: instancePath + "/active",
+                  schemaPath: "#/properties/active/type",
+                  keyword: "type",
+                  params: { type: "boolean" },
+                },
+              ];
+              return false;
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.display_name !== undefined) {
+              const _errs4 = errors;
+              if (typeof data.display_name !== "string") {
+                validate749.errors = [
+                  {
+                    instancePath: instancePath + "/display_name",
+                    schemaPath: "#/properties/display_name/type",
+                    keyword: "type",
+                    params: { type: "string" },
+                  },
+                ];
+                return false;
+              }
+              var valid0 = _errs4 === errors;
+            } else {
+              var valid0 = true;
+            }
+            if (valid0) {
+              if (data.id !== undefined) {
+                let data2 = data.id;
+                const _errs6 = errors;
+                if (errors === _errs6) {
+                  if (errors === _errs6) {
+                    if (typeof data2 === "string") {
+                      if (!formats0.test(data2)) {
+                        validate749.errors = [
+                          {
+                            instancePath: instancePath + "/id",
+                            schemaPath: "#/properties/id/format",
+                            keyword: "format",
+                            params: { format: "uuid" },
+                          },
+                        ];
+                        return false;
+                      }
+                    } else {
+                      validate749.errors = [
+                        {
+                          instancePath: instancePath + "/id",
+                          schemaPath: "#/properties/id/type",
+                          keyword: "type",
+                          params: { type: "string" },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                }
+                var valid0 = _errs6 === errors;
+              } else {
+                var valid0 = true;
+              }
+              if (valid0) {
+                if (data.role !== undefined) {
+                  const _errs8 = errors;
+                  if (
+                    !validate137(data.role, {
+                      instancePath: instancePath + "/role",
+                      parentData: data,
+                      parentDataProperty: "role",
+                      rootData,
+                      dynamicAnchors,
+                    })
+                  ) {
+                    vErrors =
+                      vErrors === null
+                        ? validate137.errors
+                        : vErrors.concat(validate137.errors);
+                    errors = vErrors.length;
+                  }
+                  var valid0 = _errs8 === errors;
+                } else {
+                  var valid0 = true;
+                }
+                if (valid0) {
+                  if (data.tenant_id !== undefined) {
+                    let data4 = data.tenant_id;
+                    const _errs9 = errors;
+                    if (errors === _errs9) {
+                      if (errors === _errs9) {
+                        if (typeof data4 === "string") {
+                          if (!formats0.test(data4)) {
+                            validate749.errors = [
+                              {
+                                instancePath: instancePath + "/tenant_id",
+                                schemaPath: "#/properties/tenant_id/format",
+                                keyword: "format",
+                                params: { format: "uuid" },
+                              },
+                            ];
+                            return false;
+                          }
+                        } else {
+                          validate749.errors = [
+                            {
+                              instancePath: instancePath + "/tenant_id",
+                              schemaPath: "#/properties/tenant_id/type",
+                              keyword: "type",
+                              params: { type: "string" },
+                            },
+                          ];
+                          return false;
+                        }
+                      }
+                    }
+                    var valid0 = _errs9 === errors;
+                  } else {
+                    var valid0 = true;
+                  }
+                  if (valid0) {
+                    if (data.username !== undefined) {
+                      const _errs11 = errors;
+                      if (typeof data.username !== "string") {
+                        validate749.errors = [
+                          {
+                            instancePath: instancePath + "/username",
+                            schemaPath: "#/properties/username/type",
+                            keyword: "type",
+                            params: { type: "string" },
+                          },
+                        ];
+                        return false;
+                      }
+                      var valid0 = _errs11 === errors;
+                    } else {
+                      var valid0 = true;
+                    }
+                    if (valid0) {
+                      if (data.version !== undefined) {
+                        let data6 = data.version;
+                        const _errs13 = errors;
+                        if (!(
+                          typeof data6 == "number" &&
+                          !(data6 % 1) &&
+                          !isNaN(data6) &&
+                          isFinite(data6)
+                        )) {
+                          validate749.errors = [
+                            {
+                              instancePath: instancePath + "/version",
+                              schemaPath: "#/properties/version/type",
+                              keyword: "type",
+                              params: { type: "integer" },
+                            },
+                          ];
+                          return false;
+                        }
+                        var valid0 = _errs13 === errors;
+                      } else {
+                        var valid0 = true;
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate749.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate749.errors = vErrors;
+  return errors === 0;
+}
+validate749.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+function validate748(
   data,
   {
     instancePath = "",
@@ -133888,7 +134430,7 @@ function validate746(
   /*# sourceURL="urn:mediguard:response:user_detail_api_v1_users__user_id__get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate746.evaluated;
+  const evaluated0 = validate748.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -133896,7 +134438,7 @@ function validate746(
     evaluated0.items = undefined;
   }
   if (
-    !validate747(data, {
+    !validate749(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -133906,21 +134448,21 @@ function validate746(
   ) {
     vErrors =
       vErrors === null
-        ? validate747.errors
-        : vErrors.concat(validate747.errors);
+        ? validate749.errors
+        : vErrors.concat(validate749.errors);
     errors = vErrors.length;
   }
-  validate746.errors = vErrors;
+  validate748.errors = vErrors;
   return errors === 0;
 }
-validate746.evaluated = {
+validate748.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.request_update_user_api_v1_users__user_id__patch = validate750;
-const schema422 = {
+exports.request_update_user_api_v1_users__user_id__patch = validate752;
+const schema423 = {
   $id: "urn:mediguard:request:update_user_api_v1_users__user_id__patch",
   type: "object",
   additionalProperties: false,
@@ -133937,7 +134479,7 @@ const schema422 = {
   },
   required: ["path", "body"],
 };
-const schema423 = {
+const schema424 = {
   additionalProperties: false,
   properties: {
     active: { anyOf: [{ type: "boolean" }, { type: "null" }], title: "Active" },
@@ -133956,7 +134498,7 @@ const schema423 = {
   type: "object",
 };
 
-function validate751(
+function validate753(
   data,
   {
     instancePath = "",
@@ -133968,7 +134510,7 @@ function validate751(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate751.evaluated;
+  const evaluated0 = validate753.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -133979,7 +134521,7 @@ function validate751(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.version === undefined && (missing0 = "version")) {
-        validate751.errors = [
+        validate753.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -133992,7 +134534,7 @@ function validate751(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "active" || key0 === "role" || key0 === "version")) {
-            validate751.errors = [
+            validate753.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -134057,7 +134599,7 @@ function validate751(
                 vErrors.push(err2);
               }
               errors++;
-              validate751.errors = vErrors;
+              validate753.errors = vErrors;
               return false;
             } else {
               errors = _errs3;
@@ -134127,7 +134669,7 @@ function validate751(
                   vErrors.push(err4);
                 }
                 errors++;
-                validate751.errors = vErrors;
+                validate753.errors = vErrors;
                 return false;
               } else {
                 errors = _errs9;
@@ -134153,7 +134695,7 @@ function validate751(
                   !isNaN(data2) &&
                   isFinite(data2)
                 )) {
-                  validate751.errors = [
+                  validate753.errors = [
                     {
                       instancePath: instancePath + "/version",
                       schemaPath: "#/properties/version/type",
@@ -134166,7 +134708,7 @@ function validate751(
                 if (errors === _errs13) {
                   if (typeof data2 == "number" && isFinite(data2)) {
                     if (data2 > 2147483647 || isNaN(data2)) {
-                      validate751.errors = [
+                      validate753.errors = [
                         {
                           instancePath: instancePath + "/version",
                           schemaPath: "#/properties/version/maximum",
@@ -134177,7 +134719,7 @@ function validate751(
                       return false;
                     } else {
                       if (data2 < 1 || isNaN(data2)) {
-                        validate751.errors = [
+                        validate753.errors = [
                           {
                             instancePath: instancePath + "/version",
                             schemaPath: "#/properties/version/minimum",
@@ -134199,7 +134741,7 @@ function validate751(
         }
       }
     } else {
-      validate751.errors = [
+      validate753.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -134210,16 +134752,16 @@ function validate751(
       return false;
     }
   }
-  validate751.errors = vErrors;
+  validate753.errors = vErrors;
   return errors === 0;
 }
-validate751.evaluated = {
+validate753.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate750(
+function validate752(
   data,
   {
     instancePath = "",
@@ -134232,7 +134774,7 @@ function validate750(
   /*# sourceURL="urn:mediguard:request:update_user_api_v1_users__user_id__patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate750.evaluated;
+  const evaluated0 = validate752.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -134246,7 +134788,7 @@ function validate750(
         (data.path === undefined && (missing0 = "path")) ||
         (data.body === undefined && (missing0 = "body"))
       ) {
-        validate750.errors = [
+        validate752.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -134259,7 +134801,7 @@ function validate750(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path" || key0 === "body")) {
-            validate750.errors = [
+            validate752.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -134279,7 +134821,7 @@ function validate750(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.user_id === undefined && (missing1 = "user_id")) {
-                  validate750.errors = [
+                  validate752.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -134292,7 +134834,7 @@ function validate750(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "user_id")) {
-                      validate750.errors = [
+                      validate752.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -134312,7 +134854,7 @@ function validate750(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate750.errors = [
+                              validate752.errors = [
                                 {
                                   instancePath: instancePath + "/path/user_id",
                                   schemaPath:
@@ -134324,7 +134866,7 @@ function validate750(
                               return false;
                             }
                           } else {
-                            validate750.errors = [
+                            validate752.errors = [
                               {
                                 instancePath: instancePath + "/path/user_id",
                                 schemaPath:
@@ -134341,7 +134883,7 @@ function validate750(
                   }
                 }
               } else {
-                validate750.errors = [
+                validate752.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -134360,7 +134902,7 @@ function validate750(
             if (data.body !== undefined) {
               const _errs7 = errors;
               if (
-                !validate751(data.body, {
+                !validate753(data.body, {
                   instancePath: instancePath + "/body",
                   parentData: data,
                   parentDataProperty: "body",
@@ -134370,8 +134912,8 @@ function validate750(
               ) {
                 vErrors =
                   vErrors === null
-                    ? validate751.errors
-                    : vErrors.concat(validate751.errors);
+                    ? validate753.errors
+                    : vErrors.concat(validate753.errors);
                 errors = vErrors.length;
               }
               var valid0 = _errs7 === errors;
@@ -134382,7 +134924,7 @@ function validate750(
         }
       }
     } else {
-      validate750.errors = [
+      validate752.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -134393,22 +134935,22 @@ function validate750(
       return false;
     }
   }
-  validate750.errors = vErrors;
+  validate752.errors = vErrors;
   return errors === 0;
 }
-validate750.evaluated = {
+validate752.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-exports.response_update_user_api_v1_users__user_id__patch = validate754;
-const schema424 = {
+exports.response_update_user_api_v1_users__user_id__patch = validate756;
+const schema425 = {
   $id: "urn:mediguard:response:update_user_api_v1_users__user_id__patch",
   $ref: "urn:mediguard:api#/$defs/UserView",
 };
 
-function validate755(
+function validate757(
   data,
   {
     instancePath = "",
@@ -134420,7 +134962,7 @@ function validate755(
 ) {
   let vErrors = null;
   let errors = 0;
-  const evaluated0 = validate755.evaluated;
+  const evaluated0 = validate757.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -134439,7 +134981,7 @@ function validate755(
         (data.active === undefined && (missing0 = "active")) ||
         (data.version === undefined && (missing0 = "version"))
       ) {
-        validate755.errors = [
+        validate757.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -134460,7 +135002,7 @@ function validate755(
             key0 === "username" ||
             key0 === "version"
           )) {
-            validate755.errors = [
+            validate757.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -134476,7 +135018,7 @@ function validate755(
           if (data.active !== undefined) {
             const _errs2 = errors;
             if (typeof data.active !== "boolean") {
-              validate755.errors = [
+              validate757.errors = [
                 {
                   instancePath: instancePath + "/active",
                   schemaPath: "#/properties/active/type",
@@ -134494,7 +135036,7 @@ function validate755(
             if (data.display_name !== undefined) {
               const _errs4 = errors;
               if (typeof data.display_name !== "string") {
-                validate755.errors = [
+                validate757.errors = [
                   {
                     instancePath: instancePath + "/display_name",
                     schemaPath: "#/properties/display_name/type",
@@ -134516,7 +135058,7 @@ function validate755(
                   if (errors === _errs6) {
                     if (typeof data2 === "string") {
                       if (!formats0.test(data2)) {
-                        validate755.errors = [
+                        validate757.errors = [
                           {
                             instancePath: instancePath + "/id",
                             schemaPath: "#/properties/id/format",
@@ -134527,7 +135069,7 @@ function validate755(
                         return false;
                       }
                     } else {
-                      validate755.errors = [
+                      validate757.errors = [
                         {
                           instancePath: instancePath + "/id",
                           schemaPath: "#/properties/id/type",
@@ -134573,7 +135115,7 @@ function validate755(
                       if (errors === _errs9) {
                         if (typeof data4 === "string") {
                           if (!formats0.test(data4)) {
-                            validate755.errors = [
+                            validate757.errors = [
                               {
                                 instancePath: instancePath + "/tenant_id",
                                 schemaPath: "#/properties/tenant_id/format",
@@ -134584,7 +135126,7 @@ function validate755(
                             return false;
                           }
                         } else {
-                          validate755.errors = [
+                          validate757.errors = [
                             {
                               instancePath: instancePath + "/tenant_id",
                               schemaPath: "#/properties/tenant_id/type",
@@ -134604,7 +135146,7 @@ function validate755(
                     if (data.username !== undefined) {
                       const _errs11 = errors;
                       if (typeof data.username !== "string") {
-                        validate755.errors = [
+                        validate757.errors = [
                           {
                             instancePath: instancePath + "/username",
                             schemaPath: "#/properties/username/type",
@@ -134628,7 +135170,7 @@ function validate755(
                           !isNaN(data6) &&
                           isFinite(data6)
                         )) {
-                          validate755.errors = [
+                          validate757.errors = [
                             {
                               instancePath: instancePath + "/version",
                               schemaPath: "#/properties/version/type",
@@ -134651,7 +135193,7 @@ function validate755(
         }
       }
     } else {
-      validate755.errors = [
+      validate757.errors = [
         {
           instancePath,
           schemaPath: "#/type",
@@ -134662,16 +135204,16 @@ function validate755(
       return false;
     }
   }
-  validate755.errors = vErrors;
+  validate757.errors = vErrors;
   return errors === 0;
 }
-validate755.evaluated = {
+validate757.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
-function validate754(
+function validate756(
   data,
   {
     instancePath = "",
@@ -134684,7 +135226,7 @@ function validate754(
   /*# sourceURL="urn:mediguard:response:update_user_api_v1_users__user_id__patch" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate754.evaluated;
+  const evaluated0 = validate756.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -134692,7 +135234,7 @@ function validate754(
     evaluated0.items = undefined;
   }
   if (
-    !validate755(data, {
+    !validate757(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -134702,22 +135244,22 @@ function validate754(
   ) {
     vErrors =
       vErrors === null
-        ? validate755.errors
-        : vErrors.concat(validate755.errors);
+        ? validate757.errors
+        : vErrors.concat(validate757.errors);
     errors = vErrors.length;
   }
-  validate754.errors = vErrors;
+  validate756.errors = vErrors;
   return errors === 0;
 }
-validate754.evaluated = {
+validate756.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,
 };
 
 exports.request_revoke_sessions_api_v1_users__user_id__revoke_sessions_post =
-  validate758;
-const schema426 = {
+  validate760;
+const schema427 = {
   $id: "urn:mediguard:request:revoke_sessions_api_v1_users__user_id__revoke_sessions_post",
   type: "object",
   additionalProperties: false,
@@ -134734,7 +135276,7 @@ const schema426 = {
   required: ["path"],
 };
 
-function validate758(
+function validate760(
   data,
   {
     instancePath = "",
@@ -134747,7 +135289,7 @@ function validate758(
   /*# sourceURL="urn:mediguard:request:revoke_sessions_api_v1_users__user_id__revoke_sessions_post" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate758.evaluated;
+  const evaluated0 = validate760.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -134758,7 +135300,7 @@ function validate758(
     if (data && typeof data == "object" && !Array.isArray(data)) {
       let missing0;
       if (data.path === undefined && (missing0 = "path")) {
-        validate758.errors = [
+        validate760.errors = [
           {
             instancePath,
             schemaPath: "#/required",
@@ -134771,7 +135313,7 @@ function validate758(
         const _errs1 = errors;
         for (const key0 in data) {
           if (!(key0 === "path")) {
-            validate758.errors = [
+            validate760.errors = [
               {
                 instancePath,
                 schemaPath: "#/additionalProperties",
@@ -134791,7 +135333,7 @@ function validate758(
               if (data0 && typeof data0 == "object" && !Array.isArray(data0)) {
                 let missing1;
                 if (data0.user_id === undefined && (missing1 = "user_id")) {
-                  validate758.errors = [
+                  validate760.errors = [
                     {
                       instancePath: instancePath + "/path",
                       schemaPath: "#/properties/path/required",
@@ -134804,7 +135346,7 @@ function validate758(
                   const _errs4 = errors;
                   for (const key1 in data0) {
                     if (!(key1 === "user_id")) {
-                      validate758.errors = [
+                      validate760.errors = [
                         {
                           instancePath: instancePath + "/path",
                           schemaPath: "#/properties/path/additionalProperties",
@@ -134824,7 +135366,7 @@ function validate758(
                         if (errors === _errs5) {
                           if (typeof data1 === "string") {
                             if (!formats0.test(data1)) {
-                              validate758.errors = [
+                              validate760.errors = [
                                 {
                                   instancePath: instancePath + "/path/user_id",
                                   schemaPath:
@@ -134836,7 +135378,7 @@ function validate758(
                               return false;
                             }
                           } else {
-                            validate758.errors = [
+                            validate760.errors = [
                               {
                                 instancePath: instancePath + "/path/user_id",
                                 schemaPath:
@@ -134853,7 +135395,7 @@ function validate758(
                   }
                 }
               } else {
-                validate758.errors = [
+                validate760.errors = [
                   {
                     instancePath: instancePath + "/path",
                     schemaPath: "#/properties/path/type",
@@ -134864,97 +135406,6 @@ function validate758(
                 return false;
               }
             }
-          }
-        }
-      }
-    } else {
-      validate758.errors = [
-        {
-          instancePath,
-          schemaPath: "#/type",
-          keyword: "type",
-          params: { type: "object" },
-        },
-      ];
-      return false;
-    }
-  }
-  validate758.errors = vErrors;
-  return errors === 0;
-}
-validate758.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.response_revoke_sessions_api_v1_users__user_id__revoke_sessions_post =
-  validate759;
-const schema427 = {
-  $id: "urn:mediguard:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post",
-  $ref: "urn:mediguard:api#/$defs/OperationResult",
-};
-
-function validate760(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  let vErrors = null;
-  let errors = 0;
-  const evaluated0 = validate760.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (errors === 0) {
-    if (data && typeof data == "object" && !Array.isArray(data)) {
-      const _errs1 = errors;
-      for (const key0 in data) {
-        if (!(key0 === "status")) {
-          validate760.errors = [
-            {
-              instancePath,
-              schemaPath: "#/additionalProperties",
-              keyword: "additionalProperties",
-              params: { additionalProperty: key0 },
-            },
-          ];
-          return false;
-          break;
-        }
-      }
-      if (_errs1 === errors) {
-        if (data.status !== undefined) {
-          let data0 = data.status;
-          if (typeof data0 !== "string") {
-            validate760.errors = [
-              {
-                instancePath: instancePath + "/status",
-                schemaPath: "#/properties/status/type",
-                keyword: "type",
-                params: { type: "string" },
-              },
-            ];
-            return false;
-          }
-          if ("ok" !== data0) {
-            validate760.errors = [
-              {
-                instancePath: instancePath + "/status",
-                schemaPath: "#/properties/status/const",
-                keyword: "const",
-                params: { allowedValue: "ok" },
-              },
-            ];
-            return false;
           }
         }
       }
@@ -134979,57 +135430,11 @@ validate760.evaluated = {
   dynamicItems: false,
 };
 
-function validate759(
-  data,
-  {
-    instancePath = "",
-    parentData,
-    parentDataProperty,
-    rootData = data,
-    dynamicAnchors = {},
-  } = {},
-) {
-  /*# sourceURL="urn:mediguard:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post" */ let vErrors =
-    null;
-  let errors = 0;
-  const evaluated0 = validate759.evaluated;
-  if (evaluated0.dynamicProps) {
-    evaluated0.props = undefined;
-  }
-  if (evaluated0.dynamicItems) {
-    evaluated0.items = undefined;
-  }
-  if (
-    !validate760(data, {
-      instancePath,
-      parentData,
-      parentDataProperty,
-      rootData,
-      dynamicAnchors,
-    })
-  ) {
-    vErrors =
-      vErrors === null
-        ? validate760.errors
-        : vErrors.concat(validate760.errors);
-    errors = vErrors.length;
-  }
-  validate759.errors = vErrors;
-  return errors === 0;
-}
-validate759.evaluated = {
-  props: true,
-  dynamicProps: false,
-  dynamicItems: false,
-};
-
-exports.request_workspace_context_api_v1_workspace_context_get = validate762;
-const schema429 = {
-  $id: "urn:mediguard:request:workspace_context_api_v1_workspace_context_get",
-  type: "object",
-  additionalProperties: false,
-  properties: {},
-  required: [],
+exports.response_revoke_sessions_api_v1_users__user_id__revoke_sessions_post =
+  validate761;
+const schema428 = {
+  $id: "urn:mediguard:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post",
+  $ref: "urn:mediguard:api#/$defs/OperationResult",
 };
 
 function validate762(
@@ -135042,8 +135447,7 @@ function validate762(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:workspace_context_api_v1_workspace_context_get" */ let vErrors =
-    null;
+  let vErrors = null;
   let errors = 0;
   const evaluated0 = validate762.evaluated;
   if (evaluated0.dynamicProps) {
@@ -135054,17 +135458,47 @@ function validate762(
   }
   if (errors === 0) {
     if (data && typeof data == "object" && !Array.isArray(data)) {
+      const _errs1 = errors;
       for (const key0 in data) {
-        validate762.errors = [
-          {
-            instancePath,
-            schemaPath: "#/additionalProperties",
-            keyword: "additionalProperties",
-            params: { additionalProperty: key0 },
-          },
-        ];
-        return false;
-        break;
+        if (!(key0 === "status")) {
+          validate762.errors = [
+            {
+              instancePath,
+              schemaPath: "#/additionalProperties",
+              keyword: "additionalProperties",
+              params: { additionalProperty: key0 },
+            },
+          ];
+          return false;
+          break;
+        }
+      }
+      if (_errs1 === errors) {
+        if (data.status !== undefined) {
+          let data0 = data.status;
+          if (typeof data0 !== "string") {
+            validate762.errors = [
+              {
+                instancePath: instancePath + "/status",
+                schemaPath: "#/properties/status/type",
+                keyword: "type",
+                params: { type: "string" },
+              },
+            ];
+            return false;
+          }
+          if ("ok" !== data0) {
+            validate762.errors = [
+              {
+                instancePath: instancePath + "/status",
+                schemaPath: "#/properties/status/const",
+                keyword: "const",
+                params: { allowedValue: "ok" },
+              },
+            ];
+            return false;
+          }
+        }
       }
     } else {
       validate762.errors = [
@@ -135087,26 +135521,57 @@ validate762.evaluated = {
   dynamicItems: false,
 };
 
-exports.response_workspace_context_api_v1_workspace_context_get = validate763;
-const schema430 = {
-  $id: "urn:mediguard:response:workspace_context_api_v1_workspace_context_get",
-  $ref: "urn:mediguard:api#/$defs/WorkspaceContext",
+function validate761(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  /*# sourceURL="urn:mediguard:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post" */ let vErrors =
+    null;
+  let errors = 0;
+  const evaluated0 = validate761.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (
+    !validate762(data, {
+      instancePath,
+      parentData,
+      parentDataProperty,
+      rootData,
+      dynamicAnchors,
+    })
+  ) {
+    vErrors =
+      vErrors === null
+        ? validate762.errors
+        : vErrors.concat(validate762.errors);
+    errors = vErrors.length;
+  }
+  validate761.errors = vErrors;
+  return errors === 0;
+}
+validate761.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
 };
-const schema431 = {
-  additionalProperties: false,
-  properties: {
-    boundaries: { $ref: "urn:mediguard:api#/$defs/BoundaryFacts" },
-    display_label: {
-      maxLength: 100,
-      minLength: 1,
-      title: "Display Label",
-      type: "string",
-    },
-    tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
-  },
-  required: ["tenant_id", "display_label", "boundaries"],
-  title: "WorkspaceContext",
+
+exports.request_workspace_context_api_v1_workspace_context_get = validate764;
+const schema430 = {
+  $id: "urn:mediguard:request:workspace_context_api_v1_workspace_context_get",
   type: "object",
+  additionalProperties: false,
+  properties: {},
+  required: [],
 };
 
 function validate764(
@@ -135119,7 +135584,8 @@ function validate764(
     dynamicAnchors = {},
   } = {},
 ) {
-  let vErrors = null;
+  /*# sourceURL="urn:mediguard:request:workspace_context_api_v1_workspace_context_get" */ let vErrors =
+    null;
   let errors = 0;
   const evaluated0 = validate764.evaluated;
   if (evaluated0.dynamicProps) {
@@ -135130,146 +135596,17 @@ function validate764(
   }
   if (errors === 0) {
     if (data && typeof data == "object" && !Array.isArray(data)) {
-      let missing0;
-      if (
-        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
-        (data.display_label === undefined && (missing0 = "display_label")) ||
-        (data.boundaries === undefined && (missing0 = "boundaries"))
-      ) {
+      for (const key0 in data) {
         validate764.errors = [
           {
             instancePath,
-            schemaPath: "#/required",
-            keyword: "required",
-            params: { missingProperty: missing0 },
+            schemaPath: "#/additionalProperties",
+            keyword: "additionalProperties",
+            params: { additionalProperty: key0 },
           },
         ];
         return false;
-      } else {
-        const _errs1 = errors;
-        for (const key0 in data) {
-          if (!(
-            key0 === "boundaries" ||
-            key0 === "display_label" ||
-            key0 === "tenant_id"
-          )) {
-            validate764.errors = [
-              {
-                instancePath,
-                schemaPath: "#/additionalProperties",
-                keyword: "additionalProperties",
-                params: { additionalProperty: key0 },
-              },
-            ];
-            return false;
-            break;
-          }
-        }
-        if (_errs1 === errors) {
-          if (data.boundaries !== undefined) {
-            const _errs2 = errors;
-            if (
-              !validate716(data.boundaries, {
-                instancePath: instancePath + "/boundaries",
-                parentData: data,
-                parentDataProperty: "boundaries",
-                rootData,
-                dynamicAnchors,
-              })
-            ) {
-              vErrors =
-                vErrors === null
-                  ? validate716.errors
-                  : vErrors.concat(validate716.errors);
-              errors = vErrors.length;
-            }
-            var valid0 = _errs2 === errors;
-          } else {
-            var valid0 = true;
-          }
-          if (valid0) {
-            if (data.display_label !== undefined) {
-              let data1 = data.display_label;
-              const _errs3 = errors;
-              if (errors === _errs3) {
-                if (typeof data1 === "string") {
-                  if (func2(data1) > 100) {
-                    validate764.errors = [
-                      {
-                        instancePath: instancePath + "/display_label",
-                        schemaPath: "#/properties/display_label/maxLength",
-                        keyword: "maxLength",
-                        params: { limit: 100 },
-                      },
-                    ];
-                    return false;
-                  } else {
-                    if (func2(data1) < 1) {
-                      validate764.errors = [
-                        {
-                          instancePath: instancePath + "/display_label",
-                          schemaPath: "#/properties/display_label/minLength",
-                          keyword: "minLength",
-                          params: { limit: 1 },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                } else {
-                  validate764.errors = [
-                    {
-                      instancePath: instancePath + "/display_label",
-                      schemaPath: "#/properties/display_label/type",
-                      keyword: "type",
-                      params: { type: "string" },
-                    },
-                  ];
-                  return false;
-                }
-              }
-              var valid0 = _errs3 === errors;
-            } else {
-              var valid0 = true;
-            }
-            if (valid0) {
-              if (data.tenant_id !== undefined) {
-                let data2 = data.tenant_id;
-                const _errs5 = errors;
-                if (errors === _errs5) {
-                  if (errors === _errs5) {
-                    if (typeof data2 === "string") {
-                      if (!formats0.test(data2)) {
-                        validate764.errors = [
-                          {
-                            instancePath: instancePath + "/tenant_id",
-                            schemaPath: "#/properties/tenant_id/format",
-                            keyword: "format",
-                            params: { format: "uuid" },
-                          },
-                        ];
-                        return false;
-                      }
-                    } else {
-                      validate764.errors = [
-                        {
-                          instancePath: instancePath + "/tenant_id",
-                          schemaPath: "#/properties/tenant_id/type",
-                          keyword: "type",
-                          params: { type: "string" },
-                        },
-                      ];
-                      return false;
-                    }
-                  }
-                }
-                var valid0 = _errs5 === errors;
-              } else {
-                var valid0 = true;
-              }
-            }
-          }
-        }
+        break;
       }
     } else {
       validate764.errors = [
@@ -135292,7 +135629,212 @@ validate764.evaluated = {
   dynamicItems: false,
 };
 
-function validate763(
+exports.response_workspace_context_api_v1_workspace_context_get = validate765;
+const schema431 = {
+  $id: "urn:mediguard:response:workspace_context_api_v1_workspace_context_get",
+  $ref: "urn:mediguard:api#/$defs/WorkspaceContext",
+};
+const schema432 = {
+  additionalProperties: false,
+  properties: {
+    boundaries: { $ref: "urn:mediguard:api#/$defs/BoundaryFacts" },
+    display_label: {
+      maxLength: 100,
+      minLength: 1,
+      title: "Display Label",
+      type: "string",
+    },
+    tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
+  },
+  required: ["tenant_id", "display_label", "boundaries"],
+  title: "WorkspaceContext",
+  type: "object",
+};
+
+function validate766(
+  data,
+  {
+    instancePath = "",
+    parentData,
+    parentDataProperty,
+    rootData = data,
+    dynamicAnchors = {},
+  } = {},
+) {
+  let vErrors = null;
+  let errors = 0;
+  const evaluated0 = validate766.evaluated;
+  if (evaluated0.dynamicProps) {
+    evaluated0.props = undefined;
+  }
+  if (evaluated0.dynamicItems) {
+    evaluated0.items = undefined;
+  }
+  if (errors === 0) {
+    if (data && typeof data == "object" && !Array.isArray(data)) {
+      let missing0;
+      if (
+        (data.tenant_id === undefined && (missing0 = "tenant_id")) ||
+        (data.display_label === undefined && (missing0 = "display_label")) ||
+        (data.boundaries === undefined && (missing0 = "boundaries"))
+      ) {
+        validate766.errors = [
+          {
+            instancePath,
+            schemaPath: "#/required",
+            keyword: "required",
+            params: { missingProperty: missing0 },
+          },
+        ];
+        return false;
+      } else {
+        const _errs1 = errors;
+        for (const key0 in data) {
+          if (!(
+            key0 === "boundaries" ||
+            key0 === "display_label" ||
+            key0 === "tenant_id"
+          )) {
+            validate766.errors = [
+              {
+                instancePath,
+                schemaPath: "#/additionalProperties",
+                keyword: "additionalProperties",
+                params: { additionalProperty: key0 },
+              },
+            ];
+            return false;
+            break;
+          }
+        }
+        if (_errs1 === errors) {
+          if (data.boundaries !== undefined) {
+            const _errs2 = errors;
+            if (
+              !validate718(data.boundaries, {
+                instancePath: instancePath + "/boundaries",
+                parentData: data,
+                parentDataProperty: "boundaries",
+                rootData,
+                dynamicAnchors,
+              })
+            ) {
+              vErrors =
+                vErrors === null
+                  ? validate718.errors
+                  : vErrors.concat(validate718.errors);
+              errors = vErrors.length;
+            }
+            var valid0 = _errs2 === errors;
+          } else {
+            var valid0 = true;
+          }
+          if (valid0) {
+            if (data.display_label !== undefined) {
+              let data1 = data.display_label;
+              const _errs3 = errors;
+              if (errors === _errs3) {
+                if (typeof data1 === "string") {
+                  if (func2(data1) > 100) {
+                    validate766.errors = [
+                      {
+                        instancePath: instancePath + "/display_label",
+                        schemaPath: "#/properties/display_label/maxLength",
+                        keyword: "maxLength",
+                        params: { limit: 100 },
+                      },
+                    ];
+                    return false;
+                  } else {
+                    if (func2(data1) < 1) {
+                      validate766.errors = [
+                        {
+                          instancePath: instancePath + "/display_label",
+                          schemaPath: "#/properties/display_label/minLength",
+                          keyword: "minLength",
+                          params: { limit: 1 },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                } else {
+                  validate766.errors = [
+                    {
+                      instancePath: instancePath + "/display_label",
+                      schemaPath: "#/properties/display_label/type",
+                      keyword: "type",
+                      params: { type: "string" },
+                    },
+                  ];
+                  return false;
+                }
+              }
+              var valid0 = _errs3 === errors;
+            } else {
+              var valid0 = true;
+            }
+            if (valid0) {
+              if (data.tenant_id !== undefined) {
+                let data2 = data.tenant_id;
+                const _errs5 = errors;
+                if (errors === _errs5) {
+                  if (errors === _errs5) {
+                    if (typeof data2 === "string") {
+                      if (!formats0.test(data2)) {
+                        validate766.errors = [
+                          {
+                            instancePath: instancePath + "/tenant_id",
+                            schemaPath: "#/properties/tenant_id/format",
+                            keyword: "format",
+                            params: { format: "uuid" },
+                          },
+                        ];
+                        return false;
+                      }
+                    } else {
+                      validate766.errors = [
+                        {
+                          instancePath: instancePath + "/tenant_id",
+                          schemaPath: "#/properties/tenant_id/type",
+                          keyword: "type",
+                          params: { type: "string" },
+                        },
+                      ];
+                      return false;
+                    }
+                  }
+                }
+                var valid0 = _errs5 === errors;
+              } else {
+                var valid0 = true;
+              }
+            }
+          }
+        }
+      }
+    } else {
+      validate766.errors = [
+        {
+          instancePath,
+          schemaPath: "#/type",
+          keyword: "type",
+          params: { type: "object" },
+        },
+      ];
+      return false;
+    }
+  }
+  validate766.errors = vErrors;
+  return errors === 0;
+}
+validate766.evaluated = {
+  props: true,
+  dynamicProps: false,
+  dynamicItems: false,
+};
+
+function validate765(
   data,
   {
     instancePath = "",
@@ -135305,7 +135847,7 @@ function validate763(
   /*# sourceURL="urn:mediguard:response:workspace_context_api_v1_workspace_context_get" */ let vErrors =
     null;
   let errors = 0;
-  const evaluated0 = validate763.evaluated;
+  const evaluated0 = validate765.evaluated;
   if (evaluated0.dynamicProps) {
     evaluated0.props = undefined;
   }
@@ -135313,7 +135855,7 @@ function validate763(
     evaluated0.items = undefined;
   }
   if (
-    !validate764(data, {
+    !validate766(data, {
       instancePath,
       parentData,
       parentDataProperty,
@@ -135323,14 +135865,14 @@ function validate763(
   ) {
     vErrors =
       vErrors === null
-        ? validate764.errors
-        : vErrors.concat(validate764.errors);
+        ? validate766.errors
+        : vErrors.concat(validate766.errors);
     errors = vErrors.length;
   }
-  validate763.errors = vErrors;
+  validate765.errors = vErrors;
   return errors === 0;
 }
-validate763.evaluated = {
+validate765.evaluated = {
   props: true,
   dynamicProps: false,
   dynamicItems: false,

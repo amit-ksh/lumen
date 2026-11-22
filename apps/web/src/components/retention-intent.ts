@@ -62,6 +62,7 @@ export type BatchCleanupIntent = {
 export type CandidatePage = Outputs[typeof candidateRead];
 export type Candidate = CandidatePage["items"][number];
 export type Eligibility = Outputs[typeof eligibilityRead];
+export type PositiveEvidence = Outputs[typeof positiveEvidenceRead];
 export type Run = Outputs[typeof runRead];
 export type RunReference = Pick<Run, "id" | "source_session_id"> &
   Partial<
@@ -157,7 +158,7 @@ export function checkedEligibility(
 }
 
 export function checkedPositiveEvidence(
-  value: Outputs[typeof positiveEvidenceRead],
+  value: PositiveEvidence,
   tenant: string,
   sourceId: string,
 ) {
@@ -172,6 +173,28 @@ export function checkedPositiveEvidence(
     value.held_manual_count > value.attached_manual_count ||
     (!value.alert_count &&
       (value.source_count !== 1 || value.attached_manual_count > 0))
+  )
+    invalid();
+  const { timing } = value;
+  const measured =
+    timing.status === "age_not_reached" || timing.status === "age_reached";
+  const pending = !value.alert_count
+    ? "no_positive_evidence"
+    : timing.retention_days === null
+      ? "policy_disabled"
+      : value.held_network_count || value.held_manual_count
+        ? "held"
+        : value.unretired_network_count || value.attached_manual_count
+          ? "investigation_pending"
+          : value.unfinalized_source_count
+            ? "source_work_incomplete"
+            : null;
+  if (
+    (timing.retention_days !== null && timing.policy_version < 1) ||
+    (pending === null ? !measured : timing.status !== pending) ||
+    (measured
+      ? !timing.age_basis_at || !timing.eligible_at
+      : timing.age_basis_at !== null || timing.eligible_at !== null)
   )
     invalid();
   return value;

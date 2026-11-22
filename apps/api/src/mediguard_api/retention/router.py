@@ -4,6 +4,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
+from sqlalchemy import text
 
 from mediguard_api.auth.dependencies import (
     Administrator,
@@ -88,7 +89,10 @@ def positive_evidence_review(
 ) -> PositiveEvidenceReview:
     no_query(request)
     investigation_read_budget(request, context)
-    return positive_evidence.review(context.session, context.identity.scope, source_id)
+    context.session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+    return positive_evidence.review(
+        context.session, context.identity.scope, source_id, context.runtime.clock()
+    )
 
 
 @router.post("/retention-runs")

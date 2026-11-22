@@ -29,6 +29,7 @@ import {
   type Eligibility,
   type Policy,
   type PolicyField,
+  type PositiveEvidence,
   type RetentionIntent,
   type Run,
   type RunReference,
@@ -117,13 +118,30 @@ function period(days: number | null) {
   return days === null ? "Disabled" : days + (days === 1 ? " day" : " days");
 }
 
-function PositiveEvidenceDependencies({ sourceId }: { sourceId: string }) {
+const positiveTiming: Record<PositiveEvidence["timing"]["status"], string> = {
+  no_positive_evidence: "No linked positive alerts",
+  policy_disabled: "Positive evidence retention is disabled",
+  held: "An active hold protects evidence",
+  investigation_pending: "An investigation still depends on evidence",
+  source_work_incomplete: "Required source work is incomplete",
+  age_not_reached: "Retention period has not elapsed",
+  age_reached: "Retention period elapsed",
+};
+
+function PositiveEvidenceDependencies({
+  sourceId,
+  policyVersion,
+}: {
+  sourceId: string;
+  policyVersion: number | undefined;
+}) {
   const [expanded, setExpanded] = useState(false);
   const result = useRetentionRead(
     positiveEvidenceRead,
     { path: { source_id: sourceId } },
     (view, tenant) => checkedPositiveEvidence(view, tenant, sourceId),
     expanded,
+    JSON.stringify(["positive evidence", policyVersion]),
   );
   return (
     <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
@@ -143,9 +161,33 @@ function PositiveEvidenceDependencies({ sourceId }: { sourceId: string }) {
             <p>Positive evidence remains protected by source retention.</p>
             <Facts
               values={[
+                ["Timing", positiveTiming[result.data.timing.status]],
+                ...(result.data.timing.age_basis_at &&
+                result.data.timing.eligible_at
+                  ? ([
+                      [
+                        "Latest retained activity",
+                        <Time
+                          key="basis"
+                          value={result.data.timing.age_basis_at}
+                        />,
+                      ],
+                      [
+                        "Retention period ends",
+                        <Time
+                          key="eligible"
+                          value={result.data.timing.eligible_at}
+                        />,
+                      ],
+                    ] as const)
+                  : []),
+              ]}
+            />
+            <Facts
+              values={[
                 ["Connected sources", result.data.source_count],
                 [
-                  "Sources awaiting finalization",
+                  "Sources awaiting completed work",
                   result.data.unfinalized_source_count,
                 ],
                 ["Linked alerts", result.data.alert_count],
@@ -675,6 +717,7 @@ export function RetentionSettings({
                 <PositiveEvidenceDependencies
                   key={reviewSource}
                   sourceId={reviewSource}
+                  policyVersion={policy.data?.version}
                 />
                 {preview?.reason === "eligible" && !canStart && (
                   <p className="form-notice">

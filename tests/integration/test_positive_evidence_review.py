@@ -74,6 +74,16 @@ def test_review_follows_shared_sources_and_typed_manual_hold(sensor_env):
         == 200
     )
 
+    period = auth.client.patch(
+        "/api/v1/retention-policy",
+        headers=headers,
+        json={
+            "version": 0,
+            "positive_evidence_days": 1,
+            "rationale": "Review the synthetic positive retention period",
+        },
+    )
+    assert period.status_code == 200, period.text
     response = auth.client.get(path(first))
     assert response.status_code == 200, response.text
     assert response.headers["cache-control"] == "no-store"
@@ -88,6 +98,13 @@ def test_review_follows_shared_sources_and_typed_manual_hold(sensor_env):
         "held_network_count": 0,
         "held_manual_count": 1,
         "unfinalized_source_count": 1,
+        "timing": {
+            "status": "held",
+            "policy_version": 1,
+            "retention_days": 1,
+            "age_basis_at": None,
+            "eligible_at": None,
+        },
     }
     assert response.json() == expected
     assert fetch(auth.client, path(second)) == {**expected, "source_session_id": second["id"]}
@@ -99,7 +116,8 @@ def test_review_follows_shared_sources_and_typed_manual_hold(sensor_env):
     )
     close_case(auth, headers, "manual", manual, version)
     close_case(auth, headers, "network", native["id"], native["version"])
-    assert set_days(auth, headers, 0, 1).status_code == 200
+    assert fetch(auth.client, path(first))["timing"]["status"] == "investigation_pending"
+    assert set_days(auth, headers, 1, 1).status_code == 200
     auth.clock.now += timedelta(days=2)
     headers = mutation_headers(signin(auth))
     for kind, identifier in (("manual", manual), ("network", native["id"])):
@@ -110,7 +128,10 @@ def test_review_follows_shared_sources_and_typed_manual_hold(sensor_env):
             json=reviewed_request(auth, kind, identifier),
         )
         assert retired.status_code == 200, retired.text
-    assert fetch(auth.client, path(first)) == {
+    reviewed = fetch(auth.client, path(first))
+    timing = reviewed.pop("timing")
+    assert timing["status"] == "age_not_reached" and timing["policy_version"] == 2
+    assert {**reviewed, "timing": expected["timing"]} == {
         **expected,
         "unfinalized_source_count": 0,
         "unretired_network_count": 0,
@@ -122,7 +143,7 @@ def test_review_follows_shared_sources_and_typed_manual_hold(sensor_env):
         "/api/v1/retention-policy",
         headers=headers,
         json={
-            "version": 1,
+            "version": 2,
             "completed_source_days": 1,
             "rationale": "Review synthetic source retention after retirement",
         },
@@ -132,7 +153,7 @@ def test_review_follows_shared_sources_and_typed_manual_hold(sensor_env):
     denied = auth.client.post(
         "/api/v1/retention-runs",
         headers=headers,
-        json={"operation_id": str(uuid4()), "source_session_id": first["id"], "policy_version": 2},
+        json={"operation_id": str(uuid4()), "source_session_id": first["id"], "policy_version": 3},
     )
     assert denied.status_code == 409, denied.text
 

@@ -17,6 +17,7 @@ import {
   policyIntent,
   sendRetentionIntent,
   type Eligibility,
+  type PositiveEvidence,
   type Policy,
   type Run,
 } from "../../apps/web/src/components/retention-intent.ts";
@@ -622,7 +623,7 @@ test("a retirement receipt must match the approval and a fully elapsed retention
 });
 
 test("positive evidence review is bound to the selected source and its tenant", () => {
-  const view = {
+  const view: PositiveEvidence = {
     tenant_id: id,
     source_session_id: source,
     source_count: 2,
@@ -633,9 +634,26 @@ test("positive evidence review is bound to the selected source and its tenant", 
     held_network_count: 0,
     held_manual_count: 1,
     unfinalized_source_count: 1,
+    timing: {
+      status: "held",
+      policy_version: 1,
+      retention_days: 1,
+      age_basis_at: null,
+      eligible_at: null,
+    },
   };
   assert.strictEqual(checkedPositiveEvidence(view, id, source), view);
-  const mismatch = [
+  const mismatch: PositiveEvidence[] = [
+    {
+      ...view,
+      timing: {
+        ...view.timing,
+        status: "age_reached",
+        age_basis_at: ready,
+        eligible_at: deadline,
+      },
+    },
+    { ...view, timing: { ...view.timing, age_basis_at: ready } },
     { ...view, tenant_id: identifier },
     { ...view, source_session_id: identifier },
     { ...view, unfinalized_source_count: 3 },

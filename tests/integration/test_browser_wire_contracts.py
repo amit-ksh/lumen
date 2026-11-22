@@ -622,6 +622,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         path={"source_id": retained["id"]},
     )
     assert dependencies["alert_count"] == 0 and dependencies["unfinalized_source_count"] == 0
+    assert dependencies["timing"]["status"] == "no_positive_evidence"
     assert policy["positive_evidence_days"] == 7
     run = call(
         "POST",

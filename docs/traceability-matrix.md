@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint178](178-positive-evidence-retention-timing.md) maps MG-066, FR-012/018/019 and NFR-011 to the positive-evidence age basis, server clock precision, historical evidence rejection and the shared source-completeness check.
+
 [Checkpoint177](177-positive-evidence-retention-period.md) maps MG-066, FR-018/019 and NFR-011 to the separately configured positive-evidence period, administrator consent, minimized audit, schema upgrade and preservation of protection.
 
 [Checkpoint176](176-positive-evidence-dependency-review.md) maps MG-066, FR-012/018/019 and NFR-011 to bounded positive-evidence dependencies, hold and retirement transitions, tenant isolation and continuing cleanup refusal.

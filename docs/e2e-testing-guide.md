@@ -352,6 +352,8 @@ The following command prepares independent, historical desktop and mobile cases.
 
 **Positive evidence policy on the schema 0033 candidate.** In a disposable lab, open **Settings > Positive evidence retention**. Verify **Disabled**, then choose **Edit positive evidence policy**. Set a reviewed duration, enter a synthetic rationale and approve through the existing confirmation dialog. Verify the policy version advances once and the displayed period matches. Check a retained-evidence source under **Synthetic source review**. Its existing cleanup remains unavailable. Disable the positive period and verify the other policy values keep their previous settings. [Policy evidence](177-positive-evidence-retention-period.md)
 
+**Positive evidence timing.** Expand the selected source's dependency review after approving a period. With an active investigation the pane should report the dependency. Switching the policy back to disabled refreshes the open pane. To exercise the exact deadline, retained facts and later-source controls, run `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_evidence_timing.py` in the disposable PostgreSQL environment. [Timing evidence](178-positive-evidence-retention-timing.md)
+
 ### Recovery rehearsal
 
 The current candidate captures format 8. Use a trusted direct reference or a format 8 record when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)

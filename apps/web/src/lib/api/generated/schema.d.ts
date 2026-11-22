@@ -4487,10 +4487,34 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      timing: components["schemas"]["PositiveEvidenceTiming"];
       /** Unfinalized Source Count */
       unfinalized_source_count: number;
       /** Unretired Network Count */
       unretired_network_count: number;
+    };
+    /** PositiveEvidenceTiming */
+    PositiveEvidenceTiming: {
+      /** Age Basis At */
+      age_basis_at: string | null;
+      /** Eligible At */
+      eligible_at: string | null;
+      /** Policy Version */
+      policy_version: number;
+      /** Retention Days */
+      retention_days: number | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "no_positive_evidence"
+        | "policy_disabled"
+        | "held"
+        | "investigation_pending"
+        | "source_work_incomplete"
+        | "age_not_reached"
+        | "age_reached";
     };
     /** ReceiptView */
     ReceiptView: {

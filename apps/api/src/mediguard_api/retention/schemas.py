@@ -110,6 +110,25 @@ POSITIVE_REVIEW_LIMIT = 10_000
 PositiveReviewCount = Annotated[int, Field(ge=0, le=POSITIVE_REVIEW_LIMIT)]
 
 
+PositiveTimingStatus = Literal[
+    "no_positive_evidence",
+    "policy_disabled",
+    "held",
+    "investigation_pending",
+    "source_work_incomplete",
+    "age_not_reached",
+    "age_reached",
+]
+
+
+class PositiveEvidenceTiming(RetentionView):
+    status: PositiveTimingStatus
+    policy_version: int = Field(ge=0, le=2**31 - 1)
+    retention_days: RetentionDays | None
+    age_basis_at: AwareDatetime | None
+    eligible_at: AwareDatetime | None
+
+
 class PositiveEvidenceReview(RetentionView):
     tenant_id: UUID
     source_session_id: UUID
@@ -121,6 +140,7 @@ class PositiveEvidenceReview(RetentionView):
     held_network_count: PositiveReviewCount
     held_manual_count: PositiveReviewCount
     unfinalized_source_count: PositiveReviewCount
+    timing: PositiveEvidenceTiming
 
 
 EligibilityReason = Literal[

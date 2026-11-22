@@ -1,12 +1,19 @@
 """Bounded tenant-local dependency review for positive source evidence."""
 
 from collections import defaultdict
+from datetime import datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import and_, func, literal, or_, select, true, tuple_, union_all
 from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
+from mediguard_api.audit.models import AuditEvent
+from mediguard_api.audit.service import (
+    INVESTIGATION_ERASURE_ACTION,
+    INVESTIGATION_ERASURE_RESOURCE,
+    verify_chain,
+)
 from mediguard_api.detection.models import (
     AlertMatch,
     IncidentAlert,
@@ -23,8 +30,21 @@ from mediguard_api.investigations.models import (
     InvestigationRetirement,
     ManualIncidentAlert,
 )
+from mediguard_api.retention.eligibility import (
+    current_policy,
+    server_time,
+    source_completion,
+    source_ready_at,
+)
+from mediguard_api.retention.investigation_recovery import retirement_binding
 from mediguard_api.retention.models import RetentionRun
-from mediguard_api.retention.schemas import POSITIVE_REVIEW_LIMIT, PositiveEvidenceReview
+from mediguard_api.retention.recovery_record import RecoveryBlocked
+from mediguard_api.retention.schemas import (
+    POSITIVE_REVIEW_LIMIT,
+    PositiveEvidenceReview,
+    PositiveEvidenceTiming,
+    PositiveTimingStatus,
+)
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 from mediguard_api.tenancy.repository import TenantScope
 
@@ -226,7 +246,73 @@ def _unfinalized_sources(session: Session, tenant: UUID, sources: set[UUID]) -> 
     )
 
 
-def review(session: Session, scope: TenantScope, source_id: UUID) -> PositiveEvidenceReview:
+def _verified_source_clocks(
+    session: Session, scope: TenantScope, ids: set[UUID], now: datetime
+) -> list[datetime]:
+    sources = session.scalars(
+        select(SourceSession)
+        .where(SourceSession.tenant_id == scope.tenant_id, SourceSession.id.in_(ids))
+        .order_by(SourceSession.id)
+    ).all()
+    if len(sources) != len(ids):
+        raise _unavailable()
+    result = []
+    for source in sources:
+        receipt = source_completion(session, source)
+        if receipt is not None:
+            ready = source_ready_at(session, scope, source, receipt, now)
+            if ready is not None:
+                result.append(ready)
+    return result
+
+
+def _verified_retirement_clocks(
+    session: Session,
+    scope: TenantScope,
+    markers: list[InvestigationRetirement],
+    alerts: set[UUID],
+) -> list[datetime]:
+    if not verify_chain(session, scope).valid:
+        raise _unavailable()
+    tenant = scope.tenant_id
+    operation_ids = {marker.operation_id for marker in markers}
+    audits = session.scalars(
+        select(AuditEvent)
+        .where(
+            AuditEvent.tenant_id == tenant,
+            AuditEvent.resource_id.in_(operation_ids),
+            or_(
+                AuditEvent.action == INVESTIGATION_ERASURE_ACTION,
+                AuditEvent.resource_type == INVESTIGATION_ERASURE_RESOURCE,
+            ),
+        )
+        .limit(len(operation_ids) + 1)
+    ).all()
+    approval = {row.resource_id: row for row in audits}
+    if len(audits) != len(operation_ids) or approval.keys() != operation_ids:
+        raise _unavailable()
+    try:
+        for marker in markers:
+            retirement_binding(session, marker, approval[marker.operation_id])
+    except RecoveryBlocked:
+        raise _unavailable() from None
+    clocks = [server_time(marker.retired_at) for marker in markers]
+    for model, ids in (
+        (NetworkIncident, {marker.incident_id for marker in markers}),
+        (NetworkAlert, alerts),
+    ):
+        updated = session.scalars(
+            select(model.updated_at).where(model.tenant_id == tenant, model.id.in_(ids))
+        ).all()
+        if len(updated) != len(ids):
+            raise _unavailable()
+        clocks.extend(server_time(value) for value in updated)
+    return clocks
+
+
+def review(
+    session: Session, scope: TenantScope, source_id: UUID, now: datetime
+) -> PositiveEvidenceReview:
     tenant = scope.tenant_id
     nodes = _dependencies(session, tenant, source_id)
     sources, alerts, cases = nodes["source"], nodes["alert"], nodes["network"]
@@ -247,18 +333,16 @@ def review(session: Session, scope: TenantScope, source_id: UUID) -> PositiveEvi
         raise ApiError(
             503, "retention_evidence_scope_limit", "Positive evidence review scope is too large"
         )
-    retirements = InvestigationRetirement
-    retired_count = (
-        session.scalar(
-            select(func.count())
-            .select_from(retirements)
+    retirements = list(
+        session.scalars(
+            select(InvestigationRetirement)
             .where(
-                retirements.tenant_id == tenant,
-                retirements.kind == "network",
-                retirements.incident_id.in_(cases),
+                InvestigationRetirement.tenant_id == tenant,
+                InvestigationRetirement.kind == "network",
+                InvestigationRetirement.incident_id.in_(cases),
             )
+            .order_by(InvestigationRetirement.incident_id)
         )
-        or 0
     )
     holds = InvestigationHoldRevision
     latest = session.execute(
@@ -274,15 +358,58 @@ def review(session: Session, scope: TenantScope, source_id: UUID) -> PositiveEvi
         .order_by(holds.kind, holds.incident_id, holds.version.desc())
     )
     held_cases = list(latest)
+    held_network = sum(held and kind == "network" for kind, held in held_cases)
+    held_manual = sum(held and kind == "manual" for kind, held in held_cases)
+    unretired = len(cases) - len(retirements)
+    unfinished = _unfinalized_sources(session, tenant, sources)
+    now = server_time(now)
+    policy = current_policy(session, scope)
+    days = policy.positive_evidence_days if policy is not None else None
+    version = policy.version if policy is not None else 0
+    if days is not None and policy is not None and server_time(policy.approved_at) > now:
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+
+    status: PositiveTimingStatus
+    basis, deadline = None, None
+    if not alerts:
+        status = "no_positive_evidence"
+    elif days is None:
+        status = "policy_disabled"
+    elif held_network or held_manual:
+        status = "held"
+    elif unretired or manual:
+        status = "investigation_pending"
+    else:
+        clocks = _verified_source_clocks(session, scope, sources, now)
+        unfinished = len(sources) - len(clocks)
+        if unfinished:
+            status = "source_work_incomplete"
+        else:
+            clocks.extend(_verified_retirement_clocks(session, scope, retirements, alerts))
+            basis = max(clocks)
+            if basis > now:
+                raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+            try:
+                deadline = basis + timedelta(days=days)
+            except OverflowError:
+                raise ApiError(503, "clock_not_ready", "Server clock is not ready") from None
+            status = "age_reached" if now >= deadline else "age_not_reached"
     return PositiveEvidenceReview(
         tenant_id=tenant,
         source_session_id=source_id,
         source_count=len(sources),
         alert_count=len(alerts),
         network_investigation_count=len(cases),
-        unretired_network_count=len(cases) - retired_count,
+        unretired_network_count=unretired,
         attached_manual_count=len(manual),
-        held_network_count=sum(held and kind == "network" for kind, held in held_cases),
-        held_manual_count=sum(held and kind == "manual" for kind, held in held_cases),
-        unfinalized_source_count=_unfinalized_sources(session, tenant, sources),
+        held_network_count=held_network,
+        held_manual_count=held_manual,
+        unfinalized_source_count=unfinished,
+        timing=PositiveEvidenceTiming(
+            status=status,
+            policy_version=version,
+            retention_days=days,
+            age_basis_at=basis,
+            eligible_at=deadline,
+        ),
     )

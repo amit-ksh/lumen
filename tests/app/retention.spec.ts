@@ -167,6 +167,14 @@ test("administrator reviews retained positive evidence dependencies", async ({
     detail.locator("dt").getByText("Connected sources", { exact: true }),
   ).toBeVisible();
   await expect(
+    detail.getByText("Positive evidence retention is disabled", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    detail.getByText("Retention period ends", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
     detail
       .locator("dt")
       .getByText("Held manual investigations", { exact: true }),
@@ -240,8 +248,25 @@ test("administrator approves and disables the positive evidence period separatel
     "closed_investigation_days",
   ])
     expect(accepted[field]).toBe(before[field]);
+  const sources = page.getByRole("region", { name: "Synthetic source review" });
+  await sources
+    .getByRole("button", { name: /Review source metadata-v1-failures/ })
+    .click();
+  await sources
+    .getByText("Positive evidence dependencies", { exact: true })
+    .click();
+  await expect(
+    sources.getByText("An investigation still depends on evidence", {
+      exact: true,
+    }),
+  ).toBeVisible();
   await approve(null);
   await expect(panel.getByText("Disabled", { exact: true })).toBeVisible();
+  await expect(
+    sources.getByText("Positive evidence retention is disabled", {
+      exact: true,
+    }),
+  ).toBeVisible();
   const disabled = await (await page.request.get(policyPath)).json();
   expect(disabled.version).toBe(accepted.version + 1);
   expect(disabled.positive_evidence_days).toBeNull();

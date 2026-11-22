@@ -613,21 +613,33 @@ def retirement_evidence(
     result: dict[UUID, tuple[object, ...]] = {}
     for marker in markers:
         audit = events.pop(marker.operation_id, None)
-        try:
-            RetirementReceipt.model_validate(marker)
-            if audit is None or not matching_audit(marker, audit):
-                raise RecoveryBlocked(AUDIT)
-        except ValidationError:
-            raise RecoveryBlocked(AUDIT) from None
-        history, detector = _case(session, marker, audit, bind_failure_history=bind_failure_history)
-        result[marker.operation_id] = (
-            marker.operation_id,
-            binding_digest(marker),
-            audit.id,
-            audit.sequence,
-            history,
-            detector,
+        result[marker.operation_id] = retirement_binding(
+            session, marker, audit, bind_failure_history=bind_failure_history
         )
     if events:
         raise RecoveryBlocked(MISSING)
     return result
+
+
+def retirement_binding(
+    session: Session,
+    marker: InvestigationRetirement,
+    audit: AuditEvent | None,
+    *,
+    bind_failure_history: bool = True,
+) -> tuple[object, ...]:
+    try:
+        RetirementReceipt.model_validate(marker)
+        if audit is None or not matching_audit(marker, audit):
+            raise RecoveryBlocked(AUDIT)
+    except ValidationError:
+        raise RecoveryBlocked(AUDIT) from None
+    history, detector = _case(session, marker, audit, bind_failure_history=bind_failure_history)
+    return (
+        marker.operation_id,
+        binding_digest(marker),
+        audit.id,
+        audit.sequence,
+        history,
+        detector,
+    )
