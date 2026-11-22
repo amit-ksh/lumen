@@ -375,6 +375,8 @@ On the schema 0037 candidate, expand **Evidence removal** within the verified po
 
 ### Recovery rehearsal
 
+The combined schema 0030-to-0037 clone rehearsal verifies empty rollback, refusal after approved history, an encrypted format 11 partial restore and completion from the exact restored cursor. Use the approved shared demo on schema 0030 for its existing workflows. The new retention workflow remains in the isolated candidate until protected promotion. [Checkpoint191](191-combined-retention-upgrade-rehearsal.md)
+
 The schema 0035 candidate captures format 9 for positive expiry approvals and replay fences. Check the exact current approval and reject a pre-approval candidate with the trusted new record. [Positive expiry recovery](183-positive-expiry-recovery.md) Use a trusted direct reference or format 8 or later when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)
 
 For the schema 0030 retirement upgrade, restore the archived schema 0027 snapshot onto the test service, compare the historical rows and indexes, and upgrade the clone. Verify empty rollback before making a policy decision. After approving retirement on the clone, take a second archive and restore it into a different database. Verify the format 7 recovery record, the original receipt and the missing case there. The pre-approval clone must fail comparison with the trusted new record. [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md)

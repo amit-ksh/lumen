@@ -425,6 +425,12 @@ an uncertain response or reload. Approved operations keep their original scope.
 Progress is a projection of the verified journal and surviving row commitments.
 [Checkpoint190](../190-positive-erasure-settings.md)
 
+The combined schema 0030-to-0037 rehearsal preserves original fields, audit
+and replay receipts in an owned clone. An active reader or recorded lifecycle
+history prevents the protected downgrade. Encrypted format 11 restore retains
+the exact cursor and resumes with the manual evidence pin in place.
+[Checkpoint191](../191-combined-retention-upgrade-rehearsal.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

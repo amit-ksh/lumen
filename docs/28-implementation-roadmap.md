@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint191](191-combined-retention-upgrade-rehearsal.md) qualifies the combined volume and retention path from schema 0030 to 0037 on an owned restored clone. Protected shared promotion and remaining retention, managed recovery and release commitments remain open.
+
 [Checkpoint190](190-positive-erasure-settings.md) connects exact administrator consent and verified cleanup progress to the application under MG-066. Combined upgrade rehearsal and protected promotion remain open.
 
 [Checkpoint189](189-positive-erasure-worker.md) connects exact positive-evidence authorizations to bounded worker cleanup under MG-066. The administrator API and Settings workflow and protected promotion remain open.

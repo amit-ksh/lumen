@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint190 - Administrator positive-evidence removal
+## Current checkpoint191 - Verified combined upgrade and rollback rehearsal
+
+[Checkpoint191](191-combined-retention-upgrade-rehearsal.md) verifies the full schema 0030-to-0037 path on an owned encrypted restore. Empty rollback, a held-reader refusal, all five protected history guards, format 11 restore and resumed deletion passed. The shared demo is healthy on approved schema 0030. Protected promotion awaits exact authorization. Continue independent MG-066 configuration, identity and audit lifecycle work.
+
+## Prior checkpoint190 - Administrator positive-evidence removal
 
 [Checkpoint190](190-positive-erasure-settings.md) connects exact removal consent and verified progress to the administrator Settings workflow on isolated schema 0037. Continue MG-066 with the coordinated upgrade and rollback rehearsal for protected promotion, then the configuration, identity and audit lifecycles. The shared demo is on approved schema 0030.
 

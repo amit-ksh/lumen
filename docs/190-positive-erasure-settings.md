@@ -17,4 +17,4 @@ The same expiry shows the recorded operation reference and verified work while i
 
 ## Pending rollout
 
-Rehearse the combined schema 0030-to-0037 upgrade and rollback on an owned restored clone under MG-066. Use the exact verified revision and preserve older receipts, role boundaries, rate budgets and replay fences. Actual shared promotion requires authorization for that revision. Configuration, identity and audit lifecycles, MG-067/103 managed recovery, MG-098 promotion and broader release acceptance remain open.
+[Checkpoint191](191-combined-retention-upgrade-rehearsal.md) verifies the combined schema 0030-to-0037 upgrade and rollback on an owned restored clone under MG-066. Actual shared promotion requires authorization for the exact revision. Configuration, identity and audit lifecycles, MG-067/103 managed recovery, MG-098 promotion and broader release acceptance remain open.
