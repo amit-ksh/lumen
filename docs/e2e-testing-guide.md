@@ -356,6 +356,8 @@ The following command prepares independent, historical desktop and mobile cases.
 
 **Exact positive evidence review.** The timing tests verify a stable digest on repeated reads of verified facts. They also verify that two receipts recorded with the same server clock cause distinct review digests while displaying the same deadline. A blocked review exposes no digest. [Review binding](179-positive-evidence-review-binding.md)
 
+**Positive-evidence approval storage on schema 0034.** Run `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_expiry_storage.py` in the disposable PostgreSQL lab. Verify the prior-schema round trip, exact approval references, and recovery refusal of approval history that format 8 cannot verify. The administrator workflow is still pending. [Storage evidence](180-positive-evidence-expiry-storage.md)
+
 ### Recovery rehearsal
 
 The current candidate captures format 8. Use a trusted direct reference or a format 8 record when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)

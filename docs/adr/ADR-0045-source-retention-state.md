@@ -330,6 +330,15 @@ not change the digest. A later distinct receipt changes it even at the same
 server clock. Review confers no expiry authority.
 [Checkpoint179](../179-positive-evidence-review-binding.md)
 
+Schema 0034 binds positive-evidence approval state to the exact tenant policy
+revision and duration, approving user, original source completions and typed
+network retirements. The corresponding approval audit must agree with the
+tenant, actor, operation and audit type. Each source and retired case may be
+bound only once. The chosen source must be an approval member at commit.
+The established verifiers refuse positive expiry history until their format
+can prove it, and rollback refuses approval records and audit-only history.
+[Checkpoint180](../180-positive-evidence-expiry-storage.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

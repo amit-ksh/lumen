@@ -64,6 +64,12 @@ class RetentionPolicyRevision(Base):
             "closed_investigation_days IS NULL OR closed_investigation_days BETWEEN 1 AND 3650",
             name="investigation_duration",
         ),
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "positive_evidence_days",
+            name="uq_retention_policy_positive_days",
+        ),
         CheckConstraint(
             "positive_evidence_days IS NULL OR positive_evidence_days BETWEEN 1 AND 3650",
             name="positive_evidence_duration",
@@ -98,6 +104,155 @@ class RetentionPolicyRevision(Base):
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+POSITIVE_EXPIRY_ACTION = "retention.positive_evidence_approved"
+POSITIVE_EXPIRY_RESOURCE = "positive_evidence_expiry"
+
+
+class PositiveEvidenceExpiry(Base):
+    __tablename__ = "positive_evidence_expiries"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "approved_by"],
+            ["users.tenant_id", "users.id"],
+            name="fk_positive_expiry_actor",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "audit_id", "approved_by", "audit_resource_type", "id", "audit_action"],
+            [
+                "audit_events.tenant_id",
+                "audit_events.id",
+                "audit_events.user_actor_id",
+                "audit_events.resource_type",
+                "audit_events.resource_id",
+                "audit_events.action",
+            ],
+            name="fk_positive_expiry_audit",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "retention_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.positive_evidence_days",
+            ],
+            name="fk_positive_expiry_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "id", "review_source_id"],
+            [
+                "positive_evidence_expiry_sources.tenant_id",
+                "positive_evidence_expiry_sources.expiry_id",
+                "positive_evidence_expiry_sources.source_session_id",
+            ],
+            name="fk_positive_expiry_review_source",
+            deferrable=True,
+            initially="DEFERRED",
+            use_alter=True,
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            f"audit_action = '{POSITIVE_EXPIRY_ACTION}' "
+            f"AND audit_resource_type = '{POSITIVE_EXPIRY_RESOURCE}'",
+            name="approval_audit_type",
+        ),
+        CheckConstraint(
+            "component_sha256 ~ '^[0-9a-f]{64}$'",
+            name="component_digest",
+        ),
+        CheckConstraint(
+            "retention_days BETWEEN 1 AND 3650 "
+            "AND eligible_at = age_basis_at + retention_days * INTERVAL '24 hours' "
+            "AND approved_at >= eligible_at "
+            "AND isfinite(age_basis_at) AND isfinite(eligible_at) AND isfinite(approved_at)",
+            name="approval_clock",
+        ),
+        CheckConstraint(
+            "source_count BETWEEN 1 AND 10000 AND case_count BETWEEN 1 AND alert_count "
+            "AND alert_count BETWEEN 1 AND 10000 "
+            "AND source_count + case_count + alert_count <= 10000",
+            name="review_counts",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    review_source_id: Mapped[UUID]
+    policy_version: Mapped[int] = mapped_column(Integer)
+    retention_days: Mapped[int] = mapped_column(Integer)
+    approved_by: Mapped[UUID]
+    audit_id: Mapped[UUID]
+    audit_action: Mapped[str] = mapped_column(String(64), server_default=POSITIVE_EXPIRY_ACTION)
+    audit_resource_type: Mapped[str] = mapped_column(
+        String(48), server_default=POSITIVE_EXPIRY_RESOURCE
+    )
+    component_sha256: Mapped[str] = mapped_column(String(64))
+    age_basis_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    eligible_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    source_count: Mapped[int] = mapped_column(Integer)
+    case_count: Mapped[int] = mapped_column(Integer)
+    alert_count: Mapped[int] = mapped_column(Integer)
+
+
+class PositiveEvidenceExpirySource(Base):
+    __tablename__ = "positive_evidence_expiry_sources"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "expiry_id", "source_session_id", name="uq_positive_expiry_source"
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "expiry_id"],
+            ["positive_evidence_expiries.tenant_id", "positive_evidence_expiries.id"],
+            name="fk_positive_expiry_source_operation",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "completion_id", "source_session_id"],
+            [
+                "source_completions.tenant_id",
+                "source_completions.id",
+                "source_completions.source_session_id",
+            ],
+            name="fk_positive_expiry_source_completion",
+            ondelete="RESTRICT",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    source_session_id: Mapped[UUID] = mapped_column(primary_key=True)
+    expiry_id: Mapped[UUID]
+    completion_id: Mapped[UUID]
+
+
+class PositiveEvidenceExpiryCase(Base):
+    __tablename__ = "positive_evidence_expiry_cases"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "expiry_id"],
+            ["positive_evidence_expiries.tenant_id", "positive_evidence_expiries.id"],
+            name="fk_positive_expiry_case_operation",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "kind", "incident_id"],
+            [
+                "investigation_retirements.tenant_id",
+                "investigation_retirements.kind",
+                "investigation_retirements.incident_id",
+            ],
+            name="fk_positive_expiry_case_retirement",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("kind = 'network'", name="network_only"),
+        Index("ix_positive_expiry_cases_operation", "tenant_id", "expiry_id", "incident_id"),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    incident_id: Mapped[UUID] = mapped_column(primary_key=True)
+    expiry_id: Mapped[UUID]
+    kind: Mapped[str] = mapped_column(String(8), server_default="network")
 
 
 class RetentionRun(LeaseFields, Base):

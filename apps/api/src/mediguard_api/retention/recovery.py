@@ -24,8 +24,11 @@ from mediguard_api.investigations.models import (
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.investigation_recovery import retirement_evidence
 from mediguard_api.retention.models import (
+    POSITIVE_EXPIRY_ACTION,
+    POSITIVE_EXPIRY_RESOURCE,
     CredentialRetentionRun,
     HeartbeatRetentionRun,
+    PositiveEvidenceExpiry,
     RetentionPolicyRevision,
     RetentionRun,
     SessionRetentionRun,
@@ -96,6 +99,19 @@ def _tenant_ids(session: Session) -> list[UUID]:
     if len(tenants) > TENANT_LIMIT:
         raise RecoveryBlocked("tenant_limit")
     return tenants
+
+
+def _require_supported_expiry(session: Session, tenant: UUID) -> None:
+    approval = select(PositiveEvidenceExpiry.id).where(PositiveEvidenceExpiry.tenant_id == tenant)
+    audit = select(AuditEvent.id).where(
+        AuditEvent.tenant_id == tenant,
+        or_(
+            AuditEvent.action == POSITIVE_EXPIRY_ACTION,
+            AuditEvent.resource_type == POSITIVE_EXPIRY_RESOURCE,
+        ),
+    )
+    if session.scalar(select(or_(approval.exists(), audit.exists()))):
+        raise RecoveryBlocked("positive_evidence_expiry_record_required")
 
 
 def _head(session: Session, tenant: UUID) -> AuditHead:
@@ -733,6 +749,8 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     for tenant in tenants:
+        _require_supported_expiry(reference, tenant)
+        _require_supported_expiry(candidate, tenant)
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
@@ -831,6 +849,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
     total_entries = 0
     records: list[TenantRecord] = []
     for tenant in tenants:
+        _require_supported_expiry(reference, tenant)
         head = _head(reference, tenant)
         total_entries += head.last_sequence
         if total_entries > RECORD_AUDIT_LIMIT:
@@ -884,6 +903,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     for entry in record.tenants:
+        _require_supported_expiry(candidate, entry.tenant_id)
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
         if end > len(entry.audit_hashes):

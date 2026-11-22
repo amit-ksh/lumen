@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint179 - Exact positive-evidence review binding
+## Current checkpoint180 - Durable positive-evidence approval scope
+
+[Checkpoint180](180-positive-evidence-expiry-storage.md) adds schema 0034 for approval, exact audit and member references, and guarded rollback and recovery refusal when the current verifier cannot prove expiry history. All 49 final PostgreSQL storage, timing, recovery and actual wire cases passed, plus four desktop/mobile journeys, static checks, production builds and the 13-path scan. The shared developer demo remains healthy on its approved schema 0030. Next under MG-066 is generation-aware grouping and atomic administrator approval, followed by end-to-end source fences, bounded erasure and verified recovery.
+
+## Prior checkpoint179 - Exact positive-evidence review binding
 
 [Checkpoint179](179-positive-evidence-review-binding.md) adds a canonical component digest with the verified positive-evidence review. It binds arrivals and graph memberships even when the summary dates and counts are unchanged. All 14 required PostgreSQL timing, dependency and wire cases, the final exact ACK case, 356 client cases, four desktop/mobile browser journeys, production checks and the 16-path scan passed. Next under MG-066 is typed administrator approval, durable source and grouping fences, then bounded erasure with restore proof. The shared developer demo is on schema 0030.
 
