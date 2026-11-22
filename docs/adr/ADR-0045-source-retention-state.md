@@ -410,6 +410,14 @@ proof while recovery rechecks the retained bindings. A copy with less verified
 progress cannot satisfy a later trusted record. Format 10 still covers approved
 but unstarted erasure. [Checkpoint188](../188-positive-erasure-recovery.md)
 
+The existing worker schedules one bounded positive-evidence chunk at a time.
+Only a separate, exact erasure authorization can queue removal. The tenant
+writer lock, verified audit and committed journal govern each dispatch. A held
+lock leaves work pending. Invalid audit lineage defers the tenant's erasure
+work for the batch. A damaged operation rolls back and is reported while other
+verified scopes can advance. The worker resumes from the exact stored prefix
+on restart. [Checkpoint189](../189-positive-erasure-worker.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

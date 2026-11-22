@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint188 - Exact restore of positive-evidence erasure progress
+## Current checkpoint189 - Bounded positive-evidence cleanup dispatch
+
+[Checkpoint189](189-positive-erasure-worker.md) adds the cleanup lane to the existing bounded worker. An authorized operation resumes from its committed journal and an unverified operation reports attention. Continue MG-066 with administrator API and Settings consent, progress and receipt readback. The shared demo is on approved schema 0030.
+
+## Prior checkpoint188 - Exact restore of positive-evidence erasure progress
 
 [Checkpoint188](188-positive-erasure-recovery.md) verifies direct and portable format 11 recovery of partial and completed erasure on isolated schema 0037. Three encrypted restores, exact receipt reconciliation and resumed deletion on the restored partial copy passed. Continue MG-066 with bounded worker scheduling and administrator Settings before protected promotion. The shared demo remains on approved schema 0030.
 

@@ -20,7 +20,8 @@ from mediguard_api.detection.models import RuleTask
 from mediguard_api.detection.rules import SUPPORTED
 from mediguard_api.detection.worker import run_one
 from mediguard_api.ingestion.models import EvaluationJob
-from mediguard_api.retention.models import RetentionRun
+from mediguard_api.retention import positive_erasure_progress
+from mediguard_api.retention.models import PositiveEvidenceErasure, RetentionRun
 from mediguard_api.retention.purge import run_one as run_retention
 from mediguard_api.sensors.models import Sensor  # noqa: F401 - register referenced FK tables
 from mediguard_api.settings import Settings
@@ -29,7 +30,8 @@ from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope
 
 RETENTION_QUEUE = 4
-QUEUE_COUNT = RETENTION_QUEUE + 1
+POSITIVE_ERASURE_QUEUE = RETENTION_QUEUE + 1
+QUEUE_COUNT = POSITIVE_ERASURE_QUEUE + 1
 
 
 @dataclass(frozen=True)
@@ -74,7 +76,25 @@ def run_batch(
     visited: set[UUID] = set()
     offsets = {tenant: queue_offset for tenant in tenants}
     idle_until: dict[UUID, float] = {}
+    erasure_blocks: dict[UUID, set[UUID]] = {}
+    erasure_poll_after: dict[UUID, float] = {}
+    unverified_erasures: set[UUID] = set()
     next_after = tenants[-1] if truncated else None
+
+    def dispatch_erasure(scope: TenantScope) -> bool:
+        tenant = scope.tenant_id
+        if tenant in unverified_erasures or monotonic() < erasure_poll_after.get(tenant, 0):
+            return False
+        blocked = erasure_blocks.setdefault(tenant, set())
+        dispatch = positive_erasure_progress.run_one(engine, scope, blocked)
+        blocked.update(dispatch.blocked)
+        if dispatch.unverified_tenant:
+            unverified_erasures.add(tenant)
+        if not dispatch.progressed:
+            # Match the idle poll cadence even when a different queue is busy.
+            erasure_poll_after[tenant] = monotonic() + 1
+        return dispatch.progressed
+
     while actions < max_jobs:
         progress = False
         for index, tenant_id in enumerate(tenants):
@@ -91,15 +111,19 @@ def run_batch(
             visited.add(tenant_id)
             scope = TenantScope(tenant_id)
             offset = offsets[tenant_id]
-            outcome: str
-            if offset == RETENTION_QUEUE:
+            if offset == POSITIVE_ERASURE_QUEUE and dispatch_erasure(scope):
+                outcome = "progressed"
+            elif offset == RETENTION_QUEUE:
                 outcome = run_retention(engine, scope, clock)
                 if outcome == "idle":
                     outcome = run_one(engine, scope, clock)
             else:
-                outcome = run_one(engine, scope, clock, queue_offset=offset)
+                detection_offset = offset if offset < RETENTION_QUEUE else 0
+                outcome = run_one(engine, scope, clock, queue_offset=detection_offset)
                 if outcome == "idle":
                     outcome = run_retention(engine, scope, clock)
+            if outcome == "idle" and offset != POSITIVE_ERASURE_QUEUE and dispatch_erasure(scope):
+                outcome = "progressed"
             offsets[tenant_id] = (offset + 1) % QUEUE_COUNT
             if outcome == "idle":
                 # Match the default poll interval within one busy batch.
@@ -115,6 +139,20 @@ def run_batch(
         for tenant_id in tenants:
             if tenant_id not in visited:
                 continue
+            scope = TenantScope(tenant_id)
+            erasure = PositiveEvidenceErasure
+            queued, blocked_count = session.execute(
+                select(
+                    func.count(),
+                    func.count().filter(erasure.id.in_(erasure_blocks.get(tenant_id, ()))),
+                )
+                .select_from(erasure)
+                .where(positive_erasure_progress.pending(scope))
+            ).one()
+            if tenant_id in unverified_erasures:
+                blocked_count = queued
+            totals["failed"] += blocked_count
+            totals["outstanding"] += queued - blocked_count
             supported = RuleTask.rule_id.in_(SUPPORTED) & (RuleTask.rule_version == 1)
             for model in (EvaluationJob, RuleTask, HeartbeatGapJob, SensorGapTimer, RetentionRun):
                 totals["failed"] += (
@@ -289,7 +327,7 @@ class SafeParser(argparse.ArgumentParser):
 
 def main(argv: list[str] | None = None) -> int:
     parser = SafeParser(
-        description="Process detection, sensor visibility and approved source retention work."
+        description="Process detection, sensor visibility and approved retention work."
     )
     parser.add_argument("--max-jobs", type=int, default=1000)
     parser.add_argument("--max-tenants", type=int, default=100)

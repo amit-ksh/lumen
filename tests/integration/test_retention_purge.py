@@ -351,7 +351,7 @@ def test_cleanup_deadlines_reset_on_commit_and_rollback(pg_engine, commit):
         original = tuple(connection.execute(settings).one())
         connection.rollback()
         with Session(bind=connection) as session:
-            purge._set_timeouts(session)
+            purge.set_cleanup_timeouts(session)
             assert tuple(session.execute(settings).one()) == ("3s", "1s", "10s")
             if commit:
                 session.commit()

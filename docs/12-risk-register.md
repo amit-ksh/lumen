@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint189](189-positive-erasure-worker.md) adds R-006/014/016/027 evidence for normal-worker authority checks, concurrent writer refusal, independent scoped progress and crash-safe journal restart. Operator rollout and managed recovery remain open.
+
 [Checkpoint188](188-positive-erasure-recovery.md) adds R-006/014/016/027 evidence for restored journal and scope integrity, refusal of older copies, exact resumed cleanup and rejection of modified local archive ciphertext. Managed recovery and operator rollout remain open.
 
 [Checkpoint187](187-positive-erasure-chunks.md) adds R-006/014/016/027 evidence for atomic chunk and audit rollback, sealed retired history, bounded ordered removal, and fail-closed restore of partial progress until the next verifier is installed.

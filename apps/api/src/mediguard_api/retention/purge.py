@@ -120,7 +120,7 @@ def advance_version(row: RetentionRun) -> None:
     row.version += 1
 
 
-def _set_timeouts(session: Session) -> None:
+def set_cleanup_timeouts(session: Session) -> None:
     session.execute(
         text(
             "SELECT pg_catalog.set_config('statement_timeout', '3s', true), "
@@ -131,7 +131,7 @@ def _set_timeouts(session: Session) -> None:
 
 
 def _lock(session: Session, scope: TenantScope) -> None:
-    _set_timeouts(session)
+    set_cleanup_timeouts(session)
     lock_tenant(session, scope, write=True)
 
 
@@ -166,7 +166,7 @@ def claim(
     engine: Engine, scope: TenantScope, clock: Callable[[], datetime]
 ) -> PurgeLease | Literal["attempts_exhausted"] | None:
     with transaction(engine) as session:
-        _set_timeouts(session)
+        set_cleanup_timeouts(session)
         # Idle tenants need no writer lock. Recheck after acquiring the lock.
         if not session.scalar(
             select(select(RetentionRun.id).where(_due(scope, server_time(clock()))).exists())

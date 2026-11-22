@@ -5,8 +5,9 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 from pydantic import Field, ValidationError
-from sqlalchemy import Select, Table, and_, delete, or_, select, text, tuple_
-from sqlalchemy.exc import OperationalError
+from sqlalchemy import Select, Table, and_, delete, or_, select, tuple_
+from sqlalchemy.engine import Engine
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
@@ -23,6 +24,7 @@ from mediguard_api.audit.service import (
     verify_chain,
 )
 from mediguard_api.auth.session_service import lock_tenant
+from mediguard_api.db import transaction
 from mediguard_api.errors import ApiError
 from mediguard_api.investigations.models import InvestigationRetirement
 from mediguard_api.retention import positive_erasure
@@ -31,7 +33,7 @@ from mediguard_api.retention.models import PositiveErasureChunk, PositiveEvidenc
 from mediguard_api.retention.positive_erasure import ErasureReceipt, PhaseCommitment, PlanDigest
 from mediguard_api.retention.positive_expiry import VerifiedPositiveExpiry, verified_scope
 from mediguard_api.retention.positive_expiry_recovery import canonical_row, retained_rows_digest
-from mediguard_api.retention.purge import CHUNK_LIMIT
+from mediguard_api.retention.purge import CHUNK_LIMIT, set_cleanup_timeouts
 from mediguard_api.retention.recovery_record import AUDIT_ENTRY_LIMIT, RecoveryBlocked
 from mediguard_api.retention.schemas import RetentionView
 from mediguard_api.tenancy.repository import TenantScope
@@ -368,15 +370,74 @@ def verify_stage(
     return stage
 
 
+def pending(scope: TenantScope) -> ColumnElement[bool]:
+    row, chunk = PositiveEvidenceErasure, PositiveErasureChunk
+    finished = (
+        select(chunk.step)
+        .join(
+            AuditEvent,
+            and_(AuditEvent.tenant_id == chunk.tenant_id, AuditEvent.id == chunk.audit_id),
+        )
+        .where(
+            chunk.tenant_id == row.tenant_id,
+            chunk.erasure_id == row.id,
+            chunk.phase == 11,
+            chunk.finished_phase.is_(True),
+            AuditEvent.actor_type == "system",
+            AuditEvent.action == POSITIVE_CHUNK_ACTION,
+            AuditEvent.resource_type == POSITIVE_CHUNK_RESOURCE,
+            AuditEvent.resource_id == row.id,
+        )
+        .exists()
+    )
+    return (row.tenant_id == scope.tenant_id) & ~finished
+
+
+@dataclass(frozen=True)
+class Dispatch:
+    progressed: bool = False
+    blocked: frozenset[UUID] = frozenset()
+    unverified_tenant: bool = False
+
+
+def run_one(engine: Engine, scope: TenantScope, blocked: set[UUID]) -> Dispatch:
+    row = PositiveEvidenceErasure
+    ready = select(row.id).where(pending(scope), row.id.not_in(blocked))
+    try:
+        with transaction(engine) as session:
+            set_cleanup_timeouts(session)
+            if not session.scalar(select(ready.exists())):
+                return Dispatch()
+            lock_tenant(session, scope, write=True)
+            chain = verify_chain(session, scope)
+            if not chain.valid:
+                return Dispatch(unverified_tenant=True)
+            candidates = session.scalars(
+                ready.order_by(row.authorized_at, row.id).limit(AUDIT_ENTRY_LIMIT)
+            ).all()
+            refused: set[UUID] = set()
+            for operation in candidates:
+                try:
+                    with session.begin_nested():
+                        _advance(session, scope, operation, None, chain.checked_count)
+                except (ApiError, IntegrityError):
+                    refused.add(operation)
+                else:
+                    return Dispatch(True, frozenset(refused))
+            return Dispatch(blocked=frozenset(refused))
+    except OperationalError as error:
+        if getattr(error.orig, "sqlstate", None) == "55P03":
+            return Dispatch()
+        raise
+
+
 def advance(
     session: Session, scope: TenantScope, operation_id: UUID, *, expected_step: int
 ) -> Progress:
     """Run one exact chunk. The caller owns the outer commit."""
     try:
         with session.begin_nested():
-            session.execute(text("SET LOCAL statement_timeout = '3s'"))
-            session.execute(text("SET LOCAL lock_timeout = '1s'"))
-            session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+            set_cleanup_timeouts(session)
             lock_tenant(session, scope, write=True)
             chain = verify_chain(session, scope)
             if not chain.valid:
@@ -394,7 +455,7 @@ def _advance(
     session: Session,
     tenant_scope: TenantScope,
     operation: UUID,
-    expected_step: int,
+    expected_step: int | None,
     audit_count: int,
 ) -> Progress:
     tenant = tenant_scope.tenant_id
@@ -404,7 +465,7 @@ def _advance(
     audit = positive_erasure.authorization_audit(session, tenant, operation)
     stage = _verified_stage(session, row, audit)
     receipt, scope, journal = stage.receipt, stage.scope, stage.journal
-    if expected_step != journal.step:
+    if expected_step is not None and expected_step != journal.step:
         raise ApiError(409, "erasure_step_conflict", "Evidence removal progress changed")
     targets = _verified_targets(session, stage)
     if journal.phase == len(targets):

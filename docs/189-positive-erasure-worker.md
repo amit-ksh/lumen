@@ -1,0 +1,21 @@
+# Checkpoint 189 - Schedule authorized positive-evidence cleanup
+
+[MG-066](22-issue-backlog.md) | [FR-012/014/018/019 and NFR-009/011](02-requirements-and-acceptance.md) | [ADR-0045](adr/ADR-0045-source-retention-state.md) | [Checkpoint188](188-positive-erasure-recovery.md)
+
+The worker's existing bounded rotation now schedules positive-evidence cleanup. Eligibility begins with the separate exact erasure authorization. A retention policy, expiry approval or read-only plan leaves evidence ineligible for removal. The dispatch transaction takes the same tenant writer lock used by consent and audit. It verifies the current chain and authorization, reads the durable journal and commits at most one existing 500-row chunk. Chunk selection, deletion, progress and the system audit still commit atomically. A new worker process reads the next phase and prefix directly from PostgreSQL.
+
+A held lock leaves the work outstanding for a later poll. An unverified tenant audit chain prevents erasure for that tenant and reports affected work as requiring attention. A damaged operation rolls back its savepoint and is skipped for the rest of the current batch. Other independently verified operations and queues remain available. The batch emits aggregate counts. A later batch evaluates the proof again. The one-second idle poll cadence also applies when a different queue is busy. Schema 0037 and portable recovery format 11 remain sufficient for the committed evidence.
+
+## Verification
+
+- The initial end-to-end worker test returned zero actions for the authorized cleanup. After dispatch was connected, the real `python -m mediguard_api.detection --max-jobs 1` process on isolated PostgreSQL committed exactly one chunk. A fresh worker invocation resumed, committed all remaining phases, split the ingestion-result phase at 500 rows, verified portable recovery, and found no further work. The same test verified that expiry approval alone retained the evidence, a foreign tenant saw no candidate, and a real held writer lock left the operation pending.
+- The two-operation test broke the tenant's audit head and verified refusal without deletion. After restoring the synthetic audit head, it changed one authorization digest and verified that the independent operation progressed while the damaged operation was reported. Restoring the authorized digest allowed both operations to finish and pass portable verification. A test setup correction drained the due sensor timer before checking the positive queue's exact totals.
+- The warning-strict regression run passed 113 cases across the worker, authorization, recovery, source cleanup, heartbeat and rate-bucket suites. Its two timeout test failures referenced the former private helper name. After updating the test to call the shared helper, both original commit and rollback assertions passed in 20.24 seconds. The final scheduler and tenant-fairness run passed all five selected cases in 66.91 seconds.
+- The generated OpenAPI and all 99 browser operations on this checkpoint were current. The pinned dashboard production build passed. Both offline API distributions matched all three changed runtime files and contained no private paths. Ruff passed across the project with 369 formatted files, and strict typing passed across 183 sources.
+
+
+- The exact worker image passed all 25 isolated Linux capacity and spool cases in 208.40 seconds. Legacy throughput reached 29.846 and 28.894 records/s. Configured volume reached 25.203 and 22.305 records/s. The worst conservative post-commit latency was 3.633 seconds. All four repetitions passed the existing 20 records/s and five-second gates and preserved replay, completion, evidence and audit. The owned test container was removed. [Capacity profile](174-connection-volume-capacity.md)
+
+## Next checkpoint
+
+Under MG-066, expose the exact administrator plan and separate consent, the durable progress and receipt readback, and the browser workflow for stale review and unknown responses. Validate desktop, mobile, keyboard, authorization and recovery before protected promotion. MG-067/103 managed recovery, MG-098 protected volume promotion and the remaining retained lifecycles and release gates continue independently.

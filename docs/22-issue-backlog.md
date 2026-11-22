@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint189](189-positive-erasure-worker.md) verifies normal worker dispatch, scope refusal and durable resume under MG-066. Continue with the administrator API and Settings before protected promotion.
+
 [Checkpoint188](188-positive-erasure-recovery.md) verifies the restore and durable receipt dependencies under MG-066. Continue with the bounded worker, Settings and protected promotion before the remaining configuration, identity and audit lifecycles.
 
 [Checkpoint187](187-positive-erasure-chunks.md) closes the bounded transactional execution increment under MG-066. Continued restore qualification across the journal and operator release remain required.

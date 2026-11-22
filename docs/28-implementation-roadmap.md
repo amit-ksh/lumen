@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint189](189-positive-erasure-worker.md) connects exact positive-evidence authorizations to bounded worker cleanup under MG-066. The administrator API and Settings workflow and protected promotion remain open.
+
 [Checkpoint188](188-positive-erasure-recovery.md) verifies exact partial and completed erasure in direct and portable recovery and three encrypted PostgreSQL restores under MG-066. Bounded worker scheduling, Settings and protected promotion remain open.
 
 [Checkpoint187](187-positive-erasure-chunks.md) adds audited bounded execution and restart-safe PostgreSQL state under MG-066. Direct and portable restore acceptance across progressed stages and operator wiring remain open.
