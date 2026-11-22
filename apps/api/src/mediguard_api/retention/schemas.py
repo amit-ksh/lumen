@@ -103,6 +103,23 @@ class RetentionCandidatePage(RetentionView):
     next_after: UUID | None
 
 
+POSITIVE_REVIEW_LIMIT = 10_000
+PositiveReviewCount = Annotated[int, Field(ge=0, le=POSITIVE_REVIEW_LIMIT)]
+
+
+class PositiveEvidenceReview(RetentionView):
+    tenant_id: UUID
+    source_session_id: UUID
+    source_count: PositiveReviewCount
+    alert_count: PositiveReviewCount
+    network_investigation_count: PositiveReviewCount
+    unretired_network_count: PositiveReviewCount
+    attached_manual_count: PositiveReviewCount
+    held_network_count: PositiveReviewCount
+    held_manual_count: PositiveReviewCount
+    unfinalized_source_count: PositiveReviewCount
+
+
 EligibilityReason = Literal[
     "eligible",
     "disabled",

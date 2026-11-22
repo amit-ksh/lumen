@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint176](176-positive-evidence-dependency-review.md) adds R-006/014/027 evidence for a tenant-scoped read of connected sources, automatic and manual memberships and hold state. The existing positive-source fence refusal protects evidence while separate erasure and recovery contracts are implemented.
+
 [Checkpoint175](175-retired-window-evidence-recovery.md) adds R-014/016/027 mitigation evidence. Retired NET-003 recovery verifies original event-time windows and rejects missing witnesses or altered history. Positive-evidence expiry and independent backup custody remain open.
 
 [Checkpoint174](174-connection-volume-capacity.md) adds measured mitigation evidence for R-006/007/015/016. Four qualified synthetic repetitions preserve original scoped policies, evidence, ordered admissions, replay and tenant audit under the existing performance bounds. Broader resource, capture, rollout and release risks stay open.

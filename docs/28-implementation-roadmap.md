@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint176](176-positive-evidence-dependency-review.md) connects the administrator Settings review to the bounded positive-evidence graph. MG-066 still requires the default-disabled period, typed approval, replay fence, exact erasure and compatible recovery verification.
+
 [Checkpoint175](175-retired-window-evidence-recovery.md) adds exact retained NET-003 window evidence to format 8 recovery and the direct verifier. Tested scope is retired network investigations. Positive-evidence erasure, audit lifecycle and managed recovery remain required under MG-066/067/103.
 
 [Checkpoint174](174-connection-volume-capacity.md) verifies the repeated four-worker synthetic profile with and without the approved connection limit. Both workloads pass the existing throughput and latency bounds. All 183 affected PostgreSQL and forwarder regressions pass. Protected schema 0032 cutover, broader MG-099 resource qualification, remaining lifecycle work and the release gates stay open.

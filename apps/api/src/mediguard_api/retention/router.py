@@ -12,11 +12,19 @@ from mediguard_api.auth.dependencies import (
 )
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.errors import ApiError
-from mediguard_api.retention import credentials, heartbeats, reads, service, sessions
+from mediguard_api.retention import (
+    credentials,
+    heartbeats,
+    positive_evidence,
+    reads,
+    service,
+    sessions,
+)
 from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.retention.schemas import (
     CredentialRetentionRunView,
     HeartbeatRetentionRunView,
+    PositiveEvidenceReview,
     RetentionCandidatePage,
     RetentionCandidateQuery,
     RetentionEligibilityView,
@@ -72,6 +80,15 @@ def retention_eligibility(
     no_query(request)
     investigation_read_budget(request, context)
     return reads.eligibility(context, source_id)
+
+
+@router.get("/retention-candidates/{source_id}/positive-evidence")
+def positive_evidence_review(
+    source_id: UUID, context: Administrator, request: Request
+) -> PositiveEvidenceReview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return positive_evidence.review(context.session, context.identity.scope, source_id)
 
 
 @router.post("/retention-runs")

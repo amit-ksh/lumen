@@ -6992,6 +6992,83 @@
         "title": "PolicyTransport",
         "type": "string"
       },
+      "PositiveEvidenceReview": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Alert Count",
+            "type": "integer"
+          },
+          "attached_manual_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Attached Manual Count",
+            "type": "integer"
+          },
+          "held_manual_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Held Manual Count",
+            "type": "integer"
+          },
+          "held_network_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Held Network Count",
+            "type": "integer"
+          },
+          "network_investigation_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Network Investigation Count",
+            "type": "integer"
+          },
+          "source_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Source Count",
+            "type": "integer"
+          },
+          "source_session_id": {
+            "format": "uuid",
+            "title": "Source Session Id",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "unfinalized_source_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Unfinalized Source Count",
+            "type": "integer"
+          },
+          "unretired_network_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Unretired Network Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "source_session_id",
+          "source_count",
+          "alert_count",
+          "network_investigation_count",
+          "unretired_network_count",
+          "attached_manual_count",
+          "held_network_count",
+          "held_manual_count",
+          "unfinalized_source_count"
+        ],
+        "title": "PositiveEvidenceReview",
+        "type": "object"
+      },
       "ReceiptView": {
         "additionalProperties": false,
         "properties": {
@@ -20348,6 +20425,144 @@
           }
         },
         "summary": "Retention Eligibility",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-candidates/{source_id}/positive-evidence": {
+      "get": {
+        "operationId": "positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositiveEvidenceReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Positive Evidence Review",
         "tags": [
           "source retention"
         ],

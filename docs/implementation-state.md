@@ -1,6 +1,14 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint175 - Exact retired window evidence recovery
+## Current checkpoint176 - Positive evidence dependency review
+
+[Checkpoint176](176-positive-evidence-dependency-review.md) adds the same-tenant administrator API, Settings panel and light reference preview for connected positive evidence. Six direct PostgreSQL cases cover shared sources, distinct alerts in one group, manual holds, retirement, tenant scope and fail-closed graph checks. Existing cleanup refuses the positive source after retirement.
+
+Both desktop/mobile journeys and all eight reference checks passed. All 355 client tests, lint, format, strict typing and the pinned production build passed. The affected PostgreSQL suite reported 98 passes and a stale pre-format-8 hold test. All 16 hold-file tests passed after that assertion correction. OpenAPI and all 97 browser operations are current, both API packages match source, and the 25-path secret scan found zero findings.
+
+Next under MG-066 is the separate default-disabled positive-evidence retention period and typed approval with durable recovery proof. Preserve active or held evidence, original source fences and later valid matches. Protected MG-098 cutover, MG-067/103 managed recovery and release gates remain open.
+
+## Prior checkpoint175 - Exact retired window evidence recovery
 
 [Checkpoint175](175-retired-window-evidence-recovery.md) reproduces a missing witness accepted by the prior recovery verifier and shares the scoped alert snapshot checks. Format 8 and direct comparison bind every immutable original NET-003 snapshot and its five ordered witnesses for retired cases. A valid format 7 digest from checkpoint174 still verifies against the same restored database. The current tested candidate uses schema 0032.
 

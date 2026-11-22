@@ -411,6 +411,14 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get:
+    {
+      path: "/api/v1/retention-candidates/{source_id}/positive-evidence",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   start_credential_retention_run_api_v1_retention_credential_runs_post: {
     path: "/api/v1/retention-credential-runs",
     method: "POST",
@@ -1068,6 +1076,11 @@ export interface Inputs {
       operations["retention_eligibility_api_v1_retention_candidates__source_id__get"]["parameters"]["path"]
     >;
   };
+  positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get: {
+    path: NonNullable<
+      operations["positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get"]["parameters"]["path"]
+    >;
+  };
   start_credential_retention_run_api_v1_retention_credential_runs_post: {
     body: NonNullable<
       operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["requestBody"]
@@ -1322,6 +1335,7 @@ export interface Outputs {
   investigation_assignees_api_v1_investigation_assignees_get: operations["investigation_assignees_api_v1_investigation_assignees_get"]["responses"][200]["content"]["application/json"];
   retention_candidates_api_v1_retention_candidates_get: operations["retention_candidates_api_v1_retention_candidates_get"]["responses"][200]["content"]["application/json"];
   retention_eligibility_api_v1_retention_candidates__source_id__get: operations["retention_eligibility_api_v1_retention_candidates__source_id__get"]["responses"][200]["content"]["application/json"];
+  positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get: operations["positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get"]["responses"][200]["content"]["application/json"];
   start_credential_retention_run_api_v1_retention_credential_runs_post: operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["responses"][200]["content"]["application/json"];
   credential_retention_run_api_v1_retention_credential_runs__run_id__get: operations["credential_retention_run_api_v1_retention_credential_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   credential_retention_preview_api_v1_retention_credentials_get: operations["credential_retention_preview_api_v1_retention_credentials_get"]["responses"][200]["content"]["application/json"];

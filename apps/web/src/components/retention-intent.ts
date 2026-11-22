@@ -9,6 +9,8 @@ export const candidateRead =
   "retention_candidates_api_v1_retention_candidates_get";
 export const eligibilityRead =
   "retention_eligibility_api_v1_retention_candidates__source_id__get";
+export const positiveEvidenceRead =
+  "positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get";
 export const runRead = "retention_run_api_v1_retention_runs__run_id__get";
 
 export const sessionPreviewRead =
@@ -147,6 +149,27 @@ export function checkedEligibility(
       !value.completion_id ||
       !value.source_ready_at ||
       !value.eligible_after)
+  )
+    invalid();
+  return value;
+}
+
+export function checkedPositiveEvidence(
+  value: Outputs[typeof positiveEvidenceRead],
+  tenant: string,
+  sourceId: string,
+) {
+  owned(value, tenant);
+  if (
+    value.source_session_id !== sourceId ||
+    value.source_count < 1 ||
+    value.unfinalized_source_count > value.source_count ||
+    value.network_investigation_count > value.alert_count ||
+    value.unretired_network_count > value.network_investigation_count ||
+    value.held_network_count > value.network_investigation_count ||
+    value.held_manual_count > value.attached_manual_count ||
+    (!value.alert_count &&
+      (value.source_count !== 1 || value.attached_manual_count > 0))
   )
     invalid();
   return value;

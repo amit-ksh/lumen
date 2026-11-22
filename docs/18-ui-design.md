@@ -49,6 +49,8 @@ approval. An explicit retry uses the original reference and reviewed versions.
 The light panel uses a 36 px Hugeicon and the shared keyboard approval dialog.
 [Checkpoint152](152-investigation-hold-ui.md)
 
+The existing Source retention panel now exposes a keyboard-expandable dependency review for the selected source. The read shows connected source, alert, case, hold and unfinished-source counts. It keeps the current authorization, focus and source-switch behavior. [Dependency review](176-positive-evidence-dependency-review.md)
+
 ## Sensor/visibility UX
 
 States: Healthy (recent sensor heartbeat), Stale, Unavailable, Unknown. “Healthy” refers only to sensor process heartbeat, not full capture coverage or device safety. Show capture point/scope.

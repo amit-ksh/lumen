@@ -15,11 +15,13 @@ import {
   checkedEligibility,
   checkedPage,
   checkedPolicy,
+  checkedPositiveEvidence,
   checkedRun,
   MAX_RUN_VERSION,
   eligibilityRead,
   policyIntent,
   policyRead,
+  positiveEvidenceRead,
   runRead,
   runReference,
   sendRetentionIntent,
@@ -107,6 +109,63 @@ const countLabels: Record<keyof Run["counts"], string> = {
 
 function period(days: number | null) {
   return days === null ? "Disabled" : days + (days === 1 ? " day" : " days");
+}
+
+function PositiveEvidenceDependencies({ sourceId }: { sourceId: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const result = useRetentionRead(
+    positiveEvidenceRead,
+    { path: { source_id: sourceId } },
+    (view, tenant) => checkedPositiveEvidence(view, tenant, sourceId),
+    expanded,
+  );
+  return (
+    <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary>Positive evidence dependencies</summary>
+      {expanded &&
+        (result.isPending || result.isFetching ? (
+          <Loading text="Checking retained evidence…" />
+        ) : result.isError ? (
+          <ErrorPanel
+            error={result.error}
+            retry={() => void result.refetch()}
+          />
+        ) : result.data.alert_count === 0 ? (
+          <p>This source has no linked positive alerts.</p>
+        ) : (
+          <>
+            <p>Positive evidence remains protected by source retention.</p>
+            <Facts
+              values={[
+                ["Connected sources", result.data.source_count],
+                [
+                  "Sources awaiting finalization",
+                  result.data.unfinalized_source_count,
+                ],
+                ["Linked alerts", result.data.alert_count],
+                [
+                  "Automatic investigations",
+                  result.data.network_investigation_count,
+                ],
+                [
+                  "Automatic investigations awaiting retirement",
+                  result.data.unretired_network_count,
+                ],
+                [
+                  "Linked manual investigations",
+                  result.data.attached_manual_count,
+                ],
+                [
+                  "Held automatic investigations",
+                  result.data.held_network_count,
+                ],
+                ["Held manual investigations", result.data.held_manual_count],
+              ]}
+            />
+          </>
+        ))}
+    </details>
+  );
 }
 
 export function RetentionSettings({
@@ -569,6 +628,10 @@ export function RetentionSettings({
                     ]}
                   />
                 )}
+                <PositiveEvidenceDependencies
+                  key={reviewSource}
+                  sourceId={reviewSource}
+                />
                 {preview?.reason === "eligible" && !canStart && (
                   <p className="form-notice">
                     Refresh the policy and source together before approval.

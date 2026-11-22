@@ -304,6 +304,8 @@ validates the structural evidence available at restore time. Use a trusted direc
 reference or a format 8 record to compare exact window history.
 [Checkpoint175](../175-retired-window-evidence-recovery.md)
 
+The administrator source review traverses the positive match and automatic membership graph within the current tenant, then counts manual attachments and latest holds. Its bounded read is informational. Existing positive-evidence pins still block source expiry, and a later separate approval must recompute exact work, evidence, policy and hold facts. [Checkpoint176](../176-positive-evidence-dependency-review.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

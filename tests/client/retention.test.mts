@@ -7,6 +7,7 @@ import {
   checkedPage,
   checkedRun,
   checkedPolicy,
+  checkedPositiveEvidence,
   checkedBatchPreview,
   checkedBatchRun,
   sendBatchCleanup,
@@ -617,4 +618,33 @@ test("a retirement receipt must match the approval and a fully elapsed retention
       unconfirmed,
     );
   }
+});
+
+test("positive evidence review is bound to the selected source and its tenant", () => {
+  const view = {
+    tenant_id: id,
+    source_session_id: source,
+    source_count: 2,
+    alert_count: 2,
+    network_investigation_count: 1,
+    unretired_network_count: 1,
+    attached_manual_count: 1,
+    held_network_count: 0,
+    held_manual_count: 1,
+    unfinalized_source_count: 1,
+  };
+  assert.strictEqual(checkedPositiveEvidence(view, id, source), view);
+  const mismatch = [
+    { ...view, tenant_id: identifier },
+    { ...view, source_session_id: identifier },
+    { ...view, unfinalized_source_count: 3 },
+    { ...view, held_manual_count: 2 },
+    { ...view, alert_count: 0 },
+  ];
+  for (const data of mismatch)
+    assert.throws(
+      () => checkedPositiveEvidence(data, id, source),
+      (error: unknown) =>
+        error instanceof ApiFailure && error.code === "invalid_response",
+    );
 });

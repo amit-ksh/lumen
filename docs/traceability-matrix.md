@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint176](176-positive-evidence-dependency-review.md) maps MG-066, FR-012/018/019 and NFR-011 to bounded positive-evidence dependencies, hold and retirement transitions, tenant isolation and continuing cleanup refusal.
+
 [Checkpoint175](175-retired-window-evidence-recovery.md) extends MG-066/067, FR-012/018/019 and NFR-009/011 with scoped positive-window witness validation, exact versioned original evidence binding and actual isolated recovery.
 
 [Checkpoint174](174-connection-volume-capacity.md) records MG-098/099, FR-006/014/018 and NFR-008 evidence for repeated legacy and configured volume load, exact historical rule results, replay, completion and the retained five-second conservative latency bound on the pinned four-worker synthetic profile.

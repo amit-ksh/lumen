@@ -131,6 +131,57 @@ test("retention policy review binds approval and handles a competing change", as
   ).toBeVisible();
 });
 
+test("administrator reviews retained positive evidence dependencies", async ({
+  page,
+}) => {
+  await signIn(page);
+  await settings(page);
+  const sources = page.getByRole("region", { name: "Synthetic source review" });
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().endsWith("/positive-evidence"))
+      requests.push(request.url());
+  });
+  await sources
+    .getByRole("button", { name: /Review source metadata-v1-failures/ })
+    .click();
+  await expect(
+    sources.getByRole("heading", { name: "Source eligibility" }),
+  ).toBeFocused();
+  const summary = sources.getByText("Positive evidence dependencies", {
+    exact: true,
+  });
+  await expect(summary).toBeVisible();
+  expect(requests).toHaveLength(0);
+  await summary.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    sources.getByText(
+      "Positive evidence remains protected by source retention.",
+    ),
+  ).toBeVisible();
+  const detail = sources.locator("details").filter({
+    has: page.getByText("Positive evidence dependencies", { exact: true }),
+  });
+  await expect(
+    detail.locator("dt").getByText("Connected sources", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    detail
+      .locator("dt")
+      .getByText("Held manual investigations", { exact: true }),
+  ).toBeVisible();
+  expect(requests).toHaveLength(1);
+  await accessible(page);
+  await sources
+    .getByRole("button", { name: /Review source metadata-v1-normal/ })
+    .first()
+    .click();
+  await expect(summary).toBeVisible();
+  await expect(detail).toHaveJSProperty("open", false);
+  expect(requests).toHaveLength(1);
+});
+
 test("source approval reconciles the original reference after a lost response", async ({
   page,
 }, info) => {
