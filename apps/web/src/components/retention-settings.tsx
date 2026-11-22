@@ -15,13 +15,11 @@ import {
   checkedEligibility,
   checkedPage,
   checkedPolicy,
-  checkedPositiveEvidence,
   checkedRun,
   MAX_RUN_VERSION,
   eligibilityRead,
   policyIntent,
   policyRead,
-  positiveEvidenceRead,
   runRead,
   runReference,
   sendRetentionIntent,
@@ -29,13 +27,13 @@ import {
   type Eligibility,
   type Policy,
   type PolicyField,
-  type PositiveEvidence,
   type RetentionIntent,
   type Run,
   type RunReference,
 } from "./retention-intent";
 import { useSession } from "./session-provider";
 import { useRetentionRead } from "./retention-query";
+import { PositiveEvidenceDependencies } from "./positive-expiry-settings";
 import { RetirementLookup } from "./investigation-retirement";
 import { BatchRetentionSettings } from "./batch-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
@@ -79,7 +77,7 @@ const policyCopy = {
     edit: "Edit positive evidence policy",
     enable: "Enable positive evidence retention period",
     review:
-      "This approval records a period. Positive evidence stays protected until a separate cleanup review and approval are available.",
+      "This approval records a period. Each scope requires a separate evidence review and expiry approval. Changing the period leaves recorded approvals in effect.",
   },
 } satisfies Record<
   PolicyField,
@@ -116,104 +114,6 @@ const countLabels: Record<keyof Run["counts"], string> = {
 
 function period(days: number | null) {
   return days === null ? "Disabled" : days + (days === 1 ? " day" : " days");
-}
-
-const positiveTiming: Record<PositiveEvidence["timing"]["status"], string> = {
-  no_positive_evidence: "No linked positive alerts",
-  policy_disabled: "Positive evidence retention is disabled",
-  held: "An active hold protects evidence",
-  investigation_pending: "An investigation still depends on evidence",
-  source_work_incomplete: "Required source work is incomplete",
-  age_not_reached: "Retention period has not elapsed",
-  age_reached: "Retention period elapsed",
-};
-
-function PositiveEvidenceDependencies({
-  sourceId,
-  policyVersion,
-}: {
-  sourceId: string;
-  policyVersion: number | undefined;
-}) {
-  const [expanded, setExpanded] = useState(false);
-  const result = useRetentionRead(
-    positiveEvidenceRead,
-    { path: { source_id: sourceId } },
-    (view, tenant) => checkedPositiveEvidence(view, tenant, sourceId),
-    expanded,
-    JSON.stringify(["positive evidence", policyVersion]),
-  );
-  return (
-    <details onToggle={(event) => setExpanded(event.currentTarget.open)}>
-      <summary>Positive evidence dependencies</summary>
-      {expanded &&
-        (result.isPending || result.isFetching ? (
-          <Loading text="Checking retained evidence…" />
-        ) : result.isError ? (
-          <ErrorPanel
-            error={result.error}
-            retry={() => void result.refetch()}
-          />
-        ) : result.data.alert_count === 0 ? (
-          <p>This source has no linked positive alerts.</p>
-        ) : (
-          <>
-            <p>Positive evidence remains protected by source retention.</p>
-            <Facts
-              values={[
-                ["Timing", positiveTiming[result.data.timing.status]],
-                ...(result.data.timing.age_basis_at &&
-                result.data.timing.eligible_at
-                  ? ([
-                      [
-                        "Latest retained activity",
-                        <Time
-                          key="basis"
-                          value={result.data.timing.age_basis_at}
-                        />,
-                      ],
-                      [
-                        "Retention period ends",
-                        <Time
-                          key="eligible"
-                          value={result.data.timing.eligible_at}
-                        />,
-                      ],
-                    ] as const)
-                  : []),
-              ]}
-            />
-            <Facts
-              values={[
-                ["Connected sources", result.data.source_count],
-                [
-                  "Sources awaiting completed work",
-                  result.data.unfinalized_source_count,
-                ],
-                ["Linked alerts", result.data.alert_count],
-                [
-                  "Automatic investigations",
-                  result.data.network_investigation_count,
-                ],
-                [
-                  "Automatic investigations awaiting retirement",
-                  result.data.unretired_network_count,
-                ],
-                [
-                  "Linked manual investigations",
-                  result.data.attached_manual_count,
-                ],
-                [
-                  "Held automatic investigations",
-                  result.data.held_network_count,
-                ],
-                ["Held manual investigations", result.data.held_manual_count],
-              ]}
-            />
-          </>
-        ))}
-    </details>
-  );
 }
 
 export function RetentionSettings({
@@ -717,16 +617,26 @@ export function RetentionSettings({
                 <PositiveEvidenceDependencies
                   key={reviewSource}
                   sourceId={reviewSource}
-                  policyVersion={policy.data?.version}
+                  policyVersion={
+                    policy.isError || policy.isFetching
+                      ? undefined
+                      : policy.data?.version
+                  }
+                  approvalId={eligibility.data?.positive_expiry_id}
+                  refreshSource={() => {
+                    void eligibility.refetch();
+                    refreshBoundary();
+                  }}
                 />
                 {preview?.reason === "eligible" && !canStart && (
                   <p className="form-notice">
                     Refresh the policy and source together before approval.
                   </p>
                 )}
-                {preview?.reason === "already_expired" && (
-                  <p>Refresh sources to find the recorded run.</p>
-                )}
+                {preview?.reason === "already_expired" &&
+                  !preview.positive_expiry_id && (
+                    <p>Refresh sources to find the recorded run.</p>
+                  )}
                 {canStart && (
                   <button
                     className="button"

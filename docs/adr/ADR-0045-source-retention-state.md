@@ -363,6 +363,14 @@ expiry authority. Recovering an approval preserves its source fence without
 requiring the historical finding to remain the active group.
 [Checkpoint183](../183-positive-expiry-recovery.md)
 
+The administrator may submit explicit consent with the operation ID, current
+policy version and reviewed component digest. Receipt reads are bodyless
+and tenant scoped. Source eligibility returns the linked approval ID for
+every member so a later session can recover the receipt. Unknown browser
+outcomes use readback without automatically resending consent. Evidence
+rows remain retained for recovery while bounded removal is developed.
+[Checkpoint184](../184-positive-expiry-settings.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

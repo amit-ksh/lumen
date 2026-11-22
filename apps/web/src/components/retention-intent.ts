@@ -11,6 +11,10 @@ export const eligibilityRead =
   "retention_eligibility_api_v1_retention_candidates__source_id__get";
 export const positiveEvidenceRead =
   "positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get";
+export const positiveExpiryRead =
+  "positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get";
+const positiveExpiryWrite =
+  "approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post";
 export const runRead = "retention_run_api_v1_retention_runs__run_id__get";
 
 export const sessionPreviewRead =
@@ -63,6 +67,12 @@ export type CandidatePage = Outputs[typeof candidateRead];
 export type Candidate = CandidatePage["items"][number];
 export type Eligibility = Outputs[typeof eligibilityRead];
 export type PositiveEvidence = Outputs[typeof positiveEvidenceRead];
+export type PositiveExpiryReceipt = Outputs[typeof positiveExpiryRead];
+export type PositiveExpiryIntent = {
+  source: PositiveEvidence;
+  operationId: string;
+  actor: string;
+};
 export type Run = Outputs[typeof runRead];
 export type RunReference = Pick<Run, "id" | "source_session_id"> &
   Partial<
@@ -145,7 +155,11 @@ export function checkedEligibility(
   sourceId: string,
 ) {
   owned(value, tenant);
-  if (value.source_session_id !== sourceId) invalid();
+  if (
+    value.source_session_id !== sourceId ||
+    (value.positive_expiry_id !== null && value.reason !== "already_expired")
+  )
+    invalid();
   if (
     value.reason === "eligible" &&
     (!value.policy_version ||
@@ -193,13 +207,109 @@ export function checkedPositiveEvidence(
     (timing.retention_days !== null && timing.policy_version < 1) ||
     (pending === null ? !measured : timing.status !== pending) ||
     (measured
-      ? !timing.age_basis_at || !timing.eligible_at || !timing.component_sha256
+      ? !timing.age_basis_at ||
+        !timing.eligible_at ||
+        !timing.component_sha256 ||
+        timing.retention_days === null ||
+        !samePeriod(
+          timing.age_basis_at,
+          timing.eligible_at,
+          timing.retention_days,
+        )
       : timing.age_basis_at !== null ||
         timing.eligible_at !== null ||
         timing.component_sha256 !== null)
   )
     invalid();
   return value;
+}
+
+function samePeriod(basis: string, end: string, days: number) {
+  return micros(end) - micros(basis) === BigInt(days) * BigInt(86_400_000_000);
+}
+
+export function checkedPositiveExpiryReceipt(
+  value: PositiveExpiryReceipt,
+  tenant: string,
+  operationId: string,
+  attempt?: PositiveExpiryIntent,
+) {
+  owned(value, tenant);
+  if (
+    value.id !== operationId ||
+    value.source_count < 1 ||
+    value.case_count < 1 ||
+    value.case_count > value.alert_count ||
+    value.source_count + value.case_count + value.alert_count > 10_000 ||
+    !samePeriod(value.age_basis_at, value.eligible_at, value.retention_days) ||
+    micros(value.approved_at) < micros(value.eligible_at)
+  )
+    invalid();
+  if (attempt) {
+    const { source } = attempt;
+    const { timing } = source;
+    if (
+      attempt.operationId !== value.id ||
+      source.tenant_id !== tenant ||
+      source.source_session_id !== value.review_source_id ||
+      attempt.actor !== value.approved_by ||
+      timing.policy_version !== value.policy_version ||
+      timing.retention_days !== value.retention_days ||
+      timing.component_sha256 !== value.component_sha256 ||
+      !timing.age_basis_at ||
+      !timing.eligible_at ||
+      micros(timing.age_basis_at) !== micros(value.age_basis_at) ||
+      micros(timing.eligible_at) !== micros(value.eligible_at) ||
+      source.source_count !== value.source_count ||
+      source.network_investigation_count !== value.case_count ||
+      source.alert_count !== value.alert_count
+    )
+      invalid();
+  }
+  return value;
+}
+
+export async function sendPositiveExpiry(
+  session: SessionController,
+  intent: PositiveExpiryIntent,
+  latest: PositiveEvidence | undefined,
+) {
+  const { source, actor, operationId } = intent;
+  const authority = retentionActor(session, source.tenant_id);
+  if (authority.id !== actor)
+    throw new ApiFailure("session_changed", "not_sent");
+  const { timing } = source;
+  if (
+    !latest ||
+    latest.tenant_id !== source.tenant_id ||
+    latest.source_session_id !== source.source_session_id ||
+    timing.status !== "age_reached" ||
+    latest.timing.status !== "age_reached" ||
+    !timing.component_sha256 ||
+    latest.timing.component_sha256 !== timing.component_sha256 ||
+    latest.timing.policy_version !== timing.policy_version ||
+    latest.timing.retention_days !== timing.retention_days ||
+    latest.timing.age_basis_at !== timing.age_basis_at ||
+    latest.timing.eligible_at !== timing.eligible_at ||
+    latest.source_count !== source.source_count ||
+    latest.alert_count !== source.alert_count ||
+    latest.network_investigation_count !== source.network_investigation_count
+  )
+    throw new ApiFailure("conflict", "not_sent");
+  return checkedPositiveExpiryReceipt(
+    await session.request(positiveExpiryWrite, {
+      path: { source_id: source.source_session_id },
+      body: {
+        confirm_expiry: true,
+        operation_id: operationId,
+        policy_version: timing.policy_version,
+        component_sha256: timing.component_sha256,
+      },
+    }),
+    source.tenant_id,
+    operationId,
+    intent,
+  );
 }
 
 export function checkedRun(

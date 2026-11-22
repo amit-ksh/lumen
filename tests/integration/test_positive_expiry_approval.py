@@ -27,7 +27,7 @@ from mediguard_contracts.fixture_catalog import reviewed_input
 from pydantic import ValidationError
 from sqlalchemy import event, select
 
-from tests.integration.auth_support import signin
+from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_failure_windows import records
 from tests.integration.test_ingestion import body, send
 from tests.integration.test_investigation_reads import ALERTS, fetch
@@ -112,6 +112,9 @@ def test_exact_authorized_component_receipt_fences_every_source(approval_scope, 
         assert response.status_code == 410 and response.json()["error"]["code"] == "source_expired"
         assert complete(sensor_env, member).status_code == 410
         assert env.client.get(path(member)).json()["error"]["code"] == "already_expired"
+        candidate = fetch(env.client, f"/api/v1/retention-candidates/{member['id']}")
+        assert candidate["reason"] == "already_expired"
+        assert candidate["positive_expiry_id"] == str(result.id)
     descriptor, _ = reviewed_input("metadata-v1-failures")
     retried = register(
         sensor_env,
@@ -120,8 +123,6 @@ def test_exact_authorized_component_receipt_fences_every_source(approval_scope, 
         content_sha256=descriptor.content_sha256,
     )
     assert retried.status_code == 410
-    normal = fetch(env.client, f"/api/v1/retention-candidates/{source['id']}")
-    assert normal["reason"] == "already_expired"
     with transaction(env.engine) as session:
         tenant = env.scope.tenant_id
         assert (
@@ -237,3 +238,52 @@ def test_competing_approvals_cannot_commit_overlapping_members(approval_scope, s
 def test_expiry_consent_contract_is_closed(changes):
     with pytest.raises(ValidationError):
         intent({"policy_version": 1, "component_sha256": "a" * 64}, **changes)
+
+
+def test_positive_expiry_http_requires_exact_consent_and_scopes_receipts(
+    approval_scope, sensor_env
+):
+    env, values, _, _ = approval_scope
+    source = {"id": str(values["review_source_id"])}
+    request = intent(fetch(env.client, path(source))["timing"])
+    payload = request.model_dump(mode="json")
+    route = path(source) + "/expiry"
+    lookup = f"/api/v1/retention-positive-expiries/{request.operation_id}"
+    headers = mutation_headers(signin(env))
+    assert env.client.post(route, json=payload).status_code == 403
+    assert (
+        env.client.post(
+            route, json=payload, headers={**headers, "Origin": "https://unapproved.invalid"}
+        ).status_code
+        == 403
+    )
+    for invalid in ({"confirm_expiry": False}, {"tenant_id": str(env.foreign_scope.tenant_id)}):
+        assert env.client.post(route, json=payload | invalid, headers=headers).status_code == 422
+    assert env.client.get(lookup).status_code == 404
+    posted = env.client.post(route, headers=headers, json=payload)
+    assert posted.status_code == 200, posted.text
+    assert posted.headers["cache-control"] == "no-store"
+    result = posted.json()
+    assert result["id"] == str(request.operation_id)
+    assert env.client.post(route, headers=headers, json=payload).json() == result
+    recorded = env.client.get(lookup)
+    assert recorded.status_code == 200 and recorded.headers["cache-control"] == "no-store"
+    assert recorded.json() == result
+    assert env.client.get(lookup + "?extra=1").status_code == 422
+    assert env.client.post(route + "?extra=1", json=payload, headers=headers).status_code == 422
+    candidate = fetch(env.client, f"/api/v1/retention-candidates/{source['id']}")
+    assert (
+        candidate["reason"] == "already_expired" and candidate["positive_expiry_id"] == result["id"]
+    )
+
+    signin(env, "viewer")
+    assert env.client.get(lookup).status_code == 403
+    assert (
+        env.client.post(
+            route, json=payload, headers=mutation_headers(signin(env, "analyst"))
+        ).status_code
+        == 403
+    )
+    foreign = mutation_headers(signin(env, "foreign", tenant="lab-b"))
+    assert env.client.get(lookup).status_code == 404
+    assert env.client.post(route, json=payload, headers=foreign).status_code == 404

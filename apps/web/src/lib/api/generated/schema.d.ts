@@ -828,6 +828,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-candidates/{source_id}/positive-evidence/expiry": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Positive Evidence Expiry */
+    post: operations["approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-credential-runs": {
     parameters: {
       query?: never;
@@ -946,6 +963,23 @@ export interface paths {
     head?: never;
     /** Update Retention Policy */
     patch: operations["update_retention_policy_api_v1_retention_policy_patch"];
+    trace?: never;
+  };
+  "/api/v1/retention-positive-expiries/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Positive Evidence Expiry Receipt */
+    get: operations["positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
     trace?: never;
   };
   "/api/v1/retention-runs": {
@@ -4466,6 +4500,23 @@ export interface components {
      * @enum {string}
      */
     PolicyTransport: "tcp" | "udp" | "icmp" | "unknown";
+    /** PositiveEvidenceApproval */
+    PositiveEvidenceApproval: {
+      /** Component Sha256 */
+      component_sha256: string;
+      /**
+       * Confirm Expiry
+       * @constant
+       */
+      confirm_expiry: true;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Policy Version */
+      policy_version: number;
+    };
     /** PositiveEvidenceApprovalAuditMetadataView */
     PositiveEvidenceApprovalAuditMetadataView: {
       /**
@@ -4497,6 +4548,56 @@ export interface components {
         | "access_changed"
         | "deterministic_rule"
         | "retention_approved";
+    };
+    /** PositiveEvidenceApprovalReceipt */
+    PositiveEvidenceApprovalReceipt: {
+      /**
+       * Age Basis At
+       * Format: date-time
+       */
+      age_basis_at: string;
+      /** Alert Count */
+      alert_count: number;
+      /**
+       * Approved At
+       * Format: date-time
+       */
+      approved_at: string;
+      /**
+       * Approved By
+       * Format: uuid
+       */
+      approved_by: string;
+      /** Case Count */
+      case_count: number;
+      /** Component Sha256 */
+      component_sha256: string;
+      /**
+       * Eligible At
+       * Format: date-time
+       */
+      eligible_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Policy Version */
+      policy_version: number;
+      /** Retention Days */
+      retention_days: number;
+      /**
+       * Review Source Id
+       * Format: uuid
+       */
+      review_source_id: string;
+      /** Source Count */
+      source_count: number;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** PositiveEvidenceReview */
     PositiveEvidenceReview: {
@@ -4670,6 +4771,8 @@ export interface components {
       eligible_after: string | null;
       /** Policy Version */
       policy_version: number;
+      /** Positive Expiry Id */
+      positive_expiry_id: string | null;
       /**
        * Reason
        * @enum {string}
@@ -13043,6 +13146,122 @@ export interface operations {
       };
     };
   };
+  approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        source_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["PositiveEvidenceApproval"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PositiveEvidenceApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   start_credential_retention_run_api_v1_retention_credential_runs_post: {
     parameters: {
       query?: never;
@@ -13845,6 +14064,118 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["RetentionPolicyView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["PositiveEvidenceApprovalReceipt"];
         };
       };
       /** @description Bad Request */

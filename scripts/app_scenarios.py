@@ -294,6 +294,78 @@ def prepare(
     )
 
 
+def prepare_positive_expiry(
+    app: FastAPI, engine: Engine, bundle: SeedBundle, lab_time: datetime
+) -> None:
+    """Leave the owned lab's actual retired network cases ready for evidence approval."""
+    runtime = _owned_runtime(app, engine)
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        origin = {"Origin": runtime.settings.web_origin}
+        credentials = {
+            "tenant_slug": TENANT_SLUG,
+            "username": "admin",
+            "password": bundle.passwords[Role.ADMIN].get_secret_value(),
+        }
+        login = client.post("/api/v1/auth/login", headers=origin, json=credentials)
+        login.raise_for_status()
+        headers = {**origin, "X-CSRF-Token": login.json()["csrf_token"]}
+        policy = client.patch(
+            "/api/v1/retention-policy",
+            headers=headers,
+            json={
+                "version": 0,
+                "closed_investigation_days": 1,
+                "positive_evidence_days": 1,
+                "rationale": "Synthetic evidence expiry browser fixture",
+            },
+        )
+        policy.raise_for_status()
+        kind = {"kind": "network"}
+        listed = client.get("/api/v1/incidents", params={**kind, "limit": 100})
+        listed.raise_for_status()
+        cases = listed.json()
+        if not cases["items"] or cases["next_cursor"] is not None:
+            raise ValueError("owned_positive_expiry_cases_required")
+        for case in cases["items"]:
+            response = client.patch(
+                f"/api/v1/incidents/{case['id']}/status",
+                params=kind,
+                headers=headers,
+                json={
+                    "operation_id": str(uuid4()),
+                    "expected_version": case["version"],
+                    "status": "resolved",
+                    "rationale": "Completed fictional human review.",
+                },
+            )
+            response.raise_for_status()
+        runtime.clock = lambda: lab_time + timedelta(days=1)
+        login = client.post("/api/v1/auth/login", headers=origin, json=credentials)
+        login.raise_for_status()
+        headers = {**origin, "X-CSRF-Token": login.json()["csrf_token"]}
+        for case in cases["items"]:
+            path = f"/api/v1/incidents/{case['id']}/retention-expiry"
+            preview = client.get(path, params=kind)
+            preview.raise_for_status()
+            review = preview.json()
+            if review["timing"] != "age_reached":
+                raise ValueError("owned_positive_expiry_retirement_timing_required")
+            retirement = client.post(
+                path,
+                params=kind,
+                headers=headers,
+                json={
+                    "operation_id": str(uuid4()),
+                    "confirm_content_retirement": True,
+                    "policy_version": review["policy_version"],
+                    "investigation_version": review["investigation_version"],
+                    "hold_version": review["hold_version"],
+                    "age_basis_at": review["retention_age_basis_at"],
+                },
+            )
+            retirement.raise_for_status()
+
+
 def prepare_retention(
     app: FastAPI,
     engine: Engine,

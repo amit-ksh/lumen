@@ -6,7 +6,11 @@ from sqlalchemy import and_, select
 
 from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.retention.eligibility import source_eligibility
-from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
+from mediguard_api.retention.models import (
+    PositiveEvidenceExpirySource,
+    RetentionPolicyRevision,
+    RetentionRun,
+)
 from mediguard_api.retention.schemas import (
     RetentionCandidate,
     RetentionCandidatePage,
@@ -85,7 +89,13 @@ def candidates(context: AuthContext, query: RetentionCandidateQuery) -> Retentio
 def eligibility(context: AuthContext, identifier: UUID) -> RetentionEligibilityView:
     scope = context.identity.scope
     result = source_eligibility(context.session, scope, identifier, context.runtime.clock())
+    member = (
+        context.session.get(PositiveEvidenceExpirySource, (scope.tenant_id, identifier))
+        if result.reason == "already_expired"
+        else None
+    )
     return RetentionEligibilityView(
+        positive_expiry_id=member.expiry_id if member is not None else None,
         tenant_id=scope.tenant_id,
         source_session_id=result.source_session_id,
         policy_version=result.policy_version,

@@ -6997,6 +6997,40 @@
         "title": "PolicyTransport",
         "type": "string"
       },
+      "PositiveEvidenceApproval": {
+        "additionalProperties": false,
+        "properties": {
+          "component_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Component Sha256",
+            "type": "string"
+          },
+          "confirm_expiry": {
+            "const": true,
+            "title": "Confirm Expiry",
+            "type": "boolean"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "confirm_expiry",
+          "operation_id",
+          "policy_version",
+          "component_sha256"
+        ],
+        "title": "PositiveEvidenceApproval",
+        "type": "object"
+      },
       "PositiveEvidenceApprovalAuditMetadataView": {
         "additionalProperties": false,
         "properties": {
@@ -7051,6 +7085,98 @@
           "positive_evidence_approval_sha256"
         ],
         "title": "PositiveEvidenceApprovalAuditMetadataView",
+        "type": "object"
+      },
+      "PositiveEvidenceApprovalReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "age_basis_at": {
+            "format": "date-time",
+            "title": "Age Basis At",
+            "type": "string"
+          },
+          "alert_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Alert Count",
+            "type": "integer"
+          },
+          "approved_at": {
+            "format": "date-time",
+            "title": "Approved At",
+            "type": "string"
+          },
+          "approved_by": {
+            "format": "uuid",
+            "title": "Approved By",
+            "type": "string"
+          },
+          "case_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Case Count",
+            "type": "integer"
+          },
+          "component_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Component Sha256",
+            "type": "string"
+          },
+          "eligible_at": {
+            "format": "date-time",
+            "title": "Eligible At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "review_source_id": {
+            "format": "uuid",
+            "title": "Review Source Id",
+            "type": "string"
+          },
+          "source_count": {
+            "maximum": 10000.0,
+            "minimum": 0.0,
+            "title": "Source Count",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "id",
+          "review_source_id",
+          "policy_version",
+          "retention_days",
+          "approved_by",
+          "component_sha256",
+          "age_basis_at",
+          "eligible_at",
+          "approved_at",
+          "source_count",
+          "case_count",
+          "alert_count"
+        ],
+        "title": "PositiveEvidenceApprovalReceipt",
         "type": "object"
       },
       "PositiveEvidenceReview": {
@@ -7525,6 +7651,18 @@
             "title": "Policy Version",
             "type": "integer"
           },
+          "positive_expiry_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Expiry Id"
+          },
           "reason": {
             "enum": [
               "eligible",
@@ -7566,6 +7704,7 @@
           "source_session_id",
           "policy_version",
           "reason",
+          "positive_expiry_id",
           "completion_id",
           "source_ready_at",
           "eligible_after"
@@ -20750,6 +20889,154 @@
         }
       }
     },
+    "/api/v1/retention-candidates/{source_id}/positive-evidence/expiry": {
+      "post": {
+        "operationId": "approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "source_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Source Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PositiveEvidenceApproval"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositiveEvidenceApprovalReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Approve Positive Evidence Expiry",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
     "/api/v1/retention-credential-runs": {
       "post": {
         "operationId": "start_credential_retention_run_api_v1_retention_credential_runs_post",
@@ -21806,6 +22093,144 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-positive-expiries/{operation_id}": {
+      "get": {
+        "operationId": "positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PositiveEvidenceApprovalReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Positive Evidence Expiry Receipt",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
           "session": "none"
         }
       }

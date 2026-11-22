@@ -315,6 +315,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     wire_sensor = SensorEnvironment(env.auth, info, segment, issued["sensor"], issued["token"])
     failure_source = window_prepare(wire_sensor)
     accept(wire_sensor, failure_source, records("failures"))
+    assert complete(wire_sensor, failure_source).status_code == 200
     window_drain(wire_sensor)
     env.auth.clock.now += timedelta(seconds=181)
     gap_drain(wire_sensor)
@@ -594,6 +595,18 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "rationale": "Human closes the reviewed synthetic case",
         },
     )
+    call(
+        "PATCH",
+        "/api/v1/incidents/{incident_id}/status",
+        path=incident_path,
+        query={"kind": "network"},
+        body={
+            "operation_id": str(uuid4()),
+            "expected_version": incident["version"],
+            "status": "resolved",
+            "rationale": "Human closes the synthetic detector case",
+        },
+    )
     env.auth.clock.now += timedelta(days=30)
     info = signin(env.auth)
     assert call("GET", "/api/v1/retention-policy")["version"] == 0
@@ -717,6 +730,55 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert len(audit) == 1 and audit[0]["resource_id"] == erasure["operation_id"]
     event = call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": audit[0]["id"]})
     assert event == audit[0]
+
+    network_type = {"kind": "network"}
+    network_expiry = call("GET", expiry_template, path=incident_path, query=network_type)
+    assert network_expiry["timing"] == "age_reached"
+    call(
+        "POST",
+        expiry_template,
+        path=incident_path,
+        query=network_type,
+        body={
+            "operation_id": str(uuid4()),
+            "confirm_content_retirement": True,
+            "policy_version": network_expiry["policy_version"],
+            "investigation_version": network_expiry["investigation_version"],
+            "hold_version": network_expiry["hold_version"],
+            "age_basis_at": network_expiry["retention_age_basis_at"],
+        },
+    )
+    env.auth.clock.now += timedelta(days=7)
+    info = signin(env.auth)
+    positive_path = {"source_id": failure_source["id"]}
+    positive_template = "/api/v1/retention-candidates/{source_id}/positive-evidence"
+    positive = call("GET", positive_template, path=positive_path)["timing"]
+    assert positive["status"] == "age_reached"
+    positive_receipt = call(
+        "POST",
+        positive_template + "/expiry",
+        path=positive_path,
+        body={
+            "confirm_expiry": True,
+            "operation_id": str(uuid4()),
+            "policy_version": positive["policy_version"],
+            "component_sha256": positive["component_sha256"],
+        },
+    )
+    assert (
+        call(
+            "GET",
+            "/api/v1/retention-positive-expiries/{operation_id}",
+            path={"operation_id": positive_receipt["id"]},
+        )
+        == positive_receipt
+    )
+    assert (
+        call("GET", "/api/v1/retention-candidates/{source_id}", path=positive_path)[
+            "positive_expiry_id"
+        ]
+        == positive_receipt["id"]
+    )
 
     # Real owned-schema corruption also exercises the third strict response variant.
     with transaction(env.auth.engine) as db_session:

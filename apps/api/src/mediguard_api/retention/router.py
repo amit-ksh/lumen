@@ -17,6 +17,7 @@ from mediguard_api.retention import (
     credentials,
     heartbeats,
     positive_evidence,
+    positive_expiry,
     reads,
     service,
     sessions,
@@ -25,6 +26,8 @@ from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.retention.schemas import (
     CredentialRetentionRunView,
     HeartbeatRetentionRunView,
+    PositiveEvidenceApproval,
+    PositiveEvidenceApprovalReceipt,
     PositiveEvidenceReview,
     RetentionCandidatePage,
     RetentionCandidateQuery,
@@ -93,6 +96,25 @@ def positive_evidence_review(
     return positive_evidence.review(
         context.session, context.identity.scope, source_id, context.runtime.clock()
     )
+
+
+@router.post("/retention-candidates/{source_id}/positive-evidence/expiry")
+def approve_positive_evidence_expiry(
+    source_id: UUID, payload: PositiveEvidenceApproval, context: Administrator, request: Request
+) -> PositiveEvidenceApprovalReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return positive_expiry.approve(context, source_id, payload, request_id(request))
+
+
+@router.get("/retention-positive-expiries/{operation_id}")
+def positive_evidence_expiry_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> PositiveEvidenceApprovalReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    context.session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+    return positive_expiry.receipt(context, operation_id)
 
 
 @router.post("/retention-runs")

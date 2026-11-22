@@ -5,7 +5,11 @@ import { actorFor, openSignIn, test, expect, type Page } from "./fixture";
 type Scenario = { eligible: string; failed: string; run: string };
 const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
-) as { workspace: string; retention_cases: Record<string, Scenario> };
+) as {
+  workspace: string;
+  retention_cases: Record<string, Scenario>;
+  positive_expiry_scenarios?: boolean;
+};
 
 const policyPath = "/api/v1/retention-policy";
 const runPath = "/api/v1/retention-runs";
@@ -188,6 +192,97 @@ test("administrator reviews retained positive evidence dependencies", async ({
   await expect(summary).toBeVisible();
   await expect(detail).toHaveJSProperty("open", false);
   expect(requests).toHaveLength(1);
+});
+
+test("administrator recovers the exact positive evidence expiry receipt", async ({
+  page,
+}) => {
+  test.skip(
+    !accounts.positive_expiry_scenarios,
+    "Use the owned --positive-expiry-scenarios lab for one browser project.",
+  );
+  await signIn(page);
+  async function openDependencies() {
+    await settings(page);
+    const sources = page.getByRole("region", {
+      name: "Synthetic source review",
+    });
+    await sources
+      .getByRole("button", { name: /Review source metadata-v1-failures/ })
+      .click();
+    const summary = sources.getByText("Positive evidence dependencies", {
+      exact: true,
+    });
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    return sources;
+  }
+  const sources = await openDependencies();
+  await expect(
+    sources.getByText("Retention period elapsed", { exact: true }),
+  ).toBeVisible();
+  const review = sources.getByRole("button", {
+    name: "Review evidence expiry",
+    exact: true,
+  });
+  await review.focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.getByRole("dialog", {
+    name: "Approve positive evidence expiry",
+  });
+  await expect(dialog.getByRole("heading")).toBeFocused();
+  await accessible(page);
+  const confirmed = dialog.getByLabel(
+    "I approve expiry for these reviewed sources, alerts and investigations.",
+  );
+  const approve = dialog.getByRole("button", {
+    name: "Approve evidence expiry",
+    exact: true,
+  });
+  const submissions: string[] = [];
+  await page.route("**/positive-evidence/expiry", async (route) => {
+    submissions.push(route.request().postDataJSON().operation_id);
+    const accepted = await route.fetch({ maxRetries: 0 });
+    expect(accepted.status()).toBe(200);
+    await route.abort();
+  });
+  await approve.click();
+  await expect(confirmed).toBeFocused();
+  expect(submissions).toHaveLength(0);
+  await confirmed.check();
+  await approve.click();
+  await expect(
+    dialog.getByRole("button", { name: "Refresh and review", exact: true }),
+  ).toBeVisible();
+  await dialog
+    .getByRole("button", { name: "Refresh and review", exact: true })
+    .click();
+  await expect(dialog).toHaveCount(0);
+  await expect(
+    sources.getByText("Positive evidence expiry recorded.", { exact: true }),
+  ).toBeVisible();
+  expect(submissions).toHaveLength(1);
+  await expect(
+    sources.getByText(submissions[0], { exact: true }),
+  ).toBeVisible();
+  await expect(sources.locator("details > div[tabindex='-1']")).toBeFocused();
+  await accessible(page);
+
+  await page.reload();
+  const reopened = await openDependencies();
+  await expect(
+    reopened.getByText("Positive evidence expiry recorded.", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    reopened.getByText(submissions[0], { exact: true }),
+  ).toBeVisible();
+  await expect(
+    reopened.getByRole("button", {
+      name: "Review evidence expiry",
+      exact: true,
+    }),
+  ).toHaveCount(0);
+  expect(submissions).toHaveLength(1);
 });
 
 test("administrator approves and disables the positive evidence period separately", async ({

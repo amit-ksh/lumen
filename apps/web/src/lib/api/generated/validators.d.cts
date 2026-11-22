@@ -333,6 +333,12 @@ export function request_positive_evidence_review_api_v1_retention_candidates__so
 export function response_positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get(
   value: unknown,
 ): boolean;
+export function request_approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post(
+  value: unknown,
+): boolean;
+export function response_approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post(
+  value: unknown,
+): boolean;
 export function request_start_credential_retention_run_api_v1_retention_credential_runs_post(
   value: unknown,
 ): boolean;
@@ -379,6 +385,12 @@ export function request_update_retention_policy_api_v1_retention_policy_patch(
   value: unknown,
 ): boolean;
 export function response_update_retention_policy_api_v1_retention_policy_patch(
+  value: unknown,
+): boolean;
+export function request_positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get(
   value: unknown,
 ): boolean;
 export function request_start_retention_run_api_v1_retention_runs_post(

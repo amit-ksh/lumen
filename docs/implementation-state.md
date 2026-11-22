@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint183 - Exact positive-evidence expiry recovery
+## Current checkpoint184 - Administrator positive-evidence expiry
+
+[Checkpoint184](184-positive-expiry-settings.md) connects exact administrator approval, the durable receipt and receipt discovery from any approved source in Settings on the isolated schema 0035 candidate. Desktop and mobile verified consent, response loss and reload. Continue MG-066 with tested bounded removal after expiry, then the remaining configuration, identity and audit lifecycles. MG-067/103 managed recovery and protected promotion remain open.
+
+## Prior checkpoint183 - Exact positive-evidence expiry recovery
 
 [Checkpoint183](183-positive-expiry-recovery.md) adds direct and portable format 9 recovery of positive approvals, exact replay fences and closed evidence. The required 187-case suite, final missing-member probe, encrypted before/after-approval archives, offline CLI, production builds and changed-path scans passed. Both owned restore databases were removed. Next under MG-066 is administrator approval and receipt HTTP and Settings workflow, then bounded erasure and its recovery proof.
 

@@ -362,6 +362,15 @@ The following command prepares independent, historical desktop and mobile cases.
 
 **Atomic positive-evidence approval.** Run `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_expiry_approval.py` in the disposable PostgreSQL lab. The service uses a real administrator session, commits the exact audit and fences, and rejects stale reviews, foreign authority and overlapping approval. The test checks normal data and machine reads after approval. There is no operator approval route at this checkpoint. [Approval evidence](182-positive-expiry-approval-and-fences.md)
 
+**Administrator positive-evidence expiry.** In a disposable browser lab, select the failures fixture in **Settings > Synthetic source review** and expand **Positive evidence dependencies**. An elapsed period and a completed dependency review expose **Review evidence expiry**. Confirm the exact scope before submitting. After an interrupted response, use **Refresh and review** to read the receipt without submitting again. Reload, reselect the original source, and verify the same operation reference. The original replay is fenced and evidence rows are retained for recovery. [Checkpoint184](184-positive-expiry-settings.md)
+
+Run each browser project in its own disposable lab so the first approval leaves the other project a fresh scope.
+
+~~~powershell
+.venv/Scripts/python.exe -m scripts.app_e2e --positive-expiry-scenarios tests/app/retention.spec.ts --grep 'administrator recovers the exact positive evidence expiry receipt' --project desktop
+.venv/Scripts/python.exe -m scripts.app_e2e --positive-expiry-scenarios tests/app/retention.spec.ts --grep 'administrator recovers the exact positive evidence expiry receipt' --project mobile
+~~~
+
 ### Recovery rehearsal
 
 The schema 0035 candidate captures format 9 for positive expiry approvals and replay fences. Check the exact current approval and reject a pre-approval candidate with the trusted new record. [Positive expiry recovery](183-positive-expiry-recovery.md) Use a trusted direct reference or format 8 or later when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)

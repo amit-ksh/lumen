@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint184](184-positive-expiry-settings.md) verifies the administrator HTTP and Settings workflow under MG-066 on schema 0035. The next increment is verified bounded evidence removal and its recovery proof.
+
 [Checkpoint125](125-source-retention-local-promotion.md) promotes the verified source-retention workflow
 to the local developer app on schema0022. Its exact protected backup, historical
 row and index preservation, disabled default, live authority and readiness

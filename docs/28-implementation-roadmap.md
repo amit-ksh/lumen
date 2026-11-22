@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint184](184-positive-expiry-settings.md) adds the tenant-scoped approval and receipt routes and the connected administrator Settings workflow. MG-066 continues with bounded physical removal and recovery proof for that separately tested stage.
+
 [Checkpoint183](183-positive-expiry-recovery.md) adds direct and portable format 9 recovery of still-retained positive evidence, approvals and source fences. MG-066 still needs the administrator HTTP and Settings workflow and verified physical removal.
 
 [Checkpoint182](182-positive-expiry-approval-and-fences.md) adds the tenant-local atomic approval service, audit and real replay and read fences. MG-066 still requires verified restore coverage, the operator workflow and bounded erasure.

@@ -192,6 +192,7 @@ class RetentionEligibilityView(RetentionView):
     source_session_id: UUID
     policy_version: int = Field(ge=0, le=2**31 - 1)
     reason: EligibilityReason
+    positive_expiry_id: UUID | None
     completion_id: UUID | None
     source_ready_at: AwareDatetime | None
     eligible_after: AwareDatetime | None

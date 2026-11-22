@@ -8,6 +8,10 @@ import {
   checkedRun,
   checkedPolicy,
   checkedPositiveEvidence,
+  checkedPositiveExpiryReceipt,
+  sendPositiveExpiry,
+  type PositiveExpiryIntent,
+  type PositiveExpiryReceipt,
   checkedBatchPreview,
   checkedBatchRun,
   sendBatchCleanup,
@@ -56,6 +60,7 @@ const eligibility: Eligibility = {
   completion_id: completion,
   policy_version: 1,
   reason: "eligible",
+  positive_expiry_id: null,
   source_ready_at: ready,
   eligible_after: deadline,
 };
@@ -92,7 +97,10 @@ const approved: Run = {
 const unconfirmed = (error: unknown) =>
   error instanceof ApiFailure && error.outcome === "unknown";
 
-function harness(result: Policy | Run | BatchRun, role = "admin") {
+function harness(
+  result: Policy | Run | BatchRun | PositiveExpiryReceipt,
+  role = "admin",
+) {
   const calls: unknown[] = [];
   const session = {
     getSnapshot: () => ({
@@ -684,6 +692,127 @@ test("positive evidence review is bound to the selected source and its tenant", 
       (error: unknown) =>
         error instanceof ApiFailure && error.code === "invalid_response",
     );
+});
+
+test("positive expiry binds consent and receipt to the original review and actor", async () => {
+  const digest = "a".repeat(64);
+  const review: PositiveEvidence = {
+    tenant_id: id,
+    source_session_id: source,
+    source_count: 2,
+    alert_count: 2,
+    network_investigation_count: 1,
+    unretired_network_count: 0,
+    attached_manual_count: 0,
+    held_network_count: 0,
+    held_manual_count: 0,
+    unfinalized_source_count: 0,
+    timing: {
+      status: "age_reached",
+      policy_version: 2,
+      retention_days: 1,
+      age_basis_at: ready,
+      eligible_at: deadline,
+      component_sha256: digest,
+    },
+  };
+  const attempt: PositiveExpiryIntent = {
+    source: review,
+    operationId: identifier,
+    actor,
+  };
+  const receipt: PositiveExpiryReceipt = {
+    tenant_id: id,
+    id: identifier,
+    review_source_id: source,
+    policy_version: 2,
+    retention_days: 1,
+    approved_by: actor,
+    component_sha256: digest,
+    age_basis_at: ready,
+    eligible_at: deadline,
+    approved_at: deadline,
+    source_count: 2,
+    case_count: 1,
+    alert_count: 2,
+  };
+  const { session, calls } = harness(receipt);
+  for (const stale of [
+    {
+      ...review,
+      timing: { ...review.timing, component_sha256: "b".repeat(64) },
+    },
+    { ...review, source_session_id: identifier },
+    { ...review, alert_count: 3 },
+    undefined,
+  ]) {
+    await assert.rejects(
+      sendPositiveExpiry(session, attempt, stale),
+      (error: unknown) =>
+        error instanceof ApiFailure &&
+        error.code === "conflict" &&
+        error.outcome === "not_sent",
+    );
+  }
+  const viewer = harness(receipt, "viewer");
+  await assert.rejects(
+    sendPositiveExpiry(viewer.session, attempt, review),
+    (error: unknown) =>
+      error instanceof ApiFailure && error.code === "forbidden",
+  );
+  assert.deepEqual(viewer.calls, []);
+  assert.deepEqual(calls, []);
+  assert.strictEqual(
+    await sendPositiveExpiry(session, attempt, review),
+    receipt,
+  );
+  assert.deepEqual(calls, [
+    {
+      path: { source_id: source },
+      body: {
+        confirm_expiry: true,
+        operation_id: identifier,
+        policy_version: 2,
+        component_sha256: digest,
+      },
+    },
+  ]);
+
+  for (const changed of [
+    { ...receipt, id: completion },
+    { ...receipt, tenant_id: completion },
+    { ...receipt, review_source_id: completion },
+    { ...receipt, approved_by: completion },
+    { ...receipt, source_count: 3 },
+    { ...receipt, case_count: 2 },
+    { ...receipt, component_sha256: "b".repeat(64) },
+    { ...receipt, eligible_at: "2026-11-11T00:00:00.123455Z" },
+    { ...receipt, approved_at: "2026-11-11T00:00:00.123455Z" },
+  ]) {
+    assert.throws(
+      () => checkedPositiveExpiryReceipt(changed, id, identifier, attempt),
+      unconfirmed,
+    );
+  }
+  assert.strictEqual(
+    checkedPositiveExpiryReceipt(receipt, id, identifier),
+    receipt,
+  );
+  assert.throws(
+    () =>
+      checkedEligibility(
+        { ...eligibility, positive_expiry_id: identifier },
+        id,
+        source,
+      ),
+    unconfirmed,
+  );
+  const expired: Eligibility = {
+    ...eligibility,
+    reason: "already_expired",
+    positive_expiry_id: identifier,
+  };
+  assert.strictEqual(checkedEligibility(expired, id, source), expired);
 });
 
 test("positive evidence policy requires its own approved value and exact readback", async () => {
