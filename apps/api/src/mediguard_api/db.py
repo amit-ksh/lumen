@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0032_connection_volume_rule"
+MIGRATION_HEAD = "0033_positive_evidence_policy"
 
 
 class Base(DeclarativeBase):

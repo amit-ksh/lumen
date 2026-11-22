@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint177](177-positive-evidence-retention-period.md) maps MG-066, FR-018/019 and NFR-011 to the separately configured positive-evidence period, administrator consent, minimized audit, schema upgrade and preservation of protection.
+
 [Checkpoint176](176-positive-evidence-dependency-review.md) maps MG-066, FR-012/018/019 and NFR-011 to bounded positive-evidence dependencies, hold and retirement transitions, tenant isolation and continuing cleanup refusal.
 
 [Checkpoint175](175-retired-window-evidence-recovery.md) extends MG-066/067, FR-012/018/019 and NFR-009/011 with scoped positive-window witness validation, exact versioned original evidence binding and actual isolated recovery.

@@ -44,6 +44,7 @@ const policy: Policy = {
   revoked_credential_days: null,
   heartbeat_diagnostics_days: null,
   closed_investigation_days: null,
+  positive_evidence_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,
@@ -647,4 +648,42 @@ test("positive evidence review is bound to the selected source and its tenant", 
       (error: unknown) =>
         error instanceof ApiFailure && error.code === "invalid_response",
     );
+});
+
+test("positive evidence policy requires its own approved value and exact readback", async () => {
+  const rationale = "Reviewed synthetic evidence policy";
+  const current: Policy = {
+    ...policy,
+    version: 1,
+    completed_source_days: 30,
+    approved_at: ready,
+    approved_by: actor,
+    rationale,
+  };
+  const intent = policyIntent(
+    current,
+    true,
+    "10",
+    rationale,
+    "positive_evidence_days",
+  );
+  const reply = { ...current, version: 2, positive_evidence_days: 10 };
+  const accepted = harness(reply);
+  await sendRetentionIntent(accepted.session, intent);
+  assert.deepEqual(accepted.calls, [
+    { body: { version: 1, positive_evidence_days: 10, rationale } },
+  ]);
+  for (const changed of [
+    { ...reply, positive_evidence_days: null },
+    { ...reply, completed_source_days: 10 },
+  ]) {
+    await assert.rejects(
+      sendRetentionIntent(harness(changed).session, intent),
+      unconfirmed,
+    );
+  }
+  assert.throws(
+    () => checkedPolicy({ ...policy, positive_evidence_days: 10 }, id),
+    unconfirmed,
+  );
 });

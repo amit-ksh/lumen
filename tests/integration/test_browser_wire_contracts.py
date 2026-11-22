@@ -607,6 +607,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "revoked_credential_days": 1,
             "heartbeat_diagnostics_days": 1,
             "closed_investigation_days": 1,
+            "positive_evidence_days": 7,
             "rationale": "Reviewed synthetic wire retention",
         },
     )
@@ -615,6 +616,13 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
     )
     assert eligibility["reason"] == "eligible"
+    dependencies = call(
+        "GET",
+        "/api/v1/retention-candidates/{source_id}/positive-evidence",
+        path={"source_id": retained["id"]},
+    )
+    assert dependencies["alert_count"] == 0 and dependencies["unfinalized_source_count"] == 0
+    assert policy["positive_evidence_days"] == 7
     run = call(
         "POST",
         "/api/v1/retention-runs",

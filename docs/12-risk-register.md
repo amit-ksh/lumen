@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint177](177-positive-evidence-retention-period.md) adds R-006/014/027 evidence for versioned tenant approval, guarded rollback and continued evidence protection with a recorded period. Exact expiry and managed restoration remain open.
+
 [Checkpoint176](176-positive-evidence-dependency-review.md) adds R-006/014/027 evidence for a tenant-scoped read of connected sources, automatic and manual memberships and hold state. The existing positive-source fence refusal protects evidence while separate erasure and recovery contracts are implemented.
 
 [Checkpoint175](175-retired-window-evidence-recovery.md) adds R-014/016/027 mitigation evidence. Retired NET-003 recovery verifies original event-time windows and rejects missing witnesses or altered history. Positive-evidence expiry and independent backup custody remain open.

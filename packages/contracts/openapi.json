@@ -7480,6 +7480,19 @@
             ],
             "title": "Heartbeat Diagnostics Days"
           },
+          "positive_evidence_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Evidence Days"
+          },
           "rationale": {
             "maxLength": 500,
             "minLength": 10,
@@ -7592,6 +7605,19 @@
             ],
             "title": "Heartbeat Diagnostics Days"
           },
+          "positive_evidence_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Positive Evidence Days"
+          },
           "rationale": {
             "anyOf": [
               {
@@ -7637,6 +7663,7 @@
           "revoked_credential_days",
           "heartbeat_diagnostics_days",
           "closed_investigation_days",
+          "positive_evidence_days",
           "approved_at",
           "approved_by",
           "rationale"

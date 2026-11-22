@@ -306,6 +306,14 @@ reference or a format 8 record to compare exact window history.
 
 The administrator source review traverses the positive match and automatic membership graph within the current tenant, then counts manual attachments and latest holds. Its bounded read is informational. Existing positive-evidence pins still block source expiry, and a later separate approval must recompute exact work, evidence, policy and hold facts. [Checkpoint176](../176-positive-evidence-dependency-review.md)
 
+Schema 0033 adds a separate immutable positive-evidence period, unset by default.
+The existing policy approval uses strict whole days, optimistic versioning,
+the tenant writer and a minimized audit. Earlier periods and all evidence
+pins retain their existing behavior. Rollback serializes with policy updates
+and refuses recorded setting history, including an approval recorded only in
+audit. A period alone leaves the positive-evidence graph protected.
+[Checkpoint177](../177-positive-evidence-retention-period.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

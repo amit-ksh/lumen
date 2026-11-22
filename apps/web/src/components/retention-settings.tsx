@@ -74,6 +74,12 @@ const policyCopy = {
     review:
       "This period determines when an administrator may retire a human-resolved case. Active holds protect the case. Each removal requires a separate approval.",
   },
+  positive_evidence_days: {
+    edit: "Edit positive evidence policy",
+    enable: "Enable positive evidence retention period",
+    review:
+      "This approval records a period. Positive evidence stays protected until a separate cleanup review and approval are available.",
+  },
 } satisfies Record<
   PolicyField,
   { edit: string; enable: string; review: string }
@@ -449,6 +455,44 @@ export function RetentionSettings({
           />
         )}
         <RetirementLookup />
+      </section>
+
+      <section className="panel" aria-label="Positive evidence retention">
+        <div className="panel-heading">
+          <div className="retention-heading">
+            <Icon icon={Archive01Icon} size={40} />
+            <h2>Positive evidence retention</h2>
+          </div>
+          <button
+            className="button"
+            disabled={!currentPolicy}
+            onClick={() => {
+              setNotice("");
+              setDialog("positive_evidence_days");
+            }}
+          >
+            Edit positive evidence policy
+          </button>
+        </div>
+        <p>
+          Review protected sources below. This setting records the period for a
+          future cleanup review. Evidence stays protected.
+        </p>
+        {policy.isFetching || policy.isPending ? (
+          <Loading text="Checking the positive evidence policy…" />
+        ) : policy.isError ? (
+          <ErrorPanel
+            error={policy.error}
+            retry={() => void policy.refetch()}
+          />
+        ) : (
+          <Facts
+            values={[
+              ["Period", period(policy.data.positive_evidence_days)],
+              ["Policy version", policy.data.version],
+            ]}
+          />
+        )}
       </section>
 
       <section className="panel" aria-label="Synthetic source review">

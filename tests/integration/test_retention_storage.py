@@ -36,6 +36,8 @@ def policy_values(env, **changes):
         ({"version": 0}, "23514"),
         ({"completed_source_days": 0}, "23514"),
         ({"completed_source_days": 3651}, "23514"),
+        ({"positive_evidence_days": 0}, "23514"),
+        ({"positive_evidence_days": 3651}, "23514"),
         ({"rationale": "short"}, "23514"),
         ({"rationale": " untrimmed rationale "}, "23514"),
         ({"rationale": "line\u0085break"}, "23514"),
@@ -191,31 +193,38 @@ def test_valid_expiry_state_is_unique_and_keeps_its_replay_parents(source_storag
     assert error.value.orig.diag.constraint_name == "fk_retention_run_policy_duration"
 
 
-def snapshot(connection):
-    return {
-        table.name: connection.execute(
-            select(
-                *(
-                    col
-                    for col in table.c
-                    if col.name not in {"proof_erasure_run_id", "diagnostic_erasure_run_id"}
-                )
-            ).order_by(*table.primary_key.columns)
-        ).all()
-        for table in Base.metadata.sorted_tables
-        if table.name
-        not in {
-            "retention_policy_revisions",
-            "retention_runs",
-            "session_retention_runs",
-            "credential_retention_runs",
-            "heartbeat_retention_runs",
-            "saved_filter_retention_policies",
-            "saved_filter_retention_runs",
-            "investigation_hold_revisions",
-            "saved_filter_expiries",
-        }
+def snapshot(connection, *, historical=False):
+    later_tables = {
+        "retention_policy_revisions",
+        "retention_runs",
+        "session_retention_runs",
+        "credential_retention_runs",
+        "heartbeat_retention_runs",
+        "saved_filter_retention_policies",
+        "saved_filter_retention_runs",
+        "investigation_hold_revisions",
+        "saved_filter_expiries",
+        "investigation_retirements",
     }
+    later_columns = {
+        "sensor_credentials": "proof_erasure_run_id",
+        "sensor_heartbeats": "diagnostic_erasure_run_id",
+        "baseline_revisions": "connection_byte_limit",
+    }
+    result = {}
+    for table in Base.metadata.sorted_tables:
+        if historical and table.name in later_tables:
+            continue
+        columns = [
+            column
+            for column in table.c
+            if not historical or column.name != later_columns.get(table.name)
+        ]
+        statement = select(*columns).order_by(*table.primary_key.columns)
+        if historical and table.name == "rule_definitions":
+            statement = statement.where(table.c.rule_id != "NET-004")
+        result[table.name] = connection.execute(statement).all()
+    return result
 
 
 def test_empty_rollback_and_prior_upgrade_preserve_old_rows_without_enabling_retention(sensor_env):
@@ -224,9 +233,10 @@ def test_empty_rollback_and_prior_upgrade_preserve_old_rows_without_enabling_ret
     assert complete(env, source).status_code == 200
     with env.auth.engine.begin() as connection:
         before = snapshot(connection)
+        historical = snapshot(connection, historical=True)
         command.downgrade(migration_config(connection), "0020_note_formats")
-        assert "retention_runs" not in inspect(connection).get_table_names()
-        assert snapshot(connection) == before
+        assert set(inspect(connection).get_table_names()) == {"alembic_version", *historical}
+        assert snapshot(connection, historical=True) == historical
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
         assert connection.scalar(select(func.count()).select_from(RetentionPolicyRevision)) == 0

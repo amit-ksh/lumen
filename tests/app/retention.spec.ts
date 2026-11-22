@@ -182,6 +182,71 @@ test("administrator reviews retained positive evidence dependencies", async ({
   expect(requests).toHaveLength(1);
 });
 
+test("administrator approves and disables the positive evidence period separately", async ({
+  page,
+}) => {
+  await signIn(page);
+  await settings(page);
+  const panel = page.getByRole("region", {
+    name: "Positive evidence retention",
+    exact: true,
+  });
+  const editorButton = panel.getByRole("button", {
+    name: "Edit positive evidence policy",
+  });
+  const before = await (await page.request.get(policyPath)).json();
+  expect(before.positive_evidence_days).toBeNull();
+
+  async function approve(days: string | null) {
+    await editorButton.click();
+    const dialog = page.getByRole("dialog", {
+      name: "Edit positive evidence policy",
+    });
+    const enable = dialog.getByLabel(
+      "Enable positive evidence retention period",
+    );
+    await enable.setChecked(days !== null);
+    if (days !== null)
+      await dialog.getByLabel("Retention period in days").fill(days);
+    await dialog
+      .getByLabel("Approval rationale")
+      .fill("Reviewed synthetic positive evidence period");
+    await dialog.getByRole("button", { name: "Review policy change" }).click();
+    await expect(
+      dialog.getByRole("heading", { name: "Review policy change" }),
+    ).toBeFocused();
+    await expect(
+      dialog.getByText(/This approval records a period/),
+    ).toBeVisible();
+    await dialog.getByLabel("I approve this retention policy.").check();
+    await dialog
+      .getByRole("button", { name: "Approve retention policy", exact: true })
+      .click();
+    await expect(dialog).toHaveCount(0);
+  }
+
+  await expect(panel.getByText("Disabled", { exact: true })).toBeVisible();
+  await approve("17");
+  await expect(panel.getByText("17 days", { exact: true })).toBeVisible();
+  await accessible(page);
+  const accepted = await (await page.request.get(policyPath)).json();
+  expect(accepted.version).toBe(before.version + 1);
+  expect(accepted.positive_evidence_days).toBe(17);
+  for (const field of [
+    "completed_source_days",
+    "expired_session_days",
+    "revoked_credential_days",
+    "heartbeat_diagnostics_days",
+    "closed_investigation_days",
+  ])
+    expect(accepted[field]).toBe(before[field]);
+  await approve(null);
+  await expect(panel.getByText("Disabled", { exact: true })).toBeVisible();
+  const disabled = await (await page.request.get(policyPath)).json();
+  expect(disabled.version).toBe(accepted.version + 1);
+  expect(disabled.positive_evidence_days).toBeNull();
+});
+
 test("source approval reconciles the original reference after a lost response", async ({
   page,
 }, info) => {

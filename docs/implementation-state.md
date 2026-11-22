@@ -1,6 +1,14 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint176 - Positive evidence dependency review
+## Current checkpoint177 - Positive evidence retention period
+
+[Checkpoint177](177-positive-evidence-retention-period.md) adds the independent, default-disabled positive-evidence period to schema 0033 and the existing administrator policy and Settings approval flow. The period does not queue work, fence a source or change its evidence pins. Prior fields carry forward, and downgrade refuses recorded history or matching approval audits.
+
+All 131 affected PostgreSQL, retention, recovery and real wire cases passed in 427.46 seconds after correcting two older fixtures. The schema 0032 archive rehearsal preserved 157 rows in 61 application tables through schema 0033 upgrade, rollback and re-upgrade. Both desktop and mobile policy and review journeys, all 356 client tests and the pinned production build passed. Both API archives match source. OpenAPI and all 97 browser operations are current, and all 25 staged paths passed secret and link checks.
+
+Next under MG-066, verify exact member-source readiness and the positive-evidence timing review before typed expiry approval and durable removal evidence. Protected MG-098 deployment, MG-067/103 managed recovery and release gates remain open.
+
+## Prior checkpoint176 - Positive evidence dependency review
 
 [Checkpoint176](176-positive-evidence-dependency-review.md) adds the same-tenant administrator API, Settings panel and light reference preview for connected positive evidence. Six direct PostgreSQL cases cover shared sources, distinct alerts in one group, manual holds, retirement, tenant scope and fail-closed graph checks. Existing cleanup refuses the positive source after retirement.
 

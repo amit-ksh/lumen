@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint177](177-positive-evidence-retention-period.md) adds the default-disabled approved positive-evidence period. MG-066 still requires exact eligibility, review and approval of the protected component, durable expiry and recovery verification.
+
 [Checkpoint176](176-positive-evidence-dependency-review.md) connects the administrator Settings review to the bounded positive-evidence graph. MG-066 still requires the default-disabled period, typed approval, replay fence, exact erasure and compatible recovery verification.
 
 [Checkpoint175](175-retired-window-evidence-recovery.md) adds exact retained NET-003 window evidence to format 8 recovery and the direct verifier. Tested scope is retired network investigations. Positive-evidence erasure, audit lifecycle and managed recovery remain required under MG-066/067/103.

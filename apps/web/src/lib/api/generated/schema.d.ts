@@ -4644,6 +4644,8 @@ export interface components {
       expired_session_days?: number | null;
       /** Heartbeat Diagnostics Days */
       heartbeat_diagnostics_days?: number | null;
+      /** Positive Evidence Days */
+      positive_evidence_days?: number | null;
       /** Rationale */
       rationale: string;
       /** Revoked Credential Days */
@@ -4665,6 +4667,8 @@ export interface components {
       expired_session_days: number | null;
       /** Heartbeat Diagnostics Days */
       heartbeat_diagnostics_days: number | null;
+      /** Positive Evidence Days */
+      positive_evidence_days: number | null;
       /** Rationale */
       rationale: string | null;
       /** Revoked Credential Days */
