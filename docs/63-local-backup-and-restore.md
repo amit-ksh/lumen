@@ -1,5 +1,7 @@
 # Local encrypted backup and restore rehearsal
 
+[Checkpoint183](183-positive-expiry-recovery.md) rehearses local encrypted before- and after-approval archives for schema 0035. Format 9 and direct recovery verify exact approvals, retained evidence and replay fences. The older archive is refused. Managed recovery and physical evidence removal remain separate.
+
 [Checkpoint172](172-volume-upgrade-rehearsal.md) adds the protected schema 0030-to-0032 developer-clone rehearsal. Historical rows/schema survive, an empty downgrade restores the original state, and approved history atomically prevents rollback even after the current limit is disabled. A second encrypted restore retains that guard. Differing deparsed CHECK text is reparsed on temporary clone tables before exact comparison. Shared promotion requires its own fresh protected backup.
 
 [Checkpoint171](171-encrypted-volume-restore.md) extends this procedure with a real schema 0032 volume restore. It verifies exact policy/counter/history data, native retirement, direct/portable tamper refusal, restored roles and pg_amcheck in fresh owned test databases. The user-approved shared developer promotion remains schema 0030 as recorded in [checkpoint164](164-investigation-retirement-local-promotion.md). These are local logical-archive rehearsals; managed/off-host recovery and agreed RPO/RTO remain open.

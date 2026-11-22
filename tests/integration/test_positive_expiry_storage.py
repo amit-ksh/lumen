@@ -317,7 +317,7 @@ def test_rollback_and_existing_recovery_refuse_uncovered_expiry_history(approval
     env, values, completion, retired = approval_scope
     with recovery.snapshot(env.engine) as before:
         portable = recovery.capture_record(before)
-        assert portable.version == 8
+        assert portable.version == 9
         with transaction(env.engine) as session:
             changes = (
                 {"action": "retention.started"}
@@ -332,15 +332,16 @@ def test_rollback_and_existing_recovery_refuse_uncovered_expiry_history(approval
                 session.flush()
                 session.add_all([source_member(values, completion), case_member(values, retired)])
         with recovery.snapshot(env.engine) as after:
-            for check in (
-                lambda: recovery.capture_record(after),
-                lambda: recovery.check_record(portable, after),
-                lambda: recovery.check_coverage(after, before),
-                lambda: recovery.check_coverage(before, after),
+            for check, code in (
+                (lambda: recovery.capture_record(after), "positive_evidence_expiry_mismatch"),
+                (lambda: recovery.check_record(portable, after), "audit_lineage_mismatch"),
+                (
+                    lambda: recovery.check_coverage(after, before),
+                    "positive_evidence_expiry_mismatch",
+                ),
+                (lambda: recovery.check_coverage(before, after), "audit_lineage_mismatch"),
             ):
-                with pytest.raises(
-                    RecoveryBlocked, match="positive_evidence_expiry_record_required"
-                ):
+                with pytest.raises(RecoveryBlocked, match=code):
                     check()
 
     with pytest.raises(RuntimeError, match="Positive evidence expiry history"):

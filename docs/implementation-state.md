@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint182 - Atomic positive-evidence approval and source fences
+## Current checkpoint183 - Exact positive-evidence expiry recovery
+
+[Checkpoint183](183-positive-expiry-recovery.md) adds direct and portable format 9 recovery of positive approvals, exact replay fences and closed evidence. The required 187-case suite, final missing-member probe, encrypted before/after-approval archives, offline CLI, production builds and changed-path scans passed. Both owned restore databases were removed. Next under MG-066 is administrator approval and receipt HTTP and Settings workflow, then bounded erasure and its recovery proof.
+
+## Prior checkpoint182 - Atomic positive-evidence approval and source fences
 
 [Checkpoint182](182-positive-expiry-approval-and-fences.md) connects the exact reviewed component to a durable approval, audit, source fences and closed groups in one transaction. All 106 required PostgreSQL cases, 357 client cases, six desktop/mobile journeys, static and production checks and the 30-path secret scan passed. MG-066 next needs direct and portable expiry recovery before the administrator HTTP and UI workflow, followed by verified bounded deletion. The shared developer demo remains on approved schema 0030.
 

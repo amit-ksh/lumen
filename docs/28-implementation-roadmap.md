@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint183](183-positive-expiry-recovery.md) adds direct and portable format 9 recovery of still-retained positive evidence, approvals and source fences. MG-066 still needs the administrator HTTP and Settings workflow and verified physical removal.
+
 [Checkpoint182](182-positive-expiry-approval-and-fences.md) adds the tenant-local atomic approval service, audit and real replay and read fences. MG-066 still requires verified restore coverage, the operator workflow and bounded erasure.
 
 [Checkpoint181](181-positive-expiry-network-grouping.md) lets a deliberate new source form a fresh network group after separately authorized positive-evidence expiry. MG-066 still requires the administrator transaction, source fences, erasure and exact restore proof.

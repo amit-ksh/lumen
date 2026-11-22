@@ -2,6 +2,7 @@
 
 import hmac
 import json
+from dataclasses import dataclass
 from hashlib import sha256
 from uuid import UUID
 
@@ -79,9 +80,17 @@ def _approval_audit(session: Session, tenant: UUID, operation_id: UUID) -> Audit
     return found[0] if found else None
 
 
-def verified_receipt(
+@dataclass(frozen=True)
+class VerifiedPositiveExpiry:
+    receipt: PositiveEvidenceApprovalReceipt
+    sources: tuple[tuple[UUID, UUID], ...]
+    cases: tuple[UUID, ...]
+    alerts: tuple[tuple[UUID, UUID], ...]
+
+
+def verified_scope(
     session: Session, row: PositiveEvidenceExpiry, audit: AuditEvent | None
-) -> PositiveEvidenceApprovalReceipt:
+) -> VerifiedPositiveExpiry:
     result = PositiveEvidenceApprovalReceipt.model_validate(row)
     tenant, expiry_id = row.tenant_id, row.id
     member, closed = PositiveEvidenceExpirySource, PositiveEvidenceExpiryCase
@@ -147,7 +156,7 @@ def verified_receipt(
         )
     ):
         raise unavailable()
-    return result
+    return VerifiedPositiveExpiry(result, tuple(sources), tuple(cases), tuple(alerts))
 
 
 def receipt(context: AuthContext, operation_id: UUID) -> PositiveEvidenceApprovalReceipt:
@@ -156,7 +165,7 @@ def receipt(context: AuthContext, operation_id: UUID) -> PositiveEvidenceApprova
     row = session.get(PositiveEvidenceExpiry, (tenant, operation_id))
     if row is None:
         raise ApiError(404, "not_found", "Resource not found")
-    return verified_receipt(session, row, _approval_audit(session, tenant, operation_id))
+    return verified_scope(session, row, _approval_audit(session, tenant, operation_id)).receipt
 
 
 def approve(
@@ -178,7 +187,7 @@ def approve(
             or not hmac.compare_digest(prior.component_sha256, payload.component_sha256)
         ):
             raise ApiError(409, "operation_conflict", "Expiry approval conflicts with prior intent")
-        return verified_receipt(session, prior, audit)
+        return verified_scope(session, prior, audit).receipt
     if audit is not None:
         raise unavailable()
 
@@ -279,4 +288,4 @@ def approve(
     ).all()
     if set(closed_cases) != component.cases or set(closed_alerts) != component.alerts:
         raise unavailable()
-    return verified_receipt(session, run, audit)
+    return verified_scope(session, run, audit).receipt

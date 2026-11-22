@@ -41,7 +41,7 @@ from mediguard_api.retention.eligibility import (
 )
 from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.investigation_recovery import retirement_binding
-from mediguard_api.retention.models import PositiveEvidenceExpirySource
+from mediguard_api.retention.models import PositiveEvidenceExpiry, PositiveEvidenceExpirySource
 from mediguard_api.retention.recovery_record import RecoveryBlocked
 from mediguard_api.retention.schemas import (
     POSITIVE_REVIEW_LIMIT,
@@ -114,7 +114,13 @@ def _dependencies(session: Session, tenant: UUID, source: UUID) -> dict[str, set
 
 
 def _validate_memberships(
-    session: Session, tenant: UUID, sources: set[UUID], alerts: set[UUID], cases: set[UUID]
+    session: Session,
+    tenant: UUID,
+    sources: set[UUID],
+    alerts: set[UUID],
+    cases: set[UUID],
+    *,
+    retained_positive_expiry: UUID | None = None,
 ) -> None:
     evaluations = (
         select(RuleEvaluation.id)
@@ -203,7 +209,11 @@ def _validate_memberships(
     fenced = select(SourceSession.id).where(
         SourceSession.tenant_id == tenant,
         SourceSession.id.in_(sources),
-        ~source_is_active(SourceSession.tenant_id, SourceSession.id),
+        ~source_is_active(
+            SourceSession.tenant_id,
+            SourceSession.id,
+            retained_positive_expiry=retained_positive_expiry,
+        ),
     )
     if session.scalar(select(or_(broken_alert.exists(), broken_case.exists(), fenced.exists()))):
         raise _unavailable()
@@ -281,8 +291,6 @@ def _verified_retirements(
     markers: list[InvestigationRetirement],
     alerts: set[UUID],
 ) -> tuple[list[tuple[object, ...]], list[datetime]]:
-    if not verify_chain(session, scope).valid:
-        raise _unavailable()
     tenant = scope.tenant_id
     operation_ids = {marker.operation_id for marker in markers}
     audits = session.scalars(
@@ -474,6 +482,8 @@ def assess(
         if unfinished:
             status = "source_work_incomplete"
         else:
+            if not verify_chain(session, scope).valid:
+                raise _unavailable()
             bindings, clocks = _verified_retirements(session, scope, retirements, alerts)
             clocks.extend(source[3] for source in verified_sources)
             basis = max(clocks)
@@ -513,3 +523,63 @@ def assess(
         frozenset(alerts),
         frozenset(cases),
     )
+
+
+def verify_retained_component(
+    session: Session,
+    approval: PositiveEvidenceExpiry,
+    source_completions: tuple[tuple[UUID, UUID], ...],
+    cases: set[UUID],
+    alerts: set[UUID],
+) -> None:
+    """Rebuild the review at the immutable approval clock in a verified audit snapshot."""
+    tenant = approval.tenant_id
+    scope = TenantScope(tenant)
+    sources = {source for source, _ in source_completions}
+    nodes = _dependencies(session, tenant, approval.review_source_id)
+    if nodes["source"] != sources or nodes["alert"] != alerts or nodes["network"] != cases:
+        raise _unavailable()
+    _validate_memberships(
+        session, tenant, sources, alerts, cases, retained_positive_expiry=approval.id
+    )
+    manual = select(ManualIncidentAlert.case_id).where(
+        ManualIncidentAlert.tenant_id == tenant,
+        ManualIncidentAlert.kind == "network",
+        ManualIncidentAlert.alert_id.in_(alerts),
+    )
+    if session.scalar(select(manual.exists())):
+        raise _unavailable()
+    now = server_time(approval.approved_at)
+    verified = _verified_sources(session, scope, sources, now, lock_work=False)
+    if {(source, completion) for source, completion, _, _ in verified} != set(source_completions):
+        raise _unavailable()
+    retirements = list(
+        session.scalars(
+            select(InvestigationRetirement)
+            .where(
+                InvestigationRetirement.tenant_id == tenant,
+                InvestigationRetirement.kind == "network",
+                InvestigationRetirement.incident_id.in_(cases),
+            )
+            .order_by(InvestigationRetirement.incident_id)
+            .limit(len(cases) + 1)
+        )
+    )
+    if len(retirements) != len(cases):
+        raise _unavailable()
+    bindings, clocks = _verified_retirements(session, scope, retirements, alerts)
+    clocks.extend(source[3] for source in verified)
+    if (
+        max(clocks) != approval.age_basis_at
+        or _component_sha256(
+            session,
+            tenant,
+            approval.policy_version,
+            approval.retention_days,
+            verified,
+            alerts,
+            bindings,
+        )
+        != approval.component_sha256
+    ):
+        raise _unavailable()

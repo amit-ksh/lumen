@@ -36,6 +36,18 @@ from mediguard_api.retention.models import (
     RetentionRun,
     SessionRetentionRun,
 )
+from mediguard_api.retention.positive_expiry_recovery import (
+    LEGACY as POSITIVE_EXPIRY_LEGACY,
+)
+from mediguard_api.retention.positive_expiry_recovery import (
+    MISMATCH as POSITIVE_EXPIRY_MISMATCH,
+)
+from mediguard_api.retention.positive_expiry_recovery import (
+    MISSING as MISSING_POSITIVE_EXPIRY,
+)
+from mediguard_api.retention.positive_expiry_recovery import (
+    expiry_evidence,
+)
 from mediguard_api.retention.recovery_record import (
     AUDIT_ENTRY_LIMIT,
     AUDIT_HASH_LENGTH,
@@ -73,6 +85,7 @@ class RecoveryCoverage:
     investigation_hold_count: int = 0
     active_investigation_hold_count: int = 0
     investigation_retirement_count: int = 0
+    positive_expiry_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -114,7 +127,7 @@ def _require_supported_expiry(session: Session, tenant: UUID) -> None:
         ),
     )
     if session.scalar(select(or_(approval.exists(), audit.exists()))):
-        raise RecoveryBlocked("positive_evidence_expiry_record_required")
+        raise RecoveryBlocked(POSITIVE_EXPIRY_LEGACY)
 
 
 def _head(session: Session, tenant: UUID) -> AuditHead:
@@ -751,12 +764,18 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
+    positive_expiry_count = 0
     for tenant in tenants:
-        _require_supported_expiry(reference, tenant)
-        _require_supported_expiry(candidate, tenant)
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
+        trusted_expiry = expiry_evidence(reference, tenant)
+        restored_expiry = expiry_evidence(candidate, tenant)
+        if trusted_expiry.keys() - restored_expiry.keys():
+            raise RecoveryBlocked(MISSING_POSITIVE_EXPIRY)
+        if trusted_expiry != restored_expiry:
+            raise RecoveryBlocked(POSITIVE_EXPIRY_MISMATCH)
+        positive_expiry_count += len(restored_expiry)
         expected, found = _fences(reference, tenant), _fences(candidate, tenant)
         if expected.keys() - found.keys():
             raise RecoveryBlocked("missing_retention_fence")
@@ -822,6 +841,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         investigation_hold_count,
         active_investigation_hold_count,
         investigation_retirement_count,
+        positive_expiry_count,
     )
 
 
@@ -852,8 +872,8 @@ def capture_record(reference: Session) -> RecoveryRecord:
     total_entries = 0
     records: list[TenantRecord] = []
     for tenant in tenants:
-        _require_supported_expiry(reference, tenant)
         head = _head(reference, tenant)
+        positive_expiry = expiry_evidence(reference, tenant)
         total_entries += head.last_sequence
         if total_entries > RECORD_AUDIT_LIMIT:
             raise RecoveryBlocked("recovery_record_limit")
@@ -892,9 +912,11 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 investigation_hold_sha256=_binding_digest(holds),
                 investigation_retirement_count=len(retirements),
                 investigation_retirement_sha256=_binding_digest(retirements),
+                positive_expiry_count=len(positive_expiry),
+                positive_expiry_sha256=_binding_digest(positive_expiry),
             )
         )
-    return RecoveryRecord(version=8, tenants=tuple(records))
+    return RecoveryRecord(version=9, tenants=tuple(records))
 
 
 def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
@@ -905,8 +927,8 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     heartbeat_receipt_count = heartbeat_erasure_count = 0
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
+    positive_expiry_count = 0
     for entry in record.tenants:
-        _require_supported_expiry(candidate, entry.tenant_id)
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
         if end > len(entry.audit_hashes):
@@ -914,6 +936,16 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         expected_hash = entry.audit_hashes[end - AUDIT_HASH_LENGTH : end] if end else ZERO_HASH
         if expected_hash != head.last_hash:
             raise RecoveryBlocked("audit_lineage_mismatch")
+        if entry.positive_expiry_count is not None:
+            positive_expiry = expiry_evidence(candidate, entry.tenant_id)
+            if len(positive_expiry) < entry.positive_expiry_count:
+                raise RecoveryBlocked(MISSING_POSITIVE_EXPIRY)
+            if (
+                len(positive_expiry) != entry.positive_expiry_count
+                or _binding_digest(positive_expiry) != entry.positive_expiry_sha256
+            ):
+                raise RecoveryBlocked(POSITIVE_EXPIRY_MISMATCH)
+            positive_expiry_count += len(positive_expiry)
         fences = _fences(candidate, entry.tenant_id)
         if len(fences) < entry.fence_count:
             raise RecoveryBlocked("missing_retention_fence")
@@ -993,6 +1025,10 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         ):
             raise RecoveryBlocked("investigation_retirement_receipt_mismatch")
         investigation_retirement_count += len(retirements)
+        if entry.positive_expiry_count is None:
+            _require_supported_expiry(candidate, entry.tenant_id)
+            if end != len(entry.audit_hashes):
+                raise RecoveryBlocked(POSITIVE_EXPIRY_LEGACY)
     return RecoveryCoverage(
         len(tenants),
         fence_count,
@@ -1006,6 +1042,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         investigation_hold_count,
         active_investigation_hold_count,
         investigation_retirement_count,
+        positive_expiry_count,
     )
 
 

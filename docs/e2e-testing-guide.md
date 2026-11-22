@@ -364,7 +364,7 @@ The following command prepares independent, historical desktop and mobile cases.
 
 ### Recovery rehearsal
 
-The current candidate captures format 8. Use a trusted direct reference or a format 8 record when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)
+The schema 0035 candidate captures format 9 for positive expiry approvals and replay fences. Check the exact current approval and reject a pre-approval candidate with the trusted new record. [Positive expiry recovery](183-positive-expiry-recovery.md) Use a trusted direct reference or format 8 or later when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)
 
 For the schema 0030 retirement upgrade, restore the archived schema 0027 snapshot onto the test service, compare the historical rows and indexes, and upgrade the clone. Verify empty rollback before making a policy decision. After approving retirement on the clone, take a second archive and restore it into a different database. Verify the format 7 recovery record, the original receipt and the missing case there. The pre-approval clone must fail comparison with the trusted new record. [Checkpoint161](161-investigation-retirement-upgrade-rehearsal.md)
 

@@ -104,6 +104,8 @@ def version_six(record):
                 t.model_dump(
                     exclude={
                         "investigation_retirement_count",
+                        "positive_expiry_count",
+                        "positive_expiry_sha256",
                         "investigation_retirement_sha256",
                     }
                 )
@@ -122,7 +124,7 @@ def test_retirement_record_exactly_covers_three_typed_cases(ready_cases):
             restored.execute(text("SET LOCAL TIME ZONE 'America/New_York'"))
             trusted = recovery.capture_record(reference)
             encoded = trusted.canonical_bytes()
-            assert trusted.version == 8 and PRIVATE_CONTENT.encode() not in encoded
+            assert trusted.version == 9 and PRIVATE_CONTENT.encode() not in encoded
             assert restored is not reference
             assert recovery.capture_record(restored).canonical_bytes() == encoded
             parsed = read_record(encoded, sha256(encoded).hexdigest())
@@ -417,8 +419,15 @@ def test_format_eight_binds_every_original_window_snapshot(retired_failure_windo
         legacy = RecoveryRecord(
             version=7,
             tenants=tuple(
-                entry.model_copy(
-                    update={
+                TenantRecord.model_validate(
+                    entry.model_dump(
+                        exclude={
+                            "positive_expiry_count",
+                            "positive_expiry_sha256",
+                            "investigation_retirement_sha256",
+                        }
+                    )
+                    | {
                         "investigation_retirement_sha256": recovery._binding_digest(
                             retirement_evidence(
                                 reference, entry.tenant_id, bind_failure_history=False

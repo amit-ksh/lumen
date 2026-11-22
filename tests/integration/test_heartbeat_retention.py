@@ -128,7 +128,7 @@ def test_cleanup_preserves_latest_pinned_and_replayed_contact(sensor_env):
 
     with recovery.snapshot(auth.engine) as snapshot:
         record = recovery.capture_record(snapshot)
-        assert record.version == 8
+        assert record.version == 9
         assert recovery.check_record(record, snapshot).heartbeat_erasure_count == 2
     with pytest.raises(RuntimeError, match="Heartbeat diagnostic retention history"):
         with auth.engine.begin() as connection:

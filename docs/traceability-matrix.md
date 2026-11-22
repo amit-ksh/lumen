@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint183](183-positive-expiry-recovery.md) maps MG-066/067, FR-012/014/018/019 and NFR-009/011 to original approval and retained evidence verification, older backup refusal and an encrypted PostgreSQL restore rehearsal.
+
 [Checkpoint182](182-positive-expiry-approval-and-fences.md) maps MG-066, FR-012/014/018/019 and NFR-011 to exact current administrator consent, approval and audit rollback, scoped receipt readback and source replay exclusion.
 
 [Checkpoint181](181-positive-expiry-network-grouping.md) maps MG-066, FR-012/014/018/019 and NFR-011 to same-bucket fresh grouping, duplicate replay, exact historical scope and bounded rollback.

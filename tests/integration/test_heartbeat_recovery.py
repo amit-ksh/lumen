@@ -41,7 +41,7 @@ def test_exact_record_protects_against_pre_erasure_restore(heartbeat_review):
         assert approved.status_code == 200 and approved.json()["diagnostics_erased"] == 3
         with recovery.snapshot(engine) as accepted:
             record = recovery.capture_record(accepted)
-            assert record.version == 8
+            assert record.version == 9
             expected = recovery.RecoveryCoverage(
                 2, 0, heartbeat_receipt_count=1, heartbeat_erasure_count=3
             )
@@ -73,6 +73,8 @@ def version_three(record):
                         "investigation_hold_count",
                         "investigation_hold_sha256",
                         "investigation_retirement_count",
+                        "positive_expiry_count",
+                        "positive_expiry_sha256",
                         "investigation_retirement_sha256",
                     }
                 )

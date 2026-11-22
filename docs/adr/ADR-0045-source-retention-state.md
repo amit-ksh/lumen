@@ -355,6 +355,14 @@ rows under the matching positive expiry operation and continues to enforce the
 ordinary source fence. Operator routes follow proof of positive-expiry recovery.
 [Checkpoint182](../182-positive-expiry-approval-and-fences.md)
 
+Portable format 9 and direct comparison verify the exact approval, authorized
+members, closed grouping, original source completion and retained evidence.
+The older candidate may have a valid audit prefix and still be missing an
+approval. Formats 1 through 8 require complete audit coverage and no positive
+expiry authority. Recovering an approval preserves its source fence without
+requiring the historical finding to remain the active group.
+[Checkpoint183](../183-positive-expiry-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled
