@@ -104,6 +104,7 @@ def test_review_follows_shared_sources_and_typed_manual_hold(sensor_env):
             "retention_days": 1,
             "age_basis_at": None,
             "eligible_at": None,
+            "component_sha256": None,
         },
     }
     assert response.json() == expected

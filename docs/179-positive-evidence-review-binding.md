@@ -1,0 +1,19 @@
+# Checkpoint 179 - Bind exact positive-evidence review
+
+[MG-066](22-issue-backlog.md) | [FR-012/018/019 and NFR-011](02-requirements-and-acceptance.md) | [ADR-0045](adr/ADR-0045-source-retention-state.md)
+
+The administrator review returns a versioned component SHA-256 only alongside a verified age basis and deadline. The existing tenant lock and transaction deadline apply. The binding covers the tenant and approved policy revision, exact source and completion identities, verified completion digests and per-source server clocks, recorded batch receipts, positive match edges, and exact retired case proofs. The retired case proofs include the original NET-003 witness history and NET-004 counter evidence where present. The browser contract requires the digest whenever the review has verified dates and refuses it on blocked or unconfigured reviews. The Settings screen still displays the review dates and blockers.
+
+The canonical sequence is independent of the chosen member source and the clock at which a verified review is repeated. A distinct batch changes the digest even if the displayed deadline stays the same. An exact ACK retry preserves the original receipt and digest. A changed policy revision changes the digest even when its positive-evidence period stays the same. Only a fixed-length digest is returned alongside the existing summary. The server does not disclose the receipt, evaluation or case identifiers used to derive it.
+
+## Verification
+
+- The initial PostgreSQL case reached the existing review path and exposed the missing binding field. The 14 required PostgreSQL timing, dependency, and actual wire cases then passed in 90.63 seconds. The final focused case passed in 13.25 seconds and includes the exact ACK retry with unchanged digest, the distinct same-clock receipt with a changed digest, the exact cutoff, and a policy revision with the same period.
+- All 356 client cases and four real desktop/mobile browser journeys passed. The browser run completed in 31.2 seconds and cleaned its owned services. OpenAPI, all 97 browser operations, Prettier, ESLint and prototype synchronization passed. The direct Next.js production build passed on Node 24.22.2 after the package shim reported an older Node. Python lint, formatting of 352 files and strict typing of 178 sources passed. The offline API wheel and source archive contain the same bytes for both changed runtime modules and no private paths.
+- The entire 16-path secret scan found zero findings and all nine changed local Markdown links resolved. The approved schema 0030 dashboard and API readiness returned 200.
+
+## Next MG-066 increment
+
+Use a closed administrator approval bound to the selected source, exact digest and policy revision under the existing tenant writer lock. Recompute the review after acquiring that lock and require elapsed time. Bind the operation to the original actor and serialize it with same-source receipts, new detector matches and hold changes. Persist the complete member-source and case scope with composite tenant foreign keys and matching minimized audit. Reject stale scope, clock, policy, holds and incomplete facts.
+
+Commit a source fence for every approved source and end every included network grouping in the same transaction before any physical deletion. An exact old batch, registration or completion retry must observe its fence. A deliberate new registered source can produce a new group for the same historical finding without changing an earlier grouping's recovery proof. Preserve ordinary retirement behavior until a separate positive-evidence approval. Verify the transition in both direct and portable recovery, including exact historical removal proof, protected old records and pre-authorization backup rejection, before enabling deletion. Keep the shared demo on its approved schema until a separately approved promotion.

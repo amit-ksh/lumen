@@ -322,6 +322,14 @@ includes subsequent retained source and detector activity. Reaching the period
 gives timing evidence for future approval. Existing positive-source pins remain
 in force. [Checkpoint178](../178-positive-evidence-retention-timing.md)
 
+A verified positive timing review returns a versioned component digest for the
+future typed approval. It binds the current tenant and policy, ordered source
+completion and receipt facts, exact positive match membership, and verified
+retirement proofs. The selected source and the wall-clock moment of reading do
+not change the digest. A later distinct receipt changes it even at the same
+server clock. Review confers no expiry authority.
+[Checkpoint179](../179-positive-evidence-review-binding.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

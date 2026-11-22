@@ -193,8 +193,10 @@ export function checkedPositiveEvidence(
     (timing.retention_days !== null && timing.policy_version < 1) ||
     (pending === null ? !measured : timing.status !== pending) ||
     (measured
-      ? !timing.age_basis_at || !timing.eligible_at
-      : timing.age_basis_at !== null || timing.eligible_at !== null)
+      ? !timing.age_basis_at || !timing.eligible_at || !timing.component_sha256
+      : timing.age_basis_at !== null ||
+        timing.eligible_at !== null ||
+        timing.component_sha256 !== null)
   )
     invalid();
   return value;

@@ -1,5 +1,6 @@
 """The positive retention period uses verified retained facts and exact server time."""
 
+import re
 from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
@@ -13,6 +14,7 @@ from sqlalchemy import delete, select, update
 
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_failure_windows import accept, drain, records
+from tests.integration.test_ingestion import body, send
 from tests.integration.test_investigation_reads import ALERTS, fetch
 from tests.integration.test_investigation_recovery import (
     retired_failure_window as retired_failure_window,
@@ -37,6 +39,7 @@ def timing_case(retired_failure_window):
         "retention_days": None,
         "age_basis_at": None,
         "eligible_at": None,
+        "component_sha256": None,
     }
     approved = env.client.patch(
         POLICY,
@@ -81,6 +84,50 @@ def test_exact_timing_counts_later_duplicate_receipts_without_arming_cleanup(
     assert later["status"] == "age_not_reached"
     assert datetime.fromisoformat(later["age_basis_at"]) == limit
     assert datetime.fromisoformat(later["eligible_at"]) == limit + timedelta(days=1)
+
+
+def test_component_binding_changes_for_a_distinct_receipt_at_the_same_clock(
+    timing_case, sensor_env
+):
+    env, source, _ = timing_case
+    before = fetch(env.client, path(source))
+    proof = before["timing"]["component_sha256"]
+    assert re.fullmatch(r"[a-f0-9]{64}", proof)
+    assert fetch(env.client, path(source)) == before
+
+    payload = body(source, records=records("failures"))
+    replay = send(sensor_env, payload)
+    assert replay.status_code == 200, replay.text
+    assert replay.json()["duplicate_count"] == 6 and replay.json()["accepted_count"] == 0
+    after = fetch(env.client, path(source))
+    acknowledgment = send(sensor_env, payload)
+    assert acknowledgment.status_code == 200 and acknowledgment.json() == replay.json()
+    assert fetch(env.client, path(source)) == after
+    new_proof = after["timing"].pop("component_sha256")
+    assert re.fullmatch(r"[a-f0-9]{64}", new_proof) and new_proof != proof
+    before["timing"].pop("component_sha256")
+    assert after == before
+
+    env.clock.now = datetime.fromisoformat(after["timing"]["eligible_at"])
+    signin(env)
+    elapsed = fetch(env.client, path(source))["timing"]
+    assert elapsed["status"] == "age_reached"
+    assert elapsed["component_sha256"] == new_proof
+
+    # A reapproval changes the review version even when the positive period is unchanged.
+    status = env.client.patch(
+        POLICY,
+        headers=mutation_headers(signin(env)),
+        json={
+            "version": 2,
+            "completed_source_days": 2,
+            "rationale": "Approve an unrelated period in the same policy revision",
+        },
+    )
+    assert status.status_code == 200, status.text
+    current = fetch(env.client, path(source))["timing"]
+    assert current["policy_version"] == 3 and current["eligible_at"] == elapsed["eligible_at"]
+    assert current["component_sha256"] != new_proof
 
 
 def test_missing_negative_work_blocks_positive_timing_after_finalization(timing_case):

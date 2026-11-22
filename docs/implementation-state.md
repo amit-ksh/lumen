@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint178 - Verified positive evidence timing
+## Current checkpoint179 - Exact positive-evidence review binding
+
+[Checkpoint179](179-positive-evidence-review-binding.md) adds a canonical component digest with the verified positive-evidence review. It binds arrivals and graph memberships even when the summary dates and counts are unchanged. All 14 required PostgreSQL timing, dependency and wire cases, the final exact ACK case, 356 client cases, four desktop/mobile browser journeys, production checks and the 16-path scan passed. Next under MG-066 is typed administrator approval, durable source and grouping fences, then bounded erasure with restore proof. The shared developer demo is on schema 0030.
+
+## Prior checkpoint178 - Verified positive evidence timing
 
 [Checkpoint178](178-positive-evidence-retention-timing.md) applies the configured period only after checking original source work, group dependencies, retirement proofs and audit. All 103 required PostgreSQL regressions, 356 client tests, four connected desktop/mobile journeys, production builds and static checks passed. The review grants no deletion authority. Next under MG-066 is exact, versioned component approval with durable source and grouping fences, followed by verified bounded erasure and recovery. The shared demo is on the approved schema 0030.
 

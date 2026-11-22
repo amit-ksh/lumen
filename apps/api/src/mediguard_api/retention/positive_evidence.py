@@ -1,7 +1,9 @@
 """Bounded tenant-local dependency review for positive source evidence."""
 
+import json
 from collections import defaultdict
 from datetime import datetime, timedelta
+from hashlib import sha256
 from uuid import UUID
 
 from sqlalchemy import and_, func, literal, or_, select, true, tuple_, union_all
@@ -24,7 +26,7 @@ from mediguard_api.detection.models import (
 )
 from mediguard_api.detection.temporal_models import FailureWindowAnchor, SourceWindowClock
 from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
+from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.investigations.models import (
     InvestigationHoldRevision,
     InvestigationRetirement,
@@ -246,9 +248,9 @@ def _unfinalized_sources(session: Session, tenant: UUID, sources: set[UUID]) -> 
     )
 
 
-def _verified_source_clocks(
+def _verified_sources(
     session: Session, scope: TenantScope, ids: set[UUID], now: datetime
-) -> list[datetime]:
+) -> list[tuple[UUID, UUID, str, datetime]]:
     sources = session.scalars(
         select(SourceSession)
         .where(SourceSession.tenant_id == scope.tenant_id, SourceSession.id.in_(ids))
@@ -262,16 +264,16 @@ def _verified_source_clocks(
         if receipt is not None:
             ready = source_ready_at(session, scope, source, receipt, now)
             if ready is not None:
-                result.append(ready)
+                result.append((source.id, receipt.id, receipt.facts_sha256, ready))
     return result
 
 
-def _verified_retirement_clocks(
+def _verified_retirements(
     session: Session,
     scope: TenantScope,
     markers: list[InvestigationRetirement],
     alerts: set[UUID],
-) -> list[datetime]:
+) -> tuple[list[tuple[object, ...]], list[datetime]]:
     if not verify_chain(session, scope).valid:
         raise _unavailable()
     tenant = scope.tenant_id
@@ -291,9 +293,11 @@ def _verified_retirement_clocks(
     approval = {row.resource_id: row for row in audits}
     if len(audits) != len(operation_ids) or approval.keys() != operation_ids:
         raise _unavailable()
+    bindings: list[tuple[object, ...]] = []
     try:
         for marker in markers:
-            retirement_binding(session, marker, approval[marker.operation_id])
+            verified = retirement_binding(session, marker, approval[marker.operation_id])
+            bindings.append(("retirement", marker.incident_id, *verified))
     except RecoveryBlocked:
         raise _unavailable() from None
     clocks = [server_time(marker.retired_at) for marker in markers]
@@ -301,13 +305,74 @@ def _verified_retirement_clocks(
         (NetworkIncident, {marker.incident_id for marker in markers}),
         (NetworkAlert, alerts),
     ):
-        updated = session.scalars(
-            select(model.updated_at).where(model.tenant_id == tenant, model.id.in_(ids))
+        updated = session.execute(
+            select(model.id, model.updated_at)
+            .where(model.tenant_id == tenant, model.id.in_(ids))
+            .order_by(model.id)
         ).all()
         if len(updated) != len(ids):
             raise _unavailable()
-        clocks.extend(server_time(value) for value in updated)
-    return clocks
+        for identifier, timestamp in updated:
+            clock = server_time(timestamp)
+            bindings.append((model.__tablename__, identifier, clock))
+            clocks.append(clock)
+    return bindings, clocks
+
+
+def _component_sha256(
+    session: Session,
+    tenant: UUID,
+    version: int,
+    days: int,
+    sources: list[tuple[UUID, UUID, str, datetime]],
+    alerts: set[UUID],
+    retirements: list[tuple[object, ...]],
+) -> str:
+    digest = sha256()
+
+    def add(fields: tuple[object, ...]) -> None:
+        digest.update(json.dumps(fields, separators=(",", ":"), default=str).encode("ascii"))
+        digest.update(b"\n")
+
+    # The selected source and evaluation time do not change the connected component.
+    add(("positive-evidence-review-v1", tenant, version, days))
+    for source in sources:
+        add(("source", *source))
+    for entry in retirements:
+        add(entry)
+
+    batch = IngestBatch
+    receipts = (
+        select(
+            batch.source_session_id,
+            batch.id,
+            batch.request_hash,
+            batch.input_count,
+            batch.received_at,
+        )
+        .where(
+            batch.tenant_id == tenant, batch.source_session_id.in_(source[0] for source in sources)
+        )
+        .order_by(batch.source_session_id, batch.id)
+    )
+    with session.execute(receipts.execution_options(yield_per=100)) as rows:
+        for source_id, batch_id, request_hash, count, received_at in rows:
+            add(("receipt", source_id, batch_id, request_hash, count, server_time(received_at)))
+
+    match, evaluation, event = AlertMatch, RuleEvaluation, NetworkEvent
+    matches = (
+        select(match.alert_id, evaluation.id, event.source_session_id, event.id, evaluation.reason)
+        .join(
+            evaluation, and_(evaluation.tenant_id == tenant, evaluation.id == match.evaluation_id)
+        )
+        .join(event, and_(event.tenant_id == tenant, event.id == evaluation.event_id))
+        .where(match.tenant_id == tenant, match.alert_id.in_(alerts))
+        .order_by(match.alert_id, evaluation.id)
+    )
+    with session.execute(matches.execution_options(yield_per=100)) as match_rows:
+        for entry in match_rows:
+            add(("match", *entry))
+    return digest.hexdigest()
 
 
 def review(
@@ -370,7 +435,7 @@ def review(
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
 
     status: PositiveTimingStatus
-    basis, deadline = None, None
+    basis, deadline, component_sha256 = None, None, None
     if not alerts:
         status = "no_positive_evidence"
     elif days is None:
@@ -380,12 +445,13 @@ def review(
     elif unretired or manual:
         status = "investigation_pending"
     else:
-        clocks = _verified_source_clocks(session, scope, sources, now)
-        unfinished = len(sources) - len(clocks)
+        verified_sources = _verified_sources(session, scope, sources, now)
+        unfinished = len(sources) - len(verified_sources)
         if unfinished:
             status = "source_work_incomplete"
         else:
-            clocks.extend(_verified_retirement_clocks(session, scope, retirements, alerts))
+            bindings, clocks = _verified_retirements(session, scope, retirements, alerts)
+            clocks.extend(source[3] for source in verified_sources)
             basis = max(clocks)
             if basis > now:
                 raise ApiError(503, "clock_not_ready", "Server clock is not ready")
@@ -393,6 +459,9 @@ def review(
                 deadline = basis + timedelta(days=days)
             except OverflowError:
                 raise ApiError(503, "clock_not_ready", "Server clock is not ready") from None
+            component_sha256 = _component_sha256(
+                session, tenant, version, days, verified_sources, alerts, bindings
+            )
             status = "age_reached" if now >= deadline else "age_not_reached"
     return PositiveEvidenceReview(
         tenant_id=tenant,
@@ -411,5 +480,6 @@ def review(
             retention_days=days,
             age_basis_at=basis,
             eligible_at=deadline,
+            component_sha256=component_sha256,
         ),
     )

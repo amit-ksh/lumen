@@ -4497,6 +4497,8 @@ export interface components {
     PositiveEvidenceTiming: {
       /** Age Basis At */
       age_basis_at: string | null;
+      /** Component Sha256 */
+      component_sha256: string | null;
       /** Eligible At */
       eligible_at: string | null;
       /** Policy Version */

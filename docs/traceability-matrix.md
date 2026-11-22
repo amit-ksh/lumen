@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint179](179-positive-evidence-review-binding.md) maps MG-066, FR-012/018/019 and NFR-011 to the exact positive-evidence review binding, same-clock receipt invalidation, source scoping and policy version changes.
+
 [Checkpoint178](178-positive-evidence-retention-timing.md) maps MG-066, FR-012/018/019 and NFR-011 to the positive-evidence age basis, server clock precision, historical evidence rejection and the shared source-completeness check.
 
 [Checkpoint177](177-positive-evidence-retention-period.md) maps MG-066, FR-018/019 and NFR-011 to the separately configured positive-evidence period, administrator consent, minimized audit, schema upgrade and preservation of protection.

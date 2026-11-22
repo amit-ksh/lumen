@@ -640,10 +640,28 @@ test("positive evidence review is bound to the selected source and its tenant", 
       retention_days: 1,
       age_basis_at: null,
       eligible_at: null,
+      component_sha256: null,
     },
   };
   assert.strictEqual(checkedPositiveEvidence(view, id, source), view);
+  const elapsed: PositiveEvidence = {
+    ...view,
+    unretired_network_count: 0,
+    attached_manual_count: 0,
+    held_manual_count: 0,
+    unfinalized_source_count: 0,
+    timing: {
+      ...view.timing,
+      status: "age_reached",
+      age_basis_at: ready,
+      eligible_at: deadline,
+      component_sha256: "a".repeat(64),
+    },
+  };
+  assert.strictEqual(checkedPositiveEvidence(elapsed, id, source), elapsed);
   const mismatch: PositiveEvidence[] = [
+    { ...elapsed, timing: { ...elapsed.timing, component_sha256: null } },
+    { ...view, timing: { ...view.timing, component_sha256: "b".repeat(64) } },
     {
       ...view,
       timing: {

@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint179](179-positive-evidence-review-binding.md) binds verified source, receipt, match and retirement facts to the exact administrator review. Next MG-066 needs typed approval, source and grouping fences, and recovery of approved bounded erasure.
+
 [Checkpoint178](178-positive-evidence-retention-timing.md) adds the administrator timing review with exact completed-source and retained retirement evidence. MG-066 next requires a typed expiry approval, durable fence, generation-aware grouping and verified erasure.
 
 [Checkpoint177](177-positive-evidence-retention-period.md) adds the default-disabled approved positive-evidence period. MG-066 still requires exact eligibility, review and approval of the protected component, durable expiry and recovery verification.

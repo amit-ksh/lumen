@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint179](179-positive-evidence-review-binding.md) adds R-006/014/016/027 evidence for binding the exact reviewed scope, including changes hidden by equal counts and server clocks. Approvals, fencing, deletion and recovery remain open.
+
 [Checkpoint178](178-positive-evidence-retention-timing.md) adds R-006/014/016/027 evidence for tenant-bound source work, immutable retirement and the server-clock cutoff. Holds and active investigation dependencies still block expiry. Durable erasure approval and recovery remain open.
 
 [Checkpoint177](177-positive-evidence-retention-period.md) adds R-006/014/027 evidence for versioned tenant approval, guarded rollback and continued evidence protection with a recorded period. Exact expiry and managed restoration remain open.

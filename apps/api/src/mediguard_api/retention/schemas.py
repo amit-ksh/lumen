@@ -127,6 +127,7 @@ class PositiveEvidenceTiming(RetentionView):
     retention_days: RetentionDays | None
     age_basis_at: AwareDatetime | None
     eligible_at: AwareDatetime | None
+    component_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None
 
 
 class PositiveEvidenceReview(RetentionView):

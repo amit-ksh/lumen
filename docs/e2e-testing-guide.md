@@ -354,6 +354,8 @@ The following command prepares independent, historical desktop and mobile cases.
 
 **Positive evidence timing.** Expand the selected source's dependency review after approving a period. With an active investigation the pane should report the dependency. Switching the policy back to disabled refreshes the open pane. To exercise the exact deadline, retained facts and later-source controls, run `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_evidence_timing.py` in the disposable PostgreSQL environment. [Timing evidence](178-positive-evidence-retention-timing.md)
 
+**Exact positive evidence review.** The timing tests verify a stable digest on repeated reads of verified facts. They also verify that two receipts recorded with the same server clock cause distinct review digests while displaying the same deadline. A blocked review exposes no digest. [Review binding](179-positive-evidence-review-binding.md)
+
 ### Recovery rehearsal
 
 The current candidate captures format 8. Use a trusted direct reference or a format 8 record when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)

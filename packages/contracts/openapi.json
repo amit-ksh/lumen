@@ -7088,6 +7088,18 @@
             ],
             "title": "Age Basis At"
           },
+          "component_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Component Sha256"
+          },
           "eligible_at": {
             "anyOf": [
               {
@@ -7138,7 +7150,8 @@
           "policy_version",
           "retention_days",
           "age_basis_at",
-          "eligible_at"
+          "eligible_at",
+          "component_sha256"
         ],
         "title": "PositiveEvidenceTiming",
         "type": "object"
