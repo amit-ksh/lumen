@@ -162,6 +162,9 @@ def _validate_memberships(
         .where(
             IncidentAlert.tenant_id == tenant,
             IncidentAlert.alert_id == NetworkAlert.id,
+            NetworkAlert.evidence_expiry_id.is_not_distinct_from(
+                NetworkIncident.evidence_expiry_id
+            ),
             tuple_(
                 NetworkIncident.device_id,
                 NetworkIncident.responder_ip,

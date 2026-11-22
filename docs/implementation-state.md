@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint180 - Durable positive-evidence approval scope
+## Current checkpoint181 - Separate expired network groups
+
+[Checkpoint181](181-positive-expiry-network-grouping.md) adds schema 0035 and separates future detector work from the exact closed grouping. Deliberate new synthetic runs can create or join the fresh group for the same bucket while preserving the original retirement proof. All 142 PostgreSQL cases, the final 14 warning-strict grouping and migration cases, four browser journeys, production builds and the changed-path scan passed. MG-066 next needs the atomic administrator transaction and source fences, followed by complete positive-expiry recovery and bounded erasure. The shared developer demo stays on the approved schema 0030.
+
+## Prior checkpoint180 - Durable positive-evidence approval scope
 
 [Checkpoint180](180-positive-evidence-expiry-storage.md) adds schema 0034 for approval, exact audit and member references, and guarded rollback and recovery refusal when the current verifier cannot prove expiry history. All 49 final PostgreSQL storage, timing, recovery and actual wire cases passed, plus four desktop/mobile journeys, static checks, production builds and the 13-path scan. The shared developer demo remains healthy on its approved schema 0030. Next under MG-066 is generation-aware grouping and atomic administrator approval, followed by end-to-end source fences, bounded erasure and verified recovery.
 

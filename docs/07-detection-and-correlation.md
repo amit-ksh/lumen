@@ -73,6 +73,11 @@ preserves human disposition; later gaps create separate episodes. See
 
 Group only when same confidently mapped device and related endpoint/time-window criteria apply. No all-to-all correlation. Describe as temporal co-occurrence, not causation. If clocks skew, use server receive time as fallback and lower time confidence. No process-to-network correlation exists.
 
+The current grouping key is unique among groups still accepting evidence. A
+separate positive-evidence expiry can close the exact group under ADR-0045.
+A deliberately new reviewed source can then create a fresh group for the same
+bucket with independent evidence. [Grouping checkpoint](181-positive-expiry-network-grouping.md)
+
 ## Lifecycle and false-positive controls
 
 - Dedupe events before detection.

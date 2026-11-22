@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint181](181-positive-expiry-network-grouping.md) lets a deliberate new source form a fresh network group after separately authorized positive-evidence expiry. MG-066 still requires the administrator transaction, source fences, erasure and exact restore proof.
+
 [Checkpoint180](180-positive-evidence-expiry-storage.md) binds positive-evidence approval storage to exact policy, completed sources, retired network investigations and the retained audit event. MG-066 still requires generation-aware grouping, the administrator operation and verified removal.
 
 [Checkpoint179](179-positive-evidence-review-binding.md) binds verified source, receipt, match and retirement facts to the exact administrator review. Next MG-066 needs typed approval, source and grouping fences, and recovery of approved bounded erasure.

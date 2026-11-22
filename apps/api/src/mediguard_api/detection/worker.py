@@ -303,6 +303,7 @@ def consequence(
         NetworkAlert.responder_port == event.responder_port,
         NetworkAlert.transport == event.transport,
         NetworkAlert.bucket_at == start,
+        NetworkAlert.evidence_expiry_id.is_(None),
         NetworkAlert.rule_id == result.rule_id,
         NetworkAlert.rule_version == result.rule_version,
     ]
@@ -390,6 +391,7 @@ def consequence(
             NetworkIncident.responder_port == event.responder_port,
             NetworkIncident.transport == event.transport,
             NetworkIncident.bucket_at == start,
+            NetworkIncident.evidence_expiry_id.is_(None),
         )
     )
     if incident is None:

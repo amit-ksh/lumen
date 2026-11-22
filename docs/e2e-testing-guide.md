@@ -358,6 +358,8 @@ The following command prepares independent, historical desktop and mobile cases.
 
 **Positive-evidence approval storage on schema 0034.** Run `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_expiry_storage.py` in the disposable PostgreSQL lab. Verify the prior-schema round trip, exact approval references, and recovery refusal of approval history that format 8 cannot verify. The administrator workflow is still pending. [Storage evidence](180-positive-evidence-expiry-storage.md)
 
+**Network grouping after positive expiry.** Use `.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_positive_expiry_grouping.py` in the disposable PostgreSQL lab. The test seeds a closed grouping and sends two deliberate new reviewed sources plus duplicate batches. Verify one fresh active incident, exact old evidence, and rollback refusal for an approved grouping. No corresponding administration operation is exposed yet. [Grouping evidence](181-positive-expiry-network-grouping.md)
+
 ### Recovery rehearsal
 
 The current candidate captures format 8. Use a trusted direct reference or a format 8 record when checking exact NET-003 snapshot and witness history. Keep format 7 records for the scope they originally verified. The shared schema 0030 demo uses its previously approved release. [Format 8 evidence](175-retired-window-evidence-recovery.md)

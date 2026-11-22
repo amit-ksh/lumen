@@ -339,6 +339,14 @@ The established verifiers refuse positive expiry history until their format
 can prove it, and rollback refuses approval records and audit-only history.
 [Checkpoint180](../180-positive-evidence-expiry-storage.md)
 
+Schema 0035 makes the existing grouping keys unique among groups that can
+receive new evidence. An ended network group is tied to a separately
+approved positive expiry and its exact retired case and alert memberships.
+The detector can create a successor in the same source-time bucket. The
+prior group remains structurally readable to recovery and keeps its identities.
+Normal human disposition and retirement leave grouping unchanged.
+[Checkpoint181](../181-positive-expiry-network-grouping.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

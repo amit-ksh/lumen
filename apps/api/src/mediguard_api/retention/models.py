@@ -246,6 +246,9 @@ class PositiveEvidenceExpiryCase(Base):
             name="fk_positive_expiry_case_retirement",
             ondelete="RESTRICT",
         ),
+        UniqueConstraint(
+            "tenant_id", "incident_id", "expiry_id", name="uq_positive_expiry_case_group"
+        ),
         CheckConstraint("kind = 'network'", name="network_only"),
         Index("ix_positive_expiry_cases_operation", "tenant_id", "expiry_id", "incident_id"),
     )

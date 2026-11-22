@@ -355,6 +355,28 @@ def _network(session: Session, item: NetworkIncident, *, bind_failure_history: b
         .correlate(alert)
         .scalar_subquery()
     )
+    links = session.scalars(
+        select(IncidentAlert.alert_id)
+        .where(
+            IncidentAlert.tenant_id == item.tenant_id,
+            IncidentAlert.incident_id == item.id,
+            IncidentAlert.device_id == item.device_id,
+        )
+        .order_by(IncidentAlert.alert_id)
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+    ).all()
+    if not 0 < len(links) <= AUDIT_ENTRY_LIMIT or len(links) != item.alert_count:
+        raise RecoveryBlocked(DETECTOR)
+    # Match the closed membership by exact identity; a later group may share the bucket.
+    generation = (
+        alert.evidence_expiry_id.is_(None)
+        if item.evidence_expiry_id is None
+        else and_(
+            alert.id.in_(links),
+            alert.expired_incident_id == item.id,
+            alert.evidence_expiry_id == item.evidence_expiry_id,
+        )
+    )
     alerts = session.execute(
         select(
             alert.id,
@@ -371,25 +393,13 @@ def _network(session: Session, item: NetworkIncident, *, bind_failure_history: b
             alert.responder_port == item.responder_port,
             alert.transport == item.transport,
             alert.bucket_at == item.bucket_at,
+            generation,
         )
         .order_by(alert.id)
         .limit(AUDIT_ENTRY_LIMIT + 1)
     ).all()
-    links = session.scalars(
-        select(IncidentAlert.alert_id)
-        .where(
-            IncidentAlert.tenant_id == item.tenant_id,
-            IncidentAlert.incident_id == item.id,
-            IncidentAlert.device_id == item.device_id,
-        )
-        .order_by(IncidentAlert.alert_id)
-        .limit(AUDIT_ENTRY_LIMIT + 1)
-    ).all()
-    if (
-        not 0 < len(alerts) <= AUDIT_ENTRY_LIMIT
-        or len(alerts) != item.alert_count
-        or [alert[0] for alert in alerts] != list(links)
-        or any(alert[4] != alert[5] or alert[4] < 1 for alert in alerts)
+    if [alert[0] for alert in alerts] != list(links) or any(
+        alert[4] != alert[5] or alert[4] < 1 for alert in alerts
     ):
         raise RecoveryBlocked(DETECTOR)
     # A match row alone cannot prove that the original evidence is still readable.

@@ -751,6 +751,7 @@ def members(
             NetworkAlert.responder_port == item.responder_port,
             NetworkAlert.transport == item.transport,
             NetworkAlert.bucket_at == item.bucket_at,
+            NetworkAlert.evidence_expiry_id.is_(None),
         )
     )
     count = context.session.scalar(select(func.count()).select_from(statement.subquery()))

@@ -11,6 +11,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.orm import Mapped, mapped_column
@@ -254,7 +255,8 @@ class NetworkAlert(Base):
             name="uq_alerts_match_binding",
         ),
         UniqueConstraint("tenant_id", "id", "device_id", name="uq_alerts_incident_binding"),
-        UniqueConstraint(
+        Index(
+            "uq_alerts_active_group",
             "tenant_id",
             "device_id",
             "responder_ip",
@@ -263,7 +265,33 @@ class NetworkAlert(Base):
             "rule_id",
             "rule_version",
             "bucket_at",
-            name="uq_alerts_group",
+            unique=True,
+            postgresql_where=text("evidence_expiry_id IS NULL"),
+        ),
+        CheckConstraint(
+            "(evidence_expiry_id IS NULL) = (expired_incident_id IS NULL)",
+            name="expiry_group_shape",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "expired_incident_id", "id"],
+            [
+                "incident_alerts.tenant_id",
+                "incident_alerts.incident_id",
+                "incident_alerts.alert_id",
+            ],
+            name="fk_alerts_expired_incident_membership",
+            use_alter=True,
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "expired_incident_id", "evidence_expiry_id"],
+            [
+                "network_incidents.tenant_id",
+                "network_incidents.id",
+                "network_incidents.evidence_expiry_id",
+            ],
+            name="fk_alerts_expiry_group",
+            ondelete="RESTRICT",
         ),
         ForeignKeyConstraint(
             ["tenant_id", "device_id"],
@@ -313,6 +341,9 @@ class NetworkAlert(Base):
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    evidence_expiry_id: Mapped[UUID | None]
+    expired_incident_id: Mapped[UUID | None]
 
 
 class AlertMatch(Base):
@@ -367,14 +398,28 @@ class NetworkIncident(Base):
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_incidents_tenant_id"),
         UniqueConstraint("tenant_id", "id", "device_id", name="uq_incidents_device_binding"),
-        UniqueConstraint(
+        Index(
+            "uq_incidents_active_group",
             "tenant_id",
             "device_id",
             "responder_ip",
             "responder_port",
             "transport",
             "bucket_at",
-            name="uq_incidents_group",
+            unique=True,
+            postgresql_where=text("evidence_expiry_id IS NULL"),
+        ),
+        UniqueConstraint("tenant_id", "id", "evidence_expiry_id", name="uq_incidents_expiry_group"),
+        ForeignKeyConstraint(
+            ["tenant_id", "id", "evidence_expiry_id"],
+            [
+                "positive_evidence_expiry_cases.tenant_id",
+                "positive_evidence_expiry_cases.incident_id",
+                "positive_evidence_expiry_cases.expiry_id",
+            ],
+            name="fk_incidents_expiry_case",
+            use_alter=True,
+            ondelete="RESTRICT",
         ),
         ForeignKeyConstraint(
             ["tenant_id", "device_id"],
@@ -423,6 +468,8 @@ class NetworkIncident(Base):
     last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    evidence_expiry_id: Mapped[UUID | None]
 
 
 class IncidentAlert(Base):
