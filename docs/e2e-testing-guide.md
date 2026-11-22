@@ -509,3 +509,13 @@ Earlier checkout evidence:
 ### Local connection-volume assistance
 
 The opt-in volume browser command above also covers administrator/analyst preparation, exact original evidence opened from citations and preservation of the prepared explanation and human case. [Checkpoint169](169-cited-local-volume-assistance.md) records verification. Numeric byte facts stay in authorized original evidence, outside minimized assistance. Viewer bundle reads remain minimized; viewer assistance is denied. Local explanation works with AI off; NET-004 provider disclosure/conformance is separately gated under MG-075.
+
+### Volume forwarder restart and replay
+
+[Checkpoint170](170-volume-forwarder-acceptance.md) records the six TCP and three actual CLI recovery cases, including volume, under the existing disposable PostgreSQL setup. Run:
+
+```powershell
+.venv/Scripts/python.exe -m pytest -q --require-postgres tests/integration/test_forwarder_tcp.py -k 'reviewed_forwarder_tcp_worker_restart or cli_process_crash_after_commit' --maxfail=1
+```
+
+The gate checks the original 500-byte limit, two matches, maximum exact counters, original configuration, source completion, private spool, withheld post-commit acknowledgement, competing-process refusal, original batch recovery and changed-UID rotation without duplicates. Native Windows private-file and process checks make this a longer gate. Physical restore, combined upgrade and shared promotion remain separate.

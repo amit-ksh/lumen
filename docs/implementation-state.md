@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint169 - Cited local volume assistance
+## Current checkpoint170 - Volume forwarder acceptance
+
+[Checkpoint170](170-volume-forwarder-acceptance.md) verifies exact original volume evidence through ordinary TCP forwarding and actual CLI acknowledgement-loss/crash/restart/rotation. All nine selected PostgreSQL/TCP/CLI cases and 64 forwarder/catalog unit cases passed. The stopped isolated test database was safely resumed; shared services and credentials are unchanged. The complete-path scan found zero secrets across nine paths and verified ten added local links. Continue MG-098 with exact physical recovery and the combined protected schema 0030-to-0032 upgrade rehearsal before developer promotion. Broader retained features and release gates remain open.
+
+## Prior checkpoint169 - Cited local volume assistance
 
 [Checkpoint169](169-cited-local-volume-assistance.md) adds a counter-minimized original NET-004 explanation and local citations while refusing the new taxonomy before provider transport. All 57 scoped PostgreSQL cases, 833 API unit tests, 354 clients, generated contracts, strict typing and the production build passed. All 22 volume cases passed their assertions; the initial run logged loopback proxy errors. The final separate eight-case assistance run passed without retries or those errors, including explicit human note save. The complete-path scan found zero secrets across 24 paths and verified 13 local links; the final three amended paths also passed with zero findings and five links resolving. Continue MG-098 with ordinary forwarder, physical recovery and combined upgrade/promotion acceptance. Shared schema 0030 and external AI remain unchanged.
 

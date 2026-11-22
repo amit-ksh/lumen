@@ -47,6 +47,7 @@ from sqlalchemy import and_, func, inspect, or_, select
 from scripts.app_e2e import browser_environment
 from tests.integration.auth_support import ORIGIN
 from tests.integration.process_support import prepare_cli_workspace, stop_owned_process
+from tests.integration.test_connection_volume import prepare as prepare_volume
 from tests.integration.test_failure_windows import FIXTURES, prepare
 
 pytestmark = pytest.mark.postgres
@@ -146,13 +147,14 @@ def tcp_pipeline(sensor_env, tcp_ingestion_ack):
         ("new-port", 1, {"NET-002": 1}),
         ("failures", 6, {"NET-003": 2}),
         ("unknown-origin", 1, {}),
+        ("volume", 7, {"NET-004": 2}),
     ],
 )
 def test_reviewed_forwarder_tcp_worker_restart_and_fresh_uid_replay(
     sensor_env, tcp_pipeline, tmp_path, fixture, expected_records, matches
 ):
     env = sensor_env
-    source = prepare(env, fixture)
+    source = prepare_volume(env)[0] if fixture == "volume" else prepare(env, fixture)
     path = tmp_path / "reviewed.jsonl"
     path.write_bytes((FIXTURES / (fixture + ".jsonl")).read_bytes())
     store = Store(tmp_path / "checkpoint")
@@ -217,9 +219,13 @@ def test_reviewed_forwarder_tcp_worker_restart_and_fresh_uid_replay(
                         )
                     result["fingerprints"] = set(
                         session.execute(
-                            select(NetworkEvent.id, NetworkEvent.event_fingerprint).where(
-                                NetworkEvent.tenant_id == env.auth.scope.tenant_id
-                            )
+                            select(
+                                NetworkEvent.id,
+                                NetworkEvent.event_fingerprint,
+                                NetworkEvent.origin_bytes,
+                                NetworkEvent.response_bytes,
+                                NetworkEvent.baseline_revision_id,
+                            ).where(NetworkEvent.tenant_id == env.auth.scope.tenant_id)
                         )
                     )
                     actual = dict(
@@ -239,7 +245,9 @@ def test_reviewed_forwarder_tcp_worker_restart_and_fresh_uid_replay(
         assert str(initial.source.id) == source["id"] and initial.quarantine_count == 0
         original = drained_snapshot()
         assert len(original[NetworkEvent.__tablename__]) == expected_records
-        assert len(original[RuleEvaluation.__tablename__]) == expected_records * 3
+        assert len(original[RuleEvaluation.__tablename__]) == expected_records * 3 + (
+            6 if fixture == "volume" else 0
+        )
         assert len(original[AlertMatch.__tablename__]) == sum(matches.values())
         assert len(original[NetworkAlert.__tablename__]) == len(matches)
         assert len(original[NetworkIncident.__tablename__]) == len(matches)
@@ -275,7 +283,10 @@ def test_reviewed_forwarder_tcp_worker_restart_and_fresh_uid_replay(
             for item in page.json()["items"]:
                 assert item["source_session_id"] == source["id"]
                 assert item["identity_status"] == (
-                    "unknown" if fixture == "unknown-origin" else "resolved"
+                    "unknown"
+                    if fixture == "unknown-origin"
+                    or (fixture == "volume" and item["origin_ip"] == "192.0.2.99")
+                    else "resolved"
                 )
                 assert item["source_type"] == "fixture"
                 detail = client.get("/api/v1/events/" + item["id"])
@@ -292,6 +303,15 @@ def test_reviewed_forwarder_tcp_worker_restart_and_fresh_uid_replay(
                 )
                 assert evidence.status_code == 200
                 assert evidence.json()["total_matches"] == matches[alert["rule_id"]]
+                if fixture == "volume":
+                    assert {
+                        (
+                            item["volume"]["origin_bytes"],
+                            item["volume"]["response_bytes"],
+                            item["volume"]["connection_byte_limit"],
+                        )
+                        for item in evidence.json()["items"]
+                    } == {("200", "301", "500"), (str(2**63 - 1), str(2**63 - 1), "500")}
                 assert all(
                     item["event"]["source_session_id"] == source["id"]
                     for item in evidence.json()["items"]
@@ -569,7 +589,7 @@ def test_combined_tcp_approval_quarantine_repair_and_human_gap_recovery(
 
 @pytest.mark.parametrize(
     ("fixture", "expected_records", "matches"),
-    [("normal", 1, {}), ("failures", 6, {"NET-003": 2})],
+    [("normal", 1, {}), ("failures", 6, {"NET-003": 2}), ("volume", 7, {"NET-004": 2})],
 )
 def test_cli_process_crash_after_commit_recovers_pending_batch_and_rotation(
     sensor_env, tcp_pipeline, tcp_ingestion_ack, tmp_path, fixture, expected_records, matches
@@ -592,7 +612,7 @@ def verify_cli_recovery(
     storage_fault=None,
 ):
     env = sensor_env
-    source = prepare(env, fixture)
+    source = prepare_volume(env)[0] if fixture == "volume" else prepare(env, fixture)
     prepare_cli_workspace(tmp_path, env.token)
     child_env = {**browser_environment(), "APP_ENV": "test", "PYTHONUNBUFFERED": "1"}
     command = [
@@ -665,9 +685,13 @@ def verify_cli_recovery(
                         )
                     snapshot["facts"] = set(
                         session.execute(
-                            select(NetworkEvent.id, NetworkEvent.event_fingerprint).where(
-                                NetworkEvent.tenant_id == env.auth.scope.tenant_id
-                            )
+                            select(
+                                NetworkEvent.id,
+                                NetworkEvent.event_fingerprint,
+                                NetworkEvent.origin_bytes,
+                                NetworkEvent.response_bytes,
+                                NetworkEvent.baseline_revision_id,
+                            ).where(NetworkEvent.tenant_id == env.auth.scope.tenant_id)
                         )
                     )
                     assert (
@@ -749,7 +773,9 @@ def verify_cli_recovery(
         assert completed.origin == tcp_pipeline
         original = settled_snapshot()
         assert original[NetworkEvent.__tablename__] == original_events
-        assert len(original[RuleEvaluation.__tablename__]) == expected_records * 3
+        assert len(original[RuleEvaluation.__tablename__]) == expected_records * 3 + (
+            6 if fixture == "volume" else 0
+        )
         assert len(original[AlertMatch.__tablename__]) == sum(matches.values())
         assert (
             len(original[NetworkAlert.__tablename__])
@@ -758,6 +784,14 @@ def verify_cli_recovery(
         )
         assert len(original[SourceCompletion.__tablename__]) == 1
         with transaction(env.auth.engine) as session:
+            if fixture == "volume":
+                assert session.execute(
+                    select(NetworkEvent.origin_bytes, NetworkEvent.response_bytes).where(
+                        NetworkEvent.tenant_id == env.auth.scope.tenant_id,
+                        NetworkEvent.source_session_id == UUID(source["id"]),
+                        NetworkEvent.stable_record_key == "volume-006",
+                    )
+                ).one() == (2**63 - 1, 2**63 - 1)
             assert set(
                 session.scalars(
                     select(IngestBatch.id).where(IngestBatch.tenant_id == env.auth.scope.tenant_id)

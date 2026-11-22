@@ -119,3 +119,5 @@ SCN-002/003/007/008 and MG-050/051/053; no native traffic or new data class is a
 6. Add note and update incident status.
 7. Replay same data to demonstrate idempotency.
 8. Explain limitations: capture-point visibility, no process insight, no control, synthetic data only.
+
+[Checkpoint170](170-volume-forwarder-acceptance.md) verifies SCN-011 through ordinary TCP and the real CLI, including post-commit response loss, restart and fresh-UID rotation. The seven records produce 27 event evaluations and exactly two NET-004 matches; original counters and policy references remain exact.

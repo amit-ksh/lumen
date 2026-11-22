@@ -1,5 +1,6 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint170](170-volume-forwarder-acceptance.md) verifies ordinary TCP volume forwarding and real CLI post-commit crash/recovery, exact original counters and duplicate-free rotation. Complete physical recovery and combined schema 0030-to-0032 upgrade/promotion acceptance under MG-098.
 [Checkpoint169](169-cited-local-volume-assistance.md) adds counter-minimized cited local NET-004 assistance with a pre-transport provider refusal. Complete ordinary forwarder, physical recovery and combined upgrade/promotion acceptance under MG-098; reviewed live assistance remains MG-075.
 [Checkpoint168](168-original-volume-evidence-dashboard.md) connects original NET-004 evidence and rule filters to the real dashboard, preserving viewer restrictions and old fixture outcomes. MG-098 still requires assistance, forwarder, physical recovery and protected upgrade/promotion acceptance.
 [Checkpoint167](167-baseline-volume-dashboard.md) connects exact connection limits to administrator drafts, consent, receipt binding and immutable policy history. Complete volume evidence presentation, assistance, forwarder and recovery acceptance under MG-098.
