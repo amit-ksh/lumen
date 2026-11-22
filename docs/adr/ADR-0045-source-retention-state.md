@@ -381,6 +381,16 @@ The worker's existing chunk primitive limits each owned selection to 500 rows.
 Removal requires durable authorization and a restore verifier for partial and
 complete progress. [Checkpoint185](../185-positive-erasure-plan.md)
 
+Schema 0036 records a separate explicit erasure authorization after the
+administrator verifies the current plan. It binds one plan per approved expiry,
+including the per-phase row commitments, original retained digest and same-tenant
+audit actor. Approval and audit commit together. A repeated operation must match
+the actor and exact plan. The administrator's audit read projects the minimized
+authorization hash. Format 10 and direct recovery verify the authorized,
+still-retained row graph. Format 9 remains available when no erasure
+authorization exists. The worker journal and protection across partially or
+fully removed evidence follow. [Checkpoint186](../186-positive-erasure-authorization.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

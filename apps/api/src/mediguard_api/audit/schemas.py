@@ -8,6 +8,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from mediguard_api.audit.service import (
     INVESTIGATION_ERASURE_ACTION,
     INVESTIGATION_ERASURE_RESOURCE,
+    POSITIVE_ERASURE_ACTION,
+    POSITIVE_ERASURE_RESOURCE,
     POSITIVE_EXPIRY_ACTION,
     POSITIVE_EXPIRY_RESOURCE,
     AuditAction,
@@ -15,6 +17,7 @@ from mediguard_api.audit.service import (
     ExportAudit,
     InvestigationRetirementHash,
     PositiveEvidenceApprovalHash,
+    PositiveEvidenceErasureHash,
     ResourceType,
 )
 from mediguard_api.auth.schemas import RequestContract
@@ -79,6 +82,10 @@ class PositiveEvidenceApprovalAuditMetadataView(AuditMetadataView):
     positive_evidence_approval_sha256: PositiveEvidenceApprovalHash
 
 
+class PositiveEvidenceErasureAuditMetadataView(AuditMetadataView):
+    positive_evidence_erasure_sha256: PositiveEvidenceErasureHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -96,6 +103,7 @@ class AuditEventView(AuditView):
         | ExportAuditMetadataView
         | InvestigationErasureAuditMetadataView
         | PositiveEvidenceApprovalAuditMetadataView
+        | PositiveEvidenceErasureAuditMetadataView
     )
     previous_hash: Hash
     entry_hash: Hash
@@ -116,7 +124,13 @@ class AuditEventView(AuditView):
             self.resource_type == POSITIVE_EXPIRY_RESOURCE
         ):
             raise ValueError("Invalid positive evidence approval binding")
-        if (erasure or positive_approval) and (
+        positive_erasure = self.action == POSITIVE_ERASURE_ACTION
+        erasure_typed = isinstance(self.metadata, PositiveEvidenceErasureAuditMetadataView)
+        if positive_erasure != erasure_typed or positive_erasure != (
+            self.resource_type == POSITIVE_ERASURE_RESOURCE
+        ):
+            raise ValueError("Invalid positive evidence erasure binding")
+        if (erasure or positive_approval or positive_erasure) and (
             self.actor_type != "user"
             or self.metadata.outcome != "success"
             or self.metadata.reason_code != "retention_approved"

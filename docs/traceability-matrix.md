@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint186](186-positive-erasure-authorization.md) maps MG-066, FR-012/014/018/019 and NFR-009/011 to exact destructive consent, persisted phase commitments, monotonic audit, and direct and portable pre-execution restore verification.
+
 [Checkpoint185](185-positive-erasure-plan.md) maps MG-066, FR-012/014/018/019 and NFR-009/011 to tenant-scoped erasure preparation, exact row provenance, bounded rollback, successor preservation and recovery refusal after unjournaled removal.
 
 [Checkpoint184](184-positive-expiry-settings.md) maps MG-066, FR-012/014/018/019 and NFR-004/011 to tenant-scoped operator approval, immutable receipt discovery, generated wire contracts and keyboard and accessibility checks for lost-response reconciliation.

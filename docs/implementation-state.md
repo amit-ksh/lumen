@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint185 - Exact positive-evidence erasure plan
+## Current checkpoint186 - Durable positive-evidence erasure authorization
+
+[Checkpoint186](186-positive-erasure-authorization.md) binds a separate, explicitly confirmed removal decision to the verified plan under schema 0036. PostgreSQL records one authorization per expiry with its audited scope, original retained digest and 12 phase commitments. Direct and portable format 10 recovery distinguish the authorized retained state and reject missing or changed approval history. Continue MG-066 with the transactional worker journal and exact recovery at partial and completed deletion.
+
+## Prior checkpoint185 - Exact positive-evidence erasure plan
 
 [Checkpoint185](185-positive-erasure-plan.md) verifies 12 tenant-scoped row-removal phases against the PostgreSQL constraints and rehearses bounded deletion within a rolled-back savepoint. The plan binds each phase's exact rows and the retained recovery digest. All 42 PostgreSQL cases, strict checks, generated contract checks and the pinned production build passed. Next under MG-066 is durable execution authorization and phase proofs that the direct and portable restore paths can verify. The isolated candidate remains on schema 0035.
 

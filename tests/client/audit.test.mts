@@ -235,6 +235,11 @@ for (const [action, resource, metadata] of [
     "positive_evidence_expiry",
     { positive_evidence_approval_sha256: "b".repeat(64) },
   ],
+  [
+    "retention.positive_evidence_erasure_authorized",
+    "positive_evidence_erasure",
+    { positive_evidence_erasure_sha256: "c".repeat(64) },
+  ],
 ] as const) {
   test(`${action} requires the corresponding receipt and an administrator event`, () => {
     const row = record({

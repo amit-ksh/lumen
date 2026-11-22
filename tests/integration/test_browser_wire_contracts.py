@@ -10,6 +10,7 @@ import pytest
 from mediguard_api.audit.models import AuditHead
 from mediguard_api.db import transaction
 from mediguard_api.detection.__main__ import run_batch
+from mediguard_api.retention import positive_erasure
 from mediguard_api.retention.models import RetentionRun
 from mediguard_contracts.fixture_catalog import approved_fixtures
 
@@ -22,6 +23,7 @@ from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
 from tests.integration.test_ingestion import body as ingest_body
 from tests.integration.test_investigation_erasure import ACTION
+from tests.integration.test_retention_approval import authorized
 from tests.integration.test_sensor_gaps import drain as gap_drain
 from tests.integration.test_source_completion import complete, ready
 
@@ -778,6 +780,40 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "positive_expiry_id"
         ]
         == positive_receipt["id"]
+    )
+
+    approval_id = UUID(positive_receipt["id"])
+    with authorized(wire_sensor, write=False) as context:
+        plan = positive_erasure.review(context, approval_id)
+    with authorized(wire_sensor) as context:
+        erasure = positive_erasure.authorize(
+            context,
+            approval_id,
+            positive_erasure.ErasureAuthorization(
+                operation_id=uuid4(), plan_sha256=plan.sha256, confirm_erasure=True
+            ),
+            uuid4(),
+        )
+    erasure_events = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={
+            "action": "retention.positive_evidence_erasure_authorized",
+            "resource_type": "positive_evidence_erasure",
+            "resource_id": str(erasure.id),
+        },
+    )["items"]
+    assert len(erasure_events) == 1
+    erasure_event = erasure_events[0]
+    assert set(erasure_event["metadata"]) == {
+        "outcome",
+        "fields_changed",
+        "reason_code",
+        "positive_evidence_erasure_sha256",
+    }
+    assert (
+        call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": erasure_event["id"]})
+        == erasure_event
     )
 
     # Real owned-schema corruption also exercises the third strict response variant.

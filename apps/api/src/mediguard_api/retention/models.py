@@ -15,9 +15,15 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
-from mediguard_api.audit.service import POSITIVE_EXPIRY_ACTION, POSITIVE_EXPIRY_RESOURCE
+from mediguard_api.audit.service import (
+    POSITIVE_ERASURE_ACTION,
+    POSITIVE_ERASURE_RESOURCE,
+    POSITIVE_EXPIRY_ACTION,
+    POSITIVE_EXPIRY_RESOURCE,
+)
 from mediguard_api.db import Base
 from mediguard_api.detection.leases import LeaseFields, lease_checks
 
@@ -253,6 +259,67 @@ class PositiveEvidenceExpiryCase(Base):
     incident_id: Mapped[UUID] = mapped_column(primary_key=True)
     expiry_id: Mapped[UUID]
     kind: Mapped[str] = mapped_column(String(8), server_default="network")
+
+
+class PositiveEvidenceErasure(Base):
+    __tablename__ = "positive_evidence_erasure_runs"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "expiry_id", name="uq_positive_erasure_expiry"),
+        ForeignKeyConstraint(
+            ["tenant_id", "expiry_id"],
+            ["positive_evidence_expiries.tenant_id", "positive_evidence_expiries.id"],
+            name="fk_positive_erasure_expiry",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "authorized_by"],
+            ["users.tenant_id", "users.id"],
+            name="fk_positive_erasure_actor",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "audit_id", "authorized_by", "audit_resource_type", "id", "audit_action"],
+            [
+                "audit_events.tenant_id",
+                "audit_events.id",
+                "audit_events.user_actor_id",
+                "audit_events.resource_type",
+                "audit_events.resource_id",
+                "audit_events.action",
+            ],
+            name="fk_positive_erasure_audit",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            f"audit_action = '{POSITIVE_ERASURE_ACTION}' "
+            f"AND audit_resource_type = '{POSITIVE_ERASURE_RESOURCE}'",
+            name="audit_type",
+        ),
+        CheckConstraint(
+            "plan_sha256 ~ '^[0-9a-f]{64}$' AND retained_sha256 ~ '^[0-9a-f]{64}$'",
+            name="plan_digests",
+        ),
+        CheckConstraint("isfinite(authorized_at)", name="clock"),
+        CheckConstraint(
+            "CASE WHEN jsonb_typeof(phase_manifest) = 'array' "
+            "THEN jsonb_array_length(phase_manifest) = 12 ELSE false END "
+            "AND octet_length(phase_manifest::text) <= 4096",
+            name="phase_shape",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    expiry_id: Mapped[UUID]
+    authorized_by: Mapped[UUID]
+    authorized_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    audit_id: Mapped[UUID]
+    audit_action: Mapped[str] = mapped_column(String(64), server_default=POSITIVE_ERASURE_ACTION)
+    audit_resource_type: Mapped[str] = mapped_column(
+        String(48), server_default=POSITIVE_ERASURE_RESOURCE
+    )
+    plan_sha256: Mapped[str] = mapped_column(String(64))
+    retained_sha256: Mapped[str] = mapped_column(String(64))
+    phase_manifest: Mapped[list[dict[str, object]]] = mapped_column(JSONB)
 
 
 class RetentionRun(LeaseFields, Base):

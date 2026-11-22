@@ -55,6 +55,8 @@ class TenantRecord(BaseModel):
     investigation_retirement_sha256: Hash | None = None
     positive_expiry_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
     positive_expiry_sha256: Hash | None = None
+    positive_erasure_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
+    positive_erasure_sha256: Hash | None = None
 
     @model_validator(mode="after")
     def validate_hashes(self) -> Self:
@@ -84,6 +86,10 @@ class TenantRecord(BaseModel):
             raise ValueError("Investigation retirement count and digest must appear together")
         if (self.positive_expiry_count is None) != (self.positive_expiry_sha256 is None):
             raise ValueError("Positive evidence expiry count and digest must appear together")
+        if (self.positive_erasure_count is None) != (self.positive_erasure_sha256 is None):
+            raise ValueError("Positive evidence erasure count and digest must appear together")
+        if (self.positive_erasure_count or 0) > (self.positive_expiry_count or 0):
+            raise ValueError("Each evidence erasure requires a prior expiry approval")
         approvals = (
             self.fence_count
             + (self.session_receipt_count or 0)
@@ -93,6 +99,7 @@ class TenantRecord(BaseModel):
             + (self.investigation_hold_count or 0)
             + (self.investigation_retirement_count or 0)
             + (self.positive_expiry_count or 0)
+            + (self.positive_erasure_count or 0)
         )
         if approvals > len(self.audit_hashes) // AUDIT_HASH_LENGTH:
             raise ValueError("Retention approvals must be represented in the audit sequence")
@@ -102,7 +109,7 @@ class TenantRecord(BaseModel):
 class RecoveryRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    version: Literal[1, 2, 3, 4, 5, 6, 7, 8, 9]
+    version: Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     tenants: tuple[TenantRecord, ...] = Field(min_length=1, max_length=TENANT_LIMIT)
 
     @model_validator(mode="after")
@@ -149,6 +156,13 @@ class RecoveryRecord(BaseModel):
             for entry in self.tenants
         ):
             raise ValueError("Positive evidence expiry coverage does not match the recovery format")
+        if any(
+            (entry.positive_erasure_count is not None) != (self.version >= 10)
+            for entry in self.tenants
+        ):
+            raise ValueError(
+                "Positive evidence erasure coverage does not match the recovery format"
+            )
         if (
             sum(len(entry.audit_hashes) for entry in self.tenants)
             > RECORD_AUDIT_LIMIT * AUDIT_HASH_LENGTH

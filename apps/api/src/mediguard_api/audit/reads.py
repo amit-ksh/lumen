@@ -20,6 +20,7 @@ from mediguard_api.audit.schemas import (
 )
 from mediguard_api.audit.service import (
     INVESTIGATION_ERASURE_ACTION,
+    POSITIVE_ERASURE_ACTION,
     POSITIVE_EXPIRY_ACTION,
     verify_chain,
 )
@@ -44,6 +45,8 @@ def view(row: AuditEvent) -> AuditEventView:
         expected.add("investigation_retirement_sha256")
     if row.action == POSITIVE_EXPIRY_ACTION:
         expected.add("positive_evidence_approval_sha256")
+    if row.action == POSITIVE_ERASURE_ACTION:
+        expected.add("positive_evidence_erasure_sha256")
     if set(row.details) != expected or (row.action == "export.prepared") != (
         row.resource_type == "metadata_export"
     ):

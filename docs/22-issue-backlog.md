@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint186](186-positive-erasure-authorization.md) closes the durable authorization and retained-state recovery increment under MG-066. The bounded execution journal, partial and completed verification, and release gates remain open.
+
 [Checkpoint185](185-positive-erasure-plan.md) verifies the positive-evidence deletion plan and actual PostgreSQL dependency order under MG-066. Continue with execution authority, chunk journaling and recovery verification.
 
 [Checkpoint184](184-positive-expiry-settings.md) verifies the administrator HTTP and Settings workflow under MG-066 on schema 0035. The next increment is verified bounded evidence removal and its recovery proof.

@@ -762,7 +762,8 @@
               "retention.credential_proofs_erased",
               "retention.heartbeat_diagnostics_erased",
               "retention.investigation_content_erased",
-              "retention.positive_evidence_approved"
+              "retention.positive_evidence_approved",
+              "retention.positive_evidence_erasure_authorized"
             ],
             "title": "Action",
             "type": "string"
@@ -817,6 +818,9 @@
               },
               {
                 "$ref": "#/components/schemas/PositiveEvidenceApprovalAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/PositiveEvidenceErasureAuditMetadataView"
               }
             ],
             "title": "Metadata"
@@ -871,6 +875,7 @@
               "investigation_retention_hold",
               "investigation_retirement",
               "positive_evidence_expiry",
+              "positive_evidence_erasure",
               "retention_policy",
               "retention_run",
               "session_retention_run",
@@ -7179,6 +7184,62 @@
         "title": "PositiveEvidenceApprovalReceipt",
         "type": "object"
       },
+      "PositiveEvidenceErasureAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "positive_evidence_erasure_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Positive Evidence Erasure Sha256",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "positive_evidence_erasure_sha256"
+        ],
+        "title": "PositiveEvidenceErasureAuditMetadataView",
+        "type": "object"
+      },
       "PositiveEvidenceReview": {
         "additionalProperties": false,
         "properties": {
@@ -11968,7 +12029,8 @@
                     "retention.credential_proofs_erased",
                     "retention.heartbeat_diagnostics_erased",
                     "retention.investigation_content_erased",
-                    "retention.positive_evidence_approved"
+                    "retention.positive_evidence_approved",
+                    "retention.positive_evidence_erasure_authorized"
                   ],
                   "type": "string"
                 },
@@ -12013,6 +12075,7 @@
                     "investigation_retention_hold",
                     "investigation_retirement",
                     "positive_evidence_expiry",
+                    "positive_evidence_erasure",
                     "retention_policy",
                     "retention_run",
                     "session_retention_run",
