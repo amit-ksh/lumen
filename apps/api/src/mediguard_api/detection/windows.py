@@ -291,25 +291,38 @@ def event_task(
     session: Session,
     scope: TenantScope,
     task: RuleTask,
-    event: NetworkEvent,
     now: datetime,
     emit: Emit,
 ) -> None:
-    admission = session.scalar(
-        select(WindowAdmission).where(
-            WindowAdmission.tenant_id == scope.tenant_id,
-            WindowAdmission.event_id == event.id,
-            WindowAdmission.source_session_id == task.source_session_id,
+    context = session.execute(
+        select(NetworkEvent, WindowAdmission, RuleEvaluation)
+        .select_from(NetworkEvent)
+        .outerjoin(
+            WindowAdmission,
+            and_(
+                WindowAdmission.tenant_id == NetworkEvent.tenant_id,
+                WindowAdmission.source_session_id == NetworkEvent.source_session_id,
+                WindowAdmission.event_id == NetworkEvent.id,
+            ),
         )
-    )
+        .outerjoin(
+            RuleEvaluation,
+            and_(
+                RuleEvaluation.tenant_id == NetworkEvent.tenant_id,
+                RuleEvaluation.task_id == task.id,
+            ),
+        )
+        .where(
+            NetworkEvent.tenant_id == scope.tenant_id,
+            NetworkEvent.source_session_id == task.source_session_id,
+            NetworkEvent.id == task.event_id,
+        )
+    ).one_or_none()
+    if context is None:
+        raise ValueError("event_unavailable")
+    event, admission, result = context
     if admission is None:
         raise ValueError("window_admission_unavailable")
-    result = session.scalar(
-        select(RuleEvaluation).where(
-            RuleEvaluation.tenant_id == scope.tenant_id,
-            RuleEvaluation.task_id == task.id,
-        )
-    )
     reason = reason_for(event, admission)
     if result is None:
         result = RuleEvaluation(

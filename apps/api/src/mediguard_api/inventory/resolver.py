@@ -20,9 +20,13 @@ class IdentityResolution:
     mapping_revision_id: UUID | None = None
     identity_method: Literal["static_ip", "unresolved"] = "unresolved"
     identity_confidence: Literal["high", "medium", "low", "unknown"] = "unknown"
-    candidate_revision_ids: tuple[UUID, ...] = ()
+    candidate_parents: tuple[tuple[UUID, UUID], ...] = ()
     candidate_count_lower_bound: int = 0
     candidates_truncated: bool = False
+
+    @property
+    def candidate_revision_ids(self) -> tuple[UUID, ...]:
+        return tuple(revision for revision, _ in self.candidate_parents)
 
 
 def resolve_static_identity(
@@ -90,11 +94,11 @@ def resolve_static_identity(
     )
     if not matches:
         return IdentityResolution("unknown")
-    candidates = tuple(revision.id for revision, _ in matches[:100])
+    candidates = tuple((revision.id, revision.mapping_id) for revision, _ in matches[:100])
     if len(matches) > 1:
         return IdentityResolution(
             "ambiguous",
-            candidate_revision_ids=candidates,
+            candidate_parents=candidates,
             candidate_count_lower_bound=len(matches),
             candidates_truncated=len(matches) > 100,
         )

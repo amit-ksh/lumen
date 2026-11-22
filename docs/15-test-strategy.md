@@ -1,4 +1,4 @@
-# 15 — Test Strategy and Verification Plan
+# 15 â€” Test Strategy and Verification Plan
 
 ## Test pyramid
 
@@ -101,8 +101,9 @@ Capacity characterization and post-commit targets remain distinct release gates.
 ## Functional and capacity verification profiles
 
 The standard mg test/test-db commands select every non-capacity test. The
-capacity marker selects the two measured1000-record cases and the two real
-bounded Linux spool-ENOSPC cases. The guarded image also runs the reviewed fixture
+capacity marker selects four measured1000-record cases (two legacy and two
+configured connection-volume runs) and the two real bounded Linux spool-ENOSPC
+cases. The guarded image also runs the reviewed fixture
 catalogue checks. This changes no assertion, dataset, worker count, production
 limit or pass/fail threshold. Both
 profiles are required: functional tests cover the complete application behavior;

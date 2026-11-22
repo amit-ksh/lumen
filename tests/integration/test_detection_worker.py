@@ -531,6 +531,7 @@ def test_empty_worker_poll_uses_one_transaction_without_changing_any_queue(senso
 
     def started(connection):
         begins.append(1)
+        connection.exec_driver_sql("SET TRANSACTION READ ONLY")
 
     event.listen(env.auth.engine, "begin", started)
     try:

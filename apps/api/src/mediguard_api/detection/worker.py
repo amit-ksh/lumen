@@ -56,6 +56,9 @@ type QueueModel = (
 )
 
 
+KEY_ONLY_RULES = ("NET-001", "NET-002", "NET-004")
+
+
 def queue_model(queue: QueueName) -> QueueModel:
     models: dict[QueueName, QueueModel] = {
         "dispatch": EvaluationJob,
@@ -87,7 +90,7 @@ def claim(
 
 # Cache SQL structure only; every scope, time and opaque token is bound afresh.
 @lru_cache(maxsize=4)
-def _claim_statement(queue: QueueName) -> Update:
+def _candidate_statement(queue: QueueName) -> Select[UUID, int]:
     model = queue_model(queue)
     tenant = bindparam("claim_tenant_id", type_=Uuid())
     now = bindparam("claim_now", type_=DateTime(timezone=True))
@@ -106,9 +109,15 @@ def _claim_statement(queue: QueueName) -> Update:
             RuleTask.rule_id.in_(SUPPORTED),
             RuleTask.rule_version == 1,
         )
+    return statement.order_by(model.available_at, model.created_at, model.id).limit(1)
+
+
+@lru_cache(maxsize=4)
+def _claim_statement(queue: QueueName) -> Update:
+    model = queue_model(queue)
+    tenant = bindparam("claim_tenant_id", type_=Uuid())
     candidate = (
-        statement.order_by(model.available_at, model.created_at, model.id)
-        .limit(1)
+        _candidate_statement(queue)
         .with_for_update(skip_locked=True)
         .cte("claim_candidate")
         .prefix_with("MATERIALIZED")
@@ -129,6 +138,16 @@ def _claim_statement(queue: QueueName) -> Update:
         )
         .returning(model.id, model.state)
         .execution_options(synchronize_session=False)
+    )
+
+
+@lru_cache(maxsize=1)
+def _available_statement() -> Select[bool, bool, bool, bool]:
+    return select(
+        _candidate_statement("rule").exists().label("rule"),
+        _candidate_statement("dispatch").exists().label("dispatch"),
+        _candidate_statement("sensor_heartbeat").exists().label("sensor_heartbeat"),
+        _candidate_statement("sensor_timer").exists().label("sensor_timer"),
     )
 
 
@@ -451,7 +470,9 @@ def consequence(
 
 
 @lru_cache(maxsize=1)
-def _scope_hint_statement() -> Select[str, int, str, str, str, str, str, bool, bool]:
+def _scope_hint_statement() -> Select[
+    str, int, str, str, str, str, str, bool, bool, int | None, int | None, int | None
+]:
     tenant = bindparam("hint_tenant_id", type_=Uuid())
     peer = (
         select(BaselinePeer.id)
@@ -476,6 +497,14 @@ def _scope_hint_statement() -> Select[str, int, str, str, str, str, str, bool, b
         )
         .exists()
     )
+    volume_limit = (
+        select(BaselineRevision.connection_byte_limit)
+        .where(
+            BaselineRevision.tenant_id == tenant,
+            BaselineRevision.id == NetworkEvent.baseline_revision_id,
+        )
+        .scalar_subquery()
+    )
     return (
         select(
             RuleTask.rule_id,
@@ -487,6 +516,9 @@ def _scope_hint_statement() -> Select[str, int, str, str, str, str, str, bool, b
             NetworkEvent.baseline_reason,
             peer.label("approved_peer"),
             service.label("approved_service"),
+            NetworkEvent.origin_bytes,
+            NetworkEvent.response_bytes,
+            case((RuleTask.rule_id == "NET-004", volume_limit)).label("volume_limit"),
         )
         .join(
             NetworkEvent,
@@ -517,7 +549,7 @@ def _exclusive_scope(session: Session, lease: Lease) -> bool:
         hint is None
         or hint.rule_version != 1
         or hint.kind != "event"
-        or hint.rule_id not in {"NET-001", "NET-002"}
+        or hint.rule_id not in KEY_ONLY_RULES
     ):
         return True
     if (
@@ -527,6 +559,16 @@ def _exclusive_scope(session: Session, lease: Lease) -> bool:
         or hint.baseline_reason != "active"
     ):
         return False
+    if hint.rule_id == "NET-004":
+        limit: int | None = hint.volume_limit
+        origin: int | None = hint.origin_bytes
+        response: int | None = hint.response_bytes
+        if limit is None:
+            return True
+        if origin is None or response is None:
+            return False
+        # Python integers preserve the exact sum even above the SQL bigint range.
+        return origin + response > limit
     return not (hint.approved_peer if hint.rule_id == "NET-001" else hint.approved_service)
 
 
@@ -539,7 +581,7 @@ def evaluate_task(
     exclusive: bool = True,
 ) -> None:
     if not exclusive and (
-        task.rule_version != 1 or task.kind != "event" or task.rule_id not in {"NET-001", "NET-002"}
+        task.rule_version != 1 or task.kind != "event" or task.rule_id not in KEY_ONLY_RULES
     ):
         raise ValueError("evaluation_requires_exclusive_scope")
     spec = definition(session, task.rule_id, task.rule_version)
@@ -553,16 +595,7 @@ def evaluate_task(
         if task.kind == "finalize_source":
             windows.finalize_source(session, scope, task, now)
         else:
-            event = session.scalar(
-                select(NetworkEvent).where(
-                    NetworkEvent.tenant_id == scope.tenant_id,
-                    NetworkEvent.id == task.event_id,
-                    NetworkEvent.source_session_id == task.source_session_id,
-                )
-            )
-            if event is None:
-                raise ValueError("event_unavailable")
-            windows.event_task(session, scope, task, event, now, consequence)
+            windows.event_task(session, scope, task, now, consequence)
         return
     previous = session.scalar(
         select(RuleEvaluation).where(
@@ -710,7 +743,13 @@ def run_one(
     lease = None
     # Commit the rotated scan's lease before the separate fenced consequence transaction.
     with transaction(engine) as session:
+        available = session.execute(
+            _available_statement(),
+            {"claim_tenant_id": scope.tenant_id, "claim_now": clock()},
+        ).one()
         for queue in queues[queue_offset:] + queues[:queue_offset]:
+            if not available._mapping[queue]:
+                continue
             lease = _claim(session, scope, queue, clock())
             if lease is not None:
                 break

@@ -106,3 +106,37 @@ def test_follow_infrastructure_retry_preserves_cursor_uses_bounded_backoff_and_r
     assert output.out.count("error: worker_unavailable") == 1
     assert "worker_reconnected" in output.out
     assert "arbitrary-private-value" not in output.out + output.err
+
+
+def test_follow_yields_after_progress_across_pages_but_waits_when_work_is_only_leased(
+    monkeypatch,
+):
+    visits, sleeps = [], []
+    cursor = UUID(int=7)
+
+    def batch(engine, clock, **options):
+        visits.append((options["after"], options["queue_offset"]))
+        first = options["after"] is None
+        progress = len(visits) == 1
+        return cli.BatchResult(
+            "work_outstanding", 3 if progress else 0, 1, cursor if first else None, 0, 1, 0, 0
+        )
+
+    def sleep(seconds):
+        sleeps.append(seconds)
+        if len(sleeps) == 2:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(cli, "run_batch", batch)
+    with pytest.raises(KeyboardInterrupt):
+        cli.follow(
+            None,
+            lambda: datetime.now(UTC),
+            max_jobs=10,
+            max_tenants=1,
+            after=None,
+            poll_seconds=7,
+            sleep=sleep,
+        )
+    assert visits == [(None, 0), (cursor, 0), (None, 1), (cursor, 1)]
+    assert sleeps == [0, 7]

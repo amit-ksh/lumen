@@ -19,7 +19,7 @@ from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, Mapping
 from mediguard_api.inventory.service import create_device, create_mapping, publish_mapping
 from mediguard_api.sensors.models import SensorCredential
 from mediguard_api.sources.models import SourceSession
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, event, func, select, update
 from sqlalchemy.exc import DataError, IntegrityError
 
 from tests.conftest import migration_config
@@ -118,8 +118,26 @@ def test_original_event_time_selects_configuration_and_preserves_inactive_reason
     env = sensor_env
     source = register(env).json()["source"]
     devices, mappings = configuration(env, source, baseline=reason)
-    first = send(env, body(source))
+    baseline_context_reads = []
+
+    def observe_context_read(connection, cursor, statement, parameters, context, executemany):
+        if any(
+            table in statement.lower()
+            for table in (
+                "from baselines",
+                "from baseline_revisions",
+                "from devices",
+            )
+        ):
+            baseline_context_reads.append(1)
+
+    event.listen(env.auth.engine, "before_cursor_execute", observe_context_read)
+    try:
+        first = send(env, body(source))
+    finally:
+        event.remove(env.auth.engine, "before_cursor_execute", observe_context_read)
     assert first.status_code == 200, first.text
+    assert len(baseline_context_reads) == 1
     with transaction(env.auth.engine) as session:
         item = session.scalar(
             select(NetworkEvent).where(NetworkEvent.tenant_id == env.auth.scope.tenant_id)
@@ -146,8 +164,19 @@ def test_original_event_time_selects_configuration_and_preserves_inactive_reason
 def test_ambiguous_candidates_are_durable_without_guessed_identity(sensor_env):
     env = sensor_env
     source = register(env).json()["source"]
-    devices, mappings = configuration(env, source, count=2)
-    assert send(env, body(source)).status_code == 200
+    _, mappings = configuration(env, source, count=2)
+    mapping_reads = []
+
+    def observe_mapping_read(connection, cursor, statement, parameters, context, executemany):
+        if "from mapping_revisions" in statement.lower():
+            mapping_reads.append(1)
+
+    event.listen(env.auth.engine, "before_cursor_execute", observe_mapping_read)
+    try:
+        assert send(env, body(source)).status_code == 200
+    finally:
+        event.remove(env.auth.engine, "before_cursor_execute", observe_mapping_read)
+    assert len(mapping_reads) == 1
     with transaction(env.auth.engine) as session:
         item = session.scalar(select(NetworkEvent))
         assert item.identity_status == "ambiguous" and item.device_id is None
@@ -156,15 +185,25 @@ def test_ambiguous_candidates_are_durable_without_guessed_identity(sensor_env):
             item.baseline_reason == "identity_unresolved" and item.identity_confidence == "unknown"
         )
         assert item.candidate_count_lower_bound == 2 and not item.candidates_truncated
-        candidates = set(
-            session.scalars(
-                select(EventIdentityCandidate.mapping_revision_id).where(
+        candidates = dict(
+            session.execute(
+                select(
+                    EventIdentityCandidate.mapping_revision_id, EventIdentityCandidate.mapping_id
+                ).where(
                     EventIdentityCandidate.tenant_id == env.auth.scope.tenant_id,
                     EventIdentityCandidate.event_id == item.id,
                 )
-            )
+            ).all()
         )
-        assert candidates == set(mappings)
+        expected = dict(
+            session.execute(
+                select(MappingRevision.id, MappingRevision.mapping_id).where(
+                    MappingRevision.tenant_id == env.auth.scope.tenant_id,
+                    MappingRevision.id.in_(mappings),
+                )
+            ).all()
+        )
+        assert set(candidates) == set(mappings) and candidates == expected
 
 
 def test_retry_never_resnapshots_after_configuration_becomes_available(sensor_env):

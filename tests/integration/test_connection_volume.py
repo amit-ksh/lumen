@@ -3,10 +3,12 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from pathlib import Path
+from threading import Barrier
 from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
+from mediguard_api.audit.service import verify_chain
 from mediguard_api.baselines.models import Baseline
 from mediguard_api.baselines.schemas import BaselinePublish
 from mediguard_api.baselines.service import publish_baseline
@@ -14,6 +16,7 @@ from mediguard_api.db import transaction
 from mediguard_api.detection import worker
 from mediguard_api.detection.models import AlertMatch, RuleDefinition, RuleEvaluation, RuleTask
 from mediguard_api.detection.rules import SPECS, spec_digest
+from mediguard_api.ingestion import service as ingest_service
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.retention import recovery
 from mediguard_api.retention.eligibility import source_eligibility
@@ -317,11 +320,21 @@ def test_concurrent_workers_and_expired_lease_create_one_volume_consequence(sens
         assert session.scalar(select(func.count()).select_from(RuleEvaluation)) == 2
 
 
-def test_later_volume_match_preserves_human_resolution_and_pins_source(sensor_env):
+def test_later_volume_match_preserves_human_resolution_and_pins_source(sensor_env, monkeypatch):
     env = sensor_env
     source, _, payload = prepare(env)
     first = {**payload, "records": [payload["records"][3]]}
-    assert send(env, first).status_code == 200
+    digests = []
+    digest = ingest_service.record_digest
+
+    def count_digest(record):
+        digests.append(1)
+        return digest(record)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(ingest_service, "record_digest", count_digest)
+        assert send(env, first).status_code == 200
+    assert len(digests) == 2, "Compute only the request and its corresponding reviewed digest"
     drain(env)
     case = fetch(env.auth.client, INCIDENTS, kind="network")["items"][0]
     headers = mutation_headers(signin(env.auth))
@@ -398,3 +411,141 @@ def test_retired_volume_recovery_binds_original_counters_even_when_still_positiv
                     match="investigation_retirement_" + failure,
                 ):
                     compare(*args)
+
+
+@pytest.mark.parametrize("index", [0, 2, 4], ids=["zero", "equality", "missing"])
+def test_nonmatching_volume_evaluations_can_hold_the_head_concurrently(
+    sensor_env, monkeypatch, index
+):
+    env = sensor_env
+    _, _, payload = prepare(env)
+    payload["records"] = [payload["records"][index], payload["records"][1]]
+    assert send(env, payload).status_code == 200
+    for _ in range(2):
+        assert (
+            worker.run_one(env.auth.engine, env.auth.scope, env.auth.clock, queue_offset=1)
+            == "dispatched"
+        )
+
+    with transaction(env.auth.engine) as session:
+        volume_ids = set(
+            session.scalars(
+                select(RuleTask.id).where(
+                    RuleTask.tenant_id == env.auth.scope.tenant_id,
+                    RuleTask.rule_id == "NET-004",
+                )
+            )
+        )
+    assert len(volume_ids) == 2
+    leases, remaining = [], []
+    for _ in range(8):
+        lease = worker.claim(env.auth.engine, env.auth.scope, "rule", env.auth.clock())
+        assert isinstance(lease, worker.Lease)
+        (leases if lease.id in volume_ids else remaining).append(lease)
+    assert {lease.id for lease in leases} == volume_ids
+
+    entered = Barrier(2)
+    evaluate = worker.evaluate_task
+
+    def concurrently(session, scope, task, now, **options):
+        if task.rule_id == "NET-004":
+            entered.wait(timeout=2)
+        return evaluate(session, scope, task, now, **options)
+
+    monkeypatch.setattr(worker, "evaluate_task", concurrently)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        pending = [
+            pool.submit(worker.complete, env.auth.engine, lease, env.auth.clock) for lease in leases
+        ]
+        assert all(result.result(timeout=5) for result in pending)
+    for lease in remaining:
+        assert worker.complete(env.auth.engine, lease, env.auth.clock)
+
+    with transaction(env.auth.engine) as session:
+        results = session.scalars(
+            select(RuleEvaluation).where(
+                RuleEvaluation.tenant_id == env.auth.scope.tenant_id,
+                RuleEvaluation.rule_id == "NET-004",
+            )
+        ).all()
+        assert {result.task_id for result in results} == volume_ids
+        assert sorted(result.reason for result in results) == (
+            ["connection_counters_unavailable", "within_connection_byte_limit"]
+            if index == 4
+            else ["within_connection_byte_limit"] * 2
+        )
+        assert all(result.outcome != "matched" for result in results)
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(AlertMatch)
+                .where(AlertMatch.tenant_id == env.auth.scope.tenant_id)
+            )
+            == 0
+        )
+        assert verify_chain(session, env.auth.scope).valid
+
+
+def test_volume_positive_rejects_an_incorrect_shared_hint_without_side_effects(
+    sensor_env, monkeypatch
+):
+    env = sensor_env
+    _, _, payload = prepare(env)
+    # Both recorded counters are signed int64 maxima.
+    payload["records"] = [payload["records"][5]]
+    assert send(env, payload).status_code == 200
+    assert worker.run_one(env.auth.engine, env.auth.scope, env.auth.clock) == "dispatched"
+    with transaction(env.auth.engine) as session:
+        volume_id = session.scalar(
+            select(RuleTask.id).where(
+                RuleTask.tenant_id == env.auth.scope.tenant_id,
+                RuleTask.rule_id == "NET-004",
+            )
+        )
+    for _ in range(4):
+        lease = worker.claim(env.auth.engine, env.auth.scope, "rule", env.auth.clock())
+        assert isinstance(lease, worker.Lease)
+        if lease.id == volume_id:
+            break
+    else:
+        pytest.fail("Volume lease not found")
+
+    with transaction(env.auth.engine) as session:
+        before = verify_chain(session, env.auth.scope)
+        assert before.valid
+    with monkeypatch.context() as patch:
+        patch.setattr(worker, "_exclusive_scope", lambda *args: False)
+        with pytest.raises(ValueError, match="^evaluation_requires_exclusive_scope$"):
+            worker.complete(env.auth.engine, lease, env.auth.clock)
+    with transaction(env.auth.engine) as session:
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(RuleEvaluation)
+                .where(
+                    RuleEvaluation.tenant_id == env.auth.scope.tenant_id,
+                )
+            )
+            == 0
+        )
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(AlertMatch)
+                .where(
+                    AlertMatch.tenant_id == env.auth.scope.tenant_id,
+                )
+            )
+            == 0
+        )
+        task = session.scalar(
+            select(RuleTask).where(
+                RuleTask.tenant_id == env.auth.scope.tenant_id, RuleTask.id == lease.id
+            )
+        )
+        assert task.state == "leased" and task.lease_token == lease.token
+        assert verify_chain(session, env.auth.scope) == before
+
+    assert worker.complete(env.auth.engine, lease, env.auth.clock)
+    signin(env.auth)
+    assert volume_alert(env)["rule_id"] == "NET-004"

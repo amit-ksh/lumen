@@ -30,6 +30,7 @@ REVIEWED_MANIFESTS = (
     "metadata-v1/bucket-boundary.manifest.json",
     "metadata-v1/peer-edges.manifest.json",
     "metadata-v1/capacity-1000.manifest.json",
+    "metadata-v1/capacity-volume-1000.manifest.json",
     "metadata-v1/baseline-change.manifest.json",
     "metadata-v1/volume.manifest.json",
 )

@@ -221,14 +221,37 @@ def effective_baseline(
 ) -> BaselineContext:
     if at.tzinfo is None or at.utcoffset() is None:
         raise ValueError("Evaluation time must be timezone-aware")
-    parent = session.scalar(
-        select(Baseline).where(
+    eligible_revision = (
+        select(BaselineRevision.id)
+        .where(
+            BaselineRevision.tenant_id == Baseline.tenant_id,
+            BaselineRevision.baseline_id == Baseline.id,
+            BaselineRevision.effective_from <= at,
+        )
+        .order_by(BaselineRevision.version.desc())
+        .limit(1)
+        .correlate(Baseline)
+        .scalar_subquery()
+    )
+    context = session.execute(
+        select(Baseline, BaselineRevision, Device.id, Device.archived_at)
+        .select_from(Baseline)
+        .outerjoin(
+            BaselineRevision,
+            (BaselineRevision.tenant_id == Baseline.tenant_id)
+            & (BaselineRevision.id == eligible_revision),
+        )
+        .outerjoin(
+            Device,
+            (Device.tenant_id == Baseline.tenant_id) & (Device.id == Baseline.device_id),
+        )
+        .where(
             Baseline.tenant_id == scope.tenant_id,
             Baseline.device_id == device_id,
             Baseline.capture_segment_id == capture_segment_id,
         )
-    )
-    if parent is None:
+    ).one_or_none()
+    if context is None:
         return BaselineContext(
             baseline_id=None,
             published_version=0,
@@ -236,26 +259,14 @@ def effective_baseline(
             reason="missing",
             selected=None,
         )
-    revision = session.scalar(
-        select(BaselineRevision)
-        .where(
-            BaselineRevision.tenant_id == scope.tenant_id,
-            BaselineRevision.baseline_id == parent.id,
-            BaselineRevision.effective_from <= at,
-        )
-        .order_by(BaselineRevision.version.desc())
-        .limit(1)
-    )
+    parent, revision, resolved_device_id, archived_at = context
     reason: Literal[
         "active", "missing", "not_yet_effective", "retired", "expired", "inventory_archived"
     ] = "not_yet_effective"
     if revision is not None:
-        device = session.scalar(
-            select(Device).where(Device.tenant_id == scope.tenant_id, Device.id == device_id)
-        )
         reason = (
             "inventory_archived"
-            if device is None or (device.archived_at is not None and at >= device.archived_at)
+            if resolved_device_id is None or (archived_at is not None and at >= archived_at)
             else "retired"
             if revision.state is BaselineState.RETIRED
             else "expired"

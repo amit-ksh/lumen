@@ -30,16 +30,23 @@ def legacy_input(env, monkeypatch):
     )
     with monkeypatch.context() as patch:
         patch.setattr("mediguard_api.baselines.service.BaselineRevision", OriginalRevision)
-        patch.setattr("mediguard_api.ingestion.service.admit", lambda session, item: None)
+        patch.setattr("mediguard_api.ingestion.service.admit", lambda session, item, clock: None)
         # The historical producer predates retention and cannot query its tables.
         patch.setattr("mediguard_api.sources.service.require_active_source", lambda *args: None)
         patch.setattr(worker, "source_is_active", lambda *_: true())
         patch.setattr(worker, "volume_configured", lambda: false())
-        worker._claim_statement.cache_clear()
+        cached_statements = (
+            worker._available_statement,
+            worker._claim_statement,
+            worker._candidate_statement,
+        )
+        for statement in cached_statements:
+            statement.cache_clear()
         try:
             yield
         finally:
-            worker._claim_statement.cache_clear()
+            for statement in cached_statements:
+                statement.cache_clear()
             original.dispose()
     with env.auth.engine.begin() as connection:
         command.upgrade(migration_config(connection), "head")

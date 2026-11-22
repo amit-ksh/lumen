@@ -1,6 +1,14 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint173 - Approved demo services restored
+## Current checkpoint174 - Repeated connection-volume capacity
+
+[Checkpoint174](174-connection-volume-capacity.md) verifies four synthetic repetitions on the exact guarded Linux image with the original throughput and latency gates. All 25 cases pass in 241.69 seconds. Legacy throughput is 25.146 and 24.269 records/s and configured volume reaches 21.169 and 20.622 records/s. The highest conservative latency is 4.546 seconds. All cases preserve exact rule memberships, replay, source finalization and audit. Earlier measured misses, discarded optimization and diagnostic profiles remain in the checkpoint.
+
+The final wider PostgreSQL run passes all 183 cases in 1,377.76 seconds, including real TCP and all CLI crash and rotation paths. Read and insert regressions preserve scoped historical policy, event and receipt bindings while reducing repeated SQL. Ruff lint and formatting pass for 347 files and strict types pass for 177 sources. OpenAPI and 96 browser operations are current. Four distributions match 11 changed source or fixture entries per format and have zero private paths. The tested image matches 24 changed executable or fixture paths byte for byte.
+
+Next under MG-098 is protected schema 0032 cutover from the approved schema 0030 developer demo. The exact candidate requires cutover authorization. Continue independent MG-099 broader resilience, MG-081 passive identity and MG-066/067/103 lifecycle and recovery work. Production release gates remain open.
+
+## Prior checkpoint173 - Approved demo services restored
 
 [Checkpoint173](173-approved-demo-service-recovery.md) restarts the stopped API, dashboard and worker from the clean, already-approved shared revision 73d00b4 on schema 0030. All thirteen readiness checks and the supported worker pass. The existing eighteen desktop/mobile case views, role boundaries, administrator review, accessibility and direct/portable audit checks pass, with zero business mutations. Initial late browser failures exposed HTTP 429; a normal 61-second pause between profiles preserves every assertion and yields zero limited reads. No budget or production code changed. The protected schema 0032 promotion candidate is f2d22f8, with the concrete backup/rollback/restart procedure in the checkpoint. Continue MG-098/099 volume capacity and the retained MG-066/067/103 work independently; no shared volume promotion is claimed.
 

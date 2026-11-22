@@ -115,9 +115,13 @@ def advance_version(row: RetentionRun) -> None:
 
 
 def _set_timeouts(session: Session) -> None:
-    session.execute(text("SET LOCAL statement_timeout = '3s'"))
-    session.execute(text("SET LOCAL lock_timeout = '1s'"))
-    session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+    session.execute(
+        text(
+            "SELECT pg_catalog.set_config('statement_timeout', '3s', true), "
+            "pg_catalog.set_config('lock_timeout', '1s', true), "
+            "pg_catalog.set_config('transaction_timeout', '10s', true)"
+        )
+    ).one()
 
 
 def _lock(session: Session, scope: TenantScope) -> None:

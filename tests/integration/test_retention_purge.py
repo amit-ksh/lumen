@@ -17,6 +17,7 @@ from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
 from mediguard_api.retention.schemas import RetentionRetry
 from pydantic import ValidationError
 from sqlalchemy import insert, select, text
+from sqlalchemy.orm import Session
 
 from tests.integration.auth_support import signin
 from tests.integration.test_retention_approval import approve, authorized, policy, records, request
@@ -338,3 +339,22 @@ def test_cleanup_preserves_positive_evidence_even_with_inconsistent_fence(sensor
     }
     row = state(env, values["id"])
     assert row.phase == 0 and row.anchors_removed == 0
+
+
+@pytest.mark.parametrize("commit", [False, True])
+def test_cleanup_deadlines_reset_on_commit_and_rollback(pg_engine, commit):
+    settings = text(
+        "SELECT current_setting('statement_timeout'), current_setting('lock_timeout'), "
+        "current_setting('transaction_timeout')"
+    )
+    with pg_engine.connect() as connection:
+        original = tuple(connection.execute(settings).one())
+        connection.rollback()
+        with Session(bind=connection) as session:
+            purge._set_timeouts(session)
+            assert tuple(session.execute(settings).one()) == ("3s", "1s", "10s")
+            if commit:
+                session.commit()
+            else:
+                session.rollback()
+        assert tuple(connection.execute(settings).one()) == original

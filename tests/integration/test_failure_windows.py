@@ -1,4 +1,5 @@
 import json
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -129,8 +130,51 @@ def test_real_fixture_produces_exact_window_evidence_and_final_watermark(sensor_
     env = sensor_env
     source = prepare(env)
     rows = records("failures")
-    ack = accept(env, source, rows)
+    clock_locks = []
+    inserts = Counter()
+    batch_tables = {
+        "network_events",
+        "window_admissions",
+        "event_identity_candidates",
+        "evaluation_jobs",
+        "ingest_results",
+    }
+
+    def observe_admission(connection, cursor, statement, parameters, context, executemany):
+        sql = statement.lower()
+        if "from source_window_clocks" in sql and "for update" in sql:
+            clock_locks.append(1)
+        for table in batch_tables:
+            if sql.startswith(f"insert into {table} "):
+                inserts[table] += 1
+
+    sql_event.listen(env.auth.engine, "before_cursor_execute", observe_admission)
+    try:
+        ack = accept(env, source, rows)
+    finally:
+        sql_event.remove(env.auth.engine, "before_cursor_execute", observe_admission)
     assert ack["accepted_count"] == 6
+    assert len(clock_locks) == 1
+    assert inserts == {table: 1 for table in batch_tables}
+    with transaction(env.auth.engine) as session:
+        admissions = list(
+            session.execute(
+                select(NetworkEvent.observed_at, WindowAdmission.watermark_before)
+                .join(WindowAdmission, WindowAdmission.event_id == NetworkEvent.id)
+                .where(
+                    NetworkEvent.tenant_id == env.auth.scope.tenant_id,
+                    WindowAdmission.tenant_id == env.auth.scope.tenant_id,
+                    NetworkEvent.source_session_id == UUID(source["id"]),
+                    WindowAdmission.source_session_id == UUID(source["id"]),
+                )
+                .order_by(NetworkEvent.observed_at)
+            )
+        )
+        assert len(admissions) == 6
+        assert [prior for _, prior in admissions] == [
+            None,
+            *(observed - timedelta(seconds=30) for observed, _ in admissions[:-1]),
+        ]
     assert complete(env, source).status_code == 200
     drain(env)
     with transaction(env.auth.engine) as session:
@@ -417,10 +461,10 @@ def dispatch_all(env):
         worker.complete(env.auth.engine, lease, env.auth.clock)
 
 
-def positive_lease(env):
+def temporal_lease(env, record_key="failures-006"):
     with transaction(env.auth.engine) as session:
         event_id = session.scalar(
-            select(NetworkEvent.id).where(NetworkEvent.stable_record_key == "failures-006")
+            select(NetworkEvent.id).where(NetworkEvent.stable_record_key == record_key)
         )
         session.execute(
             update(RuleTask)
@@ -432,13 +476,52 @@ def positive_lease(env):
     return lease
 
 
+def test_successful_connection_reads_original_window_context_once(sensor_env):
+    env = sensor_env
+    source = prepare(env, "capacity-1000")
+    rows = records("capacity-1000")[:1]
+    accepted = accept(env, source, rows)
+    dispatch_all(env)
+    lease = temporal_lease(env, rows[0]["stable_record_key"])
+    context_reads = []
+
+    def observe_context_read(connection, cursor, statement, parameters, context, executemany):
+        sql = statement.lower()
+        if sql.lstrip().startswith("select") and any(
+            f"from {table}" in sql
+            for table in ("network_events", "window_admissions", "rule_evaluations")
+        ):
+            context_reads.append(1)
+
+    sql_event.listen(env.auth.engine, "before_cursor_execute", observe_context_read)
+    try:
+        assert worker.complete(env.auth.engine, lease, env.auth.clock)
+    finally:
+        sql_event.remove(env.auth.engine, "before_cursor_execute", observe_context_read)
+    assert len(context_reads) == 1
+    with transaction(env.auth.engine) as session:
+        result = session.scalar(
+            select(RuleEvaluation).where(
+                RuleEvaluation.tenant_id == env.auth.scope.tenant_id,
+                RuleEvaluation.task_id == lease.id,
+            )
+        )
+        assert (result.rule_id, result.outcome, result.reason) == (
+            "NET-003",
+            "not_applicable",
+            "not_failure",
+        )
+        assert str(result.event_id) == accepted["results"][0]["event_id"]
+        assert not anchor_counts(session)
+
+
 @pytest.mark.parametrize("fault", ["audit", "commit", "expiry"])
 def test_window_snapshot_consequences_and_completion_are_atomic(sensor_env, monkeypatch, fault):
     env = sensor_env
     source = prepare(env)
     accept(env, source, records("failures"))
     dispatch_all(env)
-    lease = positive_lease(env)
+    lease = temporal_lease(env)
 
     def fail(*args, **kwargs):
         raise SQLAlchemyError("synthetic window failure")
@@ -554,7 +637,7 @@ def test_two_workers_serialize_positive_windows_and_group_once(sensor_env):
     source = prepare(env)
     accept(env, source, records("failures"))
     dispatch_all(env)
-    first = positive_lease(env)
+    first = temporal_lease(env)
     with transaction(env.auth.engine) as session:
         event_id = session.scalar(
             select(NetworkEvent.id).where(NetworkEvent.stable_record_key == "failures-005")

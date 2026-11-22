@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.baselines.service import effective_baseline
 from mediguard_api.detection.clock import admit
+from mediguard_api.detection.temporal_models import SourceWindowClock
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import (
     EvaluationJob,
@@ -29,7 +30,6 @@ from mediguard_api.ingestion.models import (
     NetworkEvent,
 )
 from mediguard_api.ingestion.schemas import BatchReceipt, IngestRequest, IngestRow, RowOutcome
-from mediguard_api.inventory.models import MappingRevision
 from mediguard_api.inventory.resolver import resolve_static_identity
 from mediguard_api.sensors.service import SensorIdentity
 from mediguard_api.sources.models import SourceCompletion, SourceSession
@@ -87,7 +87,7 @@ def receipt(session: Session, batch: IngestBatch) -> BatchReceipt:
     )
 
 
-def reviewed_hashes(source: SourceSession) -> dict[str, str]:
+def reviewed_hashes(source: SourceSession, keys: set[str]) -> dict[str, str]:
     try:
         approved, records = reviewed_input(source.fixture_id)
     except (ValueError, OSError):
@@ -97,7 +97,7 @@ def reviewed_hashes(source: SourceSession) -> dict[str, str]:
         and hmac.compare_digest(source.content_sha256, approved.content_sha256)
     ):
         raise ApiError(503, "source_input_unavailable", "Reviewed input is unavailable")
-    return {key: record_digest(record) for key, record in records}
+    return {key: record_digest(record) for key, record in records if key in keys}
 
 
 def create_event(
@@ -106,7 +106,7 @@ def create_event(
     source: SourceSession,
     parsed: ParsedRow,
     now: datetime,
-) -> NetworkEvent:
+) -> tuple[NetworkEvent, list[EventIdentityCandidate | EvaluationJob]]:
     assert parsed.record is not None
     record = parsed.record
     normalized = normalize_connection(
@@ -130,16 +130,7 @@ def create_event(
         record.origin_ip,
         record.observed_at,
     )
-    candidate_parents = dict(
-        session.execute(
-            select(MappingRevision.id, MappingRevision.mapping_id)
-            .where(
-                MappingRevision.tenant_id == source.tenant_id,
-                MappingRevision.id.in_(resolution.candidate_revision_ids),
-            )
-            .limit(100)
-        ).all()
-    )
+    candidate_parents = dict(resolution.candidate_parents)
     baseline_id = revision_id = None
     reason = "identity_unresolved"
     if resolution.device_id is not None:
@@ -192,20 +183,17 @@ def create_event(
         baseline_revision_id=revision_id,
         baseline_reason=reason,
     )
-    session.add(item)
-    session.flush()
-    admit(session, item)
-    for candidate, parent in candidate_parents.items():
-        session.add(
-            EventIdentityCandidate(
-                tenant_id=source.tenant_id,
-                event_id=item.id,
-                capture_segment_id=source.capture_segment_id,
-                mapping_revision_id=candidate,
-                mapping_id=parent,
-            )
+    dependents: list[EventIdentityCandidate | EvaluationJob] = [
+        EventIdentityCandidate(
+            tenant_id=source.tenant_id,
+            event_id=item.id,
+            capture_segment_id=source.capture_segment_id,
+            mapping_revision_id=candidate,
+            mapping_id=parent,
         )
-    session.add(
+        for candidate, parent in candidate_parents.items()
+    ]
+    dependents.append(
         EvaluationJob(
             tenant_id=source.tenant_id,
             event_id=item.id,
@@ -216,7 +204,7 @@ def create_event(
             available_at=now,
         )
     )
-    return item
+    return item, dependents
 
 
 def accept_batch(
@@ -272,33 +260,50 @@ def accept_batch(
         )
         is not None
     )
-    for index, row in enumerate(rows):
-        outcome, code, event_id = "rejected", row.error, None
-        if row.record is not None:
-            existing = session.scalar(
-                select(NetworkEvent).where(
+    keys = {candidate.key for candidate in rows if candidate.record is not None}
+    stored = (
+        {
+            key: (event_id, record_hash)
+            for key, event_id, record_hash in session.execute(
+                select(
+                    NetworkEvent.stable_record_key, NetworkEvent.id, NetworkEvent.record_hash
+                ).where(
                     NetworkEvent.tenant_id == source.tenant_id,
                     NetworkEvent.sensor_id == source.sensor_id,
                     NetworkEvent.source_session_id == source.id,
-                    NetworkEvent.stable_record_key == row.key,
+                    NetworkEvent.stable_record_key.in_(sorted(keys)),
                 )
             )
+        }
+        if keys
+        else {}
+    )
+    events: list[NetworkEvent] = []
+    dependent_rows: list[EventIdentityCandidate | EvaluationJob | IngestResult] = []
+    for index, row in enumerate(rows):
+        outcome, code, event_id = "rejected", row.error, None
+        if row.record is not None:
+            existing = stored.get(row.key)
             if existing is not None:
-                if hmac.compare_digest(existing.record_hash, row.digest):
-                    outcome, code, event_id = "duplicate", "ok", existing.id
+                identifier, record_hash = existing
+                if hmac.compare_digest(record_hash, row.digest):
+                    outcome, code, event_id = "duplicate", "ok", identifier
                 else:
                     code = "record_conflict"
             elif completed:
                 code = "source_completed"
             else:
                 if expected is None:
-                    expected = reviewed_hashes(source)
+                    expected = reviewed_hashes(source, keys)
                 if expected.get(row.key) != row.digest:
                     code = "unreviewed_record"
                 else:
-                    item = create_event(session, identity, source, row, now)
+                    item, event_dependents = create_event(session, identity, source, row, now)
+                    events.append(item)
+                    dependent_rows.extend(event_dependents)
+                    stored[row.key] = (item.id, item.record_hash)
                     outcome, code, event_id = "accepted", "ok", item.id
-        session.add(
+        dependent_rows.append(
             IngestResult(
                 tenant_id=source.tenant_id,
                 batch_id=batch.id,
@@ -309,6 +314,14 @@ def accept_batch(
                 event_id=event_id,
             )
         )
+    if events:
+        # The events must exist before their foreign-key dependents are flushed.
+        session.add_all(events)
+        session.flush()
+        clock: SourceWindowClock | None = None
+        for item in events:
+            clock = admit(session, item, clock)
+    session.add_all(dependent_rows)
     append_audit(
         session,
         identity.scope,

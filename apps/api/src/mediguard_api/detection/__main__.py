@@ -6,6 +6,7 @@ from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from time import monotonic
 from typing import Never
 from uuid import UUID
 
@@ -21,9 +22,9 @@ from mediguard_api.detection.worker import run_one
 from mediguard_api.ingestion.models import EvaluationJob
 from mediguard_api.retention.models import RetentionRun
 from mediguard_api.retention.purge import run_one as run_retention
-from mediguard_api.sensors.models import Sensor  # noqa: F401 — register referenced FK tables
+from mediguard_api.sensors.models import Sensor  # noqa: F401 - register referenced FK tables
 from mediguard_api.settings import Settings
-from mediguard_api.sources.models import SourceCompletion  # noqa: F401 — referenced FK tables
+from mediguard_api.sources.models import SourceCompletion  # noqa: F401 - referenced FK tables
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope
 
@@ -72,6 +73,7 @@ def run_batch(
     actions = 0
     visited: set[UUID] = set()
     offsets = {tenant: queue_offset for tenant in tenants}
+    idle_until: dict[UUID, float] = {}
     next_after = tenants[-1] if truncated else None
     while actions < max_jobs:
         progress = False
@@ -81,6 +83,11 @@ def run_batch(
                 # is smaller than the selected tenant page.
                 next_after = tenants[index - 1]
                 break
+            retry_at = idle_until.get(tenant_id)
+            if retry_at is not None:
+                if monotonic() < retry_at:
+                    continue
+                del idle_until[tenant_id]
             visited.add(tenant_id)
             scope = TenantScope(tenant_id)
             offset = offsets[tenant_id]
@@ -94,7 +101,10 @@ def run_batch(
                 if outcome == "idle":
                     outcome = run_retention(engine, scope, clock)
             offsets[tenant_id] = (offset + 1) % QUEUE_COUNT
-            if outcome != "idle":
+            if outcome == "idle":
+                # Match the default poll interval within one busy batch.
+                idle_until[tenant_id] = monotonic() + 1
+            else:
                 actions += 1
                 progress = True
         if not progress:
@@ -262,7 +272,8 @@ def follow(
             # Rotate once per complete traversal, not per page. Otherwise the
             # page count and queue count can synchronize and starve a queue.
             offset = (offset + 1) % QUEUE_COUNT
-            sleep(poll_seconds)
+            # Yield after progress so shutdown is observed without delaying ready work.
+            sleep(0 if summary.actions else poll_seconds)
 
 
 class SafeParser(argparse.ArgumentParser):

@@ -559,3 +559,48 @@ def test_migration_rejects_inconsistent_first_receipt_before_changing_schema(
     with env.auth.engine.begin() as connection:
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
+
+
+def test_busy_batch_rechecks_idle_tenant_when_its_timer_becomes_due(sensor_env, monkeypatch):
+    from mediguard_api.detection import __main__ as runner
+
+    from tests.integration.test_failure_windows import prepare, records
+    from tests.integration.test_ingestion import body, send
+    from tests.integration.test_source_sessions import another_sensor
+
+    env = sensor_env
+    foreign = env.auth.foreign_scope
+    another_sensor(env, foreign=True)
+    source = prepare(env)
+    assert send(env, body(source, records=records("failures"))).status_code == 200
+
+    scheduler_time = 0.0
+    start = env.auth.clock()
+    foreign_polls = []
+    real_run_one = runner.run_one
+
+    def observe(engine, scope, clock, **options):
+        nonlocal scheduler_time
+        if scope == foreign:
+            foreign_polls.append(scheduler_time)
+        else:
+            scheduler_time += 0.25
+            if foreign_polls and scheduler_time >= foreign_polls[0] + 0.75:
+                env.auth.clock.now = start + timedelta(seconds=181)
+        return real_run_one(engine, scope, clock, **options)
+
+    monkeypatch.setattr(runner, "run_one", observe)
+    monkeypatch.setattr(runner, "monotonic", lambda: scheduler_time)
+    result = runner.run_batch(env.auth.engine, env.auth.clock, max_jobs=16)
+    assert result.actions == 16 and result.failed == 0
+    assert len(foreign_polls) >= 2
+    assert 1 <= foreign_polls[1] - foreign_polls[0] <= 1.25
+    with transaction(env.auth.engine) as session:
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(SensorGapEpisode)
+                .where(SensorGapEpisode.tenant_id == foreign.tenant_id)
+            )
+            == 1
+        )

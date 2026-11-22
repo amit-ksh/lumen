@@ -86,6 +86,12 @@ pass. Proof and failed scratch-launch diagnostics are in state. No production
 SLA, cold-start, native capture or independent assurance follows from this finite
 local profile; those existing gates remain.
 
+## NET-004 lock scope
+
+[Checkpoint174](../174-connection-volume-capacity.md) extends conservative key-only completion to non-matching NET-004 version 1 event work. The scalar hint sees the original tenant-scoped revision and both counters. It uses exact integer arithmetic. Unknown rule versions and kinds keep the writer lock, as do possible positive matches and active evaluations whose approved limit cannot be established.
+
+The current fenced task and canonical evaluator still validate the definition, original policy and result inside completion. A misclassified positive raises before recording an evaluation, match or audit event. The positive path and NET-003 finalization retain writer locking. The explicit reviewed allowlist does not expand automatically with the supported rule catalogue.
+
 ## Risks and scope
 
 Future rules default to writer mode. New audit/aggregation work cannot enter the

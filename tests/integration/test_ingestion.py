@@ -58,15 +58,36 @@ def totals(env):
 def test_durable_indexed_mixed_receipt_and_uid_independent_retry(sensor_env):
     env = sensor_env
     source = register(env).json()["source"]
+    conflict = RAW.replace('"resp_pkts":3', '"resp_pkts":4')
+    assert conflict != RAW
     payload = body(
-        source, records=[row(), row("[]"), row(RAW.replace("SyntheticC001", "FreshUID2"))]
+        source,
+        records=[row(), row("[]"), row(RAW.replace("SyntheticC001", "FreshUID2")), row(conflict)],
     )
-    first = send(env, payload)
+    key_reads = []
+
+    def observe_key_lookup(connection, cursor, statement, parameters, context, executemany):
+        sql = statement.lower()
+        if "from network_events" in sql and "stable_record_key" in sql:
+            key_reads.append(1)
+
+    event.listen(env.auth.engine, "before_cursor_execute", observe_key_lookup)
+    try:
+        first = send(env, payload)
+    finally:
+        event.remove(env.auth.engine, "before_cursor_execute", observe_key_lookup)
     assert first.status_code == 200, first.text
     ack = first.json()
-    assert [item["outcome"] for item in ack["results"]] == ["accepted", "rejected", "duplicate"]
-    assert [item["index"] for item in ack["results"]] == [0, 1, 2]
-    assert (ack["accepted_count"], ack["rejected_count"], ack["duplicate_count"]) == (1, 1, 1)
+    assert [item["outcome"] for item in ack["results"]] == [
+        "accepted",
+        "rejected",
+        "duplicate",
+        "rejected",
+    ]
+    assert [item["index"] for item in ack["results"]] == [0, 1, 2, 3]
+    assert (ack["accepted_count"], ack["rejected_count"], ack["duplicate_count"]) == (1, 2, 1)
+    assert ack["results"][3]["event_id"] is None and ack["results"][3]["code"] == "record_conflict"
+    assert len(key_reads) == 1
     assert ack["results"][0]["event_id"] == ack["results"][2]["event_id"]
     assert ack["results"][1]["event_id"] is None and ack["results"][1]["code"] == "expected_object"
     env.auth.clock.now += timedelta(seconds=30)
@@ -77,7 +98,7 @@ def test_durable_indexed_mixed_receipt_and_uid_independent_retry(sensor_env):
         second["duplicate_count"] == 1
         and second["results"][0]["event_id"] == ack["results"][0]["event_id"]
     )
-    assert totals(env) == (1, 2, 4, 1)
+    assert totals(env) == (1, 2, 5, 1)
     assert first.headers["cache-control"] == "no-store" and "set-cookie" not in first.headers
     with transaction(env.auth.engine) as session:
         item = session.scalar(

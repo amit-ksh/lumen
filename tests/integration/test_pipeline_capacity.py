@@ -27,6 +27,7 @@ from mediguard_api.sources.models import SourceCompletion
 from mediguard_contracts.fixture_catalog import reviewed_input
 from sqlalchemy import create_engine, func, select, text
 
+from tests.integration.test_connection_volume import prepare as prepare_volume
 from tests.integration.test_failure_windows import prepare, records
 from tests.integration.test_ingestion import body, send
 from tests.integration.test_source_completion import complete
@@ -94,12 +95,22 @@ def percentile(values, fraction):
     return sorted(values)[math.ceil(len(values) * fraction) - 1]
 
 
+@pytest.mark.parametrize("volume", [False, True], ids=["legacy", "volume"])
 @pytest.mark.parametrize("repetition", [1, 2])
-def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, repetition):
+def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, repetition, volume):
     env = sensor_env
-    source = prepare(env, "capacity-1000")
-    descriptor, reviewed = reviewed_input("metadata-v1-capacity-1000")
-    rows = records("capacity-1000")
+    name = "capacity-volume-1000" if volume else "capacity-1000"
+    if volume:
+        source, policy, _ = prepare_volume(env, fixture_id="metadata-v1-" + name)
+    else:
+        source, policy = prepare(env, name), None
+    descriptor, reviewed = reviewed_input("metadata-v1-" + name)
+    rows = records(name)
+    prefix = "capacity-volume" if volume else "capacity"
+    rule_positions = [("NET-001", 8), ("NET-002", 9)]
+    if volume:
+        rule_positions += [("NET-004", 5), ("NET-004", 7)]
+    match_count = 400 if volume else 200
     assert len(rows) == len(reviewed) == descriptor.record_count == 1000
     ingest_seconds, upper_bounds = [], []
     event_ids = set()
@@ -144,15 +155,15 @@ def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, 
                         NetworkEvent.tenant_id == env.auth.scope.tenant_id,
                         NetworkEvent.source_session_id == UUID(source["id"]),
                     )
-                    .limit(201)
+                    .limit(match_count + 1)
                 )
             )
-        assert len(found) <= 200
+        assert len(found) <= match_count
         at = monotonic()
         while pending and pending[0][1] <= found:
-            submitted, _ = pending.popleft()
+            submitted, expected = pending.popleft()
             # Actual committed match references are observed, never ACK timestamps.
-            upper_bounds.extend([at - submitted] * 4)
+            upper_bounds.extend([at - submitted] * len(expected))
         assert all(actor.is_alive() for actor in actors)
         assert not pending or at - pending[0][0] < 30, "bounded_match_wait_exhausted"
 
@@ -183,12 +194,12 @@ def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, 
             event_ids.update(UUID(item["event_id"]) for item in ack["results"])
             ingest_seconds.append(admitted - started)
             expected = {
-                (rule, f"capacity-{index + 1:04d}")
+                (rule, f"{prefix}-{index + 1:04d}")
                 for index in range(offset, offset + 20)
-                for rule, position in [("NET-001", 8), ("NET-002", 9)]
+                for rule, position in rule_positions
                 if index % 10 == position
             }
-            assert len(expected) == 4
+            assert len(expected) == (8 if volume else 4)
             pending.append((started, expected))
             observe()
             if offset % 200 == 180:
@@ -231,7 +242,7 @@ def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, 
         ready.join_thread()
         assert not hung, "owned_worker_shutdown_timeout"
         assert all(actor.exitcode == 0 for actor in actors), "owned_worker_failed"
-    assert len(upper_bounds) == 200
+    assert len(upper_bounds) == match_count
     assert len(event_ids) == 1000 and complete(env, source).status_code == 200
     final = run_batch(env.auth.engine, env.auth.clock, max_jobs=200)
     assert (final.status, final.failed, final.supported_outstanding) == ("idle_supported", 0, 0)
@@ -249,10 +260,10 @@ def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, 
     with transaction(env.auth.engine) as session:
         for model, expected in [
             (NetworkEvent, 1000),
-            (RuleEvaluation, 3000),
-            (AlertMatch, 200),
-            (NetworkAlert, 2),
-            (NetworkIncident, 2),
+            (RuleEvaluation, 4000 if volume else 3000),
+            (AlertMatch, match_count),
+            (NetworkAlert, 3 if volume else 2),
+            (NetworkIncident, 3 if volume else 2),
             (SourceCompletion, 1),
         ]:
             assert (
@@ -279,7 +290,7 @@ def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, 
                 .where(NetworkAlert.tenant_id == env.auth.scope.tenant_id)
                 .order_by(NetworkAlert.rule_id)
             )
-        ) == [("NET-001", 100), ("NET-002", 100)]
+        ) == [("NET-001", 100), ("NET-002", 100)] + ([("NET-004", 200)] if volume else [])
         matched = set(
             session.execute(
                 select(RuleEvaluation.rule_id, NetworkEvent.stable_record_key)
@@ -296,12 +307,38 @@ def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, 
             )
         )
         expected_matches = {
-            (rule, f"capacity-{index + 1:04d}")
+            (rule, f"{prefix}-{index + 1:04d}")
             for index in range(1000)
-            for rule, position in [("NET-001", 8), ("NET-002", 9)]
+            for rule, position in rule_positions
             if index % 10 == position
         }
         assert matched == expected_matches
+        if volume:
+            assert policy is not None
+            original = dict(reviewed)
+            assert all(
+                item.baseline_revision_id == policy.id
+                and (item.origin_bytes, item.response_bytes)
+                == (
+                    original[item.stable_record_key].orig_bytes,
+                    original[item.stable_record_key].resp_bytes,
+                )
+                for item in stored
+            )
+            assert dict(
+                session.execute(
+                    select(RuleEvaluation.reason, func.count())
+                    .where(
+                        RuleEvaluation.tenant_id == env.auth.scope.tenant_id,
+                        RuleEvaluation.rule_id == "NET-004",
+                    )
+                    .group_by(RuleEvaluation.reason)
+                ).all()
+            ) == {
+                "connection_byte_limit_exceeded": 200,
+                "within_connection_byte_limit": 700,
+                "connection_counters_unavailable": 100,
+            }
         finalized = session.scalar(
             select(SourceWindowClock).where(
                 SourceWindowClock.tenant_id == env.auth.scope.tenant_id,
@@ -321,6 +358,9 @@ def test_repeated_thousand_record_pipeline_and_conservative_latency(sensor_env, 
         db_version = session.scalar(text("SHOW server_version"))
     report = {
         "run": repetition,
+        "fixture_id": descriptor.fixture_id,
+        "configured_volume": volume,
+        "positive_matches": match_count,
         "mode": "hand_authored_fixture",
         "zeek_version": None,
         "records": 1000,

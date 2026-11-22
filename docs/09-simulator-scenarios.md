@@ -1,4 +1,4 @@
-# 09 — Synthetic Simulator and Demo Scenarios
+# 09 â€” Synthetic Simulator and Demo Scenarios
 
 ## Safety boundary
 
@@ -27,6 +27,10 @@ Simulator creates benign, fictional network behaviour to exercise ingestion/dete
 | SCN-009 Baseline change | Admin approves previously unapproved peer | Future match no longer triggers NET-001; audit change |
 | SCN-010 Invalid input | Malformed/oversized Zeek JSON | Safe rejection/dead-letter; worker continues |
 | SCN-011 Approved connection volume | Both recorded directional counters sum above the original approved limit | NET-004; equality, zero, missing counters and unknown identity preserve their precise non-positive outcomes |
+
+## Connection-volume capacity workload
+
+[Checkpoint174](174-connection-volume-capacity.md) adds a separate 1,000-record reviewed synthetic workload for repeated fourth-rule capacity qualification. At an original 500-byte approval, its 200 NET-004 positives include exact totals above signed 64-bit range; equality, recorded zero and missing counters have explicit non-positive outcomes. It preserves the legacy workload's times and peer/port pattern, and must pass the existing four-worker throughput/latency, replay, finalization and audit gates. See the checkpoint for actual measured status; adding this fixture alone is not a performance pass.
 
 ## Original connection-volume evidence
 

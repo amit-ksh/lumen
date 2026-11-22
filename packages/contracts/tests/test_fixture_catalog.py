@@ -54,6 +54,7 @@ def test_reviewed_catalog_pins_exact_preserved_input_and_clock() -> None:
         "metadata-v1-bucket-boundary",
         "metadata-v1-peer-edges",
         "metadata-v1-capacity-1000",
+        "metadata-v1-capacity-volume-1000",
         "metadata-v1-baseline-change",
         "metadata-v1-volume",
     }
@@ -156,3 +157,37 @@ def test_reviewed_volume_input_preserves_exact_threshold_and_unknown_boundaries(
     assert str(facts["volume-007"].origin_ip) == "192.0.2.99"
     for name in ("volume.jsonl", "volume.manifest.json"):
         assert (FIXTURE / name).read_bytes() == (PACKAGED / name).read_bytes()
+
+
+def test_reviewed_capacity_volume_distribution_preserves_legacy_topology():
+    descriptor, rows = reviewed_input("metadata-v1-capacity-volume-1000")
+    original, legacy = reviewed_input("metadata-v1-capacity-1000")
+    assert descriptor.record_count == len(rows) == 1000
+    assert descriptor.synthetic_start_at == original.synthetic_start_at
+    assert descriptor.synthetic_end_at == original.synthetic_end_at
+    assert [key for key, _ in rows] == [f"capacity-volume-{index:04d}" for index in range(1, 1001)]
+    known = [
+        row.orig_bytes + row.resp_bytes
+        for _, row in rows
+        if row.orig_bytes is not None and row.resp_bytes is not None
+    ]
+    assert len(known) == 900
+    assert known.count(0) == 600
+    assert known.count(500) == known.count(501) == known.count(2**64 - 2) == 100
+    assert sum(row.orig_bytes is None for _, row in rows) == 100
+    for (_, row), (_, previous) in zip(rows, legacy, strict=True):
+        assert (
+            row.origin_ip,
+            row.responder_ip,
+            row.responder_port,
+            row.proto,
+            row.conn_state,
+            row.observed_at,
+        ) == (
+            previous.origin_ip,
+            previous.responder_ip,
+            previous.responder_port,
+            previous.proto,
+            previous.conn_state,
+            previous.observed_at,
+        )

@@ -1,6 +1,6 @@
 # Reviewed synthetic metadata scenarios
 
-These thirteen inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
+These fourteen inputs are hand-authored Zeek-shaped L3/L4 metadata, not captures,
 native Zeek output, medical-device behavior or clinical simulation. They contain
 no packet payload or patient/customer data. The original `normal.jsonl` and its
 manifest are preserved byte-for-byte. Packaged copies have identical bytes and
@@ -26,6 +26,7 @@ new UUID. Table results assume file-order admission and that explicit profile.
 | bucket-boundary | 7 | NET-003: 2 / 3; rolling count spans two grouping buckets |
 | peer-edges | 5 | NET-001: 2 / 2; NET-002: 3 / 4; no NET-003; four actual endpoint groups |
 | capacity-1000 | 1000 | NET-001: 1 / 100; NET-002: 1 / 100; no NET-003; 800 normal observations |
+| capacity-volume-1000 | 1000 | With a separately approved 500-byte limit: NET-001: 1 / 100; NET-002: 1 / 100; NET-004: 1 / 200; no NET-003 |
 | baseline-change | 2 | First NET-001:1 /1, second no match after explicit approval at12:00:00.500000Z |
 
 The peer-edges read-boundary case uses IPv4/IPv6 documentation responders,
@@ -83,3 +84,5 @@ approved 500-byte connection limit. Expected NET-004 matches are `volume-004`
 Zero, 499 and 500 remain below the trigger. An absent origin counter and an
 unmapped origin remain non-applicable. The rule's worker and evidence
 implementation are tracked under MG-098 and ADR-0046.
+
+The separate capacity-volume-1000 workload preserves the original capacity source times and endpoint pattern. At the original approved limit of 500, it has 100 equal totals, 100 totals of 501, 100 exact totals of 18446744073709551614, 100 absent origin counters and 600 recorded zero totals. Thus 700 volume outcomes are below/equal, 100 have unavailable counters and 200 match. Each input counter remains within signed 64-bit range. The original workload and every other fixture remain unchanged. The repeated guarded Linux test measures this configured fourth-rule profile separately from the legacy three-rule profile.

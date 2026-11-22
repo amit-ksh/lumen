@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint174](174-connection-volume-capacity.md) adds measured mitigation evidence for R-006/007/015/016. Four qualified synthetic repetitions preserve original scoped policies, evidence, ordered admissions, replay and tenant audit under the existing performance bounds. Broader resource, capture, rollout and release risks stay open.
+
 [Checkpoint172](172-volume-upgrade-rehearsal.md) addresses R-007/014/027/028 with exact historical-data upgrade/rollback, an atomic refusal to erase disabled-but-approved limit history, a second encrypted restore and scoped role/worker checks. Deparsed CHECK differences are reparsed and compared by PostgreSQL. Shared promotion and managed recovery remain open.
 
 [Checkpoint171](171-encrypted-volume-restore.md) addresses R-007/014/027 with exact encrypted volume restore, original policy/counter integrity, retired native-case bindings, role-scoped reads and guarded owned-database cleanup. Managed/off-host recovery and agreed RPO/RTO remain open.

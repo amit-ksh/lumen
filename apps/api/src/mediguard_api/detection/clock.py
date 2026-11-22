@@ -29,29 +29,34 @@ def classify_time(
     return AdmissionDecision("eligible", maximum, maximum - timedelta(seconds=30))
 
 
-def admit(session: Session, event: NetworkEvent) -> None:
-    session.execute(
-        insert(SourceWindowClock)
-        .values(
-            tenant_id=event.tenant_id,
-            source_session_id=event.source_session_id,
-            max_observed_at=None,
-            watermark_at=None,
-            completion_id=None,
-            finalized_at=None,
+def admit(
+    session: Session, event: NetworkEvent, clock: SourceWindowClock | None
+) -> SourceWindowClock:
+    if clock is None:
+        session.execute(
+            insert(SourceWindowClock)
+            .values(
+                tenant_id=event.tenant_id,
+                source_session_id=event.source_session_id,
+                max_observed_at=None,
+                watermark_at=None,
+                completion_id=None,
+                finalized_at=None,
+            )
+            .on_conflict_do_nothing()
         )
-        .on_conflict_do_nothing()
-    )
-    clock = session.scalar(
-        select(SourceWindowClock)
-        .where(
-            SourceWindowClock.tenant_id == event.tenant_id,
-            SourceWindowClock.source_session_id == event.source_session_id,
+        clock = session.scalar(
+            select(SourceWindowClock)
+            .where(
+                SourceWindowClock.tenant_id == event.tenant_id,
+                SourceWindowClock.source_session_id == event.source_session_id,
+            )
+            .with_for_update()
         )
-        .with_for_update()
-    )
     if clock is None or clock.completion_id is not None:
         raise ValueError("source_window_closed")
+    if (clock.tenant_id, clock.source_session_id) != (event.tenant_id, event.source_session_id):
+        raise ValueError("source_window_scope")
     before = clock.watermark_at
     decision = classify_time(
         event.observed_at,
@@ -71,3 +76,4 @@ def admit(session: Session, event: NetworkEvent) -> None:
             admitted_at=event.received_at,
         )
     )
+    return clock

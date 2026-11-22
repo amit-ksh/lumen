@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint174](174-connection-volume-capacity.md) records MG-098/099, FR-006/014/018 and NFR-008 evidence for repeated legacy and configured volume load, exact historical rule results, replay, completion and the retained five-second conservative latency bound on the pinned four-worker synthetic profile.
+
 [Checkpoint173](173-approved-demo-service-recovery.md) adds MG-005 and NFR-001/005/007/009/011 operational evidence for restoring the approved services, current runtime/schema ownership, thirteen readiness checks, live role/accessibility review and preserved audit/retirement state under unchanged production budgets.
 
 [Checkpoint172](172-volume-upgrade-rehearsal.md) adds MG-098/067/103 and FR-014/018/019, NFR-009/011 evidence for a combined historical-schema upgrade, exact empty rollback, immutable approval-history protection, a second encrypted restore, restored role scope and current worker compatibility.
