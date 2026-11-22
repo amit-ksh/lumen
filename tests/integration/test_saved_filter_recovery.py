@@ -66,7 +66,7 @@ def test_exact_recovery_keeps_same_reference_approvals_distinct_by_owner(review)
         assert apply(env, "viewer", operation) == apply(env, "admin", operation) == operation
         with recovery.snapshot(env.engine) as accepted:
             record = recovery.capture_record(accepted)
-            assert record.version == 7
+            assert record.version == 8
             assert b"Fictional saved view" not in record.canonical_bytes()
             expected = recovery.RecoveryCoverage(
                 2, 0, saved_filter_receipt_count=2, saved_filter_erasure_count=2

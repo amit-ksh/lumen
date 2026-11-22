@@ -390,7 +390,7 @@ def test_retired_volume_recovery_binds_original_counters_even_when_still_positiv
     assert retired.status_code == 200, retired.text
     with recovery.snapshot(env.auth.engine) as reference:
         trusted = recovery.capture_record(reference)
-        assert trusted.version == 7
+        assert trusted.version == 8
         assert recovery.check_record(trusted, reference).investigation_retirement_count == 1
         with transaction(env.auth.engine) as session:
             session.execute(

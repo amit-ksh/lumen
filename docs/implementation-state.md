@@ -1,6 +1,14 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint174 - Repeated connection-volume capacity
+## Current checkpoint175 - Exact retired window evidence recovery
+
+[Checkpoint175](175-retired-window-evidence-recovery.md) reproduces a missing witness accepted by the prior recovery verifier and shares the scoped alert snapshot checks. Format 8 and direct comparison bind every immutable original NET-003 snapshot and its five ordered witnesses for retired cases. A valid format 7 digest from checkpoint174 still verifies against the same restored database. The current tested candidate uses schema 0032.
+
+All 193 affected PostgreSQL, evidence-read, retention, portable-format and CLI cases passed in 586.72 seconds. Both actual browser viewports passed in 48.9 seconds. Three owned archive restorations passed, including rejection of an earlier snapshot missing from the restore and confirmation of the 33 positive-evidence foreign keys. Python lint and formatting passed for 347 files, strict typing passed for 177 sources and OpenAPI and all 96 browser operations are current. The two API distributions match all four changed modules. The final 20-path secret and link scan found zero secrets and 16 valid new links.
+
+Continue MG-066 with typed positive-evidence expiry across the recorded graph and compatible retained recovery proofs. MG-067/103 managed recovery and MG-098 protected promotion remain open. The approved shared demo runs schema 0030.
+
+## Prior checkpoint174 - Repeated connection-volume capacity
 
 [Checkpoint174](174-connection-volume-capacity.md) verifies four synthetic repetitions on the exact guarded Linux image with the original throughput and latency gates. All 25 cases pass in 241.69 seconds. Legacy throughput is 25.146 and 24.269 records/s and configured volume reaches 21.169 and 20.622 records/s. The highest conservative latency is 4.546 seconds. All cases preserve exact rule memberships, replay, source finalization and audit. Earlier measured misses, discarded optimization and diagnostic profiles remain in the checkpoint.
 

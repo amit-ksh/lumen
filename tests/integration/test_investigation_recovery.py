@@ -8,7 +8,11 @@ import pytest
 from mediguard_api.db import transaction
 from mediguard_api.detection.gap_models import SensorGapEpisode
 from mediguard_api.detection.models import IncidentAlert, RuleEvaluation
-from mediguard_api.detection.temporal_models import WindowAdmission
+from mediguard_api.detection.temporal_models import (
+    FailureWindowSnapshot,
+    FailureWindowWitness,
+    WindowAdmission,
+)
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import (
     InvestigationHistory,
@@ -18,9 +22,11 @@ from mediguard_api.investigations.models import (
     ManualIncidentAlert,
 )
 from mediguard_api.retention import recovery
+from mediguard_api.retention.investigation_recovery import retirement_evidence
 from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord, read_record
 from sqlalchemy import delete, select, text
 
+from tests.integration import test_failure_windows as windows
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_investigation_erasure import (
     PRIVATE_CONTENT,
@@ -29,9 +35,9 @@ from tests.integration.test_investigation_erasure import (
 )
 from tests.integration.test_investigation_expiry_review import set_days
 from tests.integration.test_investigation_reads import ALERTS, INCIDENTS, fetch, prepare
-from tests.integration.test_retention_eligibility import completed_reviewed_source
 from tests.integration.test_sensor_gaps import drain as gap_drain
 from tests.integration.test_sensor_gaps import heartbeat
+from tests.integration.test_source_completion import complete
 
 pytestmark = pytest.mark.postgres
 
@@ -116,7 +122,7 @@ def test_retirement_record_exactly_covers_three_typed_cases(ready_cases):
             restored.execute(text("SET LOCAL TIME ZONE 'America/New_York'"))
             trusted = recovery.capture_record(reference)
             encoded = trusted.canonical_bytes()
-            assert trusted.version == 7 and PRIVATE_CONTENT.encode() not in encoded
+            assert trusted.version == 8 and PRIVATE_CONTENT.encode() not in encoded
             assert restored is not reference
             assert recovery.capture_record(restored).canonical_bytes() == encoded
             parsed = read_record(encoded, sha256(encoded).hexdigest())
@@ -305,8 +311,15 @@ def test_unreadable_original_network_match_blocks_retirement_recovery(ready_case
                     compare(*args)
 
 
-def test_retired_failure_window_requires_original_match_admission(sensor_env):
-    completed_reviewed_source(sensor_env, "failures")
+@pytest.fixture
+def retired_failure_window(sensor_env):
+    source = windows.prepare(sensor_env)
+    inputs = windows.records("failures")
+    windows.accept(sensor_env, source, inputs[1:])
+    windows.drain(sensor_env)
+    windows.accept(sensor_env, source, inputs[:1])
+    assert complete(sensor_env, source).status_code == 200
+    windows.drain(sensor_env)
     env = sensor_env.auth
     headers = mutation_headers(signin(env))
     case = fetch(env.client, INCIDENTS, kind="network")["items"][0]
@@ -322,7 +335,12 @@ def test_retired_failure_window_requires_original_match_admission(sensor_env):
     )
     assert approved.status_code == 200
     alert = fetch(env.client, ALERTS, kind="network", rule_id="NET-003")["items"][0]
-    path = f"{ALERTS}/{alert['id']}/evidence"
+    return env, alert["id"]
+
+
+def test_retired_failure_window_requires_original_match_admission(retired_failure_window):
+    env, alert_id = retired_failure_window
+    path = f"{ALERTS}/{alert_id}/evidence"
     original = fetch(env.client, path, kind="network")["items"][0]["event"]
     with recovery.snapshot(env.engine) as reference:
         record = recovery.capture_record(reference)
@@ -349,3 +367,102 @@ def test_retired_failure_window_requires_original_match_admission(sensor_env):
                     recovery.RecoveryBlocked, match="investigation_retirement_detector_mismatch"
                 ):
                     compare(*args)
+
+
+def test_retired_failure_window_recovery_rejects_missing_snapshot_witness(retired_failure_window):
+    env, alert_id = retired_failure_window
+    path = f"{ALERTS}/{alert_id}/failure-snapshots"
+    original = fetch(env.client, path, kind="network")["items"][0]
+    assert len(original["witnesses"]) == 5
+    with recovery.snapshot(env.engine) as reference:
+        record = recovery.capture_record(reference)
+        with transaction(env.engine) as session:
+            session.execute(
+                delete(FailureWindowWitness).where(
+                    FailureWindowWitness.tenant_id == env.scope.tenant_id,
+                    FailureWindowWitness.snapshot_id == UUID(original["id"]),
+                    FailureWindowWitness.position == 0,
+                )
+            )
+        response = env.client.get(path, params={"kind": "network"})
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "evidence_unavailable"
+        with recovery.snapshot(env.engine) as candidate:
+            for compare, args in (
+                (recovery.capture_record, (candidate,)),
+                (recovery.check_record, (record, candidate)),
+                (recovery.check_coverage, (reference, candidate)),
+            ):
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="investigation_retirement_detector_mismatch"
+                ):
+                    compare(*args)
+
+
+@pytest.mark.parametrize("change", ["witness_time", "earlier_snapshot"])
+def test_format_eight_binds_every_original_window_snapshot(retired_failure_window, change):
+    env, alert_id = retired_failure_window
+    path = f"{ALERTS}/{alert_id}/failure-snapshots"
+    originals = fetch(env.client, path, kind="network")["items"]
+    latest = next(item for item in originals if item["qualifying_count"] == 6)
+    earlier = next(
+        item
+        for item in originals
+        if item["evaluation_id"] == latest["evaluation_id"] and item["qualifying_count"] == 5
+    )
+    tenant = env.scope.tenant_id
+    with recovery.snapshot(env.engine) as reference:
+        reference.execute(text("SET LOCAL TIME ZONE 'America/New_York'"))
+        trusted = recovery.capture_record(reference)
+        legacy = RecoveryRecord(
+            version=7,
+            tenants=tuple(
+                entry.model_copy(
+                    update={
+                        "investigation_retirement_sha256": recovery._binding_digest(
+                            retirement_evidence(
+                                reference, entry.tenant_id, bind_failure_history=False
+                            )
+                        )
+                    }
+                )
+                for entry in trusted.tenants
+            ),
+        )
+        with recovery.snapshot(env.engine) as matching:
+            encoded = trusted.canonical_bytes()
+            assert recovery.capture_record(matching).canonical_bytes() == encoded
+            assert recovery.check_record(
+                read_record(encoded, sha256(encoded).hexdigest()), matching
+            )
+            assert recovery.check_record(legacy, matching).investigation_retirement_count == 1
+        with transaction(env.engine) as session:
+            if change == "witness_time":
+                witness = session.get(NetworkEvent, UUID(latest["witnesses"][0]["id"]))
+                assert witness is not None and witness.tenant_id == tenant
+                witness.observed_at += timedelta(microseconds=1)
+            else:
+                session.execute(
+                    delete(FailureWindowWitness).where(
+                        FailureWindowWitness.tenant_id == tenant,
+                        FailureWindowWitness.snapshot_id == UUID(earlier["id"]),
+                    )
+                )
+                session.execute(
+                    delete(FailureWindowSnapshot).where(
+                        FailureWindowSnapshot.tenant_id == tenant,
+                        FailureWindowSnapshot.id == UUID(earlier["id"]),
+                    )
+                )
+        assert fetch(env.client, path, kind="network")["items"] != originals
+        with recovery.snapshot(env.engine) as candidate:
+            # The older record still compares the original format 7 scope.
+            assert recovery.check_record(legacy, candidate).investigation_retirement_count == 1
+            for compare, baseline in (
+                (recovery.check_record, trusted),
+                (recovery.check_coverage, reference),
+            ):
+                with pytest.raises(
+                    recovery.RecoveryBlocked, match="investigation_retirement_receipt_mismatch"
+                ):
+                    compare(baseline, candidate)

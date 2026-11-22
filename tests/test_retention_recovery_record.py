@@ -213,7 +213,7 @@ def test_v5_requires_exact_saved_filter_fields_and_preserves_older_versions(case
             read_record(data, digest)
 
 
-@pytest.mark.parametrize("version", [6, 7])
+@pytest.mark.parametrize("version", [6, 7, 8])
 @pytest.mark.parametrize(
     "case", ["valid", "missing_count", "missing_digest", "old_version", "too_many", "boolean"]
 )
@@ -238,7 +238,7 @@ def test_investigation_formats_require_bounded_coverage(version, case):
         investigation_hold_sha256=DIGEST,
     )
     field = "investigation_hold"
-    if version == 7:
+    if version >= 7:
         field = "investigation_retirement"
         entry.update(investigation_retirement_count=1, investigation_retirement_sha256=DIGEST)
     if case == "missing_count":
@@ -246,7 +246,7 @@ def test_investigation_formats_require_bounded_coverage(version, case):
     elif case == "missing_digest":
         entry.pop(field + "_sha256")
     elif case == "old_version":
-        payload["version"] = version - 1
+        payload["version"] = min(version - 1, 6)
     elif case == "too_many":
         entry[field + "_count"] = version
     elif case == "boolean":

@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint175](175-retired-window-evidence-recovery.md) adds R-014/016/027 mitigation evidence. Retired NET-003 recovery verifies original event-time windows and rejects missing witnesses or altered history. Positive-evidence expiry and independent backup custody remain open.
+
 [Checkpoint174](174-connection-volume-capacity.md) adds measured mitigation evidence for R-006/007/015/016. Four qualified synthetic repetitions preserve original scoped policies, evidence, ordered admissions, replay and tenant audit under the existing performance bounds. Broader resource, capture, rollout and release risks stay open.
 
 [Checkpoint172](172-volume-upgrade-rehearsal.md) addresses R-007/014/027/028 with exact historical-data upgrade/rollback, an atomic refusal to erase disabled-but-approved limit history, a second encrypted restore and scoped role/worker checks. Deparsed CHECK differences are reparsed and compared by PostgreSQL. Shared promotion and managed recovery remain open.

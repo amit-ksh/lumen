@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
+from ipaddress import IPv4Address, IPv6Address
 from typing import cast
 from uuid import UUID
 
@@ -20,6 +21,7 @@ from mediguard_api.detection.models import (
     NetworkIncident,
     RuleEvaluation,
 )
+from mediguard_api.detection.temporal_models import FailureWindowAnchor, FailureWindowSnapshot
 from mediguard_api.errors import ApiError
 from mediguard_api.investigations.erasure import (
     RETIRED_ACTOR,
@@ -42,7 +44,9 @@ from mediguard_api.investigations.models import (
     ManualIncidentAlert,
 )
 from mediguard_api.investigations.registry import state
+from mediguard_api.investigations.schemas import EvidenceFact
 from mediguard_api.investigations.service import (
+    failure_snapshot_items,
     network_match_rows,
     positive_match,
     positive_reason,
@@ -63,7 +67,7 @@ MISSING = "missing_investigation_retirement_receipt"
 
 
 def _scalar(value: object) -> str:
-    if isinstance(value, UUID):
+    if isinstance(value, (UUID, IPv4Address, IPv6Address)):
         return str(value)
     if isinstance(value, datetime):
         return value.astimezone(UTC).isoformat(timespec="microseconds")
@@ -253,7 +257,96 @@ def _history(
     return _digest(facts)
 
 
-def _network(session: Session, item: NetworkIncident) -> str:
+def _window_fact(event: EvidenceFact) -> tuple[object, ...]:
+    return (
+        event.id,
+        event.source_session_id,
+        event.sensor_id,
+        event.capture_segment_id,
+        event.source_type,
+        event.clock_basis,
+        event.fixture_id,
+        event.time_quality,
+        event.observed_at,
+        event.received_at,
+        event.snapshot_at,
+        event.origin_ip,
+        event.responder_ip,
+        event.responder_port,
+        event.transport,
+        event.connection_state,
+        event.identity_status,
+        event.identity_method,
+        event.identity_confidence,
+        event.device_id,
+        event.mapping_id,
+        event.mapping_revision_id,
+        event.baseline_id,
+        event.baseline_revision_id,
+        event.baseline_reason,
+    )
+
+
+def _failure_history(session: Session, alert: NetworkAlert, evaluation: RuleEvaluation) -> str:
+    tenant = alert.tenant_id
+    anchor = session.scalar(
+        select(FailureWindowAnchor).where(
+            FailureWindowAnchor.tenant_id == tenant,
+            FailureWindowAnchor.event_id == evaluation.event_id,
+            FailureWindowAnchor.evaluation_id == evaluation.id,
+            FailureWindowAnchor.device_id == alert.device_id,
+        )
+    )
+    if anchor is None or anchor.qualifying_count < 5:
+        raise RecoveryBlocked(DETECTOR)
+    digest = sha256()
+    previous = 4
+    rows = session.scalars(
+        select(FailureWindowSnapshot)
+        .where(
+            FailureWindowSnapshot.tenant_id == tenant,
+            FailureWindowSnapshot.evaluation_id == evaluation.id,
+        )
+        .order_by(FailureWindowSnapshot.qualifying_count)
+        .limit(AUDIT_ENTRY_LIMIT + 1)
+        .execution_options(yield_per=100)
+    )
+    try:
+        for page in rows.partitions(100):
+            for snapshot in failure_snapshot_items(session, tenant, alert, page):
+                if not previous < snapshot.qualifying_count <= anchor.qualifying_count:
+                    raise RecoveryBlocked(DETECTOR)
+                binding = (
+                    snapshot.id,
+                    snapshot.evaluation_id,
+                    snapshot.source_session_id,
+                    snapshot.device_id,
+                    snapshot.qualifying_count,
+                    snapshot.recorded_at,
+                    _window_fact(snapshot.anchor),
+                    tuple(_window_fact(witness) for witness in snapshot.witnesses),
+                )
+                digest.update(_digest(binding).encode("ascii"))
+                previous = snapshot.qualifying_count
+    finally:
+        rows.close()
+    if previous != anchor.qualifying_count:
+        raise RecoveryBlocked(DETECTOR)
+    return _digest(
+        (
+            anchor.event_id,
+            anchor.evaluation_id,
+            anchor.source_session_id,
+            anchor.device_id,
+            anchor.qualifying_count,
+            anchor.evaluated_at,
+            anchor.finalized_at,
+            digest.hexdigest(),
+        )
+    )
+
+
+def _network(session: Session, item: NetworkIncident, *, bind_failure_history: bool) -> str:
     alert = NetworkAlert
     match_count = (
         select(func.count())
@@ -302,7 +395,8 @@ def _network(session: Session, item: NetworkIncident) -> str:
     # A match row alone cannot prove that the original evidence is still readable.
     remaining = {row[0]: row[4] for row in alerts}
     volume_digest = sha256()
-    volume_count = 0
+    failure_digest = sha256()
+    volume_count = failure_count = 0
     matches = (
         network_match_rows(item.tenant_id)
         .add_columns(NetworkAlert)
@@ -321,6 +415,11 @@ def _network(session: Session, item: NetworkIncident) -> str:
             )
             positive_reason(evaluation)
             positive_match(session, item.tenant_id, event, matched_alert)
+            if matched_alert.rule_id == "NET-003":
+                failure_digest.update(
+                    _failure_history(session, matched_alert, evaluation).encode("ascii")
+                )
+                failure_count += 1
             if matched_alert.rule_id == "NET-004":
                 volume_digest.update(
                     _digest(
@@ -335,7 +434,7 @@ def _network(session: Session, item: NetworkIncident) -> str:
                 )
                 volume_count += 1
             remaining[matched_alert.id] -= 1
-    except ApiError as error:
+    except (ApiError, ValidationError) as error:
         raise RecoveryBlocked(DETECTOR) from error
     if any(remaining.values()):
         raise RecoveryBlocked(DETECTOR)
@@ -348,6 +447,11 @@ def _network(session: Session, item: NetworkIncident) -> str:
             item.bucket_at,
             [tuple(alert) for alert in alerts],
             *([(volume_count, volume_digest.hexdigest())] if volume_count else []),
+            *(
+                [("net003-v1", failure_count, failure_digest.hexdigest())]
+                if bind_failure_history and failure_count
+                else []
+            ),
         ]
     )
 
@@ -410,7 +514,11 @@ def _sensor(session: Session, item: SensorGapIncident) -> str:
 
 
 def _case(
-    session: Session, marker: InvestigationRetirement, approval: AuditEvent
+    session: Session,
+    marker: InvestigationRetirement,
+    approval: AuditEvent,
+    *,
+    bind_failure_history: bool,
 ) -> tuple[str, str | None]:
     models: dict[str, type[HumanIncident]] = {
         "manual": ManualIncident,
@@ -453,7 +561,7 @@ def _case(
         raise RecoveryBlocked("investigation_retirement_eligibility_mismatch")
     history = _history(session, marker, approval, _state(state(item)))
     if isinstance(item, NetworkIncident):
-        return history, _network(session, item)
+        return history, _network(session, item, bind_failure_history=bind_failure_history)
     if isinstance(item, SensorGapIncident):
         return history, _sensor(session, item)
     if (
@@ -476,7 +584,9 @@ def _case(
     return history, None
 
 
-def retirement_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
+def retirement_evidence(
+    session: Session, tenant: UUID, *, bind_failure_history: bool = True
+) -> dict[UUID, tuple[object, ...]]:
     approvals = session.scalars(
         select(AuditEvent)
         .where(
@@ -509,7 +619,7 @@ def retirement_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[obje
                 raise RecoveryBlocked(AUDIT)
         except ValidationError:
             raise RecoveryBlocked(AUDIT) from None
-        history, detector = _case(session, marker, audit)
+        history, detector = _case(session, marker, audit, bind_failure_history=bind_failure_history)
         result[marker.operation_id] = (
             marker.operation_id,
             binding_digest(marker),

@@ -296,6 +296,14 @@ and zero retirement approvals. Restore uses the exact protected new reference.
 
 The public retirement POST requires explicit confirmation and the exact reviewed versions and clock. The current same-tenant administrator can look up the verified receipt after the case is hidden. An exact write retry is bound to the original approver. [Checkpoint159](../159-investigation-retirement-api.md)
 
+Portable format 8 and direct comparison bind every original NET-003 positive
+snapshot and its ordered witnesses for retired network investigations. Both
+validate the original event-time and policy facts through the same scoped
+projection as the investigator. Format 7 keeps its original digest recipe and
+validates the structural evidence available at restore time. Use a trusted direct
+reference or a format 8 record to compare exact window history.
+[Checkpoint175](../175-retired-window-evidence-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint175](175-retired-window-evidence-recovery.md) adds exact retained NET-003 window evidence to format 8 recovery and the direct verifier. Tested scope is retired network investigations. Positive-evidence erasure, audit lifecycle and managed recovery remain required under MG-066/067/103.
+
 [Checkpoint174](174-connection-volume-capacity.md) verifies the repeated four-worker synthetic profile with and without the approved connection limit. Both workloads pass the existing throughput and latency bounds. All 183 affected PostgreSQL and forwarder regressions pass. Protected schema 0032 cutover, broader MG-099 resource qualification, remaining lifecycle work and the release gates stay open.
 
 [Checkpoint173](173-approved-demo-service-recovery.md) restores the stopped approved schema 0030 developer services and verifies all thirteen readiness checks, desktop/mobile roles, accessibility and audit continuity. The schema 0032 volume candidate and protected promotion procedure are concrete; promotion and the retained volume capacity/resilience, lifecycle and release gates remain open.

@@ -2,6 +2,7 @@
 
 import json
 from collections import defaultdict
+from collections.abc import Sequence
 from datetime import datetime, timedelta
 from typing import cast
 from uuid import UUID
@@ -595,10 +596,22 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
         cursor = pagination.encode(
             context.runtime.proofs, binding, last.recorded_at, last.id, kind="network"
         )
-    selected = rows[: query.limit]
+    return FailureSnapshotPage(
+        applicable=True,
+        items=failure_snapshot_items(context.session, tenant, item, rows[: query.limit]),
+        next_cursor=cursor,
+    )
+
+
+def failure_snapshot_items(
+    session: Session,
+    tenant: UUID,
+    item: NetworkAlert,
+    selected: Sequence[FailureWindowSnapshot],
+) -> tuple[FailureSnapshotView, ...]:
     witnesses: dict[UUID, list[tuple[int, NetworkEvent]]] = defaultdict(list)
     if selected:
-        entries = context.session.execute(
+        entries = session.execute(
             select(FailureWindowWitness, NetworkEvent)
             .join(
                 NetworkEvent,
@@ -620,7 +633,7 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             witnesses[witness.snapshot_id].append((witness.position, event))
     evaluations = {
         evaluation.id: evaluation
-        for evaluation in context.session.scalars(
+        for evaluation in session.scalars(
             select(RuleEvaluation).where(
                 RuleEvaluation.tenant_id == tenant,
                 RuleEvaluation.id.in_([row.evaluation_id for row in selected]),
@@ -630,7 +643,7 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
     event_ids = {row.anchor_event_id for row in selected}
     event_ids.update(event.id for sample in witnesses.values() for _, event in sample)
     eligible = set(
-        context.session.execute(
+        session.execute(
             select(WindowAdmission.event_id, WindowAdmission.source_session_id).where(
                 WindowAdmission.tenant_id == tenant,
                 WindowAdmission.source_session_id.in_([row.source_session_id for row in selected]),
@@ -653,7 +666,7 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             or positive_reason(evaluation) != "failure_threshold"
         ):
             raise unavailable()
-        anchor = context.session.scalar(
+        anchor = session.scalar(
             select(NetworkEvent).where(
                 NetworkEvent.tenant_id == tenant,
                 NetworkEvent.id == row.anchor_event_id,
@@ -695,15 +708,14 @@ def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> 
             FailureSnapshotView.model_validate(
                 {
                     **values(row, FailureSnapshotView),
-                    "anchor": positive_match(context.session, tenant, anchor, item),
+                    "anchor": positive_match(session, tenant, anchor, item),
                     "witnesses": tuple(
-                        positive_fact(context.session, tenant, event, item.rule_id)
-                        for _, event in sample
+                        positive_fact(session, tenant, event, item.rule_id) for _, event in sample
                     ),
                 }
             )
         )
-    return FailureSnapshotPage(applicable=True, items=tuple(result), next_cursor=cursor)
+    return tuple(result)
 
 
 def members(

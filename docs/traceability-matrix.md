@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint175](175-retired-window-evidence-recovery.md) extends MG-066/067, FR-012/018/019 and NFR-009/011 with scoped positive-window witness validation, exact versioned original evidence binding and actual isolated recovery.
+
 [Checkpoint174](174-connection-volume-capacity.md) records MG-098/099, FR-006/014/018 and NFR-008 evidence for repeated legacy and configured volume load, exact historical rule results, replay, completion and the retained five-second conservative latency bound on the pinned four-worker synthetic profile.
 
 [Checkpoint173](173-approved-demo-service-recovery.md) adds MG-005 and NFR-001/005/007/009/011 operational evidence for restoring the approved services, current runtime/schema ownership, thirteen readiness checks, live role/accessibility review and preserved audit/retirement state under unchanged production budgets.

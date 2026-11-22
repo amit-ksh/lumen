@@ -872,7 +872,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 investigation_retirement_sha256=_binding_digest(retirements),
             )
         )
-    return RecoveryRecord(version=7, tenants=tuple(records))
+    return RecoveryRecord(version=8, tenants=tuple(records))
 
 
 def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage:
@@ -956,7 +956,9 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
             raise RecoveryBlocked("investigation_hold_revision_mismatch")
         investigation_hold_count += hold_count
         active_investigation_hold_count += active
-        retirements = retirement_evidence(candidate, entry.tenant_id)
+        retirements = retirement_evidence(
+            candidate, entry.tenant_id, bind_failure_history=record.version >= 8
+        )
         if entry.investigation_retirement_count is None:
             if retirements or end != len(entry.audit_hashes):
                 raise RecoveryBlocked("investigation_retirement_record_required")
