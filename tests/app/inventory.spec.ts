@@ -53,6 +53,9 @@ test("viewer reviews real inventory, baseline history and sensor visibility", as
       name: "Historical approved configuration · v1",
     }),
   ).toBeVisible();
+  await expect(
+    page.getByText(/Review (mapping|baseline) revision v1 retention/),
+  ).toHaveCount(0);
   await page.getByRole("button", { name: "Sensors", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Replay Sensor 01" }),
@@ -76,6 +79,89 @@ test("viewer reviews real inventory, baseline history and sensor visibility", as
     0,
   );
 });
+test("administrator reviews historical configuration retention", async ({
+  page,
+}) => {
+  const retentionPath = "**/api/v1/retention-configuration-revisions/**";
+  let reads = 0;
+  await page.route(retentionPath, async (route) => {
+    expect(route.request().method()).toBe("GET");
+    reads++;
+    if (reads !== 1) return route.continue();
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    await route.fulfill({
+      response,
+      json: {
+        ...(await response.json()),
+        parent_id: "40000000-0000-4000-8000-000000000000",
+      },
+    });
+  });
+
+  await signIn(page, "admin");
+  await page.getByRole("button", { name: "Review DEV-PM-01" }).click();
+  const mapping = page.getByText("Review mapping revision v1 retention", {
+    exact: true,
+  });
+  await mapping.focus();
+  await page.keyboard.press("Enter");
+  const problem = page
+    .getByRole("alert")
+    .filter({ hasText: "Information is unavailable" });
+  await expect(problem).toBeVisible();
+  await problem.getByRole("button", { name: "Try again" }).click();
+  const mappingReview = page.getByRole("region", {
+    name: "mapping revision v1 retention review",
+  });
+  await expect(
+    mappingReview.getByText("Stored identity candidate", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    mappingReview.getByText("Present", { exact: true }).first(),
+  ).toBeVisible();
+  await expect(
+    mappingReview.getByText("Truncated identity evidence", { exact: true }),
+  ).toBeVisible();
+  await expect(mappingReview.locator(".retention-heading svg")).toHaveCSS(
+    "width",
+    "36px",
+  );
+
+  await page
+    .getByRole("button", { name: "Review baseline in this segment" })
+    .click();
+  await page.getByText("Approval history", { exact: true }).click();
+  await page.getByRole("button", { name: /Version 1 · active/ }).click();
+  const baseline = page.getByText("Review baseline revision v1 retention", {
+    exact: true,
+  });
+  await baseline.focus();
+  await page.keyboard.press("Enter");
+  const baselineReview = page.getByRole("region", {
+    name: "baseline revision v1 retention review",
+  });
+  await expect(
+    baselineReview.getByText("Source-time selection window", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    baselineReview.getByText("Reviewed fixture time ranges that overlap", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(
+    baselineReview.getByText("Present", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    baselineReview.getByText("Stored identity candidate", { exact: true }),
+  ).toHaveCount(0);
+  expect(reads).toBeGreaterThanOrEqual(3);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
 test("admin registers, edits and archives an inventory record", async ({
   page,
 }, testInfo) => {

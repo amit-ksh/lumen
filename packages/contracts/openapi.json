@@ -1722,6 +1722,126 @@
         "title": "CompletionView",
         "type": "object"
       },
+      "ConfigurationReview": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "has_identity_candidates": {
+            "title": "Has Identity Candidates",
+            "type": "boolean"
+          },
+          "has_overlapping_source": {
+            "title": "Has Overlapping Source",
+            "type": "boolean"
+          },
+          "has_retained_events": {
+            "title": "Has Retained Events",
+            "type": "boolean"
+          },
+          "has_truncated_candidate_evidence": {
+            "title": "Has Truncated Candidate Evidence",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "baseline",
+              "mapping"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "overlapping_reviewed_fixtures": {
+            "maximum": 32.0,
+            "minimum": 0.0,
+            "title": "Overlapping Reviewed Fixtures",
+            "type": "integer"
+          },
+          "parent_id": {
+            "format": "uuid",
+            "title": "Parent Id",
+            "type": "string"
+          },
+          "published_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Published Version",
+            "type": "integer"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "revision_id": {
+            "format": "uuid",
+            "title": "Revision Id",
+            "type": "string"
+          },
+          "selected_now": {
+            "title": "Selected Now",
+            "type": "boolean"
+          },
+          "selection_window": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SelectionWindow"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "tenant_id",
+          "parent_id",
+          "revision_id",
+          "device_id",
+          "capture_segment_id",
+          "version",
+          "published_version",
+          "state",
+          "recorded_at",
+          "selection_window",
+          "selected_now",
+          "has_retained_events",
+          "has_identity_candidates",
+          "has_truncated_candidate_evidence",
+          "has_overlapping_source",
+          "overlapping_reviewed_fixtures"
+        ],
+        "title": "ConfigurationReview",
+        "type": "object"
+      },
       "ConfiguredWorkspace": {
         "additionalProperties": false,
         "properties": {
@@ -9262,6 +9382,34 @@
           "created_at"
         ],
         "title": "SegmentView",
+        "type": "object"
+      },
+      "SelectionWindow": {
+        "additionalProperties": false,
+        "properties": {
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          },
+          "until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Until"
+          }
+        },
+        "required": [
+          "start",
+          "until"
+        ],
+        "title": "SelectionWindow",
         "type": "object"
       },
       "SensorAlertFact": {
@@ -21311,6 +21459,157 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-configuration-revisions/{kind}/{revision_id}": {
+      "get": {
+        "operationId": "configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "baseline",
+                "mapping"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "revision_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Revision Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigurationReview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Configuration Retention Review",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
           "session": "none"
         }
       }

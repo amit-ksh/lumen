@@ -1,0 +1,336 @@
+"""Review configuration pins through the normal authorized PostgreSQL-backed API."""
+
+from datetime import timedelta
+from ipaddress import ip_address
+from uuid import UUID, uuid4
+
+import pytest
+from mediguard_api.baselines.models import Baseline, BaselineRevision
+from mediguard_api.baselines.schemas import BaselinePublish
+from mediguard_api.baselines.service import effective_baseline, publish_baseline
+from mediguard_api.db import transaction
+from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
+from mediguard_api.inventory.models import DeviceMapping, MappingRevision
+from mediguard_api.inventory.resolver import resolve_static_identity
+from mediguard_api.inventory.schemas import MappingCreate, MappingPublish
+from mediguard_api.inventory.service import create_mapping, publish_mapping
+from mediguard_contracts.fixture_catalog import approved_fixtures
+from sqlalchemy import select
+
+from tests.integration.auth_support import signin
+from tests.integration.test_event_snapshots import configuration
+from tests.integration.test_ingestion import body, send, source_time
+from tests.integration.test_investigation_reads import fetch
+from tests.integration.test_investigation_recovery import (
+    retired_failure_window as retired_failure_window,
+)
+from tests.integration.test_positive_evidence_review import path as positive_path
+from tests.integration.test_positive_evidence_timing import timing_case as timing_case
+from tests.integration.test_positive_expiry_approval import approve, intent
+from tests.integration.test_positive_expiry_storage import approval_scope as approval_scope
+from tests.integration.test_source_sessions import register
+
+pytestmark = pytest.mark.postgres
+PATH = "/api/v1/retention-configuration-revisions"
+
+
+def test_configuration_review_is_admin_only_and_pins_exact_original_event(sensor_env):
+    env = sensor_env.auth
+    source = register(sensor_env).json()["source"]
+    devices, mappings = configuration(sensor_env, source)
+    assert send(sensor_env, body(source)).status_code == 200
+    with transaction(env.engine) as session:
+        baseline = session.scalar(
+            select(BaselineRevision.id)
+            .join(Baseline, Baseline.id == BaselineRevision.baseline_id)
+            .where(Baseline.tenant_id == env.scope.tenant_id, Baseline.device_id == devices[0])
+        )
+        assert baseline is not None
+    for kind, identifier in (("baseline", baseline), ("mapping", mappings[0])):
+        target = f"{PATH}/{kind}/{identifier}"
+        for role, tenant, status in (
+            ("viewer", "lab-a", 403),
+            ("analyst", "lab-a", 403),
+            ("foreign", "lab-b", 404),
+        ):
+            signin(env, role, tenant=tenant)
+            assert env.client.get(target).status_code == status
+        signin(env)
+        review = fetch(env.client, target)
+        assert review["tenant_id"] == str(env.scope.tenant_id) and review["kind"] == kind
+        assert review["revision_id"] == str(identifier)
+        assert review["version"] == review["published_version"] == 1
+        assert review["has_retained_events"] is True
+        assert review["has_identity_candidates"] is (kind == "mapping")
+        assert review["overlapping_reviewed_fixtures"] >= 1
+        assert review["has_overlapping_source"] is True
+        assert (
+            env.client.get(
+                target, params={"tenant_id": str(env.foreign_scope.tenant_id)}
+            ).status_code
+            == 422
+        )
+
+
+def test_mapping_review_reports_ambiguous_candidates_without_direct_reference(sensor_env):
+    env = sensor_env.auth
+    source = register(sensor_env).json()["source"]
+    _, mappings = configuration(sensor_env, source, count=2)
+    assert send(sensor_env, body(source)).status_code == 200
+    signin(env)
+    for identifier in mappings:
+        review = fetch(env.client, f"{PATH}/mapping/{identifier}")
+        assert review["has_retained_events"] is False and review["has_identity_candidates"] is True
+
+
+def test_retired_and_shadowed_revision_windows_follow_real_selector_precedence(sensor_env):
+    env, segment = sensor_env.auth, sensor_env.segment["id"]
+    source = register(sensor_env).json()["source"]
+    at = source_time(source)
+    devices, mappings = configuration(sensor_env, source)
+    with transaction(env.engine) as session:
+        starter = session.get(MappingRevision, mappings[0])
+        assert starter is not None
+        mapping_id = starter.mapping_id
+        baseline_retired = publish_baseline(
+            session,
+            env.scope,
+            env.ids["admin"],
+            devices[0],
+            UUID(segment),
+            BaselinePublish(
+                expected_version=1,
+                state="retired",
+                peers=[],
+                services=[],
+                rationale="Review synthetic configuration retirement",
+            ),
+            at - timedelta(seconds=1),
+            uuid4(),
+        )
+        mapping_retired = publish_mapping(
+            session,
+            env.scope,
+            env.ids["admin"],
+            mapping_id,
+            MappingPublish(
+                version=1,
+                state="retired",
+                address="192.0.2.11",
+                identity_confidence="high",
+                rationale="Review synthetic mapping retirement",
+            ),
+            at - timedelta(seconds=1),
+            uuid4(),
+        )
+        # A higher version may start before a lower scheduled version.
+        future = at + timedelta(days=300)
+        never_selected = publish_baseline(
+            session,
+            env.scope,
+            env.ids["admin"],
+            devices[0],
+            UUID(segment),
+            BaselinePublish(
+                expected_version=2,
+                effective_from=future,
+                peers=[],
+                services=[],
+                rationale="Review a scheduled synthetic configuration",
+            ),
+            at + timedelta(seconds=1),
+            uuid4(),
+        )
+        cutoff = at + timedelta(days=200)
+        publish_baseline(
+            session,
+            env.scope,
+            env.ids["admin"],
+            devices[0],
+            UUID(segment),
+            BaselinePublish(
+                expected_version=3,
+                effective_from=cutoff,
+                peers=[],
+                services=[],
+                rationale="Supersede a scheduled synthetic configuration",
+            ),
+            at + timedelta(seconds=2),
+            uuid4(),
+        )
+        publish_mapping(
+            session,
+            env.scope,
+            env.ids["admin"],
+            mapping_id,
+            MappingPublish(
+                version=2,
+                state="active",
+                effective_from=cutoff,
+                address="192.0.2.11",
+                identity_confidence="high",
+                rationale="Publish later synthetic mapping",
+            ),
+            at + timedelta(seconds=2),
+            uuid4(),
+        )
+    with transaction(env.engine) as session:
+        baseline_at_fixture = effective_baseline(session, env.scope, devices[0], UUID(segment), at)
+        assert baseline_at_fixture.reason == "retired"
+        assert baseline_at_fixture.selected.id == baseline_retired.id
+        identity_at_fixture = resolve_static_identity(
+            session, env.scope, UUID(segment), ip_address("192.0.2.11"), at
+        )
+        assert identity_at_fixture.status == "unknown"
+
+    signin(env)
+    for kind, identifier in (("baseline", baseline_retired.id), ("mapping", mapping_retired.id)):
+        view = fetch(env.client, f"{PATH}/{kind}/{identifier}")
+        assert view["state"] == "retired" and view["version"] < view["published_version"]
+        assert view["has_retained_events"] is False
+        assert view["has_overlapping_source"] is True and view["overlapping_reviewed_fixtures"] >= 1
+        assert view["selection_window"]["until"] == cutoff.isoformat().replace("+00:00", "Z")
+    view = fetch(env.client, f"{PATH}/baseline/{never_selected.id}")
+    assert view["selection_window"] is None
+    assert view["has_overlapping_source"] is False and view["overlapping_reviewed_fixtures"] == 0
+
+    with transaction(env.engine) as session:
+        damaged = session.get(DeviceMapping, mapping_id)
+        assert damaged is not None
+        damaged.version += 1
+    blocked = env.client.get(f"{PATH}/mapping/{mapping_retired.id}")
+    assert (
+        blocked.status_code == 503
+        and blocked.json()["error"]["code"] == "configuration_review_unavailable"
+    )
+
+
+def test_review_pins_approved_future_registration_even_without_a_registered_source(sensor_env):
+    env = sensor_env.auth
+    fixture = approved_fixtures()[0]
+    _, revisions = configuration(
+        sensor_env, {"synthetic_start_at": fixture.synthetic_start_at.isoformat()}
+    )
+    signin(env)
+    view = fetch(env.client, f"{PATH}/mapping/{revisions[0]}")
+    assert view["has_retained_events"] is False and view["has_identity_candidates"] is False
+    assert view["has_overlapping_source"] is False
+    assert view["overlapping_reviewed_fixtures"] >= 1
+
+
+def test_fenced_source_leaves_retained_event_pins_visible(approval_scope, sensor_env):
+    env, values, _, _ = approval_scope
+    source_id = values["review_source_id"]
+    source = {"id": str(source_id)}
+    with transaction(env.engine) as session:
+        baseline = session.scalar(
+            select(NetworkEvent.baseline_revision_id)
+            .where(
+                NetworkEvent.tenant_id == env.scope.tenant_id,
+                NetworkEvent.source_session_id == source_id,
+                NetworkEvent.baseline_revision_id.is_not(None),
+            )
+            .limit(1)
+        )
+        assert baseline is not None
+    review_url = f"{PATH}/baseline/{baseline}"
+    before = fetch(env.client, review_url)
+    assert before["has_overlapping_source"] and before["has_retained_events"]
+    timing = fetch(env.client, positive_path(source))["timing"]
+    approve(sensor_env, source, intent(timing))
+
+    after = fetch(env.client, review_url)
+    assert after["has_overlapping_source"] is False
+    assert after["has_retained_events"] is True
+    assert after["overlapping_reviewed_fixtures"] == before["overlapping_reviewed_fixtures"] > 0
+
+
+def test_truncated_identity_leaves_a_pin_for_a_revision_outside_the_stored_candidates(sensor_env):
+    env = sensor_env.auth
+    source = register(sensor_env).json()["source"]
+    devices, _ = configuration(sensor_env, source)
+    historical = source_time(source) - timedelta(seconds=10)
+    mapping = MappingCreate(
+        device_id=devices[0],
+        capture_segment_id=UUID(sensor_env.segment["id"]),
+        address="192.0.2.11",
+        identity_confidence="high",
+        rationale="Review the synthetic ambiguity outside the display cap",
+    )
+    with transaction(env.engine) as session:
+        for _ in range(100):
+            create_mapping(session, env.scope, env.ids["admin"], mapping, historical, uuid4())
+    assert send(sensor_env, body(source)).status_code == 200
+    with transaction(env.engine) as session:
+        revisions = set(
+            session.scalars(
+                select(MappingRevision.id).where(MappingRevision.tenant_id == env.scope.tenant_id)
+            )
+        )
+        candidates = set(
+            session.scalars(
+                select(EventIdentityCandidate.mapping_revision_id).where(
+                    EventIdentityCandidate.tenant_id == env.scope.tenant_id
+                )
+            )
+        )
+        assert len(revisions) == 101 and len(candidates) == 100
+        (omitted,) = revisions - candidates
+    signin(env)
+    view = fetch(env.client, f"{PATH}/mapping/{omitted}")
+    assert not view["has_identity_candidates"] and not view["has_retained_events"]
+    assert view["has_truncated_candidate_evidence"] is True
+
+    # Replay selection can shrink as more configuration is published.
+    with transaction(env.engine) as session:
+        observation = session.scalar(
+            select(NetworkEvent.observed_at).where(
+                NetworkEvent.tenant_id == env.scope.tenant_id,
+                NetworkEvent.candidates_truncated.is_(True),
+            )
+        )
+        original = session.get(MappingRevision, omitted)
+        assert observation == source_time(source) and original is not None
+        publish_mapping(
+            session,
+            env.scope,
+            env.ids["admin"],
+            original.mapping_id,
+            MappingPublish(
+                version=1,
+                state="retired",
+                address="192.0.2.11",
+                identity_confidence="high",
+                rationale="Supersede the original synthetic candidate",
+            ),
+            observation,
+            uuid4(),
+        )
+    superseded = fetch(env.client, f"{PATH}/mapping/{omitted}")
+    assert superseded["selection_window"]["until"] == observation.isoformat().replace("+00:00", "Z")
+    assert superseded["has_truncated_candidate_evidence"] is True
+
+    with transaction(env.engine) as session:
+        foreign_address = create_mapping(
+            session,
+            env.scope,
+            env.ids["admin"],
+            MappingCreate(
+                device_id=devices[0],
+                capture_segment_id=UUID(sensor_env.segment["id"]),
+                address="192.0.2.21",
+                identity_confidence="high",
+                rationale="Review a synthetic address outside the retained ambiguity",
+            ),
+            historical,
+            uuid4(),
+        )
+        different_revision = session.scalar(
+            select(MappingRevision.id).where(
+                MappingRevision.tenant_id == env.scope.tenant_id,
+                MappingRevision.mapping_id == foreign_address.id,
+            )
+        )
+        assert different_revision is not None
+    distinct = fetch(env.client, f"{PATH}/mapping/{different_revision}")
+    assert distinct["has_truncated_candidate_evidence"] is False

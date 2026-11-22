@@ -14,6 +14,7 @@ from mediguard_api.auth.dependencies import (
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.errors import ApiError
 from mediguard_api.retention import (
+    configuration,
     credentials,
     heartbeats,
     positive_erasure,
@@ -65,6 +66,18 @@ def update_retention_policy(
         context.identity.scope.tenant_id,
         service.update_policy(context, payload, request_id(request)),
     )
+
+
+@router.get("/retention-configuration-revisions/{kind}/{revision_id}")
+def configuration_retention_review(
+    kind: configuration.ConfigurationKind,
+    revision_id: UUID,
+    context: Administrator,
+    request: Request,
+) -> configuration.ConfigurationReview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return configuration.review(context, kind, revision_id)
 
 
 @router.get("/retention-candidates")

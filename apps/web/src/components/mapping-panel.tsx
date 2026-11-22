@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Loading, Time, useResource } from "./ui";
 import { RecordPager, usePages } from "./investigation-common";
+import { ConfigurationRetentionReview } from "./configuration-retention-review";
 import { MappingEditor } from "./mapping-editor";
 import type { Mapping, MappingRevision } from "./identity-draft.ts";
 
@@ -185,6 +186,14 @@ function MappingHistory({
                 <span className="break-id">{revision.actor_user_id}</span>
               </p>
               <p>{revision.rationale}</p>
+              <ConfigurationRetentionReview
+                kind="mapping"
+                parentId={mapping.id}
+                revisionId={revision.id}
+                deviceId={mapping.device_id}
+                segmentId={mapping.capture_segment_id}
+                version={revision.version}
+              />
             </article>
           ))}
           <nav

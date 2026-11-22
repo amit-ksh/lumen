@@ -191,7 +191,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         query={"limit": 1},
     )
     env.auth.clock.now += timedelta(seconds=1)
-    call(
+    mapping_revision = call(
         "POST",
         "/api/v1/device-mappings/{mapping_id}/revisions",
         path=mapping_path,
@@ -264,6 +264,13 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "revision_id": revision["id"],
         },
     )
+    for kind, recorded in (("baseline", revision), ("mapping", mapping_revision)):
+        retention = call(
+            "GET",
+            "/api/v1/retention-configuration-revisions/{kind}/{revision_id}",
+            path={"kind": kind, "revision_id": recorded["id"]},
+        )
+        assert retention["revision_id"] == recorded["id"] and retention["kind"] == kind
     issued = call(
         "POST",
         "/api/v1/sensors",

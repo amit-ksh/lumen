@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { Outputs } from "../lib/api/client.ts";
 import { ErrorPanel, Loading, Pagination, Time, useResource } from "./ui";
 import { useSession } from "./session-provider";
+import { ConfigurationRetentionReview } from "./configuration-retention-review";
 import { BaselineEditor } from "./baseline-editor";
 import type { BaselineSnapshot } from "./baseline-draft";
 
@@ -229,6 +230,8 @@ function PolicyContext({
           <HistoricalPolicy
             baseline={historical.baseline}
             revision={historical.revision}
+            deviceId={deviceId}
+            segmentId={segment}
           />
         )}
       </details>
@@ -249,9 +252,13 @@ function PolicyContext({
 function HistoricalPolicy({
   baseline,
   revision,
+  deviceId,
+  segmentId,
 }: {
   baseline: string;
   revision: string;
+  deviceId: string;
+  segmentId: string;
 }) {
   const query = useResource(
     "detail_api_v1_baselines__baseline_id__revisions__revision_id__get",
@@ -266,6 +273,15 @@ function HistoricalPolicy({
     <div className="historical-policy">
       <h3>Historical approved configuration · v{query.data.version}</h3>
       <PolicySnapshot snapshot={query.data} />
+      <ConfigurationRetentionReview
+        key={revision}
+        kind="baseline"
+        parentId={baseline}
+        revisionId={revision}
+        deviceId={deviceId}
+        segmentId={segmentId}
+        version={query.data.version}
+      />
     </div>
   );
 }

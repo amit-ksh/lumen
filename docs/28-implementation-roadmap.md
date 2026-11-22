@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint192](192-configuration-retention-review.md) adds tenant-scoped baseline and mapping dependency review under MG-066. Configured timing, approval, historical preservation and cleanup remain open.
+
 [Checkpoint191](191-combined-retention-upgrade-rehearsal.md) qualifies the combined volume and retention path from schema 0030 to 0037 on an owned restored clone. Protected shared promotion and remaining retention, managed recovery and release commitments remain open.
 
 [Checkpoint190](190-positive-erasure-settings.md) connects exact administrator consent and verified cleanup progress to the application under MG-066. Combined upgrade rehearsal and protected promotion remain open.

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint191 - Verified combined upgrade and rollback rehearsal
+## Current checkpoint192 - Configuration retention dependency review
+
+[Checkpoint192](192-configuration-retention-review.md) provides an administrator review for baseline and mapping revisions. It reports original event and identity references, truncated ambiguity and reviewed replay windows. Continue MG-066 with configured timing, exact approval, durable provenance and verified cleanup. Protected promotion remains separate.
+
+## Prior checkpoint191 - Verified combined upgrade and rollback rehearsal
 
 [Checkpoint191](191-combined-retention-upgrade-rehearsal.md) verifies the full schema 0030-to-0037 path on an owned encrypted restore. Empty rollback, a held-reader refusal, all five protected history guards, format 11 restore and resumed deletion passed. The shared demo is healthy on approved schema 0030. Protected promotion awaits exact authorization. Continue independent MG-066 configuration, identity and audit lifecycle work.
 

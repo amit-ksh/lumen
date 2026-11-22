@@ -1,0 +1,189 @@
+"""Read the evidence and source-time pins for an owned configuration revision."""
+
+from typing import Literal
+from uuid import UUID
+
+from mediguard_contracts.fixture_catalog import approved_fixtures
+from pydantic import AwareDatetime, Field
+from sqlalchemy import and_, false, func, literal, or_, select, text
+from sqlalchemy.orm import aliased
+
+from mediguard_api.auth.dependencies import AuthContext, require_admin
+from mediguard_api.baselines.models import Baseline, BaselineRevision
+from mediguard_api.errors import ApiError
+from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
+from mediguard_api.inventory.models import DeviceMapping, MappingRevision
+from mediguard_api.retention.eligibility import server_time
+from mediguard_api.retention.guards import source_is_active
+from mediguard_api.retention.schemas import RetentionView
+from mediguard_api.sources.models import SourceSession
+
+ConfigurationKind = Literal["baseline", "mapping"]
+
+
+class SelectionWindow(RetentionView):
+    start: AwareDatetime
+    until: AwareDatetime | None
+
+
+class ConfigurationReview(RetentionView):
+    kind: ConfigurationKind
+    tenant_id: UUID
+    parent_id: UUID
+    revision_id: UUID
+    device_id: UUID
+    capture_segment_id: UUID
+    version: int = Field(ge=1, le=2**31 - 1)
+    published_version: int = Field(ge=1, le=2**31 - 1)
+    state: Literal["active", "retired"]
+    recorded_at: AwareDatetime
+    selection_window: SelectionWindow | None
+    selected_now: bool
+    has_retained_events: bool
+    has_identity_candidates: bool
+    has_truncated_candidate_evidence: bool
+    has_overlapping_source: bool
+    overlapping_reviewed_fixtures: int = Field(ge=0, le=32)
+
+
+def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> ConfigurationReview:
+    require_admin(context)
+    tenant = context.identity.scope.tenant_id
+    session = context.session
+    now = server_time(context.runtime.clock())
+    session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+    parent: type[Baseline] | type[DeviceMapping]
+    revision: type[BaselineRevision] | type[MappingRevision]
+    related: type[BaselineRevision] | type[MappingRevision]
+    if kind == "baseline":
+        other_baseline = aliased(BaselineRevision)
+        parent, revision, related = Baseline, BaselineRevision, other_baseline
+        parent_id, other_parent_id = BaselineRevision.baseline_id, other_baseline.baseline_id
+        event_revision = NetworkEvent.baseline_revision_id
+    else:
+        other_mapping = aliased(MappingRevision)
+        parent, revision, related = DeviceMapping, MappingRevision, other_mapping
+        parent_id, other_parent_id = MappingRevision.mapping_id, other_mapping.mapping_id
+        event_revision = NetworkEvent.mapping_revision_id
+
+    address = MappingRevision.address if kind == "mapping" else literal(None)
+
+    # Both selectors rank version before applying state, address and declared expiry.
+    history = select(related.id).where(related.tenant_id == tenant, other_parent_id == parent.id)
+    later_start = (
+        history.with_only_columns(func.min(related.effective_from))
+        .where(related.version > revision.version)
+        .correlate(parent, revision)
+        .scalar_subquery()
+    )
+    selected = (
+        select(
+            parent.id.label("parent_id"),
+            parent.device_id,
+            parent.capture_segment_id,
+            parent.version.label("published_version"),
+            revision.version,
+            revision.state,
+            revision.recorded_at,
+            revision.effective_from.label("window_start"),
+            revision.effective_until.label("declared_end"),
+            address.label("mapping_address"),
+            later_start.label("window_until"),
+            history.with_only_columns(
+                and_(func.count() == parent.version, func.max(related.version) == parent.version)
+            )
+            .correlate(parent)
+            .scalar_subquery()
+            .label("complete_history"),
+        )
+        .select_from(parent)
+        .join(revision, (revision.tenant_id == parent.tenant_id) & (parent_id == parent.id))
+        .where(parent.tenant_id == tenant, revision.id == revision_id)
+        .subquery()
+    )
+    head = selected.c
+    observed = select(NetworkEvent.id).where(
+        NetworkEvent.tenant_id == tenant,
+        NetworkEvent.device_id == head.device_id,
+        event_revision == revision_id,
+    )
+    candidates = select(EventIdentityCandidate.event_id).where(
+        EventIdentityCandidate.tenant_id == tenant,
+        EventIdentityCandidate.mapping_revision_id == revision_id,
+    )
+    # Later publications may shorten the current window after ambiguity was recorded.
+    truncated = select(NetworkEvent.id).where(
+        NetworkEvent.tenant_id == tenant,
+        NetworkEvent.capture_segment_id == head.capture_segment_id,
+        NetworkEvent.candidates_truncated.is_(True),
+        head.state == "active",
+        NetworkEvent.origin_ip == head.mapping_address,
+        NetworkEvent.observed_at >= head.window_start,
+        or_(head.declared_end.is_(None), NetworkEvent.observed_at < head.declared_end),
+    )
+    sources = select(SourceSession.id).where(
+        SourceSession.tenant_id == tenant,
+        SourceSession.capture_segment_id == head.capture_segment_id,
+        source_is_active(tenant, SourceSession.id),
+        SourceSession.synthetic_end_at >= head.window_start,
+        or_(
+            head.window_until.is_(None),
+            (head.window_until > head.window_start)
+            & (SourceSession.synthetic_start_at < head.window_until),
+        ),
+    )
+    row = session.execute(
+        select(
+            selected,
+            observed.correlate(selected).exists().label("has_retained_events"),
+            (candidates.exists() if kind == "mapping" else false()).label(
+                "has_identity_candidates"
+            ),
+            (truncated.correlate(selected).exists() if kind == "mapping" else false()).label(
+                "has_truncated_candidate_evidence"
+            ),
+            sources.correlate(selected).exists().label("has_overlapping_source"),
+        )
+    ).one_or_none()
+    if row is None:
+        raise ApiError(404, "not_found", "Resource not found")
+    if not row.complete_history or row.recorded_at > now:
+        raise ApiError(
+            503, "configuration_review_unavailable", "Configuration history is unavailable"
+        )
+
+    start, until = row.window_start, row.window_until
+    window = SelectionWindow(start=start, until=until) if until is None or start < until else None
+    reviewed = 0
+    if window is not None:
+        try:
+            reviewed = sum(
+                fixture.synthetic_end_at >= start
+                and (until is None or fixture.synthetic_start_at < until)
+                for fixture in approved_fixtures()
+            )
+        except (OSError, ValueError):
+            raise ApiError(
+                503,
+                "configuration_review_unavailable",
+                "The reviewed source catalogue is unavailable",
+            ) from None
+    return ConfigurationReview(
+        kind=kind,
+        tenant_id=tenant,
+        parent_id=row.parent_id,
+        revision_id=revision_id,
+        device_id=row.device_id,
+        capture_segment_id=row.capture_segment_id,
+        version=row.version,
+        published_version=row.published_version,
+        state=row.state,
+        recorded_at=row.recorded_at,
+        selection_window=window,
+        selected_now=window is not None and start <= now and (until is None or now < until),
+        has_retained_events=row.has_retained_events,
+        has_identity_candidates=row.has_identity_candidates,
+        has_truncated_candidate_evidence=row.has_truncated_candidate_evidence,
+        has_overlapping_source=row.has_overlapping_source,
+        overlapping_reviewed_fixtures=reviewed,
+    )

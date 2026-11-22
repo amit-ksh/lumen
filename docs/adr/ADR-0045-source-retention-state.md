@@ -431,6 +431,14 @@ history prevents the protected downgrade. Encrypted format 11 restore retains
 the exact cursor and resumes with the manual evidence pin in place.
 [Checkpoint191](../191-combined-retention-upgrade-rehearsal.md)
 
+Baseline and mapping dependency review preserves selector precedence. A
+revision's selection window ends at the earliest effective start of any higher
+version. State and declared expiry apply after selection. Retained references,
+truncated identity evidence and overlaps with the approved fixture catalogue
+remain visible when reviewing old configuration. Later publication preserves
+the conservative warning for a matching historical truncation. Policy and consent govern any
+later removal. [Checkpoint192](../192-configuration-retention-review.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

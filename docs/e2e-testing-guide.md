@@ -181,6 +181,8 @@ Use a newly registered test sensor for this lifecycle so the separate seed senso
 
 ### Baselines
 
+On the configuration retention candidate, sign in as an administrator and open **Devices**. Open **Approval history**, select a baseline version and expand **Review baseline revision retention**. Each mapping history also offers a review for its selected version. Compare the selection window, original references and replay overlap. Mapping review identifies truncated identity evidence separately. Viewer and analyst history lacks the administrator review control. [Checkpoint192](192-configuration-retention-review.md)
+
 - **All human roles.** **Baselines** or **Devices → Review baseline in this segment**. Choose a device and capture scope; read approved peers/services, current context and paged immutable history. Check service, port and transport as separate fields. Actual service may be unknown.
 - **Admin, lab.** Choose **Draft baseline approval**. Use **Add approved peer** or **Add service tuple**, enter rationale and review the entire publication, then **Approve publication**. Compare immediate and scheduled UTC revisions or retirement using **Publication state** and revision history. New eligible evidence should use the effective policy. Old alerts keep the original approval and evidence. Review validation for duplicates, invalid scope and stale competing drafts. Analyst/viewer can inspect approved context without publishing. [Baseline workflow](54-baseline-approval-workspace.md)
 

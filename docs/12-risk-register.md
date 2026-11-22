@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint192](192-configuration-retention-review.md) adds R-006/014/016 evidence for scoped revision review, fixed source-time selection, retained ambiguity and replay dependencies. Configured cleanup and managed recovery remain open.
+
 [Checkpoint191](191-combined-retention-upgrade-rehearsal.md) adds R-006/014/016/027 evidence for an exact encrypted historical upgrade, transaction-safe downgrade refusal, preservation of a manual evidence pin and resumed removal from a restored journal. Shared rollout and managed recovery remain open.
 
 [Checkpoint190](190-positive-erasure-settings.md) adds R-006/014/016/027 evidence for distinct exact consent, protection from stale and duplicate approval, and verified progress after an uncertain response. Protected rollout and managed recovery remain open.

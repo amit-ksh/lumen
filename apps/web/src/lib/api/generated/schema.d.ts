@@ -845,6 +845,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-configuration-revisions/{kind}/{revision_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Configuration Retention Review */
+    get: operations["configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-credential-runs": {
     parameters: {
       query?: never;
@@ -2285,6 +2302,66 @@ export interface components {
        * Format: date-time
        */
       watermark_at: string;
+    };
+    /** ConfigurationReview */
+    ConfigurationReview: {
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /** Has Identity Candidates */
+      has_identity_candidates: boolean;
+      /** Has Overlapping Source */
+      has_overlapping_source: boolean;
+      /** Has Retained Events */
+      has_retained_events: boolean;
+      /** Has Truncated Candidate Evidence */
+      has_truncated_candidate_evidence: boolean;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "baseline" | "mapping";
+      /** Overlapping Reviewed Fixtures */
+      overlapping_reviewed_fixtures: number;
+      /**
+       * Parent Id
+       * Format: uuid
+       */
+      parent_id: string;
+      /** Published Version */
+      published_version: number;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /**
+       * Revision Id
+       * Format: uuid
+       */
+      revision_id: string;
+      /** Selected Now */
+      selected_now: boolean;
+      selection_window: components["schemas"]["SelectionWindow"] | null;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "retired";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
     };
     /** ConfiguredWorkspace */
     ConfiguredWorkspace: {
@@ -5468,6 +5545,16 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+    };
+    /** SelectionWindow */
+    SelectionWindow: {
+      /**
+       * Start
+       * Format: date-time
+       */
+      start: string;
+      /** Until */
+      until: string | null;
     };
     /** SensorAlertFact */
     SensorAlertFact: {
@@ -13334,6 +13421,119 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["PositiveEvidenceApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: "baseline" | "mapping";
+        revision_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConfigurationReview"];
         };
       };
       /** @description Bad Request */

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint192](192-configuration-retention-review.md) maps MG-066, FR-008/009/014/019 and NFR-011 to exact revision ownership, retained event and mapping dependencies, and source-time overlap review.
+
 [Checkpoint191](191-combined-retention-upgrade-rehearsal.md) maps MG-066/067/098 and FR-012/014/018/019 with NFR-009/011 to retained historical state, guarded migration, encrypted partial restore and exact resumed worker progress.
 
 [Checkpoint190](190-positive-erasure-settings.md) maps MG-066, FR-012/014/018/019 and NFR-004/009/011 to administrator erasure consent, exact progress and durable receipt recovery through the application.
