@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint203](203-schema0040-upgrade-rehearsal.md) maps MG-066/067/098, FR-008/009/014/018/019 and NFR-009/011 to guarded migration, completed evidence and configuration erasure recovery, and restored history reads.
+
 [Checkpoint202](202-configuration-erasure-dashboard.md) maps MG-066 and FR-008/009/014/018/019 to exact browser confirmation and receipt recovery and retained revision headers for authenticated readers.
 
 [Checkpoint201](201-configuration-erasure-recovery.md) maps MG-066/067, FR-008/009/014/018/019 and NFR-009/011 to erased publication verification, protected replay windows, independent recovery records and encrypted restore proof.

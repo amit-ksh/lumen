@@ -134,6 +134,8 @@ A critical known vulnerability blocks release unless a reviewed, time-bounded ri
 
 ## Database migrations
 
+[Checkpoint203](203-schema0040-upgrade-rehearsal.md) verifies the combined schema 0030-to-0040 developer rehearsal. Use a fresh verified encrypted backup immediately before any separately authorized shared cutover. Use the empty rollback only while every protected history guard permits it.
+
 The minimum local recovery gate has actual evidence in
 [checkpoint63](63-local-backup-and-restore.md). Its same-user encrypted synthetic
 restore does not establish managed/off-site DR or pilot readiness. Image scan,

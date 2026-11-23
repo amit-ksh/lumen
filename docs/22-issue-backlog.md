@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint203](203-schema0040-upgrade-rehearsal.md) verifies the protected combined migration and recovery under MG-066/067/098. The next independent MG-066 increment is the inventory and source identity dependency review.
+
 [Checkpoint202](202-configuration-erasure-dashboard.md) verifies administrator removal and retained configuration history under MG-066. Continue with protected migration and the remaining identity and audit lifecycles.
 
 [Checkpoint201](201-configuration-erasure-recovery.md) verifies direct and portable erased-configuration recovery and encrypted restoration under MG-066/067. Continue with connected administrator and retained history views.

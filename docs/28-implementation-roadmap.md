@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint203](203-schema0040-upgrade-rehearsal.md) qualifies the combined schema 0030-to-0040 path on owned restores, including positive evidence and configuration receipt continuity. Shared promotion and the remaining identity, audit and managed recovery lifecycles stay open.
+
 [Checkpoint202](202-configuration-erasure-dashboard.md) verifies connected configuration removal and retained revision history under MG-066. The protected combined release and additional identity and audit lifecycles remain required.
 
 [Checkpoint201](201-configuration-erasure-recovery.md) verifies exact recovery and encrypted restoration of erased configuration receipts and selection fences under MG-066. Dashboard and protected rollout remain required.

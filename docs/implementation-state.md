@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint202 - Configuration removal in revision history
+## Current checkpoint203 - Protected schema 0040 rehearsal
+
+[Checkpoint203](203-schema0040-upgrade-rehearsal.md) verifies the combined upgrade, exact empty rollback and encrypted recovery of prior and newly erased history. The shared demo remains on schema 0030. Continue MG-066 with read-only inventory and source identity lifecycle review. Shared promotion requires authorization for the exact candidate.
+
+## Prior checkpoint202 - Configuration removal in revision history
 
 [Checkpoint202](202-configuration-erasure-dashboard.md) verifies the administrator removal workflow, exact receipt recovery and retained history under MG-066. Next verify the protected combined upgrade for the schema 0040 candidate and continue inventory and source identity lifecycles.
 
