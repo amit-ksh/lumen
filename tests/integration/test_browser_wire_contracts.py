@@ -639,6 +639,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "closed_investigation_days": 1,
             "positive_evidence_days": 7,
             "configuration_revision_days": 14,
+            "archived_device_days": 60,
+            "completed_source_identity_days": 45,
             "rationale": "Reviewed synthetic wire retention",
         },
     )
@@ -651,6 +653,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         )
         assert review["kind"] == kind and review["identity_id"] == identifier
         assert "audit_history" in review["retained_dependencies"]
+        assert review["timing"]["retention_days"] == (60 if kind == "device" else 45)
     eligibility = call(
         "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
     )

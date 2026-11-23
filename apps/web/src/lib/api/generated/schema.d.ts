@@ -2890,6 +2890,7 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      timing: components["schemas"]["IdentityTiming"];
     };
     /** DevicePage */
     DevicePage: {
@@ -4164,6 +4165,27 @@ export interface components {
       medium: string;
       /** Unknown */
       unknown: string;
+    };
+    /** IdentityTiming */
+    IdentityTiming: {
+      /** Age Basis At */
+      age_basis_at: string | null;
+      /** Policy Version */
+      policy_version: number;
+      /** Retention Days */
+      retention_days: number | null;
+      /** Review After */
+      review_after: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "policy_disabled"
+        | "awaiting_archive"
+        | "awaiting_finalization"
+        | "age_not_reached"
+        | "age_reached";
     };
     /** IncidentFilters */
     IncidentFilters: {
@@ -5530,10 +5552,14 @@ export interface components {
     };
     /** RetentionPolicyPatch */
     RetentionPolicyPatch: {
+      /** Archived Device Days */
+      archived_device_days?: number | null;
       /** Closed Investigation Days */
       closed_investigation_days?: number | null;
       /** Completed Source Days */
       completed_source_days?: number | null;
+      /** Completed Source Identity Days */
+      completed_source_identity_days?: number | null;
       /** Configuration Revision Days */
       configuration_revision_days?: number | null;
       /** Expired Session Days */
@@ -5555,10 +5581,14 @@ export interface components {
       approved_at: string | null;
       /** Approved By */
       approved_by: string | null;
+      /** Archived Device Days */
+      archived_device_days: number | null;
       /** Closed Investigation Days */
       closed_investigation_days: number | null;
       /** Completed Source Days */
       completed_source_days: number | null;
+      /** Completed Source Identity Days */
+      completed_source_identity_days: number | null;
       /** Configuration Revision Days */
       configuration_revision_days: number | null;
       /** Expired Session Days */
@@ -6579,6 +6609,7 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      timing: components["schemas"]["IdentityTiming"];
     };
     /** SourceRegister */
     SourceRegister: {

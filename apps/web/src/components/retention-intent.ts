@@ -55,6 +55,8 @@ const policyFields = [
   "closed_investigation_days",
   "positive_evidence_days",
   "configuration_revision_days",
+  "archived_device_days",
+  "completed_source_identity_days",
 ] as const;
 export type PolicyField = (typeof policyFields)[number];
 export type BatchKind = keyof typeof batchStart;

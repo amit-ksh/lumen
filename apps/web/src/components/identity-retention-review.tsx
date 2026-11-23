@@ -3,10 +3,11 @@
 import { useState } from "react";
 import { Archive01Icon } from "@hugeicons/core-free-icons";
 import { ApiFailure } from "../lib/api/client";
-import { identityReviewRead } from "./retention-intent";
+import { identityReviewRead, micros } from "./retention-intent";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
-import { ErrorPanel, Icon, Loading } from "./ui";
+import { ErrorPanel, Icon, Loading, Time } from "./ui";
+import { Facts } from "./investigation-common";
 
 const stateLabel = {
   active: "Active inventory identity",
@@ -14,6 +15,16 @@ const stateLabel = {
   registered: "Source registered",
   completion_recorded: "Source completion recorded",
   replay_fenced: "Replay closed by retention",
+};
+
+const MICROS_PER_DAY = BigInt(86_400_000_000);
+
+const timingLabel = {
+  policy_disabled: "Identity retention period is disabled",
+  awaiting_archive: "Awaiting inventory archive",
+  awaiting_finalization: "Awaiting source finalization",
+  age_not_reached: "Identity retention period has not elapsed",
+  age_reached: "Identity retention period has elapsed",
 };
 
 const dependencyLabel = {
@@ -45,10 +56,32 @@ export function IdentityRetentionReview({
     identityReviewRead,
     { path: { kind, identity_id: identityId } },
     (value, tenant) => {
+      const {
+        status,
+        policy_version,
+        retention_days,
+        age_basis_at,
+        review_after,
+      } = value.timing;
+      const hasClock = status === "age_not_reached" || status === "age_reached";
       if (
         value.tenant_id !== tenant ||
         value.kind !== kind ||
         value.identity_id !== identityId ||
+        (status === "policy_disabled") !== (retention_days === null) ||
+        (retention_days !== null && policy_version === 0) ||
+        (status === "awaiting_archive" &&
+          (kind !== "device" || value.state !== "active")) ||
+        (status === "awaiting_finalization" && kind !== "source") ||
+        (hasClock && kind === "device" && value.state !== "archived") ||
+        (hasClock && kind === "source" && value.state === "registered") ||
+        (hasClock
+          ? retention_days === null ||
+            age_basis_at === null ||
+            review_after === null ||
+            micros(review_after) - micros(age_basis_at) !==
+              BigInt(retention_days) * MICROS_PER_DAY
+          : age_basis_at !== null || review_after !== null) ||
         new Set<string>(value.retained_dependencies).size !==
           value.retained_dependencies.length
       )
@@ -81,6 +114,37 @@ export function IdentityRetentionReview({
               <Icon icon={Archive01Icon} size={36} />
               <strong>{stateLabel[review.data.state]}</strong>
             </div>
+            <Facts
+              values={[
+                ["Timing", timingLabel[review.data.timing.status]],
+                ...(review.data.timing.retention_days !== null
+                  ? [
+                      [
+                        "Period (days)",
+                        review.data.timing.retention_days,
+                      ] as const,
+                    ]
+                  : []),
+                ...(review.data.timing.age_basis_at !== null
+                  ? [
+                      [
+                        "Clock began",
+                        <Time
+                          key="basis"
+                          value={review.data.timing.age_basis_at}
+                        />,
+                      ] as const,
+                      [
+                        "Period ends",
+                        <Time
+                          key="deadline"
+                          value={review.data.timing.review_after}
+                        />,
+                      ] as const,
+                    ]
+                  : []),
+              ]}
+            />
             {review.data.retained_dependencies.length ? (
               <ul aria-label="Retained identity dependencies">
                 {review.data.retained_dependencies.map((dependency) => (

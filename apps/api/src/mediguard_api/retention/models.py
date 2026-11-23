@@ -96,6 +96,12 @@ class RetentionPolicyRevision(Base):
             "configuration_revision_days IS NULL OR configuration_revision_days BETWEEN 1 AND 3650",
             name="configuration_revision_duration",
         ),
+        *(
+            CheckConstraint(
+                f"{column} IS NULL OR {column} BETWEEN 1 AND 3650", name=f"{column}_duration"
+            )
+            for column in ("archived_device_days", "completed_source_identity_days")
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "approved_by"],
             ["users.tenant_id", "users.id"],
@@ -124,6 +130,8 @@ class RetentionPolicyRevision(Base):
     closed_investigation_days: Mapped[int | None] = mapped_column(Integer)
     positive_evidence_days: Mapped[int | None] = mapped_column(Integer)
     configuration_revision_days: Mapped[int | None] = mapped_column(Integer)
+    archived_device_days: Mapped[int | None] = mapped_column(Integer)
+    completed_source_identity_days: Mapped[int | None] = mapped_column(Integer)
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

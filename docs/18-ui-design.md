@@ -223,6 +223,12 @@ receipt group is labelled for its revision. Reopening history retrieves the
 recorded receipt from the server. [Dashboard workflow](197-configuration-retention-dashboard.md)
 
 
+## Identity retention periods
+
+Settings groups the two periods under one 40 px archive icon. Each period has
+its own approved edit flow. The dependency disclosure shows the timing and
+retained references together with the existing UTC time format. [Checkpoint205](205-identity-retention-periods.md)
+
 ## Identity dependency disclosures
 
 Devices and Settings use the same labelled disclosure for the administrator's

@@ -568,6 +568,8 @@ workspace for mutations. [Checkpoint202](202-configuration-erasure-dashboard.md)
 
 Open **Review device identity dependencies** on a device record in **Devices**. An archived device still shows retained references. In **Settings**, select a synthetic source and open **Review source identity dependencies**. Retained source receipts and event evidence remain visible when replay has closed. The review is read-only. [Checkpoint204](204-identity-retention-review.md)
 
+In **Settings**, open **Identity retention periods**. Approve the archived-device and completed-source periods individually. Compare the timing in the corresponding device or source dependency review. For repeatable acceptance, use the disposable retention scenario with the administrator retention spec. [Checkpoint205](205-identity-retention-periods.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

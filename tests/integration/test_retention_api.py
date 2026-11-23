@@ -37,6 +37,8 @@ def test_policy_uses_current_browser_authority_and_updates_workspace_fact(auth_e
         "closed_investigation_days": None,
         "positive_evidence_days": None,
         "configuration_revision_days": None,
+        "archived_device_days": None,
+        "completed_source_identity_days": None,
         "approved_by": None,
         "approved_at": None,
         "rationale": None,

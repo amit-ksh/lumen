@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint205](205-identity-retention-periods.md) adds R-006/R-014 evidence for tenant-local periods, authoritative archive and completion clocks, and rollback refusal when recorded identity policy would be lost.
+
 [Checkpoint204](204-identity-retention-review.md) adds R-006/R-014 evidence for tenant-owned identity dependency review, indirect baseline-peer protection and retained evidence after replay closure.
 
 [Checkpoint203](203-schema0040-upgrade-rehearsal.md) adds R-014/R-015 evidence for the guarded combined upgrade, recovery of both erasure classes and exact preservation of pinned original evidence.

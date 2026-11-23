@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint205](205-identity-retention-periods.md) verifies independently approved timing for archived devices and completed source identities. Exact review binding, consent and protected identity preservation remain required.
+
 [Checkpoint204](204-identity-retention-review.md) verifies connected dependency review for device and source identity under MG-066. Separate timing, approval, preservation and protected rollout remain required.
 
 [Checkpoint203](203-schema0040-upgrade-rehearsal.md) qualifies the combined schema 0030-to-0040 path on owned restores, including positive evidence and configuration receipt continuity. Shared promotion and the remaining identity, audit and managed recovery lifecycles stay open.

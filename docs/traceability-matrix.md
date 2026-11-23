@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint205](205-identity-retention-periods.md) maps MG-066, FR-008/009/014/019 and NFR-009/011 to separate identity periods, exact timing and protected schema rollback.
+
 [Checkpoint204](204-identity-retention-review.md) maps MG-066, FR-008/009/014/019 and NFR-011 to the bounded, tenant-scoped inventory and source dependency reviews.
 
 [Checkpoint203](203-schema0040-upgrade-rehearsal.md) maps MG-066/067/098, FR-008/009/014/018/019 and NFR-009/011 to guarded migration, completed evidence and configuration erasure recovery, and restored history reads.

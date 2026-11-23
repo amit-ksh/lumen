@@ -27,6 +27,8 @@ POLICY_DURATIONS = (
     "closed_investigation_days",
     "positive_evidence_days",
     "configuration_revision_days",
+    "archived_device_days",
+    "completed_source_identity_days",
 )
 
 
@@ -39,6 +41,8 @@ class RetentionPolicyPatch(RequestContract):
     closed_investigation_days: RetentionDays | None = None
     positive_evidence_days: RetentionDays | None = None
     configuration_revision_days: RetentionDays | None = None
+    archived_device_days: RetentionDays | None = None
+    completed_source_identity_days: RetentionDays | None = None
     rationale: Annotated[Rationale, AfterValidator(no_controls)]
 
     @model_validator(mode="after")
@@ -81,6 +85,8 @@ class RetentionPolicyView(RetentionView):
     closed_investigation_days: RetentionDays | None
     positive_evidence_days: RetentionDays | None
     configuration_revision_days: RetentionDays | None
+    archived_device_days: RetentionDays | None
+    completed_source_identity_days: RetentionDays | None
     approved_at: AwareDatetime | None
     approved_by: UUID | None
     rationale: str | None = Field(max_length=500)

@@ -18,6 +18,7 @@ import {
   checkedRun,
   MAX_RUN_VERSION,
   eligibilityRead,
+  identityReviewRead,
   policyIntent,
   policyRead,
   runRead,
@@ -85,6 +86,18 @@ const policyCopy = {
     enable: "Enable configuration revision retention period",
     review:
       "This approval records the period for superseded revisions. Evidence and replay dependencies still apply. Removal requires separate approval.",
+  },
+  archived_device_days: {
+    edit: "Edit archived device period",
+    enable: "Enable archived device identity period",
+    review:
+      "The archive time starts this period. Retained evidence and configuration continue to protect the device identity.",
+  },
+  completed_source_identity_days: {
+    edit: "Edit source identity period",
+    enable: "Enable completed source identity period",
+    review:
+      "Verified source finalization starts this period. Completion evidence and replay protection still apply.",
   },
 } satisfies Record<
   PolicyField,
@@ -170,9 +183,15 @@ export function RetentionSettings({
     if (reviewSource || focus) detailHeading.current?.focus();
   }, [reviewSource, focus]);
 
+  function refreshIdentityReview() {
+    void session.queries.invalidateQueries({
+      predicate: ({ queryKey }) => queryKey.includes(identityReviewRead),
+    });
+  }
   function refresher() {
     void policy.refetch();
     void list.refetch();
+    refreshIdentityReview();
     refreshBoundary();
   }
   function dismiss() {
@@ -482,6 +501,54 @@ export function RetentionSettings({
         )}
       </section>
 
+      <section className="panel" aria-label="Identity retention periods">
+        <div className="panel-heading">
+          <div className="retention-heading">
+            <Icon icon={Archive01Icon} size={40} />
+            <h2>Identity retention periods</h2>
+          </div>
+        </div>
+        {policy.isFetching || policy.isPending ? (
+          <Loading text="Checking the identity retention periods…" />
+        ) : policy.isError ? (
+          <ErrorPanel
+            error={policy.error}
+            retry={() => void policy.refetch()}
+          />
+        ) : (
+          <Facts
+            values={[
+              [
+                "Archived device identity",
+                period(policy.data.archived_device_days),
+              ],
+              [
+                "Completed source identity",
+                period(policy.data.completed_source_identity_days),
+              ],
+              ["Policy version", policy.data.version],
+            ]}
+          />
+        )}
+        <div className="record-actions">
+          {(
+            ["archived_device_days", "completed_source_identity_days"] as const
+          ).map((field) => (
+            <button
+              key={field}
+              className="button secondary"
+              disabled={!currentPolicy}
+              onClick={() => {
+                setNotice("");
+                setDialog(field);
+              }}
+            >
+              {policyCopy[field].edit}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className="panel" aria-label="Synthetic source review">
         <div className="panel-heading">
           <h2 ref={sourcesHeading} tabIndex={-1}>
@@ -494,6 +561,7 @@ export function RetentionSettings({
               void list.refetch();
               if (reviewSource) void eligibility.refetch();
               void policy.refetch();
+              refreshIdentityReview();
             }}
           >
             <Icon icon={RefreshIcon} size={18} /> Refresh sources
@@ -518,7 +586,14 @@ export function RetentionSettings({
             ) : run.isError ? (
               <ErrorPanel error={run.error} retry={() => void run.refetch()} />
             ) : (
-              <RunStatus value={run.data} />
+              <>
+                <RunStatus value={run.data} />
+                <IdentityRetentionReview
+                  key={run.data.source_session_id}
+                  kind="source"
+                  identityId={run.data.source_session_id}
+                />
+              </>
             )}
             <div className="dialog-actions">
               {(activeRun || run.error?.code === "not_found") && (
@@ -529,7 +604,10 @@ export function RetentionSettings({
               {activeRun && (
                 <button
                   className="button secondary"
-                  onClick={() => void run.refetch()}
+                  onClick={() => {
+                    void run.refetch();
+                    refreshIdentityReview();
+                  }}
                 >
                   Refresh run status
                 </button>
@@ -675,6 +753,7 @@ export function RetentionSettings({
                   approvalId={eligibility.data?.positive_expiry_id}
                   refreshSource={() => {
                     void eligibility.refetch();
+                    refreshIdentityReview();
                     refreshBoundary();
                   }}
                 />

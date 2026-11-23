@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint205](205-identity-retention-periods.md) adds identity policy and timing under MG-066. Continue with exact consent, stable references and verified recovery.
+
 [Checkpoint204](204-identity-retention-review.md) supplies a tenant-scoped administrator dependency report for archived inventory and retained source identity. MG-066 continues with separate policy timing, exact consent and verified preservation.
 
 [Checkpoint203](203-schema0040-upgrade-rehearsal.md) verifies the protected combined migration and recovery under MG-066/067/098. The next independent MG-066 increment is the inventory and source identity dependency review.

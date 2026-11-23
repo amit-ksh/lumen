@@ -2754,6 +2754,9 @@
             "format": "uuid",
             "title": "Tenant Id",
             "type": "string"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/IdentityTiming"
           }
         },
         "required": [
@@ -2761,7 +2764,8 @@
           "identity_id",
           "kind",
           "state",
-          "retained_dependencies"
+          "retained_dependencies",
+          "timing"
         ],
         "title": "DeviceIdentityReview",
         "type": "object"
@@ -5805,6 +5809,74 @@
           "unknown"
         ],
         "title": "IdentityConfidenceCounts",
+        "type": "object"
+      },
+      "IdentityTiming": {
+        "additionalProperties": false,
+        "properties": {
+          "age_basis_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Basis At"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "retention_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Days"
+          },
+          "review_after": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review After"
+          },
+          "status": {
+            "enum": [
+              "policy_disabled",
+              "awaiting_archive",
+              "awaiting_finalization",
+              "age_not_reached",
+              "age_reached"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "policy_version",
+          "retention_days",
+          "age_basis_at",
+          "review_after"
+        ],
+        "title": "IdentityTiming",
         "type": "object"
       },
       "IncidentFilters": {
@@ -8914,6 +8986,19 @@
       "RetentionPolicyPatch": {
         "additionalProperties": false,
         "properties": {
+          "archived_device_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived Device Days"
+          },
           "closed_investigation_days": {
             "anyOf": [
               {
@@ -8939,6 +9024,19 @@
               }
             ],
             "title": "Completed Source Days"
+          },
+          "completed_source_identity_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Source Identity Days"
           },
           "configuration_revision_days": {
             "anyOf": [
@@ -9052,6 +9150,19 @@
             ],
             "title": "Approved By"
           },
+          "archived_device_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Archived Device Days"
+          },
           "closed_investigation_days": {
             "anyOf": [
               {
@@ -9077,6 +9188,19 @@
               }
             ],
             "title": "Completed Source Days"
+          },
+          "completed_source_identity_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Source Identity Days"
           },
           "configuration_revision_days": {
             "anyOf": [
@@ -9177,6 +9301,8 @@
           "closed_investigation_days",
           "positive_evidence_days",
           "configuration_revision_days",
+          "archived_device_days",
+          "completed_source_identity_days",
           "approved_at",
           "approved_by",
           "rationale"
@@ -11390,6 +11516,9 @@
             "format": "uuid",
             "title": "Tenant Id",
             "type": "string"
+          },
+          "timing": {
+            "$ref": "#/components/schemas/IdentityTiming"
           }
         },
         "required": [
@@ -11397,7 +11526,8 @@
           "identity_id",
           "kind",
           "state",
-          "retained_dependencies"
+          "retained_dependencies",
+          "timing"
         ],
         "title": "SourceIdentityReview",
         "type": "object"

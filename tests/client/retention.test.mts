@@ -65,6 +65,8 @@ const policy: Policy = {
   closed_investigation_days: null,
   positive_evidence_days: null,
   configuration_revision_days: null,
+  archived_device_days: null,
+  completed_source_identity_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,

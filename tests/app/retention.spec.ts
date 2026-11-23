@@ -564,6 +564,105 @@ test("administrator approves a configuration period and reads it in revision his
   expect(disabled.configuration_revision_days).toBeNull();
 });
 
+test("administrator reviews and records separate identity periods", async ({
+  page,
+}) => {
+  test.setTimeout(60_000);
+  await signIn(page);
+  await settings(page);
+  const panel = page.getByRole("region", {
+    name: "Identity retention periods",
+  });
+  const before = await (await page.request.get(policyPath)).json();
+  expect(before.archived_device_days).toBeNull();
+  expect(before.completed_source_identity_days).toBeNull();
+
+  async function approve(kind: "device" | "source", days: string | null) {
+    const title =
+      kind === "device"
+        ? "Edit archived device period"
+        : "Edit source identity period";
+    const enable =
+      kind === "device"
+        ? "Enable archived device identity period"
+        : "Enable completed source identity period";
+    const edit = panel.getByRole("button", { name: title });
+    await expect(edit).toBeEnabled();
+    await edit.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", { name: title });
+    await dialog.getByLabel(enable).setChecked(days !== null);
+    if (days !== null)
+      await dialog.getByLabel("Retention period in days").fill(days);
+    await dialog
+      .getByLabel("Approval rationale")
+      .fill("Reviewed synthetic identity period");
+    await dialog.getByRole("button", { name: "Review policy change" }).click();
+    await expect(
+      dialog.getByRole("heading", { name: "Review policy change" }),
+    ).toBeFocused();
+    await dialog.getByLabel("I approve this retention policy.").check();
+    await dialog
+      .getByRole("button", { name: "Approve retention policy", exact: true })
+      .click();
+    await expect(dialog).toHaveCount(0);
+  }
+
+  await approve("device", "14");
+  await expect(panel.getByText("14 days", { exact: true })).toBeVisible();
+  await expect(panel.getByText("Disabled", { exact: true })).toBeVisible();
+  await approve("source", "28");
+  await expect(panel.getByText("28 days", { exact: true })).toBeVisible();
+  const enabled = await (await page.request.get(policyPath)).json();
+  expect(enabled.archived_device_days).toBe(14);
+  expect(enabled.completed_source_identity_days).toBe(28);
+  expect(enabled.completed_source_days).toBe(before.completed_source_days);
+
+  const sources = page.getByRole("region", { name: "Synthetic source review" });
+  await sources
+    .getByRole("button", { name: /Review source metadata-v1-failures/ })
+    .click();
+  await sources
+    .getByText("Review source identity dependencies", { exact: true })
+    .click();
+  const review = sources.getByRole("region", {
+    name: "Source identity dependency review",
+  });
+  await expect(
+    review.getByText("Identity retention period has not elapsed", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(review.getByText("Period ends", { exact: true })).toBeVisible();
+  await expect(
+    review.getByText("Retained event evidence", { exact: true }),
+  ).toBeVisible();
+  await accessible(page);
+
+  await approve("device", null);
+  await approve("source", null);
+  const restored = await (await page.request.get(policyPath)).json();
+  expect(restored.archived_device_days).toBeNull();
+  expect(restored.completed_source_identity_days).toBeNull();
+  expect(restored.completed_source_days).toBe(before.completed_source_days);
+  await expect(
+    review.getByText("Identity retention period is disabled", { exact: true }),
+  ).toBeVisible();
+  await sources
+    .getByRole("button", { name: /View retention run for metadata-v1-normal/ })
+    .first()
+    .click();
+  await sources
+    .getByText("Review source identity dependencies", { exact: true })
+    .click();
+  await expect(
+    review.getByText("Replay closed by retention", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    review.getByText("Source completion receipt", { exact: true }),
+  ).toBeVisible();
+});
+
 test("source approval reconciles the original reference after a lost response", async ({
   page,
 }, info) => {

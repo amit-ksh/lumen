@@ -1,12 +1,15 @@
 """Observed identity dependencies for the administrator retention review."""
 
+from datetime import datetime, timedelta
 from typing import Literal
 from uuid import UUID
 
-from pydantic import Field
-from sqlalchemy import or_, select, text
+from pydantic import AwareDatetime, Field
+from sqlalchemy import or_, select, text, true
+from sqlalchemy.engine import RowMapping
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
+from sqlalchemy.sql.selectable import Subquery
 
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.auth.dependencies import AuthContext, require_admin
@@ -16,13 +19,15 @@ from mediguard_api.detection.temporal_models import SourceWindowClock
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.inventory.models import Device, DeviceMapping
+from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.models import (
     PositiveEvidenceExpiry,
     PositiveEvidenceExpirySource,
+    RetentionPolicyRevision,
     RetentionRun,
 )
-from mediguard_api.retention.schemas import RetentionView
+from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 
 IdentityKind = Literal["device", "source"]
@@ -48,12 +53,79 @@ SourceDependency = Literal[
 SourceState = Literal["registered", "completion_recorded", "replay_fenced"]
 
 
+IdentityTimingStatus = Literal[
+    "policy_disabled",
+    "awaiting_archive",
+    "awaiting_finalization",
+    "age_not_reached",
+    "age_reached",
+]
+
+
+class IdentityTiming(RetentionView):
+    status: IdentityTimingStatus
+    policy_version: int = Field(ge=0, le=2**31 - 1)
+    retention_days: RetentionDays | None
+    age_basis_at: AwareDatetime | None
+    review_after: AwareDatetime | None
+
+
+def _policy(tenant: UUID) -> Subquery:
+    return (
+        select(
+            RetentionPolicyRevision.version.label("policy_version"),
+            RetentionPolicyRevision.approved_at.label("policy_approved_at"),
+            RetentionPolicyRevision.archived_device_days,
+            RetentionPolicyRevision.completed_source_identity_days,
+        )
+        .where(RetentionPolicyRevision.tenant_id == tenant)
+        .order_by(RetentionPolicyRevision.version.desc())
+        .limit(1)
+        .subquery()
+    )
+
+
+def _timing(
+    row: RowMapping,
+    field: Literal["archived_device_days", "completed_source_identity_days"],
+    clock: datetime | None,
+    pending: Literal["awaiting_archive", "awaiting_finalization"],
+    now: datetime,
+) -> IdentityTiming:
+    approved_at = row["policy_approved_at"]
+    if approved_at is not None and server_time(approved_at) > now:
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    days = row[field]
+    basis = deadline = None
+    status: IdentityTimingStatus = "policy_disabled"
+    clock = server_time(clock) if clock is not None else None
+    if clock is not None and clock > now:
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    if days is not None:
+        status = pending
+        if clock is not None:
+            basis = clock
+            try:
+                deadline = basis + timedelta(days=days)
+            except OverflowError:
+                raise ApiError(503, "clock_not_ready", "Server clock is not ready") from None
+            status = "age_reached" if now >= deadline else "age_not_reached"
+    return IdentityTiming(
+        status=status,
+        policy_version=row["policy_version"] or 0,
+        retention_days=days,
+        age_basis_at=basis,
+        review_after=deadline,
+    )
+
+
 class DeviceIdentityReview(RetentionView):
     tenant_id: UUID
     identity_id: UUID
     kind: Literal["device"] = "device"
     state: Literal["active", "archived"]
     retained_dependencies: list[DeviceDependency] = Field(max_length=7)
+    timing: IdentityTiming
 
 
 class SourceIdentityReview(RetentionView):
@@ -62,9 +134,13 @@ class SourceIdentityReview(RetentionView):
     kind: Literal["source"] = "source"
     state: SourceState
     retained_dependencies: list[SourceDependency] = Field(max_length=8)
+    timing: IdentityTiming
 
 
-def _device_review(session: Session, tenant: UUID, identity: UUID) -> DeviceIdentityReview:
+def _device_review(
+    session: Session, tenant: UUID, identity: UUID, now: datetime
+) -> DeviceIdentityReview:
+    policy = _policy(tenant)
     pins: dict[DeviceDependency, ColumnElement[bool]] = {
         "mapping_history": select(DeviceMapping.id)
         .where(
@@ -106,21 +182,30 @@ def _device_review(session: Session, tenant: UUID, identity: UUID) -> DeviceIden
     }
     row = (
         session.execute(
-            select(Device.archived_at, *(probe.label(key) for key, probe in pins.items())).where(
-                Device.tenant_id == tenant,
-                Device.id == identity,
-            ),
+            select(
+                Device.archived_at,
+                Device.created_at,
+                policy,
+                *(probe.label(key) for key, probe in pins.items()),
+            )
+            .select_from(Device)
+            .outerjoin(policy, true())
+            .where(Device.tenant_id == tenant, Device.id == identity),
         )
         .mappings()
         .one_or_none()
     )
     if row is None:
         raise ApiError(404, "not_found", "Resource not found")
+    archived = row["archived_at"]
+    if archived is not None and server_time(archived) < server_time(row["created_at"]):
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     return DeviceIdentityReview(
         tenant_id=tenant,
         identity_id=identity,
-        state="archived" if row["archived_at"] is not None else "active",
+        state="archived" if archived is not None else "active",
         retained_dependencies=[key for key in pins if row[key]],
+        timing=_timing(row, "archived_device_days", archived, "awaiting_archive", now),
     )
 
 
@@ -138,14 +223,12 @@ def _audit(
     )
 
 
-def _source_review(session: Session, tenant: UUID, identity: UUID) -> SourceIdentityReview:
+def _source_review(
+    session: Session, tenant: UUID, identity: UUID, now: datetime
+) -> SourceIdentityReview:
+    policy = _policy(tenant)
     pins: dict[SourceDependency, ColumnElement[bool]] = {
-        "completion": select(SourceCompletion.id)
-        .where(
-            SourceCompletion.tenant_id == tenant,
-            SourceCompletion.source_session_id == identity,
-        )
-        .exists(),
+        "completion": SourceCompletion.id.is_not(None),
         "ingest_batch": select(IngestBatch.id)
         .where(
             IngestBatch.tenant_id == tenant,
@@ -197,9 +280,26 @@ def _source_review(session: Session, tenant: UUID, identity: UUID) -> SourceIden
         session.execute(
             select(
                 source_is_active(tenant, identity).label("replay_open"),
+                SourceSession.created_at,
+                SourceCompletion.id.label("completion_id"),
+                SourceCompletion.completed_at,
+                SourceWindowClock.completion_id.label("clock_completion_id"),
+                SourceWindowClock.finalized_at,
+                policy,
                 *(probe.label(key) for key, probe in pins.items()),
             )
             .select_from(SourceSession)
+            .outerjoin(
+                SourceCompletion,
+                (SourceCompletion.tenant_id == tenant)
+                & (SourceCompletion.source_session_id == identity),
+            )
+            .outerjoin(
+                SourceWindowClock,
+                (SourceWindowClock.tenant_id == tenant)
+                & (SourceWindowClock.source_session_id == identity),
+            )
+            .outerjoin(policy, true())
             .where(SourceSession.tenant_id == tenant, SourceSession.id == identity),
         )
         .mappings()
@@ -212,11 +312,23 @@ def _source_review(session: Session, tenant: UUID, identity: UUID) -> SourceIden
         state = "replay_fenced"
     elif row["completion"]:
         state = "completion_recorded"
+    finalized = row["finalized_at"]
+    if finalized is not None and (
+        row["completion_id"] is None
+        or row["clock_completion_id"] != row["completion_id"]
+        or not server_time(row["created_at"])
+        <= server_time(row["completed_at"])
+        <= server_time(finalized)
+    ):
+        raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     return SourceIdentityReview(
         tenant_id=tenant,
         identity_id=identity,
         state=state,
         retained_dependencies=[key for key in pins if row[key]],
+        timing=_timing(
+            row, "completed_source_identity_days", finalized, "awaiting_finalization", now
+        ),
     )
 
 
@@ -227,6 +339,7 @@ def review(
     session = context.session
     session.execute(text("SET LOCAL transaction_timeout = '10s'"))
     tenant = context.identity.scope.tenant_id
+    now = server_time(context.runtime.clock())
     if kind == "device":
-        return _device_review(session, tenant, identity)
-    return _source_review(session, tenant, identity)
+        return _device_review(session, tenant, identity, now)
+    return _source_review(session, tenant, identity, now)

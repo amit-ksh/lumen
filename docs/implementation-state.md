@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint204 - Inventory and source identity dependency review
+## Current checkpoint205 - Device and source identity retention periods
+
+[Checkpoint205](205-identity-retention-periods.md) verifies separate default-disabled periods, authoritative timing, retained dependency visibility and protected rollback on schema 0041. Continue MG-066 with exact owned identity review binding, consent and verified recovery. Shared promotion requires authorization for the exact candidate.
+
+## Prior checkpoint204 - Inventory and source identity dependency review
 
 [Checkpoint204](204-identity-retention-review.md) verifies administrator reviews in Devices and Settings using the existing schema 0040. Continue MG-066 with separate default-disabled identity timing, preservation of reference and replay identity, and exact consent and recovery. Shared promotion remains separately authorized.
 

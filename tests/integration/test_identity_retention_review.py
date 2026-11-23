@@ -22,6 +22,13 @@ from tests.integration.test_source_sessions import register
 
 pytestmark = pytest.mark.postgres
 PATH = "/api/v1/retention-identities"
+DISABLED = {
+    "status": "policy_disabled",
+    "policy_version": 0,
+    "retention_days": None,
+    "age_basis_at": None,
+    "review_after": None,
+}
 
 
 def audit_count(env):
@@ -41,6 +48,7 @@ def test_archived_device_keeps_mapping_and_other_devices_baseline_peer_pin(inven
         "identity_id": device,
         "kind": "device",
         "state": "active",
+        "timing": DISABLED,
         "retained_dependencies": ["mapping_history", "audit_history"],
     }
 
@@ -124,6 +132,7 @@ def test_completed_source_keeps_receipts_and_evidence_when_replay_is_fenced(matu
         "identity_id": source["id"],
         "kind": "source",
         "state": "completion_recorded",
+        "timing": {**DISABLED, "policy_version": 1},
         "retained_dependencies": [
             "completion",
             "ingest_batch",
