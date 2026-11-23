@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint209](209-identity-retention-approval-dashboard.md) extends R-006 and R-014 coverage with exact administrator confirmation, cross-identity receipt checks and safe readback following a lost response. Identity data minimization and release risks remain open.
+
 [Checkpoint207](207-identity-retention-consent.md) adds R-006 and R-014 evidence for exact tenant-scoped administrator consent, protection of ambiguous identity evidence, verified source cleanup and receipt integrity. [Checkpoint208](208-identity-approval-recovery.md) adds restore evidence and refuses older incomplete history. Removal, managed recovery and release risks remain open.
 
 [Checkpoint206](206-identity-retention-review-binding.md) adds R-006/R-014 evidence for bounded same-tenant dependency fingerprints and for invalidation when exact evidence changes inside an unchanged dependency category.

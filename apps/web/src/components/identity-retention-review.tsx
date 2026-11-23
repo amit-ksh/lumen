@@ -2,8 +2,9 @@
 
 import { useState } from "react";
 import { Archive01Icon } from "@hugeicons/core-free-icons";
-import { ApiFailure } from "../lib/api/client";
-import { identityReviewRead, micros } from "./retention-intent";
+import { identityReviewRead } from "./retention-intent";
+import { checkedIdentityReview } from "./identity-retention-intent";
+import { IdentityRetentionApproval } from "./identity-retention-approval";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, Time } from "./ui";
@@ -16,8 +17,6 @@ const stateLabel = {
   completion_recorded: "Source completion recorded",
   replay_fenced: "Replay closed by retention",
 };
-
-const MICROS_PER_DAY = BigInt(86_400_000_000);
 
 const timingLabel = {
   policy_disabled: "Identity retention period is disabled",
@@ -55,42 +54,8 @@ export function IdentityRetentionReview({
   const review = useRetentionRead(
     identityReviewRead,
     { path: { kind, identity_id: identityId } },
-    (value, tenant) => {
-      const {
-        status,
-        policy_version,
-        retention_days,
-        age_basis_at,
-        review_after,
-      } = value.timing;
-      const hasClock = status === "age_not_reached" || status === "age_reached";
-      if (
-        value.tenant_id !== tenant ||
-        value.kind !== kind ||
-        value.identity_id !== identityId ||
-        (value.binding.status !== "awaiting_timing") !== hasClock ||
-        (value.binding.status === "bound") !==
-          (value.binding.review_sha256 !== null) ||
-        (status === "policy_disabled") !== (retention_days === null) ||
-        (retention_days !== null && policy_version === 0) ||
-        (status === "awaiting_archive" &&
-          (kind !== "device" || value.state !== "active")) ||
-        (status === "awaiting_finalization" && kind !== "source") ||
-        (hasClock && kind === "device" && value.state !== "archived") ||
-        (hasClock && kind === "source" && value.state === "registered") ||
-        (hasClock
-          ? retention_days === null ||
-            age_basis_at === null ||
-            review_after === null ||
-            micros(review_after) - micros(age_basis_at) !==
-              BigInt(retention_days) * MICROS_PER_DAY
-          : age_basis_at !== null || review_after !== null) ||
-        new Set<string>(value.retained_dependencies).size !==
-          value.retained_dependencies.length
-      )
-        throw new ApiFailure("invalid_response", "unknown");
-      return value;
-    },
+    (value, tenant) =>
+      checkedIdentityReview(value, tenant, { kind, identityId }),
     expanded,
     "identity-retention-review",
   );
@@ -103,76 +68,86 @@ export function IdentityRetentionReview({
       onToggle={(event) => setExpanded(event.currentTarget.open)}
     >
       <summary>Review {kind} identity dependencies</summary>
-      {expanded &&
-        (review.isFetching || review.isPending ? (
-          <Loading text="Checking retained identity dependencies…" />
-        ) : review.isError ? (
-          <ErrorPanel
-            error={review.error}
-            retry={() => void review.refetch()}
-          />
-        ) : (
-          <section aria-label={label + " identity dependency review"}>
-            <div className="retention-heading">
-              <Icon icon={Archive01Icon} size={36} />
-              <strong>{stateLabel[review.data.state]}</strong>
-            </div>
-            <Facts
-              values={[
-                ["Timing", timingLabel[review.data.timing.status]],
-                ...(review.data.binding.review_sha256 !== null
-                  ? [
-                      [
-                        "Review fingerprint",
-                        <Reference
-                          key="binding"
-                          value={review.data.binding.review_sha256}
-                        />,
-                      ] as const,
-                    ]
-                  : []),
-                ...(review.data.timing.retention_days !== null
-                  ? [
-                      [
-                        "Period (days)",
-                        review.data.timing.retention_days,
-                      ] as const,
-                    ]
-                  : []),
-                ...(review.data.timing.age_basis_at !== null
-                  ? [
-                      [
-                        "Clock began",
-                        <Time
-                          key="basis"
-                          value={review.data.timing.age_basis_at}
-                        />,
-                      ] as const,
-                      [
-                        "Period ends",
-                        <Time
-                          key="deadline"
-                          value={review.data.timing.review_after}
-                        />,
-                      ] as const,
-                    ]
-                  : []),
-              ]}
+      {expanded && (
+        <section aria-label={label + " identity dependency review"}>
+          {review.isFetching || review.isPending ? (
+            <Loading text="Checking retained identity dependencies…" />
+          ) : review.isError ? (
+            <ErrorPanel
+              error={review.error}
+              retry={() => void review.refetch()}
             />
-            {review.data.binding.status === "scope_too_large" && (
-              <p>The identity review exceeds the record limit.</p>
-            )}
-            {review.data.retained_dependencies.length ? (
-              <ul aria-label="Retained identity dependencies">
-                {review.data.retained_dependencies.map((dependency) => (
-                  <li key={dependency}>{dependencyLabel[dependency]}</li>
-                ))}
-              </ul>
-            ) : (
-              <p>No retained references observed.</p>
-            )}
-          </section>
-        ))}
+          ) : (
+            <>
+              <div className="retention-heading">
+                <Icon icon={Archive01Icon} size={36} />
+                <strong>{stateLabel[review.data.state]}</strong>
+              </div>
+              <Facts
+                values={[
+                  ["Timing", timingLabel[review.data.timing.status]],
+                  ...(review.data.binding.review_sha256 !== null
+                    ? [
+                        [
+                          "Review fingerprint",
+                          <Reference
+                            key="binding"
+                            value={review.data.binding.review_sha256}
+                          />,
+                        ] as const,
+                      ]
+                    : []),
+                  ...(review.data.timing.retention_days !== null
+                    ? [
+                        [
+                          "Period (days)",
+                          review.data.timing.retention_days,
+                        ] as const,
+                      ]
+                    : []),
+                  ...(review.data.timing.age_basis_at !== null
+                    ? [
+                        [
+                          "Clock began",
+                          <Time
+                            key="basis"
+                            value={review.data.timing.age_basis_at}
+                          />,
+                        ] as const,
+                        [
+                          "Period ends",
+                          <Time
+                            key="deadline"
+                            value={review.data.timing.review_after}
+                          />,
+                        ] as const,
+                      ]
+                    : []),
+                ]}
+              />
+              {review.data.binding.status === "scope_too_large" && (
+                <p>The identity review exceeds the record limit.</p>
+              )}
+              {review.data.retained_dependencies.length ? (
+                <ul aria-label="Retained identity dependencies">
+                  {review.data.retained_dependencies.map((dependency) => (
+                    <li key={dependency}>{dependencyLabel[dependency]}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>No retained references observed.</p>
+              )}
+            </>
+          )}
+          <IdentityRetentionApproval
+            scope={{ kind, identityId }}
+            review={
+              review.isSuccess && !review.isFetching ? review.data : undefined
+            }
+            refresh={() => void review.refetch()}
+          />
+        </section>
+      )}
     </details>
   );
 }

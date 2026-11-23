@@ -572,6 +572,14 @@ In **Settings**, open **Identity retention periods**. Approve the archived-devic
 
 With an enabled identity period and a recorded age basis, the device or source dependency disclosure displays its **Review fingerprint** beside the current timing. Changing the reviewed policy or retained facts requires a fresh review. [Checkpoint206](206-identity-retention-review-binding.md)
 
+Run the owned desktop and mobile approval journey with a configured dedicated test database.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.app_e2e --identity-approval-scenarios identity-approval.spec.ts
+```
+
+The lab prepares a separately aged archived device and a verified completed synthetic source for each viewport. In the dependency review, choose **Review identity retention approval**, compare the fingerprint and operation ID, confirm the scope, and select **Record identity retention approval**. Compare the resulting receipt and reopen the same review after a reload. For the lost-response test, the real write commits before delivery is interrupted. Confirm that the browser recovers the same operation without another approval. Check that active devices and viewers cannot approve. [Checkpoint209](209-identity-retention-approval-dashboard.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

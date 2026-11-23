@@ -40,6 +40,13 @@ import {
   type ConfigurationApproval,
   type ConfigurationReview,
 } from "../../apps/web/src/components/configuration-retention-intent.ts";
+import {
+  checkedIdentityReview,
+  checkedIdentityReceipt,
+  sendIdentityApproval,
+  type IdentityReview,
+  type IdentityReceipt,
+} from "../../apps/web/src/components/identity-retention-intent.ts";
 import { id } from "./fixtures.mts";
 import {
   type ConfigurationErasurePlan,
@@ -121,6 +128,7 @@ function harness(
     | BatchRun
     | PositiveExpiryReceipt
     | ConfigurationApproval
+    | IdentityReceipt
     | ConfigurationErasureReceipt,
   role = "admin",
 ) {
@@ -1157,4 +1165,128 @@ test("erasure plan and receipt refuse unrelated scope, operation and selection w
       unconfirmed,
     );
   }
+});
+
+const identityReview: IdentityReview = {
+  tenant_id: id,
+  identity_id: source,
+  kind: "device",
+  state: "archived",
+  retained_dependencies: ["audit_history"],
+  timing: {
+    status: "age_reached",
+    policy_version: 2,
+    retention_days: 1,
+    age_basis_at: ready,
+    review_after: deadline,
+  },
+  binding: { status: "bound", review_sha256: "e".repeat(64) },
+  approval: { status: "ready", latest_id: null, matching_id: null },
+};
+const identityScope = { kind: "device", identityId: source } as const;
+const identityReceipt: IdentityReceipt = {
+  tenant_id: id,
+  identity_id: source,
+  kind: "device",
+  id: identifier,
+  policy_version: 2,
+  retention_days: 1,
+  approved_at: deadline,
+  approved_by: actor,
+  age_basis_at: ready,
+  review_after: deadline,
+  review_sha256: "e".repeat(64),
+};
+
+test("identity discovery requires coherent timing, scope and receipt references", () => {
+  assert.equal(
+    checkedIdentityReview(identityReview, id, identityScope),
+    identityReview,
+  );
+  for (const corrupt of [
+    { ...identityReview, tenant_id: actor },
+    { ...identityReview, identity_id: actor },
+    { ...identityReview, state: "active" as const },
+    {
+      ...identityReview,
+      binding: { status: "scope_too_large", review_sha256: null },
+    } as const,
+    {
+      ...identityReview,
+      approval: {
+        status: "ready",
+        latest_id: identifier,
+        matching_id: identifier,
+      },
+    } as const,
+    {
+      ...identityReview,
+      approval: {
+        status: "approved",
+        latest_id: null,
+        matching_id: identifier,
+      },
+    } as const,
+  ])
+    assert.throws(
+      () => checkedIdentityReview(corrupt, id, identityScope),
+      ApiFailure,
+    );
+  for (const corrupt of [
+    { ...identityReceipt, approved_by: id },
+    { ...identityReceipt, id: actor },
+    { ...identityReceipt, identity_id: actor },
+    { ...identityReceipt, review_sha256: "1".repeat(64) },
+    { ...identityReceipt, approved_at: ready },
+    { ...identityReceipt, age_basis_at: "2026-11-10T00:00:00.123457Z" },
+  ])
+    assert.throws(
+      () =>
+        checkedIdentityReceipt(
+          corrupt,
+          id,
+          identityScope,
+          identifier,
+          identityReview,
+          actor,
+        ),
+      ApiFailure,
+    );
+});
+
+test("identity approval posts once only for the current confirmed administrator review", async () => {
+  const intent = { review: identityReview, actor, operationId: identifier };
+  const good = harness(identityReceipt);
+  assert.equal(
+    await sendIdentityApproval(good.session, intent, identityReview),
+    identityReceipt,
+  );
+  assert.deepEqual(good.calls, [
+    {
+      path: { kind: "device", identity_id: source },
+      body: {
+        confirm_approval: true,
+        operation_id: identifier,
+        policy_version: 2,
+        review_sha256: "e".repeat(64),
+      },
+    },
+  ]);
+  const viewer = harness(identityReceipt, "viewer");
+  const notSent = (error: unknown) =>
+    error instanceof ApiFailure && error.outcome === "not_sent";
+  await assert.rejects(
+    sendIdentityApproval(viewer.session, intent, identityReview),
+    notSent,
+  );
+  assert.deepEqual(viewer.calls, []);
+  const stale = harness(identityReceipt);
+  await assert.rejects(
+    sendIdentityApproval(stale.session, intent, {
+      ...identityReview,
+      binding: { status: "bound", review_sha256: "1".repeat(64) },
+    }),
+    notSent,
+  );
+  assert.deepEqual(stale.calls, []);
 });

@@ -36,6 +36,7 @@ def test_archived_identity_approval_binds_age_intent_authority_and_retry(invento
     )
     assert archive.status_code == 200
     reviewed = fetch(env.client, path)
+    assert reviewed["approval"] == {"status": "ineligible", "latest_id": None, "matching_id": None}
     intent = {
         "operation_id": str(uuid4()),
         "confirm_approval": True,
@@ -59,13 +60,20 @@ def test_archived_identity_approval_binds_age_intent_authority_and_retry(invento
     stale = env.client.post(approve, headers=headers, json={**intent, "review_sha256": "0" * 64})
     assert stale.status_code == 409 and stale.json()["error"]["code"] == "review_conflict"
 
+    assert fetch(env.client, path)["approval"]["status"] == "ready"
     approved = env.client.post(approve, headers=headers, json=intent)
     assert approved.status_code == 200, approved.text
     result = approved.json()
     assert result["id"] == intent["operation_id"] and result["identity_id"] == identity_id
     assert result["review_sha256"] == intent["review_sha256"]
     assert fetch(env.client, receipt) == result
-    assert digest(fetch(env.client, path)) == intent["review_sha256"]
+    current = fetch(env.client, path)
+    assert digest(current) == intent["review_sha256"]
+    assert current["approval"] == {
+        "status": "approved",
+        "latest_id": result["id"],
+        "matching_id": result["id"],
+    }
     duplicate = env.client.post(
         approve, headers=headers, json={**intent, "operation_id": str(uuid4())}
     )
@@ -83,6 +91,33 @@ def test_archived_identity_approval_binds_age_intent_authority_and_retry(invento
     assert record["actor_id"] == result["approved_by"]
     assert patch_policy(env, headers, 1, **{DEVICE: None}).status_code == 200
     assert env.client.post(approve, headers=headers, json=intent).json() == result
+    assert fetch(env.client, path)["approval"] == {
+        "status": "ineligible",
+        "latest_id": result["id"],
+        "matching_id": None,
+    }
+    assert patch_policy(env, headers, 2, **{DEVICE: 1}).status_code == 200
+    fresh = fetch(env.client, path)
+    assert fresh["approval"] == {"status": "ready", "latest_id": result["id"], "matching_id": None}
+    newer_id = "00000000-0000-4000-8000-000000000001"
+    newer = env.client.post(
+        approve,
+        headers=headers,
+        json={
+            **intent,
+            "policy_version": 3,
+            "operation_id": newer_id,
+            "review_sha256": digest(fresh),
+        },
+    )
+    assert newer.status_code == 200
+    assert newer.json()["approved_at"] == result["approved_at"]
+    assert patch_policy(env, headers, 3, **{DEVICE: None}).status_code == 200
+    assert fetch(env.client, path)["approval"] == {
+        "status": "ineligible",
+        "latest_id": newer_id,
+        "matching_id": None,
+    }
     for role, tenant, expected in (("analyst", "lab-a", 403), ("foreign", "lab-b", 404)):
         headers = mutation_headers(signin(env, role, tenant=tenant))
         assert env.client.get(receipt).status_code == expected

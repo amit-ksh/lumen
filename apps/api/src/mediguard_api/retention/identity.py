@@ -30,11 +30,15 @@ from mediguard_api.retention.identity_binding import (
     source_rows,
 )
 from mediguard_api.retention.models import (
+    IdentityRetentionApproval,
+    PositiveEvidenceErasure,
     PositiveEvidenceExpiry,
     PositiveEvidenceExpirySource,
     RetentionPolicyRevision,
     RetentionRun,
 )
+from mediguard_api.retention.positive_erasure import authorization_audit
+from mediguard_api.retention.positive_erasure_progress import verify_stage
 from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 
@@ -126,7 +130,17 @@ def _timing(
     )
 
 
-class DeviceIdentityReview(RetentionView):
+class IdentityApprovalDiscovery(RetentionView):
+    status: Literal["ineligible", "ready", "approved"] = "ineligible"
+    latest_id: UUID | None = None
+    matching_id: UUID | None = None
+
+
+class IdentityReview(RetentionView):
+    approval: IdentityApprovalDiscovery = Field(default_factory=IdentityApprovalDiscovery)
+
+
+class DeviceIdentityReview(IdentityReview):
     tenant_id: UUID
     identity_id: UUID
     kind: Literal["device"] = "device"
@@ -136,7 +150,7 @@ class DeviceIdentityReview(RetentionView):
     binding: IdentityReviewBinding
 
 
-class SourceIdentityReview(RetentionView):
+class SourceIdentityReview(IdentityReview):
     tenant_id: UUID
     identity_id: UUID
     kind: Literal["source"] = "source"
@@ -367,6 +381,69 @@ def _source_review(
     )
 
 
+def _source_cleanup_complete(session: Session, tenant: UUID, identity_id: UUID) -> bool:
+    ordinary = select(RetentionRun.id).where(
+        RetentionRun.tenant_id == tenant,
+        RetentionRun.source_session_id == identity_id,
+        RetentionRun.state == "done",
+    )
+    if session.scalar(select(ordinary.exists())):
+        return True
+    member, erasure = PositiveEvidenceExpirySource, PositiveEvidenceErasure
+    row = session.scalar(
+        select(erasure)
+        .join(
+            member,
+            (member.tenant_id == erasure.tenant_id) & (member.expiry_id == erasure.expiry_id),
+        )
+        .where(erasure.tenant_id == tenant, member.source_session_id == identity_id)
+    )
+    if row is None:
+        return False
+    stage = verify_stage(session, row, authorization_audit(session, tenant, row.id))
+    return stage.journal.phase == len(stage.receipt.phase_manifest)
+
+
+def _protected(session: Session, reviewed: DeviceIdentityReview | SourceIdentityReview) -> bool:
+    dependencies = set(reviewed.retained_dependencies)
+    if reviewed.kind == "device":
+        return reviewed.state != "archived" or bool(
+            dependencies & {"baseline_peer", "event_evidence", "network_alert", "network_incident"}
+        )
+    return (
+        reviewed.state != "replay_fenced"
+        or not {"completion", "source_clock"} <= dependencies
+        or bool(dependencies & {"ingest_batch", "event_evidence", "evaluation_work"})
+        or not _source_cleanup_complete(session, reviewed.tenant_id, reviewed.identity_id)
+    )
+
+
+def _approval_discovery(
+    session: Session, reviewed: DeviceIdentityReview | SourceIdentityReview
+) -> IdentityApprovalDiscovery:
+    row = IdentityRetentionApproval
+    target = row.device_id if reviewed.kind == "device" else row.source_session_id
+    owned = select(row.id).where(
+        row.tenant_id == reviewed.tenant_id, target == reviewed.identity_id
+    )
+    latest = session.scalar(
+        owned.join(
+            AuditEvent, (AuditEvent.tenant_id == row.tenant_id) & (AuditEvent.id == row.audit_id)
+        )
+        .order_by(AuditEvent.sequence.desc())
+        .limit(1)
+    )
+    digest = reviewed.binding.review_sha256
+    if reviewed.timing.status != "age_reached" or digest is None or _protected(session, reviewed):
+        return IdentityApprovalDiscovery(latest_id=latest)
+    matching = session.scalar(owned.where(row.review_sha256 == digest))
+    return IdentityApprovalDiscovery(
+        status="approved" if matching is not None else "ready",
+        latest_id=latest,
+        matching_id=matching,
+    )
+
+
 def review(
     context: AuthContext, kind: IdentityKind, identity: UUID, *, now: datetime | None = None
 ) -> DeviceIdentityReview | SourceIdentityReview:
@@ -376,6 +453,9 @@ def review(
     session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
     tenant = context.identity.scope.tenant_id
     now = server_time(context.runtime.clock()) if now is None else now
-    if kind == "device":
-        return _device_review(session, tenant, identity, now)
-    return _source_review(session, tenant, identity, now)
+    reviewed = (
+        _device_review(session, tenant, identity, now)
+        if kind == "device"
+        else _source_review(session, tenant, identity, now)
+    )
+    return reviewed.model_copy(update={"approval": _approval_discovery(session, reviewed)})

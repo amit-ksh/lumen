@@ -2896,6 +2896,7 @@ export interface components {
     };
     /** DeviceIdentityReview */
     DeviceIdentityReview: {
+      approval: components["schemas"]["IdentityApprovalDiscovery"];
       binding: components["schemas"]["IdentityReviewBinding"];
       /**
        * Identity Id
@@ -4219,6 +4220,19 @@ export interface components {
         | "access_changed"
         | "deterministic_rule"
         | "retention_approved";
+    };
+    /** IdentityApprovalDiscovery */
+    IdentityApprovalDiscovery: {
+      /** Latest Id */
+      latest_id: string | null;
+      /** Matching Id */
+      matching_id: string | null;
+      /**
+       * Status
+       * @default ineligible
+       * @enum {string}
+       */
+      status: "ineligible" | "ready" | "approved";
     };
     /** IdentityApprovalReceipt */
     IdentityApprovalReceipt: {
@@ -6723,6 +6737,7 @@ export interface components {
     };
     /** SourceIdentityReview */
     SourceIdentityReview: {
+      approval: components["schemas"]["IdentityApprovalDiscovery"];
       binding: components["schemas"]["IdentityReviewBinding"];
       /**
        * Identity Id

@@ -1,5 +1,7 @@
 # 18 — UI and Interaction Specification
 
+[Checkpoint209](209-identity-retention-approval-dashboard.md) specifies administrator identity consent and receipt recovery in Devices and Settings. The dialog shows scope, timing, fingerprint and operation reference. A recovered receipt shows the reviewed scope and the recorded administrator decision.
+
 ## Design direction
 
 The user's pinned direction is light theme with large Hugeicons and the supplied references. [DESIGN.md](../DESIGN.md) fixes the tokens; [active mockup](../references/mediguard-dashboard.html) and [review evidence](30-ui-reference-review.md) describe the prototype. The original Mediq HTML/video are preserved visual references, not clinical feature requirements. The interactive mockup does not implement authorized backend workflows.

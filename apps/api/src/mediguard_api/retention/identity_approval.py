@@ -24,16 +24,9 @@ from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.errors import ApiError
 from mediguard_api.retention.eligibility import server_time
-from mediguard_api.retention.identity import DeviceIdentityReview, SourceIdentityReview, review
+from mediguard_api.retention.identity import review
 from mediguard_api.retention.identity_binding import IdentityKind
-from mediguard_api.retention.models import (
-    IdentityRetentionApproval,
-    PositiveEvidenceErasure,
-    PositiveEvidenceExpirySource,
-    RetentionRun,
-)
-from mediguard_api.retention.positive_erasure import authorization_audit
-from mediguard_api.retention.positive_erasure_progress import verify_stage
+from mediguard_api.retention.models import IdentityRetentionApproval
 from mediguard_api.retention.schemas import RetentionDays, RetentionView
 
 Hash = Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{64}$")]
@@ -140,43 +133,6 @@ def receipt(context: AuthContext, operation_id: UUID) -> IdentityApprovalReceipt
     return verified_receipt(row, audit)
 
 
-def _source_cleanup_complete(session: Session, tenant: UUID, identity_id: UUID) -> bool:
-    ordinary = select(RetentionRun.id).where(
-        RetentionRun.tenant_id == tenant,
-        RetentionRun.source_session_id == identity_id,
-        RetentionRun.state == "done",
-    )
-    if session.scalar(select(ordinary.exists())):
-        return True
-    member, erasure = PositiveEvidenceExpirySource, PositiveEvidenceErasure
-    row = session.scalar(
-        select(erasure)
-        .join(
-            member,
-            (member.tenant_id == erasure.tenant_id) & (member.expiry_id == erasure.expiry_id),
-        )
-        .where(erasure.tenant_id == tenant, member.source_session_id == identity_id)
-    )
-    if row is None:
-        return False
-    stage = verify_stage(session, row, authorization_audit(session, tenant, row.id))
-    return stage.journal.phase == len(stage.receipt.phase_manifest)
-
-
-def _protected(session: Session, reviewed: DeviceIdentityReview | SourceIdentityReview) -> bool:
-    dependencies = set(reviewed.retained_dependencies)
-    if reviewed.kind == "device":
-        return reviewed.state != "archived" or bool(
-            dependencies & {"baseline_peer", "event_evidence", "network_alert", "network_incident"}
-        )
-    return (
-        reviewed.state != "replay_fenced"
-        or not {"completion", "source_clock"} <= dependencies
-        or bool(dependencies & {"ingest_batch", "event_evidence", "evaluation_work"})
-        or not _source_cleanup_complete(session, reviewed.tenant_id, reviewed.identity_id)
-    )
-
-
 def approve(
     context: AuthContext,
     kind: IdentityKind,
@@ -215,26 +171,12 @@ def approve(
         or timing.review_after is None
         or timing.retention_days is None
         or bound is None
-        or _protected(session, reviewed)
+        or reviewed.approval.status == "ineligible"
     ):
         raise ApiError(409, "identity_not_eligible", "Identity retention is ineligible")
     if not hmac.compare_digest(bound, payload.review_sha256):
         raise ApiError(409, "review_conflict", "The identity retention review changed")
-    target = (
-        IdentityRetentionApproval.device_id
-        if kind == "device"
-        else IdentityRetentionApproval.source_session_id
-    )
-    if (
-        session.scalar(
-            select(IdentityRetentionApproval.id).where(
-                IdentityRetentionApproval.tenant_id == tenant,
-                target == identity_id,
-                IdentityRetentionApproval.review_sha256 == bound,
-            )
-        )
-        is not None
-    ):
+    if reviewed.approval.matching_id is not None:
         raise ApiError(409, "review_already_approved", "This identity review is already approved")
 
     result = IdentityApprovalReceipt(

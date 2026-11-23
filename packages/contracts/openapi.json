@@ -2719,6 +2719,9 @@
       "DeviceIdentityReview": {
         "additionalProperties": false,
         "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/IdentityApprovalDiscovery"
+          },
           "binding": {
             "$ref": "#/components/schemas/IdentityReviewBinding"
           },
@@ -2768,6 +2771,7 @@
           }
         },
         "required": [
+          "approval",
           "tenant_id",
           "identity_id",
           "kind",
@@ -5828,6 +5832,52 @@
           "identity_approval_sha256"
         ],
         "title": "IdentityApprovalAuditMetadataView",
+        "type": "object"
+      },
+      "IdentityApprovalDiscovery": {
+        "additionalProperties": false,
+        "properties": {
+          "latest_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Id"
+          },
+          "matching_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matching Id"
+          },
+          "status": {
+            "default": "ineligible",
+            "enum": [
+              "ineligible",
+              "ready",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "latest_id",
+          "matching_id"
+        ],
+        "title": "IdentityApprovalDiscovery",
         "type": "object"
       },
       "IdentityApprovalReceipt": {
@@ -11685,6 +11735,9 @@
       "SourceIdentityReview": {
         "additionalProperties": false,
         "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/IdentityApprovalDiscovery"
+          },
           "binding": {
             "$ref": "#/components/schemas/IdentityReviewBinding"
           },
@@ -11736,6 +11789,7 @@
           }
         },
         "required": [
+          "approval",
           "tenant_id",
           "identity_id",
           "kind",
