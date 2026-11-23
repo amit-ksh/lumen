@@ -19,7 +19,10 @@ const nextConfig: NextConfig = {
 export default nextConfig;
 
 function testApiPort(): string {
-  if (process.env.MEDIGUARD_E2E !== "true") return "8000";
+  if (process.env.MEDIGUARD_E2E !== "true") {
+    const port = process.env.MEDIGUARD_API_PORT;
+    return port && /^\d{4,5}$/.test(port) ? port : "8000";
+  }
   if (process.env.NODE_ENV === "production")
     throw new Error("Test API configuration is forbidden in production");
   const value = process.env.MEDIGUARD_E2E_API_PORT;

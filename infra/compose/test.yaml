@@ -7,7 +7,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env.test first}
       POSTGRES_DB: mediguard_test
     ports:
-      - "127.0.0.1:55432:5432"
+      - "127.0.0.1:${TEST_DB_HOST_PORT:-55432}:5432"
     tmpfs:
       - /var/lib/postgresql
     healthcheck:

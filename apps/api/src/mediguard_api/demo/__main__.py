@@ -13,6 +13,10 @@ from mediguard_api.demo.service import SeedError, seed_with_delivery
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.settings import Settings
 
+# 5432 is the default developer database; 55440-55449 are isolated per-worktree databases.
+# The routing digest below stays port-independent so bundles remain portable.
+DEVELOPER_PORTS = frozenset({5432, *range(55440, 55450)})
+
 
 def validate_target(settings: Settings) -> str:
     if (
@@ -28,7 +32,7 @@ def validate_target(settings: Settings) -> str:
     if (
         target.drivername != "postgresql+psycopg"
         or target.host not in {"127.0.0.1", "localhost"}
-        or (target.port or 5432) != 5432
+        or (target.port or 5432) not in DEVELOPER_PORTS
         or target.database != "mediguard_dev"
         or target.username != "mediguard"
         or target.query

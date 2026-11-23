@@ -13,6 +13,20 @@ from urllib.request import ProxyHandler, build_opener
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def env_value(name: str, default: str) -> str:
+    """Per-worktree override from the process environment or the ignored .env file."""
+    value = os.environ.get(name)
+    if value is None:
+        try:
+            for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+                key, separator, raw = line.partition("=")
+                if separator and key.strip() == name:
+                    value = raw.strip()
+        except OSError:
+            pass
+    return value if value and value.isdigit() and 1024 <= int(value) <= 65535 else default
+
+
 def check(command: list[str], expected: str | None = None) -> bool:
     executable = shutil.which(command[0])
     if executable is None:
@@ -82,9 +96,10 @@ def main() -> int:
         except (ImportError, OSError, ValueError):
             print("error: local_web_configuration_invalid")
             return 1
+        api = f"http://127.0.0.1:{env_value('MEDIGUARD_API_PORT', '8000')}"
         for name, url in {
-            "api_live": "http://127.0.0.1:8000/health/live",
-            "api_ready_schema": "http://127.0.0.1:8000/health/ready",
+            "api_live": f"{api}/health/live",
+            "api_ready_schema": f"{api}/health/ready",
             "web": settings.web_origin,
         }.items():
             checks[name] = service_ready(url, web=name == "web")

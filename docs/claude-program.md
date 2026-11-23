@@ -27,7 +27,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 | # | Workstream | Status |
 |---|---|---|
-| E | Isolated worktree environment | TODO |
+| E | Isolated worktree environment | DONE (@@SHA@@) |
 | P | Feature plans (Opus) -> docs/claude-plans/features.md (ADR-0047..0059, migrations 0042..0049, order in file) | DONE |
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | TODO |
@@ -58,3 +58,35 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 ## Conventions
 
 - Program checkpoint docs use the `docs/cNNN-*.md` prefix, so they don't collide with Codex's numeric `docs/NNN-*.md` sequence.
+
+## Environment
+
+Compose projects `mgclaude` (dev DB) and `mgclaude-test` (test DB). Ports: dev Postgres 55440, test Postgres 55441, API 8010, web 3010. All bound to 127.0.0.1. `AI_ENABLED=false`.
+Ports and project names are configuration (defaults unchanged): `DB_HOST_PORT`, `TEST_DB_HOST_PORT`, `MEDIGUARD_API_PORT`, `COMPOSE_PROJECT_NAME` in the ignored `.env`/`.env.test`; `scripts/bootstrap_env.py` generates them from `MEDIGUARD_DB_PORT`, `MEDIGUARD_TEST_DB_PORT`, `MEDIGUARD_API_PORT`, `MEDIGUARD_WEB_PORT`, `MEDIGUARD_COMPOSE_PROJECT`. The seed CLI also accepts dev DB ports 55440-55449.
+
+Files (never commit): `.env`, `.env.test`. Generated demo credentials: `data/generated/local-demo/credentials.json` (ignored). Logs: `.tools/logs/`. Local uv: `.tools/uv/bin/uv.exe` (picked up by `mg.py`).
+
+Run from the worktree root in Git Bash. `mg.py web` and `doctor.py --services` import the API package, so use the venv Python:
+
+```bash
+PY=.venv/Scripts/python.exe
+# one-time setup
+pnpm install --frozen-lockfile; .tools/uv/bin/uv.exe sync --locked --all-packages
+MEDIGUARD_DB_PORT=55440 MEDIGUARD_TEST_DB_PORT=55441 MEDIGUARD_API_PORT=8010 MEDIGUARD_WEB_PORT=3010 MEDIGUARD_COMPOSE_PROJECT=mgclaude   sh -c 'python scripts/bootstrap_env.py && python scripts/bootstrap_env.py --test'
+# start
+python scripts/mg.py infra-up; python scripts/mg.py infra-test-up
+python scripts/mg.py db-migrate; python scripts/mg.py seed-demo    # first time only
+mkdir -p .tools/logs
+nohup $PY scripts/mg.py api > .tools/logs/api.log 2>&1 &
+nohup $PY scripts/mg.py worker-follow > .tools/logs/worker.log 2>&1 &
+nohup $PY scripts/mg.py web > .tools/logs/web.log 2>&1 &
+$PY scripts/doctor.py --services
+# stop (this worktree only; volumes preserved)
+python scripts/mg.py infra-down; python scripts/mg.py infra-test-down
+# then end the uvicorn, detection worker and next dev processes started from this worktree
+# test (reads TEST_DATABASE_URL from .env.test -> 127.0.0.1:55441)
+python scripts/mg.py test-db        # PostgreSQL gate
+python scripts/mg.py test           # non-DB
+```
+
+`mg.py test-db` picks its database from `TEST_DATABASE_URL` (process env first, then `.env.test`), see `tests/conftest.py`; this worktree's file points to 55441.

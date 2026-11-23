@@ -10,6 +10,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def env_value(name: str, default: str) -> str:
+    """Per-worktree override from the process environment or the ignored .env file."""
+    value = os.environ.get(name)
+    if value is None:
+        try:
+            for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
+                key, separator, raw = line.partition("=")
+                if separator and key.strip() == name:
+                    value = raw.strip()
+        except OSError:
+            pass
+    return value if value and value.isdigit() and 1024 <= int(value) <= 65535 else default
+
+
 def main() -> int:
     tasks = (
         "doctor",
@@ -136,7 +150,7 @@ def main() -> int:
                 "--host",
                 "127.0.0.1",
                 "--port",
-                "8000",
+                env_value("MEDIGUARD_API_PORT", "8000"),
                 "--no-proxy-headers",
                 "--no-access-log",
             ]
@@ -229,7 +243,12 @@ def main() -> int:
             print('help: "Run python scripts/doctor.py and follow the environment guide."')
             return 1
         try:
-            result = subprocess.run([executable, *command[1:]], cwd=ROOT, check=False)
+            result = subprocess.run(
+                [executable, *command[1:]],
+                cwd=ROOT,
+                check=False,
+                env={**os.environ, "MEDIGUARD_API_PORT": env_value("MEDIGUARD_API_PORT", "8000")},
+            )
         except OSError:
             print("error: task_start_failed")
             return 1
