@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint196](196-configuration-approval-recovery.md) qualifies direct and portable recovery of retained configuration approvals under MG-066. Dashboard confirmation and bounded cleanup remain required.
+
 [Checkpoint195](195-configuration-retention-approval.md) records exact administrator consent and readback under MG-066. Direct and portable recovery, dashboard confirmation and verifiable cleanup remain open.
 
 [Checkpoint194](194-configuration-retention-review-binding.md) binds owned configuration, policy, source-time selection and catalogue facts under MG-066. Typed approval, recoverable provenance and bounded cleanup remain required.

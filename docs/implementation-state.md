@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint195 - Durable configuration retention approval
+## Current checkpoint196 - Verified configuration approval recovery
+
+[Checkpoint196](196-configuration-approval-recovery.md) records exact direct and portable format 12 recovery of configuration approvals under MG-066 on isolated schema 0039. Continue with dashboard confirmation and receipt readback before bounded removal. Protected promotion remains separate.
+
+## Prior checkpoint195 - Durable configuration retention approval
 
 [Checkpoint195](195-configuration-retention-approval.md) records audited and retriable consent for the exact baseline or mapping revision under MG-066 on isolated schema 0039. Continue with direct and portable recovery, dashboard confirmation and bounded cleanup. Protected promotion remains separate.
 

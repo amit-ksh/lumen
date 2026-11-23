@@ -514,6 +514,8 @@ The exact binding test changes a baseline entry without changing its count and c
 
 On isolated schema 0039, the required PostgreSQL suite in tests/integration/test_configuration_retention_approval.py exercises exact administrator consent and receipt readback, a concurrent conflicting approval, a database commit failure and refused recovery of unqualified approval history. Keep the operation reference for a repeat read. The elapsed review and recorded receipt authorize no worker action. Dashboard confirmation follows verified recovery. [Checkpoint195](195-configuration-retention-approval.md)
 
+Configuration recovery uses the required PostgreSQL suite in tests/integration/test_configuration_approval_recovery.py. Compare a pre-approval and approved schema 0039 snapshot through direct verification and an independently trusted portable record. Expect a matching format 12 candidate to report its approval count and an older candidate to return missing_configuration_approval. A same-count publication, policy or successor change must fail. [Checkpoint196](196-configuration-approval-recovery.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

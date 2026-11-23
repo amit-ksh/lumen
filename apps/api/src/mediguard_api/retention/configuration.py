@@ -10,10 +10,11 @@ from uuid import UUID
 from mediguard_contracts.fixture_catalog import ApprovedFixture, approved_fixtures
 from pydantic import AwareDatetime, Field
 from sqlalchemy import and_, false, func, literal, or_, select, text, true
-from sqlalchemy.orm import aliased
+from sqlalchemy.orm import Session, aliased
 
 from mediguard_api.auth.dependencies import AuthContext, require_admin
 from mediguard_api.baselines.models import Baseline, BaselineRevision
+from mediguard_api.baselines.schemas import RevisionView as BaselineRevisionView
 from mediguard_api.baselines.service import snapshot_view
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
@@ -24,6 +25,7 @@ from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.models import RetentionPolicyRevision
 from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.sources.models import SourceSession
+from mediguard_api.tenancy.repository import TenantScope
 
 ConfigurationKind = Literal["baseline", "mapping"]
 ConfigurationTimingStatus = Literal[
@@ -74,11 +76,21 @@ def _binding_value(value: object) -> str:
     raise TypeError("Unsupported configuration review binding value")
 
 
-def _publication(
-    context: AuthContext, kind: ConfigurationKind, parent_id: UUID, revision_id: UUID
-) -> dict[str, object]:
-    session, scope = context.session, context.identity.scope
-    # The authenticated tenant lock serializes policy, publication and inventory edits.
+def configuration_fingerprint(facts: object) -> str:
+    canonical = json.dumps(
+        facts, ensure_ascii=True, sort_keys=True, separators=(",", ":"), default=_binding_value
+    )
+    return sha256(canonical.encode("ascii")).hexdigest()
+
+
+def read_publication(
+    session: Session,
+    scope: TenantScope,
+    kind: ConfigurationKind,
+    parent_id: UUID,
+    revision_id: UUID,
+) -> BaselineRevisionView | MappingRevisionView:
+    """Read the exact owned publication under a tenant lock or recovery snapshot."""
     if kind == "baseline":
         baseline = session.scalar(
             select(BaselineRevision).where(
@@ -88,7 +100,7 @@ def _publication(
             )
         )
         if baseline is not None:
-            return snapshot_view(session, scope, baseline).model_dump(mode="python")
+            return snapshot_view(session, scope, baseline)
     else:
         mapping = session.scalar(
             select(MappingRevision).where(
@@ -98,7 +110,7 @@ def _publication(
             )
         )
         if mapping is not None:
-            return MappingRevisionView.model_validate(mapping).model_dump(mode="python")
+            return MappingRevisionView.model_validate(mapping)
     raise ApiError(503, "configuration_review_unavailable", "Configuration history is unavailable")
 
 
@@ -287,7 +299,9 @@ def review(
         binding = {
             "encoding": "configuration-retention-review-v1",
             "scope": (tenant, kind, row.parent_id, row.device_id, row.capture_segment_id),
-            "publication": _publication(context, kind, row.parent_id, revision_id),
+            "publication": read_publication(
+                session, context.identity.scope, kind, row.parent_id, revision_id
+            ).model_dump(mode="python"),
             "history": (row.published_version, row.archived_at),
             "successor": (
                 row.successor_id,
@@ -308,14 +322,7 @@ def review(
                 for fixture in sorted(catalogue, key=lambda entry: entry.fixture_id)
             ],
         }
-        canonical = json.dumps(
-            binding,
-            ensure_ascii=True,
-            sort_keys=True,
-            separators=(",", ":"),
-            default=_binding_value,
-        )
-        fingerprint = sha256(canonical.encode("ascii")).hexdigest()
+        fingerprint = configuration_fingerprint(binding)
 
     return ConfigurationReview(
         kind=kind,

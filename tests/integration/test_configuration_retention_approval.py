@@ -48,7 +48,7 @@ def publish_shadowed_revision(env, device, segment, kind):
                 segment,
                 BaselinePublish(
                     expected_version=0,
-                    peers=[],
+                    peers=[{"address": "192.0.2.33", "label": "Fictional approved peer"}],
                     services=[],
                     rationale="Reviewed obsolete synthetic baseline",
                 ),
@@ -291,6 +291,9 @@ def test_competing_approvals_record_once_and_a_new_review_can_be_approved(sensor
         assert fresh.status_code == 200
         assert fresh.json()["id"] != prior["id"]
         assert fetch(first, f"{RECEIPTS}/{prior['id']}") == prior
+        with snapshot(env.engine) as current:
+            captured = capture_record(current)
+            assert check_record(captured, current).configuration_approval_count == 2
 
 
 def test_downgrade_and_recovery_refuse_uncovered_or_damaged_approval_history(sensor_env):
@@ -319,13 +322,16 @@ def test_downgrade_and_recovery_refuse_uncovered_or_damaged_approval_history(sen
             with env.engine.begin() as connection:
                 command.downgrade(migration_config(connection), "0038_configuration_retention")
         with snapshot(env.engine) as current:
-            for verify in (
-                lambda: capture_record(current),
-                lambda: check_record(old_record, current),
-                lambda: check_coverage(current, current),
-            ):
-                with pytest.raises(RecoveryBlocked, match="configuration_approval_record_required"):
-                    verify()
+            with pytest.raises(RecoveryBlocked, match="configuration_approval_record_required"):
+                check_record(old_record, current)
+            if audit_only:
+                with pytest.raises(RecoveryBlocked, match="^missing_configuration_approval$"):
+                    capture_record(current)
+                with pytest.raises(RecoveryBlocked, match="^missing_configuration_approval$"):
+                    check_coverage(current, current)
+            else:
+                assert capture_record(current).version == 12
+                assert check_coverage(current, current).configuration_approval_count == 1
         if audit_only:
             continue
         with transaction(env.engine) as session:

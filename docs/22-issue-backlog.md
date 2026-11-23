@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint196](196-configuration-approval-recovery.md) adds configuration approval restore and portable coverage under MG-066. Continue with exact dashboard consent and verified removal.
+
 [Checkpoint195](195-configuration-retention-approval.md) adds the typed, audited administrator approval and receipt API for MG-066. Continue with exact recovery before dashboard confirmation and cleanup.
 
 [Checkpoint194](194-configuration-retention-review-binding.md) provides the exact review fingerprint under MG-066. Continue with durable administrator approval, scoped proof and recovery.

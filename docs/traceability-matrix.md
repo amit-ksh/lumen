@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint196](196-configuration-approval-recovery.md) maps MG-066/067 and NFR-009/011 to exact configuration approval recovery, retained publication and policy verification, and older copy refusal.
+
 [Checkpoint195](195-configuration-retention-approval.md) maps MG-066, FR-018/019 and NFR-011 to the exact revision approval, verified readback and fail-closed recovery boundary.
 
 [Checkpoint194](194-configuration-retention-review-binding.md) maps MG-066 and NFR-011 to the exact versioned configuration and catalogue fingerprint and tests for unchanged-count edits and ambiguous retained evidence.

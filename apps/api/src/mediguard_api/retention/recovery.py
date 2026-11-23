@@ -15,8 +15,6 @@ from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import (
-    CONFIGURATION_APPROVAL_ACTION,
-    CONFIGURATION_APPROVAL_RESOURCE,
     POSITIVE_EXPIRY_ACTION,
     POSITIVE_EXPIRY_RESOURCE,
     ZERO_HASH,
@@ -28,11 +26,14 @@ from mediguard_api.investigations.models import (
     InvestigationHistory,
     InvestigationHoldRevision,
 )
-from mediguard_api.retention import positive_erasure, positive_erasure_recovery
+from mediguard_api.retention import (
+    configuration_recovery,
+    positive_erasure,
+    positive_erasure_recovery,
+)
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.investigation_recovery import retirement_evidence
 from mediguard_api.retention.models import (
-    ConfigurationRetentionApproval,
     CredentialRetentionRun,
     HeartbeatRetentionRun,
     PositiveEvidenceExpiry,
@@ -92,6 +93,7 @@ class RecoveryCoverage:
     positive_expiry_count: int = 0
     positive_erasure_count: int = 0
     positive_progress_count: int = 0
+    configuration_approval_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -134,21 +136,6 @@ def _require_supported_expiry(session: Session, tenant: UUID) -> None:
     )
     if session.scalar(select(or_(approval.exists(), audit.exists()))):
         raise RecoveryBlocked(POSITIVE_EXPIRY_LEGACY)
-
-
-def _require_configuration_recovery(session: Session, tenant: UUID) -> None:
-    approval = select(ConfigurationRetentionApproval.id).where(
-        ConfigurationRetentionApproval.tenant_id == tenant
-    )
-    audit = select(AuditEvent.id).where(
-        AuditEvent.tenant_id == tenant,
-        or_(
-            AuditEvent.action == CONFIGURATION_APPROVAL_ACTION,
-            AuditEvent.resource_type == CONFIGURATION_APPROVAL_RESOURCE,
-        ),
-    )
-    if session.scalar(select(or_(approval.exists(), audit.exists()))):
-        raise RecoveryBlocked("configuration_approval_record_required")
 
 
 def _head(session: Session, tenant: UUID) -> AuditHead:
@@ -786,12 +773,18 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
+    configuration_approval_count = 0
     for tenant in tenants:
-        _require_configuration_recovery(reference, tenant)
-        _require_configuration_recovery(candidate, tenant)
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
+        expected_approvals = configuration_recovery.approval_evidence(reference, tenant)
+        found_approvals = configuration_recovery.approval_evidence(candidate, tenant)
+        if expected_approvals.keys() - found_approvals.keys():
+            raise RecoveryBlocked(configuration_recovery.MISSING)
+        if expected_approvals != found_approvals:
+            raise RecoveryBlocked(configuration_recovery.MISMATCH)
+        configuration_approval_count += len(found_approvals)
         trusted_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
         restored_removal = positive_erasure_recovery.erasure_evidence(candidate, tenant)
         if trusted_removal.authorizations.keys() - restored_removal.authorizations.keys():
@@ -885,6 +878,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         positive_expiry_count,
         positive_erasure_count,
         positive_progress_count,
+        configuration_approval_count,
     )
 
 
@@ -915,8 +909,8 @@ def capture_record(reference: Session) -> RecoveryRecord:
     total_entries = 0
     records: list[TenantRecord] = []
     for tenant in tenants:
-        _require_configuration_recovery(reference, tenant)
         head = _head(reference, tenant)
+        configuration_approvals = configuration_recovery.approval_evidence(reference, tenant)
         positive_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
         positive_expiry = expiry_evidence(
             reference, tenant, verified_retained_digests=positive_removal.retained_expiry_digests
@@ -967,8 +961,21 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 positive_erasure_sha256=_binding_digest(positive_removal.authorizations),
                 positive_progress_count=len(positive_removal.progress),
                 positive_progress_sha256=_binding_digest(positive_removal.progress),
+                configuration_approval_count=len(configuration_approvals),
+                configuration_approval_sha256=_binding_digest(configuration_approvals),
             )
         )
+    if any(entry.configuration_approval_count for entry in records):
+        return RecoveryRecord(version=12, tenants=tuple(records))
+    records = [
+        entry.model_copy(
+            update={
+                "configuration_approval_count": None,
+                "configuration_approval_sha256": None,
+            }
+        )
+        for entry in records
+    ]
     if any(entry.positive_progress_count for entry in records):
         return RecoveryRecord(version=11, tenants=tuple(records))
     records = [
@@ -997,8 +1004,10 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     saved_filter_receipt_count = saved_filter_erasure_count = 0
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
+    configuration_approval_count = 0
     for entry in record.tenants:
-        _require_configuration_recovery(candidate, entry.tenant_id)
+        if entry.configuration_approval_count is None:
+            configuration_recovery.require_covered(candidate, entry.tenant_id)
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
         if end > len(entry.audit_hashes):
@@ -1006,6 +1015,16 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         expected_hash = entry.audit_hashes[end - AUDIT_HASH_LENGTH : end] if end else ZERO_HASH
         if expected_hash != head.last_hash:
             raise RecoveryBlocked("audit_lineage_mismatch")
+        if entry.configuration_approval_count is not None:
+            approved = configuration_recovery.approval_evidence(candidate, entry.tenant_id)
+            if len(approved) < entry.configuration_approval_count:
+                raise RecoveryBlocked(configuration_recovery.MISSING)
+            if (
+                len(approved) != entry.configuration_approval_count
+                or _binding_digest(approved) != entry.configuration_approval_sha256
+            ):
+                raise RecoveryBlocked(configuration_recovery.MISMATCH)
+            configuration_approval_count += len(approved)
         removal = positive_erasure_recovery.erasure_evidence(candidate, entry.tenant_id)
         if entry.positive_erasure_count is None:
             if removal.authorizations:
@@ -1143,6 +1162,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         positive_expiry_count,
         positive_erasure_count,
         positive_progress_count,
+        configuration_approval_count,
     )
 
 

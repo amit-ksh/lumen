@@ -464,6 +464,13 @@ A receipt binds original policy, actor, revision and audit. Existing recovery
 formats refuse approval history until a coverage format can prove it.
 [Checkpoint195](../195-configuration-retention-approval.md)
 
+Direct comparison and optional portable format 12 cover the full recorded
+configuration approval set. Each approval must verify against its exact audit
+and retained publication, UTC age basis, scope and historical policy. Capture
+commits to those facts in a tenant-scoped count and digest. Valid records without
+configuration approvals retain the prior capture formats. Later execution still
+requires current eligibility and replay checks. [Checkpoint196](../196-configuration-approval-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

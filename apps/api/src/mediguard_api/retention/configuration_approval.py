@@ -103,7 +103,7 @@ def _find_audit(session: Session, tenant: UUID, operation_id: UUID) -> AuditEven
     return rows[0] if rows else None
 
 
-def _verified(
+def verified_receipt(
     row: ConfigurationRetentionApproval, audit: AuditEvent | None
 ) -> ConfigurationApprovalReceipt:
     result = ConfigurationApprovalReceipt.model_validate(row)
@@ -133,7 +133,7 @@ def receipt(context: AuthContext, operation_id: UUID) -> ConfigurationApprovalRe
         if audit is not None:
             raise _unavailable()
         raise ApiError(404, "not_found", "Resource not found")
-    return _verified(row, audit)
+    return verified_receipt(row, audit)
 
 
 def approve(
@@ -160,7 +160,7 @@ def approve(
             or not hmac.compare_digest(prior.review_sha256, payload.review_sha256)
         ):
             raise ApiError(409, "operation_conflict", "Approval conflicts with prior intent")
-        return _verified(prior, audit)
+        return verified_receipt(prior, audit)
     if audit is not None:
         raise _unavailable()
 
@@ -231,4 +231,4 @@ def approve(
     )
     session.add(row)
     session.flush()
-    return _verified(row, audit)
+    return verified_receipt(row, audit)

@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint196](196-configuration-approval-recovery.md) adds R-006/014/016/027 evidence for verified retained configuration and receipt scope, rejection of incomplete backups and guarded legacy compatibility.
+
 [Checkpoint195](195-configuration-retention-approval.md) adds R-006/014/016 evidence for exact and retry-safe consent, transactional audit, protected downgrade and refusal of uncovered restore history. Recovery proof and bounded removal remain required.
 
 [Checkpoint194](194-configuration-retention-review-binding.md) adds R-006/014/016 evidence that scope, policy, history, retained dependencies and fixture changes invalidate a configuration review. Durable approval and verified cleanup remain open.
