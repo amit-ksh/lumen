@@ -1,7 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Fragment, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  Fragment,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   Shield01Icon,
   ComputerIcon,
@@ -34,6 +42,7 @@ import { Users } from "./users";
 import { Audit } from "./audit";
 import { WorkspaceLabel, WorkspaceSettingsScreen } from "./workspace-settings";
 import type { AlertRef } from "./investigation-common";
+import "../app/landing.css";
 
 type EventFilters = NonNullable<Inputs["events_api_v1_events_get"]["query"]>;
 type Destination =
@@ -52,80 +61,116 @@ type Destination =
   | { view: "incidents"; deviceId?: string }
   | { view: "events"; filters?: EventFilters };
 
-export default function MonitoringApp() {
+export default function MonitoringApp({ landing }: { landing?: ReactNode }) {
   return (
     <SessionProvider>
-      <SessionGate />
+      <SessionGate landing={landing} />
     </SessionProvider>
   );
 }
-function SessionGate() {
+function SessionGate({ landing }: { landing?: ReactNode }) {
   const { session, state } = useSession();
   if (state.status === "ready") return <Workspace key={state.epoch} />;
   return (
-    <main className="sign-in-layout">
-      <section className="welcome-panel">
-        <div className="brand-lockup">
-          <span className="brand-mark">
-            <Icon icon={Shield01Icon} size={38} />
-          </span>
-          <strong>MediGuard</strong>
-        </div>
-        <div className="welcome-copy">
-          <p className="eyebrow">Agentless network monitoring</p>
-          <h1>
-            A clear view.
-            <br />A considered response.
-          </h1>
-          <p>
-            Review approved inventory and network configuration. Keep evidence,
-            visibility and human decisions in focus.
-          </p>
-          <div className="network-figure" aria-hidden="true">
-            <span>
-              <Icon icon={ComputerIcon} size={44} />
+    <div className="landing">
+      <div className="landing-shell">
+        <header className="landing-header">
+          <div className="brand-lockup">
+            <span className="brand-mark">
+              <Icon icon={Shield01Icon} size={30} />
             </span>
-            <i />
-            <span className="network-hub">
-              <Icon icon={Shield01Icon} size={54} />
-            </span>
-            <i />
-            <span>
-              <Icon icon={Radar01Icon} size={44} />
-            </span>
+            <strong>MediGuard</strong>
           </div>
-        </div>
-        <p className="welcome-footnote">
-          Synthetic lab workspace · Metadata only · Human investigation
-        </p>
-      </section>
-      <section className="sign-in-panel" aria-label="Workspace access">
-        {state.status === "checking" ? (
-          <div>
-            <h2>Checking your session</h2>
-            <Loading text="Verifying workspace access…" />
-          </div>
-        ) : state.status === "unavailable" ? (
-          <div>
-            <h2>Session unavailable</h2>
-            <p role="alert">{state.message}</p>
-            <div className="form-actions">
-              <button className="button" onClick={() => void session.refresh()}>
-                Check session again
-              </button>
-              <button className="button secondary" onClick={session.showSignIn}>
-                Sign in
-              </button>
+          <nav aria-label="Landing sections">
+            <a href="#how">How it works</a>
+            <a href="#boundaries">Boundaries</a>
+            <a className="button secondary" href="#sign-in">
+              Go to sign in
+            </a>
+          </nav>
+        </header>
+        <main>
+          <div className="landing-hero">
+            <div className="hero-copy">
+              <p
+                className="eyebrow hero-in"
+                style={{ "--g": 1 } as CSSProperties}
+              >
+                Agentless network monitoring · Synthetic lab
+              </p>
+              <h1>
+                {"A clear view. A considered response."
+                  .split(" ")
+                  .map((word, index) => (
+                    <span
+                      key={index}
+                      className="hero-word"
+                      style={{ "--w": index } as CSSProperties}
+                    >
+                      {word}
+                    </span>
+                  ))}
+              </h1>
+              <p className="hero-in" style={{ "--g": 2 } as CSSProperties}>
+                Review approved inventory and network configuration. Keep
+                evidence, visibility and human decisions in focus.
+              </p>
+              <a
+                className="button hero-in"
+                style={{ "--g": 3 } as CSSProperties}
+                href="#sign-in"
+              >
+                Continue to sign-in
+                <Icon icon={ArrowRight01Icon} size={20} />
+              </a>
             </div>
+            <section
+              id="sign-in"
+              className="sign-in-panel hero-in"
+              style={{ "--g": 4 } as CSSProperties}
+              aria-label="Workspace access"
+            >
+              {state.status === "checking" ? (
+                <div>
+                  <h2>Checking your session</h2>
+                  <Loading text="Verifying workspace access…" />
+                </div>
+              ) : state.status === "unavailable" ? (
+                <div>
+                  <h2>Session unavailable</h2>
+                  <p role="alert">{state.message}</p>
+                  <div className="form-actions">
+                    <button
+                      className="button"
+                      onClick={() => void session.refresh()}
+                    >
+                      Check session again
+                    </button>
+                    <button
+                      className="button secondary"
+                      onClick={session.showSignIn}
+                    >
+                      Sign in
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <Login />
+              )}
+              <Link className="design-link" href="/prototype.html">
+                Explore the design preview{" "}
+                <Icon icon={ArrowRight01Icon} size={17} />
+              </Link>
+            </section>
           </div>
-        ) : (
-          <Login />
-        )}
-        <Link className="design-link" href="/prototype.html">
-          Explore the design preview <Icon icon={ArrowRight01Icon} size={17} />
-        </Link>
-      </section>
-    </main>
+          {landing}
+        </main>
+        <footer className="landing-footer">
+          <span>MediGuard · Synthetic metadata only</span>
+          <span>Agentless · No clinical interpretation</span>
+        </footer>
+      </div>
+    </div>
   );
 }
 function Login() {
