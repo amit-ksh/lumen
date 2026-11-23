@@ -8,6 +8,7 @@ import {
   type ConfigurationRevisionScope,
 } from "./configuration-retention-intent";
 import { Facts } from "./investigation-common";
+import type { ConfigurationErasureReceipt } from "./configuration-erasure-intent";
 import { configurationReviewRead } from "./retention-intent";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
@@ -20,9 +21,12 @@ const timingLabel = {
   age_reached: "Retention period has elapsed",
 };
 
-export function ConfigurationRetentionReview(
-  scope: ConfigurationRevisionScope,
-) {
+export function ConfigurationRetentionReview({
+  onErased,
+  ...scope
+}: ConfigurationRevisionScope & {
+  onErased: (value: ConfigurationErasureReceipt) => void;
+}) {
   const { kind, revisionId, version } = scope;
   const { state } = useSession();
   const [expanded, setExpanded] = useState(false);
@@ -148,6 +152,7 @@ export function ConfigurationRetentionReview(
           scope={scope}
           review={review.isError || review.isFetching ? undefined : review.data}
           refresh={() => void review.refetch()}
+          onErased={onErased}
         />
       )}
     </details>

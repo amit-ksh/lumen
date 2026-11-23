@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint201 - Verified erased configuration recovery
+## Current checkpoint202 - Configuration removal in revision history
+
+[Checkpoint202](202-configuration-erasure-dashboard.md) verifies the administrator removal workflow, exact receipt recovery and retained history under MG-066. Next verify the protected combined upgrade for the schema 0040 candidate and continue inventory and source identity lifecycles.
+
+## Prior checkpoint201 - Verified erased configuration recovery
 
 [Checkpoint201](201-configuration-erasure-recovery.md) verifies direct and portable format 13 evidence, encrypted restoration and source fencing for erased configuration under MG-066 on isolated schema 0040. Next connect the administrator confirmation and retained revision and receipt views with real browser verification.
 

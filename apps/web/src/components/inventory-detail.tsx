@@ -5,6 +5,8 @@ import type { Outputs } from "../lib/api/client.ts";
 import { ErrorPanel, Loading, Pagination, Time, useResource } from "./ui";
 import { useSession } from "./session-provider";
 import { ConfigurationRetentionReview } from "./configuration-retention-review";
+import { ErasedConfiguration } from "./configuration-erasure";
+import type { ConfigurationErasureReceipt } from "./configuration-erasure-intent";
 import { BaselineEditor } from "./baseline-editor";
 import type { BaselineSnapshot } from "./baseline-draft";
 
@@ -117,7 +119,10 @@ function PolicyContext({
   const [historical, setHistorical] = useState<{
     baseline: string;
     revision: string;
+    version: number;
+    erasureId?: string | null;
   }>();
+  const [completedOperation, setCompletedOperation] = useState<string>();
   const history = useResource(
     "history_api_v1_devices__device_id__baseline_revisions_get",
     {
@@ -129,6 +134,13 @@ function PolicyContext({
       },
     },
   );
+  const selectedHeader = history.data?.items.find(
+    (row) => row.id === historical?.revision,
+  );
+  const erasureId =
+    selectedHeader && "erasure_id" in selectedHeader
+      ? selectedHeader.erasure_id
+      : historical?.erasureId;
   function refresh() {
     setEditing(false);
     void session.queries.invalidateQueries({ refetchType: "none" });
@@ -137,7 +149,11 @@ function PolicyContext({
   }
   function saved(revision: BaselineSnapshot) {
     setAck(revision.version);
-    setHistorical({ baseline: revision.baseline_id, revision: revision.id });
+    setHistorical({
+      baseline: revision.baseline_id,
+      revision: revision.id,
+      version: revision.version,
+    });
     refresh();
   }
   if (query.isPending || query.isFetching) return <Loading />;
@@ -204,11 +220,15 @@ function PolicyContext({
                   setHistorical({
                     baseline: item.baseline_id,
                     revision: item.id,
+                    version: item.version,
+                    erasureId:
+                      "erasure_id" in item ? item.erasure_id : undefined,
                   })
                 }
               >
                 <strong>
                   Version {item.version} · {item.state}
+                  {"erasure_id" in item && " · Content removed"}
                 </strong>
                 <span>
                   <Time value={item.effective_from} />
@@ -226,14 +246,39 @@ function PolicyContext({
             />
           </>
         )}
-        {historical && (
-          <HistoricalPolicy
-            baseline={historical.baseline}
-            revision={historical.revision}
-            deviceId={deviceId}
-            segmentId={segment}
-          />
-        )}
+        {historical &&
+          (erasureId !== undefined ? (
+            <ErasedConfiguration
+              key={historical.revision}
+              operationId={erasureId}
+              autoOpen={erasureId === completedOperation}
+              scope={{
+                kind: "baseline",
+                parentId: historical.baseline,
+                revisionId: historical.revision,
+                version: historical.version,
+              }}
+            >
+              {selectedHeader && (
+                <p className="small">
+                  Recorded <Time value={selectedHeader.recorded_at} /> ·
+                  Effective from <Time value={selectedHeader.effective_from} />
+                </p>
+              )}
+            </ErasedConfiguration>
+          ) : (
+            <HistoricalPolicy
+              baseline={historical.baseline}
+              revision={historical.revision}
+              deviceId={deviceId}
+              segmentId={segment}
+              onErased={(value) => {
+                setHistorical({ ...historical, erasureId: value.id });
+                setCompletedOperation(value.id);
+                void history.refetch();
+              }}
+            />
+          ))}
       </details>
       {editing && (
         <BaselineEditor
@@ -254,11 +299,13 @@ function HistoricalPolicy({
   revision,
   deviceId,
   segmentId,
+  onErased,
 }: {
   baseline: string;
   revision: string;
   deviceId: string;
   segmentId: string;
+  onErased: (value: ConfigurationErasureReceipt) => void;
 }) {
   const query = useResource(
     "detail_api_v1_baselines__baseline_id__revisions__revision_id__get",
@@ -281,6 +328,7 @@ function HistoricalPolicy({
         deviceId={deviceId}
         segmentId={segmentId}
         version={query.data.version}
+        onErased={onErased}
       />
     </div>
   );

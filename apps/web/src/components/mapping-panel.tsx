@@ -5,6 +5,7 @@ import { useSession } from "./session-provider";
 import { ErrorPanel, Loading, Time, useResource } from "./ui";
 import { RecordPager, usePages } from "./investigation-common";
 import { ConfigurationRetentionReview } from "./configuration-retention-review";
+import { ErasedConfiguration } from "./configuration-erasure";
 import { MappingEditor } from "./mapping-editor";
 import type { Mapping, MappingRevision } from "./identity-draft.ts";
 
@@ -114,6 +115,7 @@ function MappingHistory({
   edit?: () => void;
 }) {
   const [versions, setVersions] = useState([0]);
+  const [completedOperation, setCompletedOperation] = useState<string>();
   const metadata = useResource(
     "segment_detail_api_v1_capture_segments__segment_id__get",
     { path: { segment_id: mapping.capture_segment_id } },
@@ -163,15 +165,19 @@ function MappingHistory({
           {query.data.items.map((revision) => (
             <article className="history-item" key={revision.id}>
               <div className="inline-facts">
-                <strong className="endpoint">{revision.address}</strong>
+                {"address" in revision && (
+                  <strong className="endpoint">{revision.address}</strong>
+                )}
                 <span className="pill neutral">
                   v{revision.version} · {revision.state}
                 </span>
               </div>
-              <p>
-                Configured identity confidence:{" "}
-                <strong>{revision.identity_confidence}</strong>
-              </p>
+              {"identity_confidence" in revision && (
+                <p>
+                  Configured identity confidence:{" "}
+                  <strong>{revision.identity_confidence}</strong>
+                </p>
+              )}
               <p className="small">
                 Effective from <Time value={revision.effective_from} />
                 {revision.effective_until && (
@@ -185,15 +191,34 @@ function MappingHistory({
                 Recorded <Time value={revision.recorded_at} /> · Author{" "}
                 <span className="break-id">{revision.actor_user_id}</span>
               </p>
-              <p>{revision.rationale}</p>
-              <ConfigurationRetentionReview
-                kind="mapping"
-                parentId={mapping.id}
-                revisionId={revision.id}
-                deviceId={mapping.device_id}
-                segmentId={mapping.capture_segment_id}
-                version={revision.version}
-              />
+              {"erasure_id" in revision ? (
+                <ErasedConfiguration
+                  operationId={revision.erasure_id}
+                  autoOpen={revision.erasure_id === completedOperation}
+                  scope={{
+                    kind: "mapping",
+                    parentId: mapping.id,
+                    revisionId: revision.id,
+                    version: revision.version,
+                  }}
+                />
+              ) : (
+                <>
+                  <p>{revision.rationale}</p>
+                  <ConfigurationRetentionReview
+                    kind="mapping"
+                    parentId={mapping.id}
+                    revisionId={revision.id}
+                    deviceId={mapping.device_id}
+                    segmentId={mapping.capture_segment_id}
+                    version={revision.version}
+                    onErased={(value) => {
+                      setCompletedOperation(value.id);
+                      void query.refetch();
+                    }}
+                  />
+                </>
+              )}
             </article>
           ))}
           <nav

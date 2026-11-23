@@ -41,6 +41,13 @@ import {
   type ConfigurationReview,
 } from "../../apps/web/src/components/configuration-retention-intent.ts";
 import { id } from "./fixtures.mts";
+import {
+  type ConfigurationErasurePlan,
+  type ConfigurationErasureReceipt,
+  checkedErasurePlan,
+  checkedErasureReceipt,
+  sendConfigurationErasure,
+} from "../../apps/web/src/components/configuration-erasure-intent.ts";
 
 const actor = "385ee757-3205-499e-aac3-01ddaf4d5f0b";
 const source = "385ee757-3205-499e-aac3-01ddaf4d5f0c";
@@ -107,7 +114,12 @@ const unconfirmed = (error: unknown) =>
 
 function harness(
   result:
-    Policy | Run | BatchRun | PositiveExpiryReceipt | ConfigurationApproval,
+    | Policy
+    | Run
+    | BatchRun
+    | PositiveExpiryReceipt
+    | ConfigurationApproval
+    | ConfigurationErasureReceipt,
   role = "admin",
 ) {
   const calls: unknown[] = [];
@@ -1007,4 +1019,140 @@ test("configuration approval readback rejects other scope, approver, review or t
       ),
     unconfirmed,
   );
+});
+
+const reviewedRemoval = {
+  ...configReview,
+  matching_approval_id: configReceipt.id,
+  latest_approval_id: configReceipt.id,
+};
+const erasurePlan: ConfigurationErasurePlan = {
+  approval_id: configReceipt.id,
+  tenant_id: id,
+  kind: "mapping",
+  parent_id: completion,
+  revision_id: source,
+  revision_version: 1,
+  policy_version: 2,
+  selection_window: null,
+  peer_rows: 0,
+  service_rows: 0,
+  plan_sha256: "d".repeat(64),
+  execution_available: true,
+};
+const erasureOperation = "385ee757-3205-499e-aac3-01ddaf4d5f12";
+const erasureReceipt: ConfigurationErasureReceipt = {
+  id: erasureOperation,
+  approval_id: configReceipt.id,
+  tenant_id: id,
+  kind: "mapping",
+  parent_id: completion,
+  revision_id: source,
+  revision_version: 1,
+  actor_id: actor,
+  erased_at: deadline,
+  plan_sha256: erasurePlan.plan_sha256,
+  selection_window: null,
+  removed_peer_rows: 0,
+  removed_service_rows: 0,
+};
+const erasureIntent = {
+  actor,
+  operationId: erasureOperation,
+  plan: erasurePlan,
+  approvedAt: configReceipt.approved_at,
+};
+
+test("configuration erasure sends exact closed consent only for the available current plan", async () => {
+  assert.equal(
+    checkedErasurePlan(
+      erasurePlan,
+      id,
+      configScope,
+      configReceipt,
+      reviewedRemoval,
+    ),
+    erasurePlan,
+  );
+  const committed = harness(erasureReceipt);
+  assert.equal(
+    await sendConfigurationErasure(
+      committed.session,
+      configScope,
+      erasureIntent,
+      erasurePlan,
+    ),
+    erasureReceipt,
+  );
+  assert.deepEqual(committed.calls, [
+    {
+      path: { operation_id: configReceipt.id },
+      body: {
+        operation_id: erasureOperation,
+        confirm_erasure: true,
+        plan_sha256: erasurePlan.plan_sha256,
+      },
+    },
+  ]);
+  for (const changed of [
+    undefined,
+    { ...erasurePlan, execution_available: false },
+    { ...erasurePlan, parent_id: identifier },
+    { ...erasurePlan, plan_sha256: "e".repeat(64) },
+  ]) {
+    const unavailable = harness(erasureReceipt);
+    await assert.rejects(
+      sendConfigurationErasure(
+        unavailable.session,
+        configScope,
+        erasureIntent,
+        changed,
+      ),
+      (error) => error instanceof ApiFailure && error.outcome === "not_sent",
+    );
+    assert.equal(unavailable.calls.length, 0);
+  }
+});
+
+test("erasure plan and receipt refuse unrelated scope, operation and selection window", () => {
+  assert.throws(
+    () =>
+      checkedErasurePlan(
+        { ...erasurePlan, selection_window: { start: ready, until: deadline } },
+        id,
+        configScope,
+        configReceipt,
+        reviewedRemoval,
+      ),
+    unconfirmed,
+  );
+  assert.equal(
+    checkedErasureReceipt(
+      erasureReceipt,
+      id,
+      configScope,
+      erasureOperation,
+      erasureIntent,
+    ),
+    erasureReceipt,
+  );
+  for (const changed of [
+    { ...erasureReceipt, tenant_id: source },
+    { ...erasureReceipt, id: identifier },
+    { ...erasureReceipt, removed_peer_rows: 1 },
+    { ...erasureReceipt, actor_id: identifier },
+    { ...erasureReceipt, erased_at: "2026-11-11T00:00:00.123455Z" },
+  ]) {
+    assert.throws(
+      () =>
+        checkedErasureReceipt(
+          changed,
+          id,
+          configScope,
+          erasureOperation,
+          erasureIntent,
+        ),
+      unconfirmed,
+    );
+  }
 });

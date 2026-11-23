@@ -121,6 +121,7 @@ function DraftLoader(
     },
     props.version > 0 &&
       !!header &&
+      !("erasure_id" in header) &&
       header.version === props.version &&
       header.baseline_id === props.baseline,
   );
@@ -141,6 +142,7 @@ function DraftLoader(
       );
     if (
       !header ||
+      "erasure_id" in header ||
       header.version !== props.version ||
       header.baseline_id !== props.baseline
     )

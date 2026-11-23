@@ -513,6 +513,14 @@ reconstructs the approved replay interval and refuses restored dependencies or
 missing erasure coverage. Intact copies preserve matching format 12 records.
 [Checkpoint201](../201-configuration-erasure-recovery.md)
 
+Revision history lists a sanitized header in the original position when the
+content was removed. The receipt reference is available to administrators.
+In the isolated test workspace a separate confirmation submits one exact
+removal operation after a verified approval. Uncertain responses reconcile
+through the original operation reference. Reopening history loads the
+durable receipt by its scoped reference.
+[Checkpoint202](../202-configuration-erasure-dashboard.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

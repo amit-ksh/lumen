@@ -5,6 +5,10 @@ import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client";
 import { useSession } from "./session-provider";
 import { configurationApprovalRead } from "./configuration-retention-intent";
 import {
+  configurationErasurePlanRead,
+  configurationErasureReceiptRead,
+} from "./configuration-erasure-intent";
+import {
   candidateRead,
   configurationReviewRead,
   credentialPreviewRead,
@@ -32,6 +36,8 @@ type ReadOperation =
   | typeof candidateRead
   | typeof configurationReviewRead
   | typeof configurationApprovalRead
+  | typeof configurationErasurePlanRead
+  | typeof configurationErasureReceiptRead
   | typeof eligibilityRead
   | typeof positiveErasureRead
   | typeof positiveEvidenceRead

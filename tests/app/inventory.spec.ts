@@ -179,6 +179,7 @@ test("administrator records and recovers exact configuration retention approval"
     !accounts.configuration_retention_scenarios,
     "Use the owned --configuration-retention-scenarios lab.",
   );
+  test.setTimeout(60_000);
   const tag = "CFG-" + testInfo.project.name.toUpperCase();
   const operations: Array<{ kind: "mapping" | "baseline"; id: string }> = [];
   await page.route(
@@ -292,7 +293,114 @@ test("administrator records and recovers exact configuration retention approval"
     ).toHaveCount(0);
   }
   expect(operations).toHaveLength(2);
+
+  const removals: Array<{ kind: "mapping" | "baseline"; id: string }> = [];
+  await page.route(
+    "**/api/v1/retention-configuration-approvals/**/erasure",
+    async (route) => {
+      if (route.request().method() === "GET") return route.continue();
+      const requested = route.request().postDataJSON();
+      expect(requested.confirm_erasure).toBe(true);
+      expect(requested.plan_sha256).toMatch(/^[0-9a-f]{64}$/);
+      const response = await route.fetch();
+      expect(response.status()).toBe(200);
+      const stored = await response.json();
+      expect(stored.id).toBe(requested.operation_id);
+      expect(stored.plan_sha256).toBe(requested.plan_sha256);
+      removals.push({ kind: stored.kind, id: stored.id });
+      if (stored.kind === "mapping") return route.abort("failed");
+      await route.fulfill({ response });
+    },
+  );
+  for (const kind of ["mapping", "baseline"] as const) {
+    const review = page
+      .getByText("Review " + kind + " revision v1 retention", { exact: true })
+      .locator("..");
+    await review
+      .getByRole("button", { name: "Review configuration removal" })
+      .click();
+    const openConfirmation = review.getByRole("button", {
+      name: "Confirm removal",
+    });
+    await openConfirmation.click();
+    const title = "Remove " + kind + " revision v1 content";
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(dialog.getByRole("heading", { name: title })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(openConfirmation).toBeFocused();
+    await openConfirmation.press("Enter");
+    const confirm = dialog.getByRole("button", {
+      name: "Remove configuration content",
+    });
+    const checkbox = dialog.getByRole("checkbox", {
+      name: "I confirm removal of the content for this exact revision.",
+    });
+    const priorWrites = removals.length;
+    await confirm.click();
+    await expect(checkbox).toBeFocused();
+    expect(removals).toHaveLength(priorWrites);
+    await checkbox.check();
+    await confirm.click();
+    if (kind === "mapping")
+      await dialog.getByRole("button", { name: "Refresh and review" }).click();
+    const receipt = page.getByRole("group", {
+      name: kind + " revision v1 removal receipt",
+    });
+    await expect(receipt.getByRole("status")).toHaveText(
+      "Configuration removal verified.",
+    );
+    await expect(receipt).toBeFocused();
+    await expect(
+      receipt.getByText(removals.at(-1)!.id, { exact: true }),
+    ).toBeVisible();
+    await expect(review).toHaveCount(0);
+  }
+  expect(removals.map(({ kind }) => kind)).toEqual(["mapping", "baseline"]);
+
+  await page.reload();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Devices", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Review " + tag }).click();
+  const mapping = page.getByRole("article").filter({
+    hasText: "Configuration content removed",
+  });
+  await mapping.getByText("Review removal receipt", { exact: true }).click();
+  await page
+    .getByRole("button", { name: "Review baseline in this segment" })
+    .click();
+  await page.getByText("Approval history", { exact: true }).click();
+  await page
+    .getByRole("button", { name: /Version 1 · active · Content removed/ })
+    .click();
+  await expect(
+    page.getByRole("button", { name: /Version 2 · active/ }),
+  ).toBeVisible();
+  await page
+    .locator(".approval-history")
+    .getByText("Review removal receipt", { exact: true })
+    .click();
+  for (const { kind, id } of removals) {
+    await expect(
+      page
+        .getByRole("group", { name: kind + " revision v1 removal receipt" })
+        .getByText(id, { exact: true }),
+    ).toBeVisible();
+  }
+  expect(removals).toHaveLength(2);
+  await expect(
+    page.getByText("Original fictional mapping publication", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Original fictional baseline publication", { exact: true }),
+  ).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width);

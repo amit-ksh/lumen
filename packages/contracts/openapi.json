@@ -1979,6 +1979,10 @@
             "title": "Approval Id",
             "type": "string"
           },
+          "execution_available": {
+            "title": "Execution Available",
+            "type": "boolean"
+          },
           "kind": {
             "enum": [
               "baseline",
@@ -2053,7 +2057,8 @@
           "selection_window",
           "peer_rows",
           "service_rows",
-          "plan_sha256"
+          "plan_sha256",
+          "execution_available"
         ],
         "title": "ConfigurationErasurePlan",
         "type": "object"
@@ -3090,6 +3095,180 @@
           "strictly_greater"
         ],
         "title": "EpisodeFact",
+        "type": "object"
+      },
+      "ErasedBaselineRevision": {
+        "properties": {
+          "approved_by_user_id": {
+            "format": "uuid",
+            "title": "Approved By User Id",
+            "type": "string"
+          },
+          "baseline_id": {
+            "format": "uuid",
+            "title": "Baseline Id",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date-time",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "erasure_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erasure Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "owner_user_id": {
+            "format": "uuid",
+            "title": "Owner User Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "version",
+          "state",
+          "recorded_at",
+          "effective_from",
+          "effective_until",
+          "erasure_id",
+          "baseline_id",
+          "owner_user_id",
+          "approved_by_user_id"
+        ],
+        "title": "ErasedBaselineRevision",
+        "type": "object"
+      },
+      "ErasedMappingRevision": {
+        "properties": {
+          "actor_user_id": {
+            "format": "uuid",
+            "title": "Actor User Id",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date-time",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "erasure_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erasure Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mapping_id": {
+            "format": "uuid",
+            "title": "Mapping Id",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "version",
+          "state",
+          "recorded_at",
+          "effective_from",
+          "effective_until",
+          "erasure_id",
+          "mapping_id",
+          "actor_user_id"
+        ],
+        "title": "ErasedMappingRevision",
         "type": "object"
       },
       "ErasureAuthorization": {
@@ -11626,7 +11805,14 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/RevisionHeader"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RevisionHeader"
+                },
+                {
+                  "$ref": "#/components/schemas/ErasedBaselineRevision"
+                }
+              ]
             },
             "title": "Items",
             "type": "array"
@@ -11770,7 +11956,14 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/mediguard_api__inventory__schemas__RevisionView"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/mediguard_api__inventory__schemas__RevisionView"
+                },
+                {
+                  "$ref": "#/components/schemas/ErasedMappingRevision"
+                }
+              ]
             },
             "title": "Items",
             "type": "array"
@@ -15492,16 +15685,6 @@
             },
             "description": "Conflict"
           },
-          "410": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Gone"
-          },
           "413": {
             "content": {
               "application/json": {
@@ -16710,16 +16893,6 @@
               }
             },
             "description": "Conflict"
-          },
-          "410": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Gone"
           },
           "413": {
             "content": {

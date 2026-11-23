@@ -558,6 +558,14 @@ original approvals and erasure receipts and confirm a synthetic source
 overlapping the restored mapping interval receives HTTP 410.
 [Checkpoint201](201-configuration-erasure-recovery.md)
 
+The owned configuration retention browser scenario verifies both kinds of
+revision. Start from an applicable approval in **Devices**, open **Review
+configuration removal**, review the counts and interval, then choose
+**Confirm removal** and explicitly confirm the revision. For the interrupted
+mapping response use **Refresh and review**. After reload, reopen the retained
+header and choose **Review removal receipt**. Use the disposable test
+workspace for mutations. [Checkpoint202](202-configuration-erasure-dashboard.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

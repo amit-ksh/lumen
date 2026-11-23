@@ -61,6 +61,7 @@ class ConfigurationErasurePlan(RetentionView):
     peer_rows: int = Field(ge=0, le=100)
     service_rows: int = Field(ge=0, le=100)
     plan_sha256: Hash
+    execution_available: bool
 
 
 class ConfigurationErasureRequest(RequestContract):
@@ -122,6 +123,7 @@ def _prepare(
         peer_rows=peers,
         service_rows=services,
         plan_sha256=digest,
+        execution_available=context.runtime.settings.app_env == "test",
     )
     return prepared, publication, approved, reviewed
 

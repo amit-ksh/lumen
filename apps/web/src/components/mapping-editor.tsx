@@ -155,6 +155,7 @@ function MappingLoader(props: Props) {
     const latest = history.data.items[0];
     if (
       !latest ||
+      "erasure_id" in latest ||
       history.data.next_version !== null ||
       latest.mapping_id !== parent.data.id ||
       latest.version !== parent.data.version ||
@@ -255,12 +256,13 @@ function MappingLoader(props: Props) {
     segment.data.tenant_id !== state.user?.tenant_id
   )
     return unavailable("The capture scope could not be confirmed.");
+  const latest = props.mapping ? history.data?.items[0] : undefined;
   return (
     <MappingForm
       device={device.data}
       segment={segment.data}
       parent={props.mapping ? parent.data : undefined}
-      source={props.mapping ? history.data?.items[0] : undefined}
+      source={latest && !("erasure_id" in latest) ? latest : undefined}
       gate={gate}
       saved={props.saved}
     />

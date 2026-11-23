@@ -713,6 +713,13 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         },
     )
     assert erasure["revision_id"] == str(approval_revision)
+    history = call(
+        "GET",
+        "/api/v1/device-mappings/{mapping_id}/revisions",
+        path={"mapping_id": erasure["parent_id"]},
+    )
+    assert history["items"][0]["erasure_id"] == erasure["id"]
+    assert "address" not in history["items"][0] and history["items"][1]["version"] == 2
     assert (
         call(
             "GET",

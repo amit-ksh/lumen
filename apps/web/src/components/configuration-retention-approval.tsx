@@ -1,5 +1,8 @@
 "use client";
 
+import { ConfigurationErasureControl } from "./configuration-erasure";
+import type { ConfigurationErasureReceipt } from "./configuration-erasure-intent";
+
 import { skipToken, useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ApiFailure } from "../lib/api/client";
@@ -92,10 +95,12 @@ export function ConfigurationRetentionApproval({
   scope,
   review,
   refresh,
+  onErased,
 }: {
   scope: ConfigurationRevisionScope;
   review: ConfigurationReview | undefined;
   refresh: () => void;
+  onErased: (value: ConfigurationErasureReceipt) => void;
 }) {
   const { session, state } = useSession();
   const actor = state.user?.id ?? "";
@@ -258,6 +263,14 @@ export function ConfigurationRetentionApproval({
           ) : (
             <>
               <ReceiptFacts value={receipt.data} />
+              {review?.matching_approval_id === receipt.data.id && (
+                <ConfigurationErasureControl
+                  approval={receipt.data}
+                  review={review}
+                  scope={scope}
+                  onErased={onErased}
+                />
+              )}
               {attempt &&
                 !discoveryMatchesAttempt &&
                 configurationIsApprovable(review) && (

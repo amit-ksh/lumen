@@ -252,8 +252,10 @@ def test_erased_interval_fences_sensor_paths_and_preserves_unaffected_history(
     with snapshot(env.engine) as before:
         trusted = capture_record(before)
     with transaction(env.engine) as session:
-        _, audit_id, revision_path = stage_erasure(session, env, approval)
+        operation, audit_id, revision_path = stage_erasure(session, env, approval)
+    erasure_operation = str(operation)
     assert env.client.get(revision_path).status_code == 410
+    history_params = {}
     assert fetch(env.client, f"{RECEIPTS}/{approval['id']}") == approval
     audit = fetch(env.client, f"/api/v1/audit-events/{audit_id}")
     assert audit["action"] == CONFIGURATION_ERASURE_ACTION
@@ -262,13 +264,31 @@ def test_erased_interval_fences_sensor_paths_and_preserves_unaffected_history(
         detail = f"/api/v1/baselines/{approval['parent_id']}/revisions"
         assert env.client.get(f"{detail}/{approval['revision_id']}").status_code == 410
         assert fetch(env.client, f"{detail}/{successor}")["version"] == 2
+        history = f"/api/v1/devices/{device}/baseline/revisions"
+        history_params = {"capture_segment_id": segment}
+        items = fetch(env.client, history, **history_params)["items"]
+        assert [item["version"] for item in items] == [1, 2]
+        assert items[0]["erasure_id"] == erasure_operation
+        assert (
+            not {"rationale", "peer_count", "service_count", "connection_byte_limit"}
+            & items[0].keys()
+        )
         assert fetch(env.client, f"/api/v1/devices/{device}/baseline", capture_segment_id=segment)[
             "selected"
         ]["id"] == str(successor)
     else:
         history = f"/api/v1/device-mappings/{approval['parent_id']}/revisions"
-        assert env.client.get(history).status_code == 410
+        items = fetch(env.client, history)["items"]
+        assert [item["version"] for item in items] == [1, 2]
+        assert items[0]["erasure_id"] == erasure_operation
+        assert not {"address", "identity_confidence", "rationale"} & items[0].keys()
         assert fetch(env.client, history, after_version=1)["items"][0]["id"] == str(successor)
+
+    signin(env, "viewer")
+    viewer_history = fetch(env.client, history, **history_params)["items"]
+    assert viewer_history[0]["erasure_id"] is None
+    assert "erasure_id" not in viewer_history[1]
+    signin(env)
 
     refused = register(sensor_env)
     assert refused.status_code == 410

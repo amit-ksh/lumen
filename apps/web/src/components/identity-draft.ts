@@ -12,7 +12,7 @@ import {
 export type Mapping =
   Outputs["mapping_detail_api_v1_device_mappings__mapping_id__get"];
 export type MappingRevision =
-  Outputs["mapping_history_api_v1_device_mappings__mapping_id__revisions_get"]["items"][number];
+  Outputs["publish_mapping_api_v1_device_mappings__mapping_id__revisions_post"];
 export type Device = Outputs["device_detail_api_v1_devices__device_id__get"];
 export type Segment =
   Outputs["segment_detail_api_v1_capture_segments__segment_id__get"];
@@ -252,6 +252,7 @@ export async function sendMappingIntent(
       const revision = history.items[0];
       if (
         !revision ||
+        "erasure_id" in revision ||
         !revisionMatches(revision, intent, parent.id, access.user.id) ||
         revision.recorded_at !== created.created_at
       )

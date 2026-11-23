@@ -4,6 +4,7 @@ from fastapi import APIRouter, Query, Request
 from sqlalchemy import select
 
 from mediguard_api.auth.dependencies import Administrator, Authenticated, admin_mutation_budget
+from mediguard_api.auth.models import Role
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.baselines import service
 from mediguard_api.baselines.models import Baseline, BaselineRevision
@@ -12,13 +13,13 @@ from mediguard_api.baselines.schemas import (
     BaselinePage,
     BaselinePublish,
     BaselineView,
+    ErasedBaselineRevision,
     RevisionHeader,
     RevisionPage,
     RevisionView,
 )
 from mediguard_api.errors import ErrorEnvelope
 from mediguard_api.inventory.service import find_device, find_segment
-from mediguard_api.retention.guards import require_retained_configuration
 
 router = APIRouter(prefix="/api/v1", tags=["baselines"], responses=ERROR_RESPONSES)
 
@@ -64,11 +65,7 @@ def current(device_id: UUID, capture_segment_id: UUID, context: Authenticated) -
     )
 
 
-@router.get(
-    "/devices/{device_id}/baseline/revisions",
-    response_model=RevisionPage,
-    responses={410: {"model": ErrorEnvelope}},
-)
+@router.get("/devices/{device_id}/baseline/revisions", response_model=RevisionPage)
 def history(
     device_id: UUID,
     capture_segment_id: UUID,
@@ -99,10 +96,14 @@ def history(
             .limit(limit + 1)
         )
     )
-    for row in rows[:limit]:
-        require_retained_configuration(row.erasure_id)
+    show_receipt = context.identity.user.role is Role.ADMIN
     return RevisionPage(
-        items=[RevisionHeader.model_validate(row) for row in rows[:limit]],
+        items=[
+            ErasedBaselineRevision.history_view(row, show_receipt)
+            if row.erasure_id is not None
+            else RevisionHeader.model_validate(row)
+            for row in rows[:limit]
+        ],
         next_version=rows[limit - 1].version if len(rows) > limit else None,
     )
 

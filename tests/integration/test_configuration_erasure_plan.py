@@ -58,6 +58,7 @@ def test_erasure_plan_is_exact_bounded_read_only_and_tenant_owned(sensor_env, ki
         "peer_rows": peers,
         "service_rows": 0,
         "plan_sha256": preview["plan_sha256"],
+        "execution_available": True,
     }
     assert len(preview["plan_sha256"]) == 64
     env.clock.now += timedelta(seconds=3)

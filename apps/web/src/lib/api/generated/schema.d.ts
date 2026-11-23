@@ -2522,6 +2522,8 @@ export interface components {
        * Format: uuid
        */
       approval_id: string;
+      /** Execution Available */
+      execution_available: boolean;
       /**
        * Kind
        * @enum {string}
@@ -2972,6 +2974,99 @@ export interface components {
       strictly_greater: true;
       /** Threshold Seconds */
       threshold_seconds: number;
+    };
+    /** ErasedBaselineRevision */
+    ErasedBaselineRevision: {
+      /**
+       * Approved By User Id
+       * Format: uuid
+       */
+      approved_by_user_id: string;
+      /**
+       * Baseline Id
+       * Format: uuid
+       */
+      baseline_id: string;
+      /**
+       * Effective From
+       * Format: date-time
+       */
+      effective_from: string;
+      /** Effective Until */
+      effective_until: string | null;
+      /** Erasure Id */
+      erasure_id: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Owner User Id
+       * Format: uuid
+       */
+      owner_user_id: string;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "retired";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
+    };
+    /** ErasedMappingRevision */
+    ErasedMappingRevision: {
+      /**
+       * Actor User Id
+       * Format: uuid
+       */
+      actor_user_id: string;
+      /**
+       * Effective From
+       * Format: date-time
+       */
+      effective_from: string;
+      /** Effective Until */
+      effective_until: string | null;
+      /** Erasure Id */
+      erasure_id: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Mapping Id
+       * Format: uuid
+       */
+      mapping_id: string;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "retired";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
     };
     /** ErasureAuthorization */
     ErasureAuthorization: {
@@ -6619,7 +6714,10 @@ export interface components {
     /** RevisionPage */
     mediguard_api__baselines__schemas__RevisionPage: {
       /** Items */
-      items: components["schemas"]["RevisionHeader"][];
+      items: (
+        | components["schemas"]["RevisionHeader"]
+        | components["schemas"]["ErasedBaselineRevision"]
+      )[];
       /** Next Version */
       next_version: number | null;
     };
@@ -6681,7 +6779,10 @@ export interface components {
     /** RevisionPage */
     mediguard_api__inventory__schemas__RevisionPage: {
       /** Items */
-      items: components["schemas"]["mediguard_api__inventory__schemas__RevisionView"][];
+      items: (
+        | components["schemas"]["mediguard_api__inventory__schemas__RevisionView"]
+        | components["schemas"]["ErasedMappingRevision"]
+      )[];
       /** Next Version */
       next_version: number | null;
     };
@@ -9308,15 +9409,6 @@ export interface operations {
           "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
-      /** @description Gone */
-      410: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
       /** @description Content Too Large */
       413: {
         headers: {
@@ -10237,15 +10329,6 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Gone */
-      410: {
         headers: {
           [name: string]: unknown;
         };

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint202](202-configuration-erasure-dashboard.md) maps MG-066 and FR-008/009/014/018/019 to exact browser confirmation and receipt recovery and retained revision headers for authenticated readers.
+
 [Checkpoint201](201-configuration-erasure-recovery.md) maps MG-066/067, FR-008/009/014/018/019 and NFR-009/011 to erased publication verification, protected replay windows, independent recovery records and encrypted restore proof.
 
 [Checkpoint200](200-configuration-erasure-transaction.md) maps MG-066, FR-008/009/014/018/019 and NFR-011 to current-plan confirmation, scoped erasure, exact audit receipt readback and race and rollback proof.

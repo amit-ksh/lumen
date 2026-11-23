@@ -221,3 +221,13 @@ dialog focuses the title, requires an unchecked consent control and returns
 focus on cancel. After submission, the verified receipt receives focus. Each
 receipt group is labelled for its revision. Reopening history retrieves the
 recorded receipt from the server. [Dashboard workflow](197-configuration-retention-dashboard.md)
+
+
+## Configuration removal and retained history
+
+From the current configuration approval receipt, reveal the removal plan and
+open a separate confirmation. The dialog focuses the heading and requires
+unchecked consent. The verified receipt receives focus after completion.
+Retained mapping and baseline rows show a 36px archive icon, their publication
+header and an administrator receipt disclosure. Removed content is absent from
+the retained row. [Dashboard workflow](202-configuration-erasure-dashboard.md)

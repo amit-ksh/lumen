@@ -15,7 +15,13 @@ from pydantic import (
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.baselines.models import BaselineState, PolicyTransport
 from mediguard_api.events.schemas import CounterText
-from mediguard_api.inventory.schemas import Address, Name, Rationale, Timestamp
+from mediguard_api.inventory.schemas import (
+    Address,
+    ErasedConfigurationHeader,
+    Name,
+    Rationale,
+    Timestamp,
+)
 
 
 def bounded_connection_limit(value: str) -> str:
@@ -156,8 +162,14 @@ class BaselinePage(BaseModel):
     next_cursor: UUID | None
 
 
+class ErasedBaselineRevision(ErasedConfigurationHeader):
+    baseline_id: UUID
+    owner_user_id: UUID
+    approved_by_user_id: UUID
+
+
 class RevisionPage(BaseModel):
-    items: list[RevisionHeader]
+    items: list[RevisionHeader | ErasedBaselineRevision]
     next_version: int | None
 
 

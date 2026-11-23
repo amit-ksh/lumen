@@ -4,8 +4,8 @@ from fastapi import APIRouter, Query, Request
 from sqlalchemy import select
 
 from mediguard_api.auth.dependencies import Administrator, Authenticated, admin_mutation_budget
+from mediguard_api.auth.models import Role
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
-from mediguard_api.errors import ErrorEnvelope
 from mediguard_api.inventory import service
 from mediguard_api.inventory.models import CaptureSegment, Device, DeviceMapping, MappingRevision
 from mediguard_api.inventory.schemas import (
@@ -14,6 +14,7 @@ from mediguard_api.inventory.schemas import (
     DevicePage,
     DevicePatch,
     DeviceView,
+    ErasedMappingRevision,
     MappingCreate,
     MappingPage,
     MappingPublish,
@@ -24,7 +25,6 @@ from mediguard_api.inventory.schemas import (
     SegmentPage,
     SegmentView,
 )
-from mediguard_api.retention.guards import require_retained_configuration
 
 router = APIRouter(prefix="/api/v1", tags=["inventory"], responses=ERROR_RESPONSES)
 
@@ -190,11 +190,7 @@ def create_mapping(payload: MappingCreate, context: Administrator, request: Requ
     )
 
 
-@router.get(
-    "/device-mappings/{mapping_id}/revisions",
-    response_model=RevisionPage,
-    responses={410: {"model": ErrorEnvelope}},
-)
+@router.get("/device-mappings/{mapping_id}/revisions", response_model=RevisionPage)
 def mapping_history(
     mapping_id: UUID,
     context: Authenticated,
@@ -214,10 +210,14 @@ def mapping_history(
             .limit(limit + 1)
         )
     )
-    for row in rows[:limit]:
-        require_retained_configuration(row.erasure_id)
+    show_receipt = context.identity.user.role is Role.ADMIN
     return RevisionPage(
-        items=[RevisionView.model_validate(row) for row in rows[:limit]],
+        items=[
+            ErasedMappingRevision.history_view(row, show_receipt)
+            if row.erasure_id is not None
+            else RevisionView.model_validate(row)
+            for row in rows[:limit]
+        ],
         next_version=rows[limit - 1].version if len(rows) > limit else None,
     )
 

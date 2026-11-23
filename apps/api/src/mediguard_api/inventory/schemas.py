@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 from ipaddress import IPv4Address, IPv6Address
-from typing import Annotated
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
 from pydantic import (
@@ -173,6 +173,27 @@ class RevisionView(View):
     recorded_at: datetime
 
 
+class ErasedConfigurationHeader(View):
+    id: UUID
+    tenant_id: UUID
+    version: int
+    state: Literal["active", "retired"]
+    recorded_at: AwareDatetime
+    effective_from: AwareDatetime
+    effective_until: AwareDatetime | None
+    erasure_id: UUID | None
+
+    @classmethod
+    def history_view(cls, row: object, show_receipt: bool) -> Self:
+        value = cls.model_validate(row)
+        return value if show_receipt else value.model_copy(update={"erasure_id": None})
+
+
+class ErasedMappingRevision(ErasedConfigurationHeader):
+    mapping_id: UUID
+    actor_user_id: UUID
+
+
 class MappingView(View):
     id: UUID
     tenant_id: UUID
@@ -198,5 +219,5 @@ class MappingPage(BaseModel):
 
 
 class RevisionPage(BaseModel):
-    items: list[RevisionView]
+    items: list[RevisionView | ErasedMappingRevision]
     next_version: int | None

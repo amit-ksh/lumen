@@ -361,7 +361,11 @@ def prepare_configuration_retention(app: FastAPI, engine: Engine, bundle: SeedBu
                         expected_version=version,
                         peers=[],
                         services=[],
-                        rationale="Fictional baseline publications at the same instant",
+                        rationale=(
+                            "Original fictional baseline publication"
+                            if version == 0
+                            else "Supersede fictional baseline at the same instant"
+                        ),
                     ),
                     now,
                     uuid4(),

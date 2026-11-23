@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint202](202-configuration-erasure-dashboard.md) adds R-006 and R-014 evidence for receipt reference redaction, explicit removal confirmation and verified reconciliation after transport failure.
+
 [Checkpoint201](201-configuration-erasure-recovery.md) adds R-006/R-014 recovery evidence for erased revision receipts, original selection fencing, exact restore verification and incomplete-copy refusal.
 
 [Checkpoint200](200-configuration-erasure-transaction.md) adds R-006/R-014 evidence for the tenant writer fence, content and receipt atomicity, commit failure and response-loss recovery. Erased-state restore and rollout remain open.
