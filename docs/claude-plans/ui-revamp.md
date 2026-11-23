@@ -233,3 +233,17 @@ The prototype (`references/mediguard-dashboard.html`, synced by `scripts/sync_pr
 
 - Pass 5 polling: **enable** a 60-second Overview summary refresh. Show a visible pause/resume control, stop refreshing when the tab is hidden, and respect the existing rate-limit budgets (no 429s in the app suites).
 - The 7-day chart aggregate API is a follow-up issue after the revamp (UI-FU-1).
+
+## Opus review of pass 3 (24 Nov 2026), against the reference image
+
+Fix these in pass 3b before or together with pass 4:
+
+1. **Bento balance.** Row 2 has large dead areas: the Visibility gaps card and the heartbeat card are mostly empty because the alerts list is 5 tall rows. Re-map to the reference grid:
+   - Row 2: Retained event identity chart (wide, like "Project Analytics"), then Visibility gaps as a "Reminders"-style card (headline count plus one big green pill CTA "Review visibility gaps"), then Open investigations as a tall list card spanning rows 2–3 (like "Project").
+   - Row 3: Recently recorded alerts as a compact list (like "Team Collaboration": at most 4 rows, one line each with status chips), then the Contact status gauge, with the Sensor heartbeat dark timer card compact under the investigations list (like "Time Tracker").
+   - Cards in a row share a height, and no card has more than ~15% empty interior.
+2. **Chart.** Only 3 bars plus 2 dashed "None" pills look sparse, and the chart leaves big blank space. Bars fill the card height. Zero or unknown values render as full-height **striped** pills, which match the reference's hatch pattern and the spec's "striped = unknown/not observed" rule, with the value tooltip chip above the active bar as in the reference.
+3. **Gauge truthfulness.** "0 of 2" currently draws a solid dark full arc, which reads as 100% progress. Solid green covers only the recent portion. Stale shows as hatched (or a muted tone), unknown as the lighter hatch. The legend matches the arc.
+4. **Shell.** The sidebar must run the full viewport height (sticky), with the dark promo card pinned at the bottom as in the reference. The top bar sits inside its own rounded light container, and the sidebar and main area share the outer white frame.
+5. **Timestamps.** Show displayed times to the second (`2026-11-23 20:57:23 UTC`). Keep the exact value in `<time datetime>` and the title or tooltip. Microseconds are noise in cards.
+6. Keep everything that already works: hero card, arrow chips, monogram, footer, honest copy, axe-clean, reduced motion.
