@@ -37,7 +37,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | F5 | MG-089 multi-tenant onboarding/admin | TODO |
 | F6 | MG-086 local MFA (TOTP) + OIDC lab | TODO |
 | F7 | MG-087 sensor mTLS with local CA lab | TODO |
-| F8 | MG-102 secrets-provider abstraction + local lab | TODO |
+| F8 | MG-102 secrets-provider abstraction + local lab | DONE (c218166) |
 | F9 | MG-088 WORM/external audit anchoring (local object-lock lab) | TODO |
 | F10 | MG-067/103 off-host backup lab, DR runbook, measured local RPO/RTO | TODO |
 | F11 | MG-085/100 CMMS/NAC/LLDP synthetic import adapters | TODO |
@@ -54,6 +54,8 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 4. Update this table and commit after each completed checkpoint.
 
 ## Log
+
+- 2026-11-23 F8 MG-102 secrets provider: env/file/lab-kv refs, sensor-pepper and session key rings with grace, `mg.py secrets-rotate`, ADR-0054, c004, optional pinned OpenBao lab compose. Pre-existing unrelated failures: 2 openapi tests + 1 worker_cli test (see c004).
 
 ## Conventions
 
