@@ -29,6 +29,7 @@ from mediguard_api.retention import (
 )
 from mediguard_api.retention.configuration_erasure_receipt import ConfigurationErasureReceipt
 from mediguard_api.retention.eligibility import current_policy
+from mediguard_api.retention.identity_binding import IdentityKind
 from mediguard_api.retention.schemas import (
     CredentialRetentionRunView,
     HeartbeatRetentionRunView,
@@ -150,7 +151,7 @@ def configuration_erasure_receipt(
 
 @router.get("/retention-identities/{kind}/{identity_id}")
 def identity_retention_review(
-    kind: identity.IdentityKind, identity_id: UUID, context: Administrator, request: Request
+    kind: IdentityKind, identity_id: UUID, context: Administrator, request: Request
 ) -> identity.DeviceIdentityReview | identity.SourceIdentityReview:
     no_query(request)
     investigation_read_budget(request, context)

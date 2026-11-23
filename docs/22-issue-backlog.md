@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint206](206-identity-retention-review-binding.md) adds exact identity review binding under MG-066. Continue with tenant-locked consent and verified recovery.
+
 [Checkpoint205](205-identity-retention-periods.md) adds identity policy and timing under MG-066. Continue with exact consent, stable references and verified recovery.
 
 [Checkpoint204](204-identity-retention-review.md) supplies a tenant-scoped administrator dependency report for archived inventory and retained source identity. MG-066 continues with separate policy timing, exact consent and verified preservation.

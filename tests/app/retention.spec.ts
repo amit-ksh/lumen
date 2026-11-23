@@ -166,6 +166,7 @@ test("administrator reviews retained positive evidence dependencies", async ({
     "Review source identity dependencies",
     { exact: true },
   );
+  let identityResponses = 0;
   await page.route(
     "**/api/v1/retention-identities/source/*",
     async (route) => {
@@ -174,16 +175,24 @@ test("administrator reviews retained positive evidence dependencies", async ({
       const data = await response.json();
       await route.fulfill({
         response,
-        json: { ...data, identity_id: "40000000-0000-4000-8000-000000000000" },
+        json:
+          ++identityResponses === 1
+            ? { ...data, identity_id: "40000000-0000-4000-8000-000000000000" }
+            : {
+                ...data,
+                binding: { status: "bound", review_sha256: "f".repeat(64) },
+              },
       });
     },
-    { times: 1 },
+    { times: 2 },
   );
   await identitySummary.focus();
   await page.keyboard.press("Enter");
   const identityError = sources
     .getByRole("alert")
     .filter({ hasText: "Information is unavailable" });
+  await expect(identityError).toBeVisible();
+  await identityError.getByRole("button", { name: "Try again" }).click();
   await expect(identityError).toBeVisible();
   await identityError.getByRole("button", { name: "Try again" }).click();
   const identity = sources.getByRole("region", {
@@ -635,6 +644,10 @@ test("administrator reviews and records separate identity periods", async ({
   ).toBeVisible();
   await expect(review.getByText("Period ends", { exact: true })).toBeVisible();
   await expect(
+    review.getByText("Review fingerprint", { exact: true }),
+  ).toBeVisible();
+  await expect(review.getByText(/^[a-f0-9]{64}$/)).toBeVisible();
+  await expect(
     review.getByText("Retained event evidence", { exact: true }),
   ).toBeVisible();
   await accessible(page);
@@ -648,6 +661,9 @@ test("administrator reviews and records separate identity periods", async ({
   await expect(
     review.getByText("Identity retention period is disabled", { exact: true }),
   ).toBeVisible();
+  await expect(
+    review.getByText("Review fingerprint", { exact: true }),
+  ).toHaveCount(0);
   await sources
     .getByRole("button", { name: /View retention run for metadata-v1-normal/ })
     .first()

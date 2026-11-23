@@ -1,0 +1,317 @@
+"""Bound the exact typed rows observed by an identity retention review."""
+
+from typing import Annotated, Literal, TypedDict
+from uuid import UUID
+
+from mediguard_contracts.fixture_catalog import approved_fixtures
+from pydantic import Field
+from sqlalchemy import String, Table, Text, func, literal, or_, select, union_all
+from sqlalchemy.dialects.postgresql import JSONB, aggregate_order_by
+from sqlalchemy.sql import Select
+from sqlalchemy.sql.elements import ColumnElement
+from sqlalchemy.sql.selectable import FromClause
+
+from mediguard_api.audit.models import AuditEvent
+from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
+from mediguard_api.detection.models import (
+    AlertMatch,
+    IncidentAlert,
+    NetworkAlert,
+    NetworkIncident,
+    RuleEvaluation,
+    RuleTask,
+)
+from mediguard_api.detection.temporal_models import (
+    FailureWindowAnchor,
+    FailureWindowSnapshot,
+    FailureWindowWitness,
+    SourceWindowClock,
+    WindowAdmission,
+)
+from mediguard_api.errors import ApiError
+from mediguard_api.ingestion.models import (
+    EvaluationJob,
+    EventIdentityCandidate,
+    IngestBatch,
+    IngestResult,
+    NetworkEvent,
+)
+from mediguard_api.inventory.models import CaptureSegment, Device, DeviceMapping, MappingRevision
+from mediguard_api.retention.configuration import configuration_fingerprint
+from mediguard_api.retention.models import (
+    ConfigurationErasure,
+    ConfigurationRetentionApproval,
+    PositiveErasureChunk,
+    PositiveEvidenceErasure,
+    PositiveEvidenceExpiry,
+    PositiveEvidenceExpiryCase,
+    PositiveEvidenceExpirySource,
+    RetentionPolicyRevision,
+    RetentionRun,
+)
+from mediguard_api.retention.schemas import RetentionView
+from mediguard_api.sources.models import SourceCompletion, SourceSession
+
+MAX_IDENTITY_REVIEW_ROWS = 50_000
+IdentityKind = Literal["device", "source"]
+
+
+class IdentityReviewBinding(RetentionView):
+    status: Literal["awaiting_timing", "scope_too_large", "bound"]
+    review_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
+
+
+class RowCommitment(TypedDict):
+    rows: int
+    sha256: str
+
+
+def _sha256(value: ColumnElement[str]) -> ColumnElement[str]:
+    return func.encode(func.sha256(func.convert_to(value, "UTF8")), "hex", type_=String)
+
+
+def _rows(table: FromClause, tenant: UUID, condition: ColumnElement[bool]) -> Select[str]:
+    assert isinstance(table, Table)
+    # Work lease tokens are ephemeral and never form part of an identity review.
+    payload = func.to_jsonb(table.table_valued()).op("-")("lease_token").cast(Text)
+    token = literal(table.name + ":") + _sha256(payload)
+    return (
+        select(token.label("token"))
+        .select_from(table)
+        .where(table.c.tenant_id == tenant, condition)
+        .correlate(None)
+    )
+
+
+def _commitment(tenant: UUID, *scopes: Select[str]) -> ColumnElement[dict[str, object]]:
+    policy = RetentionPolicyRevision
+    latest = (
+        select(func.max(policy.version))
+        .where(policy.tenant_id == tenant)
+        .correlate(None)
+        .scalar_subquery()
+    )
+    rows = union_all(*scopes, _rows(policy.__table__, tenant, policy.version == latest)).subquery()
+    bounded = select(rows.c.token).limit(MAX_IDENTITY_REVIEW_ROWS + 1).subquery()
+    encoded = func.string_agg(
+        bounded.c.token, aggregate_order_by(literal("\n"), bounded.c.token.collate("C"))
+    )
+    return (
+        select(
+            func.jsonb_build_object(
+                "rows",
+                func.count(),
+                "sha256",
+                _sha256(func.coalesce(encoded, "", type_=Text)),
+                type_=JSONB,
+            )
+        )
+        .select_from(bounded)
+        .scalar_subquery()
+    )
+
+
+def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]]:
+    mappings = select(DeviceMapping.id).where(
+        DeviceMapping.tenant_id == tenant,
+        DeviceMapping.device_id == identity,
+    )
+    mapping_versions = select(MappingRevision.id).where(
+        MappingRevision.tenant_id == tenant,
+        MappingRevision.mapping_id.in_(mappings),
+    )
+    peer_versions = select(BaselinePeer.revision_id).where(
+        BaselinePeer.tenant_id == tenant,
+        BaselinePeer.peer_device_id == identity,
+    )
+    peer_baselines = select(BaselineRevision.baseline_id).where(
+        BaselineRevision.tenant_id == tenant,
+        BaselineRevision.id.in_(peer_versions),
+    )
+    baselines = select(Baseline.id).where(
+        Baseline.tenant_id == tenant,
+        or_(Baseline.device_id == identity, Baseline.id.in_(peer_baselines)),
+    )
+    baseline_versions = select(BaselineRevision.id).where(
+        BaselineRevision.tenant_id == tenant,
+        BaselineRevision.baseline_id.in_(baselines),
+    )
+    segments = (
+        select(DeviceMapping.capture_segment_id)
+        .where(
+            DeviceMapping.tenant_id == tenant,
+            DeviceMapping.id.in_(mappings),
+        )
+        .union(
+            select(Baseline.capture_segment_id).where(
+                Baseline.tenant_id == tenant, Baseline.id.in_(baselines)
+            ),
+        )
+    )
+    sources = select(SourceSession.id).where(
+        SourceSession.tenant_id == tenant,
+        SourceSession.capture_segment_id.in_(segments),
+    )
+    ambiguous = select(EventIdentityCandidate.event_id).where(
+        EventIdentityCandidate.tenant_id == tenant,
+        EventIdentityCandidate.mapping_id.in_(mappings),
+    )
+    events = select(NetworkEvent.id).where(
+        NetworkEvent.tenant_id == tenant,
+        or_(NetworkEvent.device_id == identity, NetworkEvent.id.in_(ambiguous)),
+    )
+    approval = ConfigurationRetentionApproval
+    erasure = ConfigurationErasure
+    return _commitment(
+        tenant,
+        _rows(Device.__table__, tenant, Device.id == identity),
+        _rows(DeviceMapping.__table__, tenant, DeviceMapping.id.in_(mappings)),
+        _rows(MappingRevision.__table__, tenant, MappingRevision.id.in_(mapping_versions)),
+        _rows(Baseline.__table__, tenant, Baseline.id.in_(baselines)),
+        _rows(BaselineRevision.__table__, tenant, BaselineRevision.id.in_(baseline_versions)),
+        _rows(BaselinePeer.__table__, tenant, BaselinePeer.revision_id.in_(baseline_versions)),
+        _rows(
+            BaselineService.__table__, tenant, BaselineService.revision_id.in_(baseline_versions)
+        ),
+        _rows(
+            approval.__table__,
+            tenant,
+            or_(
+                approval.mapping_revision_id.in_(mapping_versions),
+                approval.baseline_revision_id.in_(baseline_versions),
+            ),
+        ),
+        _rows(
+            erasure.__table__,
+            tenant,
+            or_(
+                erasure.mapping_revision_id.in_(mapping_versions),
+                erasure.baseline_revision_id.in_(baseline_versions),
+            ),
+        ),
+        _rows(CaptureSegment.__table__, tenant, CaptureSegment.id.in_(segments)),
+        _rows(SourceSession.__table__, tenant, SourceSession.id.in_(sources)),
+        _rows(RetentionRun.__table__, tenant, RetentionRun.source_session_id.in_(sources)),
+        _rows(
+            PositiveEvidenceExpirySource.__table__,
+            tenant,
+            PositiveEvidenceExpirySource.source_session_id.in_(sources),
+        ),
+        _rows(NetworkEvent.__table__, tenant, NetworkEvent.id.in_(events)),
+        _rows(
+            EventIdentityCandidate.__table__, tenant, EventIdentityCandidate.event_id.in_(events)
+        ),
+        _rows(RuleEvaluation.__table__, tenant, RuleEvaluation.event_id.in_(events)),
+        _rows(FailureWindowAnchor.__table__, tenant, FailureWindowAnchor.device_id == identity),
+        _rows(FailureWindowSnapshot.__table__, tenant, FailureWindowSnapshot.device_id == identity),
+        _rows(FailureWindowWitness.__table__, tenant, FailureWindowWitness.device_id == identity),
+        _rows(NetworkAlert.__table__, tenant, NetworkAlert.device_id == identity),
+        _rows(AlertMatch.__table__, tenant, AlertMatch.device_id == identity),
+        _rows(NetworkIncident.__table__, tenant, NetworkIncident.device_id == identity),
+        _rows(IncidentAlert.__table__, tenant, IncidentAlert.device_id == identity),
+        _rows(
+            AuditEvent.__table__,
+            tenant,
+            (AuditEvent.resource_type == "device") & (AuditEvent.resource_id == identity),
+        ),
+    )
+
+
+def source_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]]:
+    events = select(NetworkEvent.id).where(
+        NetworkEvent.tenant_id == tenant,
+        NetworkEvent.source_session_id == identity,
+    )
+    member = PositiveEvidenceExpirySource
+    expiry = PositiveEvidenceExpiry
+    erasure = PositiveEvidenceErasure
+    memberships = select(member.expiry_id).where(
+        member.tenant_id == tenant,
+        member.source_session_id == identity,
+    )
+    expiries = select(expiry.id).where(
+        expiry.tenant_id == tenant,
+        or_(expiry.id.in_(memberships), expiry.review_source_id == identity),
+    )
+    erasures = select(erasure.id).where(
+        erasure.tenant_id == tenant, erasure.expiry_id.in_(expiries)
+    )
+    return _commitment(
+        tenant,
+        _rows(SourceSession.__table__, tenant, SourceSession.id == identity),
+        _rows(SourceCompletion.__table__, tenant, SourceCompletion.source_session_id == identity),
+        _rows(SourceWindowClock.__table__, tenant, SourceWindowClock.source_session_id == identity),
+        _rows(IngestBatch.__table__, tenant, IngestBatch.source_session_id == identity),
+        _rows(IngestResult.__table__, tenant, IngestResult.source_session_id == identity),
+        _rows(NetworkEvent.__table__, tenant, NetworkEvent.id.in_(events)),
+        _rows(
+            EventIdentityCandidate.__table__, tenant, EventIdentityCandidate.event_id.in_(events)
+        ),
+        _rows(WindowAdmission.__table__, tenant, WindowAdmission.source_session_id == identity),
+        _rows(EvaluationJob.__table__, tenant, EvaluationJob.source_session_id == identity),
+        _rows(RuleTask.__table__, tenant, RuleTask.source_session_id == identity),
+        _rows(RuleEvaluation.__table__, tenant, RuleEvaluation.event_id.in_(events)),
+        _rows(
+            FailureWindowAnchor.__table__, tenant, FailureWindowAnchor.source_session_id == identity
+        ),
+        _rows(
+            FailureWindowSnapshot.__table__,
+            tenant,
+            FailureWindowSnapshot.source_session_id == identity,
+        ),
+        _rows(
+            FailureWindowWitness.__table__,
+            tenant,
+            FailureWindowWitness.source_session_id == identity,
+        ),
+        _rows(RetentionRun.__table__, tenant, RetentionRun.source_session_id == identity),
+        _rows(expiry.__table__, tenant, expiry.id.in_(expiries)),
+        _rows(member.__table__, tenant, member.expiry_id.in_(expiries)),
+        _rows(
+            PositiveEvidenceExpiryCase.__table__,
+            tenant,
+            PositiveEvidenceExpiryCase.expiry_id.in_(expiries),
+        ),
+        _rows(erasure.__table__, tenant, erasure.id.in_(erasures)),
+        _rows(
+            PositiveErasureChunk.__table__, tenant, PositiveErasureChunk.erasure_id.in_(erasures)
+        ),
+        _rows(
+            AuditEvent.__table__,
+            tenant,
+            (AuditEvent.resource_type == "source_session") & (AuditEvent.resource_id == identity),
+        ),
+    )
+
+
+def review_binding(
+    snapshot: RowCommitment | None,
+    tenant: UUID,
+    kind: IdentityKind,
+    identity: UUID,
+    state: str,
+    timing_facts: dict[str, object],
+) -> IdentityReviewBinding:
+    if snapshot is None:
+        return IdentityReviewBinding(status="awaiting_timing")
+    if snapshot["rows"] > MAX_IDENTITY_REVIEW_ROWS:
+        return IdentityReviewBinding(status="scope_too_large")
+    try:
+        catalogue = sorted(approved_fixtures(), key=lambda entry: entry.fixture_id)
+    except (OSError, ValueError):
+        raise ApiError(
+            503, "identity_review_unavailable", "Identity review is unavailable"
+        ) from None
+    return IdentityReviewBinding(
+        status="bound",
+        review_sha256=configuration_fingerprint(
+            {
+                "encoding": "identity-retention-review-v1",
+                "scope": (tenant, kind, identity),
+                "state": state,
+                "timing": timing_facts,
+                "snapshot": snapshot,
+                "replay_catalogue": [fixture.model_dump(mode="python") for fixture in catalogue],
+            }
+        ),
+    )

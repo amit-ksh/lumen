@@ -223,6 +223,13 @@ receipt group is labelled for its revision. Reopening history retrieves the
 recorded receipt from the server. [Dashboard workflow](197-configuration-retention-dashboard.md)
 
 
+## Exact identity review reference
+
+The identity dependency disclosure displays a fingerprint only for a complete
+bounded review. Pending timing retains the ordinary dependency facts. An
+oversized review displays the record-limit status. The client rejects a
+fingerprint that contradicts the timing. [Checkpoint206](206-identity-retention-review-binding.md)
+
 ## Identity retention periods
 
 Settings groups the two periods under one 40 px archive icon. Each period has

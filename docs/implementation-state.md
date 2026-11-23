@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint205 - Device and source identity retention periods
+## Current checkpoint206 - Exact inventory and source identity review binding
+
+[Checkpoint206](206-identity-retention-review-binding.md) verifies a bounded fingerprint for the exact owned identity, policy, replay and retained dependency rows. Continue MG-066 with tenant-locked consent and recoverable typed identity receipts.
+
+## Prior checkpoint205 - Device and source identity retention periods
 
 [Checkpoint205](205-identity-retention-periods.md) verifies separate default-disabled periods, authoritative timing, retained dependency visibility and protected rollback on schema 0041. Continue MG-066 with exact owned identity review binding, consent and verified recovery. Shared promotion requires authorization for the exact candidate.
 

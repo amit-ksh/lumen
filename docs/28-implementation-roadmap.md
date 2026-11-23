@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint206](206-identity-retention-review-binding.md) verifies bounded exact device and source reviews under MG-066. Durable consent, recoverable identity references and protected rollout remain required.
+
 [Checkpoint205](205-identity-retention-periods.md) verifies independently approved timing for archived devices and completed source identities. Exact review binding, consent and protected identity preservation remain required.
 
 [Checkpoint204](204-identity-retention-review.md) verifies connected dependency review for device and source identity under MG-066. Separate timing, approval, preservation and protected rollout remain required.

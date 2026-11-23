@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint206](206-identity-retention-review-binding.md) adds R-006/R-014 evidence for bounded same-tenant dependency fingerprints and for invalidation when exact evidence changes inside an unchanged dependency category.
+
 [Checkpoint205](205-identity-retention-periods.md) adds R-006/R-014 evidence for tenant-local periods, authoritative archive and completion clocks, and rollback refusal when recorded identity policy would be lost.
 
 [Checkpoint204](204-identity-retention-review.md) adds R-006/R-014 evidence for tenant-owned identity dependency review, indirect baseline-peer protection and retained evidence after replay closure.

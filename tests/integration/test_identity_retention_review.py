@@ -49,6 +49,7 @@ def test_archived_device_keeps_mapping_and_other_devices_baseline_peer_pin(inven
         "kind": "device",
         "state": "active",
         "timing": DISABLED,
+        "binding": {"status": "awaiting_timing", "review_sha256": None},
         "retained_dependencies": ["mapping_history", "audit_history"],
     }
 
@@ -133,6 +134,7 @@ def test_completed_source_keeps_receipts_and_evidence_when_replay_is_fenced(matu
         "kind": "source",
         "state": "completion_recorded",
         "timing": {**DISABLED, "policy_version": 1},
+        "binding": {"status": "awaiting_timing", "review_sha256": None},
         "retained_dependencies": [
             "completion",
             "ingest_batch",

@@ -7,7 +7,7 @@ import { identityReviewRead, micros } from "./retention-intent";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, Time } from "./ui";
-import { Facts } from "./investigation-common";
+import { Facts, Reference } from "./investigation-common";
 
 const stateLabel = {
   active: "Active inventory identity",
@@ -68,6 +68,9 @@ export function IdentityRetentionReview({
         value.tenant_id !== tenant ||
         value.kind !== kind ||
         value.identity_id !== identityId ||
+        (value.binding.status !== "awaiting_timing") !== hasClock ||
+        (value.binding.status === "bound") !==
+          (value.binding.review_sha256 !== null) ||
         (status === "policy_disabled") !== (retention_days === null) ||
         (retention_days !== null && policy_version === 0) ||
         (status === "awaiting_archive" &&
@@ -117,6 +120,17 @@ export function IdentityRetentionReview({
             <Facts
               values={[
                 ["Timing", timingLabel[review.data.timing.status]],
+                ...(review.data.binding.review_sha256 !== null
+                  ? [
+                      [
+                        "Review fingerprint",
+                        <Reference
+                          key="binding"
+                          value={review.data.binding.review_sha256}
+                        />,
+                      ] as const,
+                    ]
+                  : []),
                 ...(review.data.timing.retention_days !== null
                   ? [
                       [
@@ -145,6 +159,9 @@ export function IdentityRetentionReview({
                   : []),
               ]}
             />
+            {review.data.binding.status === "scope_too_large" && (
+              <p>The identity review exceeds the record limit.</p>
+            )}
             {review.data.retained_dependencies.length ? (
               <ul aria-label="Retained identity dependencies">
                 {review.data.retained_dependencies.map((dependency) => (

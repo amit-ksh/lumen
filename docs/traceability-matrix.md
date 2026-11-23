@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint206](206-identity-retention-review-binding.md) maps MG-066, FR-008/009/014/019 and NFR-011 to precise owned identity review commitments and withholding a fingerprint when the review exceeds its scope bound.
+
 [Checkpoint205](205-identity-retention-periods.md) maps MG-066, FR-008/009/014/019 and NFR-009/011 to separate identity periods, exact timing and protected schema rollback.
 
 [Checkpoint204](204-identity-retention-review.md) maps MG-066, FR-008/009/014/019 and NFR-011 to the bounded, tenant-scoped inventory and source dependency reviews.

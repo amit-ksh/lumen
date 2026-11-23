@@ -654,6 +654,11 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         assert review["kind"] == kind and review["identity_id"] == identifier
         assert "audit_history" in review["retained_dependencies"]
         assert review["timing"]["retention_days"] == (60 if kind == "device" else 45)
+        if kind == "source":
+            assert review["binding"]["status"] == "bound"
+            assert len(review["binding"]["review_sha256"]) == 64
+        else:
+            assert review["binding"] == {"status": "awaiting_timing", "review_sha256": None}
     eligibility = call(
         "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
     )

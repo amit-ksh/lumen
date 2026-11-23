@@ -570,6 +570,8 @@ Open **Review device identity dependencies** on a device record in **Devices**. 
 
 In **Settings**, open **Identity retention periods**. Approve the archived-device and completed-source periods individually. Compare the timing in the corresponding device or source dependency review. For repeatable acceptance, use the disposable retention scenario with the administrator retention spec. [Checkpoint205](205-identity-retention-periods.md)
 
+With an enabled identity period and a recorded age basis, the device or source dependency disclosure displays its **Review fingerprint** beside the current timing. Changing the reviewed policy or retained facts requires a fresh review. [Checkpoint206](206-identity-retention-review-binding.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

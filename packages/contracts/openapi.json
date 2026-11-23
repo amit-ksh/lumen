@@ -2714,6 +2714,9 @@
       "DeviceIdentityReview": {
         "additionalProperties": false,
         "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/IdentityReviewBinding"
+          },
           "identity_id": {
             "format": "uuid",
             "title": "Identity Id",
@@ -2765,7 +2768,8 @@
           "kind",
           "state",
           "retained_dependencies",
-          "timing"
+          "timing",
+          "binding"
         ],
         "title": "DeviceIdentityReview",
         "type": "object"
@@ -5809,6 +5813,38 @@
           "unknown"
         ],
         "title": "IdentityConfidenceCounts",
+        "type": "object"
+      },
+      "IdentityReviewBinding": {
+        "additionalProperties": false,
+        "properties": {
+          "review_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[0-9a-f]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Sha256"
+          },
+          "status": {
+            "enum": [
+              "awaiting_timing",
+              "scope_too_large",
+              "bound"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "review_sha256"
+        ],
+        "title": "IdentityReviewBinding",
         "type": "object"
       },
       "IdentityTiming": {
@@ -11474,6 +11510,9 @@
       "SourceIdentityReview": {
         "additionalProperties": false,
         "properties": {
+          "binding": {
+            "$ref": "#/components/schemas/IdentityReviewBinding"
+          },
           "identity_id": {
             "format": "uuid",
             "title": "Identity Id",
@@ -11527,7 +11566,8 @@
           "kind",
           "state",
           "retained_dependencies",
-          "timing"
+          "timing",
+          "binding"
         ],
         "title": "SourceIdentityReview",
         "type": "object"

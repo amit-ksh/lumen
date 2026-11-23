@@ -5,7 +5,7 @@ from typing import Literal
 from uuid import UUID
 
 from pydantic import AwareDatetime, Field
-from sqlalchemy import or_, select, text, true
+from sqlalchemy import case, or_, select, text, true
 from sqlalchemy.engine import RowMapping
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
@@ -21,6 +21,13 @@ from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEv
 from mediguard_api.inventory.models import Device, DeviceMapping
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.guards import source_is_active
+from mediguard_api.retention.identity_binding import (
+    IdentityKind,
+    IdentityReviewBinding,
+    device_rows,
+    review_binding,
+    source_rows,
+)
 from mediguard_api.retention.models import (
     PositiveEvidenceExpiry,
     PositiveEvidenceExpirySource,
@@ -30,7 +37,6 @@ from mediguard_api.retention.models import (
 from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 
-IdentityKind = Literal["device", "source"]
 DeviceDependency = Literal[
     "mapping_history",
     "baseline_history",
@@ -126,6 +132,7 @@ class DeviceIdentityReview(RetentionView):
     state: Literal["active", "archived"]
     retained_dependencies: list[DeviceDependency] = Field(max_length=7)
     timing: IdentityTiming
+    binding: IdentityReviewBinding
 
 
 class SourceIdentityReview(RetentionView):
@@ -135,6 +142,7 @@ class SourceIdentityReview(RetentionView):
     state: SourceState
     retained_dependencies: list[SourceDependency] = Field(max_length=8)
     timing: IdentityTiming
+    binding: IdentityReviewBinding
 
 
 def _device_review(
@@ -186,6 +194,13 @@ def _device_review(
                 Device.archived_at,
                 Device.created_at,
                 policy,
+                case(
+                    (
+                        (policy.c.archived_device_days.is_not(None))
+                        & Device.archived_at.is_not(None),
+                        device_rows(tenant, identity),
+                    ),
+                ).label("identity_snapshot"),
                 *(probe.label(key) for key, probe in pins.items()),
             )
             .select_from(Device)
@@ -200,12 +215,22 @@ def _device_review(
     archived = row["archived_at"]
     if archived is not None and server_time(archived) < server_time(row["created_at"]):
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    state: Literal["active", "archived"] = "archived" if archived is not None else "active"
+    timing = _timing(row, "archived_device_days", archived, "awaiting_archive", now)
     return DeviceIdentityReview(
         tenant_id=tenant,
         identity_id=identity,
-        state="archived" if archived is not None else "active",
+        state=state,
         retained_dependencies=[key for key in pins if row[key]],
-        timing=_timing(row, "archived_device_days", archived, "awaiting_archive", now),
+        timing=timing,
+        binding=review_binding(
+            row["identity_snapshot"],
+            tenant,
+            "device",
+            identity,
+            state,
+            timing.model_dump(exclude={"status"}),
+        ),
     )
 
 
@@ -286,6 +311,13 @@ def _source_review(
                 SourceWindowClock.completion_id.label("clock_completion_id"),
                 SourceWindowClock.finalized_at,
                 policy,
+                case(
+                    (
+                        (policy.c.completed_source_identity_days.is_not(None))
+                        & SourceWindowClock.finalized_at.is_not(None),
+                        source_rows(tenant, identity),
+                    ),
+                ).label("identity_snapshot"),
                 *(probe.label(key) for key, probe in pins.items()),
             )
             .select_from(SourceSession)
@@ -321,13 +353,20 @@ def _source_review(
         <= server_time(finalized)
     ):
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    timing = _timing(row, "completed_source_identity_days", finalized, "awaiting_finalization", now)
     return SourceIdentityReview(
         tenant_id=tenant,
         identity_id=identity,
         state=state,
         retained_dependencies=[key for key in pins if row[key]],
-        timing=_timing(
-            row, "completed_source_identity_days", finalized, "awaiting_finalization", now
+        timing=timing,
+        binding=review_binding(
+            row["identity_snapshot"],
+            tenant,
+            "source",
+            identity,
+            state,
+            timing.model_dump(exclude={"status"}),
         ),
     )
 
@@ -338,6 +377,7 @@ def review(
     require_admin(context)
     session = context.session
     session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+    session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
     tenant = context.identity.scope.tenant_id
     now = server_time(context.runtime.clock())
     if kind == "device":

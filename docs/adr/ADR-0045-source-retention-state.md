@@ -529,6 +529,10 @@ The administrator reviews the owned device or source root and its retained depen
 
 Schema 0041 adds a default-disabled period for archived device identity and another for completed source identity. The device clock uses server-recorded archive time. Source timing requires the persisted finalization for its exact completion receipt. The returned timing is read beside retained references and replay state. A recorded duration or audited policy change protects the migration from rollback. [Checkpoint205](../205-identity-retention-periods.md)
 
+## Exact identity review binding
+
+The device and source dependency reviews bind the owned row, current policy, authoritative clocks, replay state, scoped retained references and the versioned fixture catalogue. Only a complete bounded review supplies a SHA-256 fingerprint. This proof records the review snapshot. Consent requires server-side revalidation under the tenant writer lock. [Checkpoint206](../206-identity-retention-review-binding.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

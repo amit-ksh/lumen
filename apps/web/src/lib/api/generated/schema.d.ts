@@ -2859,6 +2859,7 @@ export interface components {
     };
     /** DeviceIdentityReview */
     DeviceIdentityReview: {
+      binding: components["schemas"]["IdentityReviewBinding"];
       /**
        * Identity Id
        * Format: uuid
@@ -4165,6 +4166,16 @@ export interface components {
       medium: string;
       /** Unknown */
       unknown: string;
+    };
+    /** IdentityReviewBinding */
+    IdentityReviewBinding: {
+      /** Review Sha256 */
+      review_sha256: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "awaiting_timing" | "scope_too_large" | "bound";
     };
     /** IdentityTiming */
     IdentityTiming: {
@@ -6577,6 +6588,7 @@ export interface components {
     };
     /** SourceIdentityReview */
     SourceIdentityReview: {
+      binding: components["schemas"]["IdentityReviewBinding"];
       /**
        * Identity Id
        * Format: uuid
