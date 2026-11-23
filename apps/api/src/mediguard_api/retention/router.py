@@ -12,7 +12,7 @@ from mediguard_api.auth.dependencies import (
     investigation_read_budget,
 )
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
-from mediguard_api.errors import ApiError
+from mediguard_api.errors import ApiError, ErrorEnvelope
 from mediguard_api.retention import (
     configuration,
     configuration_approval,
@@ -70,7 +70,10 @@ def update_retention_policy(
     )
 
 
-@router.get("/retention-configuration-revisions/{kind}/{revision_id}")
+@router.get(
+    "/retention-configuration-revisions/{kind}/{revision_id}",
+    responses={410: {"model": ErrorEnvelope}},
+)
 def configuration_retention_review(
     kind: configuration.ConfigurationKind,
     revision_id: UUID,
@@ -82,7 +85,10 @@ def configuration_retention_review(
     return configuration.review(context, kind, revision_id)
 
 
-@router.post("/retention-configuration-revisions/{kind}/{revision_id}/approval")
+@router.post(
+    "/retention-configuration-revisions/{kind}/{revision_id}/approval",
+    responses={410: {"model": ErrorEnvelope}},
+)
 def approve_configuration_retention(
     kind: configuration.ConfigurationKind,
     revision_id: UUID,
@@ -104,7 +110,10 @@ def configuration_retention_receipt(
     return configuration_approval.receipt(context, operation_id)
 
 
-@router.get("/retention-configuration-approvals/{operation_id}/erasure")
+@router.get(
+    "/retention-configuration-approvals/{operation_id}/erasure",
+    responses={410: {"model": ErrorEnvelope}},
+)
 def configuration_erasure_plan(
     operation_id: UUID, context: Administrator, request: Request
 ) -> configuration_erasure.ConfigurationErasurePlan:

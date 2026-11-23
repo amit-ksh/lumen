@@ -16,7 +16,9 @@ from mediguard_api.baselines.schemas import (
     RevisionPage,
     RevisionView,
 )
+from mediguard_api.errors import ErrorEnvelope
 from mediguard_api.inventory.service import find_device, find_segment
+from mediguard_api.retention.guards import require_retained_configuration
 
 router = APIRouter(prefix="/api/v1", tags=["baselines"], responses=ERROR_RESPONSES)
 
@@ -45,7 +47,11 @@ def baselines(
     )
 
 
-@router.get("/devices/{device_id}/baseline", response_model=BaselineContext)
+@router.get(
+    "/devices/{device_id}/baseline",
+    response_model=BaselineContext,
+    responses={410: {"model": ErrorEnvelope}},
+)
 def current(device_id: UUID, capture_segment_id: UUID, context: Authenticated) -> BaselineContext:
     find_device(context.session, context.identity.scope, device_id)
     find_segment(context.session, context.identity.scope, capture_segment_id)
@@ -58,7 +64,11 @@ def current(device_id: UUID, capture_segment_id: UUID, context: Authenticated) -
     )
 
 
-@router.get("/devices/{device_id}/baseline/revisions", response_model=RevisionPage)
+@router.get(
+    "/devices/{device_id}/baseline/revisions",
+    response_model=RevisionPage,
+    responses={410: {"model": ErrorEnvelope}},
+)
 def history(
     device_id: UUID,
     capture_segment_id: UUID,
@@ -89,13 +99,19 @@ def history(
             .limit(limit + 1)
         )
     )
+    for row in rows[:limit]:
+        require_retained_configuration(row.erasure_id)
     return RevisionPage(
         items=[RevisionHeader.model_validate(row) for row in rows[:limit]],
         next_version=rows[limit - 1].version if len(rows) > limit else None,
     )
 
 
-@router.get("/baselines/{baseline_id}/revisions/{revision_id}", response_model=RevisionView)
+@router.get(
+    "/baselines/{baseline_id}/revisions/{revision_id}",
+    response_model=RevisionView,
+    responses={410: {"model": ErrorEnvelope}},
+)
 def detail(baseline_id: UUID, revision_id: UUID, context: Authenticated) -> RevisionView:
     service.find_baseline(context.session, context.identity.scope, baseline_id)
     revision = service.find_revision(

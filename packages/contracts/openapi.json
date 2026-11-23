@@ -765,7 +765,8 @@
               "retention.positive_evidence_approved",
               "retention.positive_evidence_erasure_authorized",
               "retention.positive_erasure_chunk",
-              "retention.configuration_revision_approved"
+              "retention.configuration_revision_approved",
+              "retention.configuration_revision_erased"
             ],
             "title": "Action",
             "type": "string"
@@ -826,6 +827,9 @@
               },
               {
                 "$ref": "#/components/schemas/ConfigurationApprovalAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/ConfigurationErasureAuditMetadataView"
               }
             ],
             "title": "Metadata"
@@ -883,6 +887,7 @@
               "positive_evidence_erasure",
               "positive_erasure_chunk",
               "configuration_retention_approval",
+              "configuration_revision_erasure",
               "retention_policy",
               "retention_run",
               "session_retention_run",
@@ -1908,6 +1913,62 @@
           "review_sha256"
         ],
         "title": "ConfigurationApprovalRequest",
+        "type": "object"
+      },
+      "ConfigurationErasureAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "configuration_erasure_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Configuration Erasure Sha256",
+            "type": "string"
+          },
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "configuration_erasure_sha256"
+        ],
+        "title": "ConfigurationErasureAuditMetadataView",
         "type": "object"
       },
       "ConfigurationErasurePlan": {
@@ -12805,7 +12866,8 @@
                     "retention.positive_evidence_approved",
                     "retention.positive_evidence_erasure_authorized",
                     "retention.positive_erasure_chunk",
-                    "retention.configuration_revision_approved"
+                    "retention.configuration_revision_approved",
+                    "retention.configuration_revision_erased"
                   ],
                   "type": "string"
                 },
@@ -12853,6 +12915,7 @@
                     "positive_evidence_erasure",
                     "positive_erasure_chunk",
                     "configuration_retention_approval",
+                    "configuration_revision_erasure",
                     "retention_policy",
                     "retention_run",
                     "session_retention_run",
@@ -14114,6 +14177,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gone"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -15294,6 +15367,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gone"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -16321,6 +16404,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gone"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -16492,6 +16585,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gone"
           },
           "413": {
             "content": {
@@ -22091,6 +22194,16 @@
             },
             "description": "Conflict"
           },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gone"
+          },
           "413": {
             "content": {
               "application/json": {
@@ -22241,6 +22354,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gone"
           },
           "413": {
             "content": {
@@ -22402,6 +22525,16 @@
               }
             },
             "description": "Conflict"
+          },
+          "410": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Gone"
           },
           "413": {
             "content": {

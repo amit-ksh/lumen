@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint199](199-configuration-erasure-storage.md) adds R-006/R-014 evidence for tenant and segment replay boundaries, exact receipt storage, guarded downgrade and legacy recovery refusal.
+
 [Checkpoint198](198-configuration-erasure-plan.md) adds R-006/R-014 evidence for stale approval refusal, bounded cleanup planning and the older-version fallback caused by deleting a historical selector. Execution and recovery verification remain open.
 
 [Checkpoint197](197-configuration-retention-dashboard.md) adds R-006 and R-014 evidence for tenant-scoped receipt discovery, explicit confirmation and recovery after a lost response. Configuration removal and remaining retention lifecycles remain open.

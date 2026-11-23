@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.errors import ApiError
-from mediguard_api.retention.guards import require_active_source
+from mediguard_api.retention.guards import require_active_source, require_configuration_window
 from mediguard_api.sensors.models import CaptureMode
 from mediguard_api.sensors.service import SensorIdentity
 from mediguard_api.sources.models import SourceSession
@@ -26,6 +26,13 @@ def owned_source(session: Session, identity: SensorIdentity, source_id: UUID) ->
     if source is None:
         raise ApiError(404, "not_found", "Resource not found")
     require_active_source(session, identity.scope, source.id)
+    require_configuration_window(
+        session,
+        identity.scope,
+        source.capture_segment_id,
+        source.synthetic_start_at,
+        source.synthetic_end_at,
+    )
     return source
 
 
@@ -57,6 +64,13 @@ def register_source(
             raise ApiError(
                 409, "source_identity_conflict", "Source identity conflicts with prior data"
             )
+        require_configuration_window(
+            session,
+            scope,
+            previous.capture_segment_id,
+            previous.synthetic_start_at,
+            previous.synthetic_end_at,
+        )
         return RegistrationResult(outcome="existing", source=SourceView.model_validate(previous))
     approved = next(
         (item for item in approved_fixtures() if item.fixture_id == payload.fixture_id), None
@@ -72,6 +86,13 @@ def register_source(
         )
     if now < sensor.created_at or now < identity.credential.created_at:
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
+    require_configuration_window(
+        session,
+        scope,
+        sensor.capture_segment_id,
+        approved.synthetic_start_at,
+        approved.synthetic_end_at,
+    )
     source = SourceSession(
         tenant_id=scope.tenant_id,
         sensor_id=sensor.id,

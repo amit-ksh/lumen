@@ -489,6 +489,14 @@ its audit must share a transaction after the storage and replay guards exist.
 The recovery verifier must cover the resulting sanitized revision and fence.
 [Checkpoint198](../198-configuration-erasure-plan.md)
 
+Schema 0040 preserves the exact revision identity through an erased content
+shape and a reciprocally bound erasure receipt. The receipt ties the same
+typed approval to the exact audit and original plan and content commitments.
+The authenticated sensor path refuses inclusive source ranges intersecting a
+stored half-open erased selection window in the same tenant and segment.
+Current recovery refuses erased history pending the next versioned verifier.
+[Checkpoint199](../199-configuration-erasure-storage.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

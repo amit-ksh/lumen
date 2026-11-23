@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from alembic import command
 from mediguard_api.baselines.models import BaselineRevision
 from mediguard_api.detection import worker
+from mediguard_api.inventory.models import MappingRevision
 from sqlalchemy import false, inspect, true
 from sqlalchemy.orm import registry
 
@@ -18,21 +19,40 @@ def legacy_input(env, monkeypatch):
 
     class OriginalRevision:
         connection_byte_limit = None
+        erasure_id = None
 
         def __init__(self, **values):
             assert values.pop("connection_byte_limit", None) is None
             for name, value in values.items():
                 setattr(self, name, value)
 
+    class OriginalMappingRevision:
+        pass
+
     original = registry()
     original.map_imperatively(
-        OriginalRevision, BaselineRevision.__table__, exclude_properties=["connection_byte_limit"]
+        OriginalRevision,
+        BaselineRevision.__table__,
+        exclude_properties=["connection_byte_limit", "erasure_id"],
+    )
+    original.map_imperatively(
+        OriginalMappingRevision,
+        MappingRevision.__table__,
+        exclude_properties=["erasure_id"],
     )
     with monkeypatch.context() as patch:
         patch.setattr("mediguard_api.baselines.service.BaselineRevision", OriginalRevision)
+        patch.setattr("mediguard_api.inventory.service.MappingRevision", OriginalMappingRevision)
+        patch.setattr("mediguard_api.inventory.resolver.MappingRevision", OriginalMappingRevision)
+        patch.setattr(
+            "tests.integration.test_event_snapshots.MappingRevision", OriginalMappingRevision
+        )
         patch.setattr("mediguard_api.ingestion.service.admit", lambda session, item, clock: None)
         # The historical producer predates retention and cannot query its tables.
         patch.setattr("mediguard_api.sources.service.require_active_source", lambda *args: None)
+        patch.setattr(
+            "mediguard_api.sources.service.require_configuration_window", lambda *args: None
+        )
         patch.setattr(worker, "source_is_active", lambda *_: true())
         patch.setattr(worker, "volume_configured", lambda: false())
         cached_statements = (

@@ -1,0 +1,20 @@
+# Checkpoint 199 - Erased configuration storage and replay admission
+
+[MG-066](22-issue-backlog.md) | [FR-008/009/014/018/019 and NFR-011](02-requirements-and-acceptance.md) | [Retention ADR](adr/ADR-0045-source-retention-state.md) | [Removal preview](198-configuration-erasure-plan.md)
+
+Schema 0040 preserves the baseline or mapping revision header at its original identity and version. An erasure receipt binds the same tenant, exact typed approval, revision marker, human audit event and the committed plan and content digests. Reciprocal foreign keys require the marker and receipt to commit together. The erased header clears its rationale and, for mappings, address and configured confidence. Baseline headers clear their content counts and volume limit. Before an application erasure can commit, the coordinator still has to remove baseline leaves in dependency order and verify the exact retained state.
+
+Sensor registration and owned source operations apply a common check for each nonempty erased selection window in the sensor's tenant and capture segment. A reviewed source has an inclusive recorded time range and an erased configuration window uses an exclusive end. Rejection occurs before any affected metadata event is accepted. Existing source-expiry checks keep their precedence. Empty windows need no replay fence. Erasure lookup preserves the original revision ordering, and the guarded reads return a typed Gone response when requested content is erased. A later dashboard increment will show retained headers and receipt references alongside intact history before erasure is enabled.
+
+Older recovery records refuse erased histories or a matching erasure audit. Pre-erasure backups and approvals retain their existing coverage. Rollback from 0040 is supported only while erased markers, receipts and their audit evidence are absent. This checkpoint contains storage and guards. The application mutation, recovery format update and encrypted restore of erased state remain required.
+
+## Verification
+
+- The first real PostgreSQL case reproduced the missing table on 0039. On 0040 the initial focused run passed six cases and returned the earlier audit-lineage refusal for both portable comparisons. The tests now assert that portable cutoff and independently exercise erased-history refusal when direct audit lineage matches. All eight final focused cases passed in 43.74 seconds.
+- The focused cases checked PostgreSQL model parity, incompatible header shape, missing or incorrect typed bindings, reusable pre-erasure recovery proof, migration round-trip and protected downgrade. Real sensor requests checked both revision kinds, the lower and upper time boundaries, other segments and tenants, retries, metadata lookup, completion and ingestion. Each overlapping source left ingestion and evaluation counts at zero.
+- The broader suite passed 115 of 117 cases in 473.37 seconds, including real HTTP wire coverage for all 105 browser operations. Both failures used the historical producer harness, which now maps the pre-0040 columns and preserves the earlier producer's source behavior. All six historical migration cases passed in 48.29 seconds after that fixture correction.
+- All six desktop and mobile inventory and approval journeys passed in 1.1 minutes with zero retries and owned cleanup. All 364 typed client tests, pinned formatting, lint, OpenAPI parity and production build passed. Ruff lint and formatting passed across 383 files and strict mypy passed across 187 sources. Both offline API distributions contain 16 exact changed runtime modules. The source archive also contains the migration.
+
+## Next MG-066 increment
+
+Implement the exact erasure transaction under the tenant writer lock. Verify a fresh plan, caller consent and the original typed approval, remove only the bounded baseline leaves and scrub the exact publication, then commit the receipt and audit. Add idempotent readback, exact recovery verification and an isolated encrypted restore before exposing the removal action. Inventory and source identity, audit lifecycle, managed recovery and shared promotion follow separately.

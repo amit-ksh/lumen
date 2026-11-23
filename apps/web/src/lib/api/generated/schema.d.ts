@@ -1884,7 +1884,8 @@ export interface components {
         | "retention.positive_evidence_approved"
         | "retention.positive_evidence_erasure_authorized"
         | "retention.positive_erasure_chunk"
-        | "retention.configuration_revision_approved";
+        | "retention.configuration_revision_approved"
+        | "retention.configuration_revision_erased";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1911,7 +1912,8 @@ export interface components {
         | components["schemas"]["InvestigationErasureAuditMetadataView"]
         | components["schemas"]["PositiveEvidenceApprovalAuditMetadataView"]
         | components["schemas"]["PositiveEvidenceErasureAuditMetadataView"]
-        | components["schemas"]["ConfigurationApprovalAuditMetadataView"];
+        | components["schemas"]["ConfigurationApprovalAuditMetadataView"]
+        | components["schemas"]["ConfigurationErasureAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -1963,6 +1965,7 @@ export interface components {
         | "positive_evidence_erasure"
         | "positive_erasure_chunk"
         | "configuration_retention_approval"
+        | "configuration_revision_erasure"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -2461,6 +2464,38 @@ export interface components {
       policy_version: number;
       /** Review Sha256 */
       review_sha256: string;
+    };
+    /** ConfigurationErasureAuditMetadataView */
+    ConfigurationErasureAuditMetadataView: {
+      /** Configuration Erasure Sha256 */
+      configuration_erasure_sha256: string;
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved";
     };
     /** ConfigurationErasurePlan */
     ConfigurationErasurePlan: {
@@ -7270,6 +7305,7 @@ export interface operations {
               | "retention.positive_evidence_erasure_authorized"
               | "retention.positive_erasure_chunk"
               | "retention.configuration_revision_approved"
+              | "retention.configuration_revision_erased"
             )
           | null;
         resource_type?:
@@ -7303,6 +7339,7 @@ export interface operations {
               | "positive_evidence_erasure"
               | "positive_erasure_chunk"
               | "configuration_retention_approval"
+              | "configuration_revision_erasure"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"
@@ -8272,6 +8309,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
+      /** @description Gone */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
       /** @description Content Too Large */
       413: {
         headers: {
@@ -9177,6 +9223,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
+      /** @description Gone */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
       /** @description Content Too Large */
       413: {
         headers: {
@@ -9979,6 +10034,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
+      /** @description Gone */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
       /** @description Content Too Large */
       413: {
         headers: {
@@ -10088,6 +10152,15 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Gone */
+      410: {
         headers: {
           [name: string]: unknown;
         };
@@ -13923,6 +13996,15 @@ export interface operations {
           "application/json": components["schemas"]["ErrorEnvelope"];
         };
       };
+      /** @description Gone */
+      410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
       /** @description Content Too Large */
       413: {
         headers: {
@@ -14029,6 +14111,15 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Gone */
+      410: {
         headers: {
           [name: string]: unknown;
         };
@@ -14146,6 +14237,15 @@ export interface operations {
       };
       /** @description Conflict */
       409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Gone */
+      410: {
         headers: {
           [name: string]: unknown;
         };

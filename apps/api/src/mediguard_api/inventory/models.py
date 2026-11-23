@@ -135,6 +135,24 @@ class DeviceMapping(Base):
 class MappingRevision(Base):
     __tablename__ = "mapping_revisions"
     __table_args__ = (
+        UniqueConstraint("tenant_id", "id", "erasure_id", name="uq_mapping_revision_erasure"),
+        ForeignKeyConstraint(
+            ["tenant_id", "erasure_id", "id"],
+            [
+                "retention_configuration_erasures.tenant_id",
+                "retention_configuration_erasures.id",
+                "retention_configuration_erasures.mapping_revision_id",
+            ],
+            name="fk_mapping_revision_erasure",
+            ondelete="RESTRICT",
+            use_alter=True,
+        ),
+        CheckConstraint(
+            "(erasure_id IS NULL AND address IS NOT NULL AND identity_confidence IS NOT NULL "
+            "AND rationale IS NOT NULL) OR (erasure_id IS NOT NULL AND address IS NULL "
+            "AND identity_confidence IS NULL AND rationale IS NULL)",
+            name="erasure_shape",
+        ),
         UniqueConstraint("tenant_id", "id", name="uq_mapping_revisions_tenant_id_id"),
         UniqueConstraint(
             "tenant_id", "id", "mapping_id", name="uq_mapping_revisions_parent_binding"
@@ -170,8 +188,8 @@ class MappingRevision(Base):
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
     mapping_id: Mapped[UUID]
     version: Mapped[int] = mapped_column(Integer)
-    address: Mapped[IPv4Address | IPv6Address] = mapped_column(INET)
-    identity_confidence: Mapped[IdentityConfidence] = mapped_column(
+    address: Mapped[IPv4Address | IPv6Address | None] = mapped_column(INET)
+    identity_confidence: Mapped[IdentityConfidence | None] = mapped_column(
         Enum(
             IdentityConfidence,
             native_enum=False,
@@ -191,6 +209,7 @@ class MappingRevision(Base):
     )
     effective_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     effective_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    rationale: Mapped[str] = mapped_column(String(500))
+    rationale: Mapped[str | None] = mapped_column(String(500))
+    erasure_id: Mapped[UUID | None]
     actor_user_id: Mapped[UUID]
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

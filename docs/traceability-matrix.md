@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint199](199-configuration-erasure-storage.md) maps MG-066, FR-008/009/014/018/019 and NFR-011 to erased revision header preservation, scoped machine replay fencing, audit commitments and migration proof.
+
 [Checkpoint198](198-configuration-erasure-plan.md) maps MG-066, FR-008/009/014/018/019 and NFR-011 to the scoped removal preview, selector continuity, catalogue checks and live browser contract.
 
 [Checkpoint197](197-configuration-retention-dashboard.md) maps MG-066, FR-018/019 and NFR-011 to exact administrator approval, retained receipt discovery, keyboard consent and response-loss recovery.

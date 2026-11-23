@@ -9,6 +9,7 @@ from uuid import UUID
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
+from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import Device, DeviceMapping, MappingRevision, MappingState
 from mediguard_api.tenancy.repository import TenantScope
 
@@ -103,6 +104,10 @@ def resolve_static_identity(
             candidates_truncated=len(matches) > 100,
         )
     revision, device_id = matches[0]
+    if revision.identity_confidence is None:
+        raise ApiError(
+            503, "configuration_review_unavailable", "Configuration history is unavailable"
+        )
     return IdentityResolution(
         "resolved",
         device_id,

@@ -22,7 +22,7 @@ from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
 from mediguard_api.inventory.models import Device, DeviceMapping, MappingRevision
 from mediguard_api.inventory.schemas import RevisionView as MappingRevisionView
 from mediguard_api.retention.eligibility import server_time
-from mediguard_api.retention.guards import source_is_active
+from mediguard_api.retention.guards import require_retained_configuration, source_is_active
 from mediguard_api.retention.models import ConfigurationRetentionApproval, RetentionPolicyRevision
 from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.sources.models import SourceSession
@@ -113,6 +113,7 @@ def read_publication(
             )
         )
         if mapping is not None:
+            require_retained_configuration(mapping.erasure_id)
             return MappingRevisionView.model_validate(mapping)
     raise ApiError(503, "configuration_review_unavailable", "Configuration history is unavailable")
 
@@ -163,6 +164,7 @@ def review(
             revision.version,
             revision.state,
             revision.recorded_at,
+            revision.erasure_id,
             revision.effective_from.label("window_start"),
             revision.effective_until.label("declared_end"),
             address.label("mapping_address"),
@@ -244,6 +246,7 @@ def review(
     ).one_or_none()
     if row is None:
         raise ApiError(404, "not_found", "Resource not found")
+    require_retained_configuration(row.erasure_id)
     if (
         not row.complete_history
         or row.recorded_at > now

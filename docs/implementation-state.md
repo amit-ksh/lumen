@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint198 - Bounded configuration removal preview
+## Current checkpoint199 - Erased configuration storage and replay admission
+
+[Checkpoint199](199-configuration-erasure-storage.md) verifies schema 0040, exact typed erasure storage, audit binding and sensor replay fencing under MG-066. Next implement the bounded erasure transaction and recoverable receipt before exposing removal. Inventory and source identity, audit lifecycle, managed recovery and protected promotion remain open.
+
+## Prior checkpoint198 - Bounded configuration removal preview
 
 [Checkpoint198](198-configuration-erasure-plan.md) verifies an exact administrator removal preview under MG-066 on isolated schema 0039. Next add typed erased-state and receipt storage and a source admission fence before enabling removal. Inventory and source identity, audit lifecycles, managed recovery and protected promotion remain open.
 

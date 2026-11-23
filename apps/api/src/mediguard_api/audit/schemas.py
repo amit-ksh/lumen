@@ -8,6 +8,8 @@ from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validato
 from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_ACTION,
     CONFIGURATION_APPROVAL_RESOURCE,
+    CONFIGURATION_ERASURE_ACTION,
+    CONFIGURATION_ERASURE_RESOURCE,
     INVESTIGATION_ERASURE_ACTION,
     INVESTIGATION_ERASURE_RESOURCE,
     POSITIVE_CHUNK_ACTION,
@@ -95,6 +97,10 @@ class ConfigurationApprovalAuditMetadataView(AuditMetadataView):
     configuration_approval_sha256: ConfigurationApprovalHash
 
 
+class ConfigurationErasureAuditMetadataView(AuditMetadataView):
+    configuration_erasure_sha256: ConfigurationApprovalHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -114,6 +120,7 @@ class AuditEventView(AuditView):
         | PositiveEvidenceApprovalAuditMetadataView
         | PositiveEvidenceErasureAuditMetadataView
         | ConfigurationApprovalAuditMetadataView
+        | ConfigurationErasureAuditMetadataView
     )
     previous_hash: Hash
     entry_hash: Hash
@@ -149,8 +156,19 @@ class AuditEventView(AuditView):
             self.resource_type == CONFIGURATION_APPROVAL_RESOURCE
         ):
             raise ValueError("Invalid configuration approval binding")
+        configuration_erasure = self.action == CONFIGURATION_ERASURE_ACTION
+        erasure_typed = isinstance(self.metadata, ConfigurationErasureAuditMetadataView)
+        if configuration_erasure != erasure_typed or configuration_erasure != (
+            self.resource_type == CONFIGURATION_ERASURE_RESOURCE
+        ):
+            raise ValueError("Invalid configuration erasure binding")
         if (
-            erasure or positive_approval or positive_erasure or positive_chunk or configuration
+            erasure
+            or positive_approval
+            or positive_erasure
+            or positive_chunk
+            or configuration
+            or configuration_erasure
         ) and (
             self.actor_type != ("system" if positive_chunk else "user")
             or self.metadata.outcome != "success"

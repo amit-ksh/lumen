@@ -26,6 +26,7 @@ from mediguard_api.baselines.schemas import (
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import Device
 from mediguard_api.inventory.service import editable, find_device, find_segment
+from mediguard_api.retention.guards import require_retained_configuration
 from mediguard_api.tenancy.repository import TenantScope, find_user
 
 
@@ -56,6 +57,7 @@ def find_revision(
 def snapshot_view(session: Session, scope: TenantScope, revision: BaselineRevision) -> RevisionView:
     if revision.tenant_id != scope.tenant_id:
         raise ApiError(404, "not_found", "Resource not found")
+    require_retained_configuration(revision.erasure_id)
     peers = list(
         session.scalars(
             select(BaselinePeer)
@@ -150,7 +152,7 @@ def publish_baseline(
                 BaselineRevision.version == parent.version,
             )
         )
-        if previous is None:
+        if previous is None or previous.erasure_id is not None:
             raise ApiError(503, "baseline_snapshot_unavailable", "Baseline history is unavailable")
         if now < previous.recorded_at:
             raise ApiError(503, "clock_not_ready", "Server clock is not ready")

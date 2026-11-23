@@ -10,6 +10,8 @@ from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_ACTION,
     CONFIGURATION_APPROVAL_RESOURCE,
+    CONFIGURATION_ERASURE_ACTION,
+    CONFIGURATION_ERASURE_RESOURCE,
 )
 from mediguard_api.baselines.models import Baseline, BaselineRevision
 from mediguard_api.errors import ApiError
@@ -19,7 +21,11 @@ from mediguard_api.retention.configuration_approval import (
     ConfigurationApprovalReceipt,
     verified_receipt,
 )
-from mediguard_api.retention.models import ConfigurationRetentionApproval, RetentionPolicyRevision
+from mediguard_api.retention.models import (
+    ConfigurationErasure,
+    ConfigurationRetentionApproval,
+    RetentionPolicyRevision,
+)
 from mediguard_api.retention.recovery_record import AUDIT_ENTRY_LIMIT, RecoveryBlocked
 from mediguard_api.tenancy.repository import TenantScope
 
@@ -38,7 +44,21 @@ def _audit_rows(tenant: UUID) -> Select[AuditEvent]:
     )
 
 
+def _require_retained_revisions(session: Session, tenant: UUID) -> None:
+    erased = select(ConfigurationErasure.id).where(ConfigurationErasure.tenant_id == tenant)
+    audit = select(AuditEvent.id).where(
+        AuditEvent.tenant_id == tenant,
+        or_(
+            AuditEvent.action == CONFIGURATION_ERASURE_ACTION,
+            AuditEvent.resource_type == CONFIGURATION_ERASURE_RESOURCE,
+        ),
+    )
+    if session.scalar(select(or_(erased.exists(), audit.exists()))):
+        raise RecoveryBlocked("configuration_erasure_record_required")
+
+
 def require_covered(session: Session, tenant: UUID) -> None:
+    _require_retained_revisions(session, tenant)
     approvals = select(ConfigurationRetentionApproval.id).where(
         ConfigurationRetentionApproval.tenant_id == tenant
     )
@@ -111,6 +131,7 @@ def _retained_fingerprint(session: Session, result: ConfigurationApprovalReceipt
 
 def approval_evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
     """Read only one tenant's bounded, mutually complete receipt and audit set."""
+    _require_retained_revisions(session, tenant)
     audits: dict[UUID, AuditEvent] = {}
     for event in session.scalars(_audit_rows(tenant).limit(AUDIT_ENTRY_LIMIT + 1)):
         if event.resource_id in audits or len(audits) >= AUDIT_ENTRY_LIMIT:

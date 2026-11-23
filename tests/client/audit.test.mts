@@ -245,6 +245,11 @@ for (const [action, resource, metadata] of [
     "configuration_retention_approval",
     { configuration_approval_sha256: "e".repeat(64) },
   ],
+  [
+    "retention.configuration_revision_erased",
+    "configuration_revision_erasure",
+    { configuration_erasure_sha256: "f".repeat(64) },
+  ],
 ] as const) {
   test(`${action} requires the corresponding receipt and an administrator event`, () => {
     const row = record({

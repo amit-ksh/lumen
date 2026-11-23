@@ -533,6 +533,14 @@ review returns the same digest. Change the policy in the disposable lab and
 expect HTTP 409 for the old plan while its approval receipt remains readable.
 [Checkpoint198](198-configuration-erasure-plan.md)
 
+On isolated schema 0040, the PostgreSQL erasure-storage suite creates
+explicit synthetic erased markers in the disposable test schema. The
+machine requests verify HTTP 410 for a source intersecting an erased
+selection window. The end boundary and otherwise identical sources in a
+different capture segment or tenant remain eligible. The tests exercise the
+existing browser workflows for intact revisions and record the migration
+and recovery boundaries. [Checkpoint199](199-configuration-erasure-storage.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

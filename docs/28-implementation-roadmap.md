@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint199](199-configuration-erasure-storage.md) verifies the erased revision storage, authoritative audit binding and replay admission boundary under MG-066. Exact execution, receipt recovery and protected promotion remain required.
+
 [Checkpoint198](198-configuration-erasure-plan.md) verifies the exact read-only removal plan and PostgreSQL selector behavior under MG-066. Next are durable erased-state and receipt storage, source admission fencing and exact execution and recovery.
 
 [Checkpoint197](197-configuration-retention-dashboard.md) connects administrator configuration retention confirmation and receipt recovery. MG-066 continues with bounded removal, inventory and source identity lifecycles and audit history.

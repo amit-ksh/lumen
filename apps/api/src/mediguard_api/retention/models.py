@@ -22,6 +22,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_ACTION,
     CONFIGURATION_APPROVAL_RESOURCE,
+    CONFIGURATION_ERASURE_ACTION,
+    CONFIGURATION_ERASURE_RESOURCE,
     POSITIVE_ERASURE_ACTION,
     POSITIVE_ERASURE_RESOURCE,
     POSITIVE_EXPIRY_ACTION,
@@ -130,6 +132,12 @@ class RetentionPolicyRevision(Base):
 class ConfigurationRetentionApproval(Base):
     __tablename__ = "retention_configuration_approvals"
     __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "id", "baseline_revision_id", name="uq_config_approval_baseline_target"
+        ),
+        UniqueConstraint(
+            "tenant_id", "id", "mapping_revision_id", name="uq_config_approval_mapping_target"
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "baseline_revision_id", "parent_id"],
             [
@@ -242,6 +250,123 @@ class ConfigurationRetentionApproval(Base):
         identifier = self.baseline_revision_id or self.mapping_revision_id
         assert identifier is not None
         return identifier
+
+
+class ConfigurationErasure(Base):
+    __tablename__ = "retention_configuration_erasures"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "id", "baseline_revision_id", name="uq_config_erasure_baseline_target"
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approval_id", "baseline_revision_id"],
+            [
+                "retention_configuration_approvals.tenant_id",
+                "retention_configuration_approvals.id",
+                "retention_configuration_approvals.baseline_revision_id",
+            ],
+            name="fk_config_erasure_baseline_approval",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "baseline_revision_id", "id"],
+            [
+                "baseline_revisions.tenant_id",
+                "baseline_revisions.id",
+                "baseline_revisions.erasure_id",
+            ],
+            name="fk_config_erasure_baseline_header",
+            ondelete="RESTRICT",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        UniqueConstraint(
+            "tenant_id", "id", "mapping_revision_id", name="uq_config_erasure_mapping_target"
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approval_id", "mapping_revision_id"],
+            [
+                "retention_configuration_approvals.tenant_id",
+                "retention_configuration_approvals.id",
+                "retention_configuration_approvals.mapping_revision_id",
+            ],
+            name="fk_config_erasure_mapping_approval",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "mapping_revision_id", "id"],
+            ["mapping_revisions.tenant_id", "mapping_revisions.id", "mapping_revisions.erasure_id"],
+            name="fk_config_erasure_mapping_header",
+            ondelete="RESTRICT",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "audit_id", "actor_id", "audit_resource_type", "id", "audit_action"],
+            [
+                "audit_events.tenant_id",
+                "audit_events.id",
+                "audit_events.user_actor_id",
+                "audit_events.resource_type",
+                "audit_events.resource_id",
+                "audit_events.action",
+            ],
+            name="fk_config_erasure_audit",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "(baseline_revision_id IS NULL) <> (mapping_revision_id IS NULL)", name="typed_revision"
+        ),
+        CheckConstraint(
+            "plan_sha256 ~ '^[0-9a-f]{64}$' AND publication_sha256 ~ '^[0-9a-f]{64}$'",
+            name="digests",
+        ),
+        CheckConstraint(
+            "isfinite(erased_at) AND ((selection_start IS NULL AND selection_until IS NULL) OR "
+            "(selection_start IS NOT NULL AND selection_until IS NOT NULL AND "
+            "isfinite(selection_start) AND isfinite(selection_until) AND "
+            "selection_start < selection_until AND selection_until <= erased_at))",
+            name="window",
+        ),
+        CheckConstraint(
+            "removed_peer_rows BETWEEN 0 AND 100 AND removed_service_rows BETWEEN 0 AND 100 "
+            "AND (mapping_revision_id IS NULL OR "
+            "(removed_peer_rows = 0 AND removed_service_rows = 0))",
+            name="counts",
+        ),
+        CheckConstraint(
+            f"audit_action = '{CONFIGURATION_ERASURE_ACTION}' "
+            f"AND audit_resource_type = '{CONFIGURATION_ERASURE_RESOURCE}'",
+            name="audit_binding",
+        ),
+        Index(
+            "ix_config_erasure_selection_window",
+            "tenant_id",
+            "selection_until",
+            postgresql_where=text("selection_start IS NOT NULL"),
+        ),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    approval_id: Mapped[UUID]
+    baseline_revision_id: Mapped[UUID | None]
+    mapping_revision_id: Mapped[UUID | None]
+    actor_id: Mapped[UUID]
+    audit_id: Mapped[UUID]
+    audit_action: Mapped[str] = mapped_column(
+        String(64), server_default=CONFIGURATION_ERASURE_ACTION
+    )
+    audit_resource_type: Mapped[str] = mapped_column(
+        String(48), server_default=CONFIGURATION_ERASURE_RESOURCE
+    )
+    erased_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    selection_start: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    selection_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    plan_sha256: Mapped[str] = mapped_column(String(64))
+    publication_sha256: Mapped[str] = mapped_column(String(64))
+    removed_peer_rows: Mapped[int]
+    removed_service_rows: Mapped[int]
 
 
 class PositiveEvidenceExpiry(Base):

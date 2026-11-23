@@ -69,6 +69,24 @@ class Baseline(Base):
 class BaselineRevision(Base):
     __tablename__ = "baseline_revisions"
     __table_args__ = (
+        UniqueConstraint("tenant_id", "id", "erasure_id", name="uq_baseline_revision_erasure"),
+        ForeignKeyConstraint(
+            ["tenant_id", "erasure_id", "id"],
+            [
+                "retention_configuration_erasures.tenant_id",
+                "retention_configuration_erasures.id",
+                "retention_configuration_erasures.baseline_revision_id",
+            ],
+            name="fk_baseline_revision_erasure",
+            ondelete="RESTRICT",
+            use_alter=True,
+        ),
+        CheckConstraint(
+            "(erasure_id IS NULL AND rationale IS NOT NULL) OR "
+            "(erasure_id IS NOT NULL AND rationale IS NULL AND connection_byte_limit IS NULL "
+            "AND peer_count = 0 AND service_count = 0)",
+            name="erasure_shape",
+        ),
         UniqueConstraint("tenant_id", "id", name="uq_baseline_revisions_tenant_id_id"),
         UniqueConstraint(
             "tenant_id", "id", "baseline_id", name="uq_baseline_revisions_parent_binding"
@@ -127,7 +145,8 @@ class BaselineRevision(Base):
     )
     owner_user_id: Mapped[UUID]
     approved_by_user_id: Mapped[UUID]
-    rationale: Mapped[str] = mapped_column(String(500))
+    rationale: Mapped[str | None] = mapped_column(String(500))
+    erasure_id: Mapped[UUID | None]
     recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     effective_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     effective_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
