@@ -448,6 +448,14 @@ publication and its effective start. The deadline uses whole UTC days. The
 review and independent policy approval carry no expiry operation.
 [Checkpoint193](../193-configuration-retention-timing.md)
 
+The configuration review issues a versioned SHA-256 fingerprint when its
+verified clock has a basis and all evidence and replay dependency checks are
+clear. The bound facts include owned publication contents, successor, parent
+version, device archive clock, exact policy, UTC deadline and sorted packaged
+catalogue. Time passing across the deadline preserves the fingerprint. A later
+approval must recompute it, verify elapsed time and independently record consent.
+[Checkpoint194](../194-configuration-retention-review-binding.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

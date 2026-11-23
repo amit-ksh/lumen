@@ -86,16 +86,20 @@ test("administrator reviews historical configuration retention", async ({
   let reads = 0;
   await page.route(retentionPath, async (route) => {
     expect(route.request().method()).toBe("GET");
-    reads++;
-    if (reads !== 1) return route.continue();
+    const readNumber = ++reads;
+    if (readNumber > 2) return route.continue();
     const response = await route.fetch();
     expect(response.status()).toBe(200);
+    const review = await response.json();
     await route.fulfill({
       response,
-      json: {
-        ...(await response.json()),
-        parent_id: "40000000-0000-4000-8000-000000000000",
-      },
+      json:
+        readNumber === 1
+          ? { ...review, parent_id: "40000000-0000-4000-8000-000000000000" }
+          : {
+              ...review,
+              timing: { ...review.timing, review_sha256: "a".repeat(64) },
+            },
     });
   });
 
@@ -109,6 +113,8 @@ test("administrator reviews historical configuration retention", async ({
   const problem = page
     .getByRole("alert")
     .filter({ hasText: "Information is unavailable" });
+  await expect(problem).toBeVisible();
+  await problem.getByRole("button", { name: "Try again" }).click();
   await expect(problem).toBeVisible();
   await problem.getByRole("button", { name: "Try again" }).click();
   const mappingReview = page.getByRole("region", {
@@ -155,7 +161,7 @@ test("administrator reviews historical configuration retention", async ({
   await expect(
     baselineReview.getByText("Stored identity candidate", { exact: true }),
   ).toHaveCount(0);
-  expect(reads).toBeGreaterThanOrEqual(3);
+  expect(reads).toBeGreaterThanOrEqual(4);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

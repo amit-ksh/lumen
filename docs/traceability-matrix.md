@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint194](194-configuration-retention-review-binding.md) maps MG-066 and NFR-011 to the exact versioned configuration and catalogue fingerprint and tests for unchanged-count edits and ambiguous retained evidence.
+
 [Checkpoint193](193-configuration-retention-timing.md) maps MG-066 and NFR-011 to versioned configuration retention policy, exact UTC timing and unchanged retained evidence dependencies.
 
 [Checkpoint192](192-configuration-retention-review.md) maps MG-066, FR-008/009/014/019 and NFR-011 to exact revision ownership, retained event and mapping dependencies, and source-time overlap review.

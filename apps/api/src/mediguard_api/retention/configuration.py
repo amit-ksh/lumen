@@ -1,19 +1,24 @@
 """Read the evidence and source-time pins for an owned configuration revision."""
 
-from datetime import timedelta
-from typing import Literal
+import json
+from datetime import datetime, timedelta
+from hashlib import sha256
+from ipaddress import IPv4Address, IPv6Address
+from typing import Annotated, Literal
 from uuid import UUID
 
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from mediguard_contracts.fixture_catalog import ApprovedFixture, approved_fixtures
 from pydantic import AwareDatetime, Field
 from sqlalchemy import and_, false, func, literal, or_, select, text, true
 from sqlalchemy.orm import aliased
 
 from mediguard_api.auth.dependencies import AuthContext, require_admin
 from mediguard_api.baselines.models import Baseline, BaselineRevision
+from mediguard_api.baselines.service import snapshot_view
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
-from mediguard_api.inventory.models import DeviceMapping, MappingRevision
+from mediguard_api.inventory.models import Device, DeviceMapping, MappingRevision
+from mediguard_api.inventory.schemas import RevisionView as MappingRevisionView
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.models import RetentionPolicyRevision
@@ -32,6 +37,7 @@ class ConfigurationTiming(RetentionView):
     retention_days: RetentionDays | None
     age_basis_at: AwareDatetime | None
     review_after: AwareDatetime | None
+    review_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None
 
 
 class SelectionWindow(RetentionView):
@@ -60,6 +66,42 @@ class ConfigurationReview(RetentionView):
     timing: ConfigurationTiming
 
 
+def _binding_value(value: object) -> str:
+    if isinstance(value, datetime):
+        return server_time(value).isoformat(timespec="microseconds")
+    if isinstance(value, (UUID, IPv4Address, IPv6Address)):
+        return str(value)
+    raise TypeError("Unsupported configuration review binding value")
+
+
+def _publication(
+    context: AuthContext, kind: ConfigurationKind, parent_id: UUID, revision_id: UUID
+) -> dict[str, object]:
+    session, scope = context.session, context.identity.scope
+    # The authenticated tenant lock serializes policy, publication and inventory edits.
+    if kind == "baseline":
+        baseline = session.scalar(
+            select(BaselineRevision).where(
+                BaselineRevision.tenant_id == scope.tenant_id,
+                BaselineRevision.baseline_id == parent_id,
+                BaselineRevision.id == revision_id,
+            )
+        )
+        if baseline is not None:
+            return snapshot_view(session, scope, baseline).model_dump(mode="python")
+    else:
+        mapping = session.scalar(
+            select(MappingRevision).where(
+                MappingRevision.tenant_id == scope.tenant_id,
+                MappingRevision.mapping_id == parent_id,
+                MappingRevision.id == revision_id,
+            )
+        )
+        if mapping is not None:
+            return MappingRevisionView.model_validate(mapping).model_dump(mode="python")
+    raise ApiError(503, "configuration_review_unavailable", "Configuration history is unavailable")
+
+
 def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> ConfigurationReview:
     require_admin(context)
     tenant = context.identity.scope.tenant_id
@@ -85,7 +127,9 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
     # Both selectors rank version before applying state, address and declared expiry.
     history = select(related.id).where(related.tenant_id == tenant, other_parent_id == parent.id)
     successor = (
-        history.with_only_columns(related.effective_from, related.recorded_at)
+        history.with_only_columns(
+            related.id, related.version, related.effective_from, related.recorded_at
+        )
         .where(related.version > revision.version)
         .order_by(related.effective_from, related.recorded_at.desc(), related.version.desc())
         .limit(1)
@@ -97,6 +141,7 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
             parent.id.label("parent_id"),
             parent.device_id,
             parent.capture_segment_id,
+            Device.archived_at,
             parent.version.label("published_version"),
             revision.version,
             revision.state,
@@ -104,6 +149,8 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
             revision.effective_from.label("window_start"),
             revision.effective_until.label("declared_end"),
             address.label("mapping_address"),
+            successor.c.id.label("successor_id"),
+            successor.c.version.label("successor_version"),
             successor.c.effective_from.label("window_until"),
             successor.c.recorded_at.label("successor_recorded_at"),
             history.with_only_columns(
@@ -115,6 +162,7 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
         )
         .select_from(parent)
         .join(revision, (revision.tenant_id == parent.tenant_id) & (parent_id == parent.id))
+        .join(Device, (Device.tenant_id == parent.tenant_id) & (Device.id == parent.device_id))
         .outerjoin(successor, true())
         .where(parent.tenant_id == tenant, revision.id == revision_id)
         .subquery()
@@ -155,6 +203,8 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
             RetentionPolicyRevision.version.label("policy_version"),
             RetentionPolicyRevision.configuration_revision_days.label("retention_days"),
             RetentionPolicyRevision.approved_at.label("policy_approved_at"),
+            RetentionPolicyRevision.approved_by.label("policy_approved_by"),
+            RetentionPolicyRevision.rationale.label("policy_rationale"),
         )
         .where(RetentionPolicyRevision.tenant_id == tenant)
         .order_by(RetentionPolicyRevision.version.desc())
@@ -189,20 +239,6 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
 
     start, until = row.window_start, row.window_until
     window = SelectionWindow(start=start, until=until) if until is None or start < until else None
-    reviewed = 0
-    if window is not None:
-        try:
-            reviewed = sum(
-                fixture.synthetic_end_at >= start
-                and (until is None or fixture.synthetic_start_at < until)
-                for fixture in approved_fixtures()
-            )
-        except (OSError, ValueError):
-            raise ApiError(
-                503,
-                "configuration_review_unavailable",
-                "The reviewed source catalogue is unavailable",
-            ) from None
     status: ConfigurationTimingStatus = "policy_disabled"
     age_basis = review_after = None
     if row.retention_days is not None:
@@ -216,6 +252,68 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
                     503, "configuration_review_unavailable", "Configuration timing is unavailable"
                 ) from None
             status = "age_reached" if now >= review_after else "age_not_reached"
+
+    catalogue: tuple[ApprovedFixture, ...] = ()
+    if window is not None or age_basis is not None:
+        try:
+            catalogue = approved_fixtures()
+        except (OSError, ValueError):
+            raise ApiError(
+                503,
+                "configuration_review_unavailable",
+                "The reviewed source catalogue is unavailable",
+            ) from None
+    reviewed = (
+        sum(
+            fixture.synthetic_end_at >= start
+            and (until is None or fixture.synthetic_start_at < until)
+            for fixture in catalogue
+        )
+        if window is not None
+        else 0
+    )
+    fingerprint = None
+    if age_basis is not None and not any(
+        (
+            row.has_retained_events,
+            row.has_identity_candidates,
+            row.has_truncated_candidate_evidence,
+            row.has_overlapping_source,
+            reviewed,
+        )
+    ):
+        binding = {
+            "encoding": "configuration-retention-review-v1",
+            "scope": (tenant, kind, row.parent_id, row.device_id, row.capture_segment_id),
+            "publication": _publication(context, kind, row.parent_id, revision_id),
+            "history": (row.published_version, row.archived_at),
+            "successor": (
+                row.successor_id,
+                row.successor_version,
+                until,
+                row.successor_recorded_at,
+            ),
+            "policy": (
+                row.policy_version,
+                row.retention_days,
+                row.policy_approved_at,
+                row.policy_approved_by,
+                row.policy_rationale,
+            ),
+            "clock": (age_basis, review_after),
+            "catalogue": [
+                fixture.model_dump(mode="python")
+                for fixture in sorted(catalogue, key=lambda entry: entry.fixture_id)
+            ],
+        }
+        canonical = json.dumps(
+            binding,
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":"),
+            default=_binding_value,
+        )
+        fingerprint = sha256(canonical.encode("ascii")).hexdigest()
 
     return ConfigurationReview(
         kind=kind,
@@ -241,5 +339,6 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
             retention_days=row.retention_days,
             age_basis_at=age_basis,
             review_after=review_after,
+            review_sha256=fingerprint,
         ),
     )

@@ -272,6 +272,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         )
         assert retention["revision_id"] == recorded["id"] and retention["kind"] == kind
         assert retention["timing"]["status"] == "policy_disabled"
+        assert retention["timing"]["review_sha256"] is None
     issued = call(
         "POST",
         "/api/v1/sensors",

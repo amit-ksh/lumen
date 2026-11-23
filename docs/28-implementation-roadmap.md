@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint194](194-configuration-retention-review-binding.md) binds owned configuration, policy, source-time selection and catalogue facts under MG-066. Typed approval, recoverable provenance and bounded cleanup remain required.
+
 [Checkpoint193](193-configuration-retention-timing.md) adds the default-disabled baseline and mapping period and read-only timing under MG-066. Exact approval, recoverable provenance and verified cleanup remain required.
 
 [Checkpoint192](192-configuration-retention-review.md) adds tenant-scoped baseline and mapping dependency review under MG-066. Configured timing, approval, historical preservation and cleanup remain open.

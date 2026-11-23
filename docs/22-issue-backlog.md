@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint194](194-configuration-retention-review-binding.md) provides the exact review fingerprint under MG-066. Continue with durable administrator approval, scoped proof and recovery.
+
 [Checkpoint193](193-configuration-retention-timing.md) adds the versioned configuration policy and timing review for MG-066. Continue with exact revision approval, immutable provenance, recovery and bounded cleanup.
 
 [Checkpoint192](192-configuration-retention-review.md) provides the owned revision review and verified replay and ambiguity facts for MG-066. Continue with policy and approved removal preserving history and recovery.

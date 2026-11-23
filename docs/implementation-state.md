@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint193 - Configuration retention policy and timing
+## Current checkpoint194 - Exact configuration retention review binding
+
+[Checkpoint194](194-configuration-retention-review-binding.md) adds the versioned configuration review fingerprint under MG-066. Exact authority requires the next durable approval. Keep historical selection and verified recovery before any cleanup. Protected promotion remains separate.
+
+## Prior checkpoint193 - Configuration retention policy and timing
 
 [Checkpoint193](193-configuration-retention-timing.md) adds the independently configurable baseline and mapping revision period and tenant-scoped timing on isolated schema 0038. Elapsed time displays alongside existing replay and evidence dependencies. Continue MG-066 with exact revision approval, recoverable provenance and bounded cleanup. Protected promotion remains separate.
 

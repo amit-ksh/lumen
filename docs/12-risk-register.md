@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint194](194-configuration-retention-review-binding.md) adds R-006/014/016 evidence that scope, policy, history, retained dependencies and fixture changes invalidate a configuration review. Durable approval and verified cleanup remain open.
+
 [Checkpoint193](193-configuration-retention-timing.md) adds R-006/014/016 evidence for a separately approved period, protected rollback and exact timing without changing replay eligibility. Verified cleanup and managed recovery remain open.
 
 [Checkpoint192](192-configuration-retention-review.md) adds R-006/014/016 evidence for scoped revision review, fixed source-time selection, retained ambiguity and replay dependencies. Configured cleanup and managed recovery remain open.

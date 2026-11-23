@@ -510,6 +510,8 @@ Earlier checkout evidence:
 
 On the isolated schema 0038 lab, an administrator can open **Settings > Configuration revision retention**. Approve a period and then open an individual baseline or mapping revision from **Devices**. The newest effective revision shows **Awaiting effective supersession**. For a superseded revision, read the UTC age basis and period deadline alongside any retained evidence and replay dependencies. To verify the exact cutoff and a protected schema round trip, use the two configuration-retention integration suites with required PostgreSQL. To exercise review, approval and disablement on desktop and mobile, run the connected browser case `administrator approves a configuration period and reads it in revision history` in `tests/app/retention.spec.ts`. [Checkpoint193](193-configuration-retention-timing.md)
 
+The exact binding test changes a baseline entry without changing its count and confirms that the fingerprint changes. It also checks the deadline, unchanged catalogue ordering, a missing baseline entry, and refusal to issue a fingerprint when an approved fixture overlaps the original window. The administrator browser test rejects a well-formed fingerprint attached to a disabled revision review before it accepts the live response. [Checkpoint194](194-configuration-retention-review-binding.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

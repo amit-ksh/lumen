@@ -40,6 +40,12 @@ export function ConfigurationRetentionReview({
       const timing = value.timing;
       const hasAge =
         timing.status === "age_not_reached" || timing.status === "age_reached";
+      const hasDependency =
+        value.has_retained_events ||
+        value.has_identity_candidates ||
+        value.has_truncated_candidate_evidence ||
+        value.has_overlapping_source ||
+        value.overlapping_reviewed_fixtures > 0;
       if (
         value.tenant_id !== tenant ||
         value.kind !== kind ||
@@ -54,6 +60,7 @@ export function ConfigurationRetentionReview({
         (timing.retention_days !== null && timing.policy_version < 1) ||
         hasAge !== (timing.age_basis_at !== null) ||
         hasAge !== (timing.review_after !== null) ||
+        (hasAge && !hasDependency) !== (timing.review_sha256 !== null) ||
         (hasAge && value.selected_now)
       )
         throw new ApiFailure("invalid_response", "unknown");

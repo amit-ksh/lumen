@@ -2374,6 +2374,8 @@ export interface components {
       retention_days: number | null;
       /** Review After */
       review_after: string | null;
+      /** Review Sha256 */
+      review_sha256: string | null;
       /**
        * Status
        * @enum {string}

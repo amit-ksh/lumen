@@ -100975,6 +100975,10 @@ const schema295 = {
       anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
       title: "Review After",
     },
+    review_sha256: {
+      anyOf: [{ pattern: "^[0-9a-f]{64}$", type: "string" }, { type: "null" }],
+      title: "Review Sha256",
+    },
     status: {
       enum: [
         "policy_disabled",
@@ -100992,6 +100996,7 @@ const schema295 = {
     "retention_days",
     "age_basis_at",
     "review_after",
+    "review_sha256",
   ],
   title: "ConfigurationTiming",
   type: "object",
@@ -101024,7 +101029,8 @@ function validate527(
         (data.policy_version === undefined && (missing0 = "policy_version")) ||
         (data.retention_days === undefined && (missing0 = "retention_days")) ||
         (data.age_basis_at === undefined && (missing0 = "age_basis_at")) ||
-        (data.review_after === undefined && (missing0 = "review_after"))
+        (data.review_after === undefined && (missing0 = "review_after")) ||
+        (data.review_sha256 === undefined && (missing0 = "review_sha256"))
       ) {
         validate527.errors = [
           {
@@ -101043,6 +101049,7 @@ function validate527(
             key0 === "policy_version" ||
             key0 === "retention_days" ||
             key0 === "review_after" ||
+            key0 === "review_sha256" ||
             key0 === "status"
           )) {
             validate527.errors = [
@@ -101395,41 +101402,129 @@ function validate527(
                   var valid0 = true;
                 }
                 if (valid0) {
-                  if (data.status !== undefined) {
-                    let data4 = data.status;
+                  if (data.review_sha256 !== undefined) {
+                    let data4 = data.review_sha256;
                     const _errs22 = errors;
-                    if (typeof data4 !== "string") {
-                      validate527.errors = [
-                        {
-                          instancePath: instancePath + "/status",
-                          schemaPath: "#/properties/status/type",
+                    const _errs23 = errors;
+                    let valid4 = false;
+                    const _errs24 = errors;
+                    if (errors === _errs24) {
+                      if (typeof data4 === "string") {
+                        if (!pattern29.test(data4)) {
+                          const err13 = {
+                            instancePath: instancePath + "/review_sha256",
+                            schemaPath:
+                              "#/properties/review_sha256/anyOf/0/pattern",
+                            keyword: "pattern",
+                            params: { pattern: "^[0-9a-f]{64}$" },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err13];
+                          } else {
+                            vErrors.push(err13);
+                          }
+                          errors++;
+                        }
+                      } else {
+                        const err14 = {
+                          instancePath: instancePath + "/review_sha256",
+                          schemaPath: "#/properties/review_sha256/anyOf/0/type",
                           keyword: "type",
                           params: { type: "string" },
-                        },
-                      ];
-                      return false;
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err14];
+                        } else {
+                          vErrors.push(err14);
+                        }
+                        errors++;
+                      }
                     }
-                    if (!(
-                      data4 === "policy_disabled" ||
-                      data4 === "awaiting_supersession" ||
-                      data4 === "age_not_reached" ||
-                      data4 === "age_reached"
-                    )) {
-                      validate527.errors = [
-                        {
-                          instancePath: instancePath + "/status",
-                          schemaPath: "#/properties/status/enum",
-                          keyword: "enum",
-                          params: {
-                            allowedValues: schema295.properties.status.enum,
-                          },
-                        },
-                      ];
+                    var _valid3 = _errs24 === errors;
+                    valid4 = valid4 || _valid3;
+                    const _errs26 = errors;
+                    if (data4 !== null) {
+                      const err15 = {
+                        instancePath: instancePath + "/review_sha256",
+                        schemaPath: "#/properties/review_sha256/anyOf/1/type",
+                        keyword: "type",
+                        params: { type: "null" },
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err15];
+                      } else {
+                        vErrors.push(err15);
+                      }
+                      errors++;
+                    }
+                    var _valid3 = _errs26 === errors;
+                    valid4 = valid4 || _valid3;
+                    if (!valid4) {
+                      const err16 = {
+                        instancePath: instancePath + "/review_sha256",
+                        schemaPath: "#/properties/review_sha256/anyOf",
+                        keyword: "anyOf",
+                        params: {},
+                      };
+                      if (vErrors === null) {
+                        vErrors = [err16];
+                      } else {
+                        vErrors.push(err16);
+                      }
+                      errors++;
+                      validate527.errors = vErrors;
                       return false;
+                    } else {
+                      errors = _errs23;
+                      if (vErrors !== null) {
+                        if (_errs23) {
+                          vErrors.length = _errs23;
+                        } else {
+                          vErrors = null;
+                        }
+                      }
                     }
                     var valid0 = _errs22 === errors;
                   } else {
                     var valid0 = true;
+                  }
+                  if (valid0) {
+                    if (data.status !== undefined) {
+                      let data5 = data.status;
+                      const _errs28 = errors;
+                      if (typeof data5 !== "string") {
+                        validate527.errors = [
+                          {
+                            instancePath: instancePath + "/status",
+                            schemaPath: "#/properties/status/type",
+                            keyword: "type",
+                            params: { type: "string" },
+                          },
+                        ];
+                        return false;
+                      }
+                      if (!(
+                        data5 === "policy_disabled" ||
+                        data5 === "awaiting_supersession" ||
+                        data5 === "age_not_reached" ||
+                        data5 === "age_reached"
+                      )) {
+                        validate527.errors = [
+                          {
+                            instancePath: instancePath + "/status",
+                            schemaPath: "#/properties/status/enum",
+                            keyword: "enum",
+                            params: {
+                              allowedValues: schema295.properties.status.enum,
+                            },
+                          },
+                        ];
+                        return false;
+                      }
+                      var valid0 = _errs28 === errors;
+                    } else {
+                      var valid0 = true;
+                    }
                   }
                 }
               }
@@ -110314,7 +110409,7 @@ const schema326 = {
   title: "ErasurePhaseView",
   type: "object",
 };
-const pattern165 = new RegExp("^[a-z_]{1,48}$", "u");
+const pattern166 = new RegExp("^[a-z_]{1,48}$", "u");
 
 function validate571(
   data,
@@ -110418,7 +110513,7 @@ function validate571(
               const _errs4 = errors;
               if (errors === _errs4) {
                 if (typeof data1 === "string") {
-                  if (!pattern165.test(data1)) {
+                  if (!pattern166.test(data1)) {
                     validate571.errors = [
                       {
                         instancePath: instancePath + "/table",
@@ -110816,7 +110911,7 @@ const schema327 = {
   title: "ErasureProgressView",
   type: "object",
 };
-const pattern168 = new RegExp("^(?:0|[1-9][0-9]{0,20})$", "u");
+const pattern169 = new RegExp("^(?:0|[1-9][0-9]{0,20})$", "u");
 
 function validate574(
   data,
@@ -111155,7 +111250,7 @@ function validate574(
                               ];
                               return false;
                             } else {
-                              if (!pattern168.test(data7)) {
+                              if (!pattern169.test(data7)) {
                                 validate574.errors = [
                                   {
                                     instancePath:
@@ -114116,7 +114211,7 @@ validate592.evaluated = {
   dynamicItems: false,
 };
 
-const pattern181 = new RegExp("^[1-9][0-9]{0,18}$", "u");
+const pattern182 = new RegExp("^[1-9][0-9]{0,18}$", "u");
 
 function validate591(
   data,
@@ -115054,7 +115149,7 @@ function validate591(
                                                     return false;
                                                   } else {
                                                     if (
-                                                      !pattern181.test(data17)
+                                                      !pattern182.test(data17)
                                                     ) {
                                                       validate591.errors = [
                                                         {
@@ -116292,7 +116387,7 @@ function validate597(
                                                     return false;
                                                   } else {
                                                     if (
-                                                      !pattern181.test(data17)
+                                                      !pattern182.test(data17)
                                                     ) {
                                                       validate597.errors = [
                                                         {
@@ -116518,7 +116613,7 @@ function validate601(
                   ];
                   return false;
                 } else {
-                  if (!pattern181.test(data0)) {
+                  if (!pattern182.test(data0)) {
                     validate601.errors = [
                       {
                         instancePath: instancePath + "/expected_version",
@@ -117692,7 +117787,7 @@ function validate604(
                                                     return false;
                                                   } else {
                                                     if (
-                                                      !pattern181.test(data17)
+                                                      !pattern182.test(data17)
                                                     ) {
                                                       validate604.errors = [
                                                         {
@@ -132040,7 +132135,7 @@ const schema405 = {
   title: "HeartbeatDiagnostics",
   type: "object",
 };
-const pattern191 = new RegExp("^[0-9][0-9A-Za-z.+-]*$", "u");
+const pattern192 = new RegExp("^[0-9][0-9A-Za-z.+-]*$", "u");
 const schema406 = {
   enum: ["unknown", "running", "stopped", "not_applicable"],
   title: "ReportedCaptureState",
@@ -132286,7 +132381,7 @@ function validate708(
                     }
                     errors++;
                   } else {
-                    if (!pattern191.test(data1)) {
+                    if (!pattern192.test(data1)) {
                       const err7 = {
                         instancePath: instancePath + "/forwarder_version",
                         schemaPath:
@@ -132536,7 +132631,7 @@ function validate708(
                           }
                           errors++;
                         } else {
-                          if (!pattern191.test(data4)) {
+                          if (!pattern192.test(data4)) {
                             const err18 = {
                               instancePath: instancePath + "/zeek_version",
                               schemaPath:

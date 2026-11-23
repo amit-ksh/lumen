@@ -5,7 +5,7 @@ from ipaddress import ip_address
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.baselines.models import Baseline, BaselineRevision
+from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision
 from mediguard_api.baselines.schemas import BaselinePublish
 from mediguard_api.baselines.service import effective_baseline, publish_baseline
 from mediguard_api.db import transaction
@@ -15,7 +15,7 @@ from mediguard_api.inventory.resolver import resolve_static_identity
 from mediguard_api.inventory.schemas import MappingCreate, MappingPublish
 from mediguard_api.inventory.service import create_mapping, publish_mapping
 from mediguard_contracts.fixture_catalog import approved_fixtures
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_event_snapshots import configuration
@@ -365,6 +365,7 @@ def test_configuration_period_uses_real_supersession_and_exact_utc_boundary(sens
         "retention_days": None,
         "age_basis_at": None,
         "review_after": None,
+        "review_sha256": None,
     }
     approved = env.client.patch(
         POLICY,
@@ -423,6 +424,7 @@ def test_configuration_period_uses_real_supersession_and_exact_utc_boundary(sens
         "retention_days": 1,
         "age_basis_at": None,
         "review_after": None,
+        "review_sha256": None,
     }
 
     cutoff = closes_at + timedelta(days=1)
@@ -435,6 +437,7 @@ def test_configuration_period_uses_real_supersession_and_exact_utc_boundary(sens
     env.clock.now = cutoff
     elapsed = fetch(env.client, path)
     assert elapsed["timing"] == {**waiting["timing"], "status": "age_reached"}
+    assert elapsed["timing"]["review_sha256"] is None
     assert elapsed["has_retained_events"] is True
     assert elapsed["has_overlapping_source"] is True
     assert elapsed["overlapping_reviewed_fixtures"] >= 1
@@ -452,3 +455,192 @@ def test_configuration_period_uses_real_supersession_and_exact_utc_boundary(sens
     )
     assert disabled.status_code == 200, disabled.text
     assert fetch(env.client, path)["timing"] == {**default, "policy_version": 2}
+
+
+def test_clear_revision_binding_covers_exact_configuration_and_catalogue(sensor_env, monkeypatch):
+    env = sensor_env.auth
+    catalogue = approved_fixtures()
+    start = max(env.clock(), *(item.synthetic_end_at for item in catalogue)) + timedelta(days=2)
+    devices, mappings = configuration(
+        sensor_env, {"synthetic_start_at": start.isoformat()}, baseline="missing"
+    )
+    device, mapping_id = devices[0], mappings[0]
+    segment = UUID(sensor_env.segment["id"])
+    published = start
+    closes = published + timedelta(seconds=10)
+    with transaction(env.engine) as session:
+        baseline = publish_baseline(
+            session,
+            env.scope,
+            env.ids["admin"],
+            device,
+            segment,
+            BaselinePublish(
+                expected_version=0,
+                peers=[{"address": "192.0.2.32", "label": "Fictional approved peer"}],
+                services=[],
+                rationale="Synthetic original baseline review binding",
+            ),
+            published,
+            uuid4(),
+        )
+        baseline_id = baseline.id
+        publish_baseline(
+            session,
+            env.scope,
+            env.ids["admin"],
+            device,
+            segment,
+            BaselinePublish(
+                expected_version=1,
+                peers=[],
+                services=[],
+                rationale="Synthetic higher baseline publication",
+            ),
+            closes,
+            uuid4(),
+        )
+        original = session.get(MappingRevision, mapping_id)
+        assert original is not None
+        publish_mapping(
+            session,
+            env.scope,
+            env.ids["admin"],
+            original.mapping_id,
+            MappingPublish(
+                version=1,
+                state="retired",
+                address="192.0.2.11",
+                identity_confidence="high",
+                rationale="Synthetic higher mapping publication",
+            ),
+            closes,
+            uuid4(),
+        )
+
+    env.clock.now = closes
+    headers = mutation_headers(signin(env))
+    policy = env.client.patch(
+        POLICY,
+        headers=headers,
+        json={
+            "version": 0,
+            "configuration_revision_days": 1,
+            "rationale": "Review configuration revisions after one day",
+        },
+    )
+    assert policy.status_code == 200, policy.text
+    baseline_path = f"{PATH}/baseline/{baseline_id}"
+    mapping_path = f"{PATH}/mapping/{mapping_id}"
+    waiting = fetch(env.client, baseline_path)["timing"]
+    assert waiting["status"] == "age_not_reached"
+    baseline_hash = waiting["review_sha256"]
+    mapping_hash = fetch(env.client, mapping_path)["timing"]["review_sha256"]
+    assert len(baseline_hash) == len(mapping_hash) == 64 and baseline_hash != mapping_hash
+
+    env.clock.now = closes + timedelta(days=1)
+    headers = mutation_headers(signin(env))
+    before = fetch(env.client, baseline_path)
+    assert before["timing"] == {**waiting, "status": "age_reached"}
+    original_mapping = fetch(env.client, mapping_path)
+    assert original_mapping["timing"].pop("review_sha256") == mapping_hash
+    with transaction(env.engine) as session:
+        row = session.get(MappingRevision, mapping_id)
+        assert row is not None
+        row.address = ip_address("192.0.2.14")
+    changed_mapping = fetch(env.client, mapping_path)
+    assert changed_mapping["timing"].pop("review_sha256") != mapping_hash
+    assert changed_mapping == original_mapping
+    with transaction(env.engine) as session:
+        row = session.get(MappingRevision, mapping_id)
+        assert row is not None
+        row.address = ip_address("192.0.2.11")
+
+    with transaction(env.engine) as session:
+        peer = session.scalar(
+            select(BaselinePeer).where(
+                BaselinePeer.tenant_id == env.scope.tenant_id,
+                BaselinePeer.revision_id == baseline_id,
+            )
+        )
+        assert peer is not None
+        peer.label = "Changed equally sized peer data"
+    changed = fetch(env.client, baseline_path)
+    after_hash = changed["timing"].pop("review_sha256")
+    assert after_hash != baseline_hash
+    before["timing"].pop("review_sha256")
+    assert changed == before
+
+    changed_catalogue = (
+        catalogue[0].model_copy(update={"content_sha256": "a" * 64}),
+        *catalogue[1:],
+    )
+    monkeypatch.setattr(
+        "mediguard_api.retention.configuration.approved_fixtures", lambda: changed_catalogue
+    )
+    assert fetch(env.client, mapping_path)["timing"]["review_sha256"] != mapping_hash
+    monkeypatch.setattr(
+        "mediguard_api.retention.configuration.approved_fixtures",
+        lambda: tuple(reversed(catalogue)),
+    )
+    assert fetch(env.client, mapping_path)["timing"]["review_sha256"] == mapping_hash
+
+    updated = env.client.patch(
+        POLICY,
+        headers=headers,
+        json={
+            "version": 1,
+            "expired_session_days": 2,
+            "rationale": "Change an independent synthetic retention period",
+        },
+    )
+    assert updated.status_code == 200, updated.text
+    after_policy = fetch(env.client, mapping_path)["timing"]
+    assert after_policy["policy_version"] == 2
+    assert after_policy["review_sha256"] != mapping_hash
+    before_third = fetch(env.client, baseline_path)["timing"]["review_sha256"]
+
+    now = env.clock()
+    with transaction(env.engine) as session:
+        publish_baseline(
+            session,
+            env.scope,
+            env.ids["admin"],
+            device,
+            segment,
+            BaselinePublish(
+                expected_version=2,
+                peers=[],
+                services=[],
+                rationale="Synthetic third baseline publication",
+            ),
+            now,
+            uuid4(),
+        )
+    after_publish = fetch(env.client, baseline_path)
+    assert after_publish["published_version"] == 3
+    assert after_publish["timing"]["review_sha256"] != before_third
+
+    eligible_review = fetch(env.client, mapping_path)
+    assert eligible_review["overlapping_reviewed_fixtures"] == 0
+    overlap = catalogue[0].model_copy(
+        update={"synthetic_start_at": start, "synthetic_end_at": start}
+    )
+    monkeypatch.setattr(
+        "mediguard_api.retention.configuration.approved_fixtures", lambda: (overlap,)
+    )
+    blocked = fetch(env.client, mapping_path)
+    assert blocked["overlapping_reviewed_fixtures"] == 1
+    assert blocked["timing"]["review_sha256"] is None
+    monkeypatch.setattr(
+        "mediguard_api.retention.configuration.approved_fixtures", lambda: catalogue
+    )
+
+    with transaction(env.engine) as session:
+        session.execute(
+            delete(BaselinePeer).where(
+                BaselinePeer.tenant_id == env.scope.tenant_id,
+                BaselinePeer.revision_id == baseline_id,
+            )
+        )
+    assert env.client.get(baseline_path).status_code == 503
