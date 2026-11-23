@@ -1,5 +1,7 @@
 # ADR-0045: Source retention state and disabled rollout
 
+[Checkpoint207](../207-identity-retention-consent.md) adds receipt storage and a tenant-locked consent transaction. Device approval keeps direct and ambiguous evidence, including possible candidates omitted by truncation, protected. Source approval keeps the completion clock and replay fence and requires verified terminal cleanup. [Checkpoint208](../208-identity-approval-recovery.md) binds exact typed receipts, audit, original timing policy and the retained graph into recovery coverage. The stable identity roots remain referenced.
+
 - Status: Accepted local source retention implementation. Tenant policy defaults to disabled.
 - Date: 2026-11-18
 - Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012

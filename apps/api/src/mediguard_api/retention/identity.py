@@ -24,6 +24,7 @@ from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.identity_binding import (
     IdentityKind,
     IdentityReviewBinding,
+    device_evidence,
     device_rows,
     review_binding,
     source_rows,
@@ -168,12 +169,7 @@ def _device_review(
             BaselinePeer.peer_device_id == identity,
         )
         .exists(),
-        "event_evidence": select(NetworkEvent.id)
-        .where(
-            NetworkEvent.tenant_id == tenant,
-            NetworkEvent.device_id == identity,
-        )
-        .exists(),
+        "event_evidence": device_evidence(tenant, identity).exists(),
         "network_alert": select(NetworkAlert.id)
         .where(
             NetworkAlert.tenant_id == tenant,
@@ -372,14 +368,14 @@ def _source_review(
 
 
 def review(
-    context: AuthContext, kind: IdentityKind, identity: UUID
+    context: AuthContext, kind: IdentityKind, identity: UUID, *, now: datetime | None = None
 ) -> DeviceIdentityReview | SourceIdentityReview:
     require_admin(context)
     session = context.session
     session.execute(text("SET LOCAL transaction_timeout = '10s'"))
     session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
     tenant = context.identity.scope.tenant_id
-    now = server_time(context.runtime.clock())
+    now = server_time(context.runtime.clock()) if now is None else now
     if kind == "device":
         return _device_review(session, tenant, identity, now)
     return _source_review(session, tenant, identity, now)

@@ -20,6 +20,7 @@ from mediguard_api.retention import (
     credentials,
     heartbeats,
     identity,
+    identity_approval,
     positive_erasure,
     positive_evidence,
     positive_expiry,
@@ -156,6 +157,28 @@ def identity_retention_review(
     no_query(request)
     investigation_read_budget(request, context)
     return identity.review(context, kind, identity_id)
+
+
+@router.post("/retention-identities/{kind}/{identity_id}/approval")
+def approve_identity_retention(
+    kind: IdentityKind,
+    identity_id: UUID,
+    payload: identity_approval.IdentityApprovalRequest,
+    context: Administrator,
+    request: Request,
+) -> identity_approval.IdentityApprovalReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return identity_approval.approve(context, kind, identity_id, payload, request_id(request))
+
+
+@router.get("/retention-identity-approvals/{operation_id}")
+def identity_retention_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> identity_approval.IdentityApprovalReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return identity_approval.receipt(context, operation_id)
 
 
 @router.get("/retention-candidates")

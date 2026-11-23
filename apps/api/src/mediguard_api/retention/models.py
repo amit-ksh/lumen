@@ -24,6 +24,8 @@ from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_RESOURCE,
     CONFIGURATION_ERASURE_ACTION,
     CONFIGURATION_ERASURE_RESOURCE,
+    IDENTITY_APPROVAL_ACTION,
+    IDENTITY_APPROVAL_RESOURCE,
     POSITIVE_ERASURE_ACTION,
     POSITIVE_ERASURE_RESOURCE,
     POSITIVE_EXPIRY_ACTION,
@@ -36,6 +38,18 @@ from mediguard_api.detection.leases import LeaseFields, lease_checks
 class RetentionPolicyRevision(Base):
     __tablename__ = "retention_policy_revisions"
     __table_args__ = (
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "archived_device_days",
+            name="uq_retention_policy_device_identity_days",
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "completed_source_identity_days",
+            name="uq_retention_policy_source_identity_days",
+        ),
         UniqueConstraint(
             "tenant_id", "version", "completed_source_days", name="uq_retention_policy_duration"
         ),
@@ -135,6 +149,133 @@ class RetentionPolicyRevision(Base):
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class IdentityRetentionApproval(Base):
+    """Exact consent for an owned identity while its stable root is retained."""
+
+    __tablename__ = "retention_identity_approvals"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "device_id"],
+            ["devices.tenant_id", "devices.id"],
+            name="fk_identity_approval_device",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "source_session_id"],
+            ["source_sessions.tenant_id", "source_sessions.id"],
+            name="fk_identity_approval_source",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "archived_device_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.archived_device_days",
+            ],
+            name="fk_identity_approval_device_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "completed_source_identity_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.completed_source_identity_days",
+            ],
+            name="fk_identity_approval_source_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approved_by"],
+            ["users.tenant_id", "users.id"],
+            name="fk_identity_approval_actor",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "audit_id", "approved_by", "audit_resource_type", "id", "audit_action"],
+            [
+                "audit_events.tenant_id",
+                "audit_events.id",
+                "audit_events.user_actor_id",
+                "audit_events.resource_type",
+                "audit_events.resource_id",
+                "audit_events.action",
+            ],
+            name="fk_identity_approval_audit",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "(kind = 'device' AND device_id IS NOT NULL AND archived_device_days IS NOT NULL "
+            "AND source_session_id IS NULL AND completed_source_identity_days IS NULL) OR "
+            "(kind = 'source' AND source_session_id IS NOT NULL "
+            "AND completed_source_identity_days IS NOT NULL "
+            "AND device_id IS NULL AND archived_device_days IS NULL)",
+            name="identity_kind",
+        ),
+        CheckConstraint(
+            f"audit_action = '{IDENTITY_APPROVAL_ACTION}' "
+            f"AND audit_resource_type = '{IDENTITY_APPROVAL_RESOURCE}'",
+            name="audit_binding",
+        ),
+        CheckConstraint("review_sha256 ~ '^[0-9a-f]{64}$'", name="review"),
+        CheckConstraint(
+            "review_after = age_basis_at + "
+            "COALESCE(archived_device_days, completed_source_identity_days) * INTERVAL '24 hours' "
+            "AND approved_at >= review_after "
+            "AND isfinite(age_basis_at) AND isfinite(review_after) AND isfinite(approved_at)",
+            name="review_clock",
+        ),
+        Index(
+            "uq_identity_approval_device_review",
+            "tenant_id",
+            "device_id",
+            "review_sha256",
+            unique=True,
+            postgresql_where=text("device_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_identity_approval_source_review",
+            "tenant_id",
+            "source_session_id",
+            "review_sha256",
+            unique=True,
+            postgresql_where=text("source_session_id IS NOT NULL"),
+        ),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8))
+    device_id: Mapped[UUID | None]
+    source_session_id: Mapped[UUID | None]
+    policy_version: Mapped[int] = mapped_column(Integer)
+    archived_device_days: Mapped[int | None] = mapped_column(Integer)
+    completed_source_identity_days: Mapped[int | None] = mapped_column(Integer)
+    approved_by: Mapped[UUID]
+    audit_id: Mapped[UUID]
+    audit_action: Mapped[str] = mapped_column(String(64), server_default=IDENTITY_APPROVAL_ACTION)
+    audit_resource_type: Mapped[str] = mapped_column(
+        String(48), server_default=IDENTITY_APPROVAL_RESOURCE
+    )
+    review_sha256: Mapped[str] = mapped_column(String(64))
+    age_basis_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    review_after: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    @property
+    def identity_id(self) -> UUID:
+        identifier = self.device_id or self.source_session_id
+        assert identifier is not None
+        return identifier
+
+    @property
+    def retention_days(self) -> int:
+        days = self.archived_device_days or self.completed_source_identity_days
+        assert days is not None
+        return days
 
 
 class ConfigurationRetentionApproval(Base):

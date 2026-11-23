@@ -10,6 +10,8 @@ from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_RESOURCE,
     CONFIGURATION_ERASURE_ACTION,
     CONFIGURATION_ERASURE_RESOURCE,
+    IDENTITY_APPROVAL_ACTION,
+    IDENTITY_APPROVAL_RESOURCE,
     INVESTIGATION_ERASURE_ACTION,
     INVESTIGATION_ERASURE_RESOURCE,
     POSITIVE_CHUNK_ACTION,
@@ -22,6 +24,7 @@ from mediguard_api.audit.service import (
     AuditMetadataBase,
     ConfigurationApprovalHash,
     ExportAudit,
+    IdentityApprovalHash,
     InvestigationRetirementHash,
     PositiveEvidenceApprovalHash,
     PositiveEvidenceErasureHash,
@@ -101,6 +104,10 @@ class ConfigurationErasureAuditMetadataView(AuditMetadataView):
     configuration_erasure_sha256: ConfigurationApprovalHash
 
 
+class IdentityApprovalAuditMetadataView(AuditMetadataView):
+    identity_approval_sha256: IdentityApprovalHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -121,6 +128,7 @@ class AuditEventView(AuditView):
         | PositiveEvidenceErasureAuditMetadataView
         | ConfigurationApprovalAuditMetadataView
         | ConfigurationErasureAuditMetadataView
+        | IdentityApprovalAuditMetadataView
     )
     previous_hash: Hash
     entry_hash: Hash
@@ -162,6 +170,12 @@ class AuditEventView(AuditView):
             self.resource_type == CONFIGURATION_ERASURE_RESOURCE
         ):
             raise ValueError("Invalid configuration erasure binding")
+        identity_approval = self.action == IDENTITY_APPROVAL_ACTION
+        identity_typed = isinstance(self.metadata, IdentityApprovalAuditMetadataView)
+        if identity_approval != identity_typed or identity_approval != (
+            self.resource_type == IDENTITY_APPROVAL_RESOURCE
+        ):
+            raise ValueError("Invalid identity approval binding")
         if (
             erasure
             or positive_approval
@@ -169,6 +183,7 @@ class AuditEventView(AuditView):
             or positive_chunk
             or configuration
             or configuration_erasure
+            or identity_approval
         ) and (
             self.actor_type != ("system" if positive_chunk else "user")
             or self.metadata.outcome != "success"

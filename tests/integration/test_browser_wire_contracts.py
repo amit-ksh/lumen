@@ -624,6 +624,21 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "rationale": "Human closes the synthetic detector case",
         },
     )
+    isolated = call(
+        "POST",
+        "/api/v1/devices",
+        body={
+            "asset_tag": "DEV-WIRE-RET",
+            "name": "Fictional retention device",
+            "profile": "patient_monitor",
+        },
+    )
+    call(
+        "POST",
+        "/api/v1/devices/{device_id}/archive",
+        path={"device_id": isolated["id"]},
+        body={"version": 1, "rationale": "Archive isolated fictional retention device"},
+    )
     env.auth.clock.now += timedelta(days=30)
     info = signin(env.auth)
     assert call("GET", "/api/v1/retention-policy")["version"] == 0
@@ -639,7 +654,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "closed_investigation_days": 1,
             "positive_evidence_days": 7,
             "configuration_revision_days": 14,
-            "archived_device_days": 60,
+            "archived_device_days": 30,
             "completed_source_identity_days": 45,
             "rationale": "Reviewed synthetic wire retention",
         },
@@ -653,12 +668,47 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         )
         assert review["kind"] == kind and review["identity_id"] == identifier
         assert "audit_history" in review["retained_dependencies"]
-        assert review["timing"]["retention_days"] == (60 if kind == "device" else 45)
+        assert review["timing"]["retention_days"] == (30 if kind == "device" else 45)
         if kind == "source":
             assert review["binding"]["status"] == "bound"
             assert len(review["binding"]["review_sha256"]) == 64
         else:
             assert review["binding"] == {"status": "awaiting_timing", "review_sha256": None}
+    identity_path = {"kind": "device", "identity_id": isolated["id"]}
+    isolated_review = call(
+        "GET",
+        "/api/v1/retention-identities/{kind}/{identity_id}",
+        path=identity_path,
+    )
+    assert isolated_review["timing"]["status"] == "age_reached"
+    identity_approval = call(
+        "POST",
+        "/api/v1/retention-identities/{kind}/{identity_id}/approval",
+        path=identity_path,
+        body={
+            "operation_id": str(uuid4()),
+            "confirm_approval": True,
+            "policy_version": policy["version"],
+            "review_sha256": isolated_review["binding"]["review_sha256"],
+        },
+    )
+    assert (
+        call(
+            "GET",
+            "/api/v1/retention-identity-approvals/{operation_id}",
+            path={"operation_id": identity_approval["id"]},
+        )
+        == identity_approval
+    )
+    identity_audit = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={
+            "action": "retention.identity_approved",
+            "resource_id": identity_approval["id"],
+        },
+    )
+    assert len(identity_audit["items"][0]["metadata"]["identity_approval_sha256"]) == 64
     eligibility = call(
         "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
     )

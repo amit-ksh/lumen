@@ -1,5 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
+[Checkpoint207](207-identity-retention-consent.md) adds exact administrator consent for an archived device or a replay-fenced source with verified completed cleanup. [Checkpoint208](208-identity-approval-recovery.md) verifies both consent types through direct and portable format 14 recovery and two encrypted PostgreSQL archives. The dashboard and a separate bounded removal operation remain to be verified.
+
 Status: completed-source retention is available in the local developer app.
 Policy is unconfigured. Older-backup reconciliation and later classes remain open.
 Date: 2026-11-18. Source baseline bc6c094. Priority P1.

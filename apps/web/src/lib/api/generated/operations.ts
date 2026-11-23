@@ -525,6 +525,22 @@ export const browserOperations = {
       session: "none",
       status: 200,
     },
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post:
+    {
+      path: "/api/v1/retention-identities/{kind}/{identity_id}/approval",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get:
+    {
+      path: "/api/v1/retention-identity-approvals/{operation_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   retention_policy_api_v1_retention_policy_get: {
     path: "/api/v1/retention-policy",
     method: "GET",
@@ -1246,6 +1262,19 @@ export interface Inputs {
       operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"]["parameters"]["path"]
     >;
   };
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: {
+    path: NonNullable<
+      operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: {
+    path: NonNullable<
+      operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"]["parameters"]["path"]
+    >;
+  };
   retention_policy_api_v1_retention_policy_get: Record<string, never>;
   update_retention_policy_api_v1_retention_policy_patch: {
     body: NonNullable<
@@ -1505,6 +1534,8 @@ export interface Outputs {
   heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get: operations["heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   heartbeat_retention_preview_api_v1_retention_heartbeats_get: operations["heartbeat_retention_preview_api_v1_retention_heartbeats_get"]["responses"][200]["content"]["application/json"];
   identity_retention_review_api_v1_retention_identities__kind___identity_id__get: operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"]["responses"][200]["content"]["application/json"];
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["responses"][200]["content"]["application/json"];
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"]["responses"][200]["content"]["application/json"];
   retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
   update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
   positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get: operations["positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get"]["responses"][200]["content"]["application/json"];

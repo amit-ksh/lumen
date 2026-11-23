@@ -29,6 +29,9 @@ CONFIGURATION_APPROVAL_ACTION: Final = "retention.configuration_revision_approve
 CONFIGURATION_APPROVAL_RESOURCE: Final = "configuration_retention_approval"
 CONFIGURATION_ERASURE_ACTION: Final = "retention.configuration_revision_erased"
 CONFIGURATION_ERASURE_RESOURCE: Final = "configuration_revision_erasure"
+IDENTITY_APPROVAL_ACTION: Final = "retention.identity_approved"
+IDENTITY_APPROVAL_RESOURCE: Final = "identity_retention_approval"
+IdentityApprovalHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 ConfigurationApprovalHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 PositiveEvidenceErasureHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
@@ -92,6 +95,7 @@ AuditAction = Literal[
     "retention.positive_erasure_chunk",
     "retention.configuration_revision_approved",
     "retention.configuration_revision_erased",
+    "retention.identity_approved",
 ]
 ResourceType = Literal[
     "tenant",
@@ -124,6 +128,7 @@ ResourceType = Literal[
     "positive_erasure_chunk",
     "configuration_retention_approval",
     "configuration_revision_erasure",
+    "identity_retention_approval",
     "retention_policy",
     "retention_run",
     "session_retention_run",
@@ -168,6 +173,7 @@ class AuditMetadata(AuditMetadataBase):
     positive_evidence_erasure_sha256: PositiveEvidenceErasureHash | None = None
     configuration_approval_sha256: ConfigurationApprovalHash | None = None
     configuration_erasure_sha256: ConfigurationApprovalHash | None = None
+    identity_approval_sha256: IdentityApprovalHash | None = None
 
 
 class AuditActor(BaseModel):
@@ -271,6 +277,12 @@ def append_audit(
         resource_type == CONFIGURATION_ERASURE_RESOURCE
     ):
         raise ValueError("Configuration erasure action, resource and metadata must agree")
+    identity_approval = action == IDENTITY_APPROVAL_ACTION
+    has_identity = metadata is not None and metadata.identity_approval_sha256 is not None
+    if identity_approval != has_identity or identity_approval != (
+        resource_type == IDENTITY_APPROVAL_RESOURCE
+    ):
+        raise ValueError("Identity approval action, resource and metadata must agree")
     if (
         erasure
         or positive_approval
@@ -278,6 +290,7 @@ def append_audit(
         or positive_chunk
         or configuration
         or configuration_erasure
+        or identity_approval
     ) and (
         actor.actor_type != ("system" if positive_chunk else "user")
         or metadata is None

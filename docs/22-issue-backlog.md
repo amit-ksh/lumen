@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint207](207-identity-retention-consent.md) adds tenant-scoped consent and durable receipt readback. [Checkpoint208](208-identity-approval-recovery.md) verifies direct and portable proof and encrypted recovery. MG-066 continues with dashboard confirmation, bounded identity removal and audit lifecycle.
+
 [Checkpoint206](206-identity-retention-review-binding.md) adds exact identity review binding under MG-066. Continue with tenant-locked consent and verified recovery.
 
 [Checkpoint205](205-identity-retention-periods.md) adds identity policy and timing under MG-066. Continue with exact consent, stable references and verified recovery.

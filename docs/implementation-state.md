@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint206 - Exact inventory and source identity review binding
+## Current checkpoints 207 and 208 - Exact identity consent and encrypted recovery
+
+[Checkpoint207](207-identity-retention-consent.md) records tenant-locked, audited consent for the exact identity review and a verified receipt under MG-066. [Checkpoint208](208-identity-approval-recovery.md) verifies direct and portable format 14 coverage and two encrypted restores under MG-066/067. Continue the dashboard and bounded identity lifecycle. The shared synthetic demo stays on schema 0030.
+
+## Prior checkpoint206 - Exact inventory and source identity review binding
 
 [Checkpoint206](206-identity-retention-review-binding.md) verifies a bounded fingerprint for the exact owned identity, policy, replay and retained dependency rows. Continue MG-066 with tenant-locked consent and recoverable typed identity receipts.
 

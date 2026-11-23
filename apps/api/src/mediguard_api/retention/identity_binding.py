@@ -111,6 +111,48 @@ def _commitment(tenant: UUID, *scopes: Select[str]) -> ColumnElement[dict[str, o
     )
 
 
+def device_evidence(tenant: UUID, identity: UUID) -> Select[UUID]:
+    mappings = select(DeviceMapping.id).where(
+        DeviceMapping.tenant_id == tenant, DeviceMapping.device_id == identity
+    )
+    recorded = select(EventIdentityCandidate.event_id).where(
+        EventIdentityCandidate.tenant_id == tenant,
+        EventIdentityCandidate.mapping_id.in_(mappings),
+    )
+    # A truncated ambiguity can omit this mapping. Keep the original declared
+    # interval because a later publication can shorten the current interval.
+    truncated = (
+        select(MappingRevision.id)
+        .join(
+            DeviceMapping,
+            (DeviceMapping.tenant_id == MappingRevision.tenant_id)
+            & (DeviceMapping.id == MappingRevision.mapping_id),
+        )
+        .where(
+            MappingRevision.tenant_id == tenant,
+            DeviceMapping.device_id == identity,
+            DeviceMapping.capture_segment_id == NetworkEvent.capture_segment_id,
+            MappingRevision.state == "active",
+            MappingRevision.address == NetworkEvent.origin_ip,
+            MappingRevision.effective_from <= NetworkEvent.observed_at,
+            or_(
+                MappingRevision.effective_until.is_(None),
+                MappingRevision.effective_until > NetworkEvent.observed_at,
+            ),
+        )
+        .correlate(NetworkEvent)
+        .exists()
+    )
+    return select(NetworkEvent.id).where(
+        NetworkEvent.tenant_id == tenant,
+        or_(
+            NetworkEvent.device_id == identity,
+            NetworkEvent.id.in_(recorded),
+            NetworkEvent.candidates_truncated.is_(True) & truncated,
+        ),
+    )
+
+
 def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]]:
     mappings = select(DeviceMapping.id).where(
         DeviceMapping.tenant_id == tenant,
@@ -152,14 +194,7 @@ def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]
         SourceSession.tenant_id == tenant,
         SourceSession.capture_segment_id.in_(segments),
     )
-    ambiguous = select(EventIdentityCandidate.event_id).where(
-        EventIdentityCandidate.tenant_id == tenant,
-        EventIdentityCandidate.mapping_id.in_(mappings),
-    )
-    events = select(NetworkEvent.id).where(
-        NetworkEvent.tenant_id == tenant,
-        or_(NetworkEvent.device_id == identity, NetworkEvent.id.in_(ambiguous)),
-    )
+    events = device_evidence(tenant, identity)
     approval = ConfigurationRetentionApproval
     erasure = ConfigurationErasure
     return _commitment(

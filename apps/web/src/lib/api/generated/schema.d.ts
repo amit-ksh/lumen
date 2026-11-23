@@ -1050,6 +1050,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-identities/{kind}/{identity_id}/approval": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Identity Retention */
+    post: operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/retention-identity-approvals/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Retention Receipt */
+    get: operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-policy": {
     parameters: {
       query?: never;
@@ -1920,7 +1954,8 @@ export interface components {
         | "retention.positive_evidence_erasure_authorized"
         | "retention.positive_erasure_chunk"
         | "retention.configuration_revision_approved"
-        | "retention.configuration_revision_erased";
+        | "retention.configuration_revision_erased"
+        | "retention.identity_approved";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1948,7 +1983,8 @@ export interface components {
         | components["schemas"]["PositiveEvidenceApprovalAuditMetadataView"]
         | components["schemas"]["PositiveEvidenceErasureAuditMetadataView"]
         | components["schemas"]["ConfigurationApprovalAuditMetadataView"]
-        | components["schemas"]["ConfigurationErasureAuditMetadataView"];
+        | components["schemas"]["ConfigurationErasureAuditMetadataView"]
+        | components["schemas"]["IdentityApprovalAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -2001,6 +2037,7 @@ export interface components {
         | "positive_erasure_chunk"
         | "configuration_retention_approval"
         | "configuration_revision_erasure"
+        | "identity_retention_approval"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -4150,6 +4187,104 @@ export interface components {
       rationale: string;
       /** Version */
       version: number;
+    };
+    /** IdentityApprovalAuditMetadataView */
+    IdentityApprovalAuditMetadataView: {
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /** Identity Approval Sha256 */
+      identity_approval_sha256: string;
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved";
+    };
+    /** IdentityApprovalReceipt */
+    IdentityApprovalReceipt: {
+      /**
+       * Age Basis At
+       * Format: date-time
+       */
+      age_basis_at: string;
+      /**
+       * Approved At
+       * Format: date-time
+       */
+      approved_at: string;
+      /**
+       * Approved By
+       * Format: uuid
+       */
+      approved_by: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Id
+       * Format: uuid
+       */
+      identity_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "device" | "source";
+      /** Policy Version */
+      policy_version: number;
+      /** Retention Days */
+      retention_days: number;
+      /**
+       * Review After
+       * Format: date-time
+       */
+      review_after: string;
+      /** Review Sha256 */
+      review_sha256: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** IdentityApprovalRequest */
+    IdentityApprovalRequest: {
+      /**
+       * Confirm Approval
+       * @constant
+       */
+      confirm_approval: true;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Policy Version */
+      policy_version: number;
+      /** Review Sha256 */
+      review_sha256: string;
     };
     /**
      * IdentityConfidence
@@ -7621,6 +7756,7 @@ export interface operations {
               | "retention.positive_erasure_chunk"
               | "retention.configuration_revision_approved"
               | "retention.configuration_revision_erased"
+              | "retention.identity_approved"
             )
           | null;
         resource_type?:
@@ -7655,6 +7791,7 @@ export interface operations {
               | "positive_erasure_chunk"
               | "configuration_retention_approval"
               | "configuration_revision_erasure"
+              | "identity_retention_approval"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"
@@ -15527,6 +15664,235 @@ export interface operations {
           "application/json":
             | components["schemas"]["DeviceIdentityReview"]
             | components["schemas"]["SourceIdentityReview"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: "device" | "source";
+        identity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdentityApprovalRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityApprovalReceipt"];
         };
       };
       /** @description Bad Request */

@@ -1,5 +1,9 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint207](207-identity-retention-consent.md) records exact device and source administrator consent and receipt readback under MG-066. [Checkpoint208](208-identity-approval-recovery.md) verifies independent portable proof and two encrypted restores. Continue the browser and bounded identity lifecycle before release.
+
+Work order keeps core features, security, privacy, integrity, recovery and release blockers on the active path. The extra worker and bundle concurrency exercise under MG-099 can follow the core acceptance path unless required by the exact candidate's release gate. The optional QNX lab source under OD-005 stays queued behind the core work. Both remain recorded in the roadmap. Customer integration and live egress gates retain their original scope and authorization requirements.
+
 [Checkpoint206](206-identity-retention-review-binding.md) verifies bounded exact device and source reviews under MG-066. Durable consent, recoverable identity references and protected rollout remain required.
 
 [Checkpoint205](205-identity-retention-periods.md) verifies independently approved timing for archived devices and completed source identities. Exact review binding, consent and protected identity preservation remain required.

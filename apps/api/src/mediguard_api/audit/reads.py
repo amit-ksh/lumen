@@ -21,6 +21,7 @@ from mediguard_api.audit.schemas import (
 from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_ACTION,
     CONFIGURATION_ERASURE_ACTION,
+    IDENTITY_APPROVAL_ACTION,
     INVESTIGATION_ERASURE_ACTION,
     POSITIVE_CHUNK_ACTION,
     POSITIVE_ERASURE_ACTION,
@@ -54,6 +55,8 @@ def view(row: AuditEvent) -> AuditEventView:
         expected.add("configuration_approval_sha256")
     if row.action == CONFIGURATION_ERASURE_ACTION:
         expected.add("configuration_erasure_sha256")
+    if row.action == IDENTITY_APPROVAL_ACTION:
+        expected.add("identity_approval_sha256")
     if set(row.details) != expected or (row.action == "export.prepared") != (
         row.resource_type == "metadata_export"
     ):
