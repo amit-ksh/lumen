@@ -6,7 +6,6 @@ import {
   Shield01Icon,
   ComputerIcon,
   Radar01Icon,
-  Layers01Icon,
   Logout01Icon,
   RefreshIcon,
   ArrowRight01Icon,
@@ -14,6 +13,12 @@ import {
   Search01Icon,
   Clock01Icon,
   Settings01Icon,
+  DashboardSquare01Icon,
+  HierarchySquare01Icon,
+  Briefcase01Icon,
+  DocumentValidationIcon,
+  Activity01Icon,
+  UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
@@ -216,25 +221,47 @@ function Workspace() {
   function openAlert(alert: AlertRef) {
     go({ view: "alerts", alert });
   }
-  const choices = [
-    { id: "overview" as const, label: "Overview", icon: Shield01Icon },
+  const admin = state.user?.role === "admin";
+  const menu = [
+    { id: "overview" as const, label: "Overview", icon: DashboardSquare01Icon },
     { id: "devices" as const, label: "Devices", icon: ComputerIcon },
     { id: "sensors" as const, label: "Sensors", icon: Radar01Icon },
-    { id: "segments" as const, label: "Capture segments", icon: Layers01Icon },
+    {
+      id: "segments" as const,
+      label: "Capture segments",
+      icon: HierarchySquare01Icon,
+    },
     { id: "alerts" as const, label: "Alerts", icon: AlertCircleIcon },
-    { id: "incidents" as const, label: "Incidents", icon: Layers01Icon },
-    { id: "baselines" as const, label: "Baselines", icon: Layers01Icon },
-    ...(state.user?.role === "admin"
+    { id: "incidents" as const, label: "Incidents", icon: Briefcase01Icon },
+    {
+      id: "baselines" as const,
+      label: "Baselines",
+      icon: DocumentValidationIcon,
+    },
+    ...(mayReadEvents
       ? [
-          { id: "users" as const, label: "Users", icon: Shield01Icon },
-          { id: "audit" as const, label: "Audit", icon: Clock01Icon },
-          { id: "settings" as const, label: "Settings", icon: Settings01Icon },
+          {
+            id: "events" as const,
+            label: "Network events",
+            icon: Activity01Icon,
+          },
         ]
       : []),
-    ...(mayReadEvents
-      ? [{ id: "events" as const, label: "Network events", icon: Search01Icon }]
-      : []),
   ];
+  const general = admin
+    ? [
+        { id: "users" as const, label: "Users", icon: UserGroupIcon },
+        { id: "audit" as const, label: "Audit", icon: Clock01Icon },
+        { id: "settings" as const, label: "Settings", icon: Settings01Icon },
+      ]
+    : [];
+  const choices = [...menu, ...general];
+  const initials = (state.user?.display_name ?? "")
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
   return (
     <div className="workspace">
       <aside className="sidebar">
@@ -251,18 +278,29 @@ function Workspace() {
           <span className="status-dot" />
           Synthetic lab
         </div>
-        <p className="nav-heading">Workspace</p>
         <nav aria-label="Main navigation">
-          {choices.map((item) => (
-            <button
-              key={item.id}
-              aria-current={view === item.id ? "page" : undefined}
-              onClick={() => go({ view: item.id })}
-            >
-              <Icon icon={item.icon} size={24} />
-              {item.label}
-            </button>
-          ))}
+          {[
+            { heading: "Menu", items: menu },
+            { heading: "General", items: general },
+          ]
+            .filter((group) => group.items.length)
+            .map((group) => (
+              <div className="nav-group" key={group.heading}>
+                <p className="nav-heading" aria-hidden="true">
+                  {group.heading}
+                </p>
+                {group.items.map((item) => (
+                  <button
+                    key={item.id}
+                    aria-current={view === item.id ? "page" : undefined}
+                    onClick={() => go({ view: item.id })}
+                  >
+                    <Icon icon={item.icon} size={24} strokeWidth={2} />
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+            ))}
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-caveat">
@@ -282,24 +320,28 @@ function Workspace() {
               <strong>{choices.find((item) => item.id === view)?.label}</strong>
             </span>
           </div>
+          <GoToPage choices={choices} go={(id) => go({ view: id })} />
           <div className="account-controls">
-            <div className="account-name">
-              <strong>{state.user?.display_name}</strong>
-              <small>{state.user?.role}</small>
-            </div>
             <button
               className="icon-button"
               aria-label="Verify session again"
               title="Verify session again"
               onClick={() => void session.refresh()}
             >
-              <Icon icon={RefreshIcon} size={21} />
+              <Icon icon={RefreshIcon} size={21} strokeWidth={2} />
             </button>
+            <span className="monogram" aria-hidden="true">
+              {initials}
+            </span>
+            <div className="account-name">
+              <strong>{state.user?.display_name}</strong>
+              <small>{state.user?.role}</small>
+            </div>
             <button
               className="button secondary sign-out"
               onClick={() => void session.logout()}
             >
-              <Icon icon={Logout01Icon} size={19} />
+              <Icon icon={Logout01Icon} size={19} strokeWidth={2} />
               Sign out
             </button>
           </div>
@@ -361,5 +403,98 @@ function Workspace() {
         </footer>
       </div>
     </div>
+  );
+}
+
+type NavChoice = {
+  id: Destination["view"];
+  label: string;
+  icon: Parameters<typeof Icon>[0]["icon"];
+};
+/** Navigation only: filters this role's own destinations, never records. */
+function GoToPage({
+  choices,
+  go,
+}: {
+  choices: NavChoice[];
+  go: (id: Destination["view"]) => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [query, setQuery] = useState("");
+  const [shortcut] = useState(() =>
+    /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘K" : "Ctrl K",
+  );
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setQuery("");
+        if (!dialog.current?.open) dialog.current?.showModal();
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const shown = choices.filter((item) =>
+    item.label.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  function choose(id: Destination["view"]) {
+    dialog.current?.close();
+    go(id);
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="go-pill"
+        aria-keyshortcuts="Control+K Meta+K"
+        onClick={() => {
+          setQuery("");
+          dialog.current?.showModal();
+        }}
+      >
+        <Icon icon={Search01Icon} size={18} />
+        Go to page
+        <kbd aria-hidden="true">{shortcut}</kbd>
+      </button>
+      <dialog
+        ref={dialog}
+        className="go-dialog"
+        aria-labelledby="go-title"
+        onClick={(event) => {
+          if (event.target === dialog.current) dialog.current?.close();
+        }}
+      >
+        <h2 id="go-title">Go to page</h2>
+        <input
+          type="search"
+          aria-label="Filter pages"
+          placeholder="Filter pages"
+          autoComplete="off"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && shown[0]) {
+              event.preventDefault();
+              choose(shown[0].id);
+            }
+          }}
+        />
+        <ul>
+          {shown.map((item, index) => (
+            <li
+              key={item.id}
+              data-first={index === 0 && query ? "true" : undefined}
+            >
+              <button type="button" onClick={() => choose(item.id)}>
+                <Icon icon={item.icon} size={20} strokeWidth={2} />
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+        {shown.length === 0 && <p className="muted">No matching page.</p>}
+      </dialog>
+    </>
   );
 }
