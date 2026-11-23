@@ -359,8 +359,9 @@
 .bars {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 72px));
+  justify-content: center;
+  gap: clamp(20px, 7vw, 88px);
   margin-top: 12px;
   min-height: 220px;
 }
@@ -383,7 +384,7 @@
   bottom: 0;
   left: 50%;
   translate: -50% 0;
-  width: min(84px, 100%);
+  width: min(68px, 100%);
   height: calc(var(--bar-h, 100) * 1%);
 }
 .bar-fill {

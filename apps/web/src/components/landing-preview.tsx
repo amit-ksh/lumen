@@ -143,10 +143,14 @@ export function LandingPreview() {
         </div>
         <div className="pv-card pv-beat">
           <span className="pv-title">Sensor heartbeat</span>
-          <span className="pv-pulse-wrap">
-            <i key={tick} className="pv-pulse" />
-            <i className="pv-dot" />
+          <span className="pv-elapsed-row">
+            <span className="pv-pulse-wrap">
+              <i key={tick} className="pv-pulse" />
+              <i className="pv-dot" />
+            </span>
+            <strong className="pv-elapsed">04:12</strong>
           </span>
+          <span className="pv-note">Elapsed since the latest receipt</span>
           <span className="pv-note">
             Silence is a telemetry gap, not a safe state.
           </span>

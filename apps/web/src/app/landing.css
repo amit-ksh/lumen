@@ -63,8 +63,8 @@
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 40px;
-  align-items: center;
-  padding: 56px 8px 48px;
+  align-items: start;
+  padding: 16px 8px 40px;
 }
 .hero-copy .eyebrow {
   font-size: 12px;
@@ -240,7 +240,7 @@
 }
 .pv-hero {
   grid-column: span 3;
-  background: var(--color-feature-bg);
+  background: var(--color-hero);
   color: #fff;
 }
 .pv-hero strong {
@@ -288,7 +288,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
-  min-height: 170px;
+  min-height: 230px;
 }
 .pv-bar-col {
   display: flex;
@@ -308,7 +308,7 @@
   left: 0;
   right: 0;
   margin-inline: auto;
-  width: min(56px, 100%);
+  width: min(72px, 100%);
   border-radius: var(--radius-pill);
   transform-origin: bottom;
 }
@@ -360,13 +360,24 @@
   background: var(--neutral-100);
   font-weight: 600;
 }
+.pv-elapsed-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+}
+.pv-elapsed {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
 .pv-pulse-wrap {
   position: relative;
   display: grid;
   place-items: center;
-  width: 56px;
-  height: 56px;
-  margin: 8px 0;
+  width: 48px;
+  height: 48px;
 }
 .pv-dot {
   width: 16px;
@@ -543,6 +554,95 @@
   @keyframes landing-fade {
     from {
       opacity: 0;
+    }
+  }
+}
+
+/* hero collage: fictional cards inside the first viewport */
+.collage-wrap {
+  margin-top: 36px;
+  max-width: 600px;
+}
+.collage {
+  display: grid;
+  grid-template-columns: 1.1fr 1.2fr 1fr;
+  gap: 12px;
+  pointer-events: none;
+}
+.collage-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px;
+  border-radius: var(--radius-card);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+  font-size: 12px;
+}
+.collage-card:nth-child(2) {
+  translate: 0 14px;
+}
+.collage-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.collage-note {
+  color: var(--secondary);
+}
+.collage-card strong {
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.collage-alert {
+  background: var(--color-hero);
+  color: #fff;
+}
+.collage-chip {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 2px 10px;
+  border-radius: var(--radius-pill);
+  background: oklch(1 0 0 / 0.16);
+  font-weight: 600;
+}
+.collage-gauge svg {
+  width: 100%;
+  max-width: 140px;
+  align-self: center;
+}
+.collage-beat {
+  background: var(--color-feature-bg);
+  color: #fff;
+}
+.collage-beat .collage-note {
+  color: var(--color-feature-text-secondary);
+}
+.collage-caption {
+  margin: 28px 0 0;
+  color: var(--secondary);
+  font-size: 12px;
+}
+@media (max-width: 480px) {
+  .collage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .collage-beat {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .collage-card {
+    animation: collage-in 500ms var(--ease-emphasis) both;
+    animation-delay: calc(700ms + var(--c, 0) * 120ms);
+  }
+  @keyframes collage-in {
+    from {
+      opacity: 0;
+      scale: 0.94;
+      filter: blur(4px);
     }
   }
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { LandingCollage } from "./landing-collage";
 import {
   Fragment,
   useEffect,
@@ -123,6 +124,7 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
                 Continue to sign-in
                 <Icon icon={ArrowRight01Icon} size={20} />
               </a>
+              <LandingCollage />
             </div>
             <section
               id="sign-in"
