@@ -1,0 +1,229 @@
+/* Pass 6: page adoption. Shared patterns for every non-Overview page. */
+
+/* detail bento: the first section spans the row, the rest sit in pairs */
+.bento-detail {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--bento-gap);
+  align-items: start;
+  margin-bottom: 20px;
+}
+.bento-detail > * {
+  grid-column: span 6;
+  margin-bottom: 0;
+}
+.bento-detail > :first-child,
+.bento-detail > :last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+.detail-grid,
+.activity-grid {
+  gap: var(--bento-gap);
+}
+.detail-grid > .panel,
+.activity-grid > .panel {
+  margin-bottom: 0;
+}
+@media (max-width: 1099px) {
+  .bento-detail > * {
+    grid-column: 1 / -1;
+  }
+}
+
+/* empty states: the stripe means "not observed", never "zero" or "safe" */
+.state-panel:not([role]) {
+  margin: 8px 0;
+  border-radius: var(--radius-row);
+  background: repeating-linear-gradient(
+    135deg,
+    #eef1ef 0 6px,
+    #f7f9f8 6px 12px
+  );
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* skeleton rows while a list or record loads */
+.skeleton-lines.page {
+  margin: 0 0 16px;
+}
+.skeleton-lines.page .skeleton-line {
+  height: 52px;
+}
+
+/* disclosure summaries read as filter pills */
+.panel summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--neutral-100);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .panel summary:hover {
+    background: var(--color-accent-soft);
+  }
+}
+
+/* rows */
+@media (hover: hover) {
+  tbody tr {
+    transition: background-color var(--dur-instant) var(--ease-out);
+  }
+  tbody tr:hover {
+    background: oklch(0 0 0 / 0.025);
+  }
+}
+.pill {
+  white-space: nowrap;
+}
+
+/* dialogs share the overlay surface and enter with the card recipe */
+.editor-dialog[open] {
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editor-dialog {
+    transition-property: opacity, translate, scale, display, overlay;
+    transition-duration: var(--dur-base);
+    transition-timing-function: var(--ease-emphasis);
+    transition-behavior: allow-discrete;
+  }
+  .editor-dialog::backdrop {
+    transition-property: opacity, display, overlay;
+    transition-duration: var(--dur-base);
+    transition-behavior: allow-discrete;
+  }
+  .editor-dialog:not([open]) {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.97;
+  }
+  .editor-dialog:not([open])::backdrop {
+    opacity: 0;
+  }
+  @starting-style {
+    .editor-dialog[open] {
+      opacity: 0;
+      translate: 0 8px;
+      scale: 0.97;
+    }
+    .editor-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}
+
+/* staggered first-load entrance (at most four steps) */
+@media (prefers-reduced-motion: no-preference) {
+  .main-content
+    > :is(
+      .page-heading,
+      .visibility-note,
+      .panel,
+      .bento-detail,
+      .detail-grid,
+      .activity-grid,
+      .form-notice,
+      .state-panel,
+      .skeleton-lines,
+      .back-button
+    ) {
+    animation: page-rise var(--dur-base) var(--ease-out) both;
+    animation-delay: calc(var(--rise, 0) * var(--stagger));
+  }
+  .main-content > :nth-child(2) {
+    --rise: 1;
+  }
+  .main-content > :nth-child(3) {
+    --rise: 2;
+  }
+  .main-content > :nth-child(n + 4) {
+    --rise: 3;
+  }
+  @keyframes page-rise {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+      filter: blur(4px);
+    }
+  }
+  .sensor-card,
+  .segment-card {
+    animation: page-rise var(--dur-base) var(--ease-out) both;
+  }
+  .sensor-card:nth-child(2),
+  .segment-card:nth-child(2) {
+    animation-delay: var(--stagger);
+  }
+  .sensor-card:nth-child(n + 3),
+  .segment-card:nth-child(n + 3) {
+    animation-delay: calc(2 * var(--stagger));
+  }
+}
+
+/* WT-002: scrolling tables and the nav strip show that more is off screen */
+.table-scroll {
+  background:
+    linear-gradient(to right, var(--color-bg-surface) 30%, transparent) 0 0 /
+      40px 100% no-repeat local,
+    linear-gradient(to left, var(--color-bg-surface) 30%, transparent) 100% 0 /
+      40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, oklch(0 0 0 / 0.18), transparent) 0
+      0 / 14px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, oklch(0 0 0 / 0.18), transparent)
+      100% 0 / 14px 100% no-repeat scroll;
+}
+@media (max-width: 760px) {
+  .table-scroll::before {
+    content: "Swipe sideways to see more columns →";
+    position: sticky;
+    left: 0;
+    display: block;
+    width: calc(100vw - 64px);
+    max-width: 100%;
+    padding: 0 0 8px;
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  table {
+    min-width: 640px;
+  }
+  th,
+  td {
+    padding-inline: 10px;
+  }
+  .sidebar nav::after {
+    content: "›";
+    position: sticky;
+    right: 0;
+    flex: 0 0 36px;
+    margin-inline-start: -36px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(
+      to right,
+      transparent,
+      var(--color-bg-canvas) 55%
+    );
+    color: var(--color-text-secondary);
+    font-size: 22px;
+    pointer-events: none;
+  }
+  .page-heading {
+    flex-wrap: wrap;
+  }
+  .heading-actions {
+    justify-content: flex-start;
+  }
+}

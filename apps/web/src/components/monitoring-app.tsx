@@ -33,7 +33,7 @@ import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
 import { Devices } from "./devices";
 import { Visibility } from "./visibility";
-import { Icon, Loading } from "./ui";
+import { Icon, Loading, useModalFocusTrap } from "./ui";
 import { Overview } from "./overview";
 import { Investigations } from "./investigations";
 import { RelatedCases } from "./related-cases";
@@ -251,6 +251,7 @@ function Login() {
   );
 }
 function Workspace() {
+  useModalFocusTrap();
   const { session, state } = useSession();
   const [route, setRoute] = useState<Destination>({ view: "overview" });
   const [navigation, setNavigation] = useState(0);

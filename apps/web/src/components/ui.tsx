@@ -2,6 +2,7 @@
 
 import { HugeiconsIcon, type HugeiconsProps } from "@hugeicons/react";
 import { RefreshIcon, AlertCircleIcon } from "@hugeicons/core-free-icons";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ApiFailure } from "../lib/api/client.ts";
 import { browserOperations } from "../lib/api/generated/operations.ts";
@@ -66,10 +67,17 @@ export function Loading({
   text?: string;
 }) {
   return (
-    <div className="state-panel" role="status">
-      <span className="loading-dot" />
-      {text}
-    </div>
+    <>
+      <div className="state-panel" role="status">
+        <span className="loading-dot" />
+        {text}
+      </div>
+      <div className="skeleton-lines page" aria-hidden="true">
+        <span className="skeleton skeleton-line" />
+        <span className="skeleton skeleton-line" />
+        <span className="skeleton skeleton-line" />
+      </div>
+    </>
   );
 }
 export function ErrorPanel({
@@ -185,3 +193,51 @@ export const profileLabels = {
   ventilator: "Ventilator",
   other: "Other",
 };
+const tabbable =
+  'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
+/**
+ * Keeps Tab and Shift+Tab inside the open modal dialog. Without it focus
+ * leaves the page, and the window focus event re-verifies the session and
+ * remounts the workspace, discarding a typed draft. Escape is handled by each
+ * dialog's own `cancel` handler, which also restores focus to the opener.
+ */
+export function useModalFocusTrap() {
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key !== "Tab" || event.defaultPrevented) return;
+      const dialogs =
+        document.querySelectorAll<HTMLDialogElement>("dialog[open]");
+      const dialog = dialogs[dialogs.length - 1];
+      if (!dialog) return;
+      const items = Array.from(
+        dialog.querySelectorAll<HTMLElement>(tabbable),
+      ).filter(
+        (item) =>
+          item.getClientRects().length > 0 &&
+          !item.closest("[inert], [hidden]"),
+      );
+      if (items.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = items[0]!,
+        last = items[items.length - 1]!,
+        active = document.activeElement;
+      if (!dialog.contains(active) || active === dialog) {
+        event.preventDefault();
+        (event.shiftKey ? last : first).focus();
+      } else if (
+        event.shiftKey &&
+        (active === first || !items.includes(active as HTMLElement))
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, []);
+}

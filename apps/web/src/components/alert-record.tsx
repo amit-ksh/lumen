@@ -423,90 +423,92 @@ export function AlertRecord({
               {item.description}
             </PageHeading>
             <InvestigationCaveat />
-            <section className="panel" aria-labelledby="alert-signal-title">
-              <div className="panel-heading">
-                <div>
-                  <h2 id="alert-signal-title">
-                    <Icon icon={AlertCircleIcon} size={36} /> Rule-generated
-                    signal
-                  </h2>
-                  <p>
-                    Severity, evidence confidence and identity confidence
-                    describe different properties.
-                  </p>
+            <div className="bento-detail">
+              <section className="panel" aria-labelledby="alert-signal-title">
+                <div className="panel-heading">
+                  <div>
+                    <h2 id="alert-signal-title">
+                      <Icon icon={AlertCircleIcon} size={36} /> Rule-generated
+                      signal
+                    </h2>
+                    <p>
+                      Severity, evidence confidence and identity confidence
+                      describe different properties.
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <div className="record-badges">
-                <Severity value={item.severity} />
-                <span className="pill">
-                  Evidence confidence: {item.evidence_confidence}
-                </span>
-                <span className="pill">
-                  Identity confidence: {item.identity_confidence}
-                </span>
-              </div>
-              <Facts
-                values={[
-                  ["Alert reference", <Reference key="id" value={item.id} />],
-                  [
-                    "Deterministic rule",
-                    item.rule_id + " · version " + item.rule_version,
-                  ],
-                  [
-                    "Rule specification digest",
-                    <Reference key="digest" value={item.spec_sha256} />,
-                  ],
-                  [
-                    "Alert record created",
-                    <Time key="created" value={item.created_at} />,
-                  ],
-                  [
-                    "Alert record updated",
-                    <Time key="updated" value={item.updated_at} />,
-                  ],
-                ]}
-              />
-              {item.kind === "sensor" ? (
-                <SensorEpisodeFacts episode={item.episode} />
-              ) : (
+                <div className="record-badges">
+                  <Severity value={item.severity} />
+                  <span className="pill">
+                    Evidence confidence: {item.evidence_confidence}
+                  </span>
+                  <span className="pill">
+                    Identity confidence: {item.identity_confidence}
+                  </span>
+                </div>
                 <Facts
                   values={[
+                    ["Alert reference", <Reference key="id" value={item.id} />],
                     [
-                      "Device reference",
-                      <Reference key="device" value={item.device_id} />,
+                      "Deterministic rule",
+                      item.rule_id + " · version " + item.rule_version,
                     ],
                     [
-                      "Responder endpoint",
-                      endpoint(item.responder_ip, item.responder_port) +
-                        " · " +
-                        item.transport,
+                      "Rule specification digest",
+                      <Reference key="digest" value={item.spec_sha256} />,
                     ],
                     [
-                      "Source grouping window",
-                      <Time key="anchor" value={item.bucket_at} />,
+                      "Alert record created",
+                      <Time key="created" value={item.created_at} />,
                     ],
                     [
-                      "First source event",
-                      <Time key="first" value={item.first_seen_at} />,
+                      "Alert record updated",
+                      <Time key="updated" value={item.updated_at} />,
                     ],
-                    [
-                      "Last source event",
-                      <Time key="last" value={item.last_seen_at} />,
-                    ],
-                    ["Recorded matched evaluations", item.match_count],
                   ]}
                 />
-              )}
-            </section>
-            <EvidencePanel
-              target={target}
-              openEvent={mayReadEvents ? openEvent : undefined}
-            />
-            <FailureWindows
-              target={target}
-              openEvent={mayReadEvents ? openEvent : undefined}
-            />
-            {relatedCases}
+                {item.kind === "sensor" ? (
+                  <SensorEpisodeFacts episode={item.episode} />
+                ) : (
+                  <Facts
+                    values={[
+                      [
+                        "Device reference",
+                        <Reference key="device" value={item.device_id} />,
+                      ],
+                      [
+                        "Responder endpoint",
+                        endpoint(item.responder_ip, item.responder_port) +
+                          " · " +
+                          item.transport,
+                      ],
+                      [
+                        "Source grouping window",
+                        <Time key="anchor" value={item.bucket_at} />,
+                      ],
+                      [
+                        "First source event",
+                        <Time key="first" value={item.first_seen_at} />,
+                      ],
+                      [
+                        "Last source event",
+                        <Time key="last" value={item.last_seen_at} />,
+                      ],
+                      ["Recorded matched evaluations", item.match_count],
+                    ]}
+                  />
+                )}
+              </section>
+              <EvidencePanel
+                target={target}
+                openEvent={mayReadEvents ? openEvent : undefined}
+              />
+              <FailureWindows
+                target={target}
+                openEvent={mayReadEvents ? openEvent : undefined}
+              />
+              {relatedCases}
+            </div>
           </>
         )
       )}

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./investigations.css";
+import "./pages.css";
 
 export const metadata: Metadata = {
   title: "MediGuard — Lab workspace",
