@@ -138,7 +138,17 @@ test("retention policy review binds approval and handles a competing change", as
 test("administrator reviews retained positive evidence dependencies", async ({
   page,
 }) => {
+  let duplicateKeys = 0;
+  page.on("console", (message) => {
+    if (message.text().includes("Encountered two children with the same key"))
+      duplicateKeys++;
+  });
   await signIn(page);
+  const skip = page.getByRole("link", { name: "Skip to main content" });
+  await skip.focus();
+  await expect(skip).toBeFocused();
+  await skip.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
   await settings(page);
   const sources = page.getByRole("region", { name: "Synthetic source review" });
   const requests: string[] = [];
@@ -152,6 +162,42 @@ test("administrator reviews retained positive evidence dependencies", async ({
   await expect(
     sources.getByRole("heading", { name: "Source eligibility" }),
   ).toBeFocused();
+  const identitySummary = sources.getByText(
+    "Review source identity dependencies",
+    { exact: true },
+  );
+  await page.route(
+    "**/api/v1/retention-identities/source/*",
+    async (route) => {
+      const response = await route.fetch();
+      expect(response.status()).toBe(200);
+      const data = await response.json();
+      await route.fulfill({
+        response,
+        json: { ...data, identity_id: "40000000-0000-4000-8000-000000000000" },
+      });
+    },
+    { times: 1 },
+  );
+  await identitySummary.focus();
+  await page.keyboard.press("Enter");
+  const identityError = sources
+    .getByRole("alert")
+    .filter({ hasText: "Information is unavailable" });
+  await expect(identityError).toBeVisible();
+  await identityError.getByRole("button", { name: "Try again" }).click();
+  const identity = sources.getByRole("region", {
+    name: "Source identity dependency review",
+  });
+  await expect(
+    identity.getByText("Source completion recorded", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    identity.getByText("Retained event evidence", { exact: true }),
+  ).toBeVisible();
+  await expect(
+    identity.getByText("Source completion receipt", { exact: true }),
+  ).toBeVisible();
   const summary = sources.getByText("Positive evidence dependencies", {
     exact: true,
   });
@@ -191,7 +237,9 @@ test("administrator reviews retained positive evidence dependencies", async ({
     .click();
   await expect(summary).toBeVisible();
   await expect(detail).toHaveJSProperty("open", false);
+  await expect(identity).toHaveCount(0);
   expect(requests).toHaveLength(1);
+  expect(duplicateKeys).toBe(0);
 });
 
 test("administrator recovers the exact positive evidence expiry receipt", async ({

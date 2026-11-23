@@ -2711,6 +2711,61 @@
         "title": "DeviceCreate",
         "type": "object"
       },
+      "DeviceIdentityReview": {
+        "additionalProperties": false,
+        "properties": {
+          "identity_id": {
+            "format": "uuid",
+            "title": "Identity Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "device",
+            "default": "device",
+            "title": "Kind",
+            "type": "string"
+          },
+          "retained_dependencies": {
+            "items": {
+              "enum": [
+                "mapping_history",
+                "baseline_history",
+                "baseline_peer",
+                "event_evidence",
+                "network_alert",
+                "network_incident",
+                "audit_history"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "title": "Retained Dependencies",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "archived"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "identity_id",
+          "kind",
+          "state",
+          "retained_dependencies"
+        ],
+        "title": "DeviceIdentityReview",
+        "type": "object"
+      },
       "DevicePage": {
         "properties": {
           "items": {
@@ -11288,6 +11343,63 @@
           "completion_key"
         ],
         "title": "SourceComplete",
+        "type": "object"
+      },
+      "SourceIdentityReview": {
+        "additionalProperties": false,
+        "properties": {
+          "identity_id": {
+            "format": "uuid",
+            "title": "Identity Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "source",
+            "default": "source",
+            "title": "Kind",
+            "type": "string"
+          },
+          "retained_dependencies": {
+            "items": {
+              "enum": [
+                "completion",
+                "ingest_batch",
+                "event_evidence",
+                "source_clock",
+                "evaluation_work",
+                "retention_run",
+                "positive_expiry",
+                "audit_history"
+              ],
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Retained Dependencies",
+            "type": "array"
+          },
+          "state": {
+            "enum": [
+              "registered",
+              "completion_recorded",
+              "replay_fenced"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "tenant_id",
+          "identity_id",
+          "kind",
+          "state",
+          "retained_dependencies"
+        ],
+        "title": "SourceIdentityReview",
         "type": "object"
       },
       "SourceRegister": {
@@ -23980,6 +24092,165 @@
           }
         },
         "summary": "Heartbeat Retention Preview",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-identities/{kind}/{identity_id}": {
+      "get": {
+        "operationId": "identity_retention_review_api_v1_retention_identities__kind___identity_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "device",
+                "source"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DeviceIdentityReview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SourceIdentityReview"
+                    }
+                  ],
+                  "title": "Response Identity Retention Review Api V1 Retention Identities  Kind   Identity Id  Get"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Retention Review",
         "tags": [
           "source retention"
         ],

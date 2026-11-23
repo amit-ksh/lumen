@@ -1033,6 +1033,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-identities/{kind}/{identity_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Retention Review */
+    get: operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-policy": {
     parameters: {
       query?: never;
@@ -2839,6 +2856,40 @@ export interface components {
       /** Name */
       name: string;
       profile: components["schemas"]["DeviceProfile"];
+    };
+    /** DeviceIdentityReview */
+    DeviceIdentityReview: {
+      /**
+       * Identity Id
+       * Format: uuid
+       */
+      identity_id: string;
+      /**
+       * Kind
+       * @default device
+       * @constant
+       */
+      kind: "device";
+      /** Retained Dependencies */
+      retained_dependencies: (
+        | "mapping_history"
+        | "baseline_history"
+        | "baseline_peer"
+        | "event_evidence"
+        | "network_alert"
+        | "network_incident"
+        | "audit_history"
+      )[];
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "archived";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** DevicePage */
     DevicePage: {
@@ -6493,6 +6544,41 @@ export interface components {
        * @constant
        */
       schema_version?: 1;
+    };
+    /** SourceIdentityReview */
+    SourceIdentityReview: {
+      /**
+       * Identity Id
+       * Format: uuid
+       */
+      identity_id: string;
+      /**
+       * Kind
+       * @default source
+       * @constant
+       */
+      kind: "source";
+      /** Retained Dependencies */
+      retained_dependencies: (
+        | "completion"
+        | "ingest_batch"
+        | "event_evidence"
+        | "source_clock"
+        | "evaluation_work"
+        | "retention_run"
+        | "positive_expiry"
+        | "audit_history"
+      )[];
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "registered" | "completion_recorded" | "replay_fenced";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** SourceRegister */
     SourceRegister: {
@@ -15283,6 +15369,121 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SessionRetentionPreview"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_retention_review_api_v1_retention_identities__kind___identity_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: "device" | "source";
+        identity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json":
+            | components["schemas"]["DeviceIdentityReview"]
+            | components["schemas"]["SourceIdentityReview"];
         };
       };
       /** @description Bad Request */

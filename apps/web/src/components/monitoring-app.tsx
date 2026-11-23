@@ -237,10 +237,10 @@ function Workspace() {
   ];
   return (
     <div className="workspace">
-      <a className="skip-link" href="#main-content">
-        Skip to main content
-      </a>
       <aside className="sidebar">
+        <a className="skip-link" href="#main-content">
+          Skip to main content
+        </a>
         <div className="brand-lockup">
           <span className="brand-mark">
             <Icon icon={Shield01Icon} size={30} />

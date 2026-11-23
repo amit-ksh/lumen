@@ -643,6 +643,14 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         },
     )
     call("GET", "/api/v1/retention-candidates", query={"limit": 2})
+    for kind, identifier in (("device", env.device["id"]), ("source", retained["id"])):
+        review = call(
+            "GET",
+            "/api/v1/retention-identities/{kind}/{identity_id}",
+            path={"kind": kind, "identity_id": identifier},
+        )
+        assert review["kind"] == kind and review["identity_id"] == identifier
+        assert "audit_history" in review["retained_dependencies"]
     eligibility = call(
         "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
     )

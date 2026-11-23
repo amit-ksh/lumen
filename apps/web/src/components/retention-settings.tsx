@@ -34,6 +34,7 @@ import {
 import { useSession } from "./session-provider";
 import { useRetentionRead } from "./retention-query";
 import { PositiveEvidenceDependencies } from "./positive-expiry-settings";
+import { IdentityRetentionReview } from "./identity-retention-review";
 import { RetirementLookup } from "./investigation-retirement";
 import { BatchRetentionSettings } from "./batch-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
@@ -622,6 +623,11 @@ export function RetentionSettings({
                   <bdi>{selected.fixture_id}</bdi>{" "}
                   <Reference value={reviewSource} />
                 </p>
+                <IdentityRetentionReview
+                  key={"identity-review:" + reviewSource}
+                  kind="source"
+                  identityId={reviewSource}
+                />
                 {eligibility.isPending || eligibility.isFetching ? (
                   <Loading text="Checking source eligibility…" />
                 ) : eligibility.isError ? (

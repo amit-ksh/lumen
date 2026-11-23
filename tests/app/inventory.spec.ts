@@ -39,6 +39,9 @@ test("viewer reviews real inventory, baseline history and sensor visibility", as
   ).toHaveCount(0);
   await page.getByRole("button", { name: "Review DEV-PM-01" }).click();
   await expect(
+    page.getByText("Review device identity dependencies", { exact: true }),
+  ).toHaveCount(0);
+  await expect(
     page
       .locator(".history-item")
       .filter({ hasText: "v1 · active" })
@@ -505,6 +508,25 @@ test("admin registers, edits and archives an inventory record", async ({
   await expect(
     page.getByText("Archived inventory", { exact: true }),
   ).toBeVisible();
+  const identitySummary = page.getByText(
+    "Review device identity dependencies",
+    { exact: true },
+  );
+  await identitySummary.focus();
+  await page.keyboard.press("Enter");
+  const identityReview = page.getByRole("region", {
+    name: "Device identity dependency review",
+  });
+  await expect(
+    identityReview.getByText("Archived inventory identity", { exact: true }),
+  ).toBeVisible();
+  await expect(identityReview.getByRole("listitem")).toHaveText([
+    "Identity audit history",
+  ]);
+  await expect(identityReview.locator(".retention-heading svg")).toHaveCSS(
+    "width",
+    "36px",
+  );
   const revoked = await page.request.post(
     `/api/v1/users/${currentSession.user.id}/revoke-sessions`,
     {

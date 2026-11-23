@@ -16,6 +16,7 @@ import { DevicePeers } from "./device-peers";
 import { AlertTable, type AlertRef } from "./investigation-common";
 import { useSession } from "./session-provider";
 import { DeviceEditor } from "./device-editor";
+import { IdentityRetentionReview } from "./identity-retention-review";
 import { BaselinePanel, MappingPanel } from "./inventory-detail";
 import {
   ErrorPanel,
@@ -314,6 +315,7 @@ function DeviceDetail({
               </div>
             )}
           </section>
+          <IdentityRetentionReview key={id} kind="device" identityId={id} />
           <div className="detail-grid">
             <MappingPanel
               deviceId={id}

@@ -521,6 +521,10 @@ through the original operation reference. Reopening history loads the
 durable receipt by its scoped reference.
 [Checkpoint202](../202-configuration-erasure-dashboard.md)
 
+## Inventory and source identity review
+
+The administrator reviews the owned device or source root and its retained dependencies. Device review includes an approved baseline peer reference even when another device owns the baseline. Source review retains evidence and receipts in its report after ordinary or positive replay expiry. The review observes one database snapshot and supplies no consent, deletion or recovery authority. It preserves the replay identity and record references while the later lifecycle is designed. [Checkpoint204](../204-identity-retention-review.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

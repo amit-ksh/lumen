@@ -1,0 +1,22 @@
+# Checkpoint 204 - Review inventory and source identity dependencies
+
+[MG-066](22-issue-backlog.md) | [FR-008/009/014/019 and NFR-011](02-requirements-and-acceptance.md) | [Retention ADR](adr/ADR-0045-source-retention-state.md) | [Schema 0040 rehearsal](203-schema0040-upgrade-rehearsal.md)
+
+Administrators can open a read-only review from a device record in **Devices** or a selected synthetic source in **Settings**. The server resolves the exact identity within the current tenant. The browser checks tenant, kind and identity again before showing the response. The two response variants return state and a bounded list of dependency categories. Content, credentials, manifest commitments, related record identifiers and audit bodies are outside the response.
+
+## Observed dependency model
+
+- The PostgreSQL schema has five direct restrictive foreign keys to device identity. The review includes owned mappings and baselines, approval of the device as a baseline peer, retained event evidence, alerts, incidents and the device's audit history. Dependent configuration versions and their original resolution evidence remain protected through the configuration parents.
+- PostgreSQL has seven direct restrictive foreign keys to source identity. Its review includes completion, ingestion batches, normalized events, timing, evaluation work, ordinary retention, positive-evidence expiry and the source audit history. Batches and normalized events retain their result, admission, and historical window graphs. Positive expiry reports both membership and use as the original reviewed source.
+- One statement observes the root and its dependencies. A source fence changes the displayed replay state while the probes still inspect retained evidence. Archived inventory and recorded completion describe current state. An empty dependency list has no approval effect. The scoped statements use the existing tenant read budget and a ten-second transaction deadline. Schema 0040 remains sufficient.
+
+## Verification
+
+- The first real PostgreSQL case returned HTTP 404 before the route existed. The first implementation run passed two cases and found two missing test fixture registrations. After importing the existing fixture dependencies, all four new cases passed in 73.25 seconds against PostgreSQL. The cases verify administrator and tenant boundaries, the peer-only relationship after archive, unchanged audit history, and both source fences with retained evidence.
+- The final warning-strict focused run passed six PostgreSQL tests in 86.15 seconds. The wire test exercised both identity variants and checked the complete set of 108 browser operations against the generated JavaScript validators. The inventory lifecycle regression also passed.
+- The first browser launch required the verified loopback test database to be supplied to the isolated process. Connected runs reproduced duplicate Settings keys and an Axe landmark violation for the skip link, then exposed the missing second fixture in the basic lab. The fixes use independent source-panel keys and place the first keyboard link inside the sidebar landmark. The final pinned run used the documented `--retention-scenarios` lab. All six desktop and mobile cases passed in 1.3 minutes with zero retries, 15 admissions, 15 duplicate outcomes, six completed sources and owned cleanup. The cases verified archived-device review, wrong-scope refusal and retry, keyboard focus, source switching, Axe and viewport limits. All 366 client tests, web lint and formatting, contract parity and the final production build passed.
+- Python lint and formatting passed across 388 files, and strict typing passed across 189 sources. The first offline package attempt selected an older uv from PATH without the required cached build dependency. The pinned uv 0.13.7 build produced a wheel and source archive with byte-identical copies of both changed runtime modules.
+
+## Next MG-066 increment
+
+Define distinct default-disabled periods and timing for inventoried and source identities. Retain the source replay key and original provenance through any future content minimization. Retain the original device and configuration references while linked evidence or history needs them. Exact approval, recovery proofs and any later changes to identity storage require separate verified steps. Capture-segment, sensor and audit lifecycle decisions and managed recovery under MG-067/103 remain open.

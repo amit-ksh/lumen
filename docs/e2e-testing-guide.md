@@ -566,6 +566,8 @@ mapping response use **Refresh and review**. After reload, reopen the retained
 header and choose **Review removal receipt**. Use the disposable test
 workspace for mutations. [Checkpoint202](202-configuration-erasure-dashboard.md)
 
+Open **Review device identity dependencies** on a device record in **Devices**. An archived device still shows retained references. In **Settings**, select a synthetic source and open **Review source identity dependencies**. Retained source receipts and event evidence remain visible when replay has closed. The review is read-only. [Checkpoint204](204-identity-retention-review.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

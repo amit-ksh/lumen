@@ -223,6 +223,14 @@ receipt group is labelled for its revision. Reopening history retrieves the
 recorded receipt from the server. [Dashboard workflow](197-configuration-retention-dashboard.md)
 
 
+## Identity dependency disclosures
+
+Devices and Settings use the same labelled disclosure for the administrator's
+identity dependency review. Open it by keyboard or touch. The panel shows the
+current identity state and retained references with the existing 36 px archive
+icon. A response outside the requested scope shows the normal retry state.
+[Checkpoint204](204-identity-retention-review.md)
+
 ## Configuration removal and retained history
 
 From the current configuration approval receipt, reveal the removal plan and

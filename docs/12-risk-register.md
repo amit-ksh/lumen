@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint204](204-identity-retention-review.md) adds R-006/R-014 evidence for tenant-owned identity dependency review, indirect baseline-peer protection and retained evidence after replay closure.
+
 [Checkpoint203](203-schema0040-upgrade-rehearsal.md) adds R-014/R-015 evidence for the guarded combined upgrade, recovery of both erasure classes and exact preservation of pinned original evidence.
 
 [Checkpoint202](202-configuration-erasure-dashboard.md) adds R-006 and R-014 evidence for receipt reference redaction, explicit removal confirmation and verified reconciliation after transport failure.

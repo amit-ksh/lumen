@@ -411,6 +411,12 @@ export function request_heartbeat_retention_preview_api_v1_retention_heartbeats_
 export function response_heartbeat_retention_preview_api_v1_retention_heartbeats_get(
   value: unknown,
 ): boolean;
+export function request_identity_retention_review_api_v1_retention_identities__kind___identity_id__get(
+  value: unknown,
+): boolean;
+export function response_identity_retention_review_api_v1_retention_identities__kind___identity_id__get(
+  value: unknown,
+): boolean;
 export function request_retention_policy_api_v1_retention_policy_get(
   value: unknown,
 ): boolean;

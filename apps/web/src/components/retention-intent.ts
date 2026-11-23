@@ -11,6 +11,8 @@ export const eligibilityRead =
   "retention_eligibility_api_v1_retention_candidates__source_id__get";
 export const positiveEvidenceRead =
   "positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get";
+export const identityReviewRead =
+  "identity_retention_review_api_v1_retention_identities__kind___identity_id__get";
 export const configurationReviewRead =
   "configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get";
 export const positiveErasureRead =

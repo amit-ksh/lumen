@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint203 - Protected schema 0040 rehearsal
+## Current checkpoint204 - Inventory and source identity dependency review
+
+[Checkpoint204](204-identity-retention-review.md) verifies administrator reviews in Devices and Settings using the existing schema 0040. Continue MG-066 with separate default-disabled identity timing, preservation of reference and replay identity, and exact consent and recovery. Shared promotion remains separately authorized.
+
+## Prior checkpoint203 - Protected schema 0040 rehearsal
 
 [Checkpoint203](203-schema0040-upgrade-rehearsal.md) verifies the combined upgrade, exact empty rollback and encrypted recovery of prior and newly erased history. The shared demo remains on schema 0030. Continue MG-066 with read-only inventory and source identity lifecycle review. Shared promotion requires authorization for the exact candidate.
 
