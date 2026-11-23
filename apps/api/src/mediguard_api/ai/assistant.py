@@ -16,7 +16,7 @@ from mediguard_api.ai.claims import (
     fallback_candidate,
     validate_candidate,
 )
-from mediguard_api.ai.gemini import Gemini, ProviderError
+from mediguard_api.ai.provider import AssistProvider, ProviderError
 from mediguard_api.ai.schemas import (
     BundleFacts,
     Digest,
@@ -257,7 +257,7 @@ def _render(
     return result
 
 
-async def assist(evidence: BundleFacts, *, provider: Gemini | None = None) -> Analysis:
+async def assist(evidence: BundleFacts, *, provider: AssistProvider | None = None) -> Analysis:
     facts = checked_facts(evidence)
     reason: Reason = "disabled"
     if provider is not None:

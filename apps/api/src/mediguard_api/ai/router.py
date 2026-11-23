@@ -58,7 +58,14 @@ async def investigation_assistance(
     prepared: Annotated[Prepared, Depends(prepare_assistance)],
 ) -> Assistance:
     try:
-        analysis = await assistant.assist(prepared.bundle.minimized_evidence)
+        state = getattr(getattr(request, "app", None), "state", None)
+        provider = getattr(state, "assist_provider", None)
+        evidence = prepared.bundle.minimized_evidence
+        analysis = await (
+            assistant.assist(evidence)
+            if provider is None
+            else assistant.assist(evidence, provider=provider)
+        )
         return await run_in_threadpool(finish_assistance, request, prepared, analysis)
     except ValueError:
         raise ApiError(503, "unavailable", "Investigation assistance is unavailable") from None

@@ -49,6 +49,11 @@ class Settings(BaseSettings):
     lab_kv_mount: str = "secret"
     session_cookie_secure: bool = True
     ai_enabled: bool = False
+    # External AI stays off unless a committed MG-075 review record covers provider and model.
+    ai_provider: Literal["none", "gemini", "openai"] = "none"
+    ai_model: str | None = Field(default=None, max_length=96)
+    ai_key_ref: str | None = Field(default=None, max_length=512)
+    ai_review_id: str | None = Field(default=None, max_length=64)
     demo_mode: bool = False
     demo_seed: bool = False
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
@@ -154,11 +159,20 @@ class Settings(BaseSettings):
             ):
                 raise ValueError("Placeholder configuration must be replaced")
         # A flag is not provider/egress approval or a repository-supplied credential.
-        # No reviewed provider adapter exists yet; fail closed in every environment.
-        if self.ai_enabled:
-            raise ValueError(
-                "External AI is unavailable pending repository-specific enablement review"
-            )
+        # Enabling needs a provider, an explicit key ref and a committed MG-075 review.
+        if self.ai_enabled or self.ai_provider != "none":
+            from mediguard_api.ai.review import ReviewError, verify_review
+            from mediguard_api.secretstore import SecretError, parse_ref
+
+            try:
+                if not self.ai_enabled or self.ai_provider == "none" or not self.ai_key_ref:
+                    raise ReviewError("incomplete")
+                parse_ref(self.ai_key_ref)
+                verify_review(self.ai_review_id, self.ai_provider, self.ai_model)
+            except (ReviewError, SecretError):
+                raise ValueError(
+                    "External AI is unavailable pending repository-specific enablement review"
+                ) from None
         if self.app_env in {"production", "demo"}:
             if not self.session_cookie_secure:
                 raise ValueError("Deployed sessions require secure cookies")

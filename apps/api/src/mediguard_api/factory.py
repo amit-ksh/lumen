@@ -14,6 +14,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
+from mediguard_api.ai.enablement import build_provider
 from mediguard_api.ai.router import router as evidence_bundle_router
 from mediguard_api.audit.router import router as audit_router
 from mediguard_api.auth.dependencies import AuthRuntime
@@ -97,6 +98,7 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
     api = FastAPI(title="MediGuard API", version="0.0.0", lifespan=lifespan)
     api.state.engine = engine
     api.state.owns_engine = engine is None
+    api.state.assist_provider = build_provider(configuration)
     api.state.sensor_proofs = (
         SensorProofs(
             configuration.sensor_token_pepper.get_secret_value(),
