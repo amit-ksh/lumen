@@ -32,7 +32,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | TODO |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | TODO |
-| F3 | Synthetic PCAP source via header-only Zeek | DONE (pending-sha) |
+| F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
 | F5 | MG-089 multi-tenant onboarding/admin | TODO |
 | F6 | MG-086 local MFA (TOTP) + OIDC lab | TODO |
