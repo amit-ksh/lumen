@@ -345,6 +345,12 @@ export function request_configuration_retention_receipt_api_v1_retention_configu
 export function response_configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get(
   value: unknown,
 ): boolean;
+export function request_configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get(
+  value: unknown,
+): boolean;
+export function response_configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get(
+  value: unknown,
+): boolean;
 export function request_configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get(
   value: unknown,
 ): boolean;

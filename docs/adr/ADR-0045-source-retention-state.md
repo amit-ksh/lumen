@@ -479,6 +479,16 @@ checks the attempted operation before allowing another review. When the user
 reopens the revision after a reload, saved receipts come from the server.
 [Checkpoint197](../197-configuration-retention-dashboard.md)
 
+A bounded removal preview rechecks the exact audited approval and all current
+dependencies. It commits to the original revision contents and original
+half-open selection window without modifying either. Removing a revision row
+could restore an older selector result. Preserve a minimal header at the same
+identity and version, and protect nonempty erased windows at source admission.
+One bounded content change, explicit human confirmation, a typed receipt and
+its audit must share a transaction after the storage and replay guards exist.
+The recovery verifier must cover the resulting sanitized revision and fence.
+[Checkpoint198](../198-configuration-erasure-plan.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

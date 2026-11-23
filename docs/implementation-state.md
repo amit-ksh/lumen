@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint197 - Configuration retention approval in the dashboard
+## Current checkpoint198 - Bounded configuration removal preview
+
+[Checkpoint198](198-configuration-erasure-plan.md) verifies an exact administrator removal preview under MG-066 on isolated schema 0039. Next add typed erased-state and receipt storage and a source admission fence before enabling removal. Inventory and source identity, audit lifecycles, managed recovery and protected promotion remain open.
+
+## Prior checkpoint197 - Configuration retention approval in the dashboard
 
 [Checkpoint197](197-configuration-retention-dashboard.md) verifies administrator confirmation and receipt recovery in mapping and baseline history under MG-066 on isolated schema 0039. Next is bounded cleanup that preserves publication order, historical selection, protected evidence and exact restore verification. Inventory and source identity lifecycles, audit epochs, managed recovery and protected promotion remain open.
 

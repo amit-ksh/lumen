@@ -674,6 +674,16 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         )
         == configuration_approval
     )
+    configuration_erasure = call(
+        "GET",
+        "/api/v1/retention-configuration-approvals/{operation_id}/erasure",
+        path={"operation_id": configuration_approval["id"]},
+    )
+    assert configuration_erasure["approval_id"] == configuration_approval["id"]
+    assert configuration_erasure["kind"] == "mapping"
+    assert configuration_erasure["selection_window"] is None
+    assert configuration_erasure["peer_rows"] == configuration_erasure["service_rows"] == 0
+    assert len(configuration_erasure["plan_sha256"]) == 64
     discovered = call(
         "GET", "/api/v1/retention-configuration-revisions/{kind}/{revision_id}", path=approval_path
     )

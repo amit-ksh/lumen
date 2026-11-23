@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint198](198-configuration-erasure-plan.md) maps MG-066, FR-008/009/014/018/019 and NFR-011 to the scoped removal preview, selector continuity, catalogue checks and live browser contract.
+
 [Checkpoint197](197-configuration-retention-dashboard.md) maps MG-066, FR-018/019 and NFR-011 to exact administrator approval, retained receipt discovery, keyboard consent and response-loss recovery.
 
 [Checkpoint196](196-configuration-approval-recovery.md) maps MG-066/067 and NFR-009/011 to exact configuration approval recovery, retained publication and policy verification, and older copy refusal.

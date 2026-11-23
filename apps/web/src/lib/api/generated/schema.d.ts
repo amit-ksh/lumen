@@ -862,6 +862,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-configuration-approvals/{operation_id}/erasure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Configuration Erasure Plan */
+    get: operations["configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-configuration-revisions/{kind}/{revision_id}": {
     parameters: {
       query?: never;
@@ -2444,6 +2461,45 @@ export interface components {
       policy_version: number;
       /** Review Sha256 */
       review_sha256: string;
+    };
+    /** ConfigurationErasurePlan */
+    ConfigurationErasurePlan: {
+      /**
+       * Approval Id
+       * Format: uuid
+       */
+      approval_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "baseline" | "mapping";
+      /**
+       * Parent Id
+       * Format: uuid
+       */
+      parent_id: string;
+      /** Peer Rows */
+      peer_rows: number;
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /** Policy Version */
+      policy_version: number;
+      /**
+       * Revision Id
+       * Format: uuid
+       */
+      revision_id: string;
+      /** Revision Version */
+      revision_version: number;
+      selection_window: components["schemas"]["SelectionWindow"] | null;
+      /** Service Rows */
+      service_rows: number;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** ConfigurationReview */
     ConfigurationReview: {
@@ -13708,6 +13764,118 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ConfigurationApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConfigurationErasurePlan"];
         };
       };
       /** @description Bad Request */

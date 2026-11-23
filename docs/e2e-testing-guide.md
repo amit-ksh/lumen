@@ -525,6 +525,14 @@ test drops the mapping response, choose **Refresh and review**. Confirm the
 same receipt appears with a single submitted operation, including after reload.
 [Checkpoint197](197-configuration-retention-dashboard.md)
 
+On isolated schema 0039, the administrator API can read
+`GET /api/v1/retention-configuration-approvals/{operation_id}/erasure` after
+an exact approval. Expect the revision, policy, bounded peer and service
+counts, optional half-open selection interval, and plan identifier. The same
+review returns the same digest. Change the policy in the disposable lab and
+expect HTTP 409 for the old plan while its approval receipt remains readable.
+[Checkpoint198](198-configuration-erasure-plan.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

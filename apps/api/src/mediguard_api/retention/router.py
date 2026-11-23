@@ -16,6 +16,7 @@ from mediguard_api.errors import ApiError
 from mediguard_api.retention import (
     configuration,
     configuration_approval,
+    configuration_erasure,
     credentials,
     heartbeats,
     positive_erasure,
@@ -101,6 +102,15 @@ def configuration_retention_receipt(
     no_query(request)
     investigation_read_budget(request, context)
     return configuration_approval.receipt(context, operation_id)
+
+
+@router.get("/retention-configuration-approvals/{operation_id}/erasure")
+def configuration_erasure_plan(
+    operation_id: UUID, context: Administrator, request: Request
+) -> configuration_erasure.ConfigurationErasurePlan:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return configuration_erasure.plan(context, operation_id)
 
 
 @router.get("/retention-candidates")

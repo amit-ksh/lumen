@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint198](198-configuration-erasure-plan.md) adds R-006/R-014 evidence for stale approval refusal, bounded cleanup planning and the older-version fallback caused by deleting a historical selector. Execution and recovery verification remain open.
+
 [Checkpoint197](197-configuration-retention-dashboard.md) adds R-006 and R-014 evidence for tenant-scoped receipt discovery, explicit confirmation and recovery after a lost response. Configuration removal and remaining retention lifecycles remain open.
 
 [Checkpoint196](196-configuration-approval-recovery.md) adds R-006/014/016/027 evidence for verified retained configuration and receipt scope, rejection of incomplete backups and guarded legacy compatibility.

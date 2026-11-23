@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint198](198-configuration-erasure-plan.md) verifies the bounded removal plan under MG-066. Next add typed erased-state storage and source admission fencing before removal.
+
 [Checkpoint197](197-configuration-retention-dashboard.md) verifies the administrator approval and receipt workflow under MG-066. Continue with a bounded configuration removal plan and selector and recovery tests.
 
 [Checkpoint196](196-configuration-approval-recovery.md) adds configuration approval restore and portable coverage under MG-066. Continue with exact dashboard consent and verified removal.
