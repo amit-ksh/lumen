@@ -27,7 +27,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 | # | Workstream | Status |
 |---|---|---|
-| E | Isolated worktree environment | DONE (@@SHA@@) |
+| E | Isolated worktree environment | DONE (88bec1f) |
 | P | Feature plans (Opus) -> docs/claude-plans/features.md (ADR-0047..0059, migrations 0042..0049, order in file) | DONE |
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | TODO |
