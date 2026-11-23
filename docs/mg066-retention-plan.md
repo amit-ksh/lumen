@@ -1,5 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
+[Checkpoint210](210-identity-erasure-preview.md) defines the bounded preview for five archived-device fields and for preservation of the complete finalized source row. Implement typed erased headers, exact execution authority and verified recovery as the next steps.
+
 [Checkpoint209](209-identity-retention-approval-dashboard.md) connects exact device and source identity consent and receipt discovery. Continue with the bounded removal preview. Change a stored identity only under separate verified authority, with the historical UUID, replay fence and existing positive-evidence proof preserved.
 
 [Checkpoint207](207-identity-retention-consent.md) adds exact administrator consent for an archived device or a replay-fenced source with verified completed cleanup. [Checkpoint208](208-identity-approval-recovery.md) verifies both consent types through direct and portable format 14 recovery and two encrypted PostgreSQL archives. The dashboard and a separate bounded removal operation remain to be verified.

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint209 - Administrator identity retention approval
+## Current checkpoint210 - Approval-keyed identity removal preview
+
+[Checkpoint210](210-identity-erasure-preview.md) adds the exact, read-only administrator preview under MG-066. Continue the typed device retained header, backward-compatible review projection and verified execution and recovery. Shared promotion of the candidate requires separate authorization.
+
+## Prior checkpoint209 - Administrator identity retention approval
 
 [Checkpoint209](209-identity-retention-approval-dashboard.md) connects Devices and Settings to exact administrator consent and verified receipt discovery under MG-066. Continue the approved-scope removal preview and stable identity preservation. Shared demo promotion of the current candidate requires separate authorization.
 

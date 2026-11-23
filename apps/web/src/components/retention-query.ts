@@ -3,6 +3,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client";
 import { useSession } from "./session-provider";
+import { identityErasurePlanRead } from "./identity-erasure-intent";
 import { identityApprovalRead } from "./identity-retention-intent";
 import { configurationApprovalRead } from "./configuration-retention-intent";
 import {
@@ -43,6 +44,7 @@ type ReadOperation =
   | typeof eligibilityRead
   | typeof identityReviewRead
   | typeof identityApprovalRead
+  | typeof identityErasurePlanRead
   | typeof positiveErasureRead
   | typeof positiveEvidenceRead
   | typeof positiveExpiryRead

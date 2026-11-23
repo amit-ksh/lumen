@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
+import type { Request } from "@playwright/test";
 import {
   actorFor,
   captureJson,
@@ -90,6 +91,111 @@ async function accessible(page: Page) {
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
+}
+
+const deviceClearFields = [
+  "asset_tag",
+  "name",
+  "profile",
+  "description",
+  "archive_reason",
+];
+const devicePreservedFields = [
+  "id",
+  "tenant_id",
+  "version",
+  "created_at",
+  "updated_at",
+  "archived_at",
+];
+const sourcePreservedFields = [
+  "id",
+  "tenant_id",
+  "sensor_id",
+  "capture_segment_id",
+  "created_credential_id",
+  "fixture_id",
+  "simulation_run_id",
+  "source_type",
+  "provenance",
+  "manifest_sha256",
+  "content_sha256",
+  "record_count",
+  "synthetic_start_at",
+  "synthetic_end_at",
+  "created_at",
+];
+
+async function verifyRemovalPreview(
+  page: Page,
+  approval: ApprovalReceipt,
+  expectedCopy: string,
+) {
+  const path = receiptBase + approval.id + "/erasure";
+  const device = approval.kind === "device";
+  const mutations: string[] = [];
+  function trackMutation(request: Request) {
+    if (
+      new URL(request.url()).pathname.startsWith("/api/v1/retention-") &&
+      !["GET", "HEAD"].includes(request.method())
+    )
+      mutations.push(request.method());
+  }
+  page.on("request", trackMutation);
+  try {
+    const trigger = receiptRegion(page).getByText(
+      "Review identity removal preview",
+      { exact: true },
+    );
+    await trigger.focus();
+    const read = await captureJson(
+      page,
+      "GET",
+      (url) => url.pathname === path,
+      () => page.keyboard.press("Enter"),
+    );
+    expect(read.status).toBe(200);
+    const plan = read.body as { plan_sha256: string };
+    expect(plan).toMatchObject({
+      approval_id: approval.id,
+      kind: approval.kind,
+      identity_id: approval.identity_id,
+      policy_version: approval.policy_version,
+      review_sha256: approval.review_sha256,
+      plan_sha256: expect.stringMatching(fingerprint),
+      clear_fields: device ? deviceClearFields : [],
+      preserved_fields: device ? devicePreservedFields : sourcePreservedFields,
+      execution_available: false,
+    });
+    const preview = receiptRegion(page).getByRole("region", {
+      name: "Identity removal preview",
+      exact: true,
+    });
+    await expect(
+      preview.getByText("Plan fingerprint", { exact: true }),
+    ).toBeVisible();
+    await expect(
+      preview.getByText(plan.plan_sha256, { exact: true }),
+    ).toBeVisible();
+    await expect(
+      preview.getByText(expectedCopy, { exact: true }),
+    ).toBeVisible();
+    for (const label of [
+      "Asset tag",
+      "Name",
+      "Profile",
+      "Description",
+      "Archive rationale",
+    ]) {
+      const row = preview.getByText(label, { exact: true });
+      if (device) await expect(row).toBeVisible();
+      else await expect(row).toHaveCount(0);
+    }
+    await accessible(page);
+    expect(mutations).toEqual([]);
+  } finally {
+    page.off("request", trackMutation);
+  }
 }
 
 test("approved archived identity keeps its verified device receipt", async ({
@@ -194,6 +300,11 @@ test("approved archived identity keeps its verified device receipt", async ({
   await expect(page.getByRole("button", { name: approvalLabel })).toHaveCount(
     0,
   );
+  await verifyRemovalPreview(
+    page,
+    recorded.body as ApprovalReceipt,
+    "Device identifiers, archive clocks and historical references are preserved.",
+  );
   const stored = await page.request.get(receiptBase + operationId);
   expect(stored.status()).toBe(200);
   expect(await stored.json()).toEqual(recorded.body);
@@ -271,8 +382,12 @@ test("source approval rediscovers its exact receipt after a lost response and re
     receipt.getByText("Identity retention approval recorded.", { exact: true }),
   ).toBeVisible();
   await expect(receipt.getByText(stored.id, { exact: true })).toBeVisible();
+  await verifyRemovalPreview(
+    page,
+    stored,
+    "Source replay identity is preserved. No additional source fields are listed for removal.",
+  );
   expect(posts).toBe(1);
-  await accessible(page);
 });
 
 test("viewer cannot inspect archived-device retention approval", async ({

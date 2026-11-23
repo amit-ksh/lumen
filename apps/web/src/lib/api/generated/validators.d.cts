@@ -429,6 +429,12 @@ export function request_identity_retention_receipt_api_v1_retention_identity_app
 export function response_identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get(
   value: unknown,
 ): boolean;
+export function request_identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get(
+  value: unknown,
+): boolean;
+export function response_identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get(
+  value: unknown,
+): boolean;
 export function request_retention_policy_api_v1_retention_policy_get(
   value: unknown,
 ): boolean;

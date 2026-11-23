@@ -119,6 +119,12 @@ def test_erasures_require_exact_admin_consent_and_expose_durable_progress(
     approved_identity = approve_identity()
     assert approved_identity.status_code == 200, approved_identity.text
     assert approved_identity.json()["id"] == identity_operation
+    plan = fetch(env.client, f"/api/v1/retention-identity-approvals/{identity_operation}/erasure")
+    assert plan["approval_id"] == identity_operation and plan["identity_id"] == source["id"]
+    assert plan["kind"] == "source" and plan["clear_fields"] == []
+    assert plan["execution_available"] is False
+    assert {"fixture_id", "content_sha256", "manifest_sha256"} <= set(plan["preserved_fields"])
+    assert fetch(env.client, target) == completed
     assert fetch(env.client, identity_path)["state"] == "replay_fenced"
     same = env.client.post(target, headers=mutation_headers(signin(env)), json=payload)
     assert same.status_code == 200 and same.json() == receipt

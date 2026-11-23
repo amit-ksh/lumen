@@ -21,6 +21,7 @@ from mediguard_api.retention import (
     heartbeats,
     identity,
     identity_approval,
+    identity_erasure,
     positive_erasure,
     positive_evidence,
     positive_expiry,
@@ -179,6 +180,15 @@ def identity_retention_receipt(
     no_query(request)
     investigation_read_budget(request, context)
     return identity_approval.receipt(context, operation_id)
+
+
+@router.get("/retention-identity-approvals/{operation_id}/erasure")
+def identity_retention_erasure_plan(
+    operation_id: UUID, context: Administrator, request: Request
+) -> identity_erasure.IdentityErasurePlan:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return identity_erasure.plan(context, operation_id)
 
 
 @router.get("/retention-candidates")

@@ -700,6 +700,14 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         )
         == identity_approval
     )
+    identity_plan = call(
+        "GET",
+        "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+        path={"operation_id": identity_approval["id"]},
+    )
+    assert identity_plan["approval_id"] == identity_approval["id"]
+    assert identity_plan["review_sha256"] == identity_approval["review_sha256"]
+    assert identity_plan["execution_available"] is False
     identity_audit = call(
         "GET",
         "/api/v1/audit-events",

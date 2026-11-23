@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint210](210-identity-erasure-preview.md) adds the exact approval-keyed identity removal preview. MG-066 continues with stable retained device headers, execution authority and recovery.
+
 [Checkpoint209](209-identity-retention-approval-dashboard.md) adds the connected identity consent and receipt workflow. Next under MG-066 is a bounded approval-keyed removal preview, preserving device and source lineage.
 
 [Checkpoint207](207-identity-retention-consent.md) adds tenant-scoped consent and durable receipt readback. [Checkpoint208](208-identity-approval-recovery.md) verifies direct and portable proof and encrypted recovery. MG-066 continues with dashboard confirmation, bounded identity removal and audit lifecycle.

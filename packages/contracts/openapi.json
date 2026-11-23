@@ -6040,6 +6040,114 @@
         "title": "IdentityConfidenceCounts",
         "type": "object"
       },
+      "IdentityErasurePlan": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "format": "uuid",
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "clear_fields": {
+            "items": {
+              "enum": [
+                "asset_tag",
+                "name",
+                "profile",
+                "description",
+                "archive_reason"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Clear Fields",
+            "type": "array"
+          },
+          "execution_available": {
+            "const": false,
+            "default": false,
+            "title": "Execution Available",
+            "type": "boolean"
+          },
+          "identity_id": {
+            "format": "uuid",
+            "title": "Identity Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "device",
+              "source"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "preserved_fields": {
+            "items": {
+              "enum": [
+                "id",
+                "tenant_id",
+                "version",
+                "created_at",
+                "updated_at",
+                "archived_at",
+                "sensor_id",
+                "capture_segment_id",
+                "created_credential_id",
+                "fixture_id",
+                "simulation_run_id",
+                "source_type",
+                "provenance",
+                "manifest_sha256",
+                "content_sha256",
+                "record_count",
+                "synthetic_start_at",
+                "synthetic_end_at"
+              ],
+              "type": "string"
+            },
+            "maxItems": 15,
+            "minItems": 6,
+            "title": "Preserved Fields",
+            "type": "array"
+          },
+          "review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Sha256",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "tenant_id",
+          "kind",
+          "identity_id",
+          "policy_version",
+          "review_sha256",
+          "plan_sha256",
+          "clear_fields",
+          "preserved_fields",
+          "execution_available"
+        ],
+        "title": "IdentityErasurePlan",
+        "type": "object"
+      },
       "IdentityReviewBinding": {
         "additionalProperties": false,
         "properties": {
@@ -24951,6 +25059,144 @@
           }
         },
         "summary": "Identity Retention Receipt",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-identity-approvals/{operation_id}/erasure": {
+      "get": {
+        "operationId": "identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErasurePlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Retention Erasure Plan",
         "tags": [
           "source retention"
         ],

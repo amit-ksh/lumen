@@ -580,6 +580,8 @@ Run the owned desktop and mobile approval journey with a configured dedicated te
 
 The lab prepares a separately aged archived device and a verified completed synthetic source for each viewport. In the dependency review, choose **Review identity retention approval**, compare the fingerprint and operation ID, confirm the scope, and select **Record identity retention approval**. Compare the resulting receipt and reopen the same review after a reload. For the lost-response test, the real write commits before delivery is interrupted. Confirm that the browser recovers the same operation without another approval. Check that active devices and viewers cannot approve. [Checkpoint209](209-identity-retention-approval-dashboard.md)
 
+Open **Review identity removal preview** under the current receipt. Check the plan fingerprint and named device fields. The source view retains the replay identity. The same owned desktop and mobile lab verifies both previews without an additional write. [Checkpoint210](210-identity-erasure-preview.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

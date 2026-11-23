@@ -541,6 +541,14 @@ export const browserOperations = {
       session: "none",
       status: 200,
     },
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get:
+    {
+      path: "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   retention_policy_api_v1_retention_policy_get: {
     path: "/api/v1/retention-policy",
     method: "GET",
@@ -1275,6 +1283,11 @@ export interface Inputs {
       operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"]["parameters"]["path"]
     >;
   };
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get: {
+    path: NonNullable<
+      operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"]["parameters"]["path"]
+    >;
+  };
   retention_policy_api_v1_retention_policy_get: Record<string, never>;
   update_retention_policy_api_v1_retention_policy_patch: {
     body: NonNullable<
@@ -1536,6 +1549,7 @@ export interface Outputs {
   identity_retention_review_api_v1_retention_identities__kind___identity_id__get: operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"]["responses"][200]["content"]["application/json"];
   approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["responses"][200]["content"]["application/json"];
   identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"]["responses"][200]["content"]["application/json"];
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get: operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"]["responses"][200]["content"]["application/json"];
   retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
   update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
   positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get: operations["positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get"]["responses"][200]["content"]["application/json"];

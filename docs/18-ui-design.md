@@ -1,5 +1,7 @@
 # 18 — UI and Interaction Specification
 
+[Checkpoint210](210-identity-erasure-preview.md) adds the identity removal preview beside the current matching retention receipt. It displays the exact plan fingerprint, named device field scope and the retained identity and replay policy.
+
 [Checkpoint209](209-identity-retention-approval-dashboard.md) specifies administrator identity consent and receipt recovery in Devices and Settings. The dialog shows scope, timing, fingerprint and operation reference. A recovered receipt shows the reviewed scope and the recorded administrator decision.
 
 ## Design direction

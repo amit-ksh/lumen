@@ -18,6 +18,7 @@ import {
   type IdentityReview,
   type IdentityScope,
 } from "./identity-retention-intent";
+import { IdentityErasurePreview } from "./identity-erasure-preview";
 import { Facts, Reference } from "./investigation-common";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
@@ -266,6 +267,12 @@ export function IdentityRetentionApproval({
                 <p className="small">Earlier review for this identity.</p>
               )}
               <ReceiptFacts value={receipt.data} />
+              {discovery?.matching_id === receipt.data.id && (
+                <IdentityErasurePreview
+                  key={receipt.data.id}
+                  receipt={receipt.data}
+                />
+              )}
               {attempt && discovery && !discoveredAttempt && (
                 <button
                   type="button"

@@ -1084,6 +1084,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-identity-approvals/{operation_id}/erasure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Retention Erasure Plan */
+    get: operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-policy": {
     parameters: {
       query?: never;
@@ -4315,6 +4332,66 @@ export interface components {
       medium: string;
       /** Unknown */
       unknown: string;
+    };
+    /** IdentityErasurePlan */
+    IdentityErasurePlan: {
+      /**
+       * Approval Id
+       * Format: uuid
+       */
+      approval_id: string;
+      /** Clear Fields */
+      clear_fields: (
+        "asset_tag" | "name" | "profile" | "description" | "archive_reason"
+      )[];
+      /**
+       * Execution Available
+       * @default false
+       * @constant
+       */
+      execution_available: false;
+      /**
+       * Identity Id
+       * Format: uuid
+       */
+      identity_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "device" | "source";
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /** Policy Version */
+      policy_version: number;
+      /** Preserved Fields */
+      preserved_fields: (
+        | "id"
+        | "tenant_id"
+        | "version"
+        | "created_at"
+        | "updated_at"
+        | "archived_at"
+        | "sensor_id"
+        | "capture_segment_id"
+        | "created_credential_id"
+        | "fixture_id"
+        | "simulation_run_id"
+        | "source_type"
+        | "provenance"
+        | "manifest_sha256"
+        | "content_sha256"
+        | "record_count"
+        | "synthetic_start_at"
+        | "synthetic_end_at"
+      )[];
+      /** Review Sha256 */
+      review_sha256: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /** IdentityReviewBinding */
     IdentityReviewBinding: {
@@ -15908,6 +15985,118 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["IdentityApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityErasurePlan"];
         };
       };
       /** @description Bad Request */

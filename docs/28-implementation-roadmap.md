@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint210](210-identity-erasure-preview.md) verifies exact scope for possible device content removal and preservation of completed source replay identity. Continue typed storage and verified removal and recovery under MG-066.
+
 [Checkpoint209](209-identity-retention-approval-dashboard.md) connects the administrator identity consent and durable receipt workflow. Continue MG-066 with an exact removal preview and typed identity preservation.
 
 [Checkpoint207](207-identity-retention-consent.md) records exact device and source administrator consent and receipt readback under MG-066. [Checkpoint208](208-identity-approval-recovery.md) verifies independent portable proof and two encrypted restores. Continue the browser and bounded identity lifecycle before release.

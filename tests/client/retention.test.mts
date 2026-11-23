@@ -47,6 +47,10 @@ import {
   type IdentityReview,
   type IdentityReceipt,
 } from "../../apps/web/src/components/identity-retention-intent.ts";
+import {
+  checkedIdentityErasurePlan,
+  type IdentityErasurePlan,
+} from "../../apps/web/src/components/identity-erasure-intent.ts";
 import { id } from "./fixtures.mts";
 import {
   type ConfigurationErasurePlan,
@@ -1289,4 +1293,49 @@ test("identity approval posts once only for the current confirmed administrator 
     notSent,
   );
   assert.deepEqual(stale.calls, []);
+});
+
+test("identity erasure preview binds the verified receipt and exact preservation fields", () => {
+  const plan: IdentityErasurePlan = {
+    approval_id: identityReceipt.id,
+    tenant_id: identityReceipt.tenant_id,
+    kind: identityReceipt.kind,
+    identity_id: identityReceipt.identity_id,
+    policy_version: identityReceipt.policy_version,
+    review_sha256: identityReceipt.review_sha256,
+    plan_sha256: "a".repeat(64),
+    clear_fields: [
+      "asset_tag",
+      "name",
+      "profile",
+      "description",
+      "archive_reason",
+    ],
+    preserved_fields: [
+      "id",
+      "tenant_id",
+      "version",
+      "created_at",
+      "updated_at",
+      "archived_at",
+    ],
+    execution_available: false,
+  };
+  assert.equal(checkedIdentityErasurePlan(plan, id, identityReceipt), plan);
+  const mismatches: IdentityErasurePlan[] = [
+    { ...plan, tenant_id: actor },
+    { ...plan, approval_id: actor },
+    { ...plan, identity_id: actor },
+    { ...plan, policy_version: plan.policy_version + 1 },
+    { ...plan, review_sha256: "b".repeat(64) },
+    { ...plan, clear_fields: [] },
+    { ...plan, preserved_fields: [...plan.preserved_fields, "id"] },
+    { ...plan, execution_available: true } as unknown as IdentityErasurePlan,
+  ];
+  for (const mismatch of mismatches) {
+    assert.throws(
+      () => checkedIdentityErasurePlan(mismatch, id, identityReceipt),
+      ApiFailure,
+    );
+  }
 });

@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint210](210-identity-erasure-preview.md) adds R-006 and R-014 evidence for current approved scope, stale-review refusal, and safe display of field names in a metadata-only preview. Physical removal and release qualification remain open.
+
 [Checkpoint209](209-identity-retention-approval-dashboard.md) extends R-006 and R-014 coverage with exact administrator confirmation, cross-identity receipt checks and safe readback following a lost response. Identity data minimization and release risks remain open.
 
 [Checkpoint207](207-identity-retention-consent.md) adds R-006 and R-014 evidence for exact tenant-scoped administrator consent, protection of ambiguous identity evidence, verified source cleanup and receipt integrity. [Checkpoint208](208-identity-approval-recovery.md) adds restore evidence and refuses older incomplete history. Removal, managed recovery and release risks remain open.

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint210](210-identity-erasure-preview.md) maps MG-066, FR-008/009/014/019 and NFR-011 to an exact administrator removal preview and preserved historical and replay references.
+
 [Checkpoint209](209-identity-retention-approval-dashboard.md) maps MG-066, FR-008/009/014/019 and NFR-011 to verified administrator identity consent, original receipt discovery and policy-scoped approval.
 
 [Checkpoint207](207-identity-retention-consent.md) maps MG-066, FR-008/009/014/019 and NFR-011 to exact consent, verified cleanup prerequisites, original audit provenance and safe retry. [Checkpoint208](208-identity-approval-recovery.md) adds MG-067/NFR-009 coverage for exact direct and portable format 14 verification and two encrypted restores.
