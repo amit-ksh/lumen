@@ -33,7 +33,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | TODO |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | TODO |
 | F3 | Synthetic PCAP source via header-only Zeek | TODO |
-| F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (see Log) |
+| F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
 | F5 | MG-089 multi-tenant onboarding/admin | TODO |
 | F6 | MG-086 local MFA (TOTP) + OIDC lab | TODO |
 | F7 | MG-087 sensor mTLS with local CA lab | TODO |
@@ -56,6 +56,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 ## Log
 
 - 2026-11-23 F8 MG-102 secrets provider: env/file/lab-kv refs, sensor-pepper and session key rings with grace, `mg.py secrets-rotate`, ADR-0054, c004, optional pinned OpenBao lab compose. Pre-existing unrelated failures: 2 openapi tests + 1 worker_cli test (see c004).
+- 2026-11-23 F4 external AI adapter: AssistProvider protocol, Gemini refactor, OpenAI Responses adapter (strict schema), mock (transport + loopback), ai_provider/model/key_ref/review_id settings failing closed without an MG-075 review record, ADR-0050, c005. No routes changed. Gated: user key, review record, live egress.
 
 ## Conventions
 
@@ -92,4 +93,3 @@ python scripts/mg.py test           # non-DB
 ```
 
 `mg.py test-db` picks its database from `TEST_DATABASE_URL` (process env first, then `.env.test`), see `tests/conftest.py`; this worktree's file points to 55441.
-- 2026-11-23 F4 external AI adapter: AssistProvider protocol, Gemini refactor, OpenAI Responses adapter (strict schema), mock (transport + loopback), ai_provider/model/key_ref/review_id settings failing closed without an MG-075 review record, ADR-0050, c005. No routes changed. Gated: user key, review record, live egress.
