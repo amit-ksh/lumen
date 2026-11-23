@@ -247,3 +247,12 @@ Fix these in pass 3b before or together with pass 4:
 4. **Shell.** The sidebar must run the full viewport height (sticky), with the dark promo card pinned at the bottom as in the reference. The top bar sits inside its own rounded light container, and the sidebar and main area share the outer white frame.
 5. **Timestamps.** Show displayed times to the second (`2026-11-23 20:57:23 UTC`). Keep the exact value in `<time datetime>` and the title or tooltip. Microseconds are noise in cards.
 6. Keep everything that already works: hero card, arrow chips, monogram, footer, honest copy, axe-clean, reduced motion.
+
+## Opus review of passes 3b–5 (24 Nov 2026)
+
+The Overview is accepted structurally. Remaining polish, to do in pass 6:
+
+1. **Landing hero.** The left column has ~250px of dead space above the eyebrow, and the visual preview sits below the fold. Top-align the hero copy. Add a floating collage of 2–3 small preview cards (green gradient alert stat, mini gauge, heartbeat timer) beside or under the CTA, inside the first viewport, with a gentle staggered float-in and parallax-free idle motion that stops after the entrance. Keep the "Illustrative synthetic preview" label visible next to it.
+2. **Landing preview block.** The "Retained alerts" tile uses a flat dark fill; use the same green gradient as the app's hero card. The heartbeat tile is mostly empty: show the elapsed-timer layout from the app card. Enlarge the identity bars to fill their tile.
+3. **Overview chart.** Three very wide pills look heavy. Cap the pill width (about 64–72px) and centre the group with even gaps, the way the reference's pills look.
+4. Remove the now-unused `.sign-in-layout`, `.welcome-*` and `.network-figure` CSS.
