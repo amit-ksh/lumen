@@ -20,6 +20,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mediguard_api.audit.service import (
+    CONFIGURATION_APPROVAL_ACTION,
+    CONFIGURATION_APPROVAL_RESOURCE,
     POSITIVE_ERASURE_ACTION,
     POSITIVE_ERASURE_RESOURCE,
     POSITIVE_EXPIRY_ACTION,
@@ -82,6 +84,12 @@ class RetentionPolicyRevision(Base):
             "positive_evidence_days IS NULL OR positive_evidence_days BETWEEN 1 AND 3650",
             name="positive_evidence_duration",
         ),
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "configuration_revision_days",
+            name="uq_retention_policy_configuration_days",
+        ),
         CheckConstraint(
             "configuration_revision_days IS NULL OR configuration_revision_days BETWEEN 1 AND 3650",
             name="configuration_revision_duration",
@@ -117,6 +125,123 @@ class RetentionPolicyRevision(Base):
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+
+class ConfigurationRetentionApproval(Base):
+    __tablename__ = "retention_configuration_approvals"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "baseline_revision_id", "parent_id"],
+            [
+                "baseline_revisions.tenant_id",
+                "baseline_revisions.id",
+                "baseline_revisions.baseline_id",
+            ],
+            name="fk_config_approval_baseline_revision",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "mapping_revision_id", "parent_id"],
+            ["mapping_revisions.tenant_id", "mapping_revisions.id", "mapping_revisions.mapping_id"],
+            name="fk_config_approval_mapping_revision",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "retention_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                "retention_policy_revisions.configuration_revision_days",
+            ],
+            name="fk_config_approval_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approved_by"],
+            ["users.tenant_id", "users.id"],
+            name="fk_config_approval_actor",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "audit_id", "approved_by", "audit_resource_type", "id", "audit_action"],
+            [
+                "audit_events.tenant_id",
+                "audit_events.id",
+                "audit_events.user_actor_id",
+                "audit_events.resource_type",
+                "audit_events.resource_id",
+                "audit_events.action",
+            ],
+            name="fk_config_approval_audit",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "(kind = 'baseline' AND baseline_revision_id IS NOT NULL "
+            "AND mapping_revision_id IS NULL) OR "
+            "(kind = 'mapping' AND mapping_revision_id IS NOT NULL "
+            "AND baseline_revision_id IS NULL)",
+            name="revision_kind",
+        ),
+        CheckConstraint(
+            f"audit_action = '{CONFIGURATION_APPROVAL_ACTION}' "
+            f"AND audit_resource_type = '{CONFIGURATION_APPROVAL_RESOURCE}'",
+            name="audit_binding",
+        ),
+        CheckConstraint(
+            "review_sha256 ~ '^[0-9a-f]{64}$' AND published_version >= 2", name="review"
+        ),
+        CheckConstraint(
+            "retention_days BETWEEN 1 AND 3650 "
+            "AND review_after = age_basis_at + retention_days * INTERVAL '24 hours' "
+            "AND approved_at >= review_after "
+            "AND isfinite(age_basis_at) AND isfinite(review_after) AND isfinite(approved_at)",
+            name="review_clock",
+        ),
+        Index(
+            "uq_config_approval_baseline_review",
+            "tenant_id",
+            "baseline_revision_id",
+            "review_sha256",
+            unique=True,
+            postgresql_where=text("baseline_revision_id IS NOT NULL"),
+        ),
+        Index(
+            "uq_config_approval_mapping_review",
+            "tenant_id",
+            "mapping_revision_id",
+            "review_sha256",
+            unique=True,
+            postgresql_where=text("mapping_revision_id IS NOT NULL"),
+        ),
+    )
+
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8))
+    parent_id: Mapped[UUID]
+    baseline_revision_id: Mapped[UUID | None]
+    mapping_revision_id: Mapped[UUID | None]
+    published_version: Mapped[int] = mapped_column(Integer)
+    policy_version: Mapped[int] = mapped_column(Integer)
+    retention_days: Mapped[int] = mapped_column(Integer)
+    approved_by: Mapped[UUID]
+    audit_id: Mapped[UUID]
+    audit_action: Mapped[str] = mapped_column(
+        String(64), server_default=CONFIGURATION_APPROVAL_ACTION
+    )
+    audit_resource_type: Mapped[str] = mapped_column(
+        String(48), server_default=CONFIGURATION_APPROVAL_RESOURCE
+    )
+    review_sha256: Mapped[str] = mapped_column(String(64))
+    age_basis_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    review_after: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+
+    @property
+    def revision_id(self) -> UUID:
+        identifier = self.baseline_revision_id or self.mapping_revision_id
+        assert identifier is not None
+        return identifier
 
 
 class PositiveEvidenceExpiry(Base):

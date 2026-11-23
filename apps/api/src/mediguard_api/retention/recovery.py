@@ -15,6 +15,8 @@ from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import (
+    CONFIGURATION_APPROVAL_ACTION,
+    CONFIGURATION_APPROVAL_RESOURCE,
     POSITIVE_EXPIRY_ACTION,
     POSITIVE_EXPIRY_RESOURCE,
     ZERO_HASH,
@@ -30,6 +32,7 @@ from mediguard_api.retention import positive_erasure, positive_erasure_recovery
 from mediguard_api.retention.heartbeats import finalized_history
 from mediguard_api.retention.investigation_recovery import retirement_evidence
 from mediguard_api.retention.models import (
+    ConfigurationRetentionApproval,
     CredentialRetentionRun,
     HeartbeatRetentionRun,
     PositiveEvidenceExpiry,
@@ -131,6 +134,21 @@ def _require_supported_expiry(session: Session, tenant: UUID) -> None:
     )
     if session.scalar(select(or_(approval.exists(), audit.exists()))):
         raise RecoveryBlocked(POSITIVE_EXPIRY_LEGACY)
+
+
+def _require_configuration_recovery(session: Session, tenant: UUID) -> None:
+    approval = select(ConfigurationRetentionApproval.id).where(
+        ConfigurationRetentionApproval.tenant_id == tenant
+    )
+    audit = select(AuditEvent.id).where(
+        AuditEvent.tenant_id == tenant,
+        or_(
+            AuditEvent.action == CONFIGURATION_APPROVAL_ACTION,
+            AuditEvent.resource_type == CONFIGURATION_APPROVAL_RESOURCE,
+        ),
+    )
+    if session.scalar(select(or_(approval.exists(), audit.exists()))):
+        raise RecoveryBlocked("configuration_approval_record_required")
 
 
 def _head(session: Session, tenant: UUID) -> AuditHead:
@@ -769,6 +787,8 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     for tenant in tenants:
+        _require_configuration_recovery(reference, tenant)
+        _require_configuration_recovery(candidate, tenant)
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
@@ -895,6 +915,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
     total_entries = 0
     records: list[TenantRecord] = []
     for tenant in tenants:
+        _require_configuration_recovery(reference, tenant)
         head = _head(reference, tenant)
         positive_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
         positive_expiry = expiry_evidence(
@@ -977,6 +998,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     for entry in record.tenants:
+        _require_configuration_recovery(candidate, entry.tenant_id)
         head = _head(candidate, entry.tenant_id)
         end = head.last_sequence * AUDIT_HASH_LENGTH
         if end > len(entry.audit_hashes):

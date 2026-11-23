@@ -15,6 +15,7 @@ from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.errors import ApiError
 from mediguard_api.retention import (
     configuration,
+    configuration_approval,
     credentials,
     heartbeats,
     positive_erasure,
@@ -78,6 +79,28 @@ def configuration_retention_review(
     no_query(request)
     investigation_read_budget(request, context)
     return configuration.review(context, kind, revision_id)
+
+
+@router.post("/retention-configuration-revisions/{kind}/{revision_id}/approval")
+def approve_configuration_retention(
+    kind: configuration.ConfigurationKind,
+    revision_id: UUID,
+    payload: configuration_approval.ConfigurationApprovalRequest,
+    context: Administrator,
+    request: Request,
+) -> configuration_approval.ConfigurationApprovalReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return configuration_approval.approve(context, kind, revision_id, payload, request_id(request))
+
+
+@router.get("/retention-configuration-approvals/{operation_id}")
+def configuration_retention_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> configuration_approval.ConfigurationApprovalReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return configuration_approval.receipt(context, operation_id)
 
 
 @router.get("/retention-candidates")

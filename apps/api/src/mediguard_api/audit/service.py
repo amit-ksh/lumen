@@ -25,6 +25,9 @@ POSITIVE_ERASURE_ACTION: Final = "retention.positive_evidence_erasure_authorized
 POSITIVE_ERASURE_RESOURCE: Final = "positive_evidence_erasure"
 POSITIVE_CHUNK_ACTION: Final = "retention.positive_erasure_chunk"
 POSITIVE_CHUNK_RESOURCE: Final = "positive_erasure_chunk"
+CONFIGURATION_APPROVAL_ACTION: Final = "retention.configuration_revision_approved"
+CONFIGURATION_APPROVAL_RESOURCE: Final = "configuration_retention_approval"
+ConfigurationApprovalHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 PositiveEvidenceErasureHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 AuditAction = Literal[
@@ -85,6 +88,7 @@ AuditAction = Literal[
     "retention.positive_evidence_approved",
     "retention.positive_evidence_erasure_authorized",
     "retention.positive_erasure_chunk",
+    "retention.configuration_revision_approved",
 ]
 ResourceType = Literal[
     "tenant",
@@ -115,6 +119,7 @@ ResourceType = Literal[
     "positive_evidence_expiry",
     "positive_evidence_erasure",
     "positive_erasure_chunk",
+    "configuration_retention_approval",
     "retention_policy",
     "retention_run",
     "session_retention_run",
@@ -157,6 +162,7 @@ class AuditMetadata(AuditMetadataBase):
     investigation_retirement_sha256: InvestigationRetirementHash | None = None
     positive_evidence_approval_sha256: PositiveEvidenceApprovalHash | None = None
     positive_evidence_erasure_sha256: PositiveEvidenceErasureHash | None = None
+    configuration_approval_sha256: ConfigurationApprovalHash | None = None
 
 
 class AuditActor(BaseModel):
@@ -246,7 +252,13 @@ def append_audit(
         or positive_chunk != (resource_type == POSITIVE_CHUNK_RESOURCE)
     ):
         raise ValueError("Positive evidence erasure action, resource and metadata must agree")
-    if (erasure or positive_approval or positive_erasure or positive_chunk) and (
+    configuration = action == CONFIGURATION_APPROVAL_ACTION
+    has_configuration = metadata is not None and metadata.configuration_approval_sha256 is not None
+    if configuration != has_configuration or configuration != (
+        resource_type == CONFIGURATION_APPROVAL_RESOURCE
+    ):
+        raise ValueError("Configuration approval action, resource and metadata must agree")
+    if (erasure or positive_approval or positive_erasure or positive_chunk or configuration) and (
         actor.actor_type != ("system" if positive_chunk else "user")
         or metadata is None
         or metadata.outcome != "success"

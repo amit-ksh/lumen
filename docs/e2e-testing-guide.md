@@ -512,6 +512,8 @@ On the isolated schema 0038 lab, an administrator can open **Settings > Configur
 
 The exact binding test changes a baseline entry without changing its count and confirms that the fingerprint changes. It also checks the deadline, unchanged catalogue ordering, a missing baseline entry, and refusal to issue a fingerprint when an approved fixture overlaps the original window. The administrator browser test rejects a well-formed fingerprint attached to a disabled revision review before it accepts the live response. [Checkpoint194](194-configuration-retention-review-binding.md)
 
+On isolated schema 0039, the required PostgreSQL suite in tests/integration/test_configuration_retention_approval.py exercises exact administrator consent and receipt readback, a concurrent conflicting approval, a database commit failure and refused recovery of unqualified approval history. Keep the operation reference for a repeat read. The elapsed review and recorded receipt authorize no worker action. Dashboard confirmation follows verified recovery. [Checkpoint195](195-configuration-retention-approval.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

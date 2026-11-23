@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint195](195-configuration-retention-approval.md) adds R-006/014/016 evidence for exact and retry-safe consent, transactional audit, protected downgrade and refusal of uncovered restore history. Recovery proof and bounded removal remain required.
+
 [Checkpoint194](194-configuration-retention-review-binding.md) adds R-006/014/016 evidence that scope, policy, history, retained dependencies and fixture changes invalidate a configuration review. Durable approval and verified cleanup remain open.
 
 [Checkpoint193](193-configuration-retention-timing.md) adds R-006/014/016 evidence for a separately approved period, protected rollback and exact timing without changing replay eligibility. Verified cleanup and managed recovery remain open.

@@ -18,6 +18,10 @@ from scripts.app_e2e import browser_environment
 from tests.conftest import ROOT
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.sensor_support import SensorEnvironment
+from tests.integration.test_configuration_retention_approval import (
+    intent,
+    publish_shadowed_revision,
+)
 from tests.integration.test_failure_windows import accept, records
 from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
@@ -273,6 +277,9 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         assert retention["revision_id"] == recorded["id"] and retention["kind"] == kind
         assert retention["timing"]["status"] == "policy_disabled"
         assert retention["timing"]["review_sha256"] is None
+    approval_revision = publish_shadowed_revision(
+        env.auth, UUID(device["id"]), UUID(segment["id"]), "mapping"
+    )
     issued = call(
         "POST",
         "/api/v1/sensors",
@@ -631,7 +638,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "heartbeat_diagnostics_days": 1,
             "closed_investigation_days": 1,
             "positive_evidence_days": 7,
-            "configuration_revision_days": 45,
+            "configuration_revision_days": 14,
             "rationale": "Reviewed synthetic wire retention",
         },
     )
@@ -647,7 +654,39 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
     assert dependencies["alert_count"] == 0 and dependencies["unfinalized_source_count"] == 0
     assert dependencies["timing"]["status"] == "no_positive_evidence"
-    assert policy["positive_evidence_days"] == 7 and policy["configuration_revision_days"] == 45
+    assert policy["positive_evidence_days"] == 7 and policy["configuration_revision_days"] == 14
+    approval_path = {"kind": "mapping", "revision_id": str(approval_revision)}
+    approval_review = call(
+        "GET", "/api/v1/retention-configuration-revisions/{kind}/{revision_id}", path=approval_path
+    )
+    assert approval_review["timing"]["status"] == "age_reached"
+    configuration_approval = call(
+        "POST",
+        "/api/v1/retention-configuration-revisions/{kind}/{revision_id}/approval",
+        path=approval_path,
+        body=intent(approval_review["timing"]),
+    )
+    assert (
+        call(
+            "GET",
+            "/api/v1/retention-configuration-approvals/{operation_id}",
+            path={"operation_id": configuration_approval["id"]},
+        )
+        == configuration_approval
+    )
+    approval_audit = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={
+            "action": "retention.configuration_revision_approved",
+            "resource_type": "configuration_retention_approval",
+            "resource_id": configuration_approval["id"],
+        },
+    )
+    assert len(approval_audit["items"]) == 1
+    assert len(approval_audit["items"][0]["metadata"]["configuration_approval_sha256"]) == 64
+    record = approval_audit["items"][0]
+    assert call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": record["id"]}) == record
     run = call(
         "POST",
         "/api/v1/retention-runs",

@@ -102,11 +102,13 @@ def _publication(
     raise ApiError(503, "configuration_review_unavailable", "Configuration history is unavailable")
 
 
-def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> ConfigurationReview:
+def review(
+    context: AuthContext, kind: ConfigurationKind, revision_id: UUID, *, now: datetime | None = None
+) -> ConfigurationReview:
     require_admin(context)
     tenant = context.identity.scope.tenant_id
     session = context.session
-    now = server_time(context.runtime.clock())
+    now = server_time(context.runtime.clock() if now is None else now)
     session.execute(text("SET LOCAL transaction_timeout = '10s'"))
     parent: type[Baseline] | type[DeviceMapping]
     revision: type[BaselineRevision] | type[MappingRevision]

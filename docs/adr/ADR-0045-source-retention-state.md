@@ -456,6 +456,14 @@ catalogue. Time passing across the deadline preserves the fingerprint. A later
 approval must recompute it, verify elapsed time and independently record consent.
 [Checkpoint194](../194-configuration-retention-review-binding.md)
 
+Schema 0039 records exact configuration consent in the same transaction as
+its typed audit. The tenant writer lock covers scope re-evaluation, one server
+clock, prior operation lookup and publication. A revision and fingerprint permit
+one approval. A new fingerprint may be approved without replacing old history.
+A receipt binds original policy, actor, revision and audit. Existing recovery
+formats refuse approval history until a coverage format can prove it.
+[Checkpoint195](../195-configuration-retention-approval.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

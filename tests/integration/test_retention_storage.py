@@ -212,6 +212,7 @@ def snapshot(connection, *, historical=False):
         "positive_evidence_expiry_cases",
         "positive_evidence_erasure_runs",
         "positive_erasure_chunks",
+        "retention_configuration_approvals",
     }
     later_columns = {
         "sensor_credentials": {"proof_erasure_run_id"},

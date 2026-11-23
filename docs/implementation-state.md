@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint194 - Exact configuration retention review binding
+## Current checkpoint195 - Durable configuration retention approval
+
+[Checkpoint195](195-configuration-retention-approval.md) records audited and retriable consent for the exact baseline or mapping revision under MG-066 on isolated schema 0039. Continue with direct and portable recovery, dashboard confirmation and bounded cleanup. Protected promotion remains separate.
+
+## Prior checkpoint194 - Exact configuration retention review binding
 
 [Checkpoint194](194-configuration-retention-review-binding.md) adds the versioned configuration review fingerprint under MG-066. Exact authority requires the next durable approval. Keep historical selection and verified recovery before any cleanup. Protected promotion remains separate.
 

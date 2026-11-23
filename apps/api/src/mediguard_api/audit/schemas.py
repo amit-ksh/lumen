@@ -6,6 +6,8 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mediguard_api.audit.service import (
+    CONFIGURATION_APPROVAL_ACTION,
+    CONFIGURATION_APPROVAL_RESOURCE,
     INVESTIGATION_ERASURE_ACTION,
     INVESTIGATION_ERASURE_RESOURCE,
     POSITIVE_CHUNK_ACTION,
@@ -16,6 +18,7 @@ from mediguard_api.audit.service import (
     POSITIVE_EXPIRY_RESOURCE,
     AuditAction,
     AuditMetadataBase,
+    ConfigurationApprovalHash,
     ExportAudit,
     InvestigationRetirementHash,
     PositiveEvidenceApprovalHash,
@@ -88,6 +91,10 @@ class PositiveEvidenceErasureAuditMetadataView(AuditMetadataView):
     positive_evidence_erasure_sha256: PositiveEvidenceErasureHash
 
 
+class ConfigurationApprovalAuditMetadataView(AuditMetadataView):
+    configuration_approval_sha256: ConfigurationApprovalHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -106,6 +113,7 @@ class AuditEventView(AuditView):
         | InvestigationErasureAuditMetadataView
         | PositiveEvidenceApprovalAuditMetadataView
         | PositiveEvidenceErasureAuditMetadataView
+        | ConfigurationApprovalAuditMetadataView
     )
     previous_hash: Hash
     entry_hash: Hash
@@ -135,7 +143,15 @@ class AuditEventView(AuditView):
             or positive_chunk != (self.resource_type == POSITIVE_CHUNK_RESOURCE)
         ):
             raise ValueError("Invalid positive evidence erasure binding")
-        if (erasure or positive_approval or positive_erasure or positive_chunk) and (
+        configuration = self.action == CONFIGURATION_APPROVAL_ACTION
+        configuration_typed = isinstance(self.metadata, ConfigurationApprovalAuditMetadataView)
+        if configuration != configuration_typed or configuration != (
+            self.resource_type == CONFIGURATION_APPROVAL_RESOURCE
+        ):
+            raise ValueError("Invalid configuration approval binding")
+        if (
+            erasure or positive_approval or positive_erasure or positive_chunk or configuration
+        ) and (
             self.actor_type != ("system" if positive_chunk else "user")
             or self.metadata.outcome != "success"
             or self.metadata.reason_code != "retention_approved"

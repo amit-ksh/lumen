@@ -845,6 +845,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-configuration-approvals/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Configuration Retention Receipt */
+    get: operations["configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-configuration-revisions/{kind}/{revision_id}": {
     parameters: {
       query?: never;
@@ -856,6 +873,23 @@ export interface paths {
     get: operations["configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/retention-configuration-revisions/{kind}/{revision_id}/approval": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Configuration Retention */
+    post: operations["approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1832,7 +1866,8 @@ export interface components {
         | "retention.investigation_content_erased"
         | "retention.positive_evidence_approved"
         | "retention.positive_evidence_erasure_authorized"
-        | "retention.positive_erasure_chunk";
+        | "retention.positive_erasure_chunk"
+        | "retention.configuration_revision_approved";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -1858,7 +1893,8 @@ export interface components {
         | components["schemas"]["ExportAuditMetadataView"]
         | components["schemas"]["InvestigationErasureAuditMetadataView"]
         | components["schemas"]["PositiveEvidenceApprovalAuditMetadataView"]
-        | components["schemas"]["PositiveEvidenceErasureAuditMetadataView"];
+        | components["schemas"]["PositiveEvidenceErasureAuditMetadataView"]
+        | components["schemas"]["ConfigurationApprovalAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -1909,6 +1945,7 @@ export interface components {
         | "positive_evidence_expiry"
         | "positive_evidence_erasure"
         | "positive_erasure_chunk"
+        | "configuration_retention_approval"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -2302,6 +2339,111 @@ export interface components {
        * Format: date-time
        */
       watermark_at: string;
+    };
+    /** ConfigurationApprovalAuditMetadataView */
+    ConfigurationApprovalAuditMetadataView: {
+      /** Configuration Approval Sha256 */
+      configuration_approval_sha256: string;
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved";
+    };
+    /** ConfigurationApprovalReceipt */
+    ConfigurationApprovalReceipt: {
+      /**
+       * Age Basis At
+       * Format: date-time
+       */
+      age_basis_at: string;
+      /**
+       * Approved At
+       * Format: date-time
+       */
+      approved_at: string;
+      /**
+       * Approved By
+       * Format: uuid
+       */
+      approved_by: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "baseline" | "mapping";
+      /**
+       * Parent Id
+       * Format: uuid
+       */
+      parent_id: string;
+      /** Policy Version */
+      policy_version: number;
+      /** Published Version */
+      published_version: number;
+      /** Retention Days */
+      retention_days: number;
+      /**
+       * Review After
+       * Format: date-time
+       */
+      review_after: string;
+      /** Review Sha256 */
+      review_sha256: string;
+      /**
+       * Revision Id
+       * Format: uuid
+       */
+      revision_id: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** ConfigurationApprovalRequest */
+    ConfigurationApprovalRequest: {
+      /**
+       * Confirm Approval
+       * @constant
+       */
+      confirm_approval: true;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Policy Version */
+      policy_version: number;
+      /** Review Sha256 */
+      review_sha256: string;
     };
     /** ConfigurationReview */
     ConfigurationReview: {
@@ -7067,6 +7209,7 @@ export interface operations {
               | "retention.positive_evidence_approved"
               | "retention.positive_evidence_erasure_authorized"
               | "retention.positive_erasure_chunk"
+              | "retention.configuration_revision_approved"
             )
           | null;
         resource_type?:
@@ -7099,6 +7242,7 @@ export interface operations {
               | "positive_evidence_expiry"
               | "positive_evidence_erasure"
               | "positive_erasure_chunk"
+              | "configuration_retention_approval"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"
@@ -13542,6 +13686,118 @@ export interface operations {
       };
     };
   };
+  configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConfigurationApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get: {
     parameters: {
       query?: never;
@@ -13561,6 +13817,123 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ConfigurationReview"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: "baseline" | "mapping";
+        revision_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["ConfigurationApprovalRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ConfigurationApprovalReceipt"];
         };
       };
       /** @description Bad Request */
