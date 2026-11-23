@@ -3,7 +3,7 @@ import hmac
 import json
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Literal
+from typing import Literal, cast
 from uuid import UUID, uuid4
 
 from pydantic import SecretStr
@@ -28,6 +28,7 @@ from mediguard_api.sensors.schemas import (
     SensorPatch,
     SensorView,
 )
+from mediguard_api.sources.models import SourceSession
 from mediguard_api.tenancy.repository import TenantScope
 
 
@@ -65,9 +66,25 @@ def contact_health(sensor: Sensor, now: datetime) -> ContactHealth:
 
 def registry_query(
     scope: TenantScope,
-) -> Select[Sensor, str, SensorCredential, SensorHeartbeat]:
+) -> Select[Sensor, str, SensorCredential, SensorHeartbeat, str]:
+    latest_provenance = (
+        select(SourceSession.provenance)
+        .where(
+            SourceSession.tenant_id == scope.tenant_id,
+            SourceSession.sensor_id == Sensor.id,
+        )
+        .order_by(SourceSession.created_at.desc(), SourceSession.id.desc())
+        .limit(1)
+        .scalar_subquery()
+    )
     return (
-        select(Sensor, CaptureSegment.capture_scope, SensorCredential, SensorHeartbeat)
+        select(
+            Sensor,
+            CaptureSegment.capture_scope,
+            SensorCredential,
+            SensorHeartbeat,
+            latest_provenance,
+        )
         .join(
             CaptureSegment,
             (CaptureSegment.id == Sensor.capture_segment_id)
@@ -94,6 +111,7 @@ def project_sensor(
     capture_scope: str,
     credential: SensorCredential | None,
     heartbeat: SensorHeartbeat | None,
+    source_provenance: str | None,
     proofs: SensorProofs | None,
     now: datetime,
 ) -> SensorView:
@@ -140,6 +158,10 @@ def project_sensor(
         credential_status=status,
         health=health,
         reported_diagnostics=diagnostics,
+        source_provenance=cast(
+            Literal["hand_authored_synthetic", "reviewed_synthetic_pcap"] | None,
+            source_provenance,
+        ),
     )
 
 

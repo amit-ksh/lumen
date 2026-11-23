@@ -473,6 +473,85 @@
         "title": "ApprovedFixture",
         "type": "object"
       },
+      "ApprovedPcap": {
+        "additionalProperties": false,
+        "description": "Server-derived facts; ``fixture_id`` holds the catalog id in ``source_sessions``.",
+        "properties": {
+          "catalog_id": {
+            "pattern": "^pcap-v1-[a-z0-9-]{1,48}$",
+            "title": "Catalog Id",
+            "type": "string"
+          },
+          "content_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Content Sha256",
+            "type": "string"
+          },
+          "fixture_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:-]+$",
+            "title": "Fixture Id",
+            "type": "string"
+          },
+          "manifest_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Manifest Sha256",
+            "type": "string"
+          },
+          "pcap_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Pcap Sha256",
+            "type": "string"
+          },
+          "provenance": {
+            "const": "reviewed_synthetic_pcap",
+            "default": "reviewed_synthetic_pcap",
+            "title": "Provenance",
+            "type": "string"
+          },
+          "record_count": {
+            "maximum": 1000.0,
+            "minimum": 1.0,
+            "title": "Record Count",
+            "type": "integer"
+          },
+          "source_type": {
+            "const": "zeek",
+            "default": "zeek",
+            "title": "Source Type",
+            "type": "string"
+          },
+          "synthetic_end_at": {
+            "format": "date-time",
+            "title": "Synthetic End At",
+            "type": "string"
+          },
+          "synthetic_start_at": {
+            "format": "date-time",
+            "title": "Synthetic Start At",
+            "type": "string"
+          },
+          "zeek_runtime_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Zeek Runtime Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalog_id",
+          "fixture_id",
+          "manifest_sha256",
+          "content_sha256",
+          "pcap_sha256",
+          "zeek_runtime_digest",
+          "record_count",
+          "synthetic_start_at",
+          "synthetic_end_at"
+        ],
+        "title": "ApprovedPcap",
+        "type": "object"
+      },
       "Assign": {
         "additionalProperties": false,
         "properties": {
@@ -1660,7 +1739,10 @@
             "type": "integer"
           },
           "clock_basis": {
-            "const": "registered_fixture",
+            "enum": [
+              "registered_fixture",
+              "zeek_ts"
+            ],
             "title": "Clock Basis",
             "type": "string"
           },
@@ -8153,6 +8235,46 @@
         "title": "OperationResult",
         "type": "object"
       },
+      "PcapSourceRegister": {
+        "additionalProperties": false,
+        "description": "Reviewed synthetic PCAP; digests come from the server catalog, never this body.",
+        "properties": {
+          "catalog_id": {
+            "pattern": "^pcap-v1-[a-z0-9-]{1,48}$",
+            "title": "Catalog Id",
+            "type": "string"
+          },
+          "input_kind": {
+            "const": "reviewed_pcap",
+            "title": "Input Kind",
+            "type": "string"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "simulation_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulation Run Id"
+          }
+        },
+        "required": [
+          "input_kind",
+          "catalog_id"
+        ],
+        "title": "PcapSourceRegister",
+        "type": "object"
+      },
       "PeerPolicy": {
         "additionalProperties": false,
         "properties": {
@@ -11138,6 +11260,21 @@
             "title": "Slug",
             "type": "string"
           },
+          "source_provenance": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hand_authored_synthetic",
+                  "reviewed_synthetic_pcap"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Provenance"
+          },
           "tenant_id": {
             "format": "uuid",
             "title": "Tenant Id",
@@ -11478,6 +11615,15 @@
             "maxItems": 32,
             "title": "Inputs",
             "type": "array"
+          },
+          "pcap_inputs": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/ApprovedPcap"
+            },
+            "maxItems": 32,
+            "title": "Pcap Inputs",
+            "type": "array"
           }
         },
         "required": [
@@ -11665,9 +11811,23 @@
             "title": "Manifest Sha256",
             "type": "string"
           },
+          "pcap_sha256": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pcap Sha256"
+          },
           "provenance": {
-            "const": "hand_authored_synthetic",
-            "default": "hand_authored_synthetic",
+            "enum": [
+              "hand_authored_synthetic",
+              "reviewed_synthetic_pcap"
+            ],
             "title": "Provenance",
             "type": "string"
           },
@@ -11695,8 +11855,10 @@
             "title": "Simulation Run Id"
           },
           "source_type": {
-            "const": "fixture",
-            "default": "fixture",
+            "enum": [
+              "fixture",
+              "zeek"
+            ],
             "title": "Source Type",
             "type": "string"
           },
@@ -11714,10 +11876,24 @@
             "format": "uuid",
             "title": "Tenant Id",
             "type": "string"
+          },
+          "zeek_runtime_digest": {
+            "anyOf": [
+              {
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zeek Runtime Digest"
           }
         },
         "required": [
           "fixture_id",
+          "source_type",
+          "provenance",
           "manifest_sha256",
           "content_sha256",
           "record_count",
@@ -27578,7 +27754,15 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/SourceRegister"
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/SourceRegister"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PcapSourceRegister"
+                  }
+                ],
+                "title": "Payload"
               }
             }
           },

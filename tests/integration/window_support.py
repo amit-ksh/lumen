@@ -4,6 +4,7 @@ from alembic import command
 from mediguard_api.baselines.models import BaselineRevision
 from mediguard_api.detection import worker
 from mediguard_api.inventory.models import MappingRevision
+from mediguard_api.sources.models import SourceSession
 from sqlalchemy import false, inspect, true
 from sqlalchemy.orm import registry
 
@@ -29,6 +30,14 @@ def legacy_input(env, monkeypatch):
     class OriginalMappingRevision:
         pass
 
+    class OriginalSourceSession:
+        pcap_sha256 = None
+        zeek_runtime_digest = None
+
+        def __init__(self, **values):
+            for name, value in values.items():
+                setattr(self, name, value)
+
     original = registry()
     original.map_imperatively(
         OriginalRevision,
@@ -40,7 +49,14 @@ def legacy_input(env, monkeypatch):
         MappingRevision.__table__,
         exclude_properties=["erasure_id"],
     )
+    original.map_imperatively(
+        OriginalSourceSession,
+        SourceSession.__table__,
+        exclude_properties=["pcap_sha256", "zeek_runtime_digest"],
+    )
     with monkeypatch.context() as patch:
+        for module in ("sources.service", "sources.completion", "ingestion.service"):
+            patch.setattr(f"mediguard_api.{module}.SourceSession", OriginalSourceSession)
         patch.setattr("mediguard_api.baselines.service.BaselineRevision", OriginalRevision)
         patch.setattr("mediguard_api.inventory.service.MappingRevision", OriginalMappingRevision)
         patch.setattr("mediguard_api.inventory.resolver.MappingRevision", OriginalMappingRevision)

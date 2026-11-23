@@ -3,10 +3,11 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
 
 from mediguard_contracts.fixture_catalog import ApprovedFixture
 from mediguard_contracts.network import MAX_BATCH_RECORDS, MAX_LINE_BYTES, Fingerprint, RecordKey
+from mediguard_contracts.pcap_catalog import CATALOG_ID, ApprovedPcap
 
 
 class RequestContract(BaseModel):
@@ -78,8 +79,34 @@ class SourceRegister(RequestContract):
         return value
 
 
-class SourceView(ApprovedFixture):
+class PcapSourceRegister(RequestContract):
+    """Reviewed synthetic PCAP; digests come from the server catalog, never this body."""
+
+    schema_version: Literal[1] = 1
+    input_kind: Literal["reviewed_pcap"]
+    catalog_id: str = Field(pattern=CATALOG_ID)
+    simulation_run_id: UUID | None = None
+
+    @field_validator("schema_version", mode="before")
+    @classmethod
+    def exact_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Schema version must be an integer")
+        return value
+
+
+class SourceView(BaseModel):
     model_config = ConfigDict(from_attributes=True, frozen=True, extra="forbid")
+    fixture_id: RecordKey
+    source_type: Literal["fixture", "zeek"]
+    provenance: Literal["hand_authored_synthetic", "reviewed_synthetic_pcap"]
+    manifest_sha256: Fingerprint
+    content_sha256: Fingerprint
+    pcap_sha256: Fingerprint | None = None
+    zeek_runtime_digest: Fingerprint | None = None
+    record_count: int = Field(ge=1, le=10000)
+    synthetic_start_at: AwareDatetime
+    synthetic_end_at: AwareDatetime
     id: UUID
     tenant_id: UUID
     sensor_id: UUID
@@ -96,6 +123,8 @@ class RegistrationResult(BaseModel):
 
 class SourceCatalog(BaseModel):
     inputs: tuple[ApprovedFixture, ...] = Field(max_length=32)
+    # Offered only to sensors declared as synthetic PCAP replay (ADR-0049).
+    pcap_inputs: tuple[ApprovedPcap, ...] = Field(default=(), max_length=32)
 
 
 class SourceComplete(RequestContract):
@@ -120,7 +149,7 @@ class CompletionView(BaseModel):
     completed_credential_id: UUID
     accepted_count: int = Field(ge=1, le=10000)
     facts_sha256: Fingerprint
-    clock_basis: Literal["registered_fixture"]
+    clock_basis: Literal["registered_fixture", "zeek_ts"]
     synthetic_start_at: datetime
     watermark_at: datetime
     completed_at: datetime

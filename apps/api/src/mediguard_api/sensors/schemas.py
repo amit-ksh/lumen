@@ -64,6 +64,8 @@ class SensorView(BaseModel):
     credential_status: Literal["active", "revoked", "key_unavailable", "rotation_required"]
     health: ContactHealth
     reported_diagnostics: HeartbeatDiagnostics | None
+    # Provenance of the latest registered source session; null when none exists.
+    source_provenance: Literal["hand_authored_synthetic", "reviewed_synthetic_pcap"] | None = None
     coverage_note: str = "Heartbeat contact only; capture coverage is unverified."
 
 

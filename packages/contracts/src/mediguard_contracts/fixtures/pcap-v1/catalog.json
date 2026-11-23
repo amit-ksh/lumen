@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "runtime": {
+    "image": "zeek/zeek:9.0.1@sha256:524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0",
+    "digest": "524cb0ce29f26a6a954fb9c357a8f92b95812476d8240f0ece26617ace249dd0",
+    "profile": "strict-metadata-v1",
+    "profile_sha256": "a4c077f381b2c6220baab5dcc0bdf5cb9b73eb357a0e561aea95322724aaa6e6"
+  },
+  "entries": [
+    {
+      "catalog_id": "pcap-v1-header",
+      "dataset": "header",
+      "generator": {
+        "script": "scripts/synthetic_pcap.py",
+        "sha256": "118d45af5ffad4bec882e3a7af52b50f3d3e5ceb44fea5bda94e31aa6276a7fc"
+      },
+      "pcap_sha256": "12322bafb7fe30747dcde9476ad1dd69d18ada566e42d3e8dceca1768f738ee2",
+      "packet_count": 6,
+      "payload_bytes": 0,
+      "expected_events": 1,
+      "stable_record_keys": [
+        "pcap-v1-header-001"
+      ],
+      "zeek_output": {
+        "file": "header.jsonl",
+        "sha256": "d8a378fac12107b6bbf869e4daf8afd769d4015bbe8d62206379515e30c2ada4",
+        "status": "native_zeek_9.0.1"
+      }
+    },
+    {
+      "catalog_id": "pcap-v1-matrix",
+      "dataset": "matrix",
+      "generator": {
+        "script": "scripts/synthetic_pcap.py",
+        "sha256": "118d45af5ffad4bec882e3a7af52b50f3d3e5ceb44fea5bda94e31aa6276a7fc"
+      },
+      "pcap_sha256": "3223b9a46e82dd27b5cf86ef18d2d063af6c35408ecaf3cda7a422b72f4cf85a",
+      "packet_count": 17,
+      "payload_bytes": 0,
+      "expected_events": 7,
+      "stable_record_keys": [
+        "pcap-v1-matrix-001",
+        "pcap-v1-matrix-002",
+        "pcap-v1-matrix-003",
+        "pcap-v1-matrix-004",
+        "pcap-v1-matrix-005",
+        "pcap-v1-matrix-006",
+        "pcap-v1-matrix-007"
+      ],
+      "zeek_output": {
+        "file": "matrix.jsonl",
+        "sha256": "b44f87971d19373ed045909ae9630e1e298d544ff40e7ed25a3e4fdacbdea215",
+        "status": "native_zeek_9.0.1"
+      }
+    },
+    {
+      "catalog_id": "pcap-v1-failures",
+      "dataset": "failures",
+      "generator": {
+        "script": "scripts/synthetic_pcap_failures.py",
+        "sha256": "d6b430dcde2fbcb1210b25ed6185ccf544d0bfaed804dd9d0554aa5dafa586ab"
+      },
+      "pcap_sha256": "678916cc6577e7e3404805d995fa2582ebeef80307a96126b486ccc8b6e0ed8c",
+      "packet_count": 9,
+      "payload_bytes": 0,
+      "expected_events": 6,
+      "stable_record_keys": [
+        "pcap-v1-failures-001",
+        "pcap-v1-failures-002",
+        "pcap-v1-failures-003",
+        "pcap-v1-failures-004",
+        "pcap-v1-failures-005",
+        "pcap-v1-failures-006"
+      ],
+      "zeek_output": null
+    },
+    {
+      "catalog_id": "pcap-v1-failure-near-miss",
+      "dataset": "failure-near-miss",
+      "generator": {
+        "script": "scripts/synthetic_pcap_failures.py",
+        "sha256": "d6b430dcde2fbcb1210b25ed6185ccf544d0bfaed804dd9d0554aa5dafa586ab"
+      },
+      "pcap_sha256": "258fae3c9aacd5ec6a43abde69ab7b992591f4d8fa028b6ef1ead7f2006dc972",
+      "packet_count": 6,
+      "payload_bytes": 0,
+      "expected_events": 4,
+      "stable_record_keys": [
+        "pcap-v1-failure-near-miss-001",
+        "pcap-v1-failure-near-miss-002",
+        "pcap-v1-failure-near-miss-003",
+        "pcap-v1-failure-near-miss-004"
+      ],
+      "zeek_output": null
+    }
+  ]
+}

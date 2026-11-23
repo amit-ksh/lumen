@@ -98,7 +98,7 @@ def complete_source(
         digest_version=1,
         accepted_count=len(rows),
         facts_sha256=digest,
-        clock_basis="registered_fixture",
+        clock_basis="zeek_ts" if source.source_type == "zeek" else "registered_fixture",
         synthetic_start_at=source.synthetic_start_at,
         watermark_at=source.synthetic_end_at,
         completed_at=now,

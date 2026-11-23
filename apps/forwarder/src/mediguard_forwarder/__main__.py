@@ -7,6 +7,7 @@ from typing import Never
 from uuid import UUID
 
 from mediguard_contracts.fixture_catalog import reviewed_input
+from mediguard_contracts.pcap_catalog import pcap_catalog, reviewed_pcap_input
 from mediguard_runtime.durable import exclusive_state
 from mediguard_runtime.private_files import (
     _no_link,
@@ -31,6 +32,10 @@ class SafeParser(argparse.ArgumentParser):
 def main() -> int:
     parser = SafeParser(description="Reviewed synthetic fixture metadata only; no capture input.")
     parser.add_argument("--fixture", default="metadata-v1-normal")
+    parser.add_argument(
+        "--pcap-catalog",
+        help="Reviewed synthetic PCAP catalog id; a packaged Zeek conn.log, never a path",
+    )
     parser.add_argument("--simulation-run-id", type=UUID)
     parser.add_argument("--follow", action="store_true")
     parser.add_argument("--api-port", type=int, default=8000, help="Local API port, 1-65535")
@@ -45,7 +50,9 @@ def main() -> int:
             or not (root / "apps/forwarder/pyproject.toml").is_file()
         ):
             raise ForwarderError("workspace_required")
-        approved, _ = reviewed_input(args.fixture)
+        pcap = args.pcap_catalog is not None
+        input_id = args.pcap_catalog if pcap else args.fixture
+        approved, _ = reviewed_pcap_input(input_id) if pcap else reviewed_input(input_id)
         delivery = root / "data/generated/local-demo/credentials.json"
         for ancestor in [delivery, *delivery.parents]:
             if ancestor == root:
@@ -68,7 +75,22 @@ def main() -> int:
         path = directory / "connections.jsonl"
         transport = Transport(f"http://127.0.0.1:{args.api_port}", SecretStr(token))
         with exclusive_state(directory):
-            if not path.exists():
+            if not path.exists() and pcap:
+                entry = next(item for item in pcap_catalog().entries if item.catalog_id == input_id)
+                assert entry.zeek_output is not None
+                from importlib.resources import files
+
+                resource = files("mediguard_contracts").joinpath(
+                    "fixtures", "pcap-v1", entry.zeek_output.file
+                )
+                with resource.open("rb") as handle:
+                    packaged = handle.read(1_048_577)
+                import hashlib
+
+                if hashlib.sha256(packaged).hexdigest() != approved.content_sha256:
+                    raise ForwarderError("reviewed_input_changed")
+                write_private_once(path, packaged, max_bytes=1_048_576)
+            elif not path.exists():
                 # This exact catalog path is reviewed; CLI accepts no file or packet argument.
                 from importlib.resources import files
 
@@ -99,6 +121,7 @@ def main() -> int:
                 path,
                 approved.fixture_id,
                 simulation_run_id=args.simulation_run_id,
+                reviewed_pcap=pcap,
             )
             state = forwarder.pulse(forwarder.start())
             last_pulse = time.monotonic()

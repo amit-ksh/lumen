@@ -1766,6 +1766,48 @@ export interface components {
        */
       synthetic_start_at: string;
     };
+    /**
+     * ApprovedPcap
+     * @description Server-derived facts; ``fixture_id`` holds the catalog id in ``source_sessions``.
+     */
+    ApprovedPcap: {
+      /** Catalog Id */
+      catalog_id: string;
+      /** Content Sha256 */
+      content_sha256: string;
+      /** Fixture Id */
+      fixture_id: string;
+      /** Manifest Sha256 */
+      manifest_sha256: string;
+      /** Pcap Sha256 */
+      pcap_sha256: string;
+      /**
+       * Provenance
+       * @default reviewed_synthetic_pcap
+       * @constant
+       */
+      provenance?: "reviewed_synthetic_pcap";
+      /** Record Count */
+      record_count: number;
+      /**
+       * Source Type
+       * @default zeek
+       * @constant
+       */
+      source_type?: "zeek";
+      /**
+       * Synthetic End At
+       * Format: date-time
+       */
+      synthetic_end_at: string;
+      /**
+       * Synthetic Start At
+       * Format: date-time
+       */
+      synthetic_start_at: string;
+      /** Zeek Runtime Digest */
+      zeek_runtime_digest: string;
+    };
     /** Assign */
     Assign: {
       /** Assigned User Id */
@@ -2344,9 +2386,9 @@ export interface components {
       accepted_count: number;
       /**
        * Clock Basis
-       * @constant
+       * @enum {string}
        */
-      clock_basis: "registered_fixture";
+      clock_basis: "registered_fixture" | "zeek_ts";
       /**
        * Completed At
        * Format: date-time
@@ -5197,6 +5239,27 @@ export interface components {
        */
       status?: "ok";
     };
+    /**
+     * PcapSourceRegister
+     * @description Reviewed synthetic PCAP; digests come from the server catalog, never this body.
+     */
+    PcapSourceRegister: {
+      /** Catalog Id */
+      catalog_id: string;
+      /**
+       * Input Kind
+       * @constant
+       */
+      input_kind: "reviewed_pcap";
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version?: 1;
+      /** Simulation Run Id */
+      simulation_run_id?: string | null;
+    };
     /** PeerPolicy */
     PeerPolicy: {
       /**
@@ -6446,6 +6509,9 @@ export interface components {
       sensor_interface: string | null;
       /** Slug */
       slug: string;
+      /** Source Provenance */
+      source_provenance?:
+        ("hand_authored_synthetic" | "reviewed_synthetic_pcap") | null;
       /**
        * Tenant Id
        * Format: uuid
@@ -6571,6 +6637,11 @@ export interface components {
     SourceCatalog: {
       /** Inputs */
       inputs: components["schemas"]["ApprovedFixture"][];
+      /**
+       * Pcap Inputs
+       * @default []
+       */
+      pcap_inputs?: components["schemas"]["ApprovedPcap"][];
     };
     /** SourceComplete */
     SourceComplete: {
@@ -6673,12 +6744,13 @@ export interface components {
       id: string;
       /** Manifest Sha256 */
       manifest_sha256: string;
+      /** Pcap Sha256 */
+      pcap_sha256?: string | null;
       /**
        * Provenance
-       * @default hand_authored_synthetic
-       * @constant
+       * @enum {string}
        */
-      provenance?: "hand_authored_synthetic";
+      provenance: "hand_authored_synthetic" | "reviewed_synthetic_pcap";
       /** Record Count */
       record_count: number;
       /**
@@ -6690,10 +6762,9 @@ export interface components {
       simulation_run_id: string | null;
       /**
        * Source Type
-       * @default fixture
-       * @constant
+       * @enum {string}
        */
-      source_type?: "fixture";
+      source_type: "fixture" | "zeek";
       /**
        * Synthetic End At
        * Format: date-time
@@ -6709,6 +6780,8 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      /** Zeek Runtime Digest */
+      zeek_runtime_digest?: string | null;
     };
     /** UserCreate */
     UserCreate: {
@@ -18228,7 +18301,9 @@ export interface operations {
     };
     requestBody: {
       content: {
-        "application/json": components["schemas"]["SourceRegister"];
+        "application/json":
+          | components["schemas"]["SourceRegister"]
+          | components["schemas"]["PcapSourceRegister"];
       };
     };
     responses: {

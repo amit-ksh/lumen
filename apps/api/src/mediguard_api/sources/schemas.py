@@ -4,6 +4,9 @@ from mediguard_contracts.machine import (
     CompletionView as CompletionView,
 )
 from mediguard_contracts.machine import (
+    PcapSourceRegister as PcapSourceRegister,
+)
+from mediguard_contracts.machine import (
     RegistrationResult as RegistrationResult,
 )
 from mediguard_contracts.machine import (

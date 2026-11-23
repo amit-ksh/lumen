@@ -141944,6 +141944,16 @@ const schema429 = {
       title: "Sensor Interface",
     },
     slug: { title: "Slug", type: "string" },
+    source_provenance: {
+      anyOf: [
+        {
+          enum: ["hand_authored_synthetic", "reviewed_synthetic_pcap"],
+          type: "string",
+        },
+        { type: "null" },
+      ],
+      title: "Source Provenance",
+    },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
     version: { title: "Version", type: "integer" },
   },
@@ -143525,38 +143535,104 @@ function validate752(
                                       var valid0 = true;
                                     }
                                     if (valid0) {
-                                      if (data.tenant_id !== undefined) {
-                                        let data14 = data.tenant_id;
+                                      if (
+                                        data.source_provenance !== undefined
+                                      ) {
+                                        let data14 = data.source_provenance;
                                         const _errs39 = errors;
-                                        if (errors === _errs39) {
-                                          if (errors === _errs39) {
-                                            if (typeof data14 === "string") {
-                                              if (!formats0.test(data14)) {
-                                                validate752.errors = [
-                                                  {
-                                                    instancePath:
-                                                      instancePath +
-                                                      "/tenant_id",
-                                                    schemaPath:
-                                                      "#/properties/tenant_id/format",
-                                                    keyword: "format",
-                                                    params: { format: "uuid" },
-                                                  },
-                                                ];
-                                                return false;
-                                              }
+                                        const _errs40 = errors;
+                                        let valid4 = false;
+                                        const _errs41 = errors;
+                                        if (typeof data14 !== "string") {
+                                          const err9 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/type",
+                                            keyword: "type",
+                                            params: { type: "string" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err9];
+                                          } else {
+                                            vErrors.push(err9);
+                                          }
+                                          errors++;
+                                        }
+                                        if (!(
+                                          data14 ===
+                                            "hand_authored_synthetic" ||
+                                          data14 === "reviewed_synthetic_pcap"
+                                        )) {
+                                          const err10 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/enum",
+                                            keyword: "enum",
+                                            params: {
+                                              allowedValues:
+                                                schema429.properties
+                                                  .source_provenance.anyOf[0]
+                                                  .enum,
+                                            },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err10];
+                                          } else {
+                                            vErrors.push(err10);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs41 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        const _errs43 = errors;
+                                        if (data14 !== null) {
+                                          const err11 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/1/type",
+                                            keyword: "type",
+                                            params: { type: "null" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err11];
+                                          } else {
+                                            vErrors.push(err11);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs43 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        if (!valid4) {
+                                          const err12 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf",
+                                            keyword: "anyOf",
+                                            params: {},
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err12];
+                                          } else {
+                                            vErrors.push(err12);
+                                          }
+                                          errors++;
+                                          validate752.errors = vErrors;
+                                          return false;
+                                        } else {
+                                          errors = _errs40;
+                                          if (vErrors !== null) {
+                                            if (_errs40) {
+                                              vErrors.length = _errs40;
                                             } else {
-                                              validate752.errors = [
-                                                {
-                                                  instancePath:
-                                                    instancePath + "/tenant_id",
-                                                  schemaPath:
-                                                    "#/properties/tenant_id/type",
-                                                  keyword: "type",
-                                                  params: { type: "string" },
-                                                },
-                                              ];
-                                              return false;
+                                              vErrors = null;
                                             }
                                           }
                                         }
@@ -143565,30 +143641,74 @@ function validate752(
                                         var valid0 = true;
                                       }
                                       if (valid0) {
-                                        if (data.version !== undefined) {
-                                          let data15 = data.version;
-                                          const _errs41 = errors;
-                                          if (!(
-                                            typeof data15 == "number" &&
-                                            !(data15 % 1) &&
-                                            !isNaN(data15) &&
-                                            isFinite(data15)
-                                          )) {
-                                            validate752.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath + "/version",
-                                                schemaPath:
-                                                  "#/properties/version/type",
-                                                keyword: "type",
-                                                params: { type: "integer" },
-                                              },
-                                            ];
-                                            return false;
+                                        if (data.tenant_id !== undefined) {
+                                          let data15 = data.tenant_id;
+                                          const _errs45 = errors;
+                                          if (errors === _errs45) {
+                                            if (errors === _errs45) {
+                                              if (typeof data15 === "string") {
+                                                if (!formats0.test(data15)) {
+                                                  validate752.errors = [
+                                                    {
+                                                      instancePath:
+                                                        instancePath +
+                                                        "/tenant_id",
+                                                      schemaPath:
+                                                        "#/properties/tenant_id/format",
+                                                      keyword: "format",
+                                                      params: {
+                                                        format: "uuid",
+                                                      },
+                                                    },
+                                                  ];
+                                                  return false;
+                                                }
+                                              } else {
+                                                validate752.errors = [
+                                                  {
+                                                    instancePath:
+                                                      instancePath +
+                                                      "/tenant_id",
+                                                    schemaPath:
+                                                      "#/properties/tenant_id/type",
+                                                    keyword: "type",
+                                                    params: { type: "string" },
+                                                  },
+                                                ];
+                                                return false;
+                                              }
+                                            }
                                           }
-                                          var valid0 = _errs41 === errors;
+                                          var valid0 = _errs45 === errors;
                                         } else {
                                           var valid0 = true;
+                                        }
+                                        if (valid0) {
+                                          if (data.version !== undefined) {
+                                            let data16 = data.version;
+                                            const _errs47 = errors;
+                                            if (!(
+                                              typeof data16 == "number" &&
+                                              !(data16 % 1) &&
+                                              !isNaN(data16) &&
+                                              isFinite(data16)
+                                            )) {
+                                              validate752.errors = [
+                                                {
+                                                  instancePath:
+                                                    instancePath + "/version",
+                                                  schemaPath:
+                                                    "#/properties/version/type",
+                                                  keyword: "type",
+                                                  params: { type: "integer" },
+                                                },
+                                              ];
+                                              return false;
+                                            }
+                                            var valid0 = _errs47 === errors;
+                                          } else {
+                                            var valid0 = true;
+                                          }
                                         }
                                       }
                                     }
@@ -145317,38 +145437,104 @@ function validate773(
                                       var valid0 = true;
                                     }
                                     if (valid0) {
-                                      if (data.tenant_id !== undefined) {
-                                        let data14 = data.tenant_id;
+                                      if (
+                                        data.source_provenance !== undefined
+                                      ) {
+                                        let data14 = data.source_provenance;
                                         const _errs39 = errors;
-                                        if (errors === _errs39) {
-                                          if (errors === _errs39) {
-                                            if (typeof data14 === "string") {
-                                              if (!formats0.test(data14)) {
-                                                validate773.errors = [
-                                                  {
-                                                    instancePath:
-                                                      instancePath +
-                                                      "/tenant_id",
-                                                    schemaPath:
-                                                      "#/properties/tenant_id/format",
-                                                    keyword: "format",
-                                                    params: { format: "uuid" },
-                                                  },
-                                                ];
-                                                return false;
-                                              }
+                                        const _errs40 = errors;
+                                        let valid4 = false;
+                                        const _errs41 = errors;
+                                        if (typeof data14 !== "string") {
+                                          const err9 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/type",
+                                            keyword: "type",
+                                            params: { type: "string" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err9];
+                                          } else {
+                                            vErrors.push(err9);
+                                          }
+                                          errors++;
+                                        }
+                                        if (!(
+                                          data14 ===
+                                            "hand_authored_synthetic" ||
+                                          data14 === "reviewed_synthetic_pcap"
+                                        )) {
+                                          const err10 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/enum",
+                                            keyword: "enum",
+                                            params: {
+                                              allowedValues:
+                                                schema429.properties
+                                                  .source_provenance.anyOf[0]
+                                                  .enum,
+                                            },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err10];
+                                          } else {
+                                            vErrors.push(err10);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs41 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        const _errs43 = errors;
+                                        if (data14 !== null) {
+                                          const err11 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/1/type",
+                                            keyword: "type",
+                                            params: { type: "null" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err11];
+                                          } else {
+                                            vErrors.push(err11);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs43 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        if (!valid4) {
+                                          const err12 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf",
+                                            keyword: "anyOf",
+                                            params: {},
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err12];
+                                          } else {
+                                            vErrors.push(err12);
+                                          }
+                                          errors++;
+                                          validate773.errors = vErrors;
+                                          return false;
+                                        } else {
+                                          errors = _errs40;
+                                          if (vErrors !== null) {
+                                            if (_errs40) {
+                                              vErrors.length = _errs40;
                                             } else {
-                                              validate773.errors = [
-                                                {
-                                                  instancePath:
-                                                    instancePath + "/tenant_id",
-                                                  schemaPath:
-                                                    "#/properties/tenant_id/type",
-                                                  keyword: "type",
-                                                  params: { type: "string" },
-                                                },
-                                              ];
-                                              return false;
+                                              vErrors = null;
                                             }
                                           }
                                         }
@@ -145357,30 +145543,74 @@ function validate773(
                                         var valid0 = true;
                                       }
                                       if (valid0) {
-                                        if (data.version !== undefined) {
-                                          let data15 = data.version;
-                                          const _errs41 = errors;
-                                          if (!(
-                                            typeof data15 == "number" &&
-                                            !(data15 % 1) &&
-                                            !isNaN(data15) &&
-                                            isFinite(data15)
-                                          )) {
-                                            validate773.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath + "/version",
-                                                schemaPath:
-                                                  "#/properties/version/type",
-                                                keyword: "type",
-                                                params: { type: "integer" },
-                                              },
-                                            ];
-                                            return false;
+                                        if (data.tenant_id !== undefined) {
+                                          let data15 = data.tenant_id;
+                                          const _errs45 = errors;
+                                          if (errors === _errs45) {
+                                            if (errors === _errs45) {
+                                              if (typeof data15 === "string") {
+                                                if (!formats0.test(data15)) {
+                                                  validate773.errors = [
+                                                    {
+                                                      instancePath:
+                                                        instancePath +
+                                                        "/tenant_id",
+                                                      schemaPath:
+                                                        "#/properties/tenant_id/format",
+                                                      keyword: "format",
+                                                      params: {
+                                                        format: "uuid",
+                                                      },
+                                                    },
+                                                  ];
+                                                  return false;
+                                                }
+                                              } else {
+                                                validate773.errors = [
+                                                  {
+                                                    instancePath:
+                                                      instancePath +
+                                                      "/tenant_id",
+                                                    schemaPath:
+                                                      "#/properties/tenant_id/type",
+                                                    keyword: "type",
+                                                    params: { type: "string" },
+                                                  },
+                                                ];
+                                                return false;
+                                              }
+                                            }
                                           }
-                                          var valid0 = _errs41 === errors;
+                                          var valid0 = _errs45 === errors;
                                         } else {
                                           var valid0 = true;
+                                        }
+                                        if (valid0) {
+                                          if (data.version !== undefined) {
+                                            let data16 = data.version;
+                                            const _errs47 = errors;
+                                            if (!(
+                                              typeof data16 == "number" &&
+                                              !(data16 % 1) &&
+                                              !isNaN(data16) &&
+                                              isFinite(data16)
+                                            )) {
+                                              validate773.errors = [
+                                                {
+                                                  instancePath:
+                                                    instancePath + "/version",
+                                                  schemaPath:
+                                                    "#/properties/version/type",
+                                                  keyword: "type",
+                                                  params: { type: "integer" },
+                                                },
+                                              ];
+                                              return false;
+                                            }
+                                            var valid0 = _errs47 === errors;
+                                          } else {
+                                            var valid0 = true;
+                                          }
                                         }
                                       }
                                     }
@@ -146461,38 +146691,104 @@ function validate782(
                                       var valid0 = true;
                                     }
                                     if (valid0) {
-                                      if (data.tenant_id !== undefined) {
-                                        let data14 = data.tenant_id;
+                                      if (
+                                        data.source_provenance !== undefined
+                                      ) {
+                                        let data14 = data.source_provenance;
                                         const _errs39 = errors;
-                                        if (errors === _errs39) {
-                                          if (errors === _errs39) {
-                                            if (typeof data14 === "string") {
-                                              if (!formats0.test(data14)) {
-                                                validate782.errors = [
-                                                  {
-                                                    instancePath:
-                                                      instancePath +
-                                                      "/tenant_id",
-                                                    schemaPath:
-                                                      "#/properties/tenant_id/format",
-                                                    keyword: "format",
-                                                    params: { format: "uuid" },
-                                                  },
-                                                ];
-                                                return false;
-                                              }
+                                        const _errs40 = errors;
+                                        let valid4 = false;
+                                        const _errs41 = errors;
+                                        if (typeof data14 !== "string") {
+                                          const err9 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/type",
+                                            keyword: "type",
+                                            params: { type: "string" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err9];
+                                          } else {
+                                            vErrors.push(err9);
+                                          }
+                                          errors++;
+                                        }
+                                        if (!(
+                                          data14 ===
+                                            "hand_authored_synthetic" ||
+                                          data14 === "reviewed_synthetic_pcap"
+                                        )) {
+                                          const err10 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/enum",
+                                            keyword: "enum",
+                                            params: {
+                                              allowedValues:
+                                                schema429.properties
+                                                  .source_provenance.anyOf[0]
+                                                  .enum,
+                                            },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err10];
+                                          } else {
+                                            vErrors.push(err10);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs41 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        const _errs43 = errors;
+                                        if (data14 !== null) {
+                                          const err11 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/1/type",
+                                            keyword: "type",
+                                            params: { type: "null" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err11];
+                                          } else {
+                                            vErrors.push(err11);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs43 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        if (!valid4) {
+                                          const err12 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf",
+                                            keyword: "anyOf",
+                                            params: {},
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err12];
+                                          } else {
+                                            vErrors.push(err12);
+                                          }
+                                          errors++;
+                                          validate782.errors = vErrors;
+                                          return false;
+                                        } else {
+                                          errors = _errs40;
+                                          if (vErrors !== null) {
+                                            if (_errs40) {
+                                              vErrors.length = _errs40;
                                             } else {
-                                              validate782.errors = [
-                                                {
-                                                  instancePath:
-                                                    instancePath + "/tenant_id",
-                                                  schemaPath:
-                                                    "#/properties/tenant_id/type",
-                                                  keyword: "type",
-                                                  params: { type: "string" },
-                                                },
-                                              ];
-                                              return false;
+                                              vErrors = null;
                                             }
                                           }
                                         }
@@ -146501,30 +146797,74 @@ function validate782(
                                         var valid0 = true;
                                       }
                                       if (valid0) {
-                                        if (data.version !== undefined) {
-                                          let data15 = data.version;
-                                          const _errs41 = errors;
-                                          if (!(
-                                            typeof data15 == "number" &&
-                                            !(data15 % 1) &&
-                                            !isNaN(data15) &&
-                                            isFinite(data15)
-                                          )) {
-                                            validate782.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath + "/version",
-                                                schemaPath:
-                                                  "#/properties/version/type",
-                                                keyword: "type",
-                                                params: { type: "integer" },
-                                              },
-                                            ];
-                                            return false;
+                                        if (data.tenant_id !== undefined) {
+                                          let data15 = data.tenant_id;
+                                          const _errs45 = errors;
+                                          if (errors === _errs45) {
+                                            if (errors === _errs45) {
+                                              if (typeof data15 === "string") {
+                                                if (!formats0.test(data15)) {
+                                                  validate782.errors = [
+                                                    {
+                                                      instancePath:
+                                                        instancePath +
+                                                        "/tenant_id",
+                                                      schemaPath:
+                                                        "#/properties/tenant_id/format",
+                                                      keyword: "format",
+                                                      params: {
+                                                        format: "uuid",
+                                                      },
+                                                    },
+                                                  ];
+                                                  return false;
+                                                }
+                                              } else {
+                                                validate782.errors = [
+                                                  {
+                                                    instancePath:
+                                                      instancePath +
+                                                      "/tenant_id",
+                                                    schemaPath:
+                                                      "#/properties/tenant_id/type",
+                                                    keyword: "type",
+                                                    params: { type: "string" },
+                                                  },
+                                                ];
+                                                return false;
+                                              }
+                                            }
                                           }
-                                          var valid0 = _errs41 === errors;
+                                          var valid0 = _errs45 === errors;
                                         } else {
                                           var valid0 = true;
+                                        }
+                                        if (valid0) {
+                                          if (data.version !== undefined) {
+                                            let data16 = data.version;
+                                            const _errs47 = errors;
+                                            if (!(
+                                              typeof data16 == "number" &&
+                                              !(data16 % 1) &&
+                                              !isNaN(data16) &&
+                                              isFinite(data16)
+                                            )) {
+                                              validate782.errors = [
+                                                {
+                                                  instancePath:
+                                                    instancePath + "/version",
+                                                  schemaPath:
+                                                    "#/properties/version/type",
+                                                  keyword: "type",
+                                                  params: { type: "integer" },
+                                                },
+                                              ];
+                                              return false;
+                                            }
+                                            var valid0 = _errs47 === errors;
+                                          } else {
+                                            var valid0 = true;
+                                          }
                                         }
                                       }
                                     }
@@ -147612,38 +147952,104 @@ function validate791(
                                       var valid0 = true;
                                     }
                                     if (valid0) {
-                                      if (data.tenant_id !== undefined) {
-                                        let data14 = data.tenant_id;
+                                      if (
+                                        data.source_provenance !== undefined
+                                      ) {
+                                        let data14 = data.source_provenance;
                                         const _errs39 = errors;
-                                        if (errors === _errs39) {
-                                          if (errors === _errs39) {
-                                            if (typeof data14 === "string") {
-                                              if (!formats0.test(data14)) {
-                                                validate791.errors = [
-                                                  {
-                                                    instancePath:
-                                                      instancePath +
-                                                      "/tenant_id",
-                                                    schemaPath:
-                                                      "#/properties/tenant_id/format",
-                                                    keyword: "format",
-                                                    params: { format: "uuid" },
-                                                  },
-                                                ];
-                                                return false;
-                                              }
+                                        const _errs40 = errors;
+                                        let valid4 = false;
+                                        const _errs41 = errors;
+                                        if (typeof data14 !== "string") {
+                                          const err9 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/type",
+                                            keyword: "type",
+                                            params: { type: "string" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err9];
+                                          } else {
+                                            vErrors.push(err9);
+                                          }
+                                          errors++;
+                                        }
+                                        if (!(
+                                          data14 ===
+                                            "hand_authored_synthetic" ||
+                                          data14 === "reviewed_synthetic_pcap"
+                                        )) {
+                                          const err10 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/0/enum",
+                                            keyword: "enum",
+                                            params: {
+                                              allowedValues:
+                                                schema429.properties
+                                                  .source_provenance.anyOf[0]
+                                                  .enum,
+                                            },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err10];
+                                          } else {
+                                            vErrors.push(err10);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs41 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        const _errs43 = errors;
+                                        if (data14 !== null) {
+                                          const err11 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf/1/type",
+                                            keyword: "type",
+                                            params: { type: "null" },
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err11];
+                                          } else {
+                                            vErrors.push(err11);
+                                          }
+                                          errors++;
+                                        }
+                                        var _valid3 = _errs43 === errors;
+                                        valid4 = valid4 || _valid3;
+                                        if (!valid4) {
+                                          const err12 = {
+                                            instancePath:
+                                              instancePath +
+                                              "/source_provenance",
+                                            schemaPath:
+                                              "#/properties/source_provenance/anyOf",
+                                            keyword: "anyOf",
+                                            params: {},
+                                          };
+                                          if (vErrors === null) {
+                                            vErrors = [err12];
+                                          } else {
+                                            vErrors.push(err12);
+                                          }
+                                          errors++;
+                                          validate791.errors = vErrors;
+                                          return false;
+                                        } else {
+                                          errors = _errs40;
+                                          if (vErrors !== null) {
+                                            if (_errs40) {
+                                              vErrors.length = _errs40;
                                             } else {
-                                              validate791.errors = [
-                                                {
-                                                  instancePath:
-                                                    instancePath + "/tenant_id",
-                                                  schemaPath:
-                                                    "#/properties/tenant_id/type",
-                                                  keyword: "type",
-                                                  params: { type: "string" },
-                                                },
-                                              ];
-                                              return false;
+                                              vErrors = null;
                                             }
                                           }
                                         }
@@ -147652,30 +148058,74 @@ function validate791(
                                         var valid0 = true;
                                       }
                                       if (valid0) {
-                                        if (data.version !== undefined) {
-                                          let data15 = data.version;
-                                          const _errs41 = errors;
-                                          if (!(
-                                            typeof data15 == "number" &&
-                                            !(data15 % 1) &&
-                                            !isNaN(data15) &&
-                                            isFinite(data15)
-                                          )) {
-                                            validate791.errors = [
-                                              {
-                                                instancePath:
-                                                  instancePath + "/version",
-                                                schemaPath:
-                                                  "#/properties/version/type",
-                                                keyword: "type",
-                                                params: { type: "integer" },
-                                              },
-                                            ];
-                                            return false;
+                                        if (data.tenant_id !== undefined) {
+                                          let data15 = data.tenant_id;
+                                          const _errs45 = errors;
+                                          if (errors === _errs45) {
+                                            if (errors === _errs45) {
+                                              if (typeof data15 === "string") {
+                                                if (!formats0.test(data15)) {
+                                                  validate791.errors = [
+                                                    {
+                                                      instancePath:
+                                                        instancePath +
+                                                        "/tenant_id",
+                                                      schemaPath:
+                                                        "#/properties/tenant_id/format",
+                                                      keyword: "format",
+                                                      params: {
+                                                        format: "uuid",
+                                                      },
+                                                    },
+                                                  ];
+                                                  return false;
+                                                }
+                                              } else {
+                                                validate791.errors = [
+                                                  {
+                                                    instancePath:
+                                                      instancePath +
+                                                      "/tenant_id",
+                                                    schemaPath:
+                                                      "#/properties/tenant_id/type",
+                                                    keyword: "type",
+                                                    params: { type: "string" },
+                                                  },
+                                                ];
+                                                return false;
+                                              }
+                                            }
                                           }
-                                          var valid0 = _errs41 === errors;
+                                          var valid0 = _errs45 === errors;
                                         } else {
                                           var valid0 = true;
+                                        }
+                                        if (valid0) {
+                                          if (data.version !== undefined) {
+                                            let data16 = data.version;
+                                            const _errs47 = errors;
+                                            if (!(
+                                              typeof data16 == "number" &&
+                                              !(data16 % 1) &&
+                                              !isNaN(data16) &&
+                                              isFinite(data16)
+                                            )) {
+                                              validate791.errors = [
+                                                {
+                                                  instancePath:
+                                                    instancePath + "/version",
+                                                  schemaPath:
+                                                    "#/properties/version/type",
+                                                  keyword: "type",
+                                                  params: { type: "integer" },
+                                                },
+                                              ];
+                                              return false;
+                                            }
+                                            var valid0 = _errs47 === errors;
+                                          } else {
+                                            var valid0 = true;
+                                          }
                                         }
                                       }
                                     }

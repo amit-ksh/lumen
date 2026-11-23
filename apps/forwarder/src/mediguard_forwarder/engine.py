@@ -5,11 +5,12 @@ from collections.abc import Callable
 from pathlib import Path
 from uuid import UUID, uuid4, uuid5
 
-from mediguard_contracts.fixture_catalog import reviewed_input
+from mediguard_contracts.fixture_catalog import ApprovedFixture, reviewed_input
 from mediguard_contracts.machine import (
     HeartbeatRequest,
     IngestRequest,
     IngestRow,
+    PcapSourceRegister,
     ReportedCaptureState,
     SourceComplete,
     SourceRegister,
@@ -17,9 +18,11 @@ from mediguard_contracts.machine import (
 from mediguard_contracts.network import (
     MAX_BODY_BYTES,
     MetadataDecodeError,
+    ZeekConnection,
     parse_connection,
     record_digest,
 )
+from mediguard_contracts.pcap_catalog import ApprovedPcap, reviewed_pcap_input
 
 from mediguard_forwarder.errors import ForwarderError, SplitBatch
 from mediguard_forwarder.reader import FileIdentity, Line, identity, read_lines
@@ -57,9 +60,15 @@ class Forwarder:
         fixture_id: str,
         *,
         simulation_run_id: UUID | None = None,
+        reviewed_pcap: bool = False,
     ) -> None:
         self.transport, self.store, self.path = transport, store, path
-        self.approved, self.expected = reviewed_input(fixture_id)
+        self.reviewed_pcap = reviewed_pcap
+        self.approved: ApprovedFixture | ApprovedPcap
+        self.expected: tuple[tuple[str, ZeekConnection], ...]
+        self.approved, self.expected = (
+            reviewed_pcap_input(fixture_id) if reviewed_pcap else reviewed_input(fixture_id)
+        )
         self.simulation_run_id = simulation_run_id
 
     def _retry[T](self, operation: Callable[[], T]) -> T:
@@ -91,6 +100,22 @@ class Forwarder:
         self.store.save(state)
         return state
 
+    def _registration(self) -> SourceRegister | PcapSourceRegister:
+        if self.reviewed_pcap:
+            # The server resolves every digest from its own catalog; none is sent.
+            return PcapSourceRegister(
+                input_kind="reviewed_pcap",
+                catalog_id=self.approved.fixture_id,
+                simulation_run_id=self.simulation_run_id,
+            )
+        return SourceRegister(
+            mode="fixture",
+            fixture_id=self.approved.fixture_id,
+            manifest_sha256=self.approved.manifest_sha256,
+            content_sha256=self.approved.content_sha256,
+            simulation_run_id=self.simulation_run_id,
+        )
+
     def start(self) -> State:
         previous = self.store.load()
         if previous is not None and previous.origin != self.transport.origin:
@@ -99,15 +124,7 @@ class Forwarder:
             lambda: (
                 self.transport.source(previous.source.id)
                 if previous is not None
-                else self.transport.register(
-                    SourceRegister(
-                        mode="fixture",
-                        fixture_id=self.approved.fixture_id,
-                        manifest_sha256=self.approved.manifest_sha256,
-                        content_sha256=self.approved.content_sha256,
-                        simulation_run_id=self.simulation_run_id,
-                    )
-                )
+                else self.transport.register(self._registration())
             )
         )
         if (
@@ -115,6 +132,14 @@ class Forwarder:
             or source.manifest_sha256 != self.approved.manifest_sha256
             or source.content_sha256 != self.approved.content_sha256
             or source.simulation_run_id != self.simulation_run_id
+            or (source.source_type == "zeek") != isinstance(self.approved, ApprovedPcap)
+            or (
+                isinstance(self.approved, ApprovedPcap)
+                and (
+                    source.pcap_sha256 != self.approved.pcap_sha256
+                    or source.zeek_runtime_digest != self.approved.zeek_runtime_digest
+                )
+            )
             or source.record_count != self.approved.record_count
             or source.synthetic_start_at != self.approved.synthetic_start_at
             or source.synthetic_end_at != self.approved.synthetic_end_at

@@ -32,7 +32,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | TODO |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | TODO |
-| F3 | Synthetic PCAP source via header-only Zeek | TODO |
+| F3 | Synthetic PCAP source via header-only Zeek | DONE (pending-sha) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
 | F5 | MG-089 multi-tenant onboarding/admin | TODO |
 | F6 | MG-086 local MFA (TOTP) + OIDC lab | TODO |
@@ -55,6 +55,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Log
 
+- 2026-11-24 F3 reviewed synthetic-PCAP source: pcap-v1 catalog with digests and zero-payload assertion, migration 0042, `reviewed_pcap` registration for `pcap_replay` sensors, `mg pcap-source <catalog_id>`, forwarder `--pcap-catalog`, sensor provenance badge, ADR-0049, c006. Pinned Zeek image absent here: no native run; NET-003 tests use a labelled test-double log.
 - 2026-11-23 F8 MG-102 secrets provider: env/file/lab-kv refs, sensor-pepper and session key rings with grace, `mg.py secrets-rotate`, ADR-0054, c004, optional pinned OpenBao lab compose. Pre-existing unrelated failures: 2 openapi tests + 1 worker_cli test (see c004).
 - 2026-11-23 F4 external AI adapter: AssistProvider protocol, Gemini refactor, OpenAI Responses adapter (strict schema), mock (transport + loopback), ai_provider/model/key_ref/review_id settings failing closed without an MG-075 review record, ADR-0050, c005. No routes changed. Gated: user key, review record, live egress.
 

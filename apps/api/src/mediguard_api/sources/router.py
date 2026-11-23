@@ -2,13 +2,16 @@ from uuid import UUID
 
 from fastapi import APIRouter, Request
 from mediguard_contracts.fixture_catalog import approved_fixtures
+from mediguard_contracts.pcap_catalog import approved_pcaps
 
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.errors import ErrorEnvelope
 from mediguard_api.sensors.dependencies import AuthenticatedSensor
+from mediguard_api.sensors.models import CaptureMode
 from mediguard_api.sources.completion import complete_source, completion_detail
 from mediguard_api.sources.schemas import (
     CompletionView,
+    PcapSourceRegister,
     RegistrationResult,
     SourceCatalog,
     SourceComplete,
@@ -22,14 +25,17 @@ router = APIRouter(prefix="/api/v1/sensor", tags=["source sessions"], responses=
 
 @router.get("/source-inputs", response_model=SourceCatalog)
 def source_inputs(context: AuthenticatedSensor) -> SourceCatalog:
-    return SourceCatalog(inputs=approved_fixtures())
+    replay = context.identity.sensor.capture_mode == CaptureMode.PCAP_REPLAY
+    return SourceCatalog(inputs=approved_fixtures(), pcap_inputs=approved_pcaps() if replay else ())
 
 
 @router.post(
     "/source-sessions", response_model=RegistrationResult, responses={410: {"model": ErrorEnvelope}}
 )
 def register(
-    payload: SourceRegister, context: AuthenticatedSensor, request: Request
+    payload: SourceRegister | PcapSourceRegister,
+    context: AuthenticatedSensor,
+    request: Request,
 ) -> RegistrationResult:
     return register_source(
         context.session, context.identity, payload, context.received_at, request_id(request)

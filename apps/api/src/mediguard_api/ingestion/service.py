@@ -6,6 +6,7 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from mediguard_contracts.fixture_catalog import reviewed_input
+from mediguard_contracts.pcap_catalog import reviewed_pcap_input
 from mediguard_contracts.network import (
     MetadataDecodeError,
     SourceContext,
@@ -89,7 +90,11 @@ def receipt(session: Session, batch: IngestBatch) -> BatchReceipt:
 
 def reviewed_hashes(source: SourceSession, keys: set[str]) -> dict[str, str]:
     try:
-        approved, records = reviewed_input(source.fixture_id)
+        approved, records = (
+            reviewed_pcap_input(source.fixture_id)
+            if source.source_type == "zeek"
+            else reviewed_input(source.fixture_id)
+        )
     except (ValueError, OSError):
         raise ApiError(503, "source_input_unavailable", "Reviewed input is unavailable") from None
     if not (

@@ -15,6 +15,17 @@ import {
 import { SensorEditor } from "./sensor-editor";
 import type { Sensor, SensorAction } from "./sensor-intent.ts";
 
+function ProvenanceBadge({ value }: { value: Sensor["source_provenance"] }) {
+  if (!value) return <span className="pill neutral">No source registered</span>;
+  return (
+    <span className="pill soft" data-testid="source-provenance">
+      {value === "reviewed_synthetic_pcap"
+        ? "Reviewed synthetic PCAP (header-only Zeek)"
+        : "Hand-authored synthetic fixture"}
+    </span>
+  );
+}
+
 function Contact({ sensor }: { sensor: Sensor }) {
   return (
     <span
@@ -116,6 +127,10 @@ export function Sensors() {
                     </dd>
                     <dt>Declared capture mode</dt>
                     <dd>{sensor.capture_mode}</dd>
+                    <dt>Source provenance</dt>
+                    <dd>
+                      <ProvenanceBadge value={sensor.source_provenance} />
+                    </dd>
                     <dt>Capture scope</dt>
                     <dd>{sensor.capture_scope}</dd>
                     <dt>Credential status</dt>
@@ -257,6 +272,12 @@ function SensorDetail({ id, back }: { id: string; back: () => void }) {
               <div>
                 <dt>Declared capture mode</dt>
                 <dd>{sensor.capture_mode}</dd>
+              </div>
+              <div>
+                <dt>Source provenance</dt>
+                <dd>
+                  <ProvenanceBadge value={sensor.source_provenance} />
+                </dd>
               </div>
               <div>
                 <dt>Declared sensor interface</dt>

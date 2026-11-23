@@ -41,6 +41,7 @@ def main() -> int:
         "seed-demo",
         "zeek-replay",
         "zeek-verify",
+        "pcap-source",
         "forwarder",
         "worker",
         "worker-follow",
@@ -52,12 +53,17 @@ def main() -> int:
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
+    parser.add_argument(
+        "catalog_id", nargs="?", help="pcap-source only: a reviewed catalog id; never a path"
+    )
     rotation = parser.add_argument_group("secrets-rotate")
     rotation.add_argument("--dry-run", action="store_true")
     rotation.add_argument("--apply", action="store_true")
     rotation.add_argument("--retire", action="store_true")
     rotation.add_argument("--grace-hours", default="24")
     args = parser.parse_args()
+    if (args.task == "pcap-source") != (args.catalog_id is not None):
+        parser.error("pcap-source takes exactly one reviewed catalog id; other tasks take none")
     local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
     uv = str(local_uv) if local_uv.exists() else "uv"
     compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
@@ -102,6 +108,18 @@ def main() -> int:
         ],
         "zeek-verify": [
             [uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.zeek_verify"]
+        ],
+        "pcap-source": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--all-packages",
+                "python",
+                "-m",
+                "scripts.pcap_source",
+                str(args.catalog_id),
+            ]
         ],
         "zeek-replay": [
             [uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.zeek_verify"]
