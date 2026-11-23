@@ -212,7 +212,9 @@ function Workspace() {
   const mayReadEvents =
     state.user?.role === "admin" || state.user?.role === "analyst";
   useEffect(() => {
-    content.current?.focus();
+    // Keep the frame and top bar in view; move focus without scrolling.
+    content.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
   }, [route]);
   function go(destination: Destination) {
     setRoute(destination);

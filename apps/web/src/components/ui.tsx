@@ -113,11 +113,15 @@ export function ActionError({ error }: { error: unknown }) {
     </div>
   );
 }
+/** Displays UTC to the second; the exact API value stays in `dateTime` and the title. */
+const secondPrecision =
+  /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|\+00:?00)$/;
 export function Time({ value }: { value: string | null }) {
   if (!value) return <span className="muted">Not recorded</span>;
+  const match = secondPrecision.exec(value);
   return (
-    <time dateTime={value} className="timestamp">
-      {value.replace("T", " ").replace(/(?:\.0+)?(?:Z|\+00:00)$/, " UTC")}
+    <time dateTime={value} title={value} className="timestamp">
+      {match ? match[1] + " " + match[2] + " UTC" : value}
     </time>
   );
 }

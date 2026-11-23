@@ -78,11 +78,19 @@ function MetricValue({ value, animate }: { value: string; animate: boolean }) {
   );
 }
 
-function ArrowChip({ label, onClick }: { label: string; onClick: () => void }) {
+function ArrowChip({
+  label,
+  onClick,
+  small = false,
+}: {
+  label: string;
+  onClick: () => void;
+  small?: boolean;
+}) {
   return (
     <button
       type="button"
-      className="arrow-chip"
+      className={"arrow-chip" + (small ? " small" : "")}
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -171,22 +179,25 @@ function IdentityBars({ events }: { events: Summary["events"] }) {
       <div className="bars" role="group" aria-labelledby="identity-heading">
         {rows.map((row, index) => (
           <div className="bar-col" key={row.key}>
-            <span className="bar-value">
-              <Count value={row.raw} />
-              {total > 0 && <> · {pct(row.n, total)}%</>}
-            </span>
             <div className="bar-track">
               <span
-                className={"bar bar-" + row.key}
+                className={
+                  "bar-slot bar-" + row.key + (row.n === 0 ? " is-empty" : "")
+                }
                 style={
                   {
                     "--bar-h":
-                      row.n > 0 ? Math.max(14, (row.n / max) * 100) : 0,
+                      row.n > 0 ? Math.max(30, (row.n / max) * 100) : 100,
                     "--bar-i": index,
                   } as Style
                 }
-              />
-              {row.n === 0 && <span className="bar-none">None</span>}
+              >
+                <span className="bar-fill" />
+                <span className="bar-chip">
+                  <Count value={row.raw} />
+                  {total > 0 && <> · {pct(row.n, total)}%</>}
+                </span>
+              </span>
             </div>
             <span className="bar-label">{row.label}</span>
           </div>
@@ -210,7 +221,9 @@ function IdentityBars({ events }: { events: Summary["events"] }) {
         </tbody>
       </table>
       <p className="card-foot">
-        Clock skew suspected: <Count value={events.skew_suspected} />
+        Clock skew suspected: <Count value={events.skew_suspected} />. Striped
+        columns have no retained events in that category; that is not a measure
+        of safety.
       </p>
     </>
   );
@@ -225,11 +238,17 @@ function Gauge({ sensors }: { sensors: Summary["sensors"] }) {
   const registered = Number(sensors.registered);
   const sum = recent + stale + unknown;
   const share = (n: number) => (sum > 0 ? (n / sum) * 100 : 0);
+  // Solid green is only ever the recent share. Stale and unknown are hatched.
   const arcs = [
     { key: "unknown", n: unknown, start: share(recent + stale) },
     { key: "stale", n: stale, start: share(recent) },
     { key: "recent", n: recent, start: 0 },
   ];
+  const stroke = {
+    recent: "var(--color-chart-1)",
+    stale: "url(#stale-stripe)",
+    unknown: "url(#gap-stripe)",
+  } as const;
   return (
     <>
       <div className="gauge">
@@ -242,17 +261,42 @@ function Gauge({ sensors }: { sensors: Summary["sensors"] }) {
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(45)"
             >
-              <rect width="6" height="6" fill="#e6ebe8" />
+              <rect width="6" height="6" fill="#eef1ef" />
               <line
                 x1="0"
                 y1="0"
                 x2="0"
                 y2="6"
                 stroke="#67736d"
-                strokeWidth="1.8"
+                strokeWidth="1.6"
+              />
+            </pattern>
+            <pattern
+              id="stale-stripe"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="6" height="6" fill="#fff0d2" />
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="6"
+                stroke="#805000"
+                strokeWidth="2.4"
               />
             </pattern>
           </defs>
+          <path
+            d={ARC}
+            pathLength={100}
+            fill="none"
+            stroke="#eef1ef"
+            strokeWidth={24}
+            strokeLinecap="round"
+          />
           {registered === 0 || sum === 0 ? (
             <path
               d={ARC}
@@ -271,13 +315,7 @@ function Gauge({ sensors }: { sensors: Summary["sensors"] }) {
                   d={ARC}
                   pathLength={100}
                   fill="none"
-                  stroke={
-                    arc.key === "recent"
-                      ? "var(--color-chart-1)"
-                      : arc.key === "stale"
-                        ? "var(--color-chart-2)"
-                        : "url(#gap-stripe)"
-                  }
+                  stroke={stroke[arc.key as keyof typeof stroke]}
                   strokeWidth={24}
                   strokeLinecap={arc.key === "recent" ? "round" : "butt"}
                   strokeDasharray={`${share(arc.n)} 100`}
@@ -363,13 +401,12 @@ function HeartbeatCard({
   return (
     <section className="card feature" aria-labelledby="heartbeat-heading">
       <h2 id="heartbeat-heading">Sensor heartbeat</h2>
-      <p className="feature-caption">Latest receipt</p>
-      <p className="feature-time">
-        <Time value={latest} />
-      </p>
-      <p className="feature-caption">Elapsed since receipt</p>
       <p className="feature-clock">
         {seconds === null ? "Not recorded" : elapsed(seconds)}
+      </p>
+      <p className="feature-caption">Elapsed since latest receipt</p>
+      <p className="feature-time">
+        <Time value={latest} />
       </p>
       {gap && (
         <p className="feature-gap">
@@ -427,7 +464,7 @@ export function Overview({
     {},
   );
   const alerts = useResource("alerts_api_v1_alerts_get", {
-    query: { limit: 5 },
+    query: { limit: 4 },
   });
   const cases = useResource("incidents_api_v1_incidents_get", {
     query: { status: "open", limit: 4 },
@@ -438,6 +475,10 @@ export function Overview({
     if (value) played.value = true;
   }, [value]);
   const animate = first;
+  const contactGaps = value
+    ? Number(value.sensors.stale_contact) +
+      Number(value.sensors.unknown_contact)
+    : 0;
   return (
     <>
       <PageHeading
@@ -565,71 +606,12 @@ export function Overview({
                 </StatCard>
               </div>
               <section
-                className="card c-alerts"
+                className="card c-identity"
                 style={{ "--step": 2 } as Style}
-                role="region"
-                aria-label="Recent alert signals"
+                aria-labelledby="identity-heading"
               >
-                <header className="card-head">
-                  <div>
-                    <h2>Recently recorded alerts</h2>
-                    <p>
-                      Severity, evidence and identity confidence remain
-                      separate.
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    className="button secondary slim"
-                    aria-label="See all alerts"
-                    onClick={openAlerts}
-                  >
-                    See all
-                  </button>
-                </header>
-                {alerts.isError ? (
-                  <ErrorPanel
-                    error={alerts.error}
-                    retry={() => void alerts.refetch()}
-                  />
-                ) : alerts.isPending ? (
-                  <Loading text="Loading recent alerts…" />
-                ) : alerts.data.items.length ? (
-                  <ul className="row-list">
-                    {alerts.data.items.map((item) => (
-                      <li key={item.kind + ":" + item.id} className="row">
-                        <div className="row-main">
-                          <strong>{item.title}</strong>
-                          <span className="muted">{kindLabels[item.kind]}</span>
-                          <div className="row-chips">
-                            <Severity value={item.severity} />
-                            <span className="pill neutral">
-                              Evidence: {item.evidence_confidence}
-                            </span>
-                            <span className="pill neutral">
-                              Identity: {item.identity_confidence}
-                            </span>
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          className="button secondary slim"
-                          aria-label={"Review alert: " + item.title}
-                          onClick={() =>
-                            openAlert({ kind: item.kind, id: item.id })
-                          }
-                        >
-                          Review alert
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <div className="state-panel">
-                    No retained alerts. This does not establish complete capture
-                    visibility.
-                  </div>
-                )}
+                <h2 id="identity-heading">Retained event identity</h2>
+                <IdentityBars events={value.events} />
               </section>
               <section
                 className="card c-gaps"
@@ -637,6 +619,17 @@ export function Overview({
                 aria-labelledby="gaps-heading"
               >
                 <h2 id="gaps-heading">Visibility gaps</h2>
+                <p className="gap-headline">
+                  <strong>
+                    <Count value={String(contactGaps)} />
+                  </strong>{" "}
+                  {contactGaps === 1
+                    ? "sensor without recent contact"
+                    : "sensors without recent contact"}
+                </p>
+                <p className="gap-sub">
+                  Silence is a telemetry gap, not a safe state.
+                </p>
                 <dl className="gap-list">
                   <div>
                     <dt>Stale contact</dt>
@@ -657,39 +650,13 @@ export function Overview({
                     </dd>
                   </div>
                 </dl>
-                <button
-                  type="button"
-                  className="button secondary"
-                  onClick={openSensors}
-                >
+                <button type="button" className="button" onClick={openSensors}>
                   Review visibility gaps
                 </button>
               </section>
-              <div className="c-heartbeat" style={{ "--step": 2 } as Style}>
-                <HeartbeatCard
-                  summary={value}
-                  fetchedAt={summary.dataUpdatedAt}
-                />
-              </div>
-              <section
-                className="card c-identity"
-                style={{ "--step": 3 } as Style}
-                aria-labelledby="identity-heading"
-              >
-                <h2 id="identity-heading">Retained event identity</h2>
-                <IdentityBars events={value.events} />
-              </section>
-              <section
-                className="card c-gauge"
-                style={{ "--step": 3 } as Style}
-                aria-labelledby="gauge-heading"
-              >
-                <h2 id="gauge-heading">Contact status</h2>
-                <Gauge sensors={value.sensors} />
-              </section>
               <section
                 className="card c-cases"
-                style={{ "--step": 3 } as Style}
+                style={{ "--step": 2 } as Style}
                 aria-labelledby="cases-heading"
               >
                 <header className="card-head">
@@ -733,6 +700,86 @@ export function Overview({
                   </div>
                 )}
               </section>
+              <section
+                className="card c-alerts"
+                style={{ "--step": 3 } as Style}
+                role="region"
+                aria-label="Recent alert signals"
+              >
+                <header className="card-head">
+                  <div>
+                    <h2>Recently recorded alerts</h2>
+                    <p>
+                      Severity, evidence and identity confidence remain
+                      separate.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="button secondary slim"
+                    aria-label="See all alerts"
+                    onClick={openAlerts}
+                  >
+                    See all
+                  </button>
+                </header>
+                {alerts.isError ? (
+                  <ErrorPanel
+                    error={alerts.error}
+                    retry={() => void alerts.refetch()}
+                  />
+                ) : alerts.isPending ? (
+                  <Loading text="Loading recent alerts…" />
+                ) : alerts.data.items.length ? (
+                  <ul className="row-list">
+                    {alerts.data.items.map((item) => (
+                      <li
+                        key={item.kind + ":" + item.id}
+                        className="row alert-row"
+                      >
+                        <div className="row-main">
+                          <strong>{item.title}</strong>
+                          <div className="row-chips">
+                            <Severity value={item.severity} />
+                            <span className="pill neutral">
+                              Evidence: {item.evidence_confidence}
+                            </span>
+                            <span className="pill neutral">
+                              Identity: {item.identity_confidence}
+                            </span>
+                          </div>
+                        </div>
+                        <ArrowChip
+                          label={"Review alert: " + item.title}
+                          small
+                          onClick={() =>
+                            openAlert({ kind: item.kind, id: item.id })
+                          }
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="state-panel">
+                    No retained alerts. This does not establish complete capture
+                    visibility.
+                  </div>
+                )}
+              </section>
+              <section
+                className="card c-gauge"
+                style={{ "--step": 3 } as Style}
+                aria-labelledby="gauge-heading"
+              >
+                <h2 id="gauge-heading">Contact status</h2>
+                <Gauge sensors={value.sensors} />
+              </section>
+              <div className="c-heartbeat" style={{ "--step": 3 } as Style}>
+                <HeartbeatCard
+                  summary={value}
+                  fetchedAt={summary.dataUpdatedAt}
+                />
+              </div>
               <aside
                 className="card overview-context c-scope"
                 style={{ "--step": 3 } as Style}
