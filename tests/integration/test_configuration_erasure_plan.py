@@ -27,8 +27,10 @@ from tests.integration.test_retention_api import POLICY
 pytestmark = pytest.mark.postgres
 
 
-def approved_revision(sensor_env, kind):
-    env, path, revision, timing, _ = create_shadowed_revision(sensor_env, kind)
+def approved_revision(sensor_env, kind, *, with_services=False):
+    env, path, revision, timing, _ = create_shadowed_revision(
+        sensor_env, kind, with_services=with_services
+    )
     env.clock.now = datetime.fromisoformat(timing["review_after"])
     headers = mutation_headers(signin(env))
     approved = env.client.post(path + "/approval", headers=headers, json=intent(timing))
@@ -61,7 +63,7 @@ def test_erasure_plan_is_exact_bounded_read_only_and_tenant_owned(sensor_env, ki
     env.clock.now += timedelta(seconds=3)
     assert fetch(env.client, target) == preview
     assert env.client.get(target, params={"tenant_id": str(env.scope.tenant_id)}).status_code == 422
-    assert env.client.post(target, headers=headers, json={}).status_code == 405
+    assert env.client.post(target, headers=headers, json={}).status_code == 422
     with snapshot(env.engine) as after:
         assert capture_record(after) == trusted
 

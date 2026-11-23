@@ -35,7 +35,7 @@ ACTION = "retention.configuration_revision_approved"
 RESOURCE = "configuration_retention_approval"
 
 
-def publish_shadowed_revision(env, device, segment, kind):
+def publish_shadowed_revision(env, device, segment, kind, *, with_services=False):
     # A shadowed publication has no source-time interval for a fixture to select.
     now = env.clock()
     with transaction(env.engine) as session:
@@ -49,7 +49,12 @@ def publish_shadowed_revision(env, device, segment, kind):
                 BaselinePublish(
                     expected_version=0,
                     peers=[{"address": "192.0.2.33", "label": "Fictional approved peer"}],
-                    services=[],
+                    services=(
+                        [{"peer_address": "192.0.2.33", "transport": "tcp", "port": 443}]
+                        if with_services
+                        else []
+                    ),
+                    connection_byte_limit="4096" if with_services else None,
                     rationale="Reviewed obsolete synthetic baseline",
                 ),
                 now,
@@ -112,13 +117,15 @@ def publish_shadowed_revision(env, device, segment, kind):
         return original.id
 
 
-def create_shadowed_revision(sensor_env, kind):
+def create_shadowed_revision(sensor_env, kind, *, with_services=False):
     env = sensor_env.auth
     start = min(item.synthetic_start_at for item in approved_fixtures())
     devices, _ = configuration(
         sensor_env, {"synthetic_start_at": start.isoformat()}, baseline="missing"
     )
-    revision = publish_shadowed_revision(env, devices[0], UUID(sensor_env.segment["id"]), kind)
+    revision = publish_shadowed_revision(
+        env, devices[0], UUID(sensor_env.segment["id"]), kind, with_services=with_services
+    )
     headers = mutation_headers(signin(env))
     response = env.client.patch(
         POLICY,

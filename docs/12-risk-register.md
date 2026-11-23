@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint200](200-configuration-erasure-transaction.md) adds R-006/R-014 evidence for the tenant writer fence, content and receipt atomicity, commit failure and response-loss recovery. Erased-state restore and rollout remain open.
+
 [Checkpoint199](199-configuration-erasure-storage.md) adds R-006/R-014 evidence for tenant and segment replay boundaries, exact receipt storage, guarded downgrade and legacy recovery refusal.
 
 [Checkpoint198](198-configuration-erasure-plan.md) adds R-006/R-014 evidence for stale approval refusal, bounded cleanup planning and the older-version fallback caused by deleting a historical selector. Execution and recovery verification remain open.

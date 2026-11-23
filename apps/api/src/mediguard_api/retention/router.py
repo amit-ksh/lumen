@@ -26,6 +26,7 @@ from mediguard_api.retention import (
     service,
     sessions,
 )
+from mediguard_api.retention.configuration_erasure_receipt import ConfigurationErasureReceipt
 from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.retention.schemas import (
     CredentialRetentionRunView,
@@ -120,6 +121,30 @@ def configuration_erasure_plan(
     no_query(request)
     investigation_read_budget(request, context)
     return configuration_erasure.plan(context, operation_id)
+
+
+@router.post(
+    "/retention-configuration-approvals/{operation_id}/erasure",
+    responses={410: {"model": ErrorEnvelope}},
+)
+def erase_configuration_revision(
+    operation_id: UUID,
+    payload: configuration_erasure.ConfigurationErasureRequest,
+    context: Administrator,
+    request: Request,
+) -> ConfigurationErasureReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return configuration_erasure.erase(context, operation_id, payload, request_id(request))
+
+
+@router.get("/retention-configuration-erasures/{operation_id}")
+def configuration_erasure_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> ConfigurationErasureReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return configuration_erasure.erasure_receipt(context, operation_id)
 
 
 @router.get("/retention-candidates")

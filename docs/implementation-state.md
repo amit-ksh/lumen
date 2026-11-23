@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint199 - Erased configuration storage and replay admission
+## Current checkpoint200 - Atomic configuration erasure and receipt recovery
+
+[Checkpoint200](200-configuration-erasure-transaction.md) verifies administrator-confirmed configuration erasure and exact operation receipt readback under MG-066 on isolated schema 0040. Next verify erased history in direct and portable recovery and an encrypted restore before exposing the workflow on the dashboard.
+
+## Prior checkpoint199 - Erased configuration storage and replay admission
 
 [Checkpoint199](199-configuration-erasure-storage.md) verifies schema 0040, exact typed erasure storage, audit binding and sensor replay fencing under MG-066. Next implement the bounded erasure transaction and recoverable receipt before exposing removal. Inventory and source identity, audit lifecycle, managed recovery and protected promotion remain open.
 

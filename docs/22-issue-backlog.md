@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint200](200-configuration-erasure-transaction.md) verifies exact atomic removal and verified receipt readback under MG-066. Continue with direct and portable recovery and the encrypted restore proof.
+
 [Checkpoint199](199-configuration-erasure-storage.md) adds schema 0040 storage and source replay guards under MG-066. Continue with the bounded atomic erasure and exact recovery and readback.
 
 [Checkpoint198](198-configuration-erasure-plan.md) verifies the bounded removal plan under MG-066. Next add typed erased-state storage and source admission fencing before removal.

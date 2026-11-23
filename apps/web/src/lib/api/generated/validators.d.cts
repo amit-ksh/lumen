@@ -351,6 +351,18 @@ export function request_configuration_erasure_plan_api_v1_retention_configuratio
 export function response_configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get(
   value: unknown,
 ): boolean;
+export function request_erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post(
+  value: unknown,
+): boolean;
+export function response_erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post(
+  value: unknown,
+): boolean;
+export function request_configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get(
+  value: unknown,
+): boolean;
 export function request_configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get(
   value: unknown,
 ): boolean;

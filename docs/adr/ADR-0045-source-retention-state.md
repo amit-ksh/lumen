@@ -497,6 +497,15 @@ stored half-open erased selection window in the same tenant and segment.
 Current recovery refuses erased history pending the next versioned verifier.
 [Checkpoint199](../199-configuration-erasure-storage.md)
 
+The configuration erasure writer operates in test environments pending
+erased-state recovery. It binds the exact approved plan and explicit
+administrator confirmation under the tenant writer lock. It removes only
+approved leaf identifiers, clears the historical content and commits the
+typed receipt and audit in the same bounded transaction. The receipt binds
+the original decision and surviving selector header and verifies empty
+baseline leaves. Its operation identifier supports recovery after an
+interrupted response. [Checkpoint200](../200-configuration-erasure-transaction.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

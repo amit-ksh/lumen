@@ -541,6 +541,15 @@ different capture segment or tenant remain eligible. The tests exercise the
 existing browser workflows for intact revisions and record the migration
 and recovery boundaries. [Checkpoint199](199-configuration-erasure-storage.md)
 
+In the owned schema 0040 test environment, the administrator can submit
+`POST /api/v1/retention-configuration-approvals/{operation_id}/erasure` with
+the preview digest, a fresh operation identifier and explicit confirmation.
+Read that operation through
+`GET /api/v1/retention-configuration-erasures/{operation_id}`. The
+PostgreSQL suite exercises successful removal, rejected transactions, retry,
+interrupted response and receipt verification. Use the application demo's
+read-only review workflows for shared testing. [Checkpoint200](200-configuration-erasure-transaction.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

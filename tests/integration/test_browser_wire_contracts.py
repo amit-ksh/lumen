@@ -702,6 +702,40 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert len(approval_audit["items"][0]["metadata"]["configuration_approval_sha256"]) == 64
     record = approval_audit["items"][0]
     assert call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": record["id"]}) == record
+    erasure = call(
+        "POST",
+        "/api/v1/retention-configuration-approvals/{operation_id}/erasure",
+        path={"operation_id": configuration_approval["id"]},
+        body={
+            "operation_id": str(uuid4()),
+            "confirm_erasure": True,
+            "plan_sha256": configuration_erasure["plan_sha256"],
+        },
+    )
+    assert erasure["revision_id"] == str(approval_revision)
+    assert (
+        call(
+            "GET",
+            "/api/v1/retention-configuration-erasures/{operation_id}",
+            path={"operation_id": erasure["id"]},
+        )
+        == erasure
+    )
+    erasure_audit = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={
+            "action": "retention.configuration_revision_erased",
+            "resource_type": "configuration_revision_erasure",
+            "resource_id": erasure["id"],
+        },
+    )["items"]
+    assert len(erasure_audit) == 1
+    assert len(erasure_audit[0]["metadata"]["configuration_erasure_sha256"]) == 64
+    assert (
+        call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": erasure_audit[0]["id"]})
+        == erasure_audit[0]
+    )
     run = call(
         "POST",
         "/api/v1/retention-runs",

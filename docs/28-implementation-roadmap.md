@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint200](200-configuration-erasure-transaction.md) verifies the bounded erasure transaction and durable administrator receipt under MG-066 in the test lab. Exact erased-state recovery, dashboard workflow and protected promotion remain required.
+
 [Checkpoint199](199-configuration-erasure-storage.md) verifies the erased revision storage, authoritative audit binding and replay admission boundary under MG-066. Exact execution, receipt recovery and protected promotion remain required.
 
 [Checkpoint198](198-configuration-erasure-plan.md) verifies the exact read-only removal plan and PostgreSQL selector behavior under MG-066. Next are durable erased-state and receipt storage, source admission fencing and exact execution and recovery.

@@ -443,6 +443,22 @@ export const browserOperations = {
       session: "none",
       status: 200,
     },
+  erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post:
+    {
+      path: "/api/v1/retention-configuration-approvals/{operation_id}/erasure",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
+  configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get:
+    {
+      path: "/api/v1/retention-configuration-erasures/{operation_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get:
     {
       path: "/api/v1/retention-configuration-revisions/{kind}/{revision_id}",
@@ -1163,6 +1179,19 @@ export interface Inputs {
       operations["configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get"]["parameters"]["path"]
     >;
   };
+  erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post: {
+    path: NonNullable<
+      operations["erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get: {
+    path: NonNullable<
+      operations["configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get"]["parameters"]["path"]
+    >;
+  };
   configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get: {
     path: NonNullable<
       operations["configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get"]["parameters"]["path"]
@@ -1452,6 +1481,8 @@ export interface Outputs {
   approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post: operations["approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post"]["responses"][200]["content"]["application/json"];
   configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get: operations["configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get"]["responses"][200]["content"]["application/json"];
   configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get: operations["configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get"]["responses"][200]["content"]["application/json"];
+  erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post: operations["erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post"]["responses"][200]["content"]["application/json"];
+  configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get: operations["configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get"]["responses"][200]["content"]["application/json"];
   configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get: operations["configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get"]["responses"][200]["content"]["application/json"];
   approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post: operations["approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post"]["responses"][200]["content"]["application/json"];
   start_credential_retention_run_api_v1_retention_credential_runs_post: operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["responses"][200]["content"]["application/json"];
