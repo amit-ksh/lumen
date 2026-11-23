@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PauseIcon, PlayIcon } from "@hugeicons/core-free-icons";
 import { Icon } from "./ui";
 
@@ -15,14 +15,21 @@ const rows = [
 
 export function LandingPreview() {
   const figure = useRef<HTMLElement>(null);
-  const [paused, setPaused] = useState(true);
+  // The loop starts only when the person has no motion preference.
+  const reduced = useSyncExternalStore(
+    (notify) => {
+      const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+      query.addEventListener("change", notify);
+      return () => query.removeEventListener("change", notify);
+    },
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => true,
+  );
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const paused = choice ?? reduced;
   const [inView, setInView] = useState(false);
   const [tick, setTick] = useState(0);
 
-  useEffect(() => {
-    // The loop starts only when the person has no motion preference.
-    setPaused(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  }, []);
   useEffect(() => {
     const node = figure.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
@@ -153,7 +160,7 @@ export function LandingPreview() {
           type="button"
           className="preview-toggle"
           aria-pressed={paused}
-          onClick={() => setPaused((value) => !value)}
+          onClick={() => setChoice(!paused)}
         >
           <Icon
             icon={paused ? PlayIcon : PauseIcon}

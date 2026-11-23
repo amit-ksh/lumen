@@ -1,7 +1,13 @@
 "use client";
 
 import "../app/overview.css";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   AlertCircleIcon,
   ArrowUpRight01Icon,
@@ -36,6 +42,7 @@ type Props = {
   openAlert: (target: AlertRef) => void;
 };
 
+const LIVE_INTERVAL = 60_000;
 /** One-time-per-page-session flags: the entrance and count-up never replay. */
 const played = { value: false };
 
@@ -56,21 +63,35 @@ type Style = CSSProperties & Record<`--${string}`, string | number>;
  */
 function MetricValue({ value, animate }: { value: string; animate: boolean }) {
   const count = Number(value);
-  const counting =
-    animate &&
-    count > 0 &&
-    count < 1000 &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const [active, setActive] = useState(counting);
+  const reduced = () =>
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const previous = useRef<number | null>(null);
+  const [from, setFrom] = useState(0);
+  const [run, setRun] = useState(0);
+  const [active, setActive] = useState(
+    animate && count > 0 && count < 1000 && !reduced(),
+  );
+  // A later change counts from the old value to the new one. Text stays final.
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = count;
+    if (before === null || before === count) return;
+    if (count < 1000 && before < 1000 && !reduced()) {
+      setFrom(before);
+      setRun((value) => value + 1);
+      setActive(true);
+    }
+  }, [count]);
   useEffect(() => {
     if (!active) return;
     const timer = window.setTimeout(() => setActive(false), 1400);
     return () => window.clearTimeout(timer);
-  }, [active]);
+  }, [active, run]);
   return (
     <strong
+      key={run}
       className={"metric-value" + (active ? " is-counting" : "")}
-      style={{ "--mg-n": count } as Style}
+      style={{ "--mg-n": count, "--mg-from": from } as Style}
       onAnimationEnd={() => setActive(false)}
     >
       <Count value={value} />
@@ -378,11 +399,21 @@ function elapsed(seconds: number) {
 function HeartbeatCard({
   summary,
   fetchedAt,
+  pulse,
 }: {
   summary: Summary;
   fetchedAt: number;
+  pulse: number;
 }) {
   const [paused, setPaused] = useState(false);
+  // The ring runs only after a newer heartbeat arrives, and is removed within 5s.
+  const [finished, setFinished] = useState(0);
+  const ringing = pulse > 0 && finished !== pulse;
+  useEffect(() => {
+    if (pulse === 0) return;
+    const timer = window.setTimeout(() => setFinished(pulse), 4900);
+    return () => window.clearTimeout(timer);
+  }, [pulse]);
   const [now, setNow] = useState(fetchedAt);
   useEffect(() => {
     if (paused) return;
@@ -400,7 +431,13 @@ function HeartbeatCard({
     Number(summary.sensors.stale_contact) > 0;
   return (
     <section className="card feature" aria-labelledby="heartbeat-heading">
-      <h2 id="heartbeat-heading">Sensor heartbeat</h2>
+      <header className="feature-head">
+        <h2 id="heartbeat-heading">Sensor heartbeat</h2>
+        <span className="beat" aria-hidden="true">
+          {ringing && <i key={pulse} className="beat-ring" />}
+          <i className="beat-dot" />
+        </span>
+      </header>
       <p className="feature-clock">
         {seconds === null ? "Not recorded" : elapsed(seconds)}
       </p>
@@ -433,6 +470,16 @@ function HeartbeatCard({
   );
 }
 
+function SkeletonLines() {
+  return (
+    <div className="skeleton-lines" aria-hidden="true">
+      {[0, 1, 2].map((index) => (
+        <span key={index} className="skeleton skeleton-line" />
+      ))}
+    </div>
+  );
+}
+
 function SkeletonBento() {
   return (
     <div className="bento-host" aria-hidden="true">
@@ -459,16 +506,68 @@ export function Overview({
   openIncidents,
   openAlert,
 }: Props) {
+  // Live refresh: one read of each source per minute while visible, pausable.
+  const [live, setLive] = useState(true);
+  const every = live ? LIVE_INTERVAL : false;
   const summary = useResource(
     "monitoring_summary_api_v1_dashboard_summary_get",
     {},
+    true,
+    "shared",
+    every,
   );
-  const alerts = useResource("alerts_api_v1_alerts_get", {
-    query: { limit: 4 },
-  });
-  const cases = useResource("incidents_api_v1_incidents_get", {
-    query: { status: "open", limit: 4 },
-  });
+  const alerts = useResource(
+    "alerts_api_v1_alerts_get",
+    { query: { limit: 4 } },
+    true,
+    "shared",
+    every,
+  );
+  const cases = useResource(
+    "incidents_api_v1_incidents_get",
+    { query: { status: "open", limit: 4 } },
+    true,
+    "shared",
+    every,
+  );
+  // Change detection. Nothing fires on the first load, only when data changes.
+  const [pulse, setPulse] = useState(0);
+  const [fresh, setFresh] = useState<ReadonlySet<string>>(new Set());
+  const [beatNote, setBeatNote] = useState(false);
+  const [alertNote, setAlertNote] = useState(0);
+  const beat = useRef<string | null | undefined>(undefined);
+  const seen = useRef<Set<string> | null>(null);
+  // One polite live region announces a refresh once, combining what changed.
+  const announce = [
+    beatNote ? "Sensor heartbeat updated." : "",
+    alertNote === 1
+      ? "1 new alert since the last refresh."
+      : alertNote > 1
+        ? alertNote + " new alerts since the last refresh."
+        : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const latest = summary.data?.sensors.latest_received_at;
+  useEffect(() => {
+    if (!summary.data) return;
+    const before = beat.current;
+    beat.current = latest ?? null;
+    if (before !== undefined && latest && (!before || latest > before)) {
+      setPulse((value) => value + 1);
+      setBeatNote(true);
+    }
+  }, [summary.data, latest]);
+  useEffect(() => {
+    if (!alerts.data) return;
+    const keys = alerts.data.items.map((item) => item.kind + ":" + item.id);
+    if (seen.current) {
+      const added = keys.filter((key) => !seen.current!.has(key));
+      setFresh(new Set(added));
+      setAlertNote(added.length);
+    }
+    seen.current = new Set([...(seen.current ?? []), ...keys]);
+  }, [alerts.data]);
   const [first] = useState(() => !played.value);
   const value = summary.data;
   useEffect(() => {
@@ -525,9 +624,35 @@ export function Overview({
         </>
       ) : (
         <>
-          <p className="overview-as-of">
-            Retained records as of <Time value={value.as_of} />
-          </p>
+          <div className="overview-as-of">
+            <p>
+              Retained records as of <Time value={value.as_of} />
+            </p>
+            <button
+              type="button"
+              className="live-toggle"
+              aria-pressed={!live}
+              onClick={() => setLive((current) => !current)}
+            >
+              <span className="swap" aria-hidden="true">
+                <span className="swap-a">
+                  <Icon icon={PauseIcon} size={16} strokeWidth={2} />
+                </span>
+                <span className="swap-b">
+                  <Icon icon={PlayIcon} size={16} strokeWidth={2} />
+                </span>
+              </span>
+              {live ? "Pause live refresh" : "Resume live refresh"}
+            </button>
+            <span className="live-note">
+              {live
+                ? "Refreshes every 60 seconds while this tab is visible."
+                : "Live refresh is paused. Data may be out of date."}
+            </span>
+            <div className="sr-only" aria-live="polite" data-live-region>
+              {announce}
+            </div>
+          </div>
           <div className="bento-host">
             <div className={"bento" + (animate ? " is-entering" : "")}>
               <div className="overview-stats">
@@ -668,7 +793,10 @@ export function Overview({
                     retry={() => void cases.refetch()}
                   />
                 ) : cases.isPending ? (
-                  <Loading text="Loading open investigations…" />
+                  <>
+                    <Loading text="Loading open investigations…" />
+                    <SkeletonLines />
+                  </>
                 ) : cases.data.items.length ? (
                   <ul className="row-list">
                     {cases.data.items.map((item) => (
@@ -729,17 +857,30 @@ export function Overview({
                     retry={() => void alerts.refetch()}
                   />
                 ) : alerts.isPending ? (
-                  <Loading text="Loading recent alerts…" />
+                  <>
+                    <Loading text="Loading recent alerts…" />
+                    <SkeletonLines />
+                  </>
                 ) : alerts.data.items.length ? (
                   <ul className="row-list">
                     {alerts.data.items.map((item) => (
                       <li
                         key={item.kind + ":" + item.id}
-                        className="row alert-row"
+                        className={
+                          "row alert-row" +
+                          (fresh.has(item.kind + ":" + item.id)
+                            ? " is-new"
+                            : "")
+                        }
                       >
                         <div className="row-main">
                           <strong>{item.title}</strong>
                           <div className="row-chips">
+                            {fresh.has(item.kind + ":" + item.id) && (
+                              <span className="pill new-chip">
+                                New since refresh
+                              </span>
+                            )}
                             <Severity value={item.severity} />
                             <span className="pill neutral">
                               Evidence: {item.evidence_confidence}
@@ -778,6 +919,7 @@ export function Overview({
                 <HeartbeatCard
                   summary={value}
                   fetchedAt={summary.dataUpdatedAt}
+                  pulse={pulse}
                 />
               </div>
               <aside

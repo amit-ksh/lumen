@@ -152,3 +152,95 @@ test("a failed summary read shows an accessible retry state", async ({
   await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
   await assertAccessible(page);
 });
+
+async function mockChangingReads(page: Page) {
+  const counts = { summary: 0, alerts: 0 };
+  await page.route("**/api/v1/dashboard/summary", async (route) => {
+    counts.summary += 1;
+    const response = await route.fetch();
+    const data = await response.json();
+    if (counts.summary > 1)
+      data.sensors.latest_received_at = new Date(
+        Date.parse(data.sensors.latest_received_at ?? "2026-01-01T00:00:00Z") +
+          (counts.summary - 1) * 60_000,
+      ).toISOString();
+    await route.fulfill({ status: 200, json: data });
+  });
+  await page.route("**/api/v1/alerts?*", async (route) => {
+    counts.alerts += 1;
+    const response = await route.fetch();
+    const data = await response.json();
+    if (counts.alerts > 1 && data.items.length) {
+      data.items = [
+        {
+          ...data.items[0],
+          id: crypto.randomUUID(),
+          title: "Synthetic newly recorded alert",
+        },
+        ...data.items.slice(0, 3),
+      ];
+    }
+    await route.fulfill({ status: 200, json: data });
+  });
+  return counts;
+}
+
+test("a changed refetch pulses the heartbeat once, highlights the new alert and stops within 5s", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const counts = await mockChangingReads(page);
+  await signIn(page, "viewer");
+  await expect(page.locator(".overview-stats")).toBeVisible();
+  await expect(page.locator(".beat-ring")).toHaveCount(0);
+  await expect(page.getByText("New since refresh")).toHaveCount(0);
+  await page.clock.fastForward(61_000);
+  await expect(page.locator(".beat-ring")).toHaveCount(1);
+  await expect(page.getByText("New since refresh")).toBeVisible();
+  await expect(page.locator("[data-live-region]")).toContainText("new alert");
+  await page.clock.fastForward(5_000);
+  await expect(page.locator(".beat-ring")).toHaveCount(0);
+  // The chip stays as the persistent, non-motion cue.
+  await expect(page.getByText("New since refresh")).toBeVisible();
+  expect(counts.summary).toBeGreaterThan(1);
+});
+
+test("under reduced motion a changed refetch has no animated pulse or highlight", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.install();
+  await mockChangingReads(page);
+  await signIn(page, "viewer");
+  await expect(page.locator(".overview-stats")).toBeVisible();
+  await page.clock.fastForward(61_000);
+  await expect(page.getByText("New since refresh")).toBeVisible();
+  const names = await page.evaluate(() =>
+    [...document.querySelectorAll(".beat-ring, .row.is-new")].map(
+      (el) => getComputedStyle(el).animationName,
+    ),
+  );
+  expect(new Set(names)).toEqual(new Set(["none"]));
+});
+
+test("pausing live refresh stops the 60 second reads and resuming restores them", async ({
+  page,
+}) => {
+  await page.clock.install();
+  const counts = await mockChangingReads(page);
+  await signIn(page, "viewer");
+  await expect(page.locator(".overview-stats")).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Pause live refresh" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await toggle.click();
+  const resume = page.getByRole("button", { name: "Resume live refresh" });
+  await expect(resume).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText(/Data may be out of date/)).toBeVisible();
+  const before = counts.summary;
+  await page.clock.fastForward(130_000);
+  expect(counts.summary).toBe(before);
+  await resume.click();
+  await page.clock.fastForward(61_000);
+  await expect.poll(() => counts.summary).toBeGreaterThan(before);
+  await assertAccessible(page);
+});

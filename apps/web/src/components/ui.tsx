@@ -18,6 +18,7 @@ export function useResource<K extends ReadOperation>(
   args: Inputs[NoInfer<K>],
   enabled = true,
   readScope = "shared",
+  refetchInterval: number | false = false,
 ) {
   const { session, state } = useSession();
   return useQuery<Outputs[K], ApiFailure>({
@@ -31,6 +32,9 @@ export function useResource<K extends ReadOperation>(
     ],
     queryFn: ({ signal }) => session.request(operation, args, signal),
     enabled: enabled && state.status === "ready",
+    // React Query stops interval refetches while the tab is hidden.
+    refetchInterval,
+    refetchIntervalInBackground: false,
   });
 }
 /**
