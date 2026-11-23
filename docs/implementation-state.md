@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint192 - Configuration retention dependency review
+## Current checkpoint193 - Configuration retention policy and timing
+
+[Checkpoint193](193-configuration-retention-timing.md) adds the independently configurable baseline and mapping revision period and tenant-scoped timing on isolated schema 0038. Elapsed time displays alongside existing replay and evidence dependencies. Continue MG-066 with exact revision approval, recoverable provenance and bounded cleanup. Protected promotion remains separate.
+
+## Prior checkpoint192 - Configuration retention dependency review
 
 [Checkpoint192](192-configuration-retention-review.md) provides an administrator review for baseline and mapping revisions. It reports original event and identity references, truncated ambiguity and reviewed replay windows. Continue MG-066 with configured timing, exact approval, durable provenance and verified cleanup. Protected promotion remains separate.
 

@@ -9,6 +9,13 @@ import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, Time } from "./ui";
 
+const timingLabel = {
+  policy_disabled: "Configuration retention period is disabled",
+  awaiting_supersession: "Awaiting effective supersession",
+  age_not_reached: "Retention period has not elapsed",
+  age_reached: "Retention period has elapsed",
+};
+
 export function ConfigurationRetentionReview({
   kind,
   parentId,
@@ -30,6 +37,9 @@ export function ConfigurationRetentionReview({
     configurationReviewRead,
     { path: { kind, revision_id: revisionId } },
     (value, tenant) => {
+      const timing = value.timing;
+      const hasAge =
+        timing.status === "age_not_reached" || timing.status === "age_reached";
       if (
         value.tenant_id !== tenant ||
         value.kind !== kind ||
@@ -38,7 +48,13 @@ export function ConfigurationRetentionReview({
         value.device_id !== deviceId ||
         value.capture_segment_id !== segmentId ||
         value.version !== version ||
-        value.published_version < version
+        value.published_version < version ||
+        (timing.retention_days === null) !==
+          (timing.status === "policy_disabled") ||
+        (timing.retention_days !== null && timing.policy_version < 1) ||
+        hasAge !== (timing.age_basis_at !== null) ||
+        hasAge !== (timing.review_after !== null) ||
+        (hasAge && value.selected_now)
       )
         throw new ApiFailure("invalid_response", "unknown");
       return value;
@@ -96,6 +112,34 @@ export function ConfigurationRetentionReview({
                   "Highest applicable version now",
                   review.data.selected_now ? "Yes" : "No",
                 ],
+                ["Retention timing", timingLabel[review.data.timing.status]],
+                ["Retention policy version", review.data.timing.policy_version],
+                ...(review.data.timing.retention_days !== null
+                  ? ([
+                      [
+                        "Retention period (days)",
+                        review.data.timing.retention_days,
+                      ],
+                    ] as const)
+                  : []),
+                ...(review.data.timing.review_after
+                  ? ([
+                      [
+                        "Retention clock began",
+                        <Time
+                          key="basis"
+                          value={review.data.timing.age_basis_at}
+                        />,
+                      ],
+                      [
+                        "Period ends",
+                        <Time
+                          key="deadline"
+                          value={review.data.timing.review_after}
+                        />,
+                      ],
+                    ] as const)
+                  : []),
                 [
                   "Retained event reference",
                   review.data.has_retained_events ? "Present" : "None observed",

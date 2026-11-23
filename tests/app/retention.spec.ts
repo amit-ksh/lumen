@@ -434,6 +434,88 @@ test("administrator approves and disables the positive evidence period separatel
   expect(disabled.positive_evidence_days).toBeNull();
 });
 
+test("administrator approves a configuration period and reads it in revision history", async ({
+  page,
+}) => {
+  await signIn(page);
+  await settings(page);
+  const panel = page.getByRole("region", {
+    name: "Configuration revision retention",
+  });
+  await expect(panel.getByText("Disabled", { exact: true })).toBeVisible();
+  const before = await (await page.request.get(policyPath)).json();
+
+  async function approve(days: string | null) {
+    const edit = panel.getByRole("button", {
+      name: "Edit configuration retention policy",
+    });
+    await expect(edit).toBeEnabled();
+    await edit.focus();
+    await page.keyboard.press("Enter");
+    const dialog = page.getByRole("dialog", {
+      name: "Edit configuration retention policy",
+    });
+    await dialog
+      .getByLabel("Enable configuration revision retention period")
+      .setChecked(days !== null);
+    if (days !== null) {
+      await dialog.getByLabel("Retention period in days").fill(days);
+    }
+    await dialog
+      .getByLabel("Approval rationale")
+      .fill("Reviewed synthetic configuration revision period");
+    await dialog.getByRole("button", { name: "Review policy change" }).click();
+    await expect(
+      dialog.getByRole("heading", { name: "Review policy change" }),
+    ).toBeFocused();
+    await expect(
+      dialog.getByText(/Evidence and replay dependencies still apply/),
+    ).toBeVisible();
+    await dialog.getByLabel("I approve this retention policy.").check();
+    await dialog
+      .getByRole("button", { name: "Approve retention policy", exact: true })
+      .click();
+    await expect(dialog).toHaveCount(0);
+  }
+
+  await approve("45");
+  await expect(panel.getByText("45 days", { exact: true })).toBeVisible();
+  const accepted = await (await page.request.get(policyPath)).json();
+  expect(accepted.version).toBe(before.version + 1);
+  expect(accepted.configuration_revision_days).toBe(45);
+  expect(accepted.positive_evidence_days).toBe(before.positive_evidence_days);
+  expect(accepted.completed_source_days).toBe(before.completed_source_days);
+
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Devices", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Review DEV-PM-01" }).click();
+  const expand = page.getByText("Review mapping revision v1 retention", {
+    exact: true,
+  });
+  await expand.focus();
+  await page.keyboard.press("Enter");
+  const revision = page.getByRole("region", {
+    name: "mapping revision v1 retention review",
+  });
+  await expect(
+    revision.getByText("Awaiting effective supersession", { exact: true }),
+  ).toBeVisible();
+  await expect(revision.getByText("45", { exact: true })).toBeVisible();
+  await expect(
+    revision.getByText("Stored identity candidate", { exact: true }),
+  ).toBeVisible();
+  await accessible(page);
+
+  await settings(page);
+  await approve(null);
+  await expect(panel.getByText("Disabled", { exact: true })).toBeVisible();
+  const disabled = await (await page.request.get(policyPath)).json();
+  expect(disabled.version).toBe(accepted.version + 1);
+  expect(disabled.configuration_revision_days).toBeNull();
+});
+
 test("source approval reconciles the original reference after a lost response", async ({
   page,
 }, info) => {

@@ -2360,8 +2360,29 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      timing: components["schemas"]["ConfigurationTiming"];
       /** Version */
       version: number;
+    };
+    /** ConfigurationTiming */
+    ConfigurationTiming: {
+      /** Age Basis At */
+      age_basis_at: string | null;
+      /** Policy Version */
+      policy_version: number;
+      /** Retention Days */
+      retention_days: number | null;
+      /** Review After */
+      review_after: string | null;
+      /**
+       * Status
+       * @enum {string}
+       */
+      status:
+        | "policy_disabled"
+        | "awaiting_supersession"
+        | "age_not_reached"
+        | "age_reached";
     };
     /** ConfiguredWorkspace */
     ConfiguredWorkspace: {
@@ -5043,6 +5064,8 @@ export interface components {
       closed_investigation_days?: number | null;
       /** Completed Source Days */
       completed_source_days?: number | null;
+      /** Configuration Revision Days */
+      configuration_revision_days?: number | null;
       /** Expired Session Days */
       expired_session_days?: number | null;
       /** Heartbeat Diagnostics Days */
@@ -5066,6 +5089,8 @@ export interface components {
       closed_investigation_days: number | null;
       /** Completed Source Days */
       completed_source_days: number | null;
+      /** Configuration Revision Days */
+      configuration_revision_days: number | null;
       /** Expired Session Days */
       expired_session_days: number | null;
       /** Heartbeat Diagnostics Days */

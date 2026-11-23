@@ -111,7 +111,7 @@ require fresh review without another mutation. Context failure hides old text
 and shows unavailable instead of a fabricated workspace label. Keyboard focus,
 wrapping, responsive layout and original synthetic markers remain required.
 
-[Configuration retention review](192-configuration-retention-review.md) adds the administrator dependency panel to baseline and mapping history. The light panel uses a 36 px Hugeicon and labelled publication, source-time and retained-evidence facts. Keyboard expansion and read retry stay within the selected revision.
+[Configuration retention review](192-configuration-retention-review.md) adds the administrator dependency panel to baseline and mapping history. The light panel uses a 36 px Hugeicon and labelled publication, source-time and retained-evidence facts. Keyboard expansion and read retry stay within the selected revision. [Checkpoint193](193-configuration-retention-timing.md) adds the approved period in Settings and the corresponding read-only timing in history. Timing and evidence dependency labels are separate.
 
 [Live workspace evidence](39-live-inventory-workspace.md) covers login/session, paginated device inventory/detail, admin register/edit/archive, approved mapping and baseline history, and contact/capture declarations. Its navigation exposes these implemented surfaces only; the complete navigation and investigation workflow above remain required. The preserved HTML design preview remains explicitly illustrative. Real browser tests verify mobile scrolling, wrapped untrusted names, keyboard dialog focus, safe text, role/session transitions, conflict/response-loss reconciliation and tested Axe states. Those checks do not establish full-app accessibility or clinical/device-health visibility.
 

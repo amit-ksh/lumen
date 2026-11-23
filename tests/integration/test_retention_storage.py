@@ -38,6 +38,8 @@ def policy_values(env, **changes):
         ({"completed_source_days": 3651}, "23514"),
         ({"positive_evidence_days": 0}, "23514"),
         ({"positive_evidence_days": 3651}, "23514"),
+        ({"configuration_revision_days": 0}, "23514"),
+        ({"configuration_revision_days": 3651}, "23514"),
         ({"rationale": "short"}, "23514"),
         ({"rationale": " untrimmed rationale "}, "23514"),
         ({"rationale": "line\u0085break"}, "23514"),
@@ -205,11 +207,18 @@ def snapshot(connection, *, historical=False):
         "investigation_hold_revisions",
         "saved_filter_expiries",
         "investigation_retirements",
+        "positive_evidence_expiries",
+        "positive_evidence_expiry_sources",
+        "positive_evidence_expiry_cases",
+        "positive_evidence_erasure_runs",
+        "positive_erasure_chunks",
     }
     later_columns = {
-        "sensor_credentials": "proof_erasure_run_id",
-        "sensor_heartbeats": "diagnostic_erasure_run_id",
-        "baseline_revisions": "connection_byte_limit",
+        "sensor_credentials": {"proof_erasure_run_id"},
+        "sensor_heartbeats": {"diagnostic_erasure_run_id"},
+        "baseline_revisions": {"connection_byte_limit"},
+        "network_incidents": {"evidence_expiry_id"},
+        "network_alerts": {"evidence_expiry_id", "expired_incident_id"},
     }
     result = {}
     for table in Base.metadata.sorted_tables:
@@ -218,7 +227,7 @@ def snapshot(connection, *, historical=False):
         columns = [
             column
             for column in table.c
-            if not historical or column.name != later_columns.get(table.name)
+            if not historical or column.name not in later_columns.get(table.name, set())
         ]
         statement = select(*columns).order_by(*table.primary_key.columns)
         if historical and table.name == "rule_definitions":

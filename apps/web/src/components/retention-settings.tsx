@@ -79,6 +79,12 @@ const policyCopy = {
     review:
       "This approval records a period. Each scope requires a separate evidence review and expiry approval. Changing the period leaves recorded approvals in effect.",
   },
+  configuration_revision_days: {
+    edit: "Edit configuration retention policy",
+    enable: "Enable configuration revision retention period",
+    review:
+      "This approval records the period for superseded revisions. Evidence and replay dependencies still apply. Removal requires separate approval.",
+  },
 } satisfies Record<
   PolicyField,
   { edit: string; enable: string; review: string }
@@ -431,6 +437,44 @@ export function RetentionSettings({
           <Facts
             values={[
               ["Period", period(policy.data.positive_evidence_days)],
+              ["Policy version", policy.data.version],
+            ]}
+          />
+        )}
+      </section>
+
+      <section className="panel" aria-label="Configuration revision retention">
+        <div className="panel-heading">
+          <div className="retention-heading">
+            <Icon icon={Archive01Icon} size={40} />
+            <h2>Configuration revision retention</h2>
+          </div>
+          <button
+            className="button"
+            disabled={!currentPolicy}
+            onClick={() => {
+              setNotice("");
+              setDialog("configuration_revision_days");
+            }}
+          >
+            Edit configuration retention policy
+          </button>
+        </div>
+        <p>
+          Review the period and evidence dependencies in baseline and mapping
+          history.
+        </p>
+        {policy.isFetching || policy.isPending ? (
+          <Loading text="Checking the configuration retention policy…" />
+        ) : policy.isError ? (
+          <ErrorPanel
+            error={policy.error}
+            retry={() => void policy.refetch()}
+          />
+        ) : (
+          <Facts
+            values={[
+              ["Period", period(policy.data.configuration_revision_days)],
               ["Policy version", policy.data.version],
             ]}
           />

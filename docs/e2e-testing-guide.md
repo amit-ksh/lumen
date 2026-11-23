@@ -506,6 +506,10 @@ Earlier checkout evidence:
 - [Checkpoint 109](109-assistance-review-ui.md) records the staged assistance/browser acceptance and scoped corrections. Provider review and live conformance are pending MG-075. [Checkpoint 105](105-ocsf-ecs-integration.md) records local adapter tests. [Checkpoint 112](112-local-siem-receiver.md) records successful approved fixture delivery and a failed receiver image gate with 16 HIGH/12 MEDIUM findings. [Checkpoint 113](113-siem-guava-remediation-candidate.md) records a rejected library replacement. MG-084 general application delivery and MG-111 remediation remain open.
 - **Failed/open release gates.** Zeek MG-107 and PostgreSQL MG-109 still have recorded image findings. [Header-only Zeek evidence](41-zeek-header-verification.md) is scoped. The payload-sentinel request was rejected by automatic approval review and was never run. Live/PCAP readiness remains gated. Fresh-machine/remote CI, independent release and full retained P1/P2 acceptance remain unverified. [Implementation state](implementation-state.md) · [Release criteria](17-deployment-and-release.md)
 
+### Configuration revision retention
+
+On the isolated schema 0038 lab, an administrator can open **Settings > Configuration revision retention**. Approve a period and then open an individual baseline or mapping revision from **Devices**. The newest effective revision shows **Awaiting effective supersession**. For a superseded revision, read the UTC age basis and period deadline alongside any retained evidence and replay dependencies. To verify the exact cutoff and a protected schema round trip, use the two configuration-retention integration suites with required PostgreSQL. To exercise review, approval and disablement on desktop and mobile, run the connected browser case `administrator approves a configuration period and reads it in revision history` in `tests/app/retention.spec.ts`. [Checkpoint193](193-configuration-retention-timing.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

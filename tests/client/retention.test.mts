@@ -50,6 +50,7 @@ const policy: Policy = {
   heartbeat_diagnostics_days: null,
   closed_investigation_days: null,
   positive_evidence_days: null,
+  configuration_revision_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,
@@ -841,6 +842,7 @@ test("positive evidence policy requires its own approved value and exact readbac
   for (const changed of [
     { ...reply, positive_evidence_days: null },
     { ...reply, completed_source_days: 10 },
+    { ...reply, configuration_revision_days: 10 },
   ]) {
     await assert.rejects(
       sendRetentionIntent(harness(changed).session, intent),
@@ -849,6 +851,10 @@ test("positive evidence policy requires its own approved value and exact readbac
   }
   assert.throws(
     () => checkedPolicy({ ...policy, positive_evidence_days: 10 }, id),
+    unconfirmed,
+  );
+  assert.throws(
+    () => checkedPolicy({ ...policy, configuration_revision_days: 10 }, id),
     unconfirmed,
   );
 });

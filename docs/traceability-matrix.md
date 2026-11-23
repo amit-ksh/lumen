@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint193](193-configuration-retention-timing.md) maps MG-066 and NFR-011 to versioned configuration retention policy, exact UTC timing and unchanged retained evidence dependencies.
+
 [Checkpoint192](192-configuration-retention-review.md) maps MG-066, FR-008/009/014/019 and NFR-011 to exact revision ownership, retained event and mapping dependencies, and source-time overlap review.
 
 [Checkpoint191](191-combined-retention-upgrade-rehearsal.md) maps MG-066/067/098 and FR-012/014/018/019 with NFR-009/011 to retained historical state, guarded migration, encrypted partial restore and exact resumed worker progress.

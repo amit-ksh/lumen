@@ -52,6 +52,7 @@ const policyFields = [
   "heartbeat_diagnostics_days",
   "closed_investigation_days",
   "positive_evidence_days",
+  "configuration_revision_days",
 ] as const;
 export type PolicyField = (typeof policyFields)[number];
 export type BatchKind = keyof typeof batchStart;
@@ -113,12 +114,7 @@ export function checkedPolicy(value: Policy, tenant: string): Policy {
   owned(value, tenant);
   if (
     value.version === 0
-      ? value.completed_source_days !== null ||
-        value.expired_session_days !== null ||
-        value.revoked_credential_days !== null ||
-        value.heartbeat_diagnostics_days !== null ||
-        value.closed_investigation_days !== null ||
-        value.positive_evidence_days !== null ||
+      ? policyFields.some((field) => value[field] !== null) ||
         value.approved_by !== null ||
         value.approved_at !== null ||
         value.rationale !== null

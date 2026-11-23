@@ -1813,6 +1813,9 @@
             "title": "Tenant Id",
             "type": "string"
           },
+          "timing": {
+            "$ref": "#/components/schemas/ConfigurationTiming"
+          },
           "version": {
             "maximum": 2147483647.0,
             "minimum": 1.0,
@@ -1837,9 +1840,77 @@
           "has_identity_candidates",
           "has_truncated_candidate_evidence",
           "has_overlapping_source",
-          "overlapping_reviewed_fixtures"
+          "overlapping_reviewed_fixtures",
+          "timing"
         ],
         "title": "ConfigurationReview",
+        "type": "object"
+      },
+      "ConfigurationTiming": {
+        "additionalProperties": false,
+        "properties": {
+          "age_basis_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Age Basis At"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "retention_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retention Days"
+          },
+          "review_after": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review After"
+          },
+          "status": {
+            "enum": [
+              "policy_disabled",
+              "awaiting_supersession",
+              "age_not_reached",
+              "age_reached"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "policy_version",
+          "retention_days",
+          "age_basis_at",
+          "review_after"
+        ],
+        "title": "ConfigurationTiming",
         "type": "object"
       },
       "ConfiguredWorkspace": {
@@ -8135,6 +8206,19 @@
             ],
             "title": "Completed Source Days"
           },
+          "configuration_revision_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configuration Revision Days"
+          },
           "expired_session_days": {
             "anyOf": [
               {
@@ -8260,6 +8344,19 @@
             ],
             "title": "Completed Source Days"
           },
+          "configuration_revision_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Configuration Revision Days"
+          },
           "expired_session_days": {
             "anyOf": [
               {
@@ -8345,6 +8442,7 @@
           "heartbeat_diagnostics_days",
           "closed_investigation_days",
           "positive_evidence_days",
+          "configuration_revision_days",
           "approved_at",
           "approved_by",
           "rationale"

@@ -82,6 +82,10 @@ class RetentionPolicyRevision(Base):
             "positive_evidence_days IS NULL OR positive_evidence_days BETWEEN 1 AND 3650",
             name="positive_evidence_duration",
         ),
+        CheckConstraint(
+            "configuration_revision_days IS NULL OR configuration_revision_days BETWEEN 1 AND 3650",
+            name="configuration_revision_duration",
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "approved_by"],
             ["users.tenant_id", "users.id"],
@@ -109,6 +113,7 @@ class RetentionPolicyRevision(Base):
     heartbeat_diagnostics_days: Mapped[int | None] = mapped_column(Integer)
     closed_investigation_days: Mapped[int | None] = mapped_column(Integer)
     positive_evidence_days: Mapped[int | None] = mapped_column(Integer)
+    configuration_revision_days: Mapped[int | None] = mapped_column(Integer)
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

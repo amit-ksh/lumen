@@ -271,6 +271,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             path={"kind": kind, "revision_id": recorded["id"]},
         )
         assert retention["revision_id"] == recorded["id"] and retention["kind"] == kind
+        assert retention["timing"]["status"] == "policy_disabled"
     issued = call(
         "POST",
         "/api/v1/sensors",
@@ -629,6 +630,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "heartbeat_diagnostics_days": 1,
             "closed_investigation_days": 1,
             "positive_evidence_days": 7,
+            "configuration_revision_days": 45,
             "rationale": "Reviewed synthetic wire retention",
         },
     )
@@ -644,7 +646,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
     assert dependencies["alert_count"] == 0 and dependencies["unfinalized_source_count"] == 0
     assert dependencies["timing"]["status"] == "no_positive_evidence"
-    assert policy["positive_evidence_days"] == 7
+    assert policy["positive_evidence_days"] == 7 and policy["configuration_revision_days"] == 45
     run = call(
         "POST",
         "/api/v1/retention-runs",

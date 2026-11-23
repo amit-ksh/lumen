@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint193](193-configuration-retention-timing.md) adds the default-disabled baseline and mapping period and read-only timing under MG-066. Exact approval, recoverable provenance and verified cleanup remain required.
+
 [Checkpoint192](192-configuration-retention-review.md) adds tenant-scoped baseline and mapping dependency review under MG-066. Configured timing, approval, historical preservation and cleanup remain open.
 
 [Checkpoint191](191-combined-retention-upgrade-rehearsal.md) qualifies the combined volume and retention path from schema 0030 to 0037 on an owned restored clone. Protected shared promotion and remaining retention, managed recovery and release commitments remain open.

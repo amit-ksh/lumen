@@ -1,6 +1,6 @@
 """Review configuration pins through the normal authorized PostgreSQL-backed API."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta
 from ipaddress import ip_address
 from uuid import UUID, uuid4
 
@@ -17,7 +17,7 @@ from mediguard_api.inventory.service import create_mapping, publish_mapping
 from mediguard_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import select
 
-from tests.integration.auth_support import signin
+from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_event_snapshots import configuration
 from tests.integration.test_ingestion import body, send, source_time
 from tests.integration.test_investigation_reads import fetch
@@ -28,6 +28,7 @@ from tests.integration.test_positive_evidence_review import path as positive_pat
 from tests.integration.test_positive_evidence_timing import timing_case as timing_case
 from tests.integration.test_positive_expiry_approval import approve, intent
 from tests.integration.test_positive_expiry_storage import approval_scope as approval_scope
+from tests.integration.test_retention_api import POLICY
 from tests.integration.test_source_sessions import register
 
 pytestmark = pytest.mark.postgres
@@ -334,3 +335,120 @@ def test_truncated_identity_leaves_a_pin_for_a_revision_outside_the_stored_candi
         assert different_revision is not None
     distinct = fetch(env.client, f"{PATH}/mapping/{different_revision}")
     assert distinct["has_truncated_candidate_evidence"] is False
+
+
+@pytest.mark.parametrize("kind", ["baseline", "mapping"])
+def test_configuration_period_uses_real_supersession_and_exact_utc_boundary(sensor_env, kind):
+    env = sensor_env.auth
+    source = register(sensor_env).json()["source"]
+    devices, mappings = configuration(sensor_env, source)
+    assert send(sensor_env, body(source)).status_code == 200
+    now = env.clock()
+    closes_at = now + timedelta(hours=2)
+    with transaction(env.engine) as session:
+        if kind == "baseline":
+            original_id = session.scalar(
+                select(BaselineRevision.id)
+                .join(Baseline, Baseline.id == BaselineRevision.baseline_id)
+                .where(Baseline.tenant_id == env.scope.tenant_id, Baseline.device_id == devices[0])
+            )
+        else:
+            original_id = mappings[0]
+    assert original_id is not None
+    path = f"{PATH}/{kind}/{original_id}"
+    headers = mutation_headers(signin(env))
+
+    default = fetch(env.client, path)["timing"]
+    assert default == {
+        "status": "policy_disabled",
+        "policy_version": 0,
+        "retention_days": None,
+        "age_basis_at": None,
+        "review_after": None,
+    }
+    approved = env.client.patch(
+        POLICY,
+        headers=headers,
+        json={
+            "version": 0,
+            "configuration_revision_days": 1,
+            "rationale": "Review the fictional configuration retention period",
+        },
+    )
+    assert approved.status_code == 200, approved.text
+    assert approved.json()["configuration_revision_days"] == 1
+    assert fetch(env.client, path)["timing"]["status"] == "awaiting_supersession"
+
+    with transaction(env.engine) as session:
+        if kind == "baseline":
+            publish_baseline(
+                session,
+                env.scope,
+                env.ids["admin"],
+                devices[0],
+                UUID(sensor_env.segment["id"]),
+                BaselinePublish(
+                    expected_version=1,
+                    effective_from=closes_at,
+                    peers=[],
+                    services=[],
+                    rationale="Schedule fictional policy supersession",
+                ),
+                now,
+                uuid4(),
+            )
+        else:
+            original = session.get(MappingRevision, original_id)
+            assert original is not None
+            publish_mapping(
+                session,
+                env.scope,
+                env.ids["admin"],
+                original.mapping_id,
+                MappingPublish(
+                    version=1,
+                    state="active",
+                    effective_from=closes_at,
+                    address="192.0.2.11",
+                    identity_confidence="high",
+                    rationale="Schedule fictional mapping supersession",
+                ),
+                now,
+                uuid4(),
+            )
+    pending = fetch(env.client, path)["timing"]
+    assert pending == {
+        "status": "awaiting_supersession",
+        "policy_version": 1,
+        "retention_days": 1,
+        "age_basis_at": None,
+        "review_after": None,
+    }
+
+    cutoff = closes_at + timedelta(days=1)
+    env.clock.now = cutoff - timedelta(microseconds=1)
+    headers = mutation_headers(signin(env))
+    waiting = fetch(env.client, path)
+    assert waiting["timing"]["status"] == "age_not_reached"
+    assert datetime.fromisoformat(waiting["timing"]["age_basis_at"]) == closes_at
+    assert datetime.fromisoformat(waiting["timing"]["review_after"]) == cutoff
+    env.clock.now = cutoff
+    elapsed = fetch(env.client, path)
+    assert elapsed["timing"] == {**waiting["timing"], "status": "age_reached"}
+    assert elapsed["has_retained_events"] is True
+    assert elapsed["has_overlapping_source"] is True
+    assert elapsed["overlapping_reviewed_fixtures"] >= 1
+    assert env.client.post(path, headers=headers, json={}).status_code == 405
+    assert env.client.delete(path, headers=headers).status_code == 405
+
+    disabled = env.client.patch(
+        POLICY,
+        headers=headers,
+        json={
+            "version": 1,
+            "configuration_revision_days": None,
+            "rationale": "Disable the fictional configuration retention period",
+        },
+    )
+    assert disabled.status_code == 200, disabled.text
+    assert fetch(env.client, path)["timing"] == {**default, "policy_version": 2}

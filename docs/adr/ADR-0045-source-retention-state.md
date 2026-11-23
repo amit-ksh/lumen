@@ -439,6 +439,15 @@ remain visible when reviewing old configuration. Later publication preserves
 the conservative warning for a matching historical truncation. Policy and consent govern any
 later removal. [Checkpoint192](../192-configuration-retention-review.md)
 
+Schema 0038 adds a nullable, default-disabled configuration revision period to
+the same tenant-wide versioned policy. A rollback locks policy and audit tables
+and refuses a recorded change. Review reads the policy and selector boundary
+consistently with the dependencies. The clock starts after effective
+supersession at the latest of the original publication, closing successor
+publication and its effective start. The deadline uses whole UTC days. The
+review and independent policy approval carry no expiry operation.
+[Checkpoint193](../193-configuration-retention-timing.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

@@ -1,11 +1,12 @@
 """Read the evidence and source-time pins for an owned configuration revision."""
 
+from datetime import timedelta
 from typing import Literal
 from uuid import UUID
 
 from mediguard_contracts.fixture_catalog import approved_fixtures
 from pydantic import AwareDatetime, Field
-from sqlalchemy import and_, false, func, literal, or_, select, text
+from sqlalchemy import and_, false, func, literal, or_, select, text, true
 from sqlalchemy.orm import aliased
 
 from mediguard_api.auth.dependencies import AuthContext, require_admin
@@ -15,10 +16,22 @@ from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
 from mediguard_api.inventory.models import DeviceMapping, MappingRevision
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.guards import source_is_active
-from mediguard_api.retention.schemas import RetentionView
+from mediguard_api.retention.models import RetentionPolicyRevision
+from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.sources.models import SourceSession
 
 ConfigurationKind = Literal["baseline", "mapping"]
+ConfigurationTimingStatus = Literal[
+    "policy_disabled", "awaiting_supersession", "age_not_reached", "age_reached"
+]
+
+
+class ConfigurationTiming(RetentionView):
+    status: ConfigurationTimingStatus
+    policy_version: int = Field(ge=0, le=2**31 - 1)
+    retention_days: RetentionDays | None
+    age_basis_at: AwareDatetime | None
+    review_after: AwareDatetime | None
 
 
 class SelectionWindow(RetentionView):
@@ -44,6 +57,7 @@ class ConfigurationReview(RetentionView):
     has_truncated_candidate_evidence: bool
     has_overlapping_source: bool
     overlapping_reviewed_fixtures: int = Field(ge=0, le=32)
+    timing: ConfigurationTiming
 
 
 def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> ConfigurationReview:
@@ -70,11 +84,13 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
 
     # Both selectors rank version before applying state, address and declared expiry.
     history = select(related.id).where(related.tenant_id == tenant, other_parent_id == parent.id)
-    later_start = (
-        history.with_only_columns(func.min(related.effective_from))
+    successor = (
+        history.with_only_columns(related.effective_from, related.recorded_at)
         .where(related.version > revision.version)
+        .order_by(related.effective_from, related.recorded_at.desc(), related.version.desc())
+        .limit(1)
         .correlate(parent, revision)
-        .scalar_subquery()
+        .lateral()
     )
     selected = (
         select(
@@ -88,7 +104,8 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
             revision.effective_from.label("window_start"),
             revision.effective_until.label("declared_end"),
             address.label("mapping_address"),
-            later_start.label("window_until"),
+            successor.c.effective_from.label("window_until"),
+            successor.c.recorded_at.label("successor_recorded_at"),
             history.with_only_columns(
                 and_(func.count() == parent.version, func.max(related.version) == parent.version)
             )
@@ -98,6 +115,7 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
         )
         .select_from(parent)
         .join(revision, (revision.tenant_id == parent.tenant_id) & (parent_id == parent.id))
+        .outerjoin(successor, true())
         .where(parent.tenant_id == tenant, revision.id == revision_id)
         .subquery()
     )
@@ -132,9 +150,21 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
             & (SourceSession.synthetic_start_at < head.window_until),
         ),
     )
+    policy = (
+        select(
+            RetentionPolicyRevision.version.label("policy_version"),
+            RetentionPolicyRevision.configuration_revision_days.label("retention_days"),
+            RetentionPolicyRevision.approved_at.label("policy_approved_at"),
+        )
+        .where(RetentionPolicyRevision.tenant_id == tenant)
+        .order_by(RetentionPolicyRevision.version.desc())
+        .limit(1)
+        .subquery()
+    )
     row = session.execute(
         select(
             selected,
+            policy,
             observed.correlate(selected).exists().label("has_retained_events"),
             (candidates.exists() if kind == "mapping" else false()).label(
                 "has_identity_candidates"
@@ -143,11 +173,16 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
                 "has_truncated_candidate_evidence"
             ),
             sources.correlate(selected).exists().label("has_overlapping_source"),
-        )
+        ).select_from(selected.outerjoin(policy, true()))
     ).one_or_none()
     if row is None:
         raise ApiError(404, "not_found", "Resource not found")
-    if not row.complete_history or row.recorded_at > now:
+    if (
+        not row.complete_history
+        or row.recorded_at > now
+        or (row.successor_recorded_at is not None and row.successor_recorded_at > now)
+        or (row.policy_approved_at is not None and row.policy_approved_at > now)
+    ):
         raise ApiError(
             503, "configuration_review_unavailable", "Configuration history is unavailable"
         )
@@ -168,6 +203,20 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
                 "configuration_review_unavailable",
                 "The reviewed source catalogue is unavailable",
             ) from None
+    status: ConfigurationTimingStatus = "policy_disabled"
+    age_basis = review_after = None
+    if row.retention_days is not None:
+        status = "awaiting_supersession"
+        if until is not None and until <= now:
+            age_basis = server_time(max(until, row.recorded_at, row.successor_recorded_at))
+            try:
+                review_after = age_basis + timedelta(days=row.retention_days)
+            except OverflowError:
+                raise ApiError(
+                    503, "configuration_review_unavailable", "Configuration timing is unavailable"
+                ) from None
+            status = "age_reached" if now >= review_after else "age_not_reached"
+
     return ConfigurationReview(
         kind=kind,
         tenant_id=tenant,
@@ -186,4 +235,11 @@ def review(context: AuthContext, kind: ConfigurationKind, revision_id: UUID) -> 
         has_truncated_candidate_evidence=row.has_truncated_candidate_evidence,
         has_overlapping_source=row.has_overlapping_source,
         overlapping_reviewed_fixtures=reviewed,
+        timing=ConfigurationTiming(
+            status=status,
+            policy_version=row.policy_version or 0,
+            retention_days=row.retention_days,
+            age_basis_at=age_basis,
+            review_after=review_after,
+        ),
     )

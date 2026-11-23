@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint193](193-configuration-retention-timing.md) adds the versioned configuration policy and timing review for MG-066. Continue with exact revision approval, immutable provenance, recovery and bounded cleanup.
+
 [Checkpoint192](192-configuration-retention-review.md) provides the owned revision review and verified replay and ambiguity facts for MG-066. Continue with policy and approved removal preserving history and recovery.
 
 [Checkpoint191](191-combined-retention-upgrade-rehearsal.md) closes the combined owned upgrade rehearsal under MG-066 and MG-098. Protected shared promotion remains open. Continue configuration, identity and audit lifecycles and MG-067/103 managed recovery independently.
