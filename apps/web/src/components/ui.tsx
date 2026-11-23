@@ -33,18 +33,25 @@ export function useResource<K extends ReadOperation>(
     enabled: enabled && state.status === "ready",
   });
 }
+/**
+ * 1.5px stroke next to 400-weight text, 2px next to 500-600-weight text.
+ * `absoluteStrokeWidth` keeps the drawn stroke the same at every icon size.
+ */
 export function Icon({
   icon,
   size = 24,
+  strokeWidth = 1.5,
 }: {
   icon: NonNullable<HugeiconsProps["icon"]>;
   size?: number;
+  strokeWidth?: 1.5 | 2;
 }) {
   return (
     <HugeiconsIcon
       icon={icon}
       size={size}
-      strokeWidth={1.7}
+      strokeWidth={strokeWidth}
+      absoluteStrokeWidth
       aria-hidden="true"
     />
   );
