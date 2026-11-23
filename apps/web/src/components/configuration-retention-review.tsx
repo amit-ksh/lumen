@@ -2,7 +2,11 @@
 
 import { useState } from "react";
 import { Archive01Icon } from "@hugeicons/core-free-icons";
-import { ApiFailure } from "../lib/api/client";
+import { ConfigurationRetentionApproval } from "./configuration-retention-approval";
+import {
+  checkedConfigurationReview,
+  type ConfigurationRevisionScope,
+} from "./configuration-retention-intent";
 import { Facts } from "./investigation-common";
 import { configurationReviewRead } from "./retention-intent";
 import { useRetentionRead } from "./retention-query";
@@ -16,56 +20,16 @@ const timingLabel = {
   age_reached: "Retention period has elapsed",
 };
 
-export function ConfigurationRetentionReview({
-  kind,
-  parentId,
-  revisionId,
-  deviceId,
-  segmentId,
-  version,
-}: {
-  kind: "baseline" | "mapping";
-  parentId: string;
-  revisionId: string;
-  deviceId: string;
-  segmentId: string;
-  version: number;
-}) {
+export function ConfigurationRetentionReview(
+  scope: ConfigurationRevisionScope,
+) {
+  const { kind, revisionId, version } = scope;
   const { state } = useSession();
   const [expanded, setExpanded] = useState(false);
   const review = useRetentionRead(
     configurationReviewRead,
     { path: { kind, revision_id: revisionId } },
-    (value, tenant) => {
-      const timing = value.timing;
-      const hasAge =
-        timing.status === "age_not_reached" || timing.status === "age_reached";
-      const hasDependency =
-        value.has_retained_events ||
-        value.has_identity_candidates ||
-        value.has_truncated_candidate_evidence ||
-        value.has_overlapping_source ||
-        value.overlapping_reviewed_fixtures > 0;
-      if (
-        value.tenant_id !== tenant ||
-        value.kind !== kind ||
-        value.parent_id !== parentId ||
-        value.revision_id !== revisionId ||
-        value.device_id !== deviceId ||
-        value.capture_segment_id !== segmentId ||
-        value.version !== version ||
-        value.published_version < version ||
-        (timing.retention_days === null) !==
-          (timing.status === "policy_disabled") ||
-        (timing.retention_days !== null && timing.policy_version < 1) ||
-        hasAge !== (timing.age_basis_at !== null) ||
-        hasAge !== (timing.review_after !== null) ||
-        (hasAge && !hasDependency) !== (timing.review_sha256 !== null) ||
-        (hasAge && value.selected_now)
-      )
-        throw new ApiFailure("invalid_response", "unknown");
-      return value;
-    },
+    (value, tenant) => checkedConfigurationReview(value, tenant, scope),
     expanded,
     "configuration-retention-review",
   );
@@ -177,11 +141,15 @@ export function ConfigurationRetentionReview({
                 ],
               ]}
             />
-            <p className="small">
-              Removal requires separate retention approval.
-            </p>
           </section>
         ))}
+      {expanded && (
+        <ConfigurationRetentionApproval
+          scope={scope}
+          review={review.isError || review.isFetching ? undefined : review.data}
+          refresh={() => void review.refetch()}
+        />
+      )}
     </details>
   );
 }

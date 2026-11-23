@@ -674,6 +674,11 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         )
         == configuration_approval
     )
+    discovered = call(
+        "GET", "/api/v1/retention-configuration-revisions/{kind}/{revision_id}", path=approval_path
+    )
+    assert discovered["latest_approval_id"] == configuration_approval["id"]
+    assert discovered["matching_approval_id"] == configuration_approval["id"]
     approval_audit = call(
         "GET",
         "/api/v1/audit-events",

@@ -516,6 +516,15 @@ On isolated schema 0039, the required PostgreSQL suite in tests/integration/test
 
 Configuration recovery uses the required PostgreSQL suite in tests/integration/test_configuration_approval_recovery.py. Compare a pre-approval and approved schema 0039 snapshot through direct verification and an independently trusted portable record. Expect a matching format 12 candidate to report its approval count and an older candidate to return missing_configuration_approval. A same-count publication, policy or successor change must fail. [Checkpoint196](196-configuration-approval-recovery.md)
 
+On isolated schema 0039, run the inventory browser tests with
+`--configuration-retention-scenarios` to exercise approval for both baseline and
+mapping revisions. In **Devices**, open the viewport's fictional device and the
+superseded revision, then choose **Review retention approval**. Verify the
+revision, operation, policy and deadline before checking consent. After the
+test drops the mapping response, choose **Refresh and review**. Confirm the
+same receipt appears with a single submitted operation, including after reload.
+[Checkpoint197](197-configuration-retention-dashboard.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

@@ -33,6 +33,13 @@ import {
   type Approval,
   type Receipt,
 } from "../../apps/web/src/components/investigation-retirement-intent.ts";
+import {
+  checkedConfigurationApproval,
+  checkedConfigurationReview,
+  sendConfigurationApproval,
+  type ConfigurationApproval,
+  type ConfigurationReview,
+} from "../../apps/web/src/components/configuration-retention-intent.ts";
 import { id } from "./fixtures.mts";
 
 const actor = "385ee757-3205-499e-aac3-01ddaf4d5f0b";
@@ -99,7 +106,8 @@ const unconfirmed = (error: unknown) =>
   error instanceof ApiFailure && error.outcome === "unknown";
 
 function harness(
-  result: Policy | Run | BatchRun | PositiveExpiryReceipt,
+  result:
+    Policy | Run | BatchRun | PositiveExpiryReceipt | ConfigurationApproval,
   role = "admin",
 ) {
   const calls: unknown[] = [];
@@ -855,6 +863,148 @@ test("positive evidence policy requires its own approved value and exact readbac
   );
   assert.throws(
     () => checkedPolicy({ ...policy, configuration_revision_days: 10 }, id),
+    unconfirmed,
+  );
+});
+
+const configScope = {
+  kind: "mapping",
+  revisionId: source,
+  parentId: completion,
+  deviceId: identifier,
+  segmentId: id,
+  version: 1,
+} as const;
+const configReview: ConfigurationReview = {
+  tenant_id: id,
+  kind: configScope.kind,
+  revision_id: configScope.revisionId,
+  parent_id: configScope.parentId,
+  device_id: configScope.deviceId,
+  capture_segment_id: configScope.segmentId,
+  version: configScope.version,
+  published_version: 2,
+  state: "active",
+  recorded_at: ready,
+  selection_window: null,
+  selected_now: false,
+  has_retained_events: false,
+  has_identity_candidates: false,
+  has_truncated_candidate_evidence: false,
+  has_overlapping_source: false,
+  overlapping_reviewed_fixtures: 0,
+  timing: {
+    status: "age_reached",
+    policy_version: 2,
+    retention_days: 1,
+    age_basis_at: ready,
+    review_after: deadline,
+    review_sha256: "f".repeat(64),
+  },
+  matching_approval_id: null,
+  latest_approval_id: null,
+};
+const configReceipt: ConfigurationApproval = {
+  tenant_id: id,
+  id: identifier,
+  kind: configScope.kind,
+  revision_id: configScope.revisionId,
+  parent_id: configScope.parentId,
+  approved_by: actor,
+  published_version: 2,
+  policy_version: 2,
+  retention_days: 1,
+  age_basis_at: ready,
+  review_after: deadline,
+  review_sha256: "f".repeat(64),
+  approved_at: deadline,
+};
+
+test("configuration approval checks the exact prepared review and submits closed consent", async () => {
+  const intent = {
+    source: checkedConfigurationReview(configReview, id, configScope),
+    actor,
+    operationId: identifier,
+  };
+  const setup = harness(configReceipt);
+  assert.equal(
+    await sendConfigurationApproval(setup.session, intent, configReview),
+    configReceipt,
+  );
+  assert.deepEqual(setup.calls, [
+    {
+      path: { kind: "mapping", revision_id: source },
+      body: {
+        confirm_approval: true,
+        operation_id: identifier,
+        policy_version: 2,
+        review_sha256: "f".repeat(64),
+      },
+    },
+  ]);
+  const denied = (error: unknown) =>
+    error instanceof ApiFailure && error.outcome === "not_sent";
+  for (const current of [
+    undefined,
+    { ...configReview, capture_segment_id: source },
+    { ...configReview, has_identity_candidates: true },
+    { ...configReview, matching_approval_id: identifier },
+    { ...configReview, timing: { ...configReview.timing, policy_version: 3 } },
+  ]) {
+    const stale = harness(configReceipt);
+    await assert.rejects(
+      sendConfigurationApproval(stale.session, intent, current),
+      denied,
+    );
+    assert.equal(stale.calls.length, 0);
+  }
+  const viewer = harness(configReceipt, "viewer");
+  await assert.rejects(
+    sendConfigurationApproval(viewer.session, intent, configReview),
+    denied,
+  );
+  assert.equal(viewer.calls.length, 0);
+});
+
+test("configuration approval readback rejects other scope, approver, review or timing", () => {
+  assert.equal(
+    checkedConfigurationApproval(
+      configReceipt,
+      id,
+      configScope,
+      identifier,
+      configReview,
+      actor,
+    ),
+    configReceipt,
+  );
+  for (const invalid of [
+    { ...configReceipt, tenant_id: source },
+    { ...configReceipt, parent_id: source },
+    { ...configReceipt, revision_id: completion },
+    { ...configReceipt, approved_by: completion },
+    { ...configReceipt, review_sha256: "a".repeat(64) },
+    { ...configReceipt, approved_at: "2026-11-11T00:00:00.123455Z" },
+  ])
+    assert.throws(
+      () =>
+        checkedConfigurationApproval(
+          invalid,
+          id,
+          configScope,
+          identifier,
+          configReview,
+          actor,
+        ),
+      unconfirmed,
+    );
+  assert.throws(
+    () =>
+      checkedConfigurationReview(
+        { ...configReview, matching_approval_id: identifier },
+        id,
+        configScope,
+      ),
     unconfirmed,
   );
 });

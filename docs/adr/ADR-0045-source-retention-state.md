@@ -471,6 +471,14 @@ commits to those facts in a tenant-scoped count and digest. Valid records withou
 configuration approvals retain the prior capture formats. Later execution still
 requires current eligibility and replay checks. [Checkpoint196](../196-configuration-approval-recovery.md)
 
+An administrator opens approval from the exact historical revision. The review
+returns an operation identifier for the current fingerprint and one for the
+latest recorded approval, ordered by tenant audit sequence. Readback verifies
+the exact receipt and original scope. After an unknown outcome, the dashboard
+checks the attempted operation before allowing another review. When the user
+reopens the revision after a reload, saved receipts come from the server.
+[Checkpoint197](../197-configuration-retention-dashboard.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

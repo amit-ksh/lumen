@@ -2470,6 +2470,10 @@ export interface components {
        * @enum {string}
        */
       kind: "baseline" | "mapping";
+      /** Latest Approval Id */
+      latest_approval_id: string | null;
+      /** Matching Approval Id */
+      matching_approval_id: string | null;
       /** Overlapping Reviewed Fixtures */
       overlapping_reviewed_fixtures: number;
       /**

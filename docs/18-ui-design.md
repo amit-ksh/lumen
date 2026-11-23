@@ -211,3 +211,13 @@ as static. Real desktop and mobile acceptance uses an isolated synthetic lab.
 ## Closed investigation retirement
 
 In Settings, the archive icon and current period identify the administrator policy. In Incidents, the review opens a separate screen with the case type, reference, closure clock, hold revision and eligibility. The approval dialog opens at its title so a mobile user can read the removal scope before reaching the unchecked consent. The receipt gives structural references for lookup from Settings after the case leaves the list. The interactive screens and the light reference use the same archive icon. [Dashboard workflow](160-investigation-retirement-dashboard.md)
+
+## Historical baseline and mapping retention
+
+The light device detail keeps its 36px archive icon and dependency information
+in revision history. Eligible revisions offer an administrator a separate
+confirmation with the revision, operation, policy version and deadline. The
+dialog focuses the title, requires an unchecked consent control and returns
+focus on cancel. After submission, the verified receipt receives focus. Each
+receipt group is labelled for its revision. Reopening history retrieves the
+recorded receipt from the server. [Dashboard workflow](197-configuration-retention-dashboard.md)

@@ -179,21 +179,7 @@ def approve(
         raise ApiError(409, "configuration_not_eligible", "Configuration retention is ineligible")
     if not hmac.compare_digest(timing.review_sha256, payload.review_sha256):
         raise ApiError(409, "review_conflict", "The configuration retention review changed")
-    column = (
-        ConfigurationRetentionApproval.baseline_revision_id
-        if kind == "baseline"
-        else ConfigurationRetentionApproval.mapping_revision_id
-    )
-    if (
-        session.scalar(
-            select(ConfigurationRetentionApproval.id).where(
-                ConfigurationRetentionApproval.tenant_id == tenant,
-                column == revision_id,
-                ConfigurationRetentionApproval.review_sha256 == timing.review_sha256,
-            )
-        )
-        is not None
-    ):
+    if reviewed.matching_approval_id is not None:
         raise ApiError(
             409, "review_already_approved", "This configuration review is already approved"
         )

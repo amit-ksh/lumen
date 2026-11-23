@@ -4,7 +4,11 @@ import AxeBuilder from "@axe-core/playwright";
 
 const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
-) as { workspace: string; passwords: Record<string, string> };
+) as {
+  workspace: string;
+  passwords: Record<string, string>;
+  configuration_retention_scenarios?: boolean;
+};
 async function signIn(page: Page, role: string) {
   const actor = await actorFor(page, role);
   await openSignIn(page);
@@ -162,6 +166,132 @@ test("administrator reviews historical configuration retention", async ({
     baselineReview.getByText("Stored identity candidate", { exact: true }),
   ).toHaveCount(0);
   expect(reads).toBeGreaterThanOrEqual(4);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
+});
+
+test("administrator records and recovers exact configuration retention approval", async ({
+  page,
+}, testInfo) => {
+  test.skip(
+    !accounts.configuration_retention_scenarios,
+    "Use the owned --configuration-retention-scenarios lab.",
+  );
+  const tag = "CFG-" + testInfo.project.name.toUpperCase();
+  const operations: Array<{ kind: "mapping" | "baseline"; id: string }> = [];
+  await page.route(
+    "**/api/v1/retention-configuration-revisions/**/approval",
+    async (route) => {
+      const request = route.request();
+      expect(request.method()).toBe("POST");
+      const payload = request.postDataJSON();
+      expect(payload.confirm_approval).toBe(true);
+      expect(payload.policy_version).toBe(1);
+      expect(payload.review_sha256).toMatch(/^[0-9a-f]{64}$/);
+      const kind = new URL(request.url()).pathname.split("/").at(-3);
+      if (kind !== "mapping" && kind !== "baseline")
+        throw new Error("Unexpected revision kind");
+      const response = await route.fetch();
+      expect(response.status()).toBe(200);
+      const stored = await response.json();
+      expect(stored.kind).toBe(kind);
+      expect(stored.id).toBe(payload.operation_id);
+      operations.push({ kind, id: stored.id });
+      if (kind === "mapping") return route.abort("failed");
+      await route.fulfill({ response });
+    },
+  );
+
+  async function openRevision(kind: "mapping" | "baseline") {
+    if (kind === "baseline") {
+      await page
+        .getByRole("button", { name: "Review baseline in this segment" })
+        .click();
+      await page.getByText("Approval history", { exact: true }).click();
+      await page.getByRole("button", { name: /Version 1 · active/ }).click();
+    }
+    const summary = page.getByText(
+      "Review " + kind + " revision v1 retention",
+      {
+        exact: true,
+      },
+    );
+    await summary.focus();
+    await summary.press("Enter");
+    const review = summary.locator("..");
+    await expect(
+      review.getByText("Retention period has elapsed"),
+    ).toBeVisible();
+    return review;
+  }
+
+  await signIn(page, "admin");
+  await page.getByRole("button", { name: "Review " + tag }).click();
+  for (const kind of ["mapping", "baseline"] as const) {
+    const review = await openRevision(kind);
+    const opener = review.getByRole("button", {
+      name: "Review retention approval",
+    });
+    const title = "Approve retention for " + kind + " revision v1";
+    const dialog = page.getByRole("dialog", { name: title });
+    await opener.focus();
+    await opener.press("Enter");
+    await expect(dialog.getByRole("heading", { name: title })).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+    await expect(opener).toBeFocused();
+    await opener.press("Enter");
+
+    const checkbox = dialog.getByRole("checkbox", {
+      name: "I approve retention for this exact revision.",
+    });
+    const confirm = dialog.getByRole("button", {
+      name: "Record configuration approval",
+    });
+    const priorWrites = operations.length;
+    await confirm.click();
+    await expect(checkbox).toBeFocused();
+    expect(operations).toHaveLength(priorWrites);
+    await checkbox.check();
+    await confirm.click();
+    if (kind === "mapping") {
+      await dialog.getByRole("button", { name: "Refresh and review" }).click();
+    }
+    const receipt = review.getByRole("group", {
+      name: kind + " revision v1 approval receipt",
+    });
+    await expect(receipt.getByRole("status")).toHaveText(
+      "Configuration retention approval recorded.",
+    );
+    await expect(receipt).toBeFocused();
+    const operation = operations.at(-1)!;
+    expect(operation.kind).toBe(kind);
+    await expect(
+      receipt.getByText(operation.id, { exact: true }),
+    ).toBeVisible();
+    await expect(opener).toHaveCount(0);
+  }
+
+  expect(operations.map(({ kind }) => kind)).toEqual(["mapping", "baseline"]);
+  await page.reload();
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Devices", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Review " + tag }).click();
+  for (const { kind, id } of operations) {
+    const review = await openRevision(kind);
+    const receipt = review.getByRole("group", {
+      name: kind + " revision v1 approval receipt",
+    });
+    await expect(receipt.getByText(id, { exact: true })).toBeVisible();
+    await expect(
+      review.getByRole("button", { name: "Review retention approval" }),
+    ).toHaveCount(0);
+  }
+  expect(operations).toHaveLength(2);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

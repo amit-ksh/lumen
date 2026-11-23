@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint196 - Verified configuration approval recovery
+## Current checkpoint197 - Configuration retention approval in the dashboard
+
+[Checkpoint197](197-configuration-retention-dashboard.md) verifies administrator confirmation and receipt recovery in mapping and baseline history under MG-066 on isolated schema 0039. Next is bounded cleanup that preserves publication order, historical selection, protected evidence and exact restore verification. Inventory and source identity lifecycles, audit epochs, managed recovery and protected promotion remain open.
+
+## Prior checkpoint196 - Verified configuration approval recovery
 
 [Checkpoint196](196-configuration-approval-recovery.md) records exact direct and portable format 12 recovery of configuration approvals under MG-066 on isolated schema 0039. Continue with dashboard confirmation and receipt readback before bounded removal. Protected promotion remains separate.
 

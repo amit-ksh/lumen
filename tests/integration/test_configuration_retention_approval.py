@@ -177,6 +177,8 @@ def test_configuration_approval_binds_ownership_clock_policy_audit_and_retry(sen
 
     receipt_path = f"{RECEIPTS}/{receipt['id']}"
     assert fetch(env.client, receipt_path) == receipt
+    discovery = fetch(env.client, path)
+    assert discovery["matching_approval_id"] == discovery["latest_approval_id"] == receipt["id"]
     assert env.client.post(target, headers=headers, json=consent).json() == receipt
     assert env.client.post(target, headers=headers, json=intent(timing)).status_code == 409
     foreign_headers = mutation_headers(signin(env, "foreign", tenant="lab-b"))
@@ -198,7 +200,10 @@ def test_configuration_approval_binds_ownership_clock_policy_audit_and_retry(sen
     )
     assert disabled.status_code == 200, disabled.text
     assert env.client.post(target, headers=headers, json=consent).json() == receipt
-    assert fetch(env.client, path)["timing"]["status"] == "policy_disabled"
+    historical = fetch(env.client, path)
+    assert historical["timing"]["status"] == "policy_disabled"
+    assert historical["matching_approval_id"] is None
+    assert historical["latest_approval_id"] == receipt["id"]
     with transaction(env.engine) as session:
         rows = session.scalars(
             select(AuditEvent).where(
@@ -290,6 +295,12 @@ def test_competing_approvals_record_once_and_a_new_review_can_be_approved(sensor
         fresh = first.post(path + "/approval", headers=first_headers, json=intent(renewed))
         assert fresh.status_code == 200
         assert fresh.json()["id"] != prior["id"]
+        discovery = fetch(first, path)
+        assert (
+            discovery["matching_approval_id"]
+            == discovery["latest_approval_id"]
+            == fresh.json()["id"]
+        )
         assert fetch(first, f"{RECEIPTS}/{prior['id']}") == prior
         with snapshot(env.engine) as current:
             captured = capture_record(current)

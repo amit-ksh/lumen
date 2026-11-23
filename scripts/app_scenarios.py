@@ -27,6 +27,9 @@ from mediguard_api.demo.bundle import (
     resource_id,
 )
 from mediguard_api.detection.__main__ import run_batch
+from mediguard_api.inventory.models import DeviceProfile, IdentityConfidence, MappingState
+from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, MappingPublish
+from mediguard_api.inventory.service import create_device, create_mapping, publish_mapping
 from mediguard_api.retention import purge
 from mediguard_api.retention.models import RetentionRun
 from mediguard_api.saved_filters.models import SavedFilter
@@ -292,6 +295,100 @@ def prepare(
     return ScenarioPreparation(
         events, replayed, completions, result.actions, authorities, tuple(retention_sources)
     )
+
+
+def prepare_configuration_retention(app: FastAPI, engine: Engine, bundle: SeedBundle) -> None:
+    """Give each owned browser viewport its own superseded publications."""
+    runtime = _owned_runtime(app, engine)
+    now = runtime.clock()
+    scope = TenantScope(TENANT_ID)
+    actor = resource_id("user:admin")
+    with transaction(engine) as session:
+        for project, address in (("DESKTOP", "192.0.2.91"), ("MOBILE", "192.0.2.92")):
+            device = create_device(
+                session,
+                scope,
+                actor,
+                DeviceCreate(
+                    asset_tag=f"CFG-{project}",
+                    name="Fictional configuration monitor",
+                    profile=DeviceProfile.PATIENT_MONITOR,
+                ),
+                now,
+                uuid4(),
+            )
+            mapping = create_mapping(
+                session,
+                scope,
+                actor,
+                MappingCreate.model_validate(
+                    {
+                        "device_id": device.id,
+                        "capture_segment_id": SEGMENT_ID,
+                        "address": address,
+                        "identity_confidence": IdentityConfidence.HIGH,
+                        "rationale": "Original fictional mapping publication",
+                    }
+                ),
+                now,
+                uuid4(),
+            )
+            publish_mapping(
+                session,
+                scope,
+                actor,
+                mapping.id,
+                MappingPublish.model_validate(
+                    {
+                        "version": 1,
+                        "state": MappingState.ACTIVE,
+                        "address": address,
+                        "identity_confidence": IdentityConfidence.HIGH,
+                        "rationale": "Supersede fictional mapping at the same instant",
+                    }
+                ),
+                now,
+                uuid4(),
+            )
+            for version in (0, 1):
+                publish_baseline(
+                    session,
+                    scope,
+                    actor,
+                    device.id,
+                    SEGMENT_ID,
+                    BaselinePublish(
+                        expected_version=version,
+                        peers=[],
+                        services=[],
+                        rationale="Fictional baseline publications at the same instant",
+                    ),
+                    now,
+                    uuid4(),
+                )
+
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        origin = {"Origin": runtime.settings.web_origin}
+        login = client.post(
+            "/api/v1/auth/login",
+            headers=origin,
+            json={
+                "tenant_slug": TENANT_SLUG,
+                "username": "admin",
+                "password": bundle.passwords[Role.ADMIN].get_secret_value(),
+            },
+        )
+        login.raise_for_status()
+        policy = client.patch(
+            "/api/v1/retention-policy",
+            headers={**origin, "X-CSRF-Token": login.json()["csrf_token"]},
+            json={
+                "version": 0,
+                "configuration_revision_days": 1,
+                "rationale": "Synthetic configuration retention browser fixture",
+            },
+        )
+        policy.raise_for_status()
 
 
 def prepare_positive_expiry(

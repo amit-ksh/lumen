@@ -12,6 +12,7 @@ from pydantic import AwareDatetime, Field
 from sqlalchemy import and_, false, func, literal, or_, select, text, true
 from sqlalchemy.orm import Session, aliased
 
+from mediguard_api.audit.models import AuditEvent
 from mediguard_api.auth.dependencies import AuthContext, require_admin
 from mediguard_api.baselines.models import Baseline, BaselineRevision
 from mediguard_api.baselines.schemas import RevisionView as BaselineRevisionView
@@ -22,7 +23,7 @@ from mediguard_api.inventory.models import Device, DeviceMapping, MappingRevisio
 from mediguard_api.inventory.schemas import RevisionView as MappingRevisionView
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.guards import source_is_active
-from mediguard_api.retention.models import RetentionPolicyRevision
+from mediguard_api.retention.models import ConfigurationRetentionApproval, RetentionPolicyRevision
 from mediguard_api.retention.schemas import RetentionDays, RetentionView
 from mediguard_api.sources.models import SourceSession
 from mediguard_api.tenancy.repository import TenantScope
@@ -66,6 +67,8 @@ class ConfigurationReview(RetentionView):
     has_overlapping_source: bool
     overlapping_reviewed_fixtures: int = Field(ge=0, le=32)
     timing: ConfigurationTiming
+    matching_approval_id: UUID | None
+    latest_approval_id: UUID | None
 
 
 def _binding_value(value: object) -> str:
@@ -324,6 +327,27 @@ def review(
         }
         fingerprint = configuration_fingerprint(binding)
 
+    approval = ConfigurationRetentionApproval
+    revision_column = (
+        approval.baseline_revision_id if kind == "baseline" else approval.mapping_revision_id
+    )
+    approved = select(approval.id).where(
+        approval.tenant_id == tenant,
+        approval.parent_id == row.parent_id,
+        revision_column == revision_id,
+    )
+    latest = session.scalar(
+        approved.join(
+            AuditEvent, (AuditEvent.tenant_id == tenant) & (AuditEvent.id == approval.audit_id)
+        )
+        .order_by(AuditEvent.sequence.desc())
+        .limit(1)
+    )
+    matching = (
+        session.scalar(approved.where(approval.review_sha256 == fingerprint))
+        if latest is not None and fingerprint is not None
+        else None
+    )
     return ConfigurationReview(
         kind=kind,
         tenant_id=tenant,
@@ -342,6 +366,8 @@ def review(
         has_truncated_candidate_evidence=row.has_truncated_candidate_evidence,
         has_overlapping_source=row.has_overlapping_source,
         overlapping_reviewed_fixtures=reviewed,
+        matching_approval_id=matching,
+        latest_approval_id=latest,
         timing=ConfigurationTiming(
             status=status,
             policy_version=row.policy_version or 0,

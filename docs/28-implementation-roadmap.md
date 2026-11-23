@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint197](197-configuration-retention-dashboard.md) connects administrator configuration retention confirmation and receipt recovery. MG-066 continues with bounded removal, inventory and source identity lifecycles and audit history.
+
 [Checkpoint196](196-configuration-approval-recovery.md) qualifies direct and portable recovery of retained configuration approvals under MG-066. Dashboard confirmation and bounded cleanup remain required.
 
 [Checkpoint195](195-configuration-retention-approval.md) records exact administrator consent and readback under MG-066. Direct and portable recovery, dashboard confirmation and verifiable cleanup remain open.

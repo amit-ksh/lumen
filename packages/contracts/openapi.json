@@ -1947,6 +1947,30 @@
             "title": "Kind",
             "type": "string"
           },
+          "latest_approval_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Approval Id"
+          },
+          "matching_approval_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matching Approval Id"
+          },
           "overlapping_reviewed_fixtures": {
             "maximum": 32.0,
             "minimum": 0.0,
@@ -2029,7 +2053,9 @@
           "has_truncated_candidate_evidence",
           "has_overlapping_source",
           "overlapping_reviewed_fixtures",
-          "timing"
+          "timing",
+          "matching_approval_id",
+          "latest_approval_id"
         ],
         "title": "ConfigurationReview",
         "type": "object"
