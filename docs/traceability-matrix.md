@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[MG-104 documents](c001-mg104-intended-use-draft.md) map MG-104, OD-005 and OD-008 to a draft intended use, an [open impact questionnaire](c002-mg104-impact-assessment-questionnaire.md) and [conditional device-side gates](c003-mg104-conditional-device-side-gates.md) under [ADR-0059](adr/ADR-0059-regulatory-documentation-boundary.md). Not assessed. External gate open. No conformity, certification or classification claim.
+
 [Checkpoint206](206-identity-retention-review-binding.md) maps MG-066, FR-008/009/014/019 and NFR-011 to precise owned identity review commitments and withholding a fingerprint when the review exceeds its scope bound.
 
 [Checkpoint205](205-identity-retention-periods.md) maps MG-066, FR-008/009/014/019 and NFR-009/011 to separate identity periods, exact timing and protected schema rollback.

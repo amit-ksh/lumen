@@ -690,7 +690,7 @@ Existing IDs/priorities remain unchanged. Status/evidence is maintained in [impl
 | MG-101 | P2 | Customer appliance, HA/fleet and packaging | CP9; signed updates, capture approval, capacity/failover proof |
 | MG-102 | P2 | Managed secrets and production access operations | MG-086/087; rotation/recovery/enrollment tests |
 | MG-103 | P2 | Formal incident response, support and DR | MG-067/101; owners, vulnerability policy, exercised recovery and defined RPO/RTO |
-| MG-104 | P2 | Regulatory/QMS and conditional vendor integration gates | Intended-use/jurisdiction and independent assessment; device-side changes need explicit new approval/ADR |
+| MG-104 | P2 | Regulatory/QMS and conditional vendor integration gates | Intended-use/jurisdiction and independent assessment; device-side changes need explicit new approval/ADR. Docs only, not assessed, external gate open: [ADR-0059](adr/ADR-0059-regulatory-documentation-boundary.md), [165](c001-mg104-intended-use-draft.md), [166](c002-mg104-impact-assessment-questionnaire.md), [167](c003-mg104-conditional-device-side-gates.md) |
 | MG-105 | P0 | Update deprecated ESLint baseline once Next plugin peers support the new major | Before CP9; retain React/accessibility/import checks, test compatible upgrade, dependency audit |
 | MG-106 | P0 | Freeze OpenAPI snapshot and typed frontend client base | Existing Sprint 1 commitment; current schemas/routes, generation/drift check, same-origin session/CSRF, safe bounded error handling, no stored long-lived bearer credentials |
 
