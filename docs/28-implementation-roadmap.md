@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint201](201-configuration-erasure-recovery.md) verifies exact recovery and encrypted restoration of erased configuration receipts and selection fences under MG-066. Dashboard and protected rollout remain required.
+
 [Checkpoint200](200-configuration-erasure-transaction.md) verifies the bounded erasure transaction and durable administrator receipt under MG-066 in the test lab. Exact erased-state recovery, dashboard workflow and protected promotion remain required.
 
 [Checkpoint199](199-configuration-erasure-storage.md) verifies the erased revision storage, authoritative audit binding and replay admission boundary under MG-066. Exact execution, receipt recovery and protected promotion remain required.

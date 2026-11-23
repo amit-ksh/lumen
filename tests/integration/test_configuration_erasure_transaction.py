@@ -13,7 +13,6 @@ from mediguard_api.db import transaction
 from mediguard_api.inventory.models import MappingRevision
 from mediguard_api.retention.models import ConfigurationErasure
 from mediguard_api.retention.recovery import capture_record, snapshot
-from mediguard_api.retention.recovery_record import RecoveryBlocked
 from sqlalchemy import select, text, update
 
 from tests.integration.auth_support import mutation_headers, signin
@@ -110,8 +109,9 @@ def test_erasure_commits_one_verified_receipt_and_recovers_exact_retry(sensor_en
         assert verify_chain(session, env.scope).valid
     assert audit_count(env) == 1
     with snapshot(env.engine) as current:
-        with pytest.raises(RecoveryBlocked, match="configuration_erasure_record_required"):
-            capture_record(current)
+        completed = capture_record(current)
+        assert completed.version == 13
+        assert sum(entry.configuration_erasure_count for entry in completed.tenants) == 1
 
 
 def test_open_erasure_requires_current_admin_csrf_scope_and_explicit_consent(

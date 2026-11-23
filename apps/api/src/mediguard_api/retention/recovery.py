@@ -94,6 +94,7 @@ class RecoveryCoverage:
     positive_erasure_count: int = 0
     positive_progress_count: int = 0
     configuration_approval_count: int = 0
+    configuration_erasure_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -774,17 +775,23 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     configuration_approval_count = 0
+    configuration_erasure_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
-        expected_approvals = configuration_recovery.approval_evidence(reference, tenant)
-        found_approvals = configuration_recovery.approval_evidence(candidate, tenant)
-        if expected_approvals.keys() - found_approvals.keys():
+        expected_configuration = configuration_recovery.evidence(reference, tenant)
+        found_configuration = configuration_recovery.evidence(candidate, tenant)
+        if expected_configuration.erasures.keys() - found_configuration.erasures.keys():
+            raise RecoveryBlocked(configuration_recovery.ERASURE_MISSING)
+        if expected_configuration.erasures != found_configuration.erasures:
+            raise RecoveryBlocked(configuration_recovery.ERASURE_MISMATCH)
+        configuration_erasure_count += len(found_configuration.erasures)
+        if expected_configuration.approvals.keys() - found_configuration.approvals.keys():
             raise RecoveryBlocked(configuration_recovery.MISSING)
-        if expected_approvals != found_approvals:
+        if expected_configuration.approvals != found_configuration.approvals:
             raise RecoveryBlocked(configuration_recovery.MISMATCH)
-        configuration_approval_count += len(found_approvals)
+        configuration_approval_count += len(found_configuration.approvals)
         trusted_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
         restored_removal = positive_erasure_recovery.erasure_evidence(candidate, tenant)
         if trusted_removal.authorizations.keys() - restored_removal.authorizations.keys():
@@ -879,6 +886,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         positive_erasure_count,
         positive_progress_count,
         configuration_approval_count,
+        configuration_erasure_count,
     )
 
 
@@ -910,7 +918,7 @@ def capture_record(reference: Session) -> RecoveryRecord:
     records: list[TenantRecord] = []
     for tenant in tenants:
         head = _head(reference, tenant)
-        configuration_approvals = configuration_recovery.approval_evidence(reference, tenant)
+        configuration = configuration_recovery.evidence(reference, tenant)
         positive_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
         positive_expiry = expiry_evidence(
             reference, tenant, verified_retained_digests=positive_removal.retained_expiry_digests
@@ -961,10 +969,20 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 positive_erasure_sha256=_binding_digest(positive_removal.authorizations),
                 positive_progress_count=len(positive_removal.progress),
                 positive_progress_sha256=_binding_digest(positive_removal.progress),
-                configuration_approval_count=len(configuration_approvals),
-                configuration_approval_sha256=_binding_digest(configuration_approvals),
+                configuration_approval_count=len(configuration.approvals),
+                configuration_approval_sha256=_binding_digest(configuration.approvals),
+                configuration_erasure_count=len(configuration.erasures),
+                configuration_erasure_sha256=_binding_digest(configuration.erasures),
             )
         )
+    if any(entry.configuration_erasure_count for entry in records):
+        return RecoveryRecord(version=13, tenants=tuple(records))
+    records = [
+        entry.model_copy(
+            update={"configuration_erasure_count": None, "configuration_erasure_sha256": None}
+        )
+        for entry in records
+    ]
     if any(entry.configuration_approval_count for entry in records):
         return RecoveryRecord(version=12, tenants=tuple(records))
     records = [
@@ -1005,6 +1023,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     investigation_hold_count = active_investigation_hold_count = investigation_retirement_count = 0
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     configuration_approval_count = 0
+    configuration_erasure_count = 0
     for entry in record.tenants:
         if entry.configuration_approval_count is None:
             configuration_recovery.require_covered(candidate, entry.tenant_id)
@@ -1016,15 +1035,30 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         if expected_hash != head.last_hash:
             raise RecoveryBlocked("audit_lineage_mismatch")
         if entry.configuration_approval_count is not None:
-            approved = configuration_recovery.approval_evidence(candidate, entry.tenant_id)
-            if len(approved) < entry.configuration_approval_count:
+            configuration = configuration_recovery.evidence(
+                candidate,
+                entry.tenant_id,
+                cover_erasure=entry.configuration_erasure_count is not None,
+            )
+            erased = len(configuration.erasures)
+            if entry.configuration_erasure_count is not None:
+                if erased < entry.configuration_erasure_count:
+                    raise RecoveryBlocked(configuration_recovery.ERASURE_MISSING)
+                if (
+                    erased != entry.configuration_erasure_count
+                    or _binding_digest(configuration.erasures) != entry.configuration_erasure_sha256
+                ):
+                    raise RecoveryBlocked(configuration_recovery.ERASURE_MISMATCH)
+            configuration_erasure_count += erased
+            approved = len(configuration.approvals)
+            if approved < entry.configuration_approval_count:
                 raise RecoveryBlocked(configuration_recovery.MISSING)
             if (
-                len(approved) != entry.configuration_approval_count
-                or _binding_digest(approved) != entry.configuration_approval_sha256
+                approved != entry.configuration_approval_count
+                or _binding_digest(configuration.approvals) != entry.configuration_approval_sha256
             ):
                 raise RecoveryBlocked(configuration_recovery.MISMATCH)
-            configuration_approval_count += len(approved)
+            configuration_approval_count += approved
         removal = positive_erasure_recovery.erasure_evidence(candidate, entry.tenant_id)
         if entry.positive_erasure_count is None:
             if removal.authorizations:
@@ -1163,6 +1197,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         positive_erasure_count,
         positive_progress_count,
         configuration_approval_count,
+        configuration_erasure_count,
     )
 
 

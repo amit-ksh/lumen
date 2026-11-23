@@ -550,6 +550,14 @@ PostgreSQL suite exercises successful removal, rejected transactions, retry,
 interrupted response and receipt verification. Use the application demo's
 read-only review workflows for shared testing. [Checkpoint200](200-configuration-erasure-transaction.md)
 
+The schema 0040 encrypted restore rehearsal compares pre-erasure and erased
+archives through direct and portable recovery. The pre-erasure copy matches
+format 12. Format 13 proves both erasure receipts and refuses the older copy
+as missing erasure history. After restoring the matching copy, read the two
+original approvals and erasure receipts and confirm a synthetic source
+overlapping the restored mapping interval receives HTTP 410.
+[Checkpoint201](201-configuration-erasure-recovery.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

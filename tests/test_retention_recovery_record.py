@@ -213,7 +213,7 @@ def test_v5_requires_exact_saved_filter_fields_and_preserves_older_versions(case
             read_record(data, digest)
 
 
-@pytest.mark.parametrize("version", [6, 7, 8, 9, 10, 11, 12])
+@pytest.mark.parametrize("version", [6, 7, 8, 9, 10, 11, 12, 13])
 @pytest.mark.parametrize(
     "case", ["valid", "missing_count", "missing_digest", "old_version", "too_many", "boolean"]
 )
@@ -253,6 +253,9 @@ def test_investigation_and_evidence_formats_require_bounded_coverage(version, ca
     if version >= 12:
         field = "configuration_approval"
         entry.update(configuration_approval_count=1, configuration_approval_sha256=DIGEST)
+    if version >= 13:
+        field = "configuration_erasure"
+        entry.update(configuration_erasure_count=1, configuration_erasure_sha256=DIGEST)
     if case == "missing_count":
         entry.pop(field + "_count")
     elif case == "missing_digest":
@@ -260,7 +263,7 @@ def test_investigation_and_evidence_formats_require_bounded_coverage(version, ca
     elif case == "old_version":
         payload["version"] = 6 if version == 8 else version - 1
     elif case == "too_many":
-        entry[field + "_count"] = 2 if version in (10, 11) else version
+        entry[field + "_count"] = 2 if version in (10, 11, 13) else version
     elif case == "boolean":
         entry[field + "_count"] = True
     data = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("ascii")

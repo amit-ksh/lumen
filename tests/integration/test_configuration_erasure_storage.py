@@ -325,11 +325,11 @@ def test_erased_interval_fences_sensor_paths_and_preserves_unaffected_history(
         assert response.json()["error"]["code"] == "source_configuration_erased"
     assert totals(sensor_env) == (0, 0, 0, 0)
     with snapshot(env.engine) as after:
-        with pytest.raises(RecoveryBlocked, match="configuration_erasure_record_required"):
+        with pytest.raises(RecoveryBlocked, match="configuration_erasure_mismatch"):
             capture_record(after)
         with pytest.raises(RecoveryBlocked, match="audit_lineage_mismatch"):
             check_record(trusted, after)
-        with pytest.raises(RecoveryBlocked, match="configuration_erasure_record_required"):
+        with pytest.raises(RecoveryBlocked, match="configuration_erasure_mismatch"):
             check_coverage(after, after)
     with (
         pytest.raises(RuntimeError, match="Erased configuration history"),

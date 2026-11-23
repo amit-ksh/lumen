@@ -506,6 +506,13 @@ the original decision and surviving selector header and verifies empty
 baseline leaves. Its operation identifier supports recovery after an
 interrupted response. [Checkpoint200](../200-configuration-erasure-transaction.md)
 
+Direct comparison and portable format 13 bind the erased configuration
+receipt, its original content commitment, surviving publication scope and
+version lineage, and the independently verified audit events. Recovery
+reconstructs the approved replay interval and refuses restored dependencies or
+missing erasure coverage. Intact copies preserve matching format 12 records.
+[Checkpoint201](../201-configuration-erasure-recovery.md)
+
 ## Required evidence and limits
 
 Real PostgreSQL must reject foreign approval/source/completion, wrong enabled

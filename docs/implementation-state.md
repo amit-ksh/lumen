@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint200 - Atomic configuration erasure and receipt recovery
+## Current checkpoint201 - Verified erased configuration recovery
+
+[Checkpoint201](201-configuration-erasure-recovery.md) verifies direct and portable format 13 evidence, encrypted restoration and source fencing for erased configuration under MG-066 on isolated schema 0040. Next connect the administrator confirmation and retained revision and receipt views with real browser verification.
+
+## Prior checkpoint200 - Atomic configuration erasure and receipt recovery
 
 [Checkpoint200](200-configuration-erasure-transaction.md) verifies administrator-confirmed configuration erasure and exact operation receipt readback under MG-066 on isolated schema 0040. Next verify erased history in direct and portable recovery and an encrypted restore before exposing the workflow on the dashboard.
 

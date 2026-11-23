@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint201](201-configuration-erasure-recovery.md) adds R-006/R-014 recovery evidence for erased revision receipts, original selection fencing, exact restore verification and incomplete-copy refusal.
+
 [Checkpoint200](200-configuration-erasure-transaction.md) adds R-006/R-014 evidence for the tenant writer fence, content and receipt atomicity, commit failure and response-loss recovery. Erased-state restore and rollout remain open.
 
 [Checkpoint199](199-configuration-erasure-storage.md) adds R-006/R-014 evidence for tenant and segment replay boundaries, exact receipt storage, guarded downgrade and legacy recovery refusal.
