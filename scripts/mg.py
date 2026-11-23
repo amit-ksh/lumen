@@ -48,9 +48,15 @@ def main() -> int:
         "test-app",
         "api-generate",
         "api-check",
+        "secrets-rotate",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
+    rotation = parser.add_argument_group("secrets-rotate")
+    rotation.add_argument("--dry-run", action="store_true")
+    rotation.add_argument("--apply", action="store_true")
+    rotation.add_argument("--retire", action="store_true")
+    rotation.add_argument("--grace-hours", default="24")
     args = parser.parse_args()
     local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
     uv = str(local_uv) if local_uv.exists() else "uv"
@@ -115,6 +121,16 @@ def main() -> int:
                 "--check",
             ],
             ["pnpm", "exec", "node", "scripts/generate_client.mjs", "--check"],
+        ],
+        "secrets-rotate": [
+            [
+                sys.executable,
+                "scripts/secrets_rotate.py",
+                "--apply" if args.apply else "--dry-run",
+                *(["--retire"] if args.retire else []),
+                "--grace-hours",
+                args.grace_hours,
+            ]
         ],
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
@@ -227,6 +243,9 @@ def main() -> int:
         "test-e2e": [["pnpm", "test:ui"]],
         "test-app": [[uv, "run", "--locked", "--all-packages", "python", "-m", "scripts.app_e2e"]],
     }
+    if args.task == "secrets-rotate" and args.apply == args.dry_run:
+        print("error: choose exactly one of --dry-run or --apply")
+        return 2
     if args.task == "web":
         try:
             from mediguard_api.settings import local_settings

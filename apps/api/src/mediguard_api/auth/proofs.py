@@ -4,8 +4,12 @@ import base64
 import hmac
 import re
 import secrets
+from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime
 from uuid import UUID
+
+from mediguard_api.secretstore.keyring import KeyRing
 
 
 @dataclass(frozen=True)
@@ -15,13 +19,30 @@ class SessionLocator:
 
 
 class SessionProofs:
-    def __init__(self, secret: str) -> None:
-        if len(secret.encode("utf-8")) < 32:
-            raise ValueError("Session key is missing or too short")
-        self._key = secret.encode("utf-8")
+    """Issues under the current secret; during a grace period sessions issued under the
+    previous secret still verify (ADR-0054). Derived values that are not stored
+    (cursors, intents, evidence aliases) use the current secret only."""
+
+    def __init__(
+        self,
+        secret: str,
+        previous: str | None = None,
+        previous_until: datetime | None = None,
+        *,
+        clock: Callable[[], datetime] | None = None,
+    ) -> None:
+        self._ring = KeyRing(secret, previous, previous_until, clock=clock, label="Session key")
+
+    @property
+    def _key(self) -> bytes:
+        return self._ring.current
+
+    @staticmethod
+    def _digest(key: bytes, domain: bytes, content: bytes) -> bytes:
+        return hmac.digest(key, domain + b"\0" + content, "sha256")
 
     def _mac(self, domain: bytes, content: bytes) -> bytes:
-        return hmac.digest(self._key, domain + b"\0" + content, "sha256")
+        return self._digest(self._key, domain, content)
 
     def issue(self, tenant_id: UUID, session_id: UUID) -> str:
         data = tenant_id.bytes + session_id.bytes + secrets.token_bytes(32)
@@ -32,23 +53,43 @@ class SessionProofs:
             return None
         raw = base64.urlsafe_b64decode(token[3:])
         data, signature = raw[:64], raw[64:]
-        if not hmac.compare_digest(signature, self._mac(b"session", data)):
+        if not any(
+            hmac.compare_digest(signature, self._digest(key, b"session", data))
+            for key in self._ring.keys()
+        ):
             return None
         return SessionLocator(UUID(bytes=data[:16]), UUID(bytes=data[16:32]))
 
     def stored_hash(self, token: str) -> str:
         return self._mac(b"session-storage", token.encode("ascii")).hex()
 
+    def stored_hash_candidates(self, token: str) -> tuple[str, ...]:
+        return tuple(
+            self._digest(key, b"session-storage", token.encode("ascii")).hex()
+            for key in self._ring.keys()
+        )
+
+    def matches_stored(self, token: str, stored: str) -> bool:
+        return any(
+            hmac.compare_digest(stored, candidate)
+            for candidate in self.stored_hash_candidates(token)
+        )
+
+    @staticmethod
+    def _csrf(key: bytes, token: str) -> str:
+        digest = SessionProofs._digest(key, b"csrf", token.encode("ascii"))
+        return "v1." + base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+
     def csrf(self, token: str) -> str:
-        return "v1." + base64.urlsafe_b64encode(self._mac(b"csrf", token.encode("ascii"))).decode(
-            "ascii"
-        ).rstrip("=")
+        return self._csrf(self._key, token)
 
     def check_csrf(self, token: str, supplied: str | None) -> bool:
         return bool(
             supplied
             and re.fullmatch(r"v1\.[A-Za-z0-9_-]{43}", supplied)
-            and hmac.compare_digest(self.csrf(token), supplied)
+            and any(
+                hmac.compare_digest(self._csrf(key, token), supplied) for key in self._ring.keys()
+            )
         )
 
     def budget_key(self, label: str) -> str:

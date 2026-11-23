@@ -104,8 +104,7 @@ def project_sensor(
             if proofs is None
             else (
                 "active"
-                if credential.key_id is not None
-                and hmac.compare_digest(credential.key_id, proofs.key_id)
+                if proofs.key_status(credential.key_id) == "current"
                 else "rotation_required"
             )
         )
@@ -349,10 +348,7 @@ def authenticate_sensor(
     if (
         credential is None
         or credential.revoked_at is not None
-        or credential.key_id is None
-        or credential.token_hash is None
-        or not hmac.compare_digest(credential.key_id, proofs.key_id)
-        or not hmac.compare_digest(credential.token_hash, proofs.stored_hash(raw))
+        or not proofs.verify_stored(raw, credential.key_id, credential.token_hash)
     ):
         raise ApiError(401, "sensor_unauthenticated", "Sensor authentication required")
     sensor = session.scalar(

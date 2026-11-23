@@ -1,12 +1,27 @@
 """Fail-closed configuration for the local bootstrap surface."""
 
+import os
+from collections.abc import Mapping
+from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from mediguard_api.secretstore.sources import LabKvConfig, SecretError, SecretResolver
+
+# Each secret may be given directly (existing env names) or through a *_ref (ADR-0054).
+SECRET_REFS = (
+    "database_url",
+    "session_secret",
+    "sensor_token_pepper",
+    "session_secret_previous",
+    "sensor_token_pepper_previous",
+)
+MAX_GRACE = timedelta(days=31)
 
 
 class Settings(BaseSettings):
@@ -18,6 +33,20 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     session_secret: SecretStr | None = Field(default=None, min_length=32)
     sensor_token_pepper: SecretStr | None = Field(default=None, min_length=32)
+    database_url_ref: str | None = None
+    session_secret_ref: str | None = None
+    sensor_token_pepper_ref: str | None = None
+    # Key rings: the previous key verifies old tokens only until its deadline.
+    session_secret_previous: SecretStr | None = Field(default=None, min_length=32)
+    session_secret_previous_ref: str | None = None
+    session_secret_previous_until: datetime | None = None
+    sensor_token_pepper_previous: SecretStr | None = Field(default=None, min_length=32)
+    sensor_token_pepper_previous_ref: str | None = None
+    sensor_token_pepper_previous_until: datetime | None = None
+    # Optional lab-only OpenBao/Vault KV v2 on loopback; its token is itself a ref.
+    lab_kv_addr: str | None = None
+    lab_kv_token_ref: str | None = None
+    lab_kv_mount: str = "secret"
     session_cookie_secure: bool = True
     ai_enabled: bool = False
     demo_mode: bool = False
@@ -43,6 +72,39 @@ class Settings(BaseSettings):
             )
         return port
 
+    @model_validator(mode="before")
+    @classmethod
+    def resolve_secret_refs(cls, data: Any) -> Any:
+        if not isinstance(data, Mapping):
+            return data
+        refs = [name for name in SECRET_REFS if data.get(f"{name}_ref")]
+        if not refs:
+            return data
+        merged = dict(data)
+        environment = str(merged.get("app_env") or "development").lower()
+        try:
+            lab_kv = (
+                LabKvConfig(
+                    str(merged["lab_kv_addr"]),
+                    str(merged.get("lab_kv_token_ref") or ""),
+                    str(merged.get("lab_kv_mount") or "secret"),
+                )
+                if merged.get("lab_kv_addr")
+                else None
+            )
+            resolver = SecretResolver(
+                environ=os.environ,
+                lab_kv=lab_kv,
+                lab_allowed=environment in {"development", "test"},
+            )
+            for name in refs:
+                if merged.get(name):
+                    raise SecretError(f"{name} and {name}_ref are both set")
+                merged[name] = resolver.resolve(str(merged[f"{name}_ref"]))
+        except SecretError as error:
+            raise ValueError(str(error)) from None
+        return merged
+
     @model_validator(mode="after")
     def validate_boundaries(self) -> "Settings":
         origin = urlsplit(self.web_origin)
@@ -64,7 +126,28 @@ class Settings(BaseSettings):
             raise ValueError("Deployed browser origin requires HTTPS")
         if not self.session_cookie_secure and origin.hostname not in {"localhost", "127.0.0.1"}:
             raise ValueError("Insecure cookies are restricted to loopback development")
-        for secret in (self.database_url, self.session_secret, self.sensor_token_pepper):
+        for previous, until in (
+            (self.session_secret_previous, self.session_secret_previous_until),
+            (self.sensor_token_pepper_previous, self.sensor_token_pepper_previous_until),
+        ):
+            if (previous is None) != (until is None):
+                raise ValueError("A previous key requires a grace deadline, and the reverse")
+            if until is not None:
+                if until.tzinfo is None:
+                    raise ValueError("Key grace deadlines must include a time zone")
+                if until > datetime.now(UTC) + MAX_GRACE:
+                    raise ValueError("Key grace period is longer than 31 days")
+        if self.session_secret_previous and self.session_secret is None:
+            raise ValueError("A previous session key requires a current session key")
+        if self.sensor_token_pepper_previous and self.sensor_token_pepper is None:
+            raise ValueError("A previous sensor key requires a current sensor key")
+        for secret in (
+            self.database_url,
+            self.session_secret,
+            self.sensor_token_pepper,
+            self.session_secret_previous,
+            self.sensor_token_pepper_previous,
+        ):
             if secret and any(
                 marker in secret.get_secret_value().lower()
                 for marker in ("replace-with", "change-me")

@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, SecretStr
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -88,20 +88,32 @@ def ready(request: Request) -> Health | JSONResponse:
     return Health(status="ok")
 
 
+def _previous(secret: SecretStr | None) -> str | None:
+    return secret.get_secret_value() if secret else None
+
+
 def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
     configuration = settings
     api = FastAPI(title="MediGuard API", version="0.0.0", lifespan=lifespan)
     api.state.engine = engine
     api.state.owns_engine = engine is None
     api.state.sensor_proofs = (
-        SensorProofs(configuration.sensor_token_pepper.get_secret_value())
+        SensorProofs(
+            configuration.sensor_token_pepper.get_secret_value(),
+            _previous(configuration.sensor_token_pepper_previous),
+            configuration.sensor_token_pepper_previous_until,
+        )
         if configuration.sensor_token_pepper
         else None
     )
     api.state.auth = AuthRuntime(
         configuration,
         Passwords(),
-        SessionProofs(configuration.session_secret.get_secret_value())
+        SessionProofs(
+            configuration.session_secret.get_secret_value(),
+            _previous(configuration.session_secret_previous),
+            configuration.session_secret_previous_until,
+        )
         if configuration.session_secret
         else None,
     )

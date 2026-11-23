@@ -1,6 +1,5 @@
 """Tenant-scoped session authority and transactional access changes."""
 
-import hmac
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from uuid import UUID, uuid4
@@ -72,7 +71,7 @@ def resolve_session(
         record is None
         or record.revoked_at is not None
         or record.expires_at <= now
-        or not hmac.compare_digest(record.token_hash, proofs.stored_hash(raw or ""))
+        or not proofs.matches_stored(raw or "", record.token_hash)
     ):
         raise ApiError(401, "unauthenticated", "Authentication required")
     user = session.scalar(
@@ -162,7 +161,7 @@ def login(
                 BrowserSession.tenant_id == scope.tenant_id,
                 BrowserSession.user_id == user.id,
                 BrowserSession.id == locator.session_id,
-                BrowserSession.token_hash == proofs.stored_hash(previous_token or ""),
+                BrowserSession.token_hash.in_(proofs.stored_hash_candidates(previous_token or "")),
             )
             .values(revoked_at=now)
         )
