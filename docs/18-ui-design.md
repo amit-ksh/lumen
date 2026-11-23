@@ -252,3 +252,7 @@ unchecked consent. The verified receipt receives focus after completion.
 Retained mapping and baseline rows show a 36px archive icon, their publication
 header and an administrator receipt disclosure. Removed content is absent from
 the retained row. [Dashboard workflow](202-configuration-erasure-dashboard.md)
+
+## Dashboard revamp, passes 1-3
+
+The workspace shell uses grouped navigation (MENU, GENERAL), a search-pill "Go to page" dialog that filters only the current role's destinations (navigation, not record search), and an Overview bento: four stat cards (hero: retained alerts), recent alert signals, visibility gaps, a sensor heartbeat card with a pause control, retained-event identity bars with a hidden data table, a contact-status semicircle gauge, open investigations and the metadata scope list. Every figure comes from existing summary, alerts and incidents reads. See `docs/claude-plans/ui-revamp.md` and `docs/c007-ui-revamp-passes-1-3.md`.

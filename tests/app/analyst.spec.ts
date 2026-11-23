@@ -176,6 +176,15 @@ async function reviewListedCase(
   expect([record.id, record.kind]).toEqual([id, kind]);
 }
 async function assertAccessible(page: Page) {
+  // Entrance motion is finite; measure contrast on the settled page.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
   const report = await new AxeBuilder({ page }).analyze();
   expect(
     report.violations.map((v) => ({

@@ -31,3 +31,7 @@ avoid starting child requests that the parent loading state immediately cancels.
 Paged choices disable selection/navigation and announce loading until the requested
 page is ready. Retain the selected scope and its independent policy/editor while
 choice pages load; a placeholder is not evidence that no authorized choices exist.
+
+## Revamp passes 1-3 (bento dashboard)
+
+Source of truth: `docs/claude-plans/ui-revamp.md`. `globals.css` now holds primitive and semantic tokens (green and neutral scales, `--color-*`, radius, shadow rings, spacing, motion), and the legacy variables are aliases. The shell is a white frame with a rounded sidebar panel and body panel, pill buttons, circular arrow chips and a green gradient hero stat. The stripe pattern means "not observed or unknown", never zero or safe. All movement (entrance, count-up, bar grow, gauge sweep, icon swap, skeleton shimmer, dialog) runs only under `prefers-reduced-motion: no-preference`; press scale 0.96 is brief functional feedback and stays. See `docs/c007-ui-revamp-passes-1-3.md`.

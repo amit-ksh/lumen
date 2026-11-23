@@ -1,9 +1,14 @@
 "use client";
 
+import "../app/overview.css";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import {
   AlertCircleIcon,
+  ArrowUpRight01Icon,
+  Briefcase01Icon,
   ComputerIcon,
-  Layers01Icon,
+  PauseIcon,
+  PlayIcon,
   Radar01Icon,
   Shield01Icon,
 } from "@hugeicons/core-free-icons";
@@ -16,8 +21,10 @@ import {
   useResource,
 } from "./ui";
 import {
-  AlertTable,
   RefreshButton,
+  Severity,
+  Status,
+  kindLabels,
   type AlertRef,
 } from "./investigation-common";
 
@@ -28,11 +35,383 @@ type Props = {
   openIncidents: () => void;
   openAlert: (target: AlertRef) => void;
 };
+
+/** One-time-per-page-session flags: the entrance and count-up never replay. */
+const played = { value: false };
+
 export function Count({ value }: { value: string }) {
   return (
     <span className="exact-count">
       {value.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}
     </span>
+  );
+}
+
+type Style = CSSProperties & Record<`--${string}`, string | number>;
+
+/**
+ * The DOM text is always the exact final count. While `animate` is set, the
+ * real text is transparent and a CSS counter overlay animates up to it. The
+ * overlay only exists under `prefers-reduced-motion: no-preference`.
+ */
+function MetricValue({ value, animate }: { value: string; animate: boolean }) {
+  const count = Number(value);
+  const counting =
+    animate &&
+    count > 0 &&
+    count < 1000 &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const [active, setActive] = useState(counting);
+  useEffect(() => {
+    if (!active) return;
+    const timer = window.setTimeout(() => setActive(false), 1400);
+    return () => window.clearTimeout(timer);
+  }, [active]);
+  return (
+    <strong
+      className={"metric-value" + (active ? " is-counting" : "")}
+      style={{ "--mg-n": count } as Style}
+      onAnimationEnd={() => setActive(false)}
+    >
+      <Count value={value} />
+    </strong>
+  );
+}
+
+function ArrowChip({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="arrow-chip"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <span className="arrow-chip-disc">
+        <Icon icon={ArrowUpRight01Icon} size={18} strokeWidth={2} />
+      </span>
+    </button>
+  );
+}
+
+function StatCard({
+  title,
+  icon,
+  value,
+  link,
+  open,
+  animate,
+  step,
+  hero = false,
+  children,
+}: {
+  title: string;
+  icon: Parameters<typeof Icon>[0]["icon"];
+  value: string;
+  link: string;
+  open: () => void;
+  animate: boolean;
+  step: number;
+  hero?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={"overview-stat card" + (hero ? " hero" : "")}
+      style={{ "--step": step } as Style}
+    >
+      <header className="stat-head">
+        <span className="stat-title">
+          <Icon icon={icon} size={20} strokeWidth={2} />
+          <h2>{title}</h2>
+        </span>
+        <ArrowChip label={link} onClick={open} />
+      </header>
+      <MetricValue value={value} animate={animate} />
+      <div className="stat-foot">{children}</div>
+    </section>
+  );
+}
+
+type Summary = NonNullable<
+  ReturnType<
+    typeof useResource<"monitoring_summary_api_v1_dashboard_summary_get">
+  >["data"]
+>;
+
+function pct(part: number, total: number) {
+  return total > 0 ? Math.round((part / total) * 100) : 0;
+}
+
+function IdentityBars({ events }: { events: Summary["events"] }) {
+  const rows = [
+    {
+      key: "resolved",
+      label: "Resolved",
+      n: Number(events.resolved_identity),
+      raw: events.resolved_identity,
+    },
+    {
+      key: "ambiguous",
+      label: "Ambiguous",
+      n: Number(events.ambiguous_identity),
+      raw: events.ambiguous_identity,
+    },
+    {
+      key: "unknown",
+      label: "Unknown",
+      n: Number(events.unknown_identity),
+      raw: events.unknown_identity,
+    },
+  ];
+  const total = Number(events.retained);
+  const max = Math.max(...rows.map((row) => row.n), 1);
+  return (
+    <>
+      <div className="bars" role="group" aria-labelledby="identity-heading">
+        {rows.map((row, index) => (
+          <div className="bar-col" key={row.key}>
+            <span className="bar-value">
+              <Count value={row.raw} />
+              {total > 0 && <> · {pct(row.n, total)}%</>}
+            </span>
+            <div className="bar-track">
+              <span
+                className={"bar bar-" + row.key}
+                style={
+                  {
+                    "--bar-h":
+                      row.n > 0 ? Math.max(14, (row.n / max) * 100) : 0,
+                    "--bar-i": index,
+                  } as Style
+                }
+              />
+              {row.n === 0 && <span className="bar-none">None</span>}
+            </div>
+            <span className="bar-label">{row.label}</span>
+          </div>
+        ))}
+      </div>
+      <table className="sr-only">
+        <caption>Retained event identity at original observation</caption>
+        <thead>
+          <tr>
+            <th scope="col">Identity</th>
+            <th scope="col">Events</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.key}>
+              <th scope="row">{row.label}</th>
+              <td>{row.raw}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="card-foot">
+        Clock skew suspected: <Count value={events.skew_suspected} />
+      </p>
+    </>
+  );
+}
+
+const ARC = "M 22 104 A 80 80 0 0 1 182 104";
+
+function Gauge({ sensors }: { sensors: Summary["sensors"] }) {
+  const recent = Number(sensors.recent_contact);
+  const stale = Number(sensors.stale_contact);
+  const unknown = Number(sensors.unknown_contact);
+  const registered = Number(sensors.registered);
+  const sum = recent + stale + unknown;
+  const share = (n: number) => (sum > 0 ? (n / sum) * 100 : 0);
+  const arcs = [
+    { key: "unknown", n: unknown, start: share(recent + stale) },
+    { key: "stale", n: stale, start: share(recent) },
+    { key: "recent", n: recent, start: 0 },
+  ];
+  return (
+    <>
+      <div className="gauge">
+        <svg viewBox="0 0 204 120" aria-hidden="true" focusable="false">
+          <defs>
+            <pattern
+              id="gap-stripe"
+              width="6"
+              height="6"
+              patternUnits="userSpaceOnUse"
+              patternTransform="rotate(45)"
+            >
+              <rect width="6" height="6" fill="#e6ebe8" />
+              <line
+                x1="0"
+                y1="0"
+                x2="0"
+                y2="6"
+                stroke="#67736d"
+                strokeWidth="1.8"
+              />
+            </pattern>
+          </defs>
+          {registered === 0 || sum === 0 ? (
+            <path
+              d={ARC}
+              pathLength={100}
+              fill="none"
+              stroke="url(#gap-stripe)"
+              strokeWidth={24}
+              strokeLinecap="round"
+            />
+          ) : (
+            arcs.map((arc, index) =>
+              arc.n > 0 ? (
+                <path
+                  key={arc.key}
+                  className={"arc arc-" + arc.key}
+                  d={ARC}
+                  pathLength={100}
+                  fill="none"
+                  stroke={
+                    arc.key === "recent"
+                      ? "var(--color-chart-1)"
+                      : arc.key === "stale"
+                        ? "var(--color-chart-2)"
+                        : "url(#gap-stripe)"
+                  }
+                  strokeWidth={24}
+                  strokeLinecap={arc.key === "recent" ? "round" : "butt"}
+                  strokeDasharray={`${share(arc.n)} 100`}
+                  strokeDashoffset={-arc.start}
+                  style={{ "--arc-i": 2 - index } as Style}
+                />
+              ) : null,
+            )
+          )}
+        </svg>
+        <div className="gauge-center">
+          {registered === 0 ? (
+            <p className="gauge-sub">No sensors registered: no visibility.</p>
+          ) : (
+            <>
+              <strong className="gauge-value">
+                <Count value={sensors.recent_contact} /> of{" "}
+                <Count value={sensors.registered} />
+              </strong>
+              <span className="gauge-sub">sensors with recent heartbeat</span>
+            </>
+          )}
+        </div>
+      </div>
+      <ul className="legend">
+        <li>
+          <i className="swatch swatch-recent" />
+          Recent <Count value={sensors.recent_contact} />
+        </li>
+        <li>
+          <i className="swatch swatch-stale" />
+          Stale <Count value={sensors.stale_contact} />
+        </li>
+        <li>
+          <i className="swatch swatch-unknown" />
+          Unknown <Count value={sensors.unknown_contact} />
+        </li>
+      </ul>
+      <p className="card-foot">
+        Heartbeat confirms receipt, not capture coverage.
+      </p>
+    </>
+  );
+}
+
+function pad(n: number) {
+  return String(n).padStart(2, "0");
+}
+function elapsed(seconds: number) {
+  const s = Math.max(0, Math.floor(seconds));
+  return (
+    pad(Math.floor(s / 3600)) +
+    ":" +
+    pad(Math.floor((s % 3600) / 60)) +
+    ":" +
+    pad(s % 60)
+  );
+}
+
+function HeartbeatCard({
+  summary,
+  fetchedAt,
+}: {
+  summary: Summary;
+  fetchedAt: number;
+}) {
+  const [paused, setPaused] = useState(false);
+  const [now, setNow] = useState(fetchedAt);
+  useEffect(() => {
+    if (paused) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [paused, fetchedAt]);
+  const latest = summary.sensors.latest_received_at;
+  const base = latest
+    ? (Date.parse(summary.as_of) - Date.parse(latest)) / 1000
+    : null;
+  const seconds =
+    base === null ? null : base + Math.max(0, now - fetchedAt) / 1000;
+  const gap =
+    Number(summary.sensors.recent_contact) === 0 ||
+    Number(summary.sensors.stale_contact) > 0;
+  return (
+    <section className="card feature" aria-labelledby="heartbeat-heading">
+      <h2 id="heartbeat-heading">Sensor heartbeat</h2>
+      <p className="feature-caption">Latest receipt</p>
+      <p className="feature-time">
+        <Time value={latest} />
+      </p>
+      <p className="feature-caption">Elapsed since receipt</p>
+      <p className="feature-clock">
+        {seconds === null ? "Not recorded" : elapsed(seconds)}
+      </p>
+      {gap && (
+        <p className="feature-gap">
+          Silence is a telemetry gap, not a safe state.
+        </p>
+      )}
+      <button
+        type="button"
+        className="feature-toggle"
+        aria-pressed={paused}
+        onClick={() => setPaused((value) => !value)}
+      >
+        <span className="swap" aria-hidden="true">
+          <span className="swap-a">
+            <Icon icon={PauseIcon} size={18} strokeWidth={2} />
+          </span>
+          <span className="swap-b">
+            <Icon icon={PlayIcon} size={18} strokeWidth={2} />
+          </span>
+        </span>
+        Pause live time
+      </button>
+    </section>
+  );
+}
+
+function SkeletonBento() {
+  return (
+    <div className="bento-host" aria-hidden="true">
+      <div className="bento">
+        {[3, 3, 3, 3, 6, 3, 3, 5, 4, 3].map((span, index) => (
+          <div
+            key={index}
+            className="card skeleton"
+            style={{
+              gridColumn: "span " + span,
+              minHeight: index < 4 ? 168 : 220,
+            }}
+          />
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -50,21 +429,34 @@ export function Overview({
   const alerts = useResource("alerts_api_v1_alerts_get", {
     query: { limit: 5 },
   });
+  const cases = useResource("incidents_api_v1_incidents_get", {
+    query: { status: "open", limit: 4 },
+  });
+  const [first] = useState(() => !played.value);
   const value = summary.data;
-  const pending = summary.isPending || summary.isFetching;
+  useEffect(() => {
+    if (value) played.value = true;
+  }, [value]);
+  const animate = first;
   return (
     <>
       <PageHeading
         eyebrow="Monitoring workspace"
         title="Overview"
         actions={
-          <RefreshButton
-            busy={summary.isFetching || alerts.isFetching}
-            refresh={() => {
-              void summary.refetch();
-              void alerts.refetch();
-            }}
-          />
+          <>
+            <RefreshButton
+              busy={summary.isFetching || alerts.isFetching || cases.isFetching}
+              refresh={() => {
+                void summary.refetch();
+                void alerts.refetch();
+                void cases.refetch();
+              }}
+            />
+            <button type="button" className="button" onClick={openAlerts}>
+              All alerts
+            </button>
+          </>
         }
       >
         Review retained synthetic metadata, then follow the evidence into a
@@ -85,184 +477,328 @@ export function Overview({
           error={summary.error}
           retry={() => void summary.refetch()}
         />
-      ) : pending || !value ? (
-        <Loading text="Loading retained-record summary…" />
+      ) : summary.isPending || !value ? (
+        <>
+          <Loading text="Loading retained-record summary…" />
+          <SkeletonBento />
+        </>
       ) : (
         <>
           <p className="overview-as-of">
             Retained records as of <Time value={value.as_of} />
           </p>
-          <div className="overview-stats">
-            <section className="overview-stat">
-              <Icon icon={ComputerIcon} size={40} />
-              <h2>Registered devices</h2>
-              <strong className="metric-value">
-                <Count value={value.inventory.registered} />
-              </strong>
-              <p>
-                <Count value={value.inventory.active} /> active inventory ·{" "}
-                <Count value={value.inventory.archived} /> archived
-              </p>
-              <button
-                type="button"
-                className="record-link"
-                onClick={openDevices}
+          <div className="bento-host">
+            <div className={"bento" + (animate ? " is-entering" : "")}>
+              <div className="overview-stats">
+                <StatCard
+                  hero
+                  step={0}
+                  animate={animate}
+                  title="Retained alerts"
+                  icon={AlertCircleIcon}
+                  value={value.alerts.total}
+                  link="Review investigative signals"
+                  open={openAlerts}
+                >
+                  {Number(value.alerts.total) === 0 ? (
+                    <p>
+                      No retained alerts. Not evidence of complete visibility.
+                    </p>
+                  ) : (
+                    <>
+                      <p>
+                        <Count value={value.alerts.network} /> network ·{" "}
+                        <Count value={value.alerts.sensor} /> sensor visibility
+                      </p>
+                      <span className="chip-on-dark">
+                        <Count value={value.alerts.medium} /> medium ·{" "}
+                        <Count value={value.alerts.low} /> low severity
+                      </span>
+                    </>
+                  )}
+                </StatCard>
+                <StatCard
+                  step={1}
+                  animate={animate}
+                  title="Human investigations"
+                  icon={Briefcase01Icon}
+                  value={value.incidents.total}
+                  link="Review investigations"
+                  open={openIncidents}
+                >
+                  <p>
+                    <Count value={value.incidents.open} /> open ·{" "}
+                    <Count value={value.incidents.under_review} /> under review
+                  </p>
+                  <span className="pill soft">
+                    <Count value={value.incidents.resolved} />
+                    &nbsp;resolved
+                  </span>
+                </StatCard>
+                <StatCard
+                  step={1}
+                  animate={animate}
+                  title="Registered devices"
+                  icon={ComputerIcon}
+                  value={value.inventory.registered}
+                  link="Review inventory"
+                  open={openDevices}
+                >
+                  <p>
+                    <Count value={value.inventory.active} /> active inventory ·{" "}
+                    <Count value={value.inventory.archived} /> archived
+                  </p>
+                </StatCard>
+                <StatCard
+                  step={1}
+                  animate={animate}
+                  title="Sensor contact"
+                  icon={Radar01Icon}
+                  value={value.sensors.recent_contact}
+                  link="Review sensor visibility"
+                  open={openSensors}
+                >
+                  <p>
+                    Recent · <Count value={value.sensors.stale_contact} /> stale
+                    · <Count value={value.sensors.unknown_contact} /> unknown
+                  </p>
+                </StatCard>
+              </div>
+              <section
+                className="card c-alerts"
+                style={{ "--step": 2 } as Style}
+                role="region"
+                aria-label="Recent alert signals"
               >
-                Review inventory
-              </button>
-            </section>
-            <section className="overview-stat">
-              <Icon icon={Radar01Icon} size={40} />
-              <h2>Sensor contact</h2>
-              <strong className="metric-value">
-                <Count value={value.sensors.recent_contact} />
-              </strong>
-              <p>
-                Recent · <Count value={value.sensors.stale_contact} /> stale ·{" "}
-                <Count value={value.sensors.unknown_contact} /> unknown
-              </p>
-              <button
-                type="button"
-                className="record-link"
-                onClick={openSensors}
+                <header className="card-head">
+                  <div>
+                    <h2>Recently recorded alerts</h2>
+                    <p>
+                      Severity, evidence and identity confidence remain
+                      separate.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="button secondary slim"
+                    aria-label="See all alerts"
+                    onClick={openAlerts}
+                  >
+                    See all
+                  </button>
+                </header>
+                {alerts.isError ? (
+                  <ErrorPanel
+                    error={alerts.error}
+                    retry={() => void alerts.refetch()}
+                  />
+                ) : alerts.isPending ? (
+                  <Loading text="Loading recent alerts…" />
+                ) : alerts.data.items.length ? (
+                  <ul className="row-list">
+                    {alerts.data.items.map((item) => (
+                      <li key={item.kind + ":" + item.id} className="row">
+                        <div className="row-main">
+                          <strong>{item.title}</strong>
+                          <span className="muted">{kindLabels[item.kind]}</span>
+                          <div className="row-chips">
+                            <Severity value={item.severity} />
+                            <span className="pill neutral">
+                              Evidence: {item.evidence_confidence}
+                            </span>
+                            <span className="pill neutral">
+                              Identity: {item.identity_confidence}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          className="button secondary slim"
+                          aria-label={"Review alert: " + item.title}
+                          onClick={() =>
+                            openAlert({ kind: item.kind, id: item.id })
+                          }
+                        >
+                          Review alert
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="state-panel">
+                    No retained alerts. This does not establish complete capture
+                    visibility.
+                  </div>
+                )}
+              </section>
+              <section
+                className="card c-gaps"
+                style={{ "--step": 2 } as Style}
+                aria-labelledby="gaps-heading"
               >
-                Review sensor visibility
-              </button>
-            </section>
-            <section className="overview-stat">
-              <Icon icon={AlertCircleIcon} size={40} />
-              <h2>Retained alerts</h2>
-              <strong className="metric-value">
-                <Count value={value.alerts.total} />
-              </strong>
-              <p>
-                <Count value={value.alerts.network} /> network ·{" "}
-                <Count value={value.alerts.sensor} /> sensor visibility
-              </p>
-              <button
-                type="button"
-                className="record-link"
-                onClick={openAlerts}
+                <h2 id="gaps-heading">Visibility gaps</h2>
+                <dl className="gap-list">
+                  <div>
+                    <dt>Stale contact</dt>
+                    <dd>
+                      <Count value={value.sensors.stale_contact} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Unknown contact</dt>
+                    <dd>
+                      <Count value={value.sensors.unknown_contact} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Clock uncertain</dt>
+                    <dd>
+                      <Count value={value.sensors.clock_uncertain} />
+                    </dd>
+                  </div>
+                </dl>
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={openSensors}
+                >
+                  Review visibility gaps
+                </button>
+              </section>
+              <div className="c-heartbeat" style={{ "--step": 2 } as Style}>
+                <HeartbeatCard
+                  summary={value}
+                  fetchedAt={summary.dataUpdatedAt}
+                />
+              </div>
+              <section
+                className="card c-identity"
+                style={{ "--step": 3 } as Style}
+                aria-labelledby="identity-heading"
               >
-                Review investigative signals
-              </button>
-            </section>
-            <section className="overview-stat">
-              <Icon icon={Layers01Icon} size={40} />
-              <h2>Human investigations</h2>
-              <strong className="metric-value">
-                <Count value={value.incidents.total} />
-              </strong>
-              <p>
-                <Count value={value.incidents.open} /> open ·{" "}
-                <Count value={value.incidents.under_review} /> under review
-              </p>
-              <button
-                type="button"
-                className="record-link"
-                onClick={openIncidents}
+                <h2 id="identity-heading">Retained event identity</h2>
+                <IdentityBars events={value.events} />
+              </section>
+              <section
+                className="card c-gauge"
+                style={{ "--step": 3 } as Style}
+                aria-labelledby="gauge-heading"
               >
-                Review investigations
-              </button>
-            </section>
+                <h2 id="gauge-heading">Contact status</h2>
+                <Gauge sensors={value.sensors} />
+              </section>
+              <section
+                className="card c-cases"
+                style={{ "--step": 3 } as Style}
+                aria-labelledby="cases-heading"
+              >
+                <header className="card-head">
+                  <h2 id="cases-heading">Open investigations</h2>
+                </header>
+                {cases.isError ? (
+                  <ErrorPanel
+                    error={cases.error}
+                    retry={() => void cases.refetch()}
+                  />
+                ) : cases.isPending ? (
+                  <Loading text="Loading open investigations…" />
+                ) : cases.data.items.length ? (
+                  <ul className="row-list">
+                    {cases.data.items.map((item) => (
+                      <li
+                        key={item.kind + ":" + item.id}
+                        className="row case-row"
+                      >
+                        <span className="tile" aria-hidden="true">
+                          <Icon icon={Briefcase01Icon} size={20} />
+                        </span>
+                        <div className="row-main">
+                          <button
+                            type="button"
+                            className="record-link"
+                            aria-label={"Review investigation: " + item.title}
+                            onClick={openIncidents}
+                          >
+                            <strong>{item.title}</strong>
+                          </button>
+                          <span className="muted">{kindLabels[item.kind]}</span>
+                        </div>
+                        <Status value={item.status} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <div className="state-panel compact">
+                    No open investigations recorded.
+                  </div>
+                )}
+              </section>
+              <aside
+                className="card overview-context c-scope"
+                style={{ "--step": 3 } as Style}
+                aria-label="Metadata scope and time"
+              >
+                <h2>Metadata scope</h2>
+                <dl className="record-facts">
+                  <div>
+                    <dt>Retained events</dt>
+                    <dd>
+                      <Count value={value.events.retained} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Resolved original identity</dt>
+                    <dd>
+                      <Count value={value.events.resolved_identity} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Unknown original identity</dt>
+                    <dd>
+                      <Count value={value.events.unknown_identity} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Ambiguous original identity</dt>
+                    <dd>
+                      <Count value={value.events.ambiguous_identity} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Clock skew suspected</dt>
+                    <dd>
+                      <Count value={value.events.skew_suspected} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Latest source observed time</dt>
+                    <dd>
+                      <Time value={value.events.latest_observed_at} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Latest event receive time</dt>
+                    <dd>
+                      <Time value={value.events.latest_received_at} />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Latest heartbeat receive time</dt>
+                    <dd>
+                      <Time value={value.sensors.latest_received_at} />
+                    </dd>
+                  </div>
+                </dl>
+                <p className="muted">
+                  Original identity is an observation-time mapping, not proof of
+                  physical device identity. Absence of records may reflect a
+                  visibility gap.
+                </p>
+              </aside>
+            </div>
           </div>
         </>
       )}
-      <div className="overview-grid">
-        <section className="panel">
-          <header className="panel-heading">
-            <div>
-              <h2>Recently recorded alerts</h2>
-              <p>Severity, evidence and identity confidence remain separate.</p>
-            </div>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={openAlerts}
-            >
-              All alerts
-            </button>
-          </header>
-          {alerts.isError ? (
-            <ErrorPanel
-              error={alerts.error}
-              retry={() => void alerts.refetch()}
-            />
-          ) : alerts.isPending || alerts.isFetching ? (
-            <Loading text="Loading recent alerts…" />
-          ) : alerts.data.items.length ? (
-            <AlertTable items={alerts.data.items} choose={openAlert} />
-          ) : (
-            <div className="state-panel">
-              No retained alerts. This does not establish complete capture
-              visibility.
-            </div>
-          )}
-        </section>
-        {!summary.isError && !pending && value && (
-          <aside
-            className="panel overview-context"
-            aria-label="Metadata scope and time"
-          >
-            <h2>Metadata scope</h2>
-            <dl className="record-facts">
-              <div>
-                <dt>Retained events</dt>
-                <dd>
-                  <Count value={value.events.retained} />
-                </dd>
-              </div>
-              <div>
-                <dt>Resolved original identity</dt>
-                <dd>
-                  <Count value={value.events.resolved_identity} />
-                </dd>
-              </div>
-              <div>
-                <dt>Unknown original identity</dt>
-                <dd>
-                  <Count value={value.events.unknown_identity} />
-                </dd>
-              </div>
-              <div>
-                <dt>Ambiguous original identity</dt>
-                <dd>
-                  <Count value={value.events.ambiguous_identity} />
-                </dd>
-              </div>
-              <div>
-                <dt>Clock skew suspected</dt>
-                <dd>
-                  <Count value={value.events.skew_suspected} />
-                </dd>
-              </div>
-              <div>
-                <dt>Latest source observed time</dt>
-                <dd>
-                  <Time value={value.events.latest_observed_at} />
-                </dd>
-              </div>
-              <div>
-                <dt>Latest event receive time</dt>
-                <dd>
-                  <Time value={value.events.latest_received_at} />
-                </dd>
-              </div>
-              <div>
-                <dt>Latest heartbeat receive time</dt>
-                <dd>
-                  <Time value={value.sensors.latest_received_at} />
-                </dd>
-              </div>
-            </dl>
-            <p className="muted">
-              Original identity is an observation-time mapping, not proof of
-              physical device identity. Absence of records may reflect a
-              visibility gap.
-            </p>
-          </aside>
-        )}
-      </div>
     </>
   );
 }
