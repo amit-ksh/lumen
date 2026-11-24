@@ -7,12 +7,24 @@ import type { components } from "./api/generated/schema.d.ts";
 
 type User = components["schemas"]["UserView"];
 export type SessionState = {
-  status: "checking" | "anonymous" | "ready" | "unavailable" | "suspended";
+  status:
+    "checking" | "anonymous" | "ready" | "unavailable" | "suspended" | "mfa";
   epoch: number;
   user?: User;
   expiresAt?: string;
   message?: string;
+  /** Second sign-in step; no session exists while this is set (ADR-0052). */
+  challenge?: { kind: "mfa" | "enroll"; expiresAt: string };
+  /** Shown once after enrollment through a sign-in challenge. */
+  recoveryCodes?: string[];
 };
+type MfaOperation =
+  | "verify_api_v1_auth_mfa_verify_post"
+  | "challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post";
+type PublicOperation =
+  | "public_providers_api_v1_auth_oidc_providers_get"
+  | "start_api_v1_auth_oidc_start_post";
+type LoginChallenge = components["schemas"]["MfaChallengeView"];
 export const SERVER_SESSION: SessionState = { status: "checking", epoch: 0 };
 
 export class SessionController {
@@ -35,6 +47,7 @@ export class SessionController {
   #expiry: ReturnType<typeof setTimeout> | undefined;
   #notify: (phase: "begin" | "settled", id: string) => void = () => undefined;
   #closed = false;
+  #challenge: { token: string; kind: "mfa" | "enroll" } | undefined;
   #mayRestore: () => boolean = () => true;
 
   constructor(api = new BrowserApi()) {
@@ -61,12 +74,14 @@ export class SessionController {
   }
   #clear(status: SessionState["status"] = "checking", message?: string) {
     clearTimeout(this.#expiry);
+    this.#challenge = undefined;
     this.#api.forgetSession();
     this.queries.clear();
     this.#set({ status, epoch: this.#state.epoch + 1, message });
   }
   suspend = () => {
-    if (!this.#closed) this.#clear();
+    // A sign-in challenge lives in memory only; switching windows must not discard it.
+    if (!this.#closed && this.#state.status !== "mfa") this.#clear();
   };
   verificationFailed = () => {
     if (!this.#closed)
@@ -85,7 +100,8 @@ export class SessionController {
     operation:
       | "me_api_v1_auth_me_get"
       | "login_route_api_v1_auth_login_post"
-      | "logout_route_api_v1_auth_logout_post",
+      | "logout_route_api_v1_auth_logout_post"
+      | MfaOperation,
     args: Inputs[typeof operation],
     broadcast: boolean,
   ): Promise<void> {
@@ -104,8 +120,36 @@ export class SessionController {
         if (epoch !== this.#state.epoch || this.#closed) return;
         if (operation === "logout_route_api_v1_auth_logout_post") {
           this.#clear("anonymous", "You have signed out.");
+        } else if (
+          typeof (result as Partial<LoginChallenge>).challenge_token ===
+          "string"
+        ) {
+          const challenge = result as LoginChallenge;
+          const kind = challenge.status === "mfa_required" ? "mfa" : "enroll";
+          const remaining = Date.parse(challenge.expires_at) - Date.now();
+          if (!Number.isFinite(remaining) || remaining <= 0) {
+            this.#clear("anonymous", "Sign-in timed out. Sign in again.");
+            return;
+          }
+          this.#challenge = { token: challenge.challenge_token, kind };
+          this.#set({
+            status: "mfa",
+            epoch,
+            challenge: { kind, expiresAt: challenge.expires_at },
+          });
+          this.#expiry = setTimeout(
+            () =>
+              this.#clear(
+                "anonymous",
+                "The second sign-in step timed out. Sign in again.",
+              ),
+            Math.min(remaining, 600_000),
+          );
         } else {
-          const session = result as components["schemas"]["SessionView"];
+          const session = result as components["schemas"]["SessionView"] & {
+            recovery_codes?: string[];
+          };
+          this.#challenge = undefined;
           const remaining = Date.parse(session.expires_at) - Date.now();
           if (!Number.isFinite(remaining) || remaining <= 0) {
             this.#clear(
@@ -119,6 +163,7 @@ export class SessionController {
             epoch,
             user: session.user,
             expiresAt: session.expires_at,
+            recoveryCodes: session.recovery_codes,
           });
           this.#expiry = setTimeout(
             () =>
@@ -128,6 +173,7 @@ export class SessionController {
         }
       } catch (error) {
         if (epoch !== this.#state.epoch || this.#closed) return;
+        if (this.#retryable(operation, error, epoch)) return;
         if (error instanceof ApiFailure && error.code === "unauthenticated") {
           this.#clear(
             "anonymous",
@@ -164,8 +210,34 @@ export class SessionController {
     }
   }
 
+  /** A refused code keeps the challenge, so the person can retry without starting over. */
+  #retryable(operation: string, error: unknown, epoch: number): boolean {
+    const held = this.#challenge;
+    if (
+      !held ||
+      !(error instanceof ApiFailure) ||
+      (operation !== "verify_api_v1_auth_mfa_verify_post" &&
+        operation !==
+          "challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post")
+    )
+      return false;
+    if (error.status !== 401 && error.status !== 429) return false;
+    const previous = this.#state.challenge;
+    this.#set({
+      status: "mfa",
+      epoch,
+      challenge: previous ?? { kind: held.kind, expiresAt: "" },
+      message:
+        error.status === 429
+          ? "Too many attempts. Wait a minute, then try again."
+          : "That code was not accepted. Check it and try again, or start over.",
+    });
+    return true;
+  }
+
   refresh = async (): Promise<void> => {
     if (this.#closed || !this.#mayRestore()) return;
+    if (this.#state.status === "mfa") return;
     if (this.#auth) {
       await this.#auth;
       if (this.#state.status !== "checking") return;
@@ -179,6 +251,40 @@ export class SessionController {
   logout = () =>
     this.#authenticate("logout_route_api_v1_auth_logout_post", {}, true);
   showSignIn = () => this.#clear("anonymous");
+  verifyMfa = async (code: string) => {
+    if (!this.#challenge) throw new ApiFailure("session_required", "not_sent");
+    return this.#authenticate(
+      "verify_api_v1_auth_mfa_verify_post",
+      { body: { challenge_token: this.#challenge.token, code } },
+      true,
+    );
+  };
+  beginChallengeEnrollment = async () => {
+    if (!this.#challenge) throw new ApiFailure("session_required", "not_sent");
+    return this.#api.request(
+      "challenge_begin_api_v1_auth_mfa_challenge_enrollment_post",
+      { body: { challenge_token: this.#challenge.token } },
+    );
+  };
+  confirmChallengeEnrollment = async (code: string) => {
+    if (!this.#challenge) throw new ApiFailure("session_required", "not_sent");
+    return this.#authenticate(
+      "challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post",
+      { body: { challenge_token: this.#challenge.token, code } },
+      true,
+    );
+  };
+  acknowledgeRecoveryCodes = () => {
+    if (this.#state.recoveryCodes)
+      this.#set({ ...this.#state, recoveryCodes: undefined });
+  };
+  /** Pre-session calls (provider list, SSO start); they never touch the session. */
+  publicRequest<K extends PublicOperation>(
+    operation: K,
+    args: Inputs[NoInfer<K>],
+  ): Promise<Outputs[K]> {
+    return this.#api.request(operation, args);
+  }
 
   async request<K extends OperationId>(
     operation: K,

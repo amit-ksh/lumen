@@ -1527,3 +1527,67 @@ p {
 .suspended-screen .button {
   margin-top: 8px;
 }
+.qr-code {
+  display: block;
+  width: 216px;
+  height: 216px;
+  max-width: 100%;
+  margin: 12px 0;
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-input);
+}
+.mfa-secret {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+}
+.mfa-codes {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 12px 0 16px;
+}
+.mfa-codes code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+}
+.mfa-steps {
+  padding-left: 20px;
+  margin: 0 0 8px;
+}
+.mfa-policy {
+  margin-top: 24px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border-input);
+}
+.recovery-codes h2:focus,
+.sign-in-panel h2:focus {
+  outline: none;
+}
+.sso {
+  margin-top: 18px;
+}
+.sso-button {
+  width: 100%;
+}
+.sso-providers,
+.provider-list,
+.identity-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0 0;
+  display: grid;
+  gap: 10px;
+}
+.provider-row {
+  border: 1px solid var(--color-border-input);
+  border-radius: var(--radius-row);
+  padding: 14px;
+}
+.provider-row h3 {
+  margin: 0 0 6px;
+}

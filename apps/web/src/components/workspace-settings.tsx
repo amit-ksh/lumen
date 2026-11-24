@@ -11,6 +11,7 @@ import { Facts, Reference } from "./investigation-common";
 import { RetentionSettings } from "./retention-settings";
 import { DnsSettingsPanel } from "./dns-panel";
 import { TenantProfilePanel } from "./tenant-profile";
+import { OidcProvidersPanel } from "./oidc";
 import {
   ConfigurationConsent,
   ConfigurationDialog,
@@ -201,6 +202,7 @@ function SettingsWorkspace() {
               </p>
             </section>
             <TenantProfilePanel />
+            {state.user?.role === "admin" && <OidcProvidersPanel />}
             <BoundaryPanel retention={current.data.boundaries.retention} />
           </>
         )}

@@ -176,3 +176,65 @@ test("a 403 on sign-out is not reported as suspension", async () => {
   await controller.logout();
   assert.equal(controller.getSnapshot().status, "unavailable");
 });
+
+// F6 (ADR-0052): a sign-in challenge holds no session and survives window changes.
+const challenge = () => ({
+  status: "mfa_required" as const,
+  challenge_token: "c1." + "a".repeat(64) + "." + "B".repeat(43),
+  expires_at: new Date(Date.now() + 60_000).toISOString(),
+});
+test("a login challenge exposes no identity and keeps no token in public state", async () => {
+  const { controller, fake } = create(() => json(challenge()));
+  await controller.login(loginArgs().body);
+  const state = controller.getSnapshot();
+  assert.equal(state.status, "mfa");
+  assert.equal(state.challenge?.kind, "mfa");
+  assert.equal(state.user, undefined);
+  assert.ok(!JSON.stringify(state).includes("c1."));
+  assert.equal(fake.calls.length, 1);
+  controller.suspend();
+  assert.equal(controller.getSnapshot().status, "mfa");
+  await controller.refresh();
+  assert.equal(controller.getSnapshot().status, "mfa");
+  assert.equal(fake.calls.length, 1);
+});
+test("a correct code establishes the session and a wrong code keeps the challenge", async () => {
+  let answer = 401;
+  const { controller } = create((url, _, index) =>
+    index === 0
+      ? json(challenge())
+      : url.endsWith("/auth/mfa/verify") && answer === 401
+        ? json(
+            { error: { code: "invalid_challenge", message: "x" } },
+            { status: 401 },
+          )
+        : json(ready()),
+  );
+  await controller.login(loginArgs().body);
+  await controller.verifyMfa("123456");
+  assert.equal(controller.getSnapshot().status, "mfa");
+  assert.match(controller.getSnapshot().message!, /not accepted/);
+  answer = 200;
+  await controller.verifyMfa("123456");
+  const state = controller.getSnapshot();
+  assert.equal(state.status, "ready");
+  assert.equal(state.user?.role, "admin");
+  assert.equal(state.challenge, undefined);
+  await assert.rejects(controller.verifyMfa("123456"), ApiFailure);
+});
+test("a suspended tenant after a correct code shows the suspended screen", async () => {
+  const { controller } = create((_, __, index) =>
+    index === 0
+      ? json(challenge())
+      : json(
+          { error: { code: "tenant_suspended", message: "x" } },
+          { status: 403 },
+        ),
+  );
+  await controller.login(loginArgs().body);
+  await controller.verifyMfa("123456");
+  assert.equal(controller.getSnapshot().status, "suspended");
+  await assert.rejects(controller.verifyMfa("123456"), ApiFailure);
+  controller.showSignIn();
+  assert.equal(controller.getSnapshot().status, "anonymous");
+});

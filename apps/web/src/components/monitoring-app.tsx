@@ -22,6 +22,7 @@ import {
   Search01Icon,
   Clock01Icon,
   Settings01Icon,
+  SecurityLockIcon,
   DashboardSquare01Icon,
   HierarchySquare01Icon,
   Briefcase01Icon,
@@ -33,6 +34,8 @@ import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
 import { Devices } from "./devices";
 import { Visibility } from "./visibility";
+import { AccountSecurity, MfaChallenge, RecoveryCodesBanner } from "./mfa";
+import { SsoSignIn } from "./oidc";
 import { Icon, Loading, useModalFocusTrap } from "./ui";
 import { Overview } from "./overview";
 import { Investigations } from "./investigations";
@@ -56,7 +59,8 @@ type Destination =
         | "baselines"
         | "users"
         | "audit"
-        | "settings";
+        | "settings"
+        | "security";
     }
   | { view: "alerts"; alert?: AlertRef; deviceId?: string }
   | { view: "incidents"; deviceId?: string }
@@ -158,6 +162,8 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
                 </div>
               ) : state.status === "suspended" ? (
                 <SuspendedScreen />
+              ) : state.status === "mfa" ? (
+                <MfaChallenge />
               ) : (
                 <Login />
               )}
@@ -205,6 +211,7 @@ function SuspendedScreen() {
 function Login() {
   const { session, state } = useSession();
   const [sending, setSending] = useState(false);
+  const workspace = useRef<HTMLInputElement>(null);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
@@ -235,6 +242,7 @@ function Login() {
       <label>
         Workspace
         <input
+          ref={workspace}
           name="workspace"
           autoComplete="organization"
           placeholder="synthetic-lab"
@@ -270,6 +278,7 @@ function Login() {
         {sending ? "Signing in…" : "Sign in"}
         <Icon icon={ArrowRight01Icon} size={20} />
       </button>
+      <SsoSignIn workspace={workspace} />
       <p className="small">
         Synthetic lab data only. MediGuard supports investigation of network
         metadata and does not establish clinical condition.
@@ -394,7 +403,11 @@ function Workspace() {
             <WorkspaceLabel />
             <span className="workspace-location">
               <span className="muted">/</span>{" "}
-              <strong>{choices.find((item) => item.id === view)?.label}</strong>
+              <strong>
+                {view === "security"
+                  ? "Account security"
+                  : choices.find((item) => item.id === view)?.label}
+              </strong>
             </span>
           </div>
           <GoToPage choices={choices} go={(id) => go({ view: id })} />
@@ -406,6 +419,14 @@ function Workspace() {
               onClick={() => void session.refresh()}
             >
               <Icon icon={RefreshIcon} size={21} strokeWidth={2} />
+            </button>
+            <button
+              className="icon-button"
+              aria-label="Account security"
+              title="Account security"
+              onClick={() => go({ view: "security" })}
+            >
+              <Icon icon={SecurityLockIcon} size={21} strokeWidth={2} />
             </button>
             <span className="monogram" aria-hidden="true">
               {initials}
@@ -429,6 +450,7 @@ function Workspace() {
           className="main-content"
           tabIndex={-1}
         >
+          <RecoveryCodesBanner />
           <Fragment key={navigation}>
             {route.view === "overview" ? (
               <Overview
@@ -467,6 +489,8 @@ function Workspace() {
               <Audit />
             ) : route.view === "settings" ? (
               <WorkspaceSettingsScreen />
+            ) : route.view === "security" ? (
+              <AccountSecurity />
             ) : route.view === "events" ? (
               <Events initialFilters={route.filters} />
             ) : (

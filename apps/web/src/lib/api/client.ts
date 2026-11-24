@@ -344,9 +344,13 @@ export class BrowserApi {
       if (!validator("response", operation)(result))
         throw new Error("invalid_response");
       if (metadata.session === "establish") {
-        const token = (result as { csrf_token?: Json }).csrf_token;
-        if (typeof token !== "string") throw new Error("invalid_response");
-        this.#csrf = token;
+        const body = result as { csrf_token?: Json; challenge_token?: Json };
+        // A sign-in that needs a second step returns a challenge and no session (ADR-0052).
+        if (typeof body.challenge_token !== "string") {
+          if (typeof body.csrf_token !== "string")
+            throw new Error("invalid_response");
+          this.#csrf = body.csrf_token;
+        }
       }
       return result as Outputs[K];
     } catch (error) {
