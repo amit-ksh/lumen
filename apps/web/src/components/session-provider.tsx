@@ -84,9 +84,14 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     // Delay first restore one microtask so React's development effect rehearsal does not abort it.
     queueMicrotask(refresh);
     watchChecking();
-    window.addEventListener("focus", refresh);
-    window.addEventListener("online", refresh);
-    window.addEventListener("pageshow", refresh);
+    // Focus returns without the page ever being hidden (browser chrome, a dialog, another
+    // window): verify in place so the open workspace and any draft survive an unchanged identity.
+    const revalidate = () => {
+      if (mayRestore()) void session.revalidate().catch(() => undefined);
+    };
+    window.addEventListener("focus", revalidate);
+    window.addEventListener("online", revalidate);
+    window.addEventListener("pageshow", revalidate);
     window.addEventListener("pagehide", hide);
     document.addEventListener("visibilitychange", visibility);
     return () => {
@@ -95,9 +100,9 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       unsubscribe();
       channel?.close();
       for (const timer of remote.values()) clearTimeout(timer);
-      window.removeEventListener("focus", refresh);
-      window.removeEventListener("online", refresh);
-      window.removeEventListener("pageshow", refresh);
+      window.removeEventListener("focus", revalidate);
+      window.removeEventListener("online", revalidate);
+      window.removeEventListener("pageshow", revalidate);
       window.removeEventListener("pagehide", hide);
       document.removeEventListener("visibilitychange", visibility);
       // Hide stale state; a visible remount verifies current authority again.

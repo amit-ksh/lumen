@@ -25,6 +25,16 @@ type PublicOperation =
   | "public_providers_api_v1_auth_oidc_providers_get"
   | "start_api_v1_auth_oidc_start_post";
 type LoginChallenge = components["schemas"]["MfaChallengeView"];
+function sameIdentity(before: User | undefined, after: User): boolean {
+  return (
+    before !== undefined &&
+    before.id === after.id &&
+    before.tenant_id === after.tenant_id &&
+    before.role === after.role &&
+    before.version === after.version &&
+    before.active === after.active
+  );
+}
 export const SERVER_SESSION: SessionState = { status: "checking", epoch: 0 };
 
 export class SessionController {
@@ -49,6 +59,7 @@ export class SessionController {
   #closed = false;
   #challenge: { token: string; kind: "mfa" | "enroll" } | undefined;
   #mayRestore: () => boolean = () => true;
+  #lastVerified = 0;
 
   constructor(api = new BrowserApi()) {
     this.#api = api;
@@ -104,14 +115,22 @@ export class SessionController {
       | MfaOperation,
     args: Inputs[typeof operation],
     broadcast: boolean,
+    quiet = false,
   ): Promise<void> {
     if (this.#closed || this.#auth)
       throw new ApiFailure("session_busy", "not_sent");
-    // Logout must retain its current CSRF until BrowserApi captures it at request start.
-    clearTimeout(this.#expiry);
-    this.queries.clear();
-    this.#set({ status: "checking", epoch: this.#state.epoch + 1 });
-    const epoch = this.#state.epoch;
+    // A quiet check keeps the visible workspace, drafts and cache while it re-verifies the
+    // same identity. It is only used from a ready session; any difference or failure falls
+    // through to the normal hidden path below.
+    quiet = quiet && this.#state.status === "ready";
+    if (!quiet) {
+      // Logout must retain its current CSRF until BrowserApi captures it at request start.
+      clearTimeout(this.#expiry);
+      this.queries.clear();
+      this.#set({ status: "checking", epoch: this.#state.epoch + 1 });
+    }
+    let epoch = this.#state.epoch;
+    const verified = this.#state.user;
     const notification = broadcast ? crypto.randomUUID() : "";
     if (broadcast) this.#notify("begin", notification);
     const work = async () => {
@@ -158,12 +177,21 @@ export class SessionController {
             );
             return;
           }
+          const unchanged = quiet && sameIdentity(verified, session.user);
+          if (quiet && !unchanged) {
+            // A different account, role or version: drop everything and remount.
+            this.queries.clear();
+            epoch += 1;
+          }
+          clearTimeout(this.#expiry);
           this.#set({
             status: "ready",
             epoch,
-            user: session.user,
+            user: unchanged ? verified : session.user,
             expiresAt: session.expires_at,
-            recoveryCodes: session.recovery_codes,
+            recoveryCodes: unchanged
+              ? this.#state.recoveryCodes
+              : session.recovery_codes,
           });
           this.#expiry = setTimeout(
             () =>
@@ -235,6 +263,19 @@ export class SessionController {
     return true;
   }
 
+  /**
+   * Focus, online and page-show recheck. A ready session is verified in place, so an open
+   * dialog and its draft survive when the identity is unchanged. Anything else uses refresh().
+   */
+  revalidate = async (): Promise<void> => {
+    if (this.#closed || !this.#mayRestore()) return;
+    if (this.#state.status !== "ready") return this.refresh();
+    if (this.#auth) return;
+    const now = Date.now();
+    if (now - this.#lastVerified < 1_000) return;
+    this.#lastVerified = now;
+    return this.#authenticate("me_api_v1_auth_me_get", {}, false, true);
+  };
   refresh = async (): Promise<void> => {
     if (this.#closed || !this.#mayRestore()) return;
     if (this.#state.status === "mfa") return;

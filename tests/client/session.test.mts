@@ -238,3 +238,51 @@ test("a suspended tenant after a correct code shows the suspended screen", async
   controller.showSignIn();
   assert.equal(controller.getSnapshot().status, "anonymous");
 });
+
+test("revalidation of an unchanged identity keeps the workspace, cache and epoch", async () => {
+  const { controller, fake } = create(() => json(ready()));
+  await controller.refresh();
+  const before = controller.getSnapshot();
+  controller.queries.setQueryData(["kept"], "fictional draft context");
+  await controller.revalidate();
+  const after = controller.getSnapshot();
+  assert.equal(after.status, "ready");
+  assert.equal(after.epoch, before.epoch);
+  assert.equal(after.user, before.user);
+  assert.equal(controller.queries.getQueryCache().getAll().length, 1);
+  assert.equal(fake.calls.length, 2);
+});
+test("revalidation of a changed identity clears the old cache and remounts the workspace", async () => {
+  const changed = () => {
+    const value = ready();
+    return { ...value, user: { ...value.user, role: "viewer" as const } };
+  };
+  const { controller } = create((_, __, index) =>
+    json(index === 0 ? ready() : changed()),
+  );
+  await controller.refresh();
+  const before = controller.getSnapshot();
+  controller.queries.setQueryData(["old-identity"], "fictional private record");
+  await controller.revalidate();
+  const after = controller.getSnapshot();
+  assert.equal(after.status, "ready");
+  assert.equal(after.user?.role, "viewer");
+  assert.ok(after.epoch > before.epoch);
+  assert.equal(controller.queries.getQueryCache().getAll().length, 0);
+});
+test("a failed or refused revalidation fails closed", async () => {
+  const { controller } = create((_, __, index) =>
+    index === 0 ? json(ready()) : json({}, { status: 401 }),
+  );
+  await controller.refresh();
+  controller.queries.setQueryData(["private"], "fictional record");
+  await controller.revalidate();
+  assert.equal(controller.getSnapshot().status, "anonymous");
+  assert.equal(controller.getSnapshot().user, undefined);
+  assert.equal(controller.queries.getQueryCache().getAll().length, 0);
+});
+test("revalidation without a ready session uses the hidden refresh path", async () => {
+  const { controller } = create(() => json(ready()));
+  await controller.revalidate();
+  assert.equal(controller.getSnapshot().status, "ready");
+});

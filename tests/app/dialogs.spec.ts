@@ -61,6 +61,31 @@ test("dialog traps Tab, keeps the draft and restores focus on Escape", async ({
   await expect(opener).toBeFocused();
 });
 
+// WT-001 residual: returning focus to the window re-verifies the session in place. An open
+// dialog and its draft survive while the identity is unchanged.
+test("returning focus keeps the open dialog and draft while the identity is unchanged", async ({
+  page,
+}) => {
+  await signIn(page, "analyst");
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Incidents", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Create manual investigation" })
+    .click();
+  const dialog = page.getByRole("dialog");
+  const title = dialog.getByLabel("Investigation title");
+  await title.fill("Draft kept across focus return");
+  const verified = page.waitForResponse(
+    (response) => new URL(response.url()).pathname === "/api/v1/auth/me",
+  );
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  expect((await verified).status()).toBe(200);
+  await expect(dialog).toBeVisible();
+  await expect(title).toHaveValue("Draft kept across focus return");
+});
+
 // WT-002: at phone width the nav strip and wide tables say that more is off screen.
 test("tables and navigation show a scroll cue at phone width", async ({
   page,
