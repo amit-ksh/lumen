@@ -123,7 +123,7 @@ Status lives in `docs/claude-program.md`. This file holds the design for each it
 
 ## F5: Multi-tenant onboarding (MG-089/094; OD-010) · ADR-0051 · M
 - **Design:** an operator CLI only: `mg tenant-onboard` and `mg tenant-suspend`. Onboarding issues a one-time admin bundle (ADR-0015).
-- **Migration 0047_tenant_lifecycle:** `tenants.lifecycle_state` and append-only `tenant_lifecycle_events`.
+- **Migration 0048_tenant_lifecycle:** `tenants.lifecycle_state` and append-only `tenant_lifecycle_events`.
 - **Enforcement:** suspension refuses login, ingest and heartbeat, and revokes sessions.
 - **API:** `GET /api/v1/tenant`. Admins get `PATCH` on the display name.
 - **UI:** tenant profile, suspended screen.
@@ -135,7 +135,7 @@ Status lives in `docs/claude-program.md`. This file holds the design for each it
 - **Gated:** commercial tenancy and billing.
 
 ## F6: Local MFA (TOTP) and OIDC lab (MG-086; NFR-005) · ADR-0052 · L
-- **Migration 0048_mfa_oidc:**
+- **Migration 0049_mfa_oidc:**
   - `user_mfa_factors` (secret encrypted through F8, last step)
   - `mfa_recovery_codes` (hashed)
   - `login_challenges`
@@ -159,7 +159,7 @@ Status lives in `docs/claude-program.md`. This file holds the design for each it
 
 ## F7: Sensor mTLS with local CA (MG-087; FR-004) · ADR-0053 · L
 - **Lab:** `mg lab-ca` (cryptography) writes keys to the ignored `data/lab-pki`. A pinned loopback TLS proxy verifies client certificates and forwards the fingerprint in an HMAC-signed header.
-- **Migration 0049_sensor_certificates:** fingerprint, serial, validity, state, revoked_at. Tenant and sensor come from the row, not the CN.
+- **Migration 0050_sensor_certificates:** fingerprint, serial, validity, state, revoked_at. Tenant and sensor come from the row, not the CN.
 - **API:**
   - CSR issue (bounded, key-type allowlist)
   - revoke and list
@@ -187,7 +187,7 @@ Status lives in `docs/claude-program.md`. This file holds the design for each it
 
 ## F9: WORM audit anchoring (MG-088; NFR-012) · ADR-0055 · M
 - **Lab:** pinned MinIO with object-lock COMPLIANCE mode.
-- **Migration 0050_audit_anchors:** append-only.
+- **Migration 0051_audit_anchors:** append-only.
 - **CLI/worker:** `mg audit-anchor` writes signed head JSON and refuses on an invalid chain.
 - **API:** `GET /api/v1/audit/anchors`. Verify gains `anchor_status`.
 - **UI:** audit anchor status.
@@ -206,7 +206,7 @@ Status lives in `docs/claude-program.md`. This file holds the design for each it
 
 ## F11: CMMS/NAC/LLDP synthetic import (MG-085/100) · ADR-0057 · M
 - **Inputs:** versioned CSV/JSON file imports only, with no outbound connection and no patient data.
-- **Migration 0046_external_imports:**
+- **Migration 0047_external_imports:**
   - `import_batches`
   - `external_asset_attributes`, effective-dated
   - retention column
@@ -239,11 +239,12 @@ Status lives in `docs/claude-program.md`. This file holds the design for each it
 | 3 | F1 | 0043 |
 | 3b | F1b unified signal alerts (docs/claude-plans/signal-alerts.md) | 0044 |
 | 4 | F2 | 0045 |
-| 5 | F11 | 0046 |
-| 6 | F5 | 0047 |
-| 7 | F6 | 0048 |
-| 8 | F7 | 0049 |
-| 9 | F9 | 0050 |
+| 4b | F1c signal-evidence retention | 0046 |
+| 5 | F11 | 0047 |
+| 6 | F5 | 0048 |
+| 7 | F6 | 0049 |
+| 8 | F7 | 0050 |
+| 9 | F9 | 0051 |
 | 10 | F10 | none |
 | 11 | F12 | none |
 
@@ -262,3 +263,5 @@ Keep steps 2–9 strictly sequential. Regenerate OpenAPI and the client once per
 
 ## Revision (24 Nov 2026)
 F1b (ADR-0060, migration 0044_signal_alerts) is inserted before F2, and every later migration shifts by one. F2 MUST follow docs/claude-plans/signal-alerts.md "Rules F2 must follow".
+
+Revision 2: F1c takes 0046_signal_evidence_retention, and later migrations shift by one.
