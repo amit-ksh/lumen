@@ -30,7 +30,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | E | Isolated worktree environment | DONE (88bec1f) |
 | P | Feature plans (Opus) -> docs/claude-plans/features.md (ADR-0047..0059, migrations 0042..0049, order in file) | DONE |
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
-| F1 | MG-080 DNS enrichment + DNS rule (fixtures) | TODO |
+| F1 | MG-080 DNS enrichment + DNS rule (fixtures) | DONE (36eee37) |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | TODO |
 | F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
@@ -55,6 +55,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Log
 
+- 2026-11-24 F1 synthetic DNS enrichment + DNS-001: reserved-name allowlist contract, migration 0043, off-by-default workspace switch plus sensor opt-in, idempotent ingest, analyst reads and observed_names, approved_domain baselines, low-severity DNS-001 alerts with evidence, dns_observation_days policy period, forwarder --dns-fixture, admin/alert/baseline UI, ADR-0047, c007. Open: DNS purge execution, unified alert/incident integration. Zeek DNS analyzer still gated.
 - 2026-11-24 U UI revamp passes 3b-5: bento re-map, striped full-height chart, truthful gauge, framed shell, second-precision times (81c2803); public landing with synthetic preview, how it works, boundaries and demo notice (23471f4); live signals, 60s refresh with pause, count-up on change, skeleton lines (see c008). analyst 60/60 and shell/overview/session-visibility/users/landing 61/61; axe clean. Pass 6 open.
 - 2026-11-24 U UI revamp passes 1-3: tokens and shared restyle (8081b77), app shell with grouped nav and Go to page (855f0a1), Overview bento with hero stat, pill bars, gauge, heartbeat card, motion gated by reduced-motion (2600227). New shell and overview specs; analyst, session, sensors and inventory specs green; axe clean. See c007. Passes 4-6 open.
 - 2026-11-24 F3 reviewed synthetic-PCAP source: pcap-v1 catalog with digests and zero-payload assertion, migration 0042, `reviewed_pcap` registration for `pcap_replay` sensors, `mg pcap-source <catalog_id>`, forwarder `--pcap-catalog`, sensor provenance badge, ADR-0049, c006. Pinned Zeek image absent here: no native run; NET-003 tests use a labelled test-double log.
