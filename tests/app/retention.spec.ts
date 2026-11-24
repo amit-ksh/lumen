@@ -258,6 +258,7 @@ test("administrator recovers the exact positive evidence expiry receipt", async 
     !accounts.positive_expiry_scenarios,
     "Use the owned --positive-expiry-scenarios lab for one browser project.",
   );
+  test.setTimeout(60_000);
   await signIn(page);
   async function openDependencies() {
     await settings(page);

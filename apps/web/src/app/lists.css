@@ -145,8 +145,14 @@
   font-size: 11px;
   line-height: 1.5;
 }
+.filter-toolbar .saved-filters {
+  position: relative;
+}
 .filter-toolbar .saved-filters > [role="status"]:empty {
-  display: none;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 .filter-toolbar .saved-filters > [role="status"] {
   flex: 1 1 100%;
