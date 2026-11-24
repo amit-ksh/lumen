@@ -40,6 +40,7 @@ def test_web_task_passes_the_configured_port_without_selecting_another(tmp_path,
     (tmp_path / ".env").write_text("APP_ENV=test\nWEB_ORIGIN=http://127.0.0.1:4310\n")
     monkeypatch.setattr(mg, "ROOT", tmp_path)
     monkeypatch.setattr(mg.sys, "argv", ["mg", "web"])
+    monkeypatch.delenv("MEDIGUARD_API_PORT", raising=False)
     monkeypatch.setattr(mg.shutil, "which", lambda name: name)
     calls = []
     monkeypatch.setattr(
@@ -48,7 +49,14 @@ def test_web_task_passes_the_configured_port_without_selecting_another(tmp_path,
         lambda args, **kwargs: calls.append((args, kwargs)) or SimpleNamespace(returncode=0),
     )
     assert mg.main() == 0
-    assert calls == [(["pnpm", "dev", "--port", "4310"], {"cwd": tmp_path, "check": False})]
+    assert [args for args, _ in calls] == [["pnpm", "dev", "--port", "4310"]]
+    kwargs = calls[0][1]
+    assert {key: value for key, value in kwargs.items() if key != "env"} == {
+        "cwd": tmp_path,
+        "check": False,
+    }
+    # The child also receives the per-worktree API port for the web rewrite (88bec1f).
+    assert kwargs["env"]["MEDIGUARD_API_PORT"] == "8000"
 
 
 def test_invalid_web_configuration_never_starts_a_process(tmp_path, monkeypatch, capsys):
