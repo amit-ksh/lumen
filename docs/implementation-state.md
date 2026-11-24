@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint210 - Approval-keyed identity removal preview
+## Current checkpoint211 - Typed retained device storage and reads
+
+[Checkpoint211](211-retained-device-storage.md) adds schema 0043 retained headers, immutable device erasure receipt relationships, stable v1 approval fingerprints and release-compatible dashboard reads under MG-066. Continue the exact execution and recovery proof. Shared promotion requires separate authorization.
+
+## Prior checkpoint210 - Approval-keyed identity removal preview
 
 [Checkpoint210](210-identity-erasure-preview.md) adds the exact, read-only administrator preview under MG-066. Continue the typed device retained header, backward-compatible review projection and verified execution and recovery. Shared promotion of the candidate requires separate authorization.
 

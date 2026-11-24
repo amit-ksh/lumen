@@ -3,7 +3,16 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { ApiFailure } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
-import { ActionError, ErrorPanel, Loading, Time, useResource } from "./ui";
+import {
+  ActionError,
+  ErrorPanel,
+  Loading,
+  Time,
+  useDevicePage,
+  useDeviceRead,
+  useResource,
+} from "./ui";
+import { deviceOptionLabel } from "./device-read";
 import { RecordPager, usePages } from "./investigation-common";
 import {
   buildPublication,
@@ -88,12 +97,7 @@ function DraftLoader(
   },
 ) {
   const { state } = useSession();
-  const device = useResource(
-    "device_detail_api_v1_devices__device_id__get",
-    { path: { device_id: props.deviceId } },
-    true,
-    "configuration-review",
-  );
+  const device = useDeviceRead(props.deviceId, "configuration-review");
   const segment = useResource(
     "segment_detail_api_v1_capture_segments__segment_id__get",
     { path: { segment_id: props.segment } },
@@ -227,7 +231,7 @@ function DraftLoader(
         </button>
       </>
     );
-  if (device.data.archived_at !== null)
+  if ("state" in device.data || device.data.archived_at !== null)
     return (
       <>
         <p role="alert">
@@ -284,8 +288,10 @@ function DraftForm({
   const owners = useResource("users_api_v1_users_get", {
     query: { limit: 10, after: ownerPages.after },
   });
-  const devices = useResource("devices_api_v1_devices_get", {
-    query: { limit: 10, after: devicePages.after, include_archived: false },
+  const devices = useDevicePage({
+    limit: 10,
+    after: devicePages.after,
+    include_archived: false,
   });
   useEffect(() => {
     mounted.current = true;
@@ -723,7 +729,7 @@ function DraftForm({
                         )}
                       {devices.data?.items.map((d) => (
                         <option key={d.id} value={d.id}>
-                          {d.asset_tag} · {d.name}
+                          {deviceOptionLabel(d)}
                         </option>
                       ))}
                     </select>

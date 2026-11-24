@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint211](211-retained-device-storage.md) verifies backward-compatible device review fingerprints, typed erased device storage and historical reads. Continue MG-066 with exact write and recovery proof.
+
 [Checkpoint210](210-identity-erasure-preview.md) verifies exact scope for possible device content removal and preservation of completed source replay identity. Continue typed storage and verified removal and recovery under MG-066.
 
 [Checkpoint209](209-identity-retention-approval-dashboard.md) connects the administrator identity consent and durable receipt workflow. Continue MG-066 with an exact removal preview and typed identity preservation.

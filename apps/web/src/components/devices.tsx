@@ -10,10 +10,9 @@ import {
   Archive01Icon,
   ArrowLeft01Icon,
 } from "@hugeicons/core-free-icons";
-import type { components } from "../lib/api/generated/schema.d.ts";
 import type { Inputs } from "../lib/api/client.ts";
 import { DevicePeers } from "./device-peers";
-import { AlertTable, type AlertRef } from "./investigation-common";
+import { AlertTable, Reference, type AlertRef } from "./investigation-common";
 import { useSession } from "./session-provider";
 import { DeviceEditor } from "./device-editor";
 import { IdentityRetentionReview } from "./identity-retention-review";
@@ -26,10 +25,11 @@ import {
   Pagination,
   profileLabels,
   Time,
+  useDevicePage,
+  useDeviceRead,
   useResource,
 } from "./ui";
 
-type Device = components["schemas"]["DeviceView"];
 type DeviceActions = {
   openEvents?: (
     filters: NonNullable<Inputs["events_api_v1_events_get"]["query"]>,
@@ -44,8 +44,10 @@ export function Devices(actions: DeviceActions = {}) {
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<string>();
   const [creating, setCreating] = useState(false);
-  const query = useResource("devices_api_v1_devices_get", {
-    query: { limit: 20, after: cursors.at(-1), include_archived: archived },
+  const query = useDevicePage({
+    limit: 20,
+    after: cursors.at(-1),
+    include_archived: archived,
   });
   if (selected)
     return (
@@ -56,11 +58,13 @@ export function Devices(actions: DeviceActions = {}) {
       />
     );
   const rows =
-    query.data?.items.filter((item) =>
-      `${item.name} ${item.asset_tag} ${profileLabels[item.profile]}`
-        .toLowerCase()
-        .includes(filter.toLowerCase()),
-    ) ?? [];
+    query.data?.items.filter((item) => {
+      const searchable =
+        "state" in item
+          ? `Retained device ${item.id}`
+          : `${item.name} ${item.asset_tag} ${profileLabels[item.profile]}`;
+      return searchable.toLowerCase().includes(filter.toLowerCase());
+    }) ?? [];
   return (
     <>
       <PageHeading
@@ -115,7 +119,7 @@ export function Devices(actions: DeviceActions = {}) {
             <span className="sr-only">Filter this device page</span>
             <input
               type="search"
-              placeholder="Filter this page by name, tag or profile"
+              placeholder="Filter by name, tag, profile or device reference"
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
             />
@@ -175,17 +179,36 @@ export function Devices(actions: DeviceActions = {}) {
                               <Icon icon={ComputerIcon} size={25} />
                             </span>
                             <span>
-                              <strong>{device.name}</strong>
-                              <small>{device.asset_tag}</small>
+                              {"state" in device ? (
+                                <>
+                                  <strong>Retained device identity</strong>
+                                  <small>
+                                    <Reference value={device.id} />
+                                  </small>
+                                </>
+                              ) : (
+                                <>
+                                  <strong>{device.name}</strong>
+                                  <small>{device.asset_tag}</small>
+                                </>
+                              )}
                             </span>
                           </button>
                         </td>
-                        <td>{profileLabels[device.profile]}</td>
+                        <td>
+                          {"state" in device
+                            ? "Cleared"
+                            : profileLabels[device.profile]}
+                        </td>
                         <td>
                           <span
                             className={`pill ${device.archived_at ? "neutral" : "soft"}`}
                           >
-                            {device.archived_at ? "Archived" : "Registered"}
+                            {"state" in device
+                              ? "Content cleared"
+                              : device.archived_at
+                                ? "Archived"
+                                : "Registered"}
                           </span>
                         </td>
                         <td>
@@ -195,7 +218,7 @@ export function Devices(actions: DeviceActions = {}) {
                           <button
                             className="text-button"
                             onClick={() => setSelected(device.id)}
-                            aria-label={`Review ${device.asset_tag}`}
+                            aria-label={`Review ${"state" in device ? "retained device " + device.id : device.asset_tag}`}
                           >
                             Review →
                           </button>
@@ -234,12 +257,15 @@ function DeviceDetail({
   openAlerts,
 }: { id: string; back: () => void } & DeviceActions) {
   const { session, state } = useSession();
-  const query = useResource("device_detail_api_v1_devices__device_id__get", {
-    path: { device_id: id },
-  });
+  const query = useDeviceRead(id);
   const [editor, setEditor] = useState<"edit" | "archive">();
   const [segment, setSegment] = useState("");
-  const device = query.data;
+  const device = query.isSuccess && !query.isFetching ? query.data : undefined;
+  const content = device && !("state" in device) ? device : undefined;
+  const editable =
+    state.user?.role === "admin" && content?.archived_at === null
+      ? content
+      : undefined;
   return (
     <>
       <button className="text-button back-link" onClick={back}>
@@ -248,7 +274,10 @@ function DeviceDetail({
       </button>
       <PageHeading
         eyebrow="Inventory record"
-        title={device?.name ?? "Device review"}
+        title={
+          content?.name ??
+          (device ? "Retained device identity" : "Device review")
+        }
         actions={
           <button
             className="button secondary"
@@ -260,7 +289,12 @@ function DeviceDetail({
           </button>
         }
       >
-        {device?.asset_tag ?? "Approved inventory and configuration history"}
+        {content?.asset_tag ??
+          (device ? (
+            <Reference value={device.id} />
+          ) : (
+            "Approved inventory and configuration history"
+          ))}
       </PageHeading>
       {query.isPending || query.isFetching ? (
         <Loading />
@@ -276,27 +310,36 @@ function DeviceDetail({
               <Icon icon={ComputerIcon} size={42} />
             </div>
             <div>
-              <h2>{profileLabels[device.profile]}</h2>
+              <h2>
+                {content
+                  ? profileLabels[content.profile]
+                  : "Cleared inventory content"}
+              </h2>
               <p>
-                {device.description || "No additional inventory description."}
+                {content
+                  ? content.description ||
+                    "No additional inventory description."
+                  : "The device reference, archive time and related history remain available."}
               </p>
               <div className="inline-facts">
                 <span className="pill neutral">
-                  {device.archived_at
-                    ? "Archived inventory"
-                    : "Registered inventory"}
+                  {content
+                    ? device.archived_at
+                      ? "Archived inventory"
+                      : "Registered inventory"
+                    : "Content cleared"}
                 </span>
                 <span>Record version {device.version}</span>
                 <span>Availability unverified</span>
               </div>
               {device.archived_at && (
                 <p>
-                  Archived <Time value={device.archived_at} /> ·{" "}
-                  {device.archive_reason}
+                  Archived <Time value={device.archived_at} />
+                  {content?.archive_reason && <> · {content.archive_reason}</>}
                 </p>
               )}
             </div>
-            {state.user?.role === "admin" && !device.archived_at && (
+            {editable && (
               <div className="record-actions">
                 <button
                   className="button secondary"
@@ -337,9 +380,9 @@ function DeviceDetail({
               openAlerts={openAlerts}
             />
           )}
-          {editor && (
+          {editor && editable && (
             <DeviceEditor
-              device={device as Device}
+              device={editable}
               archive={editor === "archive"}
               close={() => setEditor(undefined)}
             />

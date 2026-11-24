@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint211](211-retained-device-storage.md) adds R-006 and R-014 coverage for closed erased projections, restrictive same-tenant receipt relationships, backward-compatible fingerprints and refusal of uncovered recovery. Execution and release remain open.
+
 [Checkpoint210](210-identity-erasure-preview.md) adds R-006 and R-014 evidence for current approved scope, stale-review refusal, and safe display of field names in a metadata-only preview. Physical removal and release qualification remain open.
 
 [Checkpoint209](209-identity-retention-approval-dashboard.md) extends R-006 and R-014 coverage with exact administrator confirmation, cross-identity receipt checks and safe readback following a lost response. Identity data minimization and release risks remain open.

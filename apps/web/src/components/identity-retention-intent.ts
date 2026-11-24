@@ -38,11 +38,13 @@ export function checkedIdentityReview(
     value.timing;
   const { latest_id, matching_id } = value.approval;
   const hasClock = status === "age_not_reached" || status === "age_reached";
+  const erased = value.kind === "device" && value.state === "erased";
   if (
     value.tenant_id !== tenant ||
     value.kind !== kind ||
     value.identity_id !== identityId ||
-    (value.binding.status !== "awaiting_timing") !== hasClock ||
+    (value.binding.status === "erased") !== erased ||
+    (!erased && (value.binding.status !== "awaiting_timing") !== hasClock) ||
     (value.binding.status === "bound") !==
       (value.binding.review_sha256 !== null) ||
     (status === "policy_disabled") !== (retention_days === null) ||
@@ -50,7 +52,7 @@ export function checkedIdentityReview(
     (status === "awaiting_archive" &&
       (kind !== "device" || value.state !== "active")) ||
     (status === "awaiting_finalization" && kind !== "source") ||
-    (hasClock && kind === "device" && value.state !== "archived") ||
+    (hasClock && kind === "device" && value.state !== "archived" && !erased) ||
     (hasClock && kind === "source" && value.state === "registered") ||
     (hasClock
       ? retention_days === null ||

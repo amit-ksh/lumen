@@ -24,6 +24,8 @@ from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_RESOURCE,
     CONFIGURATION_ERASURE_ACTION,
     CONFIGURATION_ERASURE_RESOURCE,
+    DEVICE_ERASURE_ACTION,
+    DEVICE_ERASURE_RESOURCE,
     IDENTITY_APPROVAL_ACTION,
     IDENTITY_APPROVAL_RESOURCE,
     POSITIVE_ERASURE_ACTION,
@@ -156,6 +158,7 @@ class IdentityRetentionApproval(Base):
 
     __tablename__ = "retention_identity_approvals"
     __table_args__ = (
+        UniqueConstraint("tenant_id", "id", "device_id", name="uq_identity_approval_device_target"),
         ForeignKeyConstraint(
             ["tenant_id", "device_id"],
             ["devices.tenant_id", "devices.id"],
@@ -276,6 +279,70 @@ class IdentityRetentionApproval(Base):
         days = self.archived_device_days or self.completed_source_identity_days
         assert days is not None
         return days
+
+
+class DeviceErasure(Base):
+    """Retained receipt for an archived device whose display content was cleared."""
+
+    __tablename__ = "retention_device_erasures"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "device_id", name="uq_device_erasure_once"),
+        UniqueConstraint("tenant_id", "id", "device_id", name="uq_device_erasure_target"),
+        ForeignKeyConstraint(
+            ["tenant_id", "approval_id", "device_id"],
+            [
+                "retention_identity_approvals.tenant_id",
+                "retention_identity_approvals.id",
+                "retention_identity_approvals.device_id",
+            ],
+            name="fk_device_erasure_approval",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "device_id", "id"],
+            ["devices.tenant_id", "devices.id", "devices.erasure_id"],
+            name="fk_device_erasure_header",
+            ondelete="RESTRICT",
+            deferrable=True,
+            initially="DEFERRED",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "audit_id", "actor_id", "audit_resource_type", "id", "audit_action"],
+            [
+                "audit_events.tenant_id",
+                "audit_events.id",
+                "audit_events.user_actor_id",
+                "audit_events.resource_type",
+                "audit_events.resource_id",
+                "audit_events.action",
+            ],
+            name="fk_device_erasure_audit",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "plan_sha256 ~ '^[0-9a-f]{64}$' AND device_sha256 ~ '^[0-9a-f]{64}$'",
+            name="digests",
+        ),
+        CheckConstraint("isfinite(erased_at)", name="clock"),
+        CheckConstraint(
+            f"audit_action = '{DEVICE_ERASURE_ACTION}' "
+            f"AND audit_resource_type = '{DEVICE_ERASURE_RESOURCE}'",
+            name="audit_binding",
+        ),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    approval_id: Mapped[UUID]
+    device_id: Mapped[UUID]
+    actor_id: Mapped[UUID]
+    audit_id: Mapped[UUID]
+    audit_action: Mapped[str] = mapped_column(String(64), server_default=DEVICE_ERASURE_ACTION)
+    audit_resource_type: Mapped[str] = mapped_column(
+        String(48), server_default=DEVICE_ERASURE_RESOURCE
+    )
+    erased_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    plan_sha256: Mapped[str] = mapped_column(String(64))
+    device_sha256: Mapped[str] = mapped_column(String(64))
 
 
 class ConfigurationRetentionApproval(Base):

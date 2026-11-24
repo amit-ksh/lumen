@@ -11,6 +11,7 @@ from mediguard_api.inventory.models import CaptureSegment, Device, DeviceMapping
 from mediguard_api.inventory.schemas import (
     DeviceArchive,
     DeviceCreate,
+    DeviceInventoryView,
     DevicePage,
     DevicePatch,
     DeviceView,
@@ -24,6 +25,7 @@ from mediguard_api.inventory.schemas import (
     SegmentCreate,
     SegmentPage,
     SegmentView,
+    device_view,
 )
 
 router = APIRouter(prefix="/api/v1", tags=["inventory"], responses=ERROR_RESPONSES)
@@ -81,15 +83,19 @@ def devices(
         query = query.where(Device.archived_at.is_(None))
     rows = list(context.session.scalars(query.order_by(Device.id).limit(limit + 1)))
     return DevicePage(
-        items=[DeviceView.model_validate(row) for row in rows[:limit]],
+        items=[
+            device_view(row, show_receipt=context.identity.user.role == Role.ADMIN)
+            for row in rows[:limit]
+        ],
         next_cursor=rows[limit - 1].id if len(rows) > limit else None,
     )
 
 
-@router.get("/devices/{device_id}", response_model=DeviceView)
-def device_detail(device_id: UUID, context: Authenticated) -> DeviceView:
-    return DeviceView.model_validate(
-        service.find_device(context.session, context.identity.scope, device_id)
+@router.get("/devices/{device_id}", response_model=DeviceInventoryView)
+def device_detail(device_id: UUID, context: Authenticated) -> DeviceInventoryView:
+    return device_view(
+        service.find_device(context.session, context.identity.scope, device_id),
+        show_receipt=context.identity.user.role == Role.ADMIN,
     )
 
 

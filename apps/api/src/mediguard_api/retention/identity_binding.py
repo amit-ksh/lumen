@@ -54,10 +54,23 @@ from mediguard_api.sources.models import SourceCompletion, SourceSession
 
 MAX_IDENTITY_REVIEW_ROWS = 50_000
 IdentityKind = Literal["device", "source"]
+DEVICE_REVIEW_V1_FIELDS = (
+    "id",
+    "tenant_id",
+    "asset_tag",
+    "name",
+    "profile",
+    "description",
+    "version",
+    "created_at",
+    "updated_at",
+    "archived_at",
+    "archive_reason",
+)
 
 
 class IdentityReviewBinding(RetentionView):
-    status: Literal["awaiting_timing", "scope_too_large", "bound"]
+    status: Literal["awaiting_timing", "scope_too_large", "bound", "erased"]
     review_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
 
 
@@ -70,10 +83,22 @@ def _sha256(value: ColumnElement[str]) -> ColumnElement[str]:
     return func.encode(func.sha256(func.convert_to(value, "UTF8")), "hex", type_=String)
 
 
-def _rows(table: FromClause, tenant: UUID, condition: ColumnElement[bool]) -> Select[str]:
+def _rows(
+    table: FromClause,
+    tenant: UUID,
+    condition: ColumnElement[bool],
+    *,
+    fields: tuple[str, ...] | None = None,
+) -> Select[str]:
     assert isinstance(table, Table)
-    # Work lease tokens are ephemeral and never form part of an identity review.
-    payload = func.to_jsonb(table.table_valued()).op("-")("lease_token").cast(Text)
+    if fields is None:
+        # Work lease tokens never form part of a review.
+        payload = func.to_jsonb(table.table_valued()).op("-")("lease_token").cast(Text)
+    else:
+        # The original device digest binds exactly the v1 columns.
+        payload = func.jsonb_build_object(
+            *(part for field in fields for part in (field, table.c[field])), type_=JSONB
+        ).cast(Text)
     token = literal(table.name + ":") + _sha256(payload)
     return (
         select(token.label("token"))
@@ -199,7 +224,7 @@ def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]
     erasure = ConfigurationErasure
     return _commitment(
         tenant,
-        _rows(Device.__table__, tenant, Device.id == identity),
+        _rows(Device.__table__, tenant, Device.id == identity, fields=DEVICE_REVIEW_V1_FIELDS),
         _rows(DeviceMapping.__table__, tenant, DeviceMapping.id.in_(mappings)),
         _rows(MappingRevision.__table__, tenant, MappingRevision.id.in_(mapping_versions)),
         _rows(Baseline.__table__, tenant, Baseline.id.in_(baselines)),

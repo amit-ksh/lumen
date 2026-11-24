@@ -8,7 +8,12 @@ from sqlalchemy import Select, or_, select, text
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import IDENTITY_APPROVAL_ACTION, IDENTITY_APPROVAL_RESOURCE
+from mediguard_api.audit.service import (
+    DEVICE_ERASURE_ACTION,
+    DEVICE_ERASURE_RESOURCE,
+    IDENTITY_APPROVAL_ACTION,
+    IDENTITY_APPROVAL_RESOURCE,
+)
 from mediguard_api.detection.temporal_models import SourceWindowClock
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import Device
@@ -16,7 +21,11 @@ from mediguard_api.retention import identity_binding
 from mediguard_api.retention.configuration import configuration_fingerprint
 from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.identity_approval import IdentityApprovalReceipt, verified_receipt
-from mediguard_api.retention.models import IdentityRetentionApproval, RetentionPolicyRevision
+from mediguard_api.retention.models import (
+    DeviceErasure,
+    IdentityRetentionApproval,
+    RetentionPolicyRevision,
+)
 from mediguard_api.retention.recovery_record import AUDIT_ENTRY_LIMIT, RecoveryBlocked
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 
@@ -39,7 +48,22 @@ def _approval_rows(tenant: UUID) -> Select[IdentityRetentionApproval]:
     return select(IdentityRetentionApproval).where(IdentityRetentionApproval.tenant_id == tenant)
 
 
+def _require_intact_device_history(session: Session, tenant: UUID) -> None:
+    marker = select(Device.id).where(Device.tenant_id == tenant, Device.erasure_id.is_not(None))
+    receipt = select(DeviceErasure.id).where(DeviceErasure.tenant_id == tenant)
+    audit = select(AuditEvent.id).where(
+        AuditEvent.tenant_id == tenant,
+        or_(
+            AuditEvent.action == DEVICE_ERASURE_ACTION,
+            AuditEvent.resource_type == DEVICE_ERASURE_RESOURCE,
+        ),
+    )
+    if session.scalar(select(or_(marker.exists(), receipt.exists(), audit.exists()))):
+        raise RecoveryBlocked("device_erasure_record_required")
+
+
 def require_covered(session: Session, tenant: UUID) -> None:
+    _require_intact_device_history(session, tenant)
     if session.scalar(select(or_(_approval_rows(tenant).exists(), _audit_rows(tenant).exists()))):
         raise RecoveryBlocked(LEGACY)
 
@@ -118,6 +142,7 @@ def _original_policy(session: Session, receipt: IdentityApprovalReceipt) -> str:
 
 def evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
     """Verify the receipt, audit, authoritative clock and exact retained graph."""
+    _require_intact_device_history(session, tenant)
     audits: dict[UUID, AuditEvent] = {}
     for event in session.scalars(_audit_rows(tenant).limit(AUDIT_ENTRY_LIMIT + 1)):
         if event.resource_id in audits or len(audits) >= AUDIT_ENTRY_LIMIT:

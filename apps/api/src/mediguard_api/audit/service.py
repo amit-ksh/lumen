@@ -29,6 +29,9 @@ CONFIGURATION_APPROVAL_ACTION: Final = "retention.configuration_revision_approve
 CONFIGURATION_APPROVAL_RESOURCE: Final = "configuration_retention_approval"
 CONFIGURATION_ERASURE_ACTION: Final = "retention.configuration_revision_erased"
 CONFIGURATION_ERASURE_RESOURCE: Final = "configuration_revision_erasure"
+DEVICE_ERASURE_ACTION: Final = "retention.device_content_erased"
+DEVICE_ERASURE_RESOURCE: Final = "device_identity_erasure"
+DeviceErasureHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 IDENTITY_APPROVAL_ACTION: Final = "retention.identity_approved"
 IDENTITY_APPROVAL_RESOURCE: Final = "identity_retention_approval"
 IdentityApprovalHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -96,6 +99,7 @@ AuditAction = Literal[
     "retention.configuration_revision_approved",
     "retention.configuration_revision_erased",
     "retention.identity_approved",
+    "retention.device_content_erased",
 ]
 ResourceType = Literal[
     "tenant",
@@ -129,6 +133,7 @@ ResourceType = Literal[
     "configuration_retention_approval",
     "configuration_revision_erasure",
     "identity_retention_approval",
+    "device_identity_erasure",
     "retention_policy",
     "retention_run",
     "session_retention_run",
@@ -174,6 +179,7 @@ class AuditMetadata(AuditMetadataBase):
     configuration_approval_sha256: ConfigurationApprovalHash | None = None
     configuration_erasure_sha256: ConfigurationApprovalHash | None = None
     identity_approval_sha256: IdentityApprovalHash | None = None
+    device_erasure_sha256: DeviceErasureHash | None = None
 
 
 class AuditActor(BaseModel):
@@ -283,6 +289,12 @@ def append_audit(
         resource_type == IDENTITY_APPROVAL_RESOURCE
     ):
         raise ValueError("Identity approval action, resource and metadata must agree")
+    device_erasure = action == DEVICE_ERASURE_ACTION
+    has_device_erasure = metadata is not None and metadata.device_erasure_sha256 is not None
+    if device_erasure != has_device_erasure or device_erasure != (
+        resource_type == DEVICE_ERASURE_RESOURCE
+    ):
+        raise ValueError("Device erasure action, resource and metadata must agree")
     if (
         erasure
         or positive_approval
@@ -291,6 +303,7 @@ def append_audit(
         or configuration
         or configuration_erasure
         or identity_approval
+        or device_erasure
     ) and (
         actor.actor_type != ("system" if positive_chunk else "user")
         or metadata is None

@@ -144,7 +144,7 @@ class DeviceIdentityReview(IdentityReview):
     tenant_id: UUID
     identity_id: UUID
     kind: Literal["device"] = "device"
-    state: Literal["active", "archived"]
+    state: Literal["active", "archived", "erased"]
     retained_dependencies: list[DeviceDependency] = Field(max_length=7)
     timing: IdentityTiming
     binding: IdentityReviewBinding
@@ -203,11 +203,13 @@ def _device_review(
             select(
                 Device.archived_at,
                 Device.created_at,
+                Device.erasure_id,
                 policy,
                 case(
                     (
                         (policy.c.archived_device_days.is_not(None))
-                        & Device.archived_at.is_not(None),
+                        & Device.archived_at.is_not(None)
+                        & Device.erasure_id.is_(None),
                         device_rows(tenant, identity),
                     ),
                 ).label("identity_snapshot"),
@@ -225,7 +227,13 @@ def _device_review(
     archived = row["archived_at"]
     if archived is not None and server_time(archived) < server_time(row["created_at"]):
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
-    state: Literal["active", "archived"] = "archived" if archived is not None else "active"
+    state: Literal["active", "archived", "erased"] = (
+        "erased"
+        if row["erasure_id"] is not None
+        else "archived"
+        if archived is not None
+        else "active"
+    )
     timing = _timing(row, "archived_device_days", archived, "awaiting_archive", now)
     return DeviceIdentityReview(
         tenant_id=tenant,
@@ -233,7 +241,9 @@ def _device_review(
         state=state,
         retained_dependencies=[key for key in pins if row[key]],
         timing=timing,
-        binding=review_binding(
+        binding=IdentityReviewBinding(status="erased")
+        if state == "erased"
+        else review_binding(
             row["identity_snapshot"],
             tenant,
             "device",

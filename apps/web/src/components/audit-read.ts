@@ -57,6 +57,7 @@ export function checkedAuditRecord(
   const configurationErasure =
     row.action === "retention.configuration_revision_erased";
   const identityApproval = row.action === "retention.identity_approved";
+  const deviceErasure = row.action === "retention.device_content_erased";
   if (
     row.tenant_id !== tenant ||
     (id !== undefined && row.id !== id) ||
@@ -83,13 +84,16 @@ export function checkedAuditRecord(
     identityApproval !== "identity_approval_sha256" in row.metadata ||
     identityApproval !==
       (row.resource_type === "identity_retention_approval") ||
+    deviceErasure !== "device_erasure_sha256" in row.metadata ||
+    deviceErasure !== (row.resource_type === "device_identity_erasure") ||
     ((row.action === "retention.investigation_content_erased" ||
       positiveApproval ||
       positiveErasure ||
       positiveChunk ||
       configuration ||
       configurationErasure ||
-      identityApproval) &&
+      identityApproval ||
+      deviceErasure) &&
       (row.actor_type !== (positiveChunk ? "system" : "user") ||
         row.metadata.outcome !== "success" ||
         row.metadata.reason_code !== "retention_approved" ||

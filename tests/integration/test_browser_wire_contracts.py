@@ -22,6 +22,7 @@ from tests.integration.test_configuration_retention_approval import (
     intent,
     publish_shadowed_revision,
 )
+from tests.integration.test_device_erasure_storage import _stage_erasure
 from tests.integration.test_failure_windows import accept, records
 from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
@@ -717,6 +718,28 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         },
     )
     assert len(identity_audit["items"][0]["metadata"]["identity_approval_sha256"]) == 64
+    erased_path = {"device_id": isolated["id"]}
+    original_device = call("GET", "/api/v1/devices/{device_id}", path=erased_path)
+    with transaction(env.auth.engine) as session:
+        erased_id = _stage_erasure(
+            session, env.auth, identity_approval, original_device, identity_plan
+        )
+    erased_header = call("GET", "/api/v1/devices/{device_id}", path=erased_path)
+    assert erased_header["state"] == "erased" and erased_header["erasure_id"] == str(erased_id)
+    assert "name" not in erased_header and "asset_tag" not in erased_header
+    mixed_inventory = call("GET", "/api/v1/devices", query={"include_archived": True})
+    assert erased_header in mixed_inventory["items"]
+    assert any("asset_tag" in item for item in mixed_inventory["items"])
+    erased_review = call(
+        "GET", "/api/v1/retention-identities/{kind}/{identity_id}", path=identity_path
+    )
+    assert erased_review["binding"] == {"status": "erased", "review_sha256": None}
+    erased_audit = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={"action": "retention.device_content_erased", "resource_id": str(erased_id)},
+    )
+    assert len(erased_audit["items"][0]["metadata"]["device_erasure_sha256"]) == 64
     eligibility = call(
         "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
     )

@@ -13,6 +13,7 @@ import { Facts, Reference } from "./investigation-common";
 const stateLabel = {
   active: "Active inventory identity",
   archived: "Archived inventory identity",
+  erased: "Inventory content cleared",
   registered: "Source registered",
   completion_recorded: "Source completion recorded",
   replay_fenced: "Replay closed by retention",

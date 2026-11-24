@@ -213,11 +213,16 @@ def snapshot(connection, *, historical=False):
         "positive_evidence_erasure_runs",
         "positive_erasure_chunks",
         "retention_configuration_approvals",
+        "retention_configuration_erasures",
+        "retention_identity_approvals",
+        "retention_device_erasures",
     }
     later_columns = {
         "sensor_credentials": {"proof_erasure_run_id"},
         "sensor_heartbeats": {"diagnostic_erasure_run_id"},
-        "baseline_revisions": {"connection_byte_limit"},
+        "baseline_revisions": {"connection_byte_limit", "erasure_id"},
+        "mapping_revisions": {"erasure_id"},
+        "devices": {"erasure_id"},
         "network_incidents": {"evidence_expiry_id"},
         "network_alerts": {"evidence_expiry_id", "expired_incident_id"},
     }

@@ -5,6 +5,12 @@ import type {
   SessionController,
   SessionState,
 } from "../../apps/web/src/lib/session.ts";
+import {
+  checkedDeviceDetail,
+  checkedDevicePage,
+  deviceOptionLabel,
+  type DeviceRead,
+} from "../../apps/web/src/components/device-read.ts";
 import { ConfigurationValidation } from "../../apps/web/src/components/configuration-values.ts";
 import {
   buildMappingIntent,
@@ -382,4 +388,68 @@ test("a wrong segment acknowledgement cannot initiate an unrelated lookup", asyn
     unknown,
   );
   assert.equal(h.calls.length, 1);
+});
+
+test("retained device reads enforce scope and role-specific receipt disclosure", () => {
+  const admin = harness(async () => device).session.getSnapshot().user!;
+  const viewer = { ...admin, role: "viewer" } as const;
+  const erased: DeviceRead = {
+    id: device.id,
+    tenant_id: device.tenant_id,
+    version: 2,
+    created_at: recorded,
+    updated_at: recorded,
+    archived_at: recorded,
+    state: "erased",
+    erasure_id: crypto.randomUUID(),
+  };
+  const redacted = { ...erased, erasure_id: null };
+  assert.equal(checkedDeviceDetail(erased, admin, device.id), erased);
+  assert.equal(checkedDeviceDetail(redacted, viewer, device.id), redacted);
+  assert.match(deviceOptionLabel(erased), new RegExp(device.id));
+  assert.doesNotMatch(
+    deviceOptionLabel(erased),
+    /FICTIONAL-01|Fictional lab device/,
+  );
+  assert.throws(
+    () => checkedDeviceDetail(erased, viewer, device.id),
+    ApiFailure,
+  );
+  assert.throws(
+    () => checkedDeviceDetail(redacted, admin, device.id),
+    ApiFailure,
+  );
+  assert.throws(() => checkedDeviceDetail(erased, admin, actor), ApiFailure);
+  assert.throws(
+    () =>
+      checkedDeviceDetail({ ...redacted, tenant_id: actor }, viewer, device.id),
+    ApiFailure,
+  );
+  const page = { items: [erased], next_cursor: erased.id };
+  assert.equal(
+    checkedDevicePage(page, admin, { include_archived: true }),
+    page,
+  );
+  assert.throws(
+    () => checkedDevicePage(page, admin, { include_archived: false }),
+    ApiFailure,
+  );
+  assert.throws(
+    () =>
+      checkedDevicePage({ ...page, next_cursor: actor }, admin, {
+        include_archived: true,
+      }),
+    ApiFailure,
+  );
+  assert.throws(
+    () =>
+      checkedDevicePage({ ...page, items: [erased, erased] }, admin, {
+        include_archived: true,
+      }),
+    ApiFailure,
+  );
+  assert.throws(
+    () => buildMappingIntent(erased, segment, draft()),
+    ConfigurationValidation,
+  );
 });

@@ -1339,3 +1339,35 @@ test("identity erasure preview binds the verified receipt and exact preservation
     );
   }
 });
+
+test("erased device identity retains historical approval without offering another review", () => {
+  const erased: IdentityReview = {
+    ...identityReview,
+    state: "erased",
+    binding: { status: "erased", review_sha256: null },
+    approval: {
+      status: "ineligible",
+      latest_id: identifier,
+      matching_id: null,
+    },
+  };
+  assert.equal(checkedIdentityReview(erased, id, identityScope), erased);
+  assert.throws(
+    () =>
+      checkedIdentityReview(
+        { ...erased, binding: identityReview.binding },
+        id,
+        identityScope,
+      ),
+    ApiFailure,
+  );
+  assert.throws(
+    () =>
+      checkedIdentityReview(
+        { ...erased, approval: identityReview.approval },
+        id,
+        identityScope,
+      ),
+    ApiFailure,
+  );
+});

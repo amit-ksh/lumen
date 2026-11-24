@@ -10,6 +10,8 @@ from mediguard_api.audit.service import (
     CONFIGURATION_APPROVAL_RESOURCE,
     CONFIGURATION_ERASURE_ACTION,
     CONFIGURATION_ERASURE_RESOURCE,
+    DEVICE_ERASURE_ACTION,
+    DEVICE_ERASURE_RESOURCE,
     IDENTITY_APPROVAL_ACTION,
     IDENTITY_APPROVAL_RESOURCE,
     INVESTIGATION_ERASURE_ACTION,
@@ -23,6 +25,7 @@ from mediguard_api.audit.service import (
     AuditAction,
     AuditMetadataBase,
     ConfigurationApprovalHash,
+    DeviceErasureHash,
     ExportAudit,
     IdentityApprovalHash,
     InvestigationRetirementHash,
@@ -108,6 +111,10 @@ class IdentityApprovalAuditMetadataView(AuditMetadataView):
     identity_approval_sha256: IdentityApprovalHash
 
 
+class DeviceErasureAuditMetadataView(AuditMetadataView):
+    device_erasure_sha256: DeviceErasureHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -129,6 +136,7 @@ class AuditEventView(AuditView):
         | ConfigurationApprovalAuditMetadataView
         | ConfigurationErasureAuditMetadataView
         | IdentityApprovalAuditMetadataView
+        | DeviceErasureAuditMetadataView
     )
     previous_hash: Hash
     entry_hash: Hash
@@ -176,6 +184,12 @@ class AuditEventView(AuditView):
             self.resource_type == IDENTITY_APPROVAL_RESOURCE
         ):
             raise ValueError("Invalid identity approval binding")
+        device_erasure = self.action == DEVICE_ERASURE_ACTION
+        device_typed = isinstance(self.metadata, DeviceErasureAuditMetadataView)
+        if device_erasure != device_typed or device_erasure != (
+            self.resource_type == DEVICE_ERASURE_RESOURCE
+        ):
+            raise ValueError("Invalid device erasure binding")
         if (
             erasure
             or positive_approval
@@ -184,6 +198,7 @@ class AuditEventView(AuditView):
             or configuration
             or configuration_erasure
             or identity_approval
+            or device_erasure
         ) and (
             self.actor_type != ("system" if positive_chunk else "user")
             or self.metadata.outcome != "success"

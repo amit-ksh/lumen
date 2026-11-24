@@ -6,6 +6,12 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiFailure } from "../lib/api/client.ts";
 import { browserOperations } from "../lib/api/generated/operations.ts";
 import type { Inputs, OperationId, Outputs } from "../lib/api/client.ts";
+import type { SessionState } from "../lib/session.ts";
+import {
+  checkedDeviceDetail,
+  checkedDevicePage,
+  type DeviceListQuery,
+} from "./device-read";
 import { useSession } from "./session-provider";
 
 type ReadOperation = {
@@ -18,6 +24,7 @@ export function useResource<K extends ReadOperation>(
   args: Inputs[NoInfer<K>],
   enabled = true,
   readScope = "shared",
+  check?: (value: Outputs[K], user: SessionState["user"]) => Outputs[K],
 ) {
   const { session, state } = useSession();
   return useQuery<Outputs[K], ApiFailure>({
@@ -29,10 +36,33 @@ export function useResource<K extends ReadOperation>(
       args,
       readScope,
     ],
-    queryFn: ({ signal }) => session.request(operation, args, signal),
+    queryFn: async ({ signal }) => {
+      const value = await session.request(operation, args, signal);
+      return check ? check(value, state.user) : value;
+    },
     enabled: enabled && state.status === "ready",
   });
 }
+export function useDeviceRead(id: string, readScope = "shared") {
+  return useResource(
+    "device_detail_api_v1_devices__device_id__get",
+    { path: { device_id: id } },
+    !!id,
+    readScope,
+    (value, user) => checkedDeviceDetail(value, user, id),
+  );
+}
+
+export function useDevicePage(query: DeviceListQuery) {
+  return useResource(
+    "devices_api_v1_devices_get",
+    { query },
+    true,
+    "shared",
+    (value, user) => checkedDevicePage(value, user, query),
+  );
+}
+
 export function Icon({
   icon,
   size = 24,

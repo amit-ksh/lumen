@@ -767,7 +767,8 @@
               "retention.positive_erasure_chunk",
               "retention.configuration_revision_approved",
               "retention.configuration_revision_erased",
-              "retention.identity_approved"
+              "retention.identity_approved",
+              "retention.device_content_erased"
             ],
             "title": "Action",
             "type": "string"
@@ -834,6 +835,9 @@
               },
               {
                 "$ref": "#/components/schemas/IdentityApprovalAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/DeviceErasureAuditMetadataView"
               }
             ],
             "title": "Metadata"
@@ -893,6 +897,7 @@
               "configuration_retention_approval",
               "configuration_revision_erasure",
               "identity_retention_approval",
+              "device_identity_erasure",
               "retention_policy",
               "retention_run",
               "session_retention_run",
@@ -2716,6 +2721,62 @@
         "title": "DeviceCreate",
         "type": "object"
       },
+      "DeviceErasureAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "device_erasure_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Device Erasure Sha256",
+            "type": "string"
+          },
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "device_erasure_sha256"
+        ],
+        "title": "DeviceErasureAuditMetadataView",
+        "type": "object"
+      },
       "DeviceIdentityReview": {
         "additionalProperties": false,
         "properties": {
@@ -2756,7 +2817,8 @@
           "state": {
             "enum": [
               "active",
-              "archived"
+              "archived",
+              "erased"
             ],
             "title": "State",
             "type": "string"
@@ -2787,7 +2849,14 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/DeviceView"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DeviceView"
+                },
+                {
+                  "$ref": "#/components/schemas/ErasedDeviceView"
+                }
+              ]
             },
             "title": "Items",
             "type": "array"
@@ -2874,6 +2943,7 @@
         "type": "string"
       },
       "DeviceView": {
+        "additionalProperties": false,
         "properties": {
           "archive_reason": {
             "anyOf": [
@@ -3257,6 +3327,70 @@
           "approved_by_user_id"
         ],
         "title": "ErasedBaselineRevision",
+        "type": "object"
+      },
+      "ErasedDeviceView": {
+        "additionalProperties": false,
+        "properties": {
+          "archived_at": {
+            "format": "date-time",
+            "title": "Archived At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "erasure_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erasure Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "const": "erased",
+            "default": "erased",
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "tenant_id",
+          "version",
+          "created_at",
+          "updated_at",
+          "archived_at",
+          "erasure_id"
+        ],
+        "title": "ErasedDeviceView",
         "type": "object"
       },
       "ErasedMappingRevision": {
@@ -6167,7 +6301,8 @@
             "enum": [
               "awaiting_timing",
               "scope_too_large",
-              "bound"
+              "bound",
+              "erased"
             ],
             "title": "Status",
             "type": "string"
@@ -13805,7 +13940,8 @@
                     "retention.positive_erasure_chunk",
                     "retention.configuration_revision_approved",
                     "retention.configuration_revision_erased",
-                    "retention.identity_approved"
+                    "retention.identity_approved",
+                    "retention.device_content_erased"
                   ],
                   "type": "string"
                 },
@@ -13855,6 +13991,7 @@
                     "configuration_retention_approval",
                     "configuration_revision_erasure",
                     "identity_retention_approval",
+                    "device_identity_erasure",
                     "retention_policy",
                     "retention_run",
                     "session_retention_run",
@@ -16835,7 +16972,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeviceView"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DeviceView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErasedDeviceView"
+                    }
+                  ],
+                  "title": "Response Device Detail Api V1 Devices  Device Id  Get"
                 }
               }
             },

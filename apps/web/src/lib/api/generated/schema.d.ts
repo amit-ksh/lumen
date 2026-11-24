@@ -1972,7 +1972,8 @@ export interface components {
         | "retention.positive_erasure_chunk"
         | "retention.configuration_revision_approved"
         | "retention.configuration_revision_erased"
-        | "retention.identity_approved";
+        | "retention.identity_approved"
+        | "retention.device_content_erased";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -2001,7 +2002,8 @@ export interface components {
         | components["schemas"]["PositiveEvidenceErasureAuditMetadataView"]
         | components["schemas"]["ConfigurationApprovalAuditMetadataView"]
         | components["schemas"]["ConfigurationErasureAuditMetadataView"]
-        | components["schemas"]["IdentityApprovalAuditMetadataView"];
+        | components["schemas"]["IdentityApprovalAuditMetadataView"]
+        | components["schemas"]["DeviceErasureAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -2055,6 +2057,7 @@ export interface components {
         | "configuration_retention_approval"
         | "configuration_revision_erasure"
         | "identity_retention_approval"
+        | "device_identity_erasure"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -2911,6 +2914,38 @@ export interface components {
       name: string;
       profile: components["schemas"]["DeviceProfile"];
     };
+    /** DeviceErasureAuditMetadataView */
+    DeviceErasureAuditMetadataView: {
+      /** Device Erasure Sha256 */
+      device_erasure_sha256: string;
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved";
+    };
     /** DeviceIdentityReview */
     DeviceIdentityReview: {
       approval: components["schemas"]["IdentityApprovalDiscovery"];
@@ -2940,7 +2975,7 @@ export interface components {
        * State
        * @enum {string}
        */
-      state: "active" | "archived";
+      state: "active" | "archived" | "erased";
       /**
        * Tenant Id
        * Format: uuid
@@ -2951,7 +2986,10 @@ export interface components {
     /** DevicePage */
     DevicePage: {
       /** Items */
-      items: components["schemas"]["DeviceView"][];
+      items: (
+        | components["schemas"]["DeviceView"]
+        | components["schemas"]["ErasedDeviceView"]
+      )[];
       /** Next Cursor */
       next_cursor: string | null;
     };
@@ -3129,6 +3167,44 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      /** Version */
+      version: number;
+    };
+    /** ErasedDeviceView */
+    ErasedDeviceView: {
+      /**
+       * Archived At
+       * Format: date-time
+       */
+      archived_at: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Erasure Id */
+      erasure_id: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * State
+       * @default erased
+       * @constant
+       */
+      state: "erased";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
       /** Version */
       version: number;
     };
@@ -4401,7 +4477,7 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: "awaiting_timing" | "scope_too_large" | "bound";
+      status: "awaiting_timing" | "scope_too_large" | "bound" | "erased";
     };
     /** IdentityTiming */
     IdentityTiming: {
@@ -7849,6 +7925,7 @@ export interface operations {
               | "retention.configuration_revision_approved"
               | "retention.configuration_revision_erased"
               | "retention.identity_approved"
+              | "retention.device_content_erased"
             )
           | null;
         resource_type?:
@@ -7884,6 +7961,7 @@ export interface operations {
               | "configuration_retention_approval"
               | "configuration_revision_erasure"
               | "identity_retention_approval"
+              | "device_identity_erasure"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"
@@ -10175,7 +10253,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["DeviceView"];
+          "application/json":
+            | components["schemas"]["DeviceView"]
+            | components["schemas"]["ErasedDeviceView"];
         };
       };
       /** @description Bad Request */
