@@ -920,3 +920,5 @@ R-014 now has scoped PostgreSQL evidence for bounded deletion, FK failure,
 commit rollback, stale leases and administrator retry. Scheduling, public
 settings, integration and later entity risks remain open.
 [Checkpoint121](121-bounded-retention-purge.md)
+| R-037 | A spoofed or misconfigured hardware address could look like an authorized identity change | Medium / Low | Binding is administrator approved and effective dated; precedence never lets DHCP or ARP outrank a static mapping; identity confidence stays `medium` or `low`, never `high`; NET rules still require `unambiguous_high_static`; alerts are labelled identity signals, not compromise (ADR-0048) |
+| R-038 | Passive identity observations accumulate and ID alerts have no expiry path | Medium / Medium | `passive_identity_days` is stored and audited only; evidence rows are RESTRICT-protected; signal-evidence expiry, fences and recovery for both families are F1c |

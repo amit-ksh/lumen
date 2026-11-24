@@ -33,7 +33,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | DONE (36eee37) |
 | F1b | Unified signal alert family + DNS-001 migration (ADR-0060, 0044) — docs/claude-plans/signal-alerts.md | DONE (see Log; step 7 signal-evidence expiry open) |
 | F1c | Signal-evidence retention: expiry markers, fences, recovery + offline checker for DNS and identity families (F1b step 7, R-036). After F2. | TODO |
-| F2 | MG-081/098 DHCP/ARP identity + identity-change rules | TODO |
+| F2 | MG-081/098 DHCP/ARP identity + identity-change rules | DONE (f02e825, bcf7dab; c012; signal-evidence expiry for identity is F1c) |
 | F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
 | F5 | MG-089 multi-tenant onboarding/admin | TODO |
@@ -57,6 +57,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Log
 
+- 2026-11-24 F2 passive DHCP/ARP identity + ID-001/ID-002: ADR-0048, migration 0045 (observations, effective-dated hardware bindings with revisions, evaluations with witness snapshots, off-by-default workspace and sensor opt-ins, passive_identity_days), resolver precedence static > dhcp_lease > arp_observation with ambiguity (NET-001..004 untouched, golden test green), unified signal path only, MAC withheld for viewers, forwarder --identity-fixture, bindings panel, method badge and identity evidence renderer, c012. Open: identity expiry/fences (F1c).
 - 2026-11-24 F1b unified signal alerts: ADR-0060, migration 0044 (DNS-001 moved into signal_* tables with IDs kept), kind=signal across lists, evidence (names withheld for viewers), workflow, hold, retirement, manual attach, CSV, bundle, assistance, saved filters and dashboard; DNS alert endpoints and panel removed; NET/SYS golden reads recorded on 0043 and identical. 113 operations. See c011. Open: signal-evidence expiry/fences/recovery (step 7), dns.spec not run.
 - 2026-11-24 U review polish (e9a0c13: landing hero collage, preview tiles, capped Overview pills, dead CSS removed) and pass 6 page adoption (ffdd5aa, a0fc4d8: shared pages.css, modal focus trap fixing WT-001, table and nav scroll cues fixing WT-002, skeleton rows, striped empties, alert detail bento, staggered entrance, dialog enter; new dialogs.spec.ts). Axe 0 on every page at 1440, 390 and reduced. App specs green in batches except `volume-evidence` (2, undiagnosed); see c009. Row U stays WIP.
 - 2026-11-24 F1 synthetic DNS enrichment + DNS-001: reserved-name allowlist contract, migration 0043, off-by-default workspace switch plus sensor opt-in, idempotent ingest, analyst reads and observed_names, approved_domain baselines, low-severity DNS-001 alerts with evidence, dns_observation_days policy period, forwarder --dns-fixture, admin/alert/baseline UI, ADR-0047, c007. Open: DNS purge execution, unified alert/incident integration. Zeek DNS analyzer still gated.

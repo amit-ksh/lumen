@@ -909,7 +909,7 @@ Generated client evidence: [checkpoint](38-browser-contract-and-client.md) cover
 | FR-019 | MG-013/021; CP5 onward | Every resource read/write/nested FK/cursor/job tenant negative |
 | FR-020 | MG-014/031/096; CP4/6 | Reviewed fictional fixtures and visible synthetic banner |
 | FR-021 | MG-070–075; CP10 | Allowlist, claim validator, injection/provider failure/AI off |
-| FR-022 | MG-080; CP10 gated; synthetic fixtures implemented ([c007](c010-dns-enrichment.md), ADR-0047) | Enrichment preserves existing event identity (conn id/fingerprint regression test); privacy/boundary approval limited to synthetic reserved-name fixtures; Zeek DNS analyzer stays gated |
+| FR-022 | MG-080/081; CP10 gated; passive identity synthetic slice ([c012](c012-passive-identity.md), ADR-0048: bindings, precedence, ID-001, ID-002); synthetic fixtures implemented ([c007](c010-dns-enrichment.md), ADR-0047) | Enrichment preserves existing event identity (conn id/fingerprint regression test); privacy/boundary approval limited to synthetic reserved-name fixtures; Zeek DNS analyzer stays gated |
 | FR-023 | MG-082; CP10 | Formula/CSV escaping, size/auth/tenant/rate limit |
 | NFR-001 | MG-002–005; CP3/9 | Locked new-machine installation, doctor and repeated clean setup |
 | NFR-002 | MG-033/061; CP6/9 | Pre-parse body/batch/line bounds incl chunked; malformed/auth negatives |

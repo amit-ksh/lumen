@@ -126,6 +126,39 @@ a narrow, off-by-default path; everything not listed here stays prohibited.
 - **Not claimed.** Process, executable, user, device-internal telemetry, intent, or that
   a name is malicious.
 
+## Synthetic passive identity (ADR-0048)
+
+Hardware addresses and the addresses they hold are sensitive operational metadata even when
+synthetic: they show which device sat where and when.
+[ADR-0048](adr/ADR-0048-synthetic-passive-identity.md) approves a narrow, off-by-default path;
+everything not listed here stays prohibited.
+
+- **Purpose.** Let a human see that an approved hardware address moved or that two hardware
+  addresses claim one address (ID-001, ID-002). Investigative signals, never proof of
+  compromise or a basis for any device action.
+- **Source.** Hand-authored synthetic DHCP lease and ARP rows only. Zeek DHCP/ARP analyzers on
+  real traffic, switch tables, NAC feeds, active probing and any real capture are not accepted.
+- **Default.** Off. The workspace switch and the per-sensor opt-in are administrator only and
+  both must be set; a refusal stores nothing, not even an audit row.
+- **Field allowlist.** `ts`, `uid`, `kind`, `mac` (synthetic `02:` locally administered prefix
+  only), `ip`, `lease_seconds` (DHCP), optional `segment` slug (a consistency check, never
+  authoritative). Hostname, client id, vendor class, FQDN, DHCP options and any payload are
+  rejected.
+- **Classification.** Stored hardware addresses, bindings and witness snapshots share the
+  tenant, access, log and export boundaries of network events. They are not eligible for
+  external AI egress; the evidence bundle, CSV and assistance projection carry no hardware
+  address. Logs and audit rows hold counts and identifiers only.
+- **Access.** Analysts and administrators read; viewers get 403 and, in the unified alert
+  evidence, `macs_withheld`. Only administrators approve, revise or retire bindings; each
+  change is audited and history is append-only.
+- **Retention.** `passive_identity_days` (1 to 3650 days, empty and disabled by default) is a
+  policy-level period in the retention policy and its audit trail. No purge consumes it yet:
+  observations that are alert evidence are protected by restricted foreign keys, and expiry,
+  fences and recovery for signal evidence are the F1c follow-up. Application retention does not
+  prove backup erasure.
+- **Not claimed.** A device's real identity, process, user, intent, or that a hardware address
+  change is malicious.
+
 ## AI egress
 
 External AI disabled by default. Before enabling: record provider/region, review data terms/retention, send minimum evidence, redact/pseudonymize, exclude PHI/real hospital metadata for MVP, log egress appropriately, and ensure provider failures do not interrupt detections.

@@ -307,6 +307,33 @@ version 1), manual attachment (`alert_kind=signal`), notes, history, assignment,
 retention hold and retirement accept the `signal` kind. Dashboard totals gain a `signal`
 count. `GET /api/v1/dns/alerts` and `/dns/alerts/{id}` are removed.
 
+## Synthetic passive identity contracts (ADR-0048)
+
+`PassiveIdentityObservation` (`mediguard_contracts/identity.py`) is a closed allowlist
+(`extra="forbid"`): `ts`, `uid`, `kind` (`dhcp_lease` or `arp_observation`), `mac`
+(normalized lower-case colon form, **only the synthetic locally administered `02:` prefix**),
+`ip`, `lease_seconds` (60 to 604800, DHCP only) and an optional `segment` slug that must equal
+the sensor's own segment. Hostname, client id, vendor class, FQDN, options and any payload are
+rejected. `identity_fingerprint_version = 1` binds tenant, sensor, stable record key, time,
+kind, MAC and address.
+
+HTTP: `POST /api/v1/ingest/zeek/identity` (sensor bearer, same batch shape as DNS; 409
+`identity_enrichment_disabled` / `identity_sensor_not_enabled` when off; per-row codes
+`invalid_identity_observation`, `segment_mismatch`, `record_conflict`, ...). Analyst and
+administrator reads: `GET /api/v1/identity-observations`, `/identity-observations/{id}` (with
+the stored ID-001/ID-002 evaluations) and `/identity/resolution` (precedence outcome at an
+instant). Administrator only: `GET`/`PATCH /api/v1/identity/settings`,
+`PATCH /api/v1/identity/sensors/{id}`, `POST /api/v1/device-bindings` and
+`POST /api/v1/device-bindings/{id}/revisions` (append-only, version checked, never backdated).
+Analysts also read `GET /api/v1/device-bindings`, `/device-bindings/{id}` and `/revisions`.
+Viewers receive 403 on all of these. The retention policy gains `passive_identity_days`.
+
+Signal alerts add family `identity`, rules `ID-001` (device subject) and `ID-002`
+(`segment_address` subject) and the evidence kind `identity_evaluation` (`IdentityEvidence`):
+`macs_withheld` is true for viewers and then no hardware address appears in the evidence;
+witnesses (`IdentityWitness`) freeze the claiming observations at evaluation time. The
+evidence bundle, CSV and assistance projection never carry a hardware address.
+
 ## Persisted source expiry
 
 [Checkpoint117](117-source-expiry-machine-guards.md) and

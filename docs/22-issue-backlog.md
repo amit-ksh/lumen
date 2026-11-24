@@ -658,7 +658,7 @@ MG-106 is locally implemented and verified: [client checkpoint](38-browser-contr
 | ID | Priority | Issue | Acceptance |
 |---|---|---|---|
 | MG-080 | P1 | DNS metadata with privacy review | Field allowlist/retention reviewed. Synthetic-fixture slice done (ADR-0047, c007); purge execution, unified alert/incident integration and the Zeek DNS analyzer remain open/gated |
-| MG-081 | P1 | DHCP/ARP identity enrichment | Confidence/ambiguity tested |
+| MG-081 | P1 | DHCP/ARP identity enrichment | Confidence/ambiguity tested. Synthetic-fixture slice done (ADR-0048, c012: bindings, precedence, ID-001, ID-002); Zeek DHCP/ARP analyzers on real traffic, active probing and signal-evidence expiry (F1c) remain open/gated |
 | MG-082 | P1 | CSV export | Local API/UI acceptance verified in checkpoint95/96; tenant/auth/escaping/size/file/audit/lifecycle tests; release gates retained |
 | MG-083 | P2 | OCSF/ECS adapter | Locally integrated checkpoint105: pinned mapping/schema and exact-fact tests,853 primary functional/114 installed archive passes; no delivery or standards-certification claim |
 | MG-084 | P2 | SIEM integration | Local approved fixture receiver and201/409/exact readback/limited-key negatives verified checkpoint112; Compose preserves data/key; image16 HIGH/12 MEDIUM findings block release under MG-111; general application export and full release remain |
@@ -684,7 +684,7 @@ Existing IDs/priorities remain unchanged. Status/evidence is maintained in [impl
 | MG-095 | P0 | Convert prompts and add domain implementation skills | MG-001; discoverable validated project skills and maintained prompt pointers |
 | MG-096 | P0 | Adapt supplied UI reference to MediGuard | MG-001; light Hugeicons mockup, responsive/keyboard states, safe monitoring copy |
 | MG-097 | P1 | Saved filters and richer incident notes | MG-054/082; bounded safe content, tenant-scoped persistence and accessibility |
-| MG-098 | P1 | Additional volume/identity deterministic rules | MG-047/081; versioned thresholds and positive/negative synthetic scenarios |
+| MG-098 | P1 | Additional volume/identity deterministic rules | MG-047/081; versioned thresholds and positive/negative synthetic scenarios. Identity part: ID-001 v1 and ID-002 v1 done for synthetic fixtures (ADR-0048, c012) |
 | MG-099 | P1 | Extended load/resilience/observability | MG-093; measured replay, disk/DB restart/outage and capacity limits |
 | MG-100 | P2 | DNS/DHCP/LLDP and biomed adapter coverage | MG-080/081/085; approved contracts, privacy, passive-only boundary |
 | MG-101 | P2 | Customer appliance, HA/fleet and packaging | CP9; signed updates, capture approval, capacity/failover proof |
