@@ -133,7 +133,13 @@ export function RetirementLookup() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const kind = fields.get("kind");
-    if (kind !== "manual" && kind !== "sensor" && kind !== "network") return;
+    if (
+      kind !== "manual" &&
+      kind !== "sensor" &&
+      kind !== "network" &&
+      kind !== "signal"
+    )
+      return;
     const next = {
       kind,
       id: String(fields.get("case")).toLowerCase(),
@@ -159,7 +165,7 @@ export function RetirementLookup() {
           <label>
             Investigation type
             <select name="kind" defaultValue="manual">
-              {(["manual", "network", "sensor"] as const).map((k) => (
+              {(["manual", "network", "sensor", "signal"] as const).map((k) => (
                 <option key={k} value={k}>
                   {kindLabels[k]}
                 </option>

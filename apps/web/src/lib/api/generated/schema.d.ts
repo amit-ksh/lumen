@@ -448,40 +448,6 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/api/v1/dns/alerts": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Dns Alerts */
-    get: operations["dns_alerts_api_v1_dns_alerts_get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
-  "/api/v1/dns/alerts/{alert_id}": {
-    parameters: {
-      query?: never;
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    /** Dns Alert Detail */
-    get: operations["dns_alert_detail_api_v1_dns_alerts__alert_id__get"];
-    put?: never;
-    post?: never;
-    delete?: never;
-    options?: never;
-    head?: never;
-    patch?: never;
-    trace?: never;
-  };
   "/api/v1/dns/sensors/{sensor_id}": {
     parameters: {
       query?: never;
@@ -1756,10 +1722,18 @@ export interface components {
       /** Device Id */
       device_id?: string | null;
       /** Kind */
-      kind?: ("network" | "sensor") | null;
+      kind?: ("network" | "sensor" | "signal") | null;
       /** Rule Id */
       rule_id?:
-        ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
+        | (
+            | "NET-001"
+            | "NET-002"
+            | "NET-003"
+            | "NET-004"
+            | "SYS-001"
+            | "DNS-001"
+          )
+        | null;
       /** Sensor Id */
       sensor_id?: string | null;
       /** Severity */
@@ -1771,6 +1745,7 @@ export interface components {
       items: (
         | components["schemas"]["NetworkAlertView"]
         | components["schemas"]["SensorAlertView"]
+        | components["schemas"]["SignalAlertView"]
       )[];
       /** Next Cursor */
       next_cursor: string | null;
@@ -1786,7 +1761,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor";
+      kind: "network" | "sensor" | "signal";
     };
     /** AlertSelection */
     AlertSelection: {
@@ -1809,6 +1784,8 @@ export interface components {
       network: string;
       /** Sensor */
       sensor: string;
+      /** Signal */
+      signal: string;
       /** Total */
       total: string;
     };
@@ -1928,25 +1905,6 @@ export interface components {
       /** Zeek Runtime Digest */
       zeek_runtime_digest: string;
     };
-    /** ApprovedSnapshot */
-    ApprovedSnapshot: {
-      /** Approved Domains */
-      approved_domains: string[];
-      /**
-       * Baseline Revision Id
-       * Format: uuid
-       */
-      baseline_revision_id: string;
-      /** Baseline Version */
-      baseline_version: number;
-      /** Erased */
-      erased: boolean;
-      /**
-       * State
-       * @enum {string}
-       */
-      state: "active" | "retired";
-    };
     /** Assign */
     Assign: {
       /** Assigned User Id */
@@ -2025,7 +1983,7 @@ export interface components {
        * Alert Kind
        * @enum {string}
        */
-      alert_kind: "network" | "sensor";
+      alert_kind: "network" | "sensor" | "signal";
       /** Expected Version */
       expected_version: number;
       /**
@@ -2173,6 +2131,8 @@ export interface components {
         | "network_incident"
         | "sensor_incident"
         | "manual_incident"
+        | "signal_incident"
+        | "signal_alert"
         | "alert"
         | "audit"
         | "workspace_settings"
@@ -2435,6 +2395,7 @@ export interface components {
       alerts: (
         | components["schemas"]["NetworkAlertFact"]
         | components["schemas"]["SensorAlertFact"]
+        | components["schemas"]["SignalAlertFact"]
       )[];
       case: components["schemas"]["CaseFact"];
       /**
@@ -2499,7 +2460,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor" | "manual";
+      kind: "network" | "sensor" | "manual" | "signal";
       /** Ref */
       ref: string;
       /** Severity Max */
@@ -3156,101 +3117,6 @@ export interface components {
       /** Version */
       version: number;
     };
-    /** DnsAlertDetail */
-    DnsAlertDetail: {
-      alert: components["schemas"]["DnsAlertSummary"];
-      /** Evidence */
-      evidence: components["schemas"]["DnsEvidence"][];
-      /** Evidence Total */
-      evidence_total: number;
-      /**
-       * Note
-       * @default Investigative signal from synthetic metadata only; this is not confirmed compromise.
-       * @constant
-       */
-      note: "Investigative signal from synthetic metadata only; this is not confirmed compromise.";
-      rule: components["schemas"]["DnsRuleFacts"];
-      /** Snapshots */
-      snapshots: components["schemas"]["ApprovedSnapshot"][];
-    };
-    /** DnsAlertPage */
-    DnsAlertPage: {
-      /** Items */
-      items: components["schemas"]["DnsAlertSummary"][];
-      /** Next Cursor */
-      next_cursor: string | null;
-    };
-    /** DnsAlertSummary */
-    DnsAlertSummary: {
-      /**
-       * Bucket At
-       * Format: date-time
-       */
-      bucket_at: string;
-      /**
-       * Created At
-       * Format: date-time
-       */
-      created_at: string;
-      /** Description */
-      description: string;
-      /**
-       * Device Id
-       * Format: uuid
-       */
-      device_id: string;
-      /**
-       * Evidence Confidence
-       * @constant
-       */
-      evidence_confidence: "high";
-      /**
-       * First Seen At
-       * Format: date-time
-       */
-      first_seen_at: string;
-      /**
-       * Id
-       * Format: uuid
-       */
-      id: string;
-      /**
-       * Identity Confidence
-       * @constant
-       */
-      identity_confidence: "high";
-      /**
-       * Last Seen At
-       * Format: date-time
-       */
-      last_seen_at: string;
-      /** Match Count */
-      match_count: number;
-      /**
-       * Rule Id
-       * @constant
-       */
-      rule_id: "DNS-001";
-      /**
-       * Rule Version
-       * @constant
-       */
-      rule_version: 1;
-      /**
-       * Severity
-       * @constant
-       */
-      severity: "low";
-      /** Spec Sha256 */
-      spec_sha256: string;
-      /** Title */
-      title: string;
-      /**
-       * Updated At
-       * Format: date-time
-       */
-      updated_at: string;
-    };
     /** DnsBatchReceipt */
     DnsBatchReceipt: {
       /** Accepted Count */
@@ -3280,19 +3146,131 @@ export interface components {
        */
       schema_version?: 1;
     };
-    /** DnsEvidence */
+    /**
+     * DnsEvidence
+     * @description One matched synthetic DNS observation. Names are withheld from viewers (ADR-0060).
+     */
     DnsEvidence: {
+      /** Answers */
+      answers: string[] | null;
+      /** Approved Domains */
+      approved_domains: string[] | null;
+      /** Baseline Erased */
+      baseline_erased: boolean;
       /**
        * Baseline Revision Id
        * Format: uuid
        */
       baseline_revision_id: string;
-      observation: components["schemas"]["DnsObservationSummary"];
+      /**
+       * Baseline State
+       * @enum {string}
+       */
+      baseline_state: "active" | "retired";
+      /** Baseline Version */
+      baseline_version: number;
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /**
+       * Identity Confidence
+       * @constant
+       */
+      identity_confidence: "high";
+      /**
+       * Identity Method
+       * @constant
+       */
+      identity_method: "static_ip";
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "dns_observation";
+      /**
+       * Mapping Id
+       * Format: uuid
+       */
+      mapping_id: string;
+      /**
+       * Mapping Revision Id
+       * Format: uuid
+       */
+      mapping_revision_id: string;
+      /** Names Withheld */
+      names_withheld: boolean;
+      /**
+       * Observation Id
+       * Format: uuid
+       */
+      observation_id: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Origin Ip
+       * Format: ipvanyaddress
+       */
+      origin_ip: string;
+      /**
+       * Qtype
+       * @enum {string}
+       */
+      qtype: "A" | "AAAA" | "CNAME" | "PTR" | "SRV";
+      /** Query */
+      query: string | null;
+      /** Rcode */
+      rcode:
+        | (
+            | "NOERROR"
+            | "FORMERR"
+            | "SERVFAIL"
+            | "NXDOMAIN"
+            | "NOTIMP"
+            | "REFUSED"
+          )
+        | null;
       /**
        * Reason
        * @constant
        */
       reason: "domain_not_approved";
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /**
+       * Responder Ip
+       * Format: ipvanyaddress
+       */
+      responder_ip: string;
+      /** Responder Port */
+      responder_port: number;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /**
+       * Time Quality
+       * @enum {string}
+       */
+      time_quality: "normal" | "skew_suspected";
+      /**
+       * Transport
+       * @enum {string}
+       */
+      transport: "tcp" | "udp";
     };
     /**
      * DnsIngestRequest
@@ -3595,29 +3573,6 @@ export interface components {
        * @enum {string}
        */
       outcome: "accepted" | "duplicate" | "rejected";
-    };
-    /** DnsRuleFacts */
-    DnsRuleFacts: {
-      /** Identity Requirement */
-      identity_requirement: string;
-      /** Match */
-      match: string;
-      /** Normalization */
-      normalization: string;
-      /** Predicate */
-      predicate: string;
-      /**
-       * Rule Id
-       * @constant
-       */
-      rule_id: "DNS-001";
-      /** Spec Sha256 */
-      spec_sha256: string;
-      /**
-       * Version
-       * @constant
-       */
-      version: 1;
     };
     /** DnsSensorPatch */
     DnsSensorPatch: {
@@ -4484,6 +4439,7 @@ export interface components {
       items: (
         | components["schemas"]["NetworkEvidence"]
         | components["schemas"]["SensorEvidence"]
+        | components["schemas"]["DnsEvidence"]
       )[];
       /** Next Cursor */
       next_cursor: string | null;
@@ -4602,7 +4558,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "event" | "network" | "sensor" | "manual";
+      kind: "event" | "network" | "sensor" | "manual" | "signal";
     };
     /** ExportSelection */
     ExportSelection: {
@@ -4900,10 +4856,18 @@ export interface components {
       /** Device Id */
       device_id?: string | null;
       /** Kind */
-      kind?: ("network" | "sensor" | "manual") | null;
+      kind?: ("network" | "sensor" | "manual" | "signal") | null;
       /** Rule Id */
       rule_id?:
-        ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
+        | (
+            | "NET-001"
+            | "NET-002"
+            | "NET-003"
+            | "NET-004"
+            | "SYS-001"
+            | "DNS-001"
+          )
+        | null;
       /** Sensor Id */
       sensor_id?: string | null;
       /** Severity */
@@ -4918,6 +4882,7 @@ export interface components {
         | components["schemas"]["NetworkIncidentView"]
         | components["schemas"]["SensorIncidentView"]
         | components["schemas"]["ManualIncidentView"]
+        | components["schemas"]["SignalIncidentView"]
       )[];
       /** Next Cursor */
       next_cursor: string | null;
@@ -4945,6 +4910,8 @@ export interface components {
       resolved: string;
       /** Sensor */
       sensor: string;
+      /** Signal */
+      signal: string;
       /** Total */
       total: string;
       /** Unassigned */
@@ -5141,7 +5108,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor" | "manual";
+      kind: "network" | "sensor" | "manual" | "signal";
       /** Policy Version */
       policy_version: number;
       /** Retention Age Basis At */
@@ -5190,7 +5157,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor" | "manual";
+      kind: "network" | "sensor" | "manual" | "signal";
       /**
        * Operation Id
        * Format: uuid
@@ -5237,7 +5204,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor" | "manual";
+      kind: "network" | "sensor" | "manual" | "signal";
       latest_change: components["schemas"]["InvestigationHoldReceipt"] | null;
       /** Retention Age Basis At */
       retention_age_basis_at: string | null;
@@ -5267,7 +5234,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor" | "manual";
+      kind: "network" | "sensor" | "manual" | "signal";
       /** Parent Alert Id */
       parent_alert_id: string | null;
       /**
@@ -6179,7 +6146,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor" | "manual";
+      kind: "network" | "sensor" | "manual" | "signal";
       /**
        * Operation Id
        * Format: uuid
@@ -6477,7 +6444,7 @@ export interface components {
        * Kind
        * @enum {string}
        */
-      kind: "network" | "sensor" | "manual";
+      kind: "network" | "sensor" | "manual" | "signal";
       /**
        * Operation Id
        * Format: uuid
@@ -7335,6 +7302,272 @@ export interface components {
        */
       status: "open" | "under_review" | "resolved";
     };
+    /**
+     * SignalAlertFact
+     * @description Signal alert facts without any observed name, address or evidence row (ADR-0060).
+     */
+    SignalAlertFact: {
+      /**
+       * Bucket At
+       * Format: date-time
+       */
+      bucket_at: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Device Ref */
+      device_ref: string | null;
+      /**
+       * Evidence Confidence
+       * @enum {string}
+       */
+      evidence_confidence: "high" | "medium";
+      /**
+       * Evidence Names Excluded
+       * @constant
+       */
+      evidence_names_excluded: true;
+      /**
+       * Family
+       * @constant
+       */
+      family: "dns";
+      /**
+       * First Seen At
+       * Format: date-time
+       */
+      first_seen_at: string;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "high" | "medium" | "low" | "unknown";
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "signal";
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /** Ref */
+      ref: string;
+      /**
+       * Rule Id
+       * @constant
+       */
+      rule_id: "DNS-001";
+      /** Rule Version */
+      rule_version: number;
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: "low" | "medium";
+      /** Spec Sha256 */
+      spec_sha256: string;
+      /**
+       * Subject Kind
+       * @enum {string}
+       */
+      subject_kind: "device" | "segment_address";
+      /**
+       * Time Basis
+       * @constant
+       */
+      time_basis: "source_event_time";
+      /** Total Matches */
+      total_matches: number;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /**
+     * SignalAlertView
+     * @description Generic signal alert (ADR-0060). Severity and both confidences are separate fields.
+     */
+    SignalAlertView: {
+      /**
+       * Bucket At
+       * Format: date-time
+       */
+      bucket_at: string;
+      /** Capture Segment Id */
+      capture_segment_id: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Description */
+      description: string;
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Evidence Confidence
+       * @enum {string}
+       */
+      evidence_confidence: "high" | "medium";
+      /**
+       * Family
+       * @constant
+       */
+      family: "dns";
+      /**
+       * First Seen At
+       * Format: date-time
+       */
+      first_seen_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "high" | "medium" | "low" | "unknown";
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "signal";
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /** Match Count */
+      match_count: number;
+      /**
+       * Rule Id
+       * @constant
+       */
+      rule_id: "DNS-001";
+      /**
+       * Rule Version
+       * @constant
+       */
+      rule_version: 1;
+      /**
+       * Severity
+       * @enum {string}
+       */
+      severity: "low" | "medium";
+      /** Spec Sha256 */
+      spec_sha256: string;
+      /** Subject Ip */
+      subject_ip: string | null;
+      /**
+       * Subject Kind
+       * @enum {string}
+       */
+      subject_kind: "device" | "segment_address";
+      /**
+       * Time Basis
+       * @default source_event_time
+       * @constant
+       */
+      time_basis: "source_event_time";
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** SignalIncidentView */
+    SignalIncidentView: {
+      /** Alert Count */
+      alert_count: number;
+      /** Assigned User Id */
+      assigned_user_id: string | null;
+      /**
+       * Bucket At
+       * Format: date-time
+       */
+      bucket_at: string;
+      /** Capture Segment Id */
+      capture_segment_id: string | null;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Family
+       * @constant
+       */
+      family: "dns";
+      /**
+       * First Seen At
+       * Format: date-time
+       */
+      first_seen_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "signal";
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /** Resolution Reason */
+      resolution_reason: string | null;
+      /** Resolved At */
+      resolved_at: string | null;
+      /**
+       * Severity Max
+       * @enum {string}
+       */
+      severity_max: "low" | "medium";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "open" | "under_review" | "resolved";
+      /** Subject Ip */
+      subject_ip: string | null;
+      /**
+       * Subject Kind
+       * @enum {string}
+       */
+      subject_kind: "device" | "segment_address";
+      /** Summary */
+      summary: string;
+      /**
+       * Time Basis
+       * @default source_event_time
+       * @constant
+       */
+      time_basis: "source_event_time";
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+      /** Version */
+      version: number;
+    };
     /** SourceCatalog */
     SourceCatalog: {
       /** Inputs */
@@ -7755,9 +7988,17 @@ export interface operations {
       query?: {
         limit?: number;
         after?: string | null;
-        kind?: ("network" | "sensor") | null;
+        kind?: ("network" | "sensor" | "signal") | null;
         rule_id?:
-          ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
+          | (
+              | "NET-001"
+              | "NET-002"
+              | "NET-003"
+              | "NET-004"
+              | "SYS-001"
+              | "DNS-001"
+            )
+          | null;
         severity?: ("low" | "medium") | null;
         device_id?: string | null;
         sensor_id?: string | null;
@@ -7874,7 +8115,7 @@ export interface operations {
   alert_detail_api_v1_alerts__alert_id__get: {
     parameters: {
       query: {
-        kind: "network" | "sensor";
+        kind: "network" | "sensor" | "signal";
       };
       header?: never;
       path: {
@@ -7892,7 +8133,8 @@ export interface operations {
         content: {
           "application/json":
             | components["schemas"]["NetworkAlertView"]
-            | components["schemas"]["SensorAlertView"];
+            | components["schemas"]["SensorAlertView"]
+            | components["schemas"]["SignalAlertView"];
         };
       };
       /** @description Bad Request */
@@ -7992,7 +8234,7 @@ export interface operations {
       query: {
         limit?: number;
         after?: string | null;
-        kind: "network" | "sensor";
+        kind: "network" | "sensor" | "signal";
       };
       header?: never;
       path: {
@@ -8108,7 +8350,7 @@ export interface operations {
       query: {
         limit?: number;
         after?: string | null;
-        kind: "network" | "sensor";
+        kind: "network" | "sensor" | "signal";
       };
       header?: never;
       path: {
@@ -8224,7 +8466,7 @@ export interface operations {
       query: {
         limit?: number;
         after?: string | null;
-        kind: "network" | "sensor";
+        kind: "network" | "sensor" | "signal";
       };
       header?: never;
       path: {
@@ -8426,6 +8668,8 @@ export interface operations {
               | "network_incident"
               | "sensor_incident"
               | "manual_incident"
+              | "signal_incident"
+              | "signal_alert"
               | "alert"
               | "audit"
               | "workspace_settings"
@@ -11533,231 +11777,6 @@ export interface operations {
       };
     };
   };
-  dns_alerts_api_v1_dns_alerts_get: {
-    parameters: {
-      query?: {
-        limit?: number;
-        after?: string | null;
-      };
-      header?: never;
-      path?: never;
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["DnsAlertPage"];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Conflict */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Content Too Large */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Unsupported Media Type */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Unprocessable Content */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Too Many Requests */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Service Unavailable */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-    };
-  };
-  dns_alert_detail_api_v1_dns_alerts__alert_id__get: {
-    parameters: {
-      query?: never;
-      header?: never;
-      path: {
-        alert_id: string;
-      };
-      cookie?: never;
-    };
-    requestBody?: never;
-    responses: {
-      /** @description Successful Response */
-      200: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["DnsAlertDetail"];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Unauthorized */
-      401: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Forbidden */
-      403: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Conflict */
-      409: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Content Too Large */
-      413: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Unsupported Media Type */
-      415: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Unprocessable Content */
-      422: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Too Many Requests */
-      429: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-      /** @description Service Unavailable */
-      503: {
-        headers: {
-          [name: string]: unknown;
-        };
-        content: {
-          "application/json": components["schemas"]["ErrorEnvelope"];
-        };
-      };
-    };
-  };
   update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: {
     parameters: {
       query?: never;
@@ -12687,9 +12706,17 @@ export interface operations {
       query?: {
         limit?: number;
         after?: string | null;
-        kind?: ("network" | "sensor" | "manual") | null;
+        kind?: ("network" | "sensor" | "manual" | "signal") | null;
         rule_id?:
-          ("NET-001" | "NET-002" | "NET-003" | "NET-004" | "SYS-001") | null;
+          | (
+              | "NET-001"
+              | "NET-002"
+              | "NET-003"
+              | "NET-004"
+              | "SYS-001"
+              | "DNS-001"
+            )
+          | null;
         severity?: ("low" | "medium") | null;
         device_id?: string | null;
         sensor_id?: string | null;
@@ -12921,7 +12948,7 @@ export interface operations {
   incident_detail_api_v1_incidents__incident_id__get: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -12940,7 +12967,8 @@ export interface operations {
           "application/json":
             | components["schemas"]["NetworkIncidentView"]
             | components["schemas"]["SensorIncidentView"]
-            | components["schemas"]["ManualIncidentView"];
+            | components["schemas"]["ManualIncidentView"]
+            | components["schemas"]["SignalIncidentView"];
         };
       };
       /** @description Bad Request */
@@ -13040,7 +13068,7 @@ export interface operations {
       query: {
         limit?: number;
         after?: string | null;
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13154,7 +13182,7 @@ export interface operations {
   attach_alert_api_v1_incidents__incident_id__alerts_post: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13272,7 +13300,7 @@ export interface operations {
   incident_assignment_api_v1_incidents__incident_id__assignment_get: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13386,7 +13414,7 @@ export interface operations {
   assign_incident_api_v1_incidents__incident_id__assignment_patch: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13504,7 +13532,7 @@ export interface operations {
   investigation_assistance_api_v1_incidents__incident_id__assistance_post: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13618,7 +13646,7 @@ export interface operations {
   evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13734,7 +13762,7 @@ export interface operations {
       query: {
         limit?: number;
         after?: string | null;
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13850,7 +13878,7 @@ export interface operations {
       query: {
         limit?: number;
         after?: string | null;
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -13964,7 +13992,7 @@ export interface operations {
   add_note_api_v1_incidents__incident_id__notes_post: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14082,7 +14110,7 @@ export interface operations {
   reopen_incident_api_v1_incidents__incident_id__reopen_post: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14200,7 +14228,7 @@ export interface operations {
   investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14314,7 +14342,7 @@ export interface operations {
   retire_investigation_api_v1_incidents__incident_id__retention_expiry_post: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14432,7 +14460,7 @@ export interface operations {
   investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14547,7 +14575,7 @@ export interface operations {
   investigation_hold_api_v1_incidents__incident_id__retention_hold_get: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14661,7 +14689,7 @@ export interface operations {
   change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14779,7 +14807,7 @@ export interface operations {
   investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {
@@ -14894,7 +14922,7 @@ export interface operations {
   change_status_api_v1_incidents__incident_id__status_patch: {
     parameters: {
       query: {
-        kind: "network" | "sensor" | "manual";
+        kind: "network" | "sensor" | "manual" | "signal";
       };
       header?: never;
       path: {

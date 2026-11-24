@@ -51,6 +51,7 @@ export function AlertPicker({
           <option value="">All alert types</option>
           <option value="network">Network</option>
           <option value="sensor">Sensor visibility</option>
+          <option value="signal">Signal (DNS)</option>
         </select>
       </label>
       {selected && (

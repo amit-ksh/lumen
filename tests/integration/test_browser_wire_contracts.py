@@ -383,12 +383,10 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         "/api/v1/events/dns/{observation_id}",
         path={"observation_id": dns_page["items"][0]["id"]},
     )
-    dns_alerts = call("GET", "/api/v1/dns/alerts", query={"limit": 1})
-    call(
-        "GET",
-        "/api/v1/dns/alerts/{alert_id}",
-        path={"alert_id": dns_alerts["items"][0]["id"]},
-    )
+    signal_alerts = call("GET", "/api/v1/alerts", query={"kind": "signal", "limit": 1})
+    signal_path = {"alert_id": signal_alerts["items"][0]["id"]}
+    call("GET", "/api/v1/alerts/{alert_id}", path=signal_path, query={"kind": "signal"})
+    call("GET", "/api/v1/alerts/{alert_id}/evidence", path=signal_path, query={"kind": "signal"})
     exported = call(
         "POST",
         "/api/v1/exports",
@@ -413,7 +411,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     env.auth.clock.now += timedelta(seconds=181)
     gap_drain(wire_sensor)
     alert_page = call("GET", "/api/v1/alerts", query={"limit": 100})
-    assert {item["kind"] for item in alert_page["items"]} == {"network", "sensor"}
+    assert {item["kind"] for item in alert_page["items"]} == {"network", "sensor", "signal"}
     alert = next(item for item in alert_page["items"] if item["rule_id"] == "NET-003")
     alert_path = {"alert_id": alert["id"]}
     call("GET", "/api/v1/alerts/{alert_id}", path=alert_path, query={"kind": "network"})
@@ -431,7 +429,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
     assert snapshots["applicable"] and len(snapshots["items"][0]["witnesses"]) == 5
     incident_page = call("GET", "/api/v1/incidents", query={"limit": 100})
-    assert {item["kind"] for item in incident_page["items"]} == {"network", "sensor"}
+    assert {item["kind"] for item in incident_page["items"]} == {"network", "sensor", "signal"}
     incident = next(item for item in incident_page["items"] if item["kind"] == "network")
     incident_path = {"incident_id": incident["id"]}
     call("GET", "/api/v1/incidents/{incident_id}", path=incident_path, query={"kind": "network"})

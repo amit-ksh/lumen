@@ -177,18 +177,6 @@ export function request_observed_peers_api_v1_devices__device_id__peers_get(
 export function response_observed_peers_api_v1_devices__device_id__peers_get(
   value: unknown,
 ): boolean;
-export function request_dns_alerts_api_v1_dns_alerts_get(
-  value: unknown,
-): boolean;
-export function response_dns_alerts_api_v1_dns_alerts_get(
-  value: unknown,
-): boolean;
-export function request_dns_alert_detail_api_v1_dns_alerts__alert_id__get(
-  value: unknown,
-): boolean;
-export function response_dns_alert_detail_api_v1_dns_alerts__alert_id__get(
-  value: unknown,
-): boolean;
 export function request_update_dns_sensor_api_v1_dns_sensors__sensor_id__patch(
   value: unknown,
 ): boolean;

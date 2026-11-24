@@ -431,6 +431,38 @@ export function IncidentRecord({
                     </p>
                     <SensorEpisodeFacts episode={item.episode} />
                   </>
+                ) : item.kind === "signal" ? (
+                  <>
+                    <p>
+                      Deterministic source-event grouping of {item.family}{" "}
+                      signals for one subject. Human notes and status do not
+                      rewrite the original event window.
+                    </p>
+                    <Facts
+                      values={[
+                        [
+                          "Subject",
+                          item.device_id ? (
+                            <Reference key="device" value={item.device_id} />
+                          ) : (
+                            "Segment address " + (item.subject_ip ?? "unknown")
+                          ),
+                        ],
+                        [
+                          "Source window anchor",
+                          <Time key="bucket" value={item.bucket_at} />,
+                        ],
+                        [
+                          "First source event",
+                          <Time key="first" value={item.first_seen_at} />,
+                        ],
+                        [
+                          "Last source event",
+                          <Time key="last" value={item.last_seen_at} />,
+                        ],
+                      ]}
+                    />
+                  </>
                 ) : (
                   <>
                     <p>

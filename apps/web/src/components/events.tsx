@@ -5,7 +5,6 @@ import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
 import { SavedFilters } from "./saved-filters";
 import { CsvSelection } from "./csv-selection";
-import { DnsAlertsPanel } from "./dns-panel";
 import { ErrorPanel, Loading, PageHeading, Time, useResource } from "./ui";
 import {
   BackButton,
@@ -652,7 +651,6 @@ function AuthorizedEvents({ initialEvent, initialFilters }: EventsProps) {
           </>
         )}
       </section>
-      <DnsAlertsPanel />
     </>
   );
 }

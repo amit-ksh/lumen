@@ -214,6 +214,81 @@ function VolumeFacts({
     </div>
   );
 }
+type DnsEntry = Extract<Evidence, { kind: "dns_observation" }>;
+/** Observed names are untrusted text: rendered as React text inside bdi, never as markup. */
+function DnsObservationFacts({ entry }: { entry: DnsEntry }) {
+  return (
+    <>
+      <h3>Query name outside the approved domain snapshot</h3>
+      {entry.names_withheld ? (
+        <p className="small">
+          Observed names are withheld for your role. Counts, times and
+          classification remain visible.
+        </p>
+      ) : (
+        <p>
+          Observed query name: <bdi className="mono">{entry.query}</bdi>
+        </p>
+      )}
+      <Facts
+        values={[
+          [
+            "Source observed time",
+            <Time key="observed" value={entry.observed_at} />,
+          ],
+          [
+            "Server receive time",
+            <Time key="received" value={entry.received_at} />,
+          ],
+          ["Time quality", entry.time_quality],
+          [
+            "Query type and response code",
+            entry.qtype + " · " + (entry.rcode ?? "none recorded"),
+          ],
+          [
+            "Resolver endpoint",
+            endpoint(entry.responder_ip, entry.responder_port) +
+              " · " +
+              entry.transport,
+          ],
+          ["Origin address", entry.origin_ip],
+          [
+            "Identity",
+            entry.identity_method +
+              " · confidence " +
+              entry.identity_confidence,
+          ],
+          ["Device reference", <Reference key="d" value={entry.device_id} />],
+          [
+            "Baseline revision",
+            "version " +
+              entry.baseline_version +
+              " · " +
+              entry.baseline_state +
+              (entry.baseline_erased ? " · content erased" : ""),
+          ],
+          [
+            "Approved domain snapshot",
+            entry.approved_domains === null ? (
+              "Withheld"
+            ) : (
+              <span key="domains">
+                {entry.approved_domains.map((suffix) => (
+                  <bdi key={suffix} className="mono">
+                    {suffix}{" "}
+                  </bdi>
+                ))}
+              </span>
+            ),
+          ],
+        ]}
+      />
+      <p className="small">
+        Observation reference: <Reference value={entry.observation_id} />
+      </p>
+    </>
+  );
+}
 function EvidencePanel({
   target,
   openEvent,
@@ -260,10 +335,14 @@ function EvidencePanel({
                 key={
                   entry.kind === "network"
                     ? entry.evaluation_id
-                    : entry.episode.id
+                    : entry.kind === "dns_observation"
+                      ? entry.observation_id
+                      : entry.episode.id
                 }
               >
-                {entry.kind === "sensor" ? (
+                {entry.kind === "dns_observation" ? (
+                  <DnsObservationFacts entry={entry} />
+                ) : entry.kind === "sensor" ? (
                   <>
                     <h3>Server-derived sensor gap</h3>
                     <SensorEpisodeFacts episode={entry.episode} />
@@ -469,6 +548,33 @@ export function AlertRecord({
                 />
                 {item.kind === "sensor" ? (
                   <SensorEpisodeFacts episode={item.episode} />
+                ) : item.kind === "signal" ? (
+                  <Facts
+                    values={[
+                      ["Signal family", item.family],
+                      [
+                        "Subject",
+                        item.device_id ? (
+                          <Reference key="device" value={item.device_id} />
+                        ) : (
+                          "Segment address " + (item.subject_ip ?? "unknown")
+                        ),
+                      ],
+                      [
+                        "Source grouping window",
+                        <Time key="anchor" value={item.bucket_at} />,
+                      ],
+                      [
+                        "First source event",
+                        <Time key="first" value={item.first_seen_at} />,
+                      ],
+                      [
+                        "Last source event",
+                        <Time key="last" value={item.last_seen_at} />,
+                      ],
+                      ["Recorded matched observations", item.match_count],
+                    ]}
+                  />
                 ) : (
                   <Facts
                     values={[

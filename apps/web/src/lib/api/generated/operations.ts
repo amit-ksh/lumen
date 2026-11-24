@@ -225,20 +225,6 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
-  dns_alerts_api_v1_dns_alerts_get: {
-    path: "/api/v1/dns/alerts",
-    method: "GET",
-    csrf: false,
-    session: "none",
-    status: 200,
-  },
-  dns_alert_detail_api_v1_dns_alerts__alert_id__get: {
-    path: "/api/v1/dns/alerts/{alert_id}",
-    method: "GET",
-    csrf: false,
-    session: "none",
-    status: 200,
-  },
   update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: {
     path: "/api/v1/dns/sensors/{sensor_id}",
     method: "PATCH",
@@ -1008,16 +994,6 @@ export interface Inputs {
       operations["observed_peers_api_v1_devices__device_id__peers_get"]["parameters"]["query"]
     >;
   };
-  dns_alerts_api_v1_dns_alerts_get: {
-    query?: NonNullable<
-      operations["dns_alerts_api_v1_dns_alerts_get"]["parameters"]["query"]
-    >;
-  };
-  dns_alert_detail_api_v1_dns_alerts__alert_id__get: {
-    path: NonNullable<
-      operations["dns_alert_detail_api_v1_dns_alerts__alert_id__get"]["parameters"]["path"]
-    >;
-  };
   update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: {
     path: NonNullable<
       operations["update_dns_sensor_api_v1_dns_sensors__sensor_id__patch"]["parameters"]["path"]
@@ -1547,8 +1523,6 @@ export interface Outputs {
   history_api_v1_devices__device_id__baseline_revisions_get: operations["history_api_v1_devices__device_id__baseline_revisions_get"]["responses"][200]["content"]["application/json"];
   publish_api_v1_devices__device_id__baseline_revisions_post: operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["responses"][201]["content"]["application/json"];
   observed_peers_api_v1_devices__device_id__peers_get: operations["observed_peers_api_v1_devices__device_id__peers_get"]["responses"][200]["content"]["application/json"];
-  dns_alerts_api_v1_dns_alerts_get: operations["dns_alerts_api_v1_dns_alerts_get"]["responses"][200]["content"]["application/json"];
-  dns_alert_detail_api_v1_dns_alerts__alert_id__get: operations["dns_alert_detail_api_v1_dns_alerts__alert_id__get"]["responses"][200]["content"]["application/json"];
   update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: operations["update_dns_sensor_api_v1_dns_sensors__sensor_id__patch"]["responses"][200]["content"]["application/json"];
   dns_settings_api_v1_dns_settings_get: operations["dns_settings_api_v1_dns_settings_get"]["responses"][200]["content"]["application/json"];
   update_dns_settings_api_v1_dns_settings_patch: operations["update_dns_settings_api_v1_dns_settings_patch"]["responses"][200]["content"]["application/json"];

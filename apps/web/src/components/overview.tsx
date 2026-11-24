@@ -675,6 +675,7 @@ export function Overview({
                       <p>
                         <Count value={value.alerts.network} /> network ·{" "}
                         <Count value={value.alerts.sensor} /> sensor visibility
+                        · <Count value={value.alerts.signal} /> signal
                       </p>
                       <span className="chip-on-dark">
                         <Count value={value.alerts.medium} /> medium ·{" "}

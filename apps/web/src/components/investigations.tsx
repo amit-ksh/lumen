@@ -237,6 +237,7 @@ function InvestigationList({
                 <option value="">All types</option>
                 <option value="network">Network</option>
                 <option value="sensor">Sensor visibility</option>
+                <option value="signal">Signal (DNS)</option>
                 {mode === "incidents" && <option value="manual">Manual</option>}
               </select>
             </label>
@@ -244,13 +245,18 @@ function InvestigationList({
               Rule
               <select name="rule_id" defaultValue={filters.rule_id ?? ""}>
                 <option value="">All rules</option>
-                {["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001"].map(
-                  (rule) => (
-                    <option key={rule} value={rule}>
-                      {rule}
-                    </option>
-                  ),
-                )}
+                {[
+                  "NET-001",
+                  "NET-002",
+                  "NET-003",
+                  "NET-004",
+                  "SYS-001",
+                  "DNS-001",
+                ].map((rule) => (
+                  <option key={rule} value={rule}>
+                    {rule}
+                  </option>
+                ))}
               </select>
             </label>
             <label>

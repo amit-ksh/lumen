@@ -41,15 +41,11 @@ test("viewers cannot reach DNS names, settings or the DNS panels", async ({
   await expect(
     page.getByRole("button", { name: "Settings", exact: true }),
   ).toHaveCount(0);
-  for (const path of [
-    "/api/v1/dns/settings",
-    "/api/v1/dns/alerts",
-    "/api/v1/events/dns",
-  ])
+  for (const path of ["/api/v1/dns/settings", "/api/v1/events/dns"])
     expect((await page.request.get(path)).status()).toBe(403);
 });
 
-test("DNS enrichment is off by default; an administrator enables it and alert facts render literally", async ({
+test("DNS enrichment is off by default; an administrator enables it and alert evidence renders literally", async ({
   page,
   authority,
 }) => {
@@ -171,17 +167,29 @@ test("DNS enrichment is off by default; an administrator enables it and alert fa
     const replay = await (await ingest(batch)).json();
     expect(replay.duplicate_count).toBe(names.length);
 
+    // DNS-001 now arrives in the unified alert list as a signal; names render as literal text.
     await page
       .getByRole("navigation", { name: "Main navigation" })
-      .getByRole("button", { name: "Network events", exact: true })
+      .getByRole("button", { name: "Alerts", exact: true })
       .click();
-    const alerts = page.getByRole("region", {
-      name: "DNS-001 observations (synthetic)",
+    await page
+      .getByRole("combobox", { name: "Rule", exact: true })
+      .selectOption("DNS-001");
+    await page
+      .getByRole("button", { name: "Apply alerts filters", exact: true })
+      .click();
+    const table = page.getByRole("region", {
+      name: "Alert records",
+      exact: true,
     });
-    await expect(alerts).toBeVisible();
-    await alerts.getByRole("button", { name: "Show facts" }).first().click();
-    const facts = alerts.locator(".dns-facts");
-    await expect(facts).toContainText("DNS-001 version 1");
+    await table
+      .getByRole("button", { name: /Review alert/ })
+      .first()
+      .click();
+    const facts = page.getByRole("region", {
+      name: "Original investigative evidence",
+    });
+    await expect(facts).toBeVisible();
     await expect(facts).toContainText("corp.example.test");
     await expect(facts).toContainText("updates.vendor-lab.test");
     await expect(facts).toContainText("evilcorp.example.test");
@@ -189,7 +197,9 @@ test("DNS enrichment is off by default; an administrator enables it and alert fa
     // Punycode stays literal; it is never decoded or interpreted.
     await expect(facts).toContainText("xn--e1afmkfd.test");
     await expect(facts).not.toContainText("api.corp.example.test");
-    await expect(facts).toContainText("not confirmed compromise");
+    await expect(
+      page.getByText("Investigative signals · Synthetic lab"),
+    ).toBeVisible();
     expect(await facts.locator("img, script, a, iframe").count()).toBe(0);
     await accessible(page);
 

@@ -89,7 +89,8 @@
               {
                 "enum": [
                   "network",
-                  "sensor"
+                  "sensor",
+                  "signal"
                 ],
                 "type": "string"
               },
@@ -107,7 +108,8 @@
                   "NET-002",
                   "NET-003",
                   "NET-004",
-                  "SYS-001"
+                  "SYS-001",
+                  "DNS-001"
                 ],
                 "type": "string"
               },
@@ -156,7 +158,8 @@
               "discriminator": {
                 "mapping": {
                   "network": "#/components/schemas/NetworkAlertView",
-                  "sensor": "#/components/schemas/SensorAlertView"
+                  "sensor": "#/components/schemas/SensorAlertView",
+                  "signal": "#/components/schemas/SignalAlertView"
                 },
                 "propertyName": "kind"
               },
@@ -166,6 +169,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/SensorAlertView"
+                },
+                {
+                  "$ref": "#/components/schemas/SignalAlertView"
                 }
               ]
             },
@@ -206,7 +212,8 @@
           "kind": {
             "enum": [
               "network",
-              "sensor"
+              "sensor",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -277,6 +284,12 @@
             "title": "Sensor",
             "type": "string"
           },
+          "signal": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Signal",
+            "type": "string"
+          },
           "total": {
             "maxLength": 19,
             "pattern": "^(?:0|[1-9][0-9]{0,18})$",
@@ -288,6 +301,7 @@
           "total",
           "network",
           "sensor",
+          "signal",
           "low",
           "medium",
           "latest_created_at"
@@ -552,49 +566,6 @@
         "title": "ApprovedPcap",
         "type": "object"
       },
-      "ApprovedSnapshot": {
-        "additionalProperties": false,
-        "properties": {
-          "approved_domains": {
-            "items": {
-              "type": "string"
-            },
-            "maxItems": 100,
-            "title": "Approved Domains",
-            "type": "array"
-          },
-          "baseline_revision_id": {
-            "format": "uuid",
-            "title": "Baseline Revision Id",
-            "type": "string"
-          },
-          "baseline_version": {
-            "title": "Baseline Version",
-            "type": "integer"
-          },
-          "erased": {
-            "title": "Erased",
-            "type": "boolean"
-          },
-          "state": {
-            "enum": [
-              "active",
-              "retired"
-            ],
-            "title": "State",
-            "type": "string"
-          }
-        },
-        "required": [
-          "baseline_revision_id",
-          "baseline_version",
-          "state",
-          "erased",
-          "approved_domains"
-        ],
-        "title": "ApprovedSnapshot",
-        "type": "object"
-      },
       "Assign": {
         "additionalProperties": false,
         "properties": {
@@ -792,7 +763,8 @@
           "alert_kind": {
             "enum": [
               "network",
-              "sensor"
+              "sensor",
+              "signal"
             ],
             "title": "Alert Kind",
             "type": "string"
@@ -1001,6 +973,8 @@
               "network_incident",
               "sensor_incident",
               "manual_incident",
+              "signal_incident",
+              "signal_alert",
               "alert",
               "audit",
               "workspace_settings",
@@ -1561,7 +1535,8 @@
               "discriminator": {
                 "mapping": {
                   "network": "#/components/schemas/NetworkAlertFact",
-                  "sensor": "#/components/schemas/SensorAlertFact"
+                  "sensor": "#/components/schemas/SensorAlertFact",
+                  "signal": "#/components/schemas/SignalAlertFact"
                 },
                 "propertyName": "kind"
               },
@@ -1571,6 +1546,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/SensorAlertFact"
+                },
+                {
+                  "$ref": "#/components/schemas/SignalAlertFact"
                 }
               ]
             },
@@ -1700,7 +1678,8 @@
             "enum": [
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -3159,192 +3138,6 @@
         "title": "Disposition",
         "type": "object"
       },
-      "DnsAlertDetail": {
-        "additionalProperties": false,
-        "properties": {
-          "alert": {
-            "$ref": "#/components/schemas/DnsAlertSummary"
-          },
-          "evidence": {
-            "items": {
-              "$ref": "#/components/schemas/DnsEvidence"
-            },
-            "maxItems": 25,
-            "title": "Evidence",
-            "type": "array"
-          },
-          "evidence_total": {
-            "minimum": 0.0,
-            "title": "Evidence Total",
-            "type": "integer"
-          },
-          "note": {
-            "const": "Investigative signal from synthetic metadata only; this is not confirmed compromise.",
-            "default": "Investigative signal from synthetic metadata only; this is not confirmed compromise.",
-            "title": "Note",
-            "type": "string"
-          },
-          "rule": {
-            "$ref": "#/components/schemas/DnsRuleFacts"
-          },
-          "snapshots": {
-            "items": {
-              "$ref": "#/components/schemas/ApprovedSnapshot"
-            },
-            "maxItems": 25,
-            "title": "Snapshots",
-            "type": "array"
-          }
-        },
-        "required": [
-          "alert",
-          "rule",
-          "evidence",
-          "evidence_total",
-          "snapshots",
-          "note"
-        ],
-        "title": "DnsAlertDetail",
-        "type": "object"
-      },
-      "DnsAlertPage": {
-        "additionalProperties": false,
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/DnsAlertSummary"
-            },
-            "maxItems": 100,
-            "title": "Items",
-            "type": "array"
-          },
-          "next_cursor": {
-            "anyOf": [
-              {
-                "maxLength": 2048,
-                "minLength": 1,
-                "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Next Cursor"
-          }
-        },
-        "required": [
-          "items",
-          "next_cursor"
-        ],
-        "title": "DnsAlertPage",
-        "type": "object"
-      },
-      "DnsAlertSummary": {
-        "additionalProperties": false,
-        "properties": {
-          "bucket_at": {
-            "format": "date-time",
-            "title": "Bucket At",
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "description": {
-            "maxLength": 600,
-            "title": "Description",
-            "type": "string"
-          },
-          "device_id": {
-            "format": "uuid",
-            "title": "Device Id",
-            "type": "string"
-          },
-          "evidence_confidence": {
-            "const": "high",
-            "title": "Evidence Confidence",
-            "type": "string"
-          },
-          "first_seen_at": {
-            "format": "date-time",
-            "title": "First Seen At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "identity_confidence": {
-            "const": "high",
-            "title": "Identity Confidence",
-            "type": "string"
-          },
-          "last_seen_at": {
-            "format": "date-time",
-            "title": "Last Seen At",
-            "type": "string"
-          },
-          "match_count": {
-            "minimum": 1.0,
-            "title": "Match Count",
-            "type": "integer"
-          },
-          "rule_id": {
-            "const": "DNS-001",
-            "title": "Rule Id",
-            "type": "string"
-          },
-          "rule_version": {
-            "const": 1,
-            "title": "Rule Version",
-            "type": "integer"
-          },
-          "severity": {
-            "const": "low",
-            "title": "Severity",
-            "type": "string"
-          },
-          "spec_sha256": {
-            "pattern": "^[a-f0-9]{64}$",
-            "title": "Spec Sha256",
-            "type": "string"
-          },
-          "title": {
-            "maxLength": 120,
-            "title": "Title",
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "title": "Updated At",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "device_id",
-          "rule_id",
-          "rule_version",
-          "spec_sha256",
-          "bucket_at",
-          "severity",
-          "evidence_confidence",
-          "identity_confidence",
-          "title",
-          "description",
-          "match_count",
-          "first_seen_at",
-          "last_seen_at",
-          "created_at",
-          "updated_at"
-        ],
-        "title": "DnsAlertSummary",
-        "type": "object"
-      },
       "DnsBatchReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -3412,25 +3205,230 @@
       },
       "DnsEvidence": {
         "additionalProperties": false,
+        "description": "One matched synthetic DNS observation. Names are withheld from viewers (ADR-0060).",
         "properties": {
+          "answers": {
+            "anyOf": [
+              {
+                "items": {
+                  "format": "ipvanyaddress",
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answers"
+          },
+          "approved_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Domains"
+          },
+          "baseline_erased": {
+            "title": "Baseline Erased",
+            "type": "boolean"
+          },
           "baseline_revision_id": {
             "format": "uuid",
             "title": "Baseline Revision Id",
             "type": "string"
           },
-          "observation": {
-            "$ref": "#/components/schemas/DnsObservationSummary"
+          "baseline_state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "Baseline State",
+            "type": "string"
+          },
+          "baseline_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Baseline Version",
+            "type": "integer"
+          },
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "const": "high",
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "const": "static_ip",
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "kind": {
+            "const": "dns_observation",
+            "default": "dns_observation",
+            "title": "Kind",
+            "type": "string"
+          },
+          "mapping_id": {
+            "format": "uuid",
+            "title": "Mapping Id",
+            "type": "string"
+          },
+          "mapping_revision_id": {
+            "format": "uuid",
+            "title": "Mapping Revision Id",
+            "type": "string"
+          },
+          "names_withheld": {
+            "title": "Names Withheld",
+            "type": "boolean"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "origin_ip": {
+            "format": "ipvanyaddress",
+            "title": "Origin Ip",
+            "type": "string"
+          },
+          "qtype": {
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "PTR",
+              "SRV"
+            ],
+            "title": "Qtype",
+            "type": "string"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "maxLength": 253,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "rcode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NOERROR",
+                  "FORMERR",
+                  "SERVFAIL",
+                  "NXDOMAIN",
+                  "NOTIMP",
+                  "REFUSED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rcode"
           },
           "reason": {
             "const": "domain_not_approved",
             "title": "Reason",
             "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "responder_ip": {
+            "format": "ipvanyaddress",
+            "title": "Responder Ip",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp"
+            ],
+            "title": "Transport",
+            "type": "string"
           }
         },
         "required": [
-          "observation",
+          "kind",
+          "observation_id",
+          "reason",
+          "names_withheld",
+          "observed_at",
+          "received_at",
+          "time_quality",
+          "sensor_id",
+          "capture_segment_id",
+          "origin_ip",
+          "responder_ip",
+          "responder_port",
+          "transport",
+          "qtype",
+          "rcode",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "mapping_id",
+          "mapping_revision_id",
           "baseline_revision_id",
-          "reason"
+          "baseline_version",
+          "baseline_state",
+          "baseline_erased",
+          "query",
+          "answers",
+          "approved_domains"
         ],
         "title": "DnsEvidence",
         "type": "object"
@@ -4032,53 +4030,6 @@
           "observation_id"
         ],
         "title": "DnsRowOutcome",
-        "type": "object"
-      },
-      "DnsRuleFacts": {
-        "additionalProperties": false,
-        "properties": {
-          "identity_requirement": {
-            "title": "Identity Requirement",
-            "type": "string"
-          },
-          "match": {
-            "title": "Match",
-            "type": "string"
-          },
-          "normalization": {
-            "title": "Normalization",
-            "type": "string"
-          },
-          "predicate": {
-            "title": "Predicate",
-            "type": "string"
-          },
-          "rule_id": {
-            "const": "DNS-001",
-            "title": "Rule Id",
-            "type": "string"
-          },
-          "spec_sha256": {
-            "pattern": "^[a-f0-9]{64}$",
-            "title": "Spec Sha256",
-            "type": "string"
-          },
-          "version": {
-            "const": 1,
-            "title": "Version",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "rule_id",
-          "version",
-          "spec_sha256",
-          "predicate",
-          "match",
-          "normalization",
-          "identity_requirement"
-        ],
-        "title": "DnsRuleFacts",
         "type": "object"
       },
       "DnsSensorPatch": {
@@ -6102,6 +6053,7 @@
             "items": {
               "discriminator": {
                 "mapping": {
+                  "dns_observation": "#/components/schemas/DnsEvidence",
                   "network": "#/components/schemas/NetworkEvidence",
                   "sensor": "#/components/schemas/SensorEvidence"
                 },
@@ -6113,6 +6065,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/SensorEvidence"
+                },
+                {
+                  "$ref": "#/components/schemas/DnsEvidence"
                 }
               ]
             },
@@ -6363,7 +6318,8 @@
               "event",
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -7143,7 +7099,8 @@
                 "enum": [
                   "network",
                   "sensor",
-                  "manual"
+                  "manual",
+                  "signal"
                 ],
                 "type": "string"
               },
@@ -7161,7 +7118,8 @@
                   "NET-002",
                   "NET-003",
                   "NET-004",
-                  "SYS-001"
+                  "SYS-001",
+                  "DNS-001"
                 ],
                 "type": "string"
               },
@@ -7227,7 +7185,8 @@
                 "mapping": {
                   "manual": "#/components/schemas/ManualIncidentView",
                   "network": "#/components/schemas/NetworkIncidentView",
-                  "sensor": "#/components/schemas/SensorIncidentView"
+                  "sensor": "#/components/schemas/SensorIncidentView",
+                  "signal": "#/components/schemas/SignalIncidentView"
                 },
                 "propertyName": "kind"
               },
@@ -7240,6 +7199,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/ManualIncidentView"
+                },
+                {
+                  "$ref": "#/components/schemas/SignalIncidentView"
                 }
               ]
             },
@@ -7333,6 +7295,12 @@
             "title": "Sensor",
             "type": "string"
           },
+          "signal": {
+            "maxLength": 19,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Signal",
+            "type": "string"
+          },
           "total": {
             "maxLength": 19,
             "pattern": "^(?:0|[1-9][0-9]{0,18})$",
@@ -7357,6 +7325,7 @@
           "network",
           "sensor",
           "manual",
+          "signal",
           "open",
           "under_review",
           "resolved",
@@ -7758,7 +7727,8 @@
             "enum": [
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -7860,7 +7830,8 @@
             "enum": [
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -7970,7 +7941,8 @@
             "enum": [
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -8053,7 +8025,8 @@
             "enum": [
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -9931,7 +9904,8 @@
             "enum": [
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -10850,7 +10824,8 @@
             "enum": [
               "network",
               "sensor",
-              "manual"
+              "manual",
+              "signal"
             ],
             "title": "Kind",
             "type": "string"
@@ -12813,6 +12788,535 @@
         "title": "SetStatus",
         "type": "object"
       },
+      "SignalAlertFact": {
+        "additionalProperties": false,
+        "description": "Signal alert facts without any observed name, address or evidence row (ADR-0060).",
+        "properties": {
+          "bucket_at": {
+            "format": "date-time",
+            "title": "Bucket At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "device_ref": {
+            "anyOf": [
+              {
+                "pattern": "^device:[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Ref"
+          },
+          "evidence_confidence": {
+            "enum": [
+              "high",
+              "medium"
+            ],
+            "title": "Evidence Confidence",
+            "type": "string"
+          },
+          "evidence_names_excluded": {
+            "const": true,
+            "title": "Evidence Names Excluded",
+            "type": "boolean"
+          },
+          "family": {
+            "const": "dns",
+            "title": "Family",
+            "type": "string"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "kind": {
+            "const": "signal",
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "ref": {
+            "pattern": "^alert:[a-f0-9]{64}$",
+            "title": "Ref",
+            "type": "string"
+          },
+          "rule_id": {
+            "const": "DNS-001",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_version": {
+            "maximum": 1.0,
+            "minimum": 1.0,
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Spec Sha256",
+            "type": "string"
+          },
+          "subject_kind": {
+            "enum": [
+              "device",
+              "segment_address"
+            ],
+            "title": "Subject Kind",
+            "type": "string"
+          },
+          "time_basis": {
+            "const": "source_event_time",
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "total_matches": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Total Matches",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ref",
+          "kind",
+          "family",
+          "rule_id",
+          "rule_version",
+          "spec_sha256",
+          "severity",
+          "evidence_confidence",
+          "identity_confidence",
+          "time_basis",
+          "subject_kind",
+          "device_ref",
+          "bucket_at",
+          "first_seen_at",
+          "last_seen_at",
+          "total_matches",
+          "evidence_names_excluded",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SignalAlertFact",
+        "type": "object"
+      },
+      "SignalAlertView": {
+        "additionalProperties": false,
+        "description": "Generic signal alert (ADR-0060). Severity and both confidences are separate fields.",
+        "properties": {
+          "bucket_at": {
+            "format": "date-time",
+            "title": "Bucket At",
+            "type": "string"
+          },
+          "capture_segment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capture Segment Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "evidence_confidence": {
+            "enum": [
+              "high",
+              "medium"
+            ],
+            "title": "Evidence Confidence",
+            "type": "string"
+          },
+          "family": {
+            "const": "dns",
+            "title": "Family",
+            "type": "string"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "kind": {
+            "const": "signal",
+            "default": "signal",
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "match_count": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Match Count",
+            "type": "integer"
+          },
+          "rule_id": {
+            "const": "DNS-001",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_version": {
+            "const": 1,
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "severity": {
+            "enum": [
+              "low",
+              "medium"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Spec Sha256",
+            "type": "string"
+          },
+          "subject_ip": {
+            "anyOf": [
+              {
+                "format": "ipvanyaddress",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Ip"
+          },
+          "subject_kind": {
+            "enum": [
+              "device",
+              "segment_address"
+            ],
+            "title": "Subject Kind",
+            "type": "string"
+          },
+          "time_basis": {
+            "const": "source_event_time",
+            "default": "source_event_time",
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "family",
+          "title",
+          "description",
+          "rule_id",
+          "rule_version",
+          "spec_sha256",
+          "severity",
+          "evidence_confidence",
+          "identity_confidence",
+          "time_basis",
+          "subject_kind",
+          "device_id",
+          "capture_segment_id",
+          "subject_ip",
+          "bucket_at",
+          "match_count",
+          "first_seen_at",
+          "last_seen_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SignalAlertView",
+        "type": "object"
+      },
+      "SignalIncidentView": {
+        "additionalProperties": false,
+        "properties": {
+          "alert_count": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Alert Count",
+            "type": "integer"
+          },
+          "assigned_user_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned User Id"
+          },
+          "bucket_at": {
+            "format": "date-time",
+            "title": "Bucket At",
+            "type": "string"
+          },
+          "capture_segment_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capture Segment Id"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "family": {
+            "const": "dns",
+            "title": "Family",
+            "type": "string"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "const": "signal",
+            "default": "signal",
+            "title": "Kind",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "resolution_reason": {
+            "anyOf": [
+              {
+                "maxLength": 500,
+                "minLength": 10,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Reason"
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolved At"
+          },
+          "severity_max": {
+            "enum": [
+              "low",
+              "medium"
+            ],
+            "title": "Severity Max",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "under_review",
+              "resolved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "subject_ip": {
+            "anyOf": [
+              {
+                "format": "ipvanyaddress",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject Ip"
+          },
+          "subject_kind": {
+            "enum": [
+              "device",
+              "segment_address"
+            ],
+            "title": "Subject Kind",
+            "type": "string"
+          },
+          "summary": {
+            "maxLength": 600,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          },
+          "time_basis": {
+            "const": "source_event_time",
+            "default": "source_event_time",
+            "title": "Time Basis",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "title",
+          "summary",
+          "status",
+          "version",
+          "assigned_user_id",
+          "resolved_at",
+          "resolution_reason",
+          "first_seen_at",
+          "last_seen_at",
+          "created_at",
+          "updated_at",
+          "family",
+          "time_basis",
+          "severity_max",
+          "subject_kind",
+          "device_id",
+          "capture_segment_id",
+          "subject_ip",
+          "bucket_at",
+          "alert_count"
+        ],
+        "title": "SignalIncidentView",
+        "type": "object"
+      },
       "SourceCatalog": {
         "properties": {
           "inputs": {
@@ -13793,7 +14297,8 @@
                 {
                   "enum": [
                     "network",
-                    "sensor"
+                    "sensor",
+                    "signal"
                   ],
                   "type": "string"
                 },
@@ -13816,7 +14321,8 @@
                     "NET-002",
                     "NET-003",
                     "NET-004",
-                    "SYS-001"
+                    "SYS-001",
+                    "DNS-001"
                   ],
                   "type": "string"
                 },
@@ -14066,7 +14572,8 @@
             "schema": {
               "enum": [
                 "network",
-                "sensor"
+                "sensor",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -14081,7 +14588,8 @@
                   "discriminator": {
                     "mapping": {
                       "network": "#/components/schemas/NetworkAlertView",
-                      "sensor": "#/components/schemas/SensorAlertView"
+                      "sensor": "#/components/schemas/SensorAlertView",
+                      "signal": "#/components/schemas/SignalAlertView"
                     },
                     "propertyName": "kind"
                   },
@@ -14091,6 +14599,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/SensorAlertView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SignalAlertView"
                     }
                   ],
                   "title": "Response Alert Detail Api V1 Alerts  Alert Id  Get"
@@ -14263,7 +14774,8 @@
             "schema": {
               "enum": [
                 "network",
-                "sensor"
+                "sensor",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -14445,7 +14957,8 @@
             "schema": {
               "enum": [
                 "network",
-                "sensor"
+                "sensor",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -14627,7 +15140,8 @@
             "schema": {
               "enum": [
                 "network",
-                "sensor"
+                "sensor",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -14898,6 +15412,8 @@
                     "network_incident",
                     "sensor_incident",
                     "manual_incident",
+                    "signal_incident",
+                    "signal_alert",
                     "alert",
                     "audit",
                     "workspace_settings",
@@ -19016,303 +19532,6 @@
         }
       }
     },
-    "/api/v1/dns/alerts": {
-      "get": {
-        "operationId": "dns_alerts_api_v1_dns_alerts_get",
-        "parameters": [
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 50,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "after",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 2048,
-                  "minLength": 1,
-                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "After"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DnsAlertPage"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Content Too Large"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Service Unavailable"
-          }
-        },
-        "summary": "Dns Alerts",
-        "tags": [
-          "dns enrichment"
-        ],
-        "x-mediguard-client": {
-          "browser": true,
-          "csrf": false,
-          "session": "none"
-        }
-      }
-    },
-    "/api/v1/dns/alerts/{alert_id}": {
-      "get": {
-        "operationId": "dns_alert_detail_api_v1_dns_alerts__alert_id__get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "alert_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Alert Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DnsAlertDetail"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Bad Request"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Unauthorized"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Forbidden"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Not Found"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Conflict"
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Content Too Large"
-          },
-          "415": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Unsupported Media Type"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Unprocessable Content"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Too Many Requests"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ErrorEnvelope"
-                }
-              }
-            },
-            "description": "Service Unavailable"
-          }
-        },
-        "summary": "Dns Alert Detail",
-        "tags": [
-          "dns enrichment"
-        ],
-        "x-mediguard-client": {
-          "browser": true,
-          "csrf": false,
-          "session": "none"
-        }
-      }
-    },
     "/api/v1/dns/sensors/{sensor_id}": {
       "patch": {
         "operationId": "update_dns_sensor_api_v1_dns_sensors__sensor_id__patch",
@@ -20872,7 +21091,8 @@
                   "enum": [
                     "network",
                     "sensor",
-                    "manual"
+                    "manual",
+                    "signal"
                   ],
                   "type": "string"
                 },
@@ -20895,7 +21115,8 @@
                     "NET-002",
                     "NET-003",
                     "NET-004",
-                    "SYS-001"
+                    "SYS-001",
+                    "DNS-001"
                   ],
                   "type": "string"
                 },
@@ -21301,7 +21522,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -21317,7 +21539,8 @@
                     "mapping": {
                       "manual": "#/components/schemas/ManualIncidentView",
                       "network": "#/components/schemas/NetworkIncidentView",
-                      "sensor": "#/components/schemas/SensorIncidentView"
+                      "sensor": "#/components/schemas/SensorIncidentView",
+                      "signal": "#/components/schemas/SignalIncidentView"
                     },
                     "propertyName": "kind"
                   },
@@ -21330,6 +21553,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/ManualIncidentView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SignalIncidentView"
                     }
                   ],
                   "title": "Response Incident Detail Api V1 Incidents  Incident Id  Get"
@@ -21503,7 +21729,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -21653,7 +21880,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -21815,7 +22043,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -21965,7 +22194,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -22127,7 +22357,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -22279,7 +22510,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -22462,7 +22694,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -22645,7 +22878,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -22795,7 +23029,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -22957,7 +23192,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -23119,7 +23355,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -23269,7 +23506,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -23441,7 +23679,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -23593,7 +23832,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -23743,7 +23983,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -23915,7 +24156,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"
@@ -24067,7 +24309,8 @@
               "enum": [
                 "network",
                 "sensor",
-                "manual"
+                "manual",
+                "signal"
               ],
               "title": "Kind",
               "type": "string"

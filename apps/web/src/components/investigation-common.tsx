@@ -20,6 +20,7 @@ export const kindLabels = {
   network: "Network",
   sensor: "Sensor visibility",
   manual: "Manual",
+  signal: "Signal",
 };
 export const statusLabels = {
   open: "Open",
