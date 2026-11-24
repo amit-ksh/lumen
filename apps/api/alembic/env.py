@@ -3,7 +3,13 @@
 from alembic import context
 from mediguard_api.audit.models import AuditEvent, AuditHead  # noqa: F401
 from mediguard_api.auth.models import User  # noqa: F401
-from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService  # noqa: F401
+from mediguard_api.baselines.models import (  # noqa: F401
+    Baseline,
+    BaselineDomain,
+    BaselinePeer,
+    BaselineRevision,
+    BaselineService,
+)
 from mediguard_api.db import Base, database_engine
 from mediguard_api.demo.models import DemoSeedRun  # noqa: F401
 from mediguard_api.detection.gap_models import (  # noqa: F401
@@ -30,6 +36,7 @@ from mediguard_api.detection.temporal_models import (  # noqa: F401
     SourceWindowClock,
     WindowAdmission,
 )
+from mediguard_api.dns.models import DnsAlert, DnsAlertMatch, DnsObservation  # noqa: F401
 from mediguard_api.ingestion.models import (  # noqa: F401
     EvaluationJob,
     EventIdentityCandidate,

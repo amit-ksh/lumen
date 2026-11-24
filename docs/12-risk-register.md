@@ -523,7 +523,7 @@ Initial qualitative ratings for prototype; review every sprint and whenever data
 |---|---|---|---|---|
 | R-001 | Sensor misses traffic outside capture point | High / High | Document capture scope, replay/live distinction, coverage banner; no completeness claims | P0 / Sensor |
 | R-002 | Static IP mapping wrong after address change | Medium / High | Lab-only mapping, effective dates, unresolved state, confidence display | P0 / Backend |
-| R-003 | Metadata contains personal/health identifiers | Medium / High | Synthetic-only, no payload, DNS disabled, redaction and policy | P0 / Product+Security |
+| R-003 | Metadata contains personal/health identifiers | Medium / High | Synthetic-only, no payload, DNS off by default and limited to reserved-name synthetic fixtures (ADR-0047), redaction and policy | P0 / Product+Security |
 | R-004 | False positive prompts unsafe response | Medium / High | Investigative language, human review, no device removal advice/action | P0 / Product |
 | R-005 | Sensor credential stolen | Medium / High | Hash, rotate/revoke, TLS, least privilege, audit | P0 / Security |
 | R-006 | Cross-tenant exposure | Medium / Critical | tenant_id everywhere, scoped query helpers, adversarial tests | P0 / Backend |

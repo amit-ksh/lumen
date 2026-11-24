@@ -13,7 +13,13 @@ from mediguard_api.audit.service import (
     AuditMetadata,
     hash_entry,
 )
-from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
+from mediguard_api.baselines.models import (
+    Baseline,
+    BaselineDomain,
+    BaselinePeer,
+    BaselineRevision,
+    BaselineService,
+)
 from mediguard_api.baselines.schemas import RevisionView as BaselineRevisionView
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import DeviceMapping, MappingRevision
@@ -139,12 +145,18 @@ def _retained_header(
                 BaselineRevision.connection_byte_limit.is_(None),
                 BaselineRevision.peer_count == 0,
                 BaselineRevision.service_count == 0,
+                BaselineRevision.domain_count == 0,
                 ~select(BaselinePeer.id)
                 .where(BaselinePeer.tenant_id == tenant, BaselinePeer.revision_id == revision_id)
                 .exists(),
                 ~select(BaselineService.id)
                 .where(
                     BaselineService.tenant_id == tenant, BaselineService.revision_id == revision_id
+                )
+                .exists(),
+                ~select(BaselineDomain.id)
+                .where(
+                    BaselineDomain.tenant_id == tenant, BaselineDomain.revision_id == revision_id
                 )
                 .exists(),
             )

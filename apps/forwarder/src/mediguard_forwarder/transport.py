@@ -11,6 +11,8 @@ import httpx
 from mediguard_contracts.machine import (
     BatchReceipt,
     CompletionView,
+    DnsBatchReceipt,
+    DnsIngestRequest,
     HeartbeatAck,
     HeartbeatRequest,
     IngestRequest,
@@ -57,7 +59,14 @@ class Transport:
     def close(self) -> None:
         self._client.close()
 
-    def request(self, path: str, payload: BaseModel | None, model: type[T]) -> T:
+    def request(
+        self,
+        path: str,
+        payload: BaseModel | None,
+        model: type[T],
+        *,
+        conflict: str | None = None,
+    ) -> T:
         raw_body = payload.model_dump_json().encode() if payload is not None else None
         deadline = time.monotonic() + 30
         try:
@@ -80,6 +89,8 @@ class Transport:
                     raise SplitBatch("body_too_large")
                 if response.status_code == 404:
                     raise ForwarderError("not_found")
+                if response.status_code == 409 and conflict is not None:
+                    raise ForwarderError(conflict)
                 if response.status_code == 429:
                     wait = response.headers.get("retry-after", "")
                     try:
@@ -157,6 +168,27 @@ class Transport:
             )
             or any(
                 (row.code == "ok") != (row.outcome in {"accepted", "duplicate"})
+                for row in receipt.results
+            )
+            or receipt.accepted_count != sum(row.outcome == "accepted" for row in receipt.results)
+            or receipt.duplicate_count != sum(row.outcome == "duplicate" for row in receipt.results)
+            or receipt.rejected_count != sum(row.outcome == "rejected" for row in receipt.results)
+        ):
+            raise ForwarderError("invalid_receipt")
+        return receipt
+
+    def ingest_dns(self, payload: DnsIngestRequest) -> DnsBatchReceipt:
+        # 409 means the server refuses DNS enrichment (disabled workspace or sensor not opted in).
+        receipt = self.request(
+            "/api/v1/ingest/zeek/dns", payload, DnsBatchReceipt, conflict="dns_enrichment_refused"
+        )
+        if (
+            receipt.batch_id != payload.batch_id
+            or receipt.input_count != len(payload.records)
+            or len(receipt.results) != len(payload.records)
+            or tuple(row.index for row in receipt.results) != tuple(range(len(payload.records)))
+            or any(
+                (row.observation_id is not None) != (row.outcome in {"accepted", "duplicate"})
                 for row in receipt.results
             )
             or receipt.accepted_count != sum(row.outcome == "accepted" for row in receipt.results)

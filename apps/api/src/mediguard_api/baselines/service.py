@@ -10,6 +10,7 @@ from mediguard_api.auth.models import Role
 from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.baselines.models import (
     Baseline,
+    BaselineDomain,
     BaselinePeer,
     BaselineRevision,
     BaselineService,
@@ -18,6 +19,7 @@ from mediguard_api.baselines.models import (
 from mediguard_api.baselines.schemas import (
     BaselineContext,
     BaselinePublish,
+    DomainView,
     PeerView,
     RevisionHeader,
     RevisionView,
@@ -84,12 +86,32 @@ def snapshot_view(session: Session, scope: TenantScope, revision: BaselineRevisi
             .limit(101)
         )
     )
-    if len(peers) != revision.peer_count or len(services) != revision.service_count:
+    domains = (
+        list(
+            session.scalars(
+                select(BaselineDomain)
+                .where(
+                    BaselineDomain.tenant_id == scope.tenant_id,
+                    BaselineDomain.revision_id == revision.id,
+                )
+                .order_by(BaselineDomain.suffix)
+                .limit(101)
+            )
+        )
+        if revision.domain_count
+        else []
+    )
+    if (
+        len(peers) != revision.peer_count
+        or len(services) != revision.service_count
+        or len(domains) != revision.domain_count
+    ):
         raise ApiError(503, "baseline_snapshot_unavailable", "Baseline snapshot is unavailable")
     return RevisionView(
         **RevisionHeader.model_validate(revision).model_dump(),
         peers=[PeerView.model_validate(row) for row in peers],
         services=[ServiceView.model_validate(row) for row in services],
+        approved_domains=[DomainView.model_validate(row) for row in domains],
     )
 
 
@@ -144,6 +166,7 @@ def publish_baseline(
     connection_limit = (
         None if payload.connection_byte_limit is None else int(payload.connection_byte_limit)
     )
+    domains: list[str] = list(payload.approved_domains or [])
     if parent is not None:
         previous = session.scalar(
             select(BaselineRevision).where(
@@ -161,6 +184,27 @@ def publish_baseline(
             and "connection_byte_limit" not in payload.model_fields_set
         ):
             connection_limit = previous.connection_byte_limit
+        if payload.state is BaselineState.ACTIVE and payload.approved_domains is None:
+            # Immutable history: carry the prior snapshot's domains into the new revision.
+            domains = (
+                list(
+                    session.scalars(
+                        select(BaselineDomain.suffix)
+                        .where(
+                            BaselineDomain.tenant_id == scope.tenant_id,
+                            BaselineDomain.revision_id == previous.id,
+                        )
+                        .order_by(BaselineDomain.suffix)
+                        .limit(101)
+                    )
+                )
+                if previous.domain_count
+                else []
+            )
+            if len(domains) != previous.domain_count:
+                raise ApiError(
+                    503, "baseline_snapshot_unavailable", "Baseline history is unavailable"
+                )
         parent.version += 1
     else:
         parent = Baseline(
@@ -187,6 +231,7 @@ def publish_baseline(
         effective_until=payload.effective_until,
         peer_count=len(payload.peers),
         service_count=len(payload.services),
+        domain_count=len(domains),
         connection_byte_limit=connection_limit,
     )
     session.add(revision)
@@ -201,6 +246,10 @@ def publish_baseline(
             BaselineService(
                 tenant_id=scope.tenant_id, revision_id=revision.id, **policy.model_dump()
             )
+        )
+    for suffix in domains:
+        session.add(
+            BaselineDomain(tenant_id=scope.tenant_id, revision_id=revision.id, suffix=suffix)
         )
     session.flush()
     append_audit(

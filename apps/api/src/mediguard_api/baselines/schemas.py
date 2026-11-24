@@ -2,6 +2,7 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
+from mediguard_contracts.dns import normalize_domain_suffix
 from pydantic import (
     AfterValidator,
     BaseModel,
@@ -22,6 +23,18 @@ from mediguard_api.inventory.schemas import (
     Rationale,
     Timestamp,
 )
+
+
+def approved_suffix(value: str) -> str:
+    try:
+        return normalize_domain_suffix(value)
+    except ValueError:
+        raise ValueError("Approved domain must be a reserved synthetic suffix") from None
+
+
+ApprovedSuffix = Annotated[
+    str, Field(min_length=1, max_length=253), AfterValidator(approved_suffix)
+]
 
 
 def bounded_connection_limit(value: str) -> str:
@@ -67,9 +80,16 @@ class BaselinePublish(RequestContract):
     peers: list[PeerPolicy] = Field(max_length=100)
     services: list[ServicePolicy] = Field(max_length=100)
     connection_byte_limit: ConnectionByteLimit | None = None
+    # Optional so older clients keep working: when omitted, the previous revision's approved
+    # domains carry forward unchanged (ADR-0047). An explicit list replaces them.
+    approved_domains: list[ApprovedSuffix] | None = Field(default=None, max_length=100)
 
     @model_validator(mode="after")
     def snapshot(self) -> "BaselinePublish":
+        if self.approved_domains is not None and len(set(self.approved_domains)) != len(
+            self.approved_domains
+        ):
+            raise ValueError("Duplicate approved domain")
         if (
             self.effective_until is not None
             and self.effective_from is not None
@@ -96,7 +116,10 @@ class BaselinePublish(RequestContract):
         ):
             raise ValueError("Scoped services must reference a peer in this snapshot")
         if self.state is BaselineState.RETIRED and (
-            self.peers or self.services or self.connection_byte_limit is not None
+            self.peers
+            or self.services
+            or self.connection_byte_limit is not None
+            or self.approved_domains
         ):
             raise ValueError("Retired snapshot must be empty")
         return self
@@ -152,9 +175,15 @@ class ServiceView(View):
     service: str | None
 
 
+class DomainView(View):
+    id: UUID
+    suffix: str
+
+
 class RevisionView(RevisionHeader):
     peers: list[PeerView]
     services: list[ServiceView]
+    approved_domains: list[DomainView] = []
 
 
 class BaselinePage(BaseModel):

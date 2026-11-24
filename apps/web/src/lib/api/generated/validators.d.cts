@@ -177,8 +177,50 @@ export function request_observed_peers_api_v1_devices__device_id__peers_get(
 export function response_observed_peers_api_v1_devices__device_id__peers_get(
   value: unknown,
 ): boolean;
+export function request_dns_alerts_api_v1_dns_alerts_get(
+  value: unknown,
+): boolean;
+export function response_dns_alerts_api_v1_dns_alerts_get(
+  value: unknown,
+): boolean;
+export function request_dns_alert_detail_api_v1_dns_alerts__alert_id__get(
+  value: unknown,
+): boolean;
+export function response_dns_alert_detail_api_v1_dns_alerts__alert_id__get(
+  value: unknown,
+): boolean;
+export function request_update_dns_sensor_api_v1_dns_sensors__sensor_id__patch(
+  value: unknown,
+): boolean;
+export function response_update_dns_sensor_api_v1_dns_sensors__sensor_id__patch(
+  value: unknown,
+): boolean;
+export function request_dns_settings_api_v1_dns_settings_get(
+  value: unknown,
+): boolean;
+export function response_dns_settings_api_v1_dns_settings_get(
+  value: unknown,
+): boolean;
+export function request_update_dns_settings_api_v1_dns_settings_patch(
+  value: unknown,
+): boolean;
+export function response_update_dns_settings_api_v1_dns_settings_patch(
+  value: unknown,
+): boolean;
 export function request_events_api_v1_events_get(value: unknown): boolean;
 export function response_events_api_v1_events_get(value: unknown): boolean;
+export function request_dns_events_api_v1_events_dns_get(
+  value: unknown,
+): boolean;
+export function response_dns_events_api_v1_events_dns_get(
+  value: unknown,
+): boolean;
+export function request_dns_event_detail_api_v1_events_dns__observation_id__get(
+  value: unknown,
+): boolean;
+export function response_dns_event_detail_api_v1_events_dns__observation_id__get(
+  value: unknown,
+): boolean;
 export function request_event_detail_api_v1_events__event_id__get(
   value: unknown,
 ): boolean;

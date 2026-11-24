@@ -66,6 +66,24 @@ VOLUME_SPEC: dict[str, object] = {
     "grouping_seconds": 300,
 }
 SPECS = (*SPECS, SYS_SPEC, VOLUME_SPEC)
+# DNS-001 is deliberately outside SPECS: SPECS is the frozen rule_definitions catalog backing
+# the connection-rule queue, while DNS evaluation is a separate off-by-default path that stores
+# its own digest on each observation and alert (ADR-0047).
+DNS_SPEC: dict[str, object] = {
+    "rule_id": "DNS-001",
+    "version": 1,
+    "predicate": "query_suffix_not_in_active_approved_domain_snapshot",
+    "identity": "unambiguous_high_static",
+    "active_baseline_required": True,
+    "domain_snapshot_required": True,
+    "normalization": "lowercase_idna_trailing_dot_stripped",
+    "match": "label_boundary_suffix",
+    "severity": "low",
+    "evidence_confidence": "high",
+    "grouping_seconds": 300,
+    "grouping_key": "device_bucket",
+    "input": "synthetic_reserved_names_only",
+}
 BASELINE_RULES = ("NET-001", "NET-002", "NET-004")
 DEFAULT_EVENT_RULES = ("NET-001", "NET-002", "NET-003")
 SUPPORTED = (*DEFAULT_EVENT_RULES, "NET-004")
@@ -146,3 +164,36 @@ def evaluate(
         if permitted
         else Decision("matched", "port_transport_not_approved")
     )
+
+
+DNS_REASONS = (
+    "identity_unresolved",
+    "identity_not_high",
+    "baseline_not_active",
+    "domain_baseline_not_configured",
+    "within_approved_domains",
+    "domain_not_approved",
+)
+
+
+def evaluate_dns(
+    *,
+    identity_status: str,
+    identity_method: str,
+    identity_confidence: str,
+    baseline_reason: str,
+    query: str,
+    approved_domains: tuple[str, ...],
+) -> Decision:
+    """DNS-001 v1. Names are already normalized; matching is label-bounded, never substring."""
+    if identity_status != "resolved":
+        return Decision("not_applicable", "identity_unresolved")
+    if identity_method != "static_ip" or identity_confidence != "high":
+        return Decision("not_applicable", "identity_not_high")
+    if baseline_reason != "active":
+        return Decision("not_applicable", "baseline_not_active")
+    if not approved_domains:
+        return Decision("not_applicable", "domain_baseline_not_configured")
+    if any(query == item or query.endswith("." + item) for item in approved_domains):
+        return Decision("not_matched", "within_approved_domains")
+    return Decision("matched", "domain_not_approved")

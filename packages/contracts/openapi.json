@@ -552,6 +552,49 @@
         "title": "ApprovedPcap",
         "type": "object"
       },
+      "ApprovedSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "approved_domains": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Approved Domains",
+            "type": "array"
+          },
+          "baseline_revision_id": {
+            "format": "uuid",
+            "title": "Baseline Revision Id",
+            "type": "string"
+          },
+          "baseline_version": {
+            "title": "Baseline Version",
+            "type": "integer"
+          },
+          "erased": {
+            "title": "Erased",
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "baseline_revision_id",
+          "baseline_version",
+          "state",
+          "erased",
+          "approved_domains"
+        ],
+        "title": "ApprovedSnapshot",
+        "type": "object"
+      },
       "Assign": {
         "additionalProperties": false,
         "properties": {
@@ -805,6 +848,9 @@
               "source.completed",
               "source.windows_finalized",
               "ingest.recorded",
+              "dns.ingest_recorded",
+              "dns.alert_created",
+              "dns.alert_evidence_added",
               "device.created",
               "device.updated",
               "device.archived",
@@ -945,6 +991,8 @@
               "source_session",
               "source_completion",
               "ingest_batch",
+              "dns_ingest",
+              "dns_alert",
               "device",
               "segment",
               "mapping",
@@ -1221,6 +1269,23 @@
       "BaselinePublish": {
         "additionalProperties": false,
         "properties": {
+          "approved_domains": {
+            "anyOf": [
+              {
+                "items": {
+                  "maxLength": 253,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "maxItems": 100,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved Domains"
+          },
           "connection_byte_limit": {
             "anyOf": [
               {
@@ -2819,11 +2884,12 @@
                 "event_evidence",
                 "network_alert",
                 "network_incident",
+                "dns_evidence",
                 "audit_history"
               ],
               "type": "string"
             },
-            "maxItems": 7,
+            "maxItems": 8,
             "title": "Retained Dependencies",
             "type": "array"
           },
@@ -3091,6 +3157,1026 @@
           "resolution_reason"
         ],
         "title": "Disposition",
+        "type": "object"
+      },
+      "DnsAlertDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "alert": {
+            "$ref": "#/components/schemas/DnsAlertSummary"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/DnsEvidence"
+            },
+            "maxItems": 25,
+            "title": "Evidence",
+            "type": "array"
+          },
+          "evidence_total": {
+            "minimum": 0.0,
+            "title": "Evidence Total",
+            "type": "integer"
+          },
+          "note": {
+            "const": "Investigative signal from synthetic metadata only; this is not confirmed compromise.",
+            "default": "Investigative signal from synthetic metadata only; this is not confirmed compromise.",
+            "title": "Note",
+            "type": "string"
+          },
+          "rule": {
+            "$ref": "#/components/schemas/DnsRuleFacts"
+          },
+          "snapshots": {
+            "items": {
+              "$ref": "#/components/schemas/ApprovedSnapshot"
+            },
+            "maxItems": 25,
+            "title": "Snapshots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "alert",
+          "rule",
+          "evidence",
+          "evidence_total",
+          "snapshots",
+          "note"
+        ],
+        "title": "DnsAlertDetail",
+        "type": "object"
+      },
+      "DnsAlertPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DnsAlertSummary"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "DnsAlertPage",
+        "type": "object"
+      },
+      "DnsAlertSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "bucket_at": {
+            "format": "date-time",
+            "title": "Bucket At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "description": {
+            "maxLength": 600,
+            "title": "Description",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "evidence_confidence": {
+            "const": "high",
+            "title": "Evidence Confidence",
+            "type": "string"
+          },
+          "first_seen_at": {
+            "format": "date-time",
+            "title": "First Seen At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "const": "high",
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "last_seen_at": {
+            "format": "date-time",
+            "title": "Last Seen At",
+            "type": "string"
+          },
+          "match_count": {
+            "minimum": 1.0,
+            "title": "Match Count",
+            "type": "integer"
+          },
+          "rule_id": {
+            "const": "DNS-001",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_version": {
+            "const": 1,
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "severity": {
+            "const": "low",
+            "title": "Severity",
+            "type": "string"
+          },
+          "spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Spec Sha256",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 120,
+            "title": "Title",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "device_id",
+          "rule_id",
+          "rule_version",
+          "spec_sha256",
+          "bucket_at",
+          "severity",
+          "evidence_confidence",
+          "identity_confidence",
+          "title",
+          "description",
+          "match_count",
+          "first_seen_at",
+          "last_seen_at",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "DnsAlertSummary",
+        "type": "object"
+      },
+      "DnsBatchReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "duplicate_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Duplicate Count",
+            "type": "integer"
+          },
+          "input_count": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Input Count",
+            "type": "integer"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "rejected_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Rejected Count",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/DnsRowOutcome"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Results",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "received_at",
+          "input_count",
+          "accepted_count",
+          "duplicate_count",
+          "rejected_count",
+          "results"
+        ],
+        "title": "DnsBatchReceipt",
+        "type": "object"
+      },
+      "DnsEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_revision_id": {
+            "format": "uuid",
+            "title": "Baseline Revision Id",
+            "type": "string"
+          },
+          "observation": {
+            "$ref": "#/components/schemas/DnsObservationSummary"
+          },
+          "reason": {
+            "const": "domain_not_approved",
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observation",
+          "baseline_revision_id",
+          "reason"
+        ],
+        "title": "DnsEvidence",
+        "type": "object"
+      },
+      "DnsIngestRequest": {
+        "additionalProperties": false,
+        "description": "Synthetic DNS rows (ADR-0047). No source session: tenant and sensor come from the token.",
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/IngestRow"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Records",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "records"
+        ],
+        "title": "DnsIngestRequest",
+        "type": "object"
+      },
+      "DnsObservationDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "format": "ipvanyaddress",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Answers",
+            "type": "array"
+          },
+          "baseline_reason": {
+            "enum": [
+              "active",
+              "missing",
+              "not_yet_effective",
+              "retired",
+              "expired",
+              "inventory_archived",
+              "identity_unresolved"
+            ],
+            "title": "Baseline Reason",
+            "type": "string"
+          },
+          "baseline_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Baseline Revision Id"
+          },
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "dns_fingerprint_version": {
+            "const": 1,
+            "title": "Dns Fingerprint Version",
+            "type": "integer"
+          },
+          "eval_outcome": {
+            "enum": [
+              "matched",
+              "not_matched",
+              "not_applicable"
+            ],
+            "title": "Eval Outcome",
+            "type": "string"
+          },
+          "eval_reason": {
+            "enum": [
+              "identity_unresolved",
+              "identity_not_high",
+              "baseline_not_active",
+              "domain_baseline_not_configured",
+              "within_approved_domains",
+              "domain_not_approved"
+            ],
+            "title": "Eval Reason",
+            "type": "string"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "title": "Evaluated At",
+            "type": "string"
+          },
+          "fingerprint": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "enum": [
+              "static_ip",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "identity_status": {
+            "enum": [
+              "resolved",
+              "unknown",
+              "ambiguous"
+            ],
+            "title": "Identity Status",
+            "type": "string"
+          },
+          "mapping_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Id"
+          },
+          "mapping_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mapping Revision Id"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "origin_ip": {
+            "format": "ipvanyaddress",
+            "title": "Origin Ip",
+            "type": "string"
+          },
+          "qtype": {
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "PTR",
+              "SRV"
+            ],
+            "title": "Qtype",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 253,
+            "title": "Query",
+            "type": "string"
+          },
+          "rcode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NOERROR",
+                  "FORMERR",
+                  "SERVFAIL",
+                  "NXDOMAIN",
+                  "NOTIMP",
+                  "REFUSED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rcode"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "responder_ip": {
+            "format": "ipvanyaddress",
+            "title": "Responder Ip",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "rule_id": {
+            "const": "DNS-001",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Rule Spec Sha256",
+            "type": "string"
+          },
+          "rule_version": {
+            "const": 1,
+            "title": "Rule Version",
+            "type": "integer"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "source_event_id": {
+            "maxLength": 128,
+            "title": "Source Event Id",
+            "type": "string"
+          },
+          "stable_record_key": {
+            "maxLength": 128,
+            "title": "Stable Record Key",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp"
+            ],
+            "title": "Transport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sensor_id",
+          "capture_segment_id",
+          "observed_at",
+          "received_at",
+          "time_quality",
+          "origin_ip",
+          "responder_ip",
+          "responder_port",
+          "transport",
+          "query",
+          "qtype",
+          "rcode",
+          "answers",
+          "identity_status",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "eval_outcome",
+          "eval_reason",
+          "dns_fingerprint_version",
+          "source_event_id",
+          "stable_record_key",
+          "fingerprint",
+          "mapping_id",
+          "mapping_revision_id",
+          "baseline_revision_id",
+          "baseline_reason",
+          "rule_id",
+          "rule_version",
+          "rule_spec_sha256",
+          "evaluated_at"
+        ],
+        "title": "DnsObservationDetail",
+        "type": "object"
+      },
+      "DnsObservationPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DnsObservationSummary"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "DnsObservationPage",
+        "type": "object"
+      },
+      "DnsObservationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "answers": {
+            "items": {
+              "format": "ipvanyaddress",
+              "type": "string"
+            },
+            "maxItems": 8,
+            "title": "Answers",
+            "type": "array"
+          },
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "eval_outcome": {
+            "enum": [
+              "matched",
+              "not_matched",
+              "not_applicable"
+            ],
+            "title": "Eval Outcome",
+            "type": "string"
+          },
+          "eval_reason": {
+            "enum": [
+              "identity_unresolved",
+              "identity_not_high",
+              "baseline_not_active",
+              "domain_baseline_not_configured",
+              "within_approved_domains",
+              "domain_not_approved"
+            ],
+            "title": "Eval Reason",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "enum": [
+              "static_ip",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "identity_status": {
+            "enum": [
+              "resolved",
+              "unknown",
+              "ambiguous"
+            ],
+            "title": "Identity Status",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "origin_ip": {
+            "format": "ipvanyaddress",
+            "title": "Origin Ip",
+            "type": "string"
+          },
+          "qtype": {
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "PTR",
+              "SRV"
+            ],
+            "title": "Qtype",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 253,
+            "title": "Query",
+            "type": "string"
+          },
+          "rcode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "NOERROR",
+                  "FORMERR",
+                  "SERVFAIL",
+                  "NXDOMAIN",
+                  "NOTIMP",
+                  "REFUSED"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rcode"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "responder_ip": {
+            "format": "ipvanyaddress",
+            "title": "Responder Ip",
+            "type": "string"
+          },
+          "responder_port": {
+            "maximum": 65535.0,
+            "minimum": 0.0,
+            "title": "Responder Port",
+            "type": "integer"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          },
+          "transport": {
+            "enum": [
+              "tcp",
+              "udp"
+            ],
+            "title": "Transport",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sensor_id",
+          "capture_segment_id",
+          "observed_at",
+          "received_at",
+          "time_quality",
+          "origin_ip",
+          "responder_ip",
+          "responder_port",
+          "transport",
+          "query",
+          "qtype",
+          "rcode",
+          "answers",
+          "identity_status",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "eval_outcome",
+          "eval_reason"
+        ],
+        "title": "DnsObservationSummary",
+        "type": "object"
+      },
+      "DnsRowOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "ok",
+              "invalid_dns_query",
+              "line_too_large",
+              "duplicate_json_key",
+              "nonfinite_number",
+              "expected_object",
+              "record_conflict"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "index": {
+            "maximum": 499.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Id"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "duplicate",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "outcome",
+          "code",
+          "observation_id"
+        ],
+        "title": "DnsRowOutcome",
+        "type": "object"
+      },
+      "DnsRuleFacts": {
+        "additionalProperties": false,
+        "properties": {
+          "identity_requirement": {
+            "title": "Identity Requirement",
+            "type": "string"
+          },
+          "match": {
+            "title": "Match",
+            "type": "string"
+          },
+          "normalization": {
+            "title": "Normalization",
+            "type": "string"
+          },
+          "predicate": {
+            "title": "Predicate",
+            "type": "string"
+          },
+          "rule_id": {
+            "const": "DNS-001",
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Spec Sha256",
+            "type": "string"
+          },
+          "version": {
+            "const": 1,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rule_id",
+          "version",
+          "spec_sha256",
+          "predicate",
+          "match",
+          "normalization",
+          "identity_requirement"
+        ],
+        "title": "DnsRuleFacts",
+        "type": "object"
+      },
+      "DnsSensorPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "opted_in": {
+            "title": "Opted In",
+            "type": "boolean"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "opted_in"
+        ],
+        "title": "DnsSensorPatch",
+        "type": "object"
+      },
+      "DnsSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary": {
+            "const": "Synthetic reserved-name fixtures only. Zeek DNS analyzer, SNI and live capture stay gated.",
+            "default": "Synthetic reserved-name fixtures only. Zeek DNS analyzer, SNI and live capture stay gated.",
+            "title": "Boundary",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "sensors": {
+            "items": {
+              "$ref": "#/components/schemas/SensorDnsSetting"
+            },
+            "maxItems": 100,
+            "title": "Sensors",
+            "type": "array"
+          },
+          "workspace_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Workspace Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "workspace_version",
+          "sensors",
+          "boundary"
+        ],
+        "title": "DnsSettings",
+        "type": "object"
+      },
+      "DnsSettingsPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "workspace_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Workspace Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workspace_version",
+          "enabled"
+        ],
+        "title": "DnsSettingsPatch",
+        "type": "object"
+      },
+      "DomainView": {
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "suffix": {
+            "title": "Suffix",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "suffix"
+        ],
+        "title": "DomainView",
         "type": "object"
       },
       "EpisodeFact": {
@@ -3864,6 +4950,14 @@
             "title": "Observed At",
             "type": "string"
           },
+          "observed_names": {
+            "items": {
+              "$ref": "#/components/schemas/ObservedName"
+            },
+            "maxItems": 10,
+            "title": "Observed Names",
+            "type": "array"
+          },
           "origin_bytes": {
             "anyOf": [
               {
@@ -4064,6 +5158,7 @@
           "candidate_count_lower_bound",
           "candidates_truncated",
           "candidates",
+          "observed_names",
           "service",
           "duration_ms",
           "origin_bytes",
@@ -8079,6 +9174,46 @@
         "title": "NotesPage",
         "type": "object"
       },
+      "ObservedName": {
+        "additionalProperties": false,
+        "description": "A synthetic DNS name this client resolved to the responder shortly before the connection.\n\nCorrelation by tenant, segment, origin, answer IP and a bounded window only. It is context,\nnot a claim about process, application or intent.",
+        "properties": {
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "qtype": {
+            "enum": [
+              "A",
+              "AAAA",
+              "CNAME",
+              "PTR",
+              "SRV"
+            ],
+            "title": "Qtype",
+            "type": "string"
+          },
+          "query": {
+            "maxLength": 253,
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observation_id",
+          "query",
+          "qtype",
+          "observed_at"
+        ],
+        "title": "ObservedName",
+        "type": "object"
+      },
       "ObservedPeer": {
         "additionalProperties": false,
         "properties": {
@@ -9209,6 +10344,19 @@
             ],
             "title": "Configuration Revision Days"
           },
+          "dns_observation_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dns Observation Days"
+          },
           "expired_session_days": {
             "anyOf": [
               {
@@ -9373,6 +10521,19 @@
             ],
             "title": "Configuration Revision Days"
           },
+          "dns_observation_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dns Observation Days"
+          },
           "expired_session_days": {
             "anyOf": [
               {
@@ -9461,6 +10622,7 @@
           "configuration_revision_days",
           "archived_device_days",
           "completed_source_identity_days",
+          "dns_observation_days",
           "approved_at",
           "approved_by",
           "rationale"
@@ -10751,6 +11913,51 @@
           "capture_segment_id"
         ],
         "title": "SensorCreate",
+        "type": "object"
+      },
+      "SensorDnsSetting": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_mode": {
+            "enum": [
+              "fixture",
+              "pcap_replay",
+              "live"
+            ],
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "opted_in": {
+            "title": "Opted In",
+            "type": "boolean"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sensor_id",
+          "slug",
+          "name",
+          "capture_mode",
+          "opted_in",
+          "version"
+        ],
+        "title": "SensorDnsSetting",
         "type": "object"
       },
       "SensorEpisodeView": {
@@ -12301,6 +13508,14 @@
             "title": "Approved By User Id",
             "type": "string"
           },
+          "approved_domains": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/DomainView"
+            },
+            "title": "Approved Domains",
+            "type": "array"
+          },
           "baseline_id": {
             "format": "uuid",
             "title": "Baseline Id",
@@ -13603,6 +14818,9 @@
                     "source.completed",
                     "source.windows_finalized",
                     "ingest.recorded",
+                    "dns.ingest_recorded",
+                    "dns.alert_created",
+                    "dns.alert_evidence_added",
                     "device.created",
                     "device.updated",
                     "device.archived",
@@ -13670,6 +14888,8 @@
                     "source_session",
                     "source_completion",
                     "ingest_batch",
+                    "dns_ingest",
+                    "dns_alert",
                     "device",
                     "segment",
                     "mapping",
@@ -17796,6 +19016,711 @@
         }
       }
     },
+    "/api/v1/dns/alerts": {
+      "get": {
+        "operationId": "dns_alerts_api_v1_dns_alerts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsAlertPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Dns Alerts",
+        "tags": [
+          "dns enrichment"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/dns/alerts/{alert_id}": {
+      "get": {
+        "operationId": "dns_alert_detail_api_v1_dns_alerts__alert_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "alert_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Alert Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsAlertDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Dns Alert Detail",
+        "tags": [
+          "dns enrichment"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/dns/sensors/{sensor_id}": {
+      "patch": {
+        "operationId": "update_dns_sensor_api_v1_dns_sensors__sensor_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sensor_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sensor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DnsSensorPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Update Dns Sensor",
+        "tags": [
+          "dns enrichment"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/dns/settings": {
+      "get": {
+        "operationId": "dns_settings_api_v1_dns_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Dns Settings",
+        "tags": [
+          "dns enrichment"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "patch": {
+        "operationId": "update_dns_settings_api_v1_dns_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DnsSettingsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsSettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Update Dns Settings",
+        "tags": [
+          "dns enrichment"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
     "/api/v1/events": {
       "get": {
         "operationId": "events_api_v1_events_get",
@@ -18188,6 +20113,438 @@
         "summary": "Events",
         "tags": [
           "normalized metadata"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/events/dns": {
+      "get": {
+        "operationId": "dns_events_api_v1_events_dns_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sensor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sensor Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "origin_ip",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "ipvanyaddress",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Origin Ip"
+            }
+          },
+          {
+            "in": "query",
+            "name": "qtype",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "A",
+                    "AAAA",
+                    "CNAME",
+                    "PTR",
+                    "SRV"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Qtype"
+            }
+          },
+          {
+            "in": "query",
+            "name": "eval_outcome",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "matched",
+                    "not_matched",
+                    "not_applicable"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Eval Outcome"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsObservationPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Dns Events",
+        "tags": [
+          "dns enrichment"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/events/dns/{observation_id}": {
+      "get": {
+        "operationId": "dns_event_detail_api_v1_events_dns__observation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Observation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsObservationDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Dns Event Detail",
+        "tags": [
+          "dns enrichment"
         ],
         "x-mediguard-client": {
           "browser": true,
@@ -21988,6 +24345,142 @@
         "summary": "Connections",
         "tags": [
           "metadata ingestion"
+        ],
+        "x-mediguard-client": {
+          "browser": false,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/ingest/zeek/dns": {
+      "post": {
+        "operationId": "ingest_dns_api_v1_ingest_zeek_dns_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DnsIngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DnsBatchReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Ingest Dns",
+        "tags": [
+          "dns enrichment"
         ],
         "x-mediguard-client": {
           "browser": false,

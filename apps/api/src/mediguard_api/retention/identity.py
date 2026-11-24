@@ -16,6 +16,7 @@ from mediguard_api.auth.dependencies import AuthContext, require_admin
 from mediguard_api.baselines.models import Baseline, BaselinePeer
 from mediguard_api.detection.models import NetworkAlert, NetworkIncident
 from mediguard_api.detection.temporal_models import SourceWindowClock
+from mediguard_api.dns.models import DnsAlert, DnsObservation
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.inventory.models import Device, DeviceMapping
@@ -44,6 +45,7 @@ DeviceDependency = Literal[
     "event_evidence",
     "network_alert",
     "network_incident",
+    "dns_evidence",
     "audit_history",
 ]
 SourceDependency = Literal[
@@ -130,7 +132,7 @@ class DeviceIdentityReview(RetentionView):
     identity_id: UUID
     kind: Literal["device"] = "device"
     state: Literal["active", "archived"]
-    retained_dependencies: list[DeviceDependency] = Field(max_length=7)
+    retained_dependencies: list[DeviceDependency] = Field(max_length=8)
     timing: IdentityTiming
     binding: IdentityReviewBinding
 
@@ -185,6 +187,12 @@ def _device_review(
             NetworkIncident.tenant_id == tenant,
             NetworkIncident.device_id == identity,
         )
+        .exists(),
+        "dns_evidence": select(DnsObservation.id)
+        .where(DnsObservation.tenant_id == tenant, DnsObservation.device_id == identity)
+        .exists()
+        | select(DnsAlert.id)
+        .where(DnsAlert.tenant_id == tenant, DnsAlert.device_id == identity)
         .exists(),
         "audit_history": _audit(tenant, identity, "device"),
     }

@@ -5,6 +5,7 @@ import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
 import { SavedFilters } from "./saved-filters";
 import { CsvSelection } from "./csv-selection";
+import { DnsAlertsPanel } from "./dns-panel";
 import { ErrorPanel, Loading, PageHeading, Time, useResource } from "./ui";
 import {
   BackButton,
@@ -229,6 +230,26 @@ function AuthorizedEventRecord({ id, back }: { id: string; back: () => void }) {
                 </ul>
               </section>
             </div>
+            {event.observed_names.length > 0 && (
+              <section className="panel" aria-labelledby="event-names-title">
+                <h2 id="event-names-title">Observed synthetic DNS names</h2>
+                <p className="small">
+                  Names this client resolved to the responder within five
+                  minutes before the connection. This is correlation context
+                  from synthetic metadata, not a claim about any process or
+                  intent.
+                </p>
+                <ul className="policy-list">
+                  {event.observed_names.map((name) => (
+                    <li key={name.observation_id}>
+                      <bdi className="endpoint">{name.query}</bdi>{" "}
+                      <span>{name.qtype}</span>{" "}
+                      <Time value={name.observed_at} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             <section className="panel" aria-labelledby="event-refs-title">
               <h2 id="event-refs-title">Original source references</h2>
               <Facts
@@ -631,6 +652,7 @@ function AuthorizedEvents({ initialEvent, initialFilters }: EventsProps) {
           </>
         )}
       </section>
+      <DnsAlertsPanel />
     </>
   );
 }

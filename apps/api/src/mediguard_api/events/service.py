@@ -4,6 +4,7 @@ from sqlalchemy import and_, or_, select, text
 
 from mediguard_api import pagination
 from mediguard_api.auth.dependencies import AuthContext
+from mediguard_api.dns.service import observed_names
 from mediguard_api.errors import ApiError
 from mediguard_api.events.schemas import Candidate, EventDetail, EventPage, EventQuery, EventSummary
 from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
@@ -110,11 +111,21 @@ def detail(context: AuthContext, identifier: UUID) -> EventDetail:
     if len(candidates) != min(item.candidate_count_lower_bound, 100):
         raise ApiError(503, "evidence_unavailable", "Event evidence is incomplete")
     values = {
-        name: getattr(item, name) for name in EventDetail.model_fields if name != "candidates"
+        name: getattr(item, name)
+        for name in EventDetail.model_fields
+        if name not in {"candidates", "observed_names"}
     }
     return EventDetail.model_validate(
         {
             **values,
+            "observed_names": observed_names(
+                context.session,
+                scope,
+                capture_segment_id=item.capture_segment_id,
+                origin_ip=item.origin_ip,
+                responder_ip=item.responder_ip,
+                observed_at=item.observed_at,
+            ),
             "candidates": tuple(
                 Candidate(
                     mapping_id=row.mapping_id,

@@ -9,6 +9,7 @@ import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, PageHeading, Time } from "./ui";
 import { Facts, Reference } from "./investigation-common";
 import { RetentionSettings } from "./retention-settings";
+import { DnsSettingsPanel } from "./dns-panel";
 import {
   ConfigurationConsent,
   ConfigurationDialog,
@@ -210,6 +211,7 @@ function SettingsWorkspace() {
           });
         }}
       />
+      <DnsSettingsPanel />
       {editing && (
         <ConfigurationDialog
           title="Edit workspace label"

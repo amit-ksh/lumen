@@ -265,6 +265,29 @@ only resource/count/column version and selection/content hashes. Existing audit
 storage, wire replies and hash encoding remain unchanged for historical records.
 No database migration, durable export object or additional collection is added.
 
+## Synthetic DNS enrichment contracts (ADR-0047)
+
+`ZeekDnsQuery` (`mediguard_contracts/dns.py`) is a closed allowlist (`extra="forbid"`) of
+`ts`, `uid`, `id.orig_h`, `id.resp_h`, `id.resp_p`, `proto` (`tcp`/`udp`), `query`,
+`qtype_name` (`A`, `AAAA`, `CNAME`, `PTR`, `SRV`), optional `rcode_name` and up to eight IP
+`answers`. `query` is normalized (lower case, one trailing dot removed, IDNA, at most 253
+characters, LDH labels of at most 63) and must end in `.test`, `.example` or `.invalid`
+(`in-addr.arpa`/`ip6.arpa` for PTR only). `dns_fingerprint_version = 1` binds tenant,
+sensor, stable record key, time, endpoints, protocol and name. The conn `CanonicalEvent`
+id and fingerprint are separate and pinned by a regression test.
+
+HTTP: `POST /api/v1/ingest/zeek/dns` (sensor bearer; body `schema_version`, `batch_id`,
+`records[{stable_record_key, zeek_json}]`, at most 500 rows of 16 KiB; no `sensor_id` or
+`tenant_id`; 409 `dns_enrichment_disabled` / `dns_sensor_not_enabled` when off; per-row
+codes `invalid_dns_query`, `record_conflict`, ...). Analyst and administrator reads:
+`GET /api/v1/events/dns`, `/events/dns/{id}`, `/dns/alerts`, `/dns/alerts/{id}`, and
+`EventDetail.observed_names` (at most 10, read-time). Administrator only:
+`GET`/`PATCH /api/v1/dns/settings` (workspace switch, version checked) and
+`PATCH /api/v1/dns/sensors/{id}` (per-sensor opt-in). Baseline publication accepts optional
+`approved_domains` (normalized reserved suffixes, at most 100; omitted means carried
+forward) and snapshots return `approved_domains[{id, suffix}]`. The retention policy gains
+`dns_observation_days`.
+
 ## Persisted source expiry
 
 [Checkpoint117](117-source-expiry-machine-guards.md) and

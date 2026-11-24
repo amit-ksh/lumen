@@ -34,6 +34,7 @@ const dependencyLabel = {
   event_evidence: "Retained event evidence",
   network_alert: "Network alerts",
   network_incident: "Network incidents",
+  dns_evidence: "Synthetic DNS observations or alerts",
   audit_history: "Identity audit history",
   completion: "Source completion receipt",
   ingest_batch: "Ingestion batch records",

@@ -18,7 +18,12 @@ from mediguard_api.audit.service import (
 from mediguard_api.auth.dependencies import AuthContext, require_admin
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.baselines.models import BaselinePeer, BaselineRevision, BaselineService
+from mediguard_api.baselines.models import (
+    BaselineDomain,
+    BaselinePeer,
+    BaselineRevision,
+    BaselineService,
+)
 from mediguard_api.baselines.schemas import RevisionView as BaselineRevisionView
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import MappingRevision
@@ -141,6 +146,7 @@ def _scrub(session: Session, publication: Publication, operation_id: UUID) -> No
         for table, entries in (
             (BaselineService, publication.services),
             (BaselinePeer, publication.peers),
+            (BaselineDomain, publication.approved_domains),
         ):
             expected = {entry.id for entry in entries}
             if not expected:
@@ -159,7 +165,7 @@ def _scrub(session: Session, publication: Publication, operation_id: UUID) -> No
             if removed != expected:
                 raise unavailable()
         model: type[BaselineRevision] | type[MappingRevision] = BaselineRevision
-        clearing.update(connection_byte_limit=None, peer_count=0, service_count=0)
+        clearing.update(connection_byte_limit=None, peer_count=0, service_count=0, domain_count=0)
     else:
         model = MappingRevision
         clearing.update(address=None, identity_confidence=None)

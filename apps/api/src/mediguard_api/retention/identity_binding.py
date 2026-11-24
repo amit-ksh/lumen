@@ -12,7 +12,13 @@ from sqlalchemy.sql.elements import ColumnElement
 from sqlalchemy.sql.selectable import FromClause
 
 from mediguard_api.audit.models import AuditEvent
-from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
+from mediguard_api.baselines.models import (
+    Baseline,
+    BaselineDomain,
+    BaselinePeer,
+    BaselineRevision,
+    BaselineService,
+)
 from mediguard_api.detection.models import (
     AlertMatch,
     IncidentAlert,
@@ -28,6 +34,7 @@ from mediguard_api.detection.temporal_models import (
     SourceWindowClock,
     WindowAdmission,
 )
+from mediguard_api.dns.models import DnsAlert, DnsAlertMatch, DnsObservation
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import (
     EvaluationJob,
@@ -172,6 +179,18 @@ def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]
         _rows(BaselinePeer.__table__, tenant, BaselinePeer.revision_id.in_(baseline_versions)),
         _rows(
             BaselineService.__table__, tenant, BaselineService.revision_id.in_(baseline_versions)
+        ),
+        _rows(BaselineDomain.__table__, tenant, BaselineDomain.revision_id.in_(baseline_versions)),
+        _rows(DnsObservation.__table__, tenant, DnsObservation.device_id == identity),
+        _rows(DnsAlert.__table__, tenant, DnsAlert.device_id == identity),
+        _rows(
+            DnsAlertMatch.__table__,
+            tenant,
+            DnsAlertMatch.alert_id.in_(
+                select(DnsAlert.id).where(
+                    DnsAlert.tenant_id == tenant, DnsAlert.device_id == identity
+                )
+            ),
         ),
         _rows(
             approval.__table__,

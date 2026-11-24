@@ -269,6 +269,7 @@ function DraftForm({
   const { session, state } = useSession();
   const epoch = state.epoch;
   const volumeHelp = useId();
+  const domainHelp = useId();
   const [draft, setDraft] = useState(() =>
     initialDraft(state.user!.id, source),
   );
@@ -423,6 +424,20 @@ function DraftForm({
             recorded connection. Both recorded counters are required. Equality
             does not trigger. This is an investigative signal.
           </p>
+          <h4>
+            Reviewed approved domains ·{" "}
+            {intent.body.approved_domains?.length ?? 0}
+          </h4>
+          {!intent.body.approved_domains?.length && (
+            <p>Explicit empty domain policy; DNS-001 does not apply.</p>
+          )}
+          <ul className="policy-list">
+            {intent.body.approved_domains?.map((suffix) => (
+              <li key={suffix}>
+                <bdi className="endpoint">{suffix}</bdi>
+              </li>
+            ))}
+          </ul>
           <h4>Reviewed peers · {intent.body.peers.length}</h4>
           {!intent.body.peers.length && <p>Explicit empty peer policy.</p>}
           <ul className="policy-list">
@@ -610,6 +625,25 @@ function DraftForm({
             through 9223372036854775807. Leave blank to disable volume
             detection. A missing counter is unavailable evidence. Retirement
             disables this limit.
+          </p>
+          <label>
+            Approved DNS domain suffixes (optional, one per line)
+            <textarea
+              value={draft.domains}
+              onChange={(event) => field("domains", event.target.value)}
+              rows={4}
+              maxLength={26000}
+              disabled={retired}
+              spellCheck={false}
+              aria-describedby={domainHelp}
+            />
+          </label>
+          <p id={domainHelp} className="small">
+            Synthetic reserved suffixes only (.test, .example, .invalid,
+            in-addr.arpa, ip6.arpa), matched on whole labels and
+            case-insensitively. Used by DNS-001 only when DNS enrichment is
+            enabled. Leave empty to approve none; DNS-001 then does not apply.
+            Retirement clears this list.
           </p>
           <label>
             Approval rationale

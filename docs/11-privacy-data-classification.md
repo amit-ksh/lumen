@@ -73,7 +73,7 @@ Synthetic-only use and the existing retention/privacy gates stay unchanged.
 
 - `conn.log` only for MVP.
 - No packet payload capture; synthetic fixtures only.
-- DNS logs disabled until documented purpose and privacy review.
+- DNS logs disabled by default. The only approved path is synthetic reserved-name fixtures under [ADR-0047](adr/ADR-0047-synthetic-dns-enrichment.md); see the DNS section below.
 - Do not collect clinical values or treatment data.
 - Keep notes concise and prohibit PHI in demo guidance.
 - Pseudonymize identifiers before optional external AI; synthetic only for MVP.
@@ -90,6 +90,41 @@ events. They contain no packet payload or clinical fields. History is protected
 by restricted FKs/application writes; configurable retention/deletion remains
 MG-066, and privileged SQL is not independent immutability assurance. These rows
 are not automatically eligible for external AI egress.
+
+## Synthetic DNS enrichment (ADR-0047)
+
+DNS query names are sensitive metadata even when synthetic. They can show what a
+client tried to reach. [ADR-0047](adr/ADR-0047-synthetic-dns-enrichment.md) approves
+a narrow, off-by-default path; everything not listed here stays prohibited.
+
+- **Purpose.** Show analysts which synthetic name a lab device resolved before a
+  connection, and flag names outside an administrator-approved domain list (DNS-001,
+  an investigative signal, never proof of compromise or a basis for any device action).
+- **Source.** Hand-authored synthetic `dns.log`-shaped fixtures only. Zeek's DNS
+  analyzer, SNI, live capture and real or customer DNS are not accepted.
+- **Default.** Off. Both the workspace switch and the per-sensor opt-in must be set by an
+  administrator. When either is off the API refuses and stores nothing.
+- **Field allowlist.** `ts`, `uid`, `id.orig_h`, `id.resp_h`, `id.resp_p`, `proto`,
+  `query`, `qtype_name`, `rcode_name`, `answers` (IP literals, at most 8). The source
+  port, transaction id, TTLs, flags, free-text answers (CNAME targets, TXT) and any other
+  key are rejected. No packet payload is read, stored or forwarded.
+- **Name guard.** A query must end in `.test`, `.example` or `.invalid` (reverse
+  `in-addr.arpa` / `ip6.arpa` only for PTR) and is normalized (lower case, IDNA, at most
+  253 characters). A real-looking name is rejected row by row and not echoed.
+- **Classification.** Stored names, answer addresses and approved domains are sensitive
+  operational metadata with the same tenant, access, log and export boundaries as
+  network events. They are not eligible for external AI egress. Logs and audit rows hold
+  counts and identifiers, never names.
+- **Access.** Analyst and administrator only for names (viewers receive 403, also for
+  `observed_names` on event detail, which is analyst-only). Only administrators change
+  the switches and approved domains. Every change is audited.
+- **Retention.** `dns_observation_days` (1 to 3650 days, empty and disabled by default)
+  is part of the retention policy and its audit trail. Removing expired observations,
+  alerts that reference them, receipts and restore coverage is not implemented yet and is
+  an open follow-up. Until then, stored synthetic rows remain for the life of the lab
+  database. Application retention does not prove backup erasure.
+- **Not claimed.** Process, executable, user, device-internal telemetry, intent, or that
+  a name is malicious.
 
 ## AI egress
 

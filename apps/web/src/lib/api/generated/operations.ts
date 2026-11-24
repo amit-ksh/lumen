@@ -225,8 +225,57 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  dns_alerts_api_v1_dns_alerts_get: {
+    path: "/api/v1/dns/alerts",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  dns_alert_detail_api_v1_dns_alerts__alert_id__get: {
+    path: "/api/v1/dns/alerts/{alert_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: {
+    path: "/api/v1/dns/sensors/{sensor_id}",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  dns_settings_api_v1_dns_settings_get: {
+    path: "/api/v1/dns/settings",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_dns_settings_api_v1_dns_settings_patch: {
+    path: "/api/v1/dns/settings",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
   events_api_v1_events_get: {
     path: "/api/v1/events",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  dns_events_api_v1_events_dns_get: {
+    path: "/api/v1/events/dns",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  dns_event_detail_api_v1_events_dns__observation_id__get: {
+    path: "/api/v1/events/dns/{observation_id}",
     method: "GET",
     csrf: false,
     session: "none",
@@ -959,9 +1008,43 @@ export interface Inputs {
       operations["observed_peers_api_v1_devices__device_id__peers_get"]["parameters"]["query"]
     >;
   };
+  dns_alerts_api_v1_dns_alerts_get: {
+    query?: NonNullable<
+      operations["dns_alerts_api_v1_dns_alerts_get"]["parameters"]["query"]
+    >;
+  };
+  dns_alert_detail_api_v1_dns_alerts__alert_id__get: {
+    path: NonNullable<
+      operations["dns_alert_detail_api_v1_dns_alerts__alert_id__get"]["parameters"]["path"]
+    >;
+  };
+  update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: {
+    path: NonNullable<
+      operations["update_dns_sensor_api_v1_dns_sensors__sensor_id__patch"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["update_dns_sensor_api_v1_dns_sensors__sensor_id__patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  dns_settings_api_v1_dns_settings_get: Record<string, never>;
+  update_dns_settings_api_v1_dns_settings_patch: {
+    body: NonNullable<
+      operations["update_dns_settings_api_v1_dns_settings_patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
   events_api_v1_events_get: {
     query?: NonNullable<
       operations["events_api_v1_events_get"]["parameters"]["query"]
+    >;
+  };
+  dns_events_api_v1_events_dns_get: {
+    query?: NonNullable<
+      operations["dns_events_api_v1_events_dns_get"]["parameters"]["query"]
+    >;
+  };
+  dns_event_detail_api_v1_events_dns__observation_id__get: {
+    path: NonNullable<
+      operations["dns_event_detail_api_v1_events_dns__observation_id__get"]["parameters"]["path"]
     >;
   };
   event_detail_api_v1_events__event_id__get: {
@@ -1464,7 +1547,14 @@ export interface Outputs {
   history_api_v1_devices__device_id__baseline_revisions_get: operations["history_api_v1_devices__device_id__baseline_revisions_get"]["responses"][200]["content"]["application/json"];
   publish_api_v1_devices__device_id__baseline_revisions_post: operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["responses"][201]["content"]["application/json"];
   observed_peers_api_v1_devices__device_id__peers_get: operations["observed_peers_api_v1_devices__device_id__peers_get"]["responses"][200]["content"]["application/json"];
+  dns_alerts_api_v1_dns_alerts_get: operations["dns_alerts_api_v1_dns_alerts_get"]["responses"][200]["content"]["application/json"];
+  dns_alert_detail_api_v1_dns_alerts__alert_id__get: operations["dns_alert_detail_api_v1_dns_alerts__alert_id__get"]["responses"][200]["content"]["application/json"];
+  update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: operations["update_dns_sensor_api_v1_dns_sensors__sensor_id__patch"]["responses"][200]["content"]["application/json"];
+  dns_settings_api_v1_dns_settings_get: operations["dns_settings_api_v1_dns_settings_get"]["responses"][200]["content"]["application/json"];
+  update_dns_settings_api_v1_dns_settings_patch: operations["update_dns_settings_api_v1_dns_settings_patch"]["responses"][200]["content"]["application/json"];
   events_api_v1_events_get: operations["events_api_v1_events_get"]["responses"][200]["content"]["application/json"];
+  dns_events_api_v1_events_dns_get: operations["dns_events_api_v1_events_dns_get"]["responses"][200]["content"]["application/json"];
+  dns_event_detail_api_v1_events_dns__observation_id__get: operations["dns_event_detail_api_v1_events_dns__observation_id__get"]["responses"][200]["content"]["application/json"];
   event_detail_api_v1_events__event_id__get: operations["event_detail_api_v1_events__event_id__get"]["responses"][200]["content"]["application/json"];
   prepare_export_api_v1_exports_post: operations["prepare_export_api_v1_exports_post"]["responses"][200]["content"]["application/json"];
   incidents_api_v1_incidents_get: operations["incidents_api_v1_incidents_get"]["responses"][200]["content"]["application/json"];

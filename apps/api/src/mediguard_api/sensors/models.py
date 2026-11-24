@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 from mediguard_contracts.machine import ReportedCaptureState as ReportedCaptureState
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     Enum,
@@ -30,6 +31,8 @@ class CaptureMode(StrEnum):
 
 class Sensor(Base):
     __tablename__ = "sensors"
+    # Do not RETURN later-added server-default columns: inserts must stay valid on older schemas.
+    __mapper_args__ = {"eager_defaults": False}
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", "created_at", name="uq_sensors_enrollment_binding"),
         UniqueConstraint("tenant_id", "id", name="uq_sensors_tenant_id_id"),
@@ -76,6 +79,11 @@ class Sensor(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     last_seen_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     heartbeat_sequence: Mapped[int] = mapped_column(BigInteger, default=0, server_default=text("0"))
+    # Per-sensor opt-in for synthetic DNS enrichment (ADR-0047); the workspace switch also applies.
+    # Server default and deferred, so reads and inserts stay valid against an older schema.
+    dns_enrichment_opt_in: Mapped[bool] = mapped_column(
+        Boolean, server_default=text("false"), deferred=True
+    )
 
 
 class SensorCredential(Base):

@@ -448,6 +448,75 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/dns/alerts": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dns Alerts */
+    get: operations["dns_alerts_api_v1_dns_alerts_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/dns/alerts/{alert_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dns Alert Detail */
+    get: operations["dns_alert_detail_api_v1_dns_alerts__alert_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/dns/sensors/{sensor_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Dns Sensor */
+    patch: operations["update_dns_sensor_api_v1_dns_sensors__sensor_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/dns/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dns Settings */
+    get: operations["dns_settings_api_v1_dns_settings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Dns Settings */
+    patch: operations["update_dns_settings_api_v1_dns_settings_patch"];
+    trace?: never;
+  };
   "/api/v1/events": {
     parameters: {
       query?: never;
@@ -457,6 +526,40 @@ export interface paths {
     };
     /** Events */
     get: operations["events_api_v1_events_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/events/dns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dns Events */
+    get: operations["dns_events_api_v1_events_dns_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/events/dns/{observation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Dns Event Detail */
+    get: operations["dns_event_detail_api_v1_events_dns__observation_id__get"];
     put?: never;
     post?: never;
     delete?: never;
@@ -754,6 +857,23 @@ export interface paths {
     put?: never;
     /** Connections */
     post: operations["connections_api_v1_ingest_zeek_connections_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ingest/zeek/dns": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ingest Dns */
+    post: operations["ingest_dns_api_v1_ingest_zeek_dns_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1808,6 +1928,25 @@ export interface components {
       /** Zeek Runtime Digest */
       zeek_runtime_digest: string;
     };
+    /** ApprovedSnapshot */
+    ApprovedSnapshot: {
+      /** Approved Domains */
+      approved_domains: string[];
+      /**
+       * Baseline Revision Id
+       * Format: uuid
+       */
+      baseline_revision_id: string;
+      /** Baseline Version */
+      baseline_version: number;
+      /** Erased */
+      erased: boolean;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "retired";
+    };
     /** Assign */
     Assign: {
       /** Assigned User Id */
@@ -1922,6 +2061,9 @@ export interface components {
         | "source.completed"
         | "source.windows_finalized"
         | "ingest.recorded"
+        | "dns.ingest_recorded"
+        | "dns.alert_created"
+        | "dns.alert_evidence_added"
         | "device.created"
         | "device.updated"
         | "device.archived"
@@ -2021,6 +2163,8 @@ export interface components {
         | "source_session"
         | "source_completion"
         | "ingest_batch"
+        | "dns_ingest"
+        | "dns_alert"
         | "device"
         | "segment"
         | "mapping"
@@ -2153,6 +2297,8 @@ export interface components {
     };
     /** BaselinePublish */
     BaselinePublish: {
+      /** Approved Domains */
+      approved_domains?: string[] | null;
       /** Connection Byte Limit */
       connection_byte_limit?: string | null;
       /** Effective From */
@@ -2921,6 +3067,7 @@ export interface components {
         | "event_evidence"
         | "network_alert"
         | "network_incident"
+        | "dns_evidence"
         | "audit_history"
       )[];
       /**
@@ -3008,6 +3155,508 @@ export interface components {
       status: "open" | "under_review" | "resolved";
       /** Version */
       version: number;
+    };
+    /** DnsAlertDetail */
+    DnsAlertDetail: {
+      alert: components["schemas"]["DnsAlertSummary"];
+      /** Evidence */
+      evidence: components["schemas"]["DnsEvidence"][];
+      /** Evidence Total */
+      evidence_total: number;
+      /**
+       * Note
+       * @default Investigative signal from synthetic metadata only; this is not confirmed compromise.
+       * @constant
+       */
+      note: "Investigative signal from synthetic metadata only; this is not confirmed compromise.";
+      rule: components["schemas"]["DnsRuleFacts"];
+      /** Snapshots */
+      snapshots: components["schemas"]["ApprovedSnapshot"][];
+    };
+    /** DnsAlertPage */
+    DnsAlertPage: {
+      /** Items */
+      items: components["schemas"]["DnsAlertSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** DnsAlertSummary */
+    DnsAlertSummary: {
+      /**
+       * Bucket At
+       * Format: date-time
+       */
+      bucket_at: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Description */
+      description: string;
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /**
+       * Evidence Confidence
+       * @constant
+       */
+      evidence_confidence: "high";
+      /**
+       * First Seen At
+       * Format: date-time
+       */
+      first_seen_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Confidence
+       * @constant
+       */
+      identity_confidence: "high";
+      /**
+       * Last Seen At
+       * Format: date-time
+       */
+      last_seen_at: string;
+      /** Match Count */
+      match_count: number;
+      /**
+       * Rule Id
+       * @constant
+       */
+      rule_id: "DNS-001";
+      /**
+       * Rule Version
+       * @constant
+       */
+      rule_version: 1;
+      /**
+       * Severity
+       * @constant
+       */
+      severity: "low";
+      /** Spec Sha256 */
+      spec_sha256: string;
+      /** Title */
+      title: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
+    };
+    /** DnsBatchReceipt */
+    DnsBatchReceipt: {
+      /** Accepted Count */
+      accepted_count: number;
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Duplicate Count */
+      duplicate_count: number;
+      /** Input Count */
+      input_count: number;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /** Rejected Count */
+      rejected_count: number;
+      /** Results */
+      results: components["schemas"]["DnsRowOutcome"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version?: 1;
+    };
+    /** DnsEvidence */
+    DnsEvidence: {
+      /**
+       * Baseline Revision Id
+       * Format: uuid
+       */
+      baseline_revision_id: string;
+      observation: components["schemas"]["DnsObservationSummary"];
+      /**
+       * Reason
+       * @constant
+       */
+      reason: "domain_not_approved";
+    };
+    /**
+     * DnsIngestRequest
+     * @description Synthetic DNS rows (ADR-0047). No source session: tenant and sensor come from the token.
+     */
+    DnsIngestRequest: {
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Records */
+      records: components["schemas"]["IngestRow"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version?: 1;
+    };
+    /** DnsObservationDetail */
+    DnsObservationDetail: {
+      /** Answers */
+      answers: string[];
+      /**
+       * Baseline Reason
+       * @enum {string}
+       */
+      baseline_reason:
+        | "active"
+        | "missing"
+        | "not_yet_effective"
+        | "retired"
+        | "expired"
+        | "inventory_archived"
+        | "identity_unresolved";
+      /** Baseline Revision Id */
+      baseline_revision_id: string | null;
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Dns Fingerprint Version
+       * @constant
+       */
+      dns_fingerprint_version: 1;
+      /**
+       * Eval Outcome
+       * @enum {string}
+       */
+      eval_outcome: "matched" | "not_matched" | "not_applicable";
+      /**
+       * Eval Reason
+       * @enum {string}
+       */
+      eval_reason:
+        | "identity_unresolved"
+        | "identity_not_high"
+        | "baseline_not_active"
+        | "domain_baseline_not_configured"
+        | "within_approved_domains"
+        | "domain_not_approved";
+      /**
+       * Evaluated At
+       * Format: date-time
+       */
+      evaluated_at: string;
+      /** Fingerprint */
+      fingerprint: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "high" | "medium" | "low" | "unknown";
+      /**
+       * Identity Method
+       * @enum {string}
+       */
+      identity_method: "static_ip" | "unresolved";
+      /**
+       * Identity Status
+       * @enum {string}
+       */
+      identity_status: "resolved" | "unknown" | "ambiguous";
+      /** Mapping Id */
+      mapping_id: string | null;
+      /** Mapping Revision Id */
+      mapping_revision_id: string | null;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Origin Ip
+       * Format: ipvanyaddress
+       */
+      origin_ip: string;
+      /**
+       * Qtype
+       * @enum {string}
+       */
+      qtype: "A" | "AAAA" | "CNAME" | "PTR" | "SRV";
+      /** Query */
+      query: string;
+      /** Rcode */
+      rcode:
+        | (
+            | "NOERROR"
+            | "FORMERR"
+            | "SERVFAIL"
+            | "NXDOMAIN"
+            | "NOTIMP"
+            | "REFUSED"
+          )
+        | null;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /**
+       * Responder Ip
+       * Format: ipvanyaddress
+       */
+      responder_ip: string;
+      /** Responder Port */
+      responder_port: number;
+      /**
+       * Rule Id
+       * @constant
+       */
+      rule_id: "DNS-001";
+      /** Rule Spec Sha256 */
+      rule_spec_sha256: string;
+      /**
+       * Rule Version
+       * @constant
+       */
+      rule_version: 1;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /** Source Event Id */
+      source_event_id: string;
+      /** Stable Record Key */
+      stable_record_key: string;
+      /**
+       * Time Quality
+       * @enum {string}
+       */
+      time_quality: "normal" | "skew_suspected";
+      /**
+       * Transport
+       * @enum {string}
+       */
+      transport: "tcp" | "udp";
+    };
+    /** DnsObservationPage */
+    DnsObservationPage: {
+      /** Items */
+      items: components["schemas"]["DnsObservationSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** DnsObservationSummary */
+    DnsObservationSummary: {
+      /** Answers */
+      answers: string[];
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Eval Outcome
+       * @enum {string}
+       */
+      eval_outcome: "matched" | "not_matched" | "not_applicable";
+      /**
+       * Eval Reason
+       * @enum {string}
+       */
+      eval_reason:
+        | "identity_unresolved"
+        | "identity_not_high"
+        | "baseline_not_active"
+        | "domain_baseline_not_configured"
+        | "within_approved_domains"
+        | "domain_not_approved";
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "high" | "medium" | "low" | "unknown";
+      /**
+       * Identity Method
+       * @enum {string}
+       */
+      identity_method: "static_ip" | "unresolved";
+      /**
+       * Identity Status
+       * @enum {string}
+       */
+      identity_status: "resolved" | "unknown" | "ambiguous";
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Origin Ip
+       * Format: ipvanyaddress
+       */
+      origin_ip: string;
+      /**
+       * Qtype
+       * @enum {string}
+       */
+      qtype: "A" | "AAAA" | "CNAME" | "PTR" | "SRV";
+      /** Query */
+      query: string;
+      /** Rcode */
+      rcode:
+        | (
+            | "NOERROR"
+            | "FORMERR"
+            | "SERVFAIL"
+            | "NXDOMAIN"
+            | "NOTIMP"
+            | "REFUSED"
+          )
+        | null;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /**
+       * Responder Ip
+       * Format: ipvanyaddress
+       */
+      responder_ip: string;
+      /** Responder Port */
+      responder_port: number;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /**
+       * Time Quality
+       * @enum {string}
+       */
+      time_quality: "normal" | "skew_suspected";
+      /**
+       * Transport
+       * @enum {string}
+       */
+      transport: "tcp" | "udp";
+    };
+    /** DnsRowOutcome */
+    DnsRowOutcome: {
+      /**
+       * Code
+       * @enum {string}
+       */
+      code:
+        | "ok"
+        | "invalid_dns_query"
+        | "line_too_large"
+        | "duplicate_json_key"
+        | "nonfinite_number"
+        | "expected_object"
+        | "record_conflict";
+      /** Index */
+      index: number;
+      /** Observation Id */
+      observation_id: string | null;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "accepted" | "duplicate" | "rejected";
+    };
+    /** DnsRuleFacts */
+    DnsRuleFacts: {
+      /** Identity Requirement */
+      identity_requirement: string;
+      /** Match */
+      match: string;
+      /** Normalization */
+      normalization: string;
+      /** Predicate */
+      predicate: string;
+      /**
+       * Rule Id
+       * @constant
+       */
+      rule_id: "DNS-001";
+      /** Spec Sha256 */
+      spec_sha256: string;
+      /**
+       * Version
+       * @constant
+       */
+      version: 1;
+    };
+    /** DnsSensorPatch */
+    DnsSensorPatch: {
+      /** Opted In */
+      opted_in: boolean;
+      /** Version */
+      version: number;
+    };
+    /** DnsSettings */
+    DnsSettings: {
+      /**
+       * Boundary
+       * @default Synthetic reserved-name fixtures only. Zeek DNS analyzer, SNI and live capture stay gated.
+       * @constant
+       */
+      boundary: "Synthetic reserved-name fixtures only. Zeek DNS analyzer, SNI and live capture stay gated.";
+      /** Enabled */
+      enabled: boolean;
+      /** Sensors */
+      sensors: components["schemas"]["SensorDnsSetting"][];
+      /** Workspace Version */
+      workspace_version: number;
+    };
+    /** DnsSettingsPatch */
+    DnsSettingsPatch: {
+      /** Enabled */
+      enabled: boolean;
+      /** Workspace Version */
+      workspace_version: number;
+    };
+    /** DomainView */
+    DomainView: {
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Suffix */
+      suffix: string;
     };
     /** EpisodeFact */
     EpisodeFact: {
@@ -3345,6 +3994,8 @@ export interface components {
        * Format: date-time
        */
       observed_at: string;
+      /** Observed Names */
+      observed_names: components["schemas"]["ObservedName"][];
       /** Origin Bytes */
       origin_bytes: string | null;
       /**
@@ -5153,6 +5804,32 @@ export interface components {
       /** Next Cursor */
       next_cursor: string | null;
     };
+    /**
+     * ObservedName
+     * @description A synthetic DNS name this client resolved to the responder shortly before the connection.
+     *
+     *     Correlation by tenant, segment, origin, answer IP and a bounded window only. It is context,
+     *     not a claim about process, application or intent.
+     */
+    ObservedName: {
+      /**
+       * Observation Id
+       * Format: uuid
+       */
+      observation_id: string;
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Qtype
+       * @enum {string}
+       */
+      qtype: "A" | "AAAA" | "CNAME" | "PTR" | "SRV";
+      /** Query */
+      query: string;
+    };
     /** ObservedPeer */
     ObservedPeer: {
       /**
@@ -5636,6 +6313,8 @@ export interface components {
       completed_source_identity_days?: number | null;
       /** Configuration Revision Days */
       configuration_revision_days?: number | null;
+      /** Dns Observation Days */
+      dns_observation_days?: number | null;
       /** Expired Session Days */
       expired_session_days?: number | null;
       /** Heartbeat Diagnostics Days */
@@ -5665,6 +6344,8 @@ export interface components {
       completed_source_identity_days: number | null;
       /** Configuration Revision Days */
       configuration_revision_days: number | null;
+      /** Dns Observation Days */
+      dns_observation_days: number | null;
       /** Expired Session Days */
       expired_session_days: number | null;
       /** Heartbeat Diagnostics Days */
@@ -6283,6 +6964,27 @@ export interface components {
       sensor_interface?: string | null;
       /** Slug */
       slug: string;
+    };
+    /** SensorDnsSetting */
+    SensorDnsSetting: {
+      /**
+       * Capture Mode
+       * @enum {string}
+       */
+      capture_mode: "fixture" | "pcap_replay" | "live";
+      /** Name */
+      name: string;
+      /** Opted In */
+      opted_in: boolean;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /** Slug */
+      slug: string;
+      /** Version */
+      version: number;
     };
     /** SensorEpisodeView */
     SensorEpisodeView: {
@@ -6930,6 +7632,11 @@ export interface components {
        * Format: uuid
        */
       approved_by_user_id: string;
+      /**
+       * Approved Domains
+       * @default []
+       */
+      approved_domains?: components["schemas"]["DomainView"][];
       /**
        * Baseline Id
        * Format: uuid
@@ -7653,6 +8360,9 @@ export interface operations {
               | "source.completed"
               | "source.windows_finalized"
               | "ingest.recorded"
+              | "dns.ingest_recorded"
+              | "dns.alert_created"
+              | "dns.alert_evidence_added"
               | "device.created"
               | "device.updated"
               | "device.archived"
@@ -7706,6 +8416,8 @@ export interface operations {
               | "source_session"
               | "source_completion"
               | "ingest_batch"
+              | "dns_ingest"
+              | "dns_alert"
               | "device"
               | "segment"
               | "mapping"
@@ -10821,6 +11533,571 @@ export interface operations {
       };
     };
   };
+  dns_alerts_api_v1_dns_alerts_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        after?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsAlertPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  dns_alert_detail_api_v1_dns_alerts__alert_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        alert_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsAlertDetail"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sensor_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DnsSensorPatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsSettings"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  dns_settings_api_v1_dns_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsSettings"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_dns_settings_api_v1_dns_settings_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DnsSettingsPatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsSettings"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   events_api_v1_events_get: {
     parameters: {
       query?: {
@@ -10853,6 +12130,238 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["EventPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  dns_events_api_v1_events_dns_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        after?: string | null;
+        device_id?: string | null;
+        sensor_id?: string | null;
+        origin_ip?: string | null;
+        qtype?: ("A" | "AAAA" | "CNAME" | "PTR" | "SRV") | null;
+        eval_outcome?: ("matched" | "not_matched" | "not_applicable") | null;
+        observed_from?: string | null;
+        observed_until?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsObservationPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  dns_event_detail_api_v1_events_dns__observation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        observation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsObservationDetail"];
         };
       };
       /** @description Bad Request */
@@ -13569,6 +15078,120 @@ export interface operations {
       };
       /** @description Gone */
       410: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  ingest_dns_api_v1_ingest_zeek_dns_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DnsIngestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DnsBatchReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
         headers: {
           [name: string]: unknown;
         };

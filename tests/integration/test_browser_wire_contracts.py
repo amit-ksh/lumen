@@ -313,6 +313,82 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert ingested.status_code == 200 and ingested.json()["accepted_count"] == 1
     event_page = call("GET", "/api/v1/events", query={"limit": 1})
     call("GET", "/api/v1/events/{event_id}", path={"event_id": event_page["items"][0]["id"]})
+    # Synthetic DNS enrichment (ADR-0047): settings, opt-in, ingest, observation and alert reads.
+    dns_settings = call("GET", "/api/v1/dns/settings")
+    assert dns_settings["enabled"] is False
+    call(
+        "PATCH",
+        "/api/v1/dns/settings",
+        body={"workspace_version": dns_settings["workspace_version"], "enabled": True},
+    )
+    call(
+        "PATCH",
+        "/api/v1/dns/sensors/{sensor_id}",
+        path=sensor_path,
+        body={"version": issued["sensor"]["version"], "opted_in": True},
+    )
+    dns_device = call(
+        "POST",
+        "/api/v1/devices",
+        body={"asset_tag": "WIRE-DNS-01", "name": "Fictional DNS wire device", "profile": "other"},
+    )
+    call(
+        "POST",
+        "/api/v1/device-mappings",
+        body={
+            "device_id": dns_device["id"],
+            "capture_segment_id": segment["id"],
+            "address": "192.0.2.96",
+            "identity_confidence": "high",
+            "rationale": "Reviewed fictional DNS wire mapping",
+        },
+    )
+    call(
+        "POST",
+        "/api/v1/devices/{device_id}/baseline/revisions",
+        path={"device_id": dns_device["id"]},
+        query={"capture_segment_id": segment["id"]},
+        body={
+            "expected_version": 0,
+            "rationale": "Reviewed fictional DNS wire baseline",
+            "peers": [],
+            "services": [],
+            "approved_domains": ["corp.example.test"],
+        },
+    )
+    dns_record = {
+        "ts": int(env.auth.clock().timestamp()) + 10,
+        "uid": "WireDns001",
+        "id.orig_h": "192.0.2.96",
+        "id.resp_h": "198.51.100.53",
+        "id.resp_p": 53,
+        "proto": "udp",
+        "query": "updates.vendor-lab.test",
+        "qtype_name": "A",
+        "rcode_name": "NOERROR",
+        "answers": ["203.0.113.9"],
+    }
+    dns_ingest = env.auth.client.post(
+        "/api/v1/ingest/zeek/dns",
+        headers=machine_headers,
+        json={
+            "batch_id": str(uuid4()),
+            "records": [{"stable_record_key": "wire-dns-1", "zeek_json": json.dumps(dns_record)}],
+        },
+    )
+    assert dns_ingest.status_code == 200 and dns_ingest.json()["accepted_count"] == 1
+    dns_page = call("GET", "/api/v1/events/dns", query={"limit": 1})
+    call(
+        "GET",
+        "/api/v1/events/dns/{observation_id}",
+        path={"observation_id": dns_page["items"][0]["id"]},
+    )
+    dns_alerts = call("GET", "/api/v1/dns/alerts", query={"limit": 1})
+    call(
+        "GET",
+        "/api/v1/dns/alerts/{alert_id}",
+        path={"alert_id": dns_alerts["items"][0]["id"]},
+    )
     exported = call(
         "POST",
         "/api/v1/exports",
@@ -549,7 +625,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         "PATCH",
         "/api/v1/sensors/{sensor_id}",
         path=sensor_path,
-        body={"version": 1, "name": "Fictional wire renamed"},
+        body={"version": 2, "name": "Fictional wire renamed"},
     )
     rotated = call(
         "POST",

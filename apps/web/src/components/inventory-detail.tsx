@@ -366,6 +366,18 @@ function PolicySnapshot({ snapshot }: { snapshot: Snapshot }) {
         against this original approved limit. Equality does not trigger. Missing
         counters are unavailable evidence.
       </p>
+      <h3>Approved DNS domains · {snapshot.approved_domains?.length ?? 0}</h3>
+      {!snapshot.approved_domains?.length ? (
+        <p>No approved domains; DNS-001 does not apply.</p>
+      ) : (
+        <ul className="policy-list">
+          {snapshot.approved_domains.map((item) => (
+            <li key={item.id}>
+              <bdi className="endpoint">{item.suffix}</bdi>
+            </li>
+          ))}
+        </ul>
+      )}
       <h3>Approved peers · {snapshot.peer_count}</h3>
       {!snapshot.peers.length ? (
         <p>Explicitly approved empty peer policy.</p>

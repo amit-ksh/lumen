@@ -38,6 +38,7 @@ def policy_view(tenant: UUID, row: RetentionPolicyRevision | None) -> RetentionP
         configuration_revision_days=None,
         archived_device_days=None,
         completed_source_identity_days=None,
+        dns_observation_days=None,
         approved_at=None,
         approved_by=None,
         rationale=None,

@@ -34,6 +34,7 @@ export type BaselineDraft = {
   start: string;
   end: string;
   connectionByteLimit: string;
+  domains: string;
   peers: PeerDraft[];
   services: ServiceDraft[];
 };
@@ -49,6 +50,8 @@ export function initialDraft(
     start: "",
     end: source?.effective_until ?? "",
     connectionByteLimit: source?.connection_byte_limit ?? "",
+    domains:
+      source?.approved_domains?.map((item) => item.suffix).join("\n") ?? "",
     peers:
       source?.peers.map((peer) => ({
         key: crypto.randomUUID(),
@@ -65,6 +68,35 @@ export function initialDraft(
         service: service.service ?? "",
       })) ?? [],
   };
+}
+
+const domainLabel = "[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?";
+const domainShape = new RegExp(`^(?:${domainLabel}\\.)*${domainLabel}$`);
+const reservedSuffix =
+  /(^|\.)(test|example|invalid)$|(^|\.)(in-addr|ip6)\.arpa$/;
+
+/** Mirrors the server's reserved-label rule; the server remains authoritative. */
+export function parseDomains(text: string): string[] {
+  const names = text
+    .split(/\r?\n/)
+    .map((line) => line.trim().toLowerCase().replace(/\.$/, ""))
+    .filter(Boolean);
+  if (names.length > 100)
+    throw new PolicyValidation(
+      "A snapshot permits at most 100 approved domains.",
+    );
+  for (const name of names)
+    if (
+      name.length > 253 ||
+      !domainShape.test(name) ||
+      !reservedSuffix.test(name)
+    )
+      throw new PolicyValidation(
+        "Approved domains must be synthetic suffixes ending in .test, .example, .invalid, in-addr.arpa or ip6.arpa.",
+      );
+  if (new Set(names).size !== names.length)
+    throw new PolicyValidation("Each approved domain must be unique.");
+  return names;
 }
 
 export function buildPublication(
@@ -138,6 +170,8 @@ export function buildPublication(
     services.length
   )
     throw new PolicyValidation("Each complete service tuple must be unique.");
+  const approvedDomains =
+    draft.state === "retired" ? [] : parseDomains(draft.domains);
   const result: Publication = {
     path: { device_id: device },
     query: { capture_segment_id: segment },
@@ -151,6 +185,7 @@ export function buildPublication(
       peers,
       services,
       connection_byte_limit: connectionByteLimit || null,
+      approved_domains: approvedDomains,
     },
   };
   if (!validPublication(result))
@@ -161,6 +196,7 @@ export function buildPublication(
   for (const service of services) Object.freeze(service);
   Object.freeze(peers);
   Object.freeze(services);
+  Object.freeze(approvedDomains);
   Object.freeze(result.body);
   Object.freeze(result.path);
   Object.freeze(result.query);
@@ -199,6 +235,12 @@ export function checkPublicationReceipt(
       .sort()
       .join("\n");
   }
+  function domains(values: { suffix: string }[] | undefined) {
+    return (values ?? [])
+      .map((item) => item.suffix)
+      .sort()
+      .join("\n");
+  }
   try {
     return (
       result.tenant_id === tenant &&
@@ -211,6 +253,10 @@ export function checkPublicationReceipt(
       result.connection_byte_limit === intent.body.connection_byte_limit &&
       result.peer_count === intent.body.peers.length &&
       result.service_count === intent.body.services.length &&
+      domains(result.approved_domains) ===
+        domains(
+          (intent.body.approved_domains ?? []).map((suffix) => ({ suffix })),
+        ) &&
       result.peers.length === result.peer_count &&
       result.services.length === result.service_count &&
       peers(result.peers) === peers(intent.body.peers) &&

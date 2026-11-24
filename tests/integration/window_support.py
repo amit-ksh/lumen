@@ -21,6 +21,7 @@ def legacy_input(env, monkeypatch):
     class OriginalRevision:
         connection_byte_limit = None
         erasure_id = None
+        domain_count = 0
 
         def __init__(self, **values):
             assert values.pop("connection_byte_limit", None) is None
@@ -42,7 +43,7 @@ def legacy_input(env, monkeypatch):
     original.map_imperatively(
         OriginalRevision,
         BaselineRevision.__table__,
-        exclude_properties=["connection_byte_limit", "erasure_id"],
+        exclude_properties=["connection_byte_limit", "erasure_id", "domain_count"],
     )
     original.map_imperatively(
         OriginalMappingRevision,

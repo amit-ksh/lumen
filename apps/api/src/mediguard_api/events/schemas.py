@@ -144,6 +144,20 @@ class Candidate(BaseModel):
     device_id: UUID
 
 
+class ObservedName(BaseModel):
+    """A synthetic DNS name this client resolved to the responder shortly before the connection.
+
+    Correlation by tenant, segment, origin, answer IP and a bounded window only. It is context,
+    not a claim about process, application or intent.
+    """
+
+    model_config = ConfigDict(from_attributes=True, extra="forbid", frozen=True)
+    observation_id: UUID
+    query: str = Field(max_length=253)
+    qtype: Literal["A", "AAAA", "CNAME", "PTR", "SRV"]
+    observed_at: AwareDatetime
+
+
 class EventDetail(EventSummary):
     schema_version: Literal[1]
     fingerprint_version: Literal[1]
@@ -157,6 +171,7 @@ class EventDetail(EventSummary):
     candidate_count_lower_bound: int = Field(ge=0, le=101)
     candidates_truncated: bool
     candidates: tuple[Candidate, ...] = Field(max_length=100)
+    observed_names: tuple[ObservedName, ...] = Field(max_length=10)
     service: None
     duration_ms: DecimalText | None
     origin_bytes: CounterText | None

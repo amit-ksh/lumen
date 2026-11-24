@@ -33,6 +33,49 @@ class IngestRequest(RequestContract):
         return value
 
 
+class DnsIngestRequest(RequestContract):
+    """Synthetic DNS rows (ADR-0047). No source session: tenant and sensor come from the token."""
+
+    schema_version: Literal[1] = 1
+    batch_id: UUID
+    records: tuple[IngestRow, ...] = Field(min_length=1, max_length=MAX_BATCH_RECORDS)
+
+    @field_validator("schema_version", mode="before")
+    @classmethod
+    def exact_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Schema version must be an integer")
+        return value
+
+
+class DnsRowOutcome(BaseModel):
+    model_config = ConfigDict(from_attributes=True, frozen=True, extra="forbid")
+    index: int = Field(ge=0, le=499)
+    outcome: Literal["accepted", "duplicate", "rejected"]
+    code: Literal[
+        "ok",
+        "invalid_dns_query",
+        "line_too_large",
+        "duplicate_json_key",
+        "nonfinite_number",
+        "expected_object",
+        "record_conflict",
+    ]
+    observation_id: UUID | None
+
+
+class DnsBatchReceipt(BaseModel):
+    model_config = ConfigDict(from_attributes=True, frozen=True, extra="forbid")
+    schema_version: Literal[1] = 1
+    batch_id: UUID
+    received_at: AwareDatetime
+    input_count: int = Field(ge=1, le=500)
+    accepted_count: int = Field(ge=0, le=500)
+    duplicate_count: int = Field(ge=0, le=500)
+    rejected_count: int = Field(ge=0, le=500)
+    results: tuple[DnsRowOutcome, ...] = Field(min_length=1, max_length=500)
+
+
 class RowOutcome(BaseModel):
     model_config = ConfigDict(from_attributes=True, frozen=True)
     index: int = Field(ge=0, le=499)

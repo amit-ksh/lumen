@@ -306,6 +306,7 @@ export function eventMetadata(): components["schemas"]["EventDetail"] {
     candidate_count_lower_bound: 0,
     candidates_truncated: false,
     candidates: [],
+    observed_names: [],
     service: null,
     duration_ms: "0." + "0".repeat(67) + "12345678901234567890123456789",
     origin_bytes: "9223372036854775807",

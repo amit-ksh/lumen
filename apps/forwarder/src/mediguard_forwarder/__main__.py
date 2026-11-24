@@ -36,6 +36,10 @@ def main() -> int:
         "--pcap-catalog",
         help="Reviewed synthetic PCAP catalog id; a packaged Zeek conn.log, never a path",
     )
+    parser.add_argument(
+        "--dns-fixture",
+        help="Reviewed synthetic DNS fixture id (ADR-0047); never a path or capture",
+    )
     parser.add_argument("--simulation-run-id", type=UUID)
     parser.add_argument("--follow", action="store_true")
     parser.add_argument("--api-port", type=int, default=8000, help="Local API port, 1-65535")
@@ -50,6 +54,8 @@ def main() -> int:
             or not (root / "apps/forwarder/pyproject.toml").is_file()
         ):
             raise ForwarderError("workspace_required")
+        if args.dns_fixture is not None:
+            return run_dns(root, args)
         pcap = args.pcap_catalog is not None
         input_id = args.pcap_catalog if pcap else args.fixture
         approved, _ = reviewed_pcap_input(input_id) if pcap else reviewed_input(input_id)
@@ -159,6 +165,43 @@ def main() -> int:
     finally:
         if transport is not None:
             transport.close()
+
+
+def run_dns(root: Path, args: argparse.Namespace) -> int:
+    """DNS mode: fixture id only, no source session; refused unless the server opted in."""
+    from mediguard_contracts.dns_catalog import reviewed_dns_input
+
+    from mediguard_forwarder.dns_mode import send_dns_fixture
+
+    reviewed_dns_input(args.dns_fixture)
+    delivery = root / "data/generated/local-demo/credentials.json"
+    for ancestor in [delivery, *delivery.parents]:
+        if ancestor == root:
+            break
+        _no_link(ancestor)
+    value = unique_json(read_private(delivery))
+    token = value.get("sensor_token") if isinstance(value, dict) else None
+    if not isinstance(token, str) or len(token) != 155 or not token.startswith("mgs1."):
+        raise ForwarderError("invalid_sensor_credentials")
+    transport = Transport(f"http://127.0.0.1:{args.api_port}", SecretStr(token))
+    try:
+        result = send_dns_fixture(transport, args.dns_fixture, run_id=args.simulation_run_id)
+    finally:
+        transport.close()
+    print(
+        json.dumps(
+            {
+                "status": "complete",
+                "synthetic_only": True,
+                "mode": "dns",
+                "fixture_id": result.fixture_id,
+                "accepted": result.accepted,
+                "duplicate": result.duplicate,
+                "rejected": result.rejected,
+            }
+        )
+    )
+    return 0
 
 
 if __name__ == "__main__":

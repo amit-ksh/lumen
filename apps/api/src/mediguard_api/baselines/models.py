@@ -14,6 +14,7 @@ from sqlalchemy import (
     Integer,
     String,
     UniqueConstraint,
+    text,
 )
 from sqlalchemy.dialects.postgresql import INET
 from sqlalchemy.orm import Mapped, mapped_column
@@ -68,6 +69,7 @@ class Baseline(Base):
 
 class BaselineRevision(Base):
     __tablename__ = "baseline_revisions"
+    __mapper_args__ = {"eager_defaults": False}
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", "erasure_id", name="uq_baseline_revision_erasure"),
         ForeignKeyConstraint(
@@ -129,6 +131,10 @@ class BaselineRevision(Base):
         CheckConstraint(
             "state <> 'retired' OR (peer_count = 0 AND service_count = 0)", name="retired_empty"
         ),
+        # Approved DNS domain suffixes (ADR-0047) live beside, not inside, the original checks.
+        CheckConstraint("domain_count BETWEEN 0 AND 100", name="domain_count_bound"),
+        CheckConstraint("state <> 'retired' OR domain_count = 0", name="domain_retired_empty"),
+        CheckConstraint("erasure_id IS NULL OR domain_count = 0", name="domain_erasure_shape"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
@@ -152,6 +158,7 @@ class BaselineRevision(Base):
     effective_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     peer_count: Mapped[int] = mapped_column(Integer)
     service_count: Mapped[int] = mapped_column(Integer)
+    domain_count: Mapped[int] = mapped_column(Integer, server_default=text("0"))
     connection_byte_limit: Mapped[int | None] = mapped_column(BigInteger)
 
 
@@ -231,3 +238,30 @@ class BaselineService(Base):
     transport: Mapped[str] = mapped_column(String(7))
     port: Mapped[int | None] = mapped_column(Integer)
     service: Mapped[str | None] = mapped_column(String(32))
+
+
+class BaselineDomain(Base):
+    """Approved DNS suffix (normalized, reserved-label only) in one immutable revision."""
+
+    __tablename__ = "baseline_domains"
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "id", name="uq_baseline_domains_tenant_id_id"),
+        UniqueConstraint("tenant_id", "revision_id", "suffix", name="uq_baseline_domains_suffix"),
+        ForeignKeyConstraint(
+            ["tenant_id", "revision_id"],
+            ["baseline_revisions.tenant_id", "baseline_revisions.id"],
+            name="fk_baseline_domains_tenant_revision",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "length(suffix) BETWEEN 1 AND 253 AND suffix = lower(suffix) "
+            "AND suffix ~ '^[a-z0-9_.-]+$' AND suffix !~ '[.][.]' "
+            "AND (suffix ~ '(^|[.])(test|example|invalid)$' "
+            "OR suffix ~ '(^|[.])(in-addr|ip6)[.]arpa$')",
+            name="reserved_suffix",
+        ),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    revision_id: Mapped[UUID]
+    suffix: Mapped[str] = mapped_column(String(253))

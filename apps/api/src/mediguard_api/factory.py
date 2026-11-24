@@ -23,6 +23,8 @@ from mediguard_api.auth.proofs import SessionProofs
 from mediguard_api.auth.router import auth_router, users_router
 from mediguard_api.baselines.router import router as baselines_router
 from mediguard_api.db import MIGRATION_HEAD, database_engine
+from mediguard_api.dns.router import ingest_router as dns_ingest_router
+from mediguard_api.dns.router import router as dns_router
 from mediguard_api.errors import ApiError, error_response
 from mediguard_api.events.router import router as events_router
 from mediguard_api.exports.router import router as exports_router
@@ -165,6 +167,9 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         baselines_router,
         sources_router,
         ingestion_router,
+        dns_ingest_router,
+        # Before events: the literal /events/dns must win over /events/{event_id}.
+        dns_router,
         events_router,
         exports_router,
         saved_filters_router,

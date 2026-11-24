@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "provenance": "hand_authored_synthetic",
+  "origin_address": "192.0.2.11",
+  "approved_suffix": "corp.example.test",
+  "fixtures": [
+    {
+      "fixture_id": "dns-v1-positive",
+      "file": "positive.jsonl",
+      "sha256": "b38393d203e3d8e920d0887242f5aa52b304c2ffb56ea32c28af44be843d87e0",
+      "record_count": 3,
+      "purpose": "Names outside the approved suffix corp.example.test, including a sibling-label lookalike."
+    },
+    {
+      "fixture_id": "dns-v1-near-misses",
+      "file": "near-misses.jsonl",
+      "sha256": "135c1020b4e502a51506dddce79b880925fc7905c6b728b70558da1ce27202b4",
+      "record_count": 4,
+      "purpose": "Names inside the approved suffix corp.example.test, including case and trailing-dot variants."
+    }
+  ]
+}

@@ -382,3 +382,66 @@ test("connection limits reject noncanonical or out-of-range text before dispatch
     );
   }
 });
+test("approved DNS domains are normalized, reviewed and checked in the receipt", () => {
+  const source = draft();
+  source.domains = " Corp.Example.TEST.\n\nvendor-lab.test\r\n";
+  const result = buildPublication(device, segment, 7, source);
+  assert.deepEqual(result.body.approved_domains, [
+    "corp.example.test",
+    "vendor-lab.test",
+  ]);
+  assert.throws(() =>
+    (result.body.approved_domains as string[]).push("x.test"),
+  );
+  const stored = {
+    ...receipt(),
+    approved_domains: [
+      { id: crypto.randomUUID(), suffix: "vendor-lab.test" },
+      { id: crypto.randomUUID(), suffix: "corp.example.test" },
+    ],
+  };
+  assert.equal(
+    checkPublicationReceipt(stored, result, tenant, baseline, owner),
+    true,
+  );
+  assert.equal(
+    checkPublicationReceipt(receipt(), result, tenant, baseline, owner),
+    false,
+    "a receipt that dropped the approved domains is not acknowledged",
+  );
+  assert.deepEqual(initialDraft(owner, stored).domains.split("\n").sort(), [
+    "corp.example.test",
+    "vendor-lab.test",
+  ]);
+});
+
+test("approved DNS domains reject real, wildcard, markup, duplicate and over-bound entries", () => {
+  for (const value of [
+    "example.com",
+    "*.corp.test",
+    "<script>.test",
+    "bad name.test",
+    "a..test",
+    "corp.test\ncorp.test",
+    "x",
+    Array.from({ length: 101 }, (_, index) => `d${index}.test`).join("\n"),
+  ]) {
+    const source = draft();
+    source.domains = value;
+    assert.throws(
+      () => buildPublication(device, segment, 7, source),
+      PolicyValidation,
+      value,
+    );
+  }
+});
+
+test("retirement publishes no approved domains even when the draft has some", () => {
+  const source = draft();
+  source.domains = "corp.example.test";
+  source.state = "retired";
+  assert.deepEqual(
+    buildPublication(device, segment, 7, source).body.approved_domains,
+    [],
+  );
+});
