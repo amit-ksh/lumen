@@ -1,6 +1,9 @@
-"""Count retained history linked to a tenant's verified audit prefix."""
+"""Bind exact retained history to a tenant's verified audit prefix."""
 
-from sqlalchemy import and_, func, or_, select
+import json
+from hashlib import sha256
+
+from sqlalchemy import String, and_, cast, func, literal, or_, select, union_all
 from sqlalchemy.orm import Session
 from sqlalchemy.sql import ColumnElement, FromClause
 
@@ -65,9 +68,20 @@ LEGACY_HISTORY: tuple[tuple[str, AuditAction, ResourceType], ...] = (
 )
 
 
-def count_dependencies(
+MEMBERSHIP_LIMIT = 50_000
+
+# Normalize the direct and legacy projections to the same shape. Empty strings
+# and step zero denote columns that do not apply to the relationship category.
+type Membership = tuple[str, str, int, str, int, str]
+
+
+class DependencyLimitExceeded(ValueError):
+    """The query found more relationships than a seal can safely represent."""
+
+
+def dependency_proof(
     session: Session, scope: TenantScope, *, through_sequence: int
-) -> dict[str, int]:
+) -> tuple[dict[str, int], str]:
     if not 0 <= through_sequence <= 10_000:
         raise ValueError("Invalid audit prefix bound")
 
@@ -75,6 +89,8 @@ def count_dependencies(
         select(
             AuditEvent.tenant_id,
             AuditEvent.id,
+            AuditEvent.sequence,
+            AuditEvent.entry_hash,
             AuditEvent.action,
             AuditEvent.resource_type,
             AuditEvent.resource_id,
@@ -86,55 +102,81 @@ def count_dependencies(
         )
         .cte("audit_epoch_prefix")
     )
-    # Each additional predicate follows the corresponding FK binding. These
-    # also allow indexed lookups on the receipt keys or the investigation's
-    # tenant, kind and incident. Chunks already index tenant and audit ID.
-    history_links: list[tuple[str, FromClause, tuple[ColumnElement[bool], ...]]] = [
-        (name, table, (table.c.id == prefix.c.resource_id,)) for name, table in RECEIPT_HISTORY
+    # Include the existing indexed resource relationships as well as the exact
+    # tenant and audit ID. Chunk history already indexes tenant and audit ID.
+    history_links: list[
+        tuple[str, FromClause, str, ColumnElement[int], tuple[ColumnElement[bool], ...]]
+    ] = [
+        (name, table, "id", literal(0), (table.c.id == prefix.c.resource_id,))
+        for name, table in RECEIPT_HISTORY
     ]
-    history_links += [
+    history_links.extend(
         (
-            "investigation_history",
-            InvestigationHistory.__table__,
             (
-                InvestigationHistory.incident_id == prefix.c.resource_id,
-                InvestigationHistory.kind == func.split_part(prefix.c.resource_type, "_", 1),
-            ),
-        ),
-        ("positive_erasure_chunks", PositiveErasureChunk.__table__, ()),
-    ]
-    if through_sequence == 0:
-        keys = [name for name, _, _ in history_links]
-        keys.extend(name for name, _, _ in LEGACY_HISTORY)
-        return dict.fromkeys(keys, 0)
-
-    direct = [
-        select(func.count())
-        .select_from(
-            prefix.join(
-                history,
-                and_(
-                    history.c.tenant_id == prefix.c.tenant_id,
-                    history.c.audit_id == prefix.c.id,
-                    *indexed_links,
+                "investigation_history",
+                InvestigationHistory.__table__,
+                "id",
+                literal(0),
+                (
+                    InvestigationHistory.incident_id == prefix.c.resource_id,
+                    InvestigationHistory.kind == func.split_part(prefix.c.resource_type, "_", 1),
                 ),
-            )
+            ),
+            (
+                "positive_erasure_chunks",
+                PositiveErasureChunk.__table__,
+                "erasure_id",
+                PositiveErasureChunk.__table__.c.step,
+                (),
+            ),
         )
-        .scalar_subquery()
-        .label(name)
-        for name, history, indexed_links in history_links
-    ]
-    legacy = (
-        select(
-            *(
-                func.count()
-                .filter(or_(prefix.c.action == action, prefix.c.resource_type == resource))
-                .label(name)
-                for name, action, resource in LEGACY_HISTORY
-            )
-        )
-        .select_from(prefix)
-        .subquery()
     )
-    counts = session.execute(select(*direct, *legacy.c)).one()._mapping
-    return {name: int(count) for name, count in counts.items()}
+    keys = [name for name, *_ in history_links]
+    keys.extend(name for name, _, _ in LEGACY_HISTORY)
+    counts = dict.fromkeys(keys, 0)
+    facts: list[Membership] = []
+    if through_sequence:
+        direct = [
+            select(
+                literal(name),
+                cast(history.c[key], String),
+                step,
+                cast(prefix.c.id, String),
+                prefix.c.sequence,
+                literal(""),
+            ).select_from(
+                prefix.join(
+                    history,
+                    and_(
+                        history.c.tenant_id == prefix.c.tenant_id,
+                        history.c.audit_id == prefix.c.id,
+                        *indexed_links,
+                    ),
+                )
+            )
+            for name, history, key, step, indexed_links in history_links
+        ]
+        legacy = [
+            select(
+                literal(name),
+                literal(""),
+                literal(0),
+                literal(""),
+                prefix.c.sequence,
+                prefix.c.entry_hash,
+            ).where(or_(prefix.c.action == action, prefix.c.resource_type == resource))
+            for name, action, resource in LEGACY_HISTORY
+        ]
+        rows = session.execute(union_all(*direct, *legacy).limit(MEMBERSHIP_LIMIT + 1)).all()
+        if len(rows) > MEMBERSHIP_LIMIT:
+            raise DependencyLimitExceeded("Audit epoch dependency membership limit exceeded")
+        for name, identifier, step, audit_id, sequence, entry_hash in rows:
+            counts[name] += 1
+            facts.append((name, identifier, step, audit_id, sequence, entry_hash))
+
+    encoded = json.dumps(
+        ["audit-epoch-dependencies-v1", str(scope.tenant_id), through_sequence, sorted(facts)],
+        ensure_ascii=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    return counts, sha256(encoded).hexdigest()

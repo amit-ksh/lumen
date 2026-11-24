@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint215](215-audit-epoch-seal.md) adds R-006 and R-014 evidence through exact administrator intent, a tenant-owned seal, verified dependency identity and independent recovery coverage.
+
 [Checkpoint214](214-audit-epoch-preview.md) adds R-006 and R-014 evidence for a tenant-scoped contiguous audit prefix, linked history and refusal to preview unverified history. Epoch sealing and recovery remain open.
 
 [Checkpoint213](213-device-removal-dashboard.md) adds R-006 and R-014 evidence for distinct administrator removal confirmation, exact receipt and header verification, isolated cache refresh and no duplicate write after a lost response. Broader release qualification remains open.

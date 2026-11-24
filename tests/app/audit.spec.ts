@@ -615,6 +615,7 @@ test("administrator explicitly previews the bounded audit prefix and linked hist
     through_sequence: "1",
     through_hash: "1".repeat(64),
     latest_occurred_at: live.cutoff,
+    dependency_sha256: "2".repeat(64),
     dependencies: {
       investigation_history: 2,
       identity_retention_approvals: 0,
@@ -635,7 +636,12 @@ test("administrator explicitly previews the bounded audit prefix and linked hist
   };
   const variants: [EpochPreview, string, () => Promise<void>][] = [
     [
-      { ...live, prefix, first_ineligible_sequence: "2" },
+      {
+        ...live,
+        prefix,
+        first_ineligible_sequence: "2",
+        seal_plan_sha256: "3".repeat(64),
+      },
       "Verified age-eligible audit prefix",
       async () => {
         await expect(
@@ -664,6 +670,7 @@ test("administrator explicitly previews the bounded audit prefix and linked hist
       {
         ...live,
         first_ineligible_sequence: "2",
+        seal_plan_sha256: "4".repeat(64),
         prefix: {
           ...prefix,
           dependencies: { ...prefix.dependencies, investigation_history: 0 },

@@ -517,6 +517,19 @@ function AuditDetail({ id, back }: { id: string; back: () => void }) {
                 ]}
               />
             )}
+            {"audit_epoch_seal_sha256" in row.metadata && (
+              <Facts
+                values={[
+                  [
+                    "Audit epoch seal fingerprint",
+                    <Reference
+                      key="epoch-seal"
+                      value={row.metadata.audit_epoch_seal_sha256}
+                    />,
+                  ],
+                ]}
+              />
+            )}
             {"export" in row.metadata && (
               <>
                 <h2>Prepared metadata CSV</h2>

@@ -808,6 +808,13 @@
           "dependencies": {
             "$ref": "#/components/schemas/AuditEpochDependencies"
           },
+          "dependency_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Dependency Sha256",
+            "type": "string"
+          },
           "latest_occurred_at": {
             "format": "date-time",
             "title": "Latest Occurred At",
@@ -832,6 +839,7 @@
           "through_sequence",
           "through_hash",
           "latest_occurred_at",
+          "dependency_sha256",
           "dependencies"
         ],
         "title": "AuditEpochPrefix",
@@ -875,6 +883,20 @@
             "title": "Retention Days",
             "type": "integer"
           },
+          "seal_plan_sha256": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 64,
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seal Plan Sha256"
+          },
           "verification": {
             "discriminator": {
               "mapping": {
@@ -903,9 +925,228 @@
           "cutoff",
           "verification",
           "prefix",
-          "first_ineligible_sequence"
+          "first_ineligible_sequence",
+          "seal_plan_sha256"
         ],
         "title": "AuditEpochPreview",
+        "type": "object"
+      },
+      "AuditEpochSealAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "audit_epoch_seal_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Audit Epoch Seal Sha256",
+            "type": "string"
+          },
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "audit_epoch_seal_sha256"
+        ],
+        "title": "AuditEpochSealAuditMetadataView",
+        "type": "object"
+      },
+      "AuditEpochSealReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "audit_id": {
+            "format": "uuid",
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "cutoff": {
+            "format": "date-time",
+            "title": "Cutoff",
+            "type": "string"
+          },
+          "dependency_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Dependency Sha256",
+            "type": "string"
+          },
+          "format_version": {
+            "const": 1,
+            "title": "Format Version",
+            "type": "integer"
+          },
+          "head_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Head Hash",
+            "type": "string"
+          },
+          "head_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Head Sequence",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_occurred_at": {
+            "format": "date-time",
+            "title": "Latest Occurred At",
+            "type": "string"
+          },
+          "max_entries": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "plan_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "through_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Through Hash",
+            "type": "string"
+          },
+          "through_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Through Sequence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format_version",
+          "id",
+          "tenant_id",
+          "actor_id",
+          "audit_id",
+          "retention_days",
+          "max_entries",
+          "checked_at",
+          "cutoff",
+          "latest_occurred_at",
+          "through_sequence",
+          "through_hash",
+          "head_sequence",
+          "head_hash",
+          "dependency_sha256",
+          "plan_sha256"
+        ],
+        "title": "AuditEpochSealReceipt",
+        "type": "object"
+      },
+      "AuditEpochSealRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_seal": {
+            "const": true,
+            "title": "Confirm Seal",
+            "type": "boolean"
+          },
+          "max_entries": {
+            "default": 10000,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operation_id",
+          "retention_days",
+          "plan_sha256",
+          "confirm_seal"
+        ],
+        "title": "AuditEpochSealRequest",
         "type": "object"
       },
       "AuditEventView": {
@@ -973,7 +1214,8 @@
               "retention.configuration_revision_approved",
               "retention.configuration_revision_erased",
               "retention.identity_approved",
-              "retention.device_content_erased"
+              "retention.device_content_erased",
+              "retention.audit_epoch_sealed"
             ],
             "title": "Action",
             "type": "string"
@@ -1043,6 +1285,9 @@
               },
               {
                 "$ref": "#/components/schemas/DeviceErasureAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/AuditEpochSealAuditMetadataView"
               }
             ],
             "title": "Metadata"
@@ -1103,6 +1348,7 @@
               "configuration_revision_erasure",
               "identity_retention_approval",
               "device_identity_erasure",
+              "audit_epoch_seal",
               "retention_policy",
               "retention_run",
               "session_retention_run",
@@ -14235,7 +14481,8 @@
                     "retention.configuration_revision_approved",
                     "retention.configuration_revision_erased",
                     "retention.identity_approved",
-                    "retention.device_content_erased"
+                    "retention.device_content_erased",
+                    "retention.audit_epoch_sealed"
                   ],
                   "type": "string"
                 },
@@ -14286,6 +14533,7 @@
                     "configuration_revision_erasure",
                     "identity_retention_approval",
                     "device_identity_erasure",
+                    "audit_epoch_seal",
                     "retention_policy",
                     "retention_run",
                     "session_retention_run",
@@ -14738,6 +14986,280 @@
           }
         },
         "summary": "Audit Epoch Preview",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/epoch-seals": {
+      "post": {
+        "operationId": "approve_audit_epoch_api_v1_audit_epoch_seals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditEpochSealRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEpochSealReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Approve Audit Epoch",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/epoch-seals/{operation_id}": {
+      "get": {
+        "operationId": "audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEpochSealReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Epoch Seal Receipt",
         "tags": [
           "audit"
         ],

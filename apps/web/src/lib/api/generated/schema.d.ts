@@ -136,6 +136,40 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/audit/epoch-seals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Audit Epoch */
+    post: operations["approve_audit_epoch_api_v1_audit_epoch_seals_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/audit/epoch-seals/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Epoch Seal Receipt */
+    get: operations["audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/audit/verify": {
     parameters: {
       query?: never;
@@ -1977,6 +2011,8 @@ export interface components {
     /** AuditEpochPrefix */
     AuditEpochPrefix: {
       dependencies: components["schemas"]["AuditEpochDependencies"];
+      /** Dependency Sha256 */
+      dependency_sha256: string;
       /**
        * Latest Occurred At
        * Format: date-time
@@ -1999,11 +2035,126 @@ export interface components {
       prefix: components["schemas"]["AuditEpochPrefix"] | null;
       /** Retention Days */
       retention_days: number;
+      /** Seal Plan Sha256 */
+      seal_plan_sha256: string | null;
       /** Verification */
       verification:
         | components["schemas"]["VerifiedAudit"]
         | components["schemas"]["InvalidAudit"]
         | components["schemas"]["IncompleteAudit"];
+    };
+    /** AuditEpochSealAuditMetadataView */
+    AuditEpochSealAuditMetadataView: {
+      /** Audit Epoch Seal Sha256 */
+      audit_epoch_seal_sha256: string;
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved";
+    };
+    /** AuditEpochSealReceipt */
+    AuditEpochSealReceipt: {
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Audit Id
+       * Format: uuid
+       */
+      audit_id: string;
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      /**
+       * Cutoff
+       * Format: date-time
+       */
+      cutoff: string;
+      /** Dependency Sha256 */
+      dependency_sha256: string;
+      /**
+       * Format Version
+       * @constant
+       */
+      format_version: 1;
+      /** Head Hash */
+      head_hash: string;
+      /** Head Sequence */
+      head_sequence: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Latest Occurred At
+       * Format: date-time
+       */
+      latest_occurred_at: string;
+      /** Max Entries */
+      max_entries: number;
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /** Retention Days */
+      retention_days: number;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Through Hash */
+      through_hash: string;
+      /** Through Sequence */
+      through_sequence: string;
+    };
+    /** AuditEpochSealRequest */
+    AuditEpochSealRequest: {
+      /**
+       * Confirm Seal
+       * @constant
+       */
+      confirm_seal: true;
+      /**
+       * Max Entries
+       * @default 10000
+       */
+      max_entries?: number;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /** Retention Days */
+      retention_days: number;
     };
     /** AuditEventView */
     AuditEventView: {
@@ -2072,7 +2223,8 @@ export interface components {
         | "retention.configuration_revision_approved"
         | "retention.configuration_revision_erased"
         | "retention.identity_approved"
-        | "retention.device_content_erased";
+        | "retention.device_content_erased"
+        | "retention.audit_epoch_sealed";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -2102,7 +2254,8 @@ export interface components {
         | components["schemas"]["ConfigurationApprovalAuditMetadataView"]
         | components["schemas"]["ConfigurationErasureAuditMetadataView"]
         | components["schemas"]["IdentityApprovalAuditMetadataView"]
-        | components["schemas"]["DeviceErasureAuditMetadataView"];
+        | components["schemas"]["DeviceErasureAuditMetadataView"]
+        | components["schemas"]["AuditEpochSealAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -2157,6 +2310,7 @@ export interface components {
         | "configuration_revision_erasure"
         | "identity_retention_approval"
         | "device_identity_erasure"
+        | "audit_epoch_seal"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -8078,6 +8232,7 @@ export interface operations {
               | "retention.configuration_revision_erased"
               | "retention.identity_approved"
               | "retention.device_content_erased"
+              | "retention.audit_epoch_sealed"
             )
           | null;
         resource_type?:
@@ -8114,6 +8269,7 @@ export interface operations {
               | "configuration_revision_erasure"
               | "identity_retention_approval"
               | "device_identity_erasure"
+              | "audit_epoch_seal"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"
@@ -8362,6 +8518,232 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AuditEpochPreview"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  approve_audit_epoch_api_v1_audit_epoch_seals_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AuditEpochSealRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEpochSealReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEpochSealReceipt"];
         };
       };
       /** @description Bad Request */

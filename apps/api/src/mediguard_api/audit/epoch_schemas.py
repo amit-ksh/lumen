@@ -1,6 +1,7 @@
 """Contract for reviewing a verified, age-eligible prefix of the local audit chain."""
 
-from typing import Annotated
+from typing import Annotated, Literal
+from uuid import UUID
 
 from pydantic import AwareDatetime, Field, field_validator, model_validator
 
@@ -11,6 +12,7 @@ from mediguard_api.audit.schemas import (
     Sequence,
     VerificationQuery,
 )
+from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.retention.schemas import RetentionDays
 
 Count = Annotated[int, Field(ge=0)]
@@ -47,6 +49,7 @@ class AuditEpochPrefix(AuditView):
     through_sequence: Sequence
     through_hash: Hash
     latest_occurred_at: AwareDatetime
+    dependency_sha256: Hash
     dependencies: AuditEpochDependencies
 
 
@@ -56,13 +59,14 @@ class AuditEpochPreview(AuditView):
     verification: AuditVerification
     prefix: AuditEpochPrefix | None
     first_ineligible_sequence: Sequence | None
+    seal_plan_sha256: Hash | None
 
     @model_validator(mode="after")
     def verified_prefix(self) -> "AuditEpochPreview":
         prefix = self.prefix
         first_ineligible = self.first_ineligible_sequence
         if self.verification.status != "verified":
-            if prefix is not None or first_ineligible is not None:
+            if prefix is not None or first_ineligible is not None or self.seal_plan_sha256:
                 raise ValueError("Unverified chain has no epoch preview")
             return self
         through = int(prefix.through_sequence) if prefix is not None else 0
@@ -71,6 +75,8 @@ class AuditEpochPreview(AuditView):
             not 1 <= through <= head or prefix.latest_occurred_at > self.cutoff
         ):
             raise ValueError("Invalid epoch prefix")
+        if (self.seal_plan_sha256 is not None) != (prefix is not None and head < 10_000):
+            raise ValueError("Invalid seal plan availability")
         if through < head:
             if first_ineligible is None or int(first_ineligible) != through + 1:
                 raise ValueError("Invalid first ineligible sequence")
@@ -79,3 +85,37 @@ class AuditEpochPreview(AuditView):
         ):
             raise ValueError("Epoch prefix does not match the verified head")
         return self
+
+
+class AuditEpochSealRequest(RequestContract):
+    operation_id: UUID
+    retention_days: RetentionDays
+    max_entries: Annotated[int, Field(strict=True, ge=1, le=10_000)] = 10_000
+    plan_sha256: Hash
+    confirm_seal: Literal[True]
+
+    @field_validator("confirm_seal", mode="before")
+    @classmethod
+    def explicit_confirmation(cls, value: object) -> object:
+        if value is not True:
+            raise ValueError("An audit epoch seal requires explicit confirmation")
+        return value
+
+
+class AuditEpochSealReceipt(AuditView):
+    format_version: Literal[1]
+    id: UUID
+    tenant_id: UUID
+    actor_id: UUID
+    audit_id: UUID
+    retention_days: RetentionDays
+    max_entries: int = Field(ge=1, le=10_000)
+    checked_at: AwareDatetime
+    cutoff: AwareDatetime
+    latest_occurred_at: AwareDatetime
+    through_sequence: Sequence
+    through_hash: Hash
+    head_sequence: Sequence
+    head_hash: Hash
+    dependency_sha256: Hash
+    plan_sha256: Hash

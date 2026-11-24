@@ -6,6 +6,8 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from mediguard_api.audit.service import (
+    AUDIT_EPOCH_SEAL_ACTION,
+    AUDIT_EPOCH_SEAL_RESOURCE,
     CONFIGURATION_APPROVAL_ACTION,
     CONFIGURATION_APPROVAL_RESOURCE,
     CONFIGURATION_ERASURE_ACTION,
@@ -23,6 +25,7 @@ from mediguard_api.audit.service import (
     POSITIVE_EXPIRY_ACTION,
     POSITIVE_EXPIRY_RESOURCE,
     AuditAction,
+    AuditEpochSealHash,
     AuditMetadataBase,
     ConfigurationApprovalHash,
     DeviceErasureHash,
@@ -115,6 +118,10 @@ class DeviceErasureAuditMetadataView(AuditMetadataView):
     device_erasure_sha256: DeviceErasureHash
 
 
+class AuditEpochSealAuditMetadataView(AuditMetadataView):
+    audit_epoch_seal_sha256: AuditEpochSealHash
+
+
 class AuditEventView(AuditView):
     id: UUID
     tenant_id: UUID
@@ -137,6 +144,7 @@ class AuditEventView(AuditView):
         | ConfigurationErasureAuditMetadataView
         | IdentityApprovalAuditMetadataView
         | DeviceErasureAuditMetadataView
+        | AuditEpochSealAuditMetadataView
     )
     previous_hash: Hash
     entry_hash: Hash
@@ -190,6 +198,12 @@ class AuditEventView(AuditView):
             self.resource_type == DEVICE_ERASURE_RESOURCE
         ):
             raise ValueError("Invalid device erasure binding")
+        epoch_seal = self.action == AUDIT_EPOCH_SEAL_ACTION
+        seal_typed = isinstance(self.metadata, AuditEpochSealAuditMetadataView)
+        if epoch_seal != seal_typed or epoch_seal != (
+            self.resource_type == AUDIT_EPOCH_SEAL_RESOURCE
+        ):
+            raise ValueError("Invalid audit epoch seal binding")
         if (
             erasure
             or positive_approval
@@ -199,6 +213,7 @@ class AuditEventView(AuditView):
             or configuration_erasure
             or identity_approval
             or device_erasure
+            or epoch_seal
         ) and (
             self.actor_type != ("system" if positive_chunk else "user")
             or self.metadata.outcome != "success"

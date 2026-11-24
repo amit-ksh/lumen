@@ -43,6 +43,18 @@ export function request_audit_epoch_preview_api_v1_audit_epoch_preview_get(
 export function response_audit_epoch_preview_api_v1_audit_epoch_preview_get(
   value: unknown,
 ): boolean;
+export function request_approve_audit_epoch_api_v1_audit_epoch_seals_post(
+  value: unknown,
+): boolean;
+export function response_approve_audit_epoch_api_v1_audit_epoch_seals_post(
+  value: unknown,
+): boolean;
+export function request_audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get(
+  value: unknown,
+): boolean;
 export function request_audit_verification_api_v1_audit_verify_get(
   value: unknown,
 ): boolean;

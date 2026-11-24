@@ -1082,6 +1082,28 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     limited = call("GET", preview_route, query={"retention_days": 1, "max_entries": 1})
     assert limited["verification"]["status"] == "incomplete" and limited["prefix"] is None
 
+    sealed = call(
+        "POST",
+        "/api/v1/audit/epoch-seals",
+        body={
+            "operation_id": str(uuid4()),
+            "retention_days": 1,
+            "plan_sha256": preview["seal_plan_sha256"],
+            "confirm_seal": True,
+        },
+    )
+    assert sealed["dependency_sha256"] == preview["prefix"]["dependency_sha256"]
+    assert sealed["head_sequence"] == preview["verification"]["head_sequence"]
+    assert (
+        call("GET", "/api/v1/audit/epoch-seals/{operation_id}", path={"operation_id": sealed["id"]})
+        == sealed
+    )
+    seal_audit = call(
+        "GET", "/api/v1/audit-events/{event_id}", path={"event_id": sealed["audit_id"]}
+    )
+    assert seal_audit["action"] == "retention.audit_epoch_sealed"
+    assert len(seal_audit["metadata"]["audit_epoch_seal_sha256"]) == 64
+
     # Real owned-schema corruption also exercises the third strict response variant.
     with transaction(env.auth.engine) as db_session:
         head = db_session.get(AuditHead, env.auth.scope.tenant_id)

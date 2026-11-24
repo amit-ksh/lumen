@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint214 - Verified audit epoch preview
+## Current checkpoint215 - Exact audit epoch seal and recovery
+
+[Checkpoint215](215-audit-epoch-seal.md) adds the test-profile administrator seal, schema 0044 and exact direct and portable recovery. Continue connected Audit confirmation and protected qualification under MG-056/066/067. Shared promotion requires exact authorization.
+
+## Prior checkpoint214 - Verified audit epoch preview
 
 [Checkpoint214](214-audit-epoch-preview.md) adds the read-only, age-eligible prefix and linked-history count under MG-056/066 on schema 0043. Continue exact administrator epoch sealing and direct and portable recovery. Rehearse the protected candidate independently of shared promotion.
 

@@ -51,7 +51,12 @@ function checkedPreview(preview: Preview, tenant: string, days: number) {
   )
     fail();
   if (verification.status !== "verified") {
-    if (prefix !== null || first_ineligible_sequence !== null) fail();
+    if (
+      prefix !== null ||
+      first_ineligible_sequence !== null ||
+      preview.seal_plan_sha256 !== null
+    )
+      fail();
     return preview;
   }
 
@@ -69,7 +74,12 @@ function checkedPreview(preview: Preview, tenant: string, days: number) {
   )
     fail();
   const firstIneligible = through < head ? String(through + BigInt(1)) : null;
-  if (first_ineligible_sequence !== firstIneligible) fail();
+  if (
+    first_ineligible_sequence !== firstIneligible ||
+    (preview.seal_plan_sha256 !== null) !==
+      (prefix !== null && head < BigInt(10_000))
+  )
+    fail();
   return preview;
 }
 

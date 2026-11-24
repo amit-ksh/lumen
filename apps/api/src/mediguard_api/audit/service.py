@@ -29,6 +29,9 @@ CONFIGURATION_APPROVAL_ACTION: Final = "retention.configuration_revision_approve
 CONFIGURATION_APPROVAL_RESOURCE: Final = "configuration_retention_approval"
 CONFIGURATION_ERASURE_ACTION: Final = "retention.configuration_revision_erased"
 CONFIGURATION_ERASURE_RESOURCE: Final = "configuration_revision_erasure"
+AUDIT_EPOCH_SEAL_ACTION: Final = "retention.audit_epoch_sealed"
+AUDIT_EPOCH_SEAL_RESOURCE: Final = "audit_epoch_seal"
+AuditEpochSealHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 DEVICE_ERASURE_ACTION: Final = "retention.device_content_erased"
 DEVICE_ERASURE_RESOURCE: Final = "device_identity_erasure"
 DeviceErasureHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
@@ -100,6 +103,7 @@ AuditAction = Literal[
     "retention.configuration_revision_erased",
     "retention.identity_approved",
     "retention.device_content_erased",
+    "retention.audit_epoch_sealed",
 ]
 ResourceType = Literal[
     "tenant",
@@ -134,6 +138,7 @@ ResourceType = Literal[
     "configuration_revision_erasure",
     "identity_retention_approval",
     "device_identity_erasure",
+    "audit_epoch_seal",
     "retention_policy",
     "retention_run",
     "session_retention_run",
@@ -180,6 +185,7 @@ class AuditMetadata(AuditMetadataBase):
     configuration_erasure_sha256: ConfigurationApprovalHash | None = None
     identity_approval_sha256: IdentityApprovalHash | None = None
     device_erasure_sha256: DeviceErasureHash | None = None
+    audit_epoch_seal_sha256: AuditEpochSealHash | None = None
 
 
 class AuditActor(BaseModel):
@@ -240,6 +246,7 @@ def append_audit(
     resource_id: UUID,
     request_id: UUID,
     metadata: AuditMetadata | None = None,
+    event_id: UUID | None = None,
 ) -> AuditEvent:
     has_export = metadata is not None and metadata.export is not None
     if (action == "export.prepared") != has_export or (action == "export.prepared") != (
@@ -295,6 +302,10 @@ def append_audit(
         resource_type == DEVICE_ERASURE_RESOURCE
     ):
         raise ValueError("Device erasure action, resource and metadata must agree")
+    epoch_seal = action == AUDIT_EPOCH_SEAL_ACTION
+    has_epoch_seal = metadata is not None and metadata.audit_epoch_seal_sha256 is not None
+    if epoch_seal != has_epoch_seal or epoch_seal != (resource_type == AUDIT_EPOCH_SEAL_RESOURCE):
+        raise ValueError("Audit epoch seal action, resource and metadata must agree")
     if (
         erasure
         or positive_approval
@@ -304,6 +315,7 @@ def append_audit(
         or configuration_erasure
         or identity_approval
         or device_erasure
+        or epoch_seal
     ) and (
         actor.actor_type != ("system" if positive_chunk else "user")
         or metadata is None
@@ -323,7 +335,7 @@ def append_audit(
     if head is None:
         raise RuntimeError("Tenant audit head is missing")
     event = AuditEvent(
-        id=uuid4(),
+        id=event_id if event_id is not None else uuid4(),
         tenant_id=scope.tenant_id,
         sequence=head.last_sequence + 1,
         encoding_version=1,

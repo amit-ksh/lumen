@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint215](215-audit-epoch-seal.md) adds a test-profile seal and original-anchor recovery under MG-056/066/067. Connect dashboard confirmation and qualify the protected candidate and managed recovery.
+
 [Checkpoint214](214-audit-epoch-preview.md) provides the read-only audit epoch preview under MG-066 and MG-056. The next increment binds an additive administrator seal and verifies direct and portable recovery.
 
 [Checkpoint213](213-device-removal-dashboard.md) completes the local test-mode device removal workflow under MG-066. The next independent increment is the bounded audit epoch preview with complete dependent history and oldest-proof compatibility.

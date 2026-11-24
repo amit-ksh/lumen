@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint215](215-audit-epoch-seal.md) maps MG-056/066/067, FR-018/019 and NFR-009/011/012 to exact seal intent, tenant isolation, atomic audit binding and portable recovery.
+
 [Checkpoint214](214-audit-epoch-preview.md) maps MG-056/066, FR-018/019 and NFR-007/011/012 to a bounded, accessible tenant audit prefix preview with clock-order, tamper, bounds and dependency tests.
 
 [Checkpoint213](213-device-removal-dashboard.md) maps MG-066/067, FR-008/009/014/019 and NFR-009/011 to exact confirmation, durable receipt rediscovery and scoped history preservation in the dashboard.

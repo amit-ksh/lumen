@@ -8,7 +8,7 @@ import pytest
 from alembic import command
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
-from mediguard_api.db import transaction
+from mediguard_api.db import MIGRATION_HEAD, transaction
 from mediguard_api.inventory.models import Device
 from mediguard_api.inventory.resolver import resolve_static_identity
 from mediguard_api.retention import identity_binding, recovery
@@ -27,7 +27,6 @@ from tests.integration.test_investigation_reads import fetch
 
 pytestmark = pytest.mark.postgres
 PREVIOUS = "0042_identity_retention_approval"
-REVISION = "0043_device_erasure"
 DEVICES = "/api/v1/devices"
 ACTION = "retention.device_content_erased"
 RESOURCE = "device_identity_erasure"
@@ -77,7 +76,7 @@ def test_device_erasure_round_trip_keeps_legacy_approval(approved_inventory, mon
         before = recovery.capture_record(snapshot)
         assert before.version == 14
     with env.engine.begin() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == REVISION
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         command.downgrade(migration_config(connection), PREVIOUS)
         assert not inspect(connection).has_table("retention_device_erasures")
         assert "erasure_id" not in {
@@ -92,7 +91,7 @@ def test_device_erasure_round_trip_keeps_legacy_approval(approved_inventory, mon
             legacy.setattr(identity_binding, "_rows", legacy_full_row)
             original_v1 = _projected_binding(connection, receipt)
         assert original_v1 == receipt["review_sha256"]
-        command.upgrade(migration_config(connection), REVISION)
+        command.upgrade(migration_config(connection), MIGRATION_HEAD)
         assert _projected_binding(connection, receipt) == original_v1
         command.check(migration_config(connection))
     assert fetch(env.client, path) == original

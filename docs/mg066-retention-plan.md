@@ -1,5 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
+[Checkpoint215](215-audit-epoch-seal.md) adds the test-profile seal and format 16 proof. Connect administrator confirmation and receipt readback and qualify physical retention and deployment separately.
+
 [Checkpoint214](214-audit-epoch-preview.md) adds the contiguous cutoff and original-chain verification in Audit history. The result shows direct recovery dependencies and conservative legacy events. Next is an exact, additive seal and its recovery evidence.
 
 [Checkpoint213](213-device-removal-dashboard.md) verifies the test-mode device removal approval, confirmation and receipt workflow. The audit lifecycle starts with a contiguous audited prefix, explicit dependency pins and original receipt compatibility. Epoch seals and compaction require separate exact recovery proof.

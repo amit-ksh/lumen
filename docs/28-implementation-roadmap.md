@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint215](215-audit-epoch-seal.md) adds exact audit epoch approval and recoverable lineage. Dashboard confirmation, candidate qualification, compaction and independent anchoring remain required.
+
 [Checkpoint214](214-audit-epoch-preview.md) adds a contiguous verified audit prefix preview and linked-history counts under MG-066. Exact sealing, recovery, compaction qualification and MG-088 anchoring remain open.
 
 [Checkpoint213](213-device-removal-dashboard.md) verifies the connected device removal and recoverable retained-header workflow. Continue the audit lifecycle, managed recovery and protected release qualification.
