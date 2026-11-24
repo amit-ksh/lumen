@@ -92,7 +92,7 @@ def _assert_plan(plan, receipt, cleared, preserved):
         "plan_sha256": plan["plan_sha256"],
         "clear_fields": plan["clear_fields"],
         "preserved_fields": plan["preserved_fields"],
-        "execution_available": False,
+        "execution_available": receipt["kind"] == "device",
     }
     assert re.fullmatch(r"[a-f0-9]{64}", plan["plan_sha256"])
     assert plan["plan_sha256"] != plan["review_sha256"]
@@ -109,7 +109,7 @@ def test_device_preview_is_minimal_reproducible_and_admin_owned(approved_invento
     preview = fetch(env.client, path)
     _assert_plan(preview, receipt, DEVICE_CLEAR, DEVICE_PRESERVE)
     assert fetch(env.client, path) == preview
-    assert env.client.post(path, headers=headers, json={}).status_code == 405
+    assert env.client.post(path, headers=headers, json={}).status_code == 422
     assert domain_snapshot(fixture) == before
     encoded = env.client.get(path).text
     for content in (

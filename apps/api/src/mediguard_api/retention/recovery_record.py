@@ -65,6 +65,8 @@ class TenantRecord(BaseModel):
     configuration_erasure_sha256: Hash | None = None
     identity_approval_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
     identity_approval_sha256: Hash | None = None
+    device_erasure_count: int | None = Field(default=None, ge=0, le=AUDIT_ENTRY_LIMIT)
+    device_erasure_sha256: Hash | None = None
 
     @model_validator(mode="after")
     def validate_hashes(self) -> Self:
@@ -114,6 +116,10 @@ class TenantRecord(BaseModel):
             raise ValueError("Each configuration erasure requires an approval")
         if (self.identity_approval_count is None) != (self.identity_approval_sha256 is None):
             raise ValueError("Identity approval count and digest must appear together")
+        if (self.device_erasure_count is None) != (self.device_erasure_sha256 is None):
+            raise ValueError("Device erasure count and digest must appear together")
+        if (self.device_erasure_count or 0) > (self.identity_approval_count or 0):
+            raise ValueError("Each device erasure requires an identity approval")
         approvals = (
             self.fence_count
             + (self.session_receipt_count or 0)
@@ -128,6 +134,7 @@ class TenantRecord(BaseModel):
             + (self.configuration_approval_count or 0)
             + (self.configuration_erasure_count or 0)
             + (self.identity_approval_count or 0)
+            + (self.device_erasure_count or 0)
         )
         if approvals > len(self.audit_hashes) // AUDIT_HASH_LENGTH:
             raise ValueError("Retention approvals must be represented in the audit sequence")
@@ -137,7 +144,7 @@ class TenantRecord(BaseModel):
 class RecoveryRecord(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    version: Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    version: Literal[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     tenants: tuple[TenantRecord, ...] = Field(min_length=1, max_length=TENANT_LIMIT)
 
     @model_validator(mode="after")
@@ -211,6 +218,11 @@ class RecoveryRecord(BaseModel):
             for entry in self.tenants
         ):
             raise ValueError("Identity approval coverage does not match the recovery format")
+        if any(
+            (entry.device_erasure_count is not None) != (self.version >= 15)
+            for entry in self.tenants
+        ):
+            raise ValueError("Device erasure coverage does not match the recovery format")
         if (
             sum(len(entry.audit_hashes) for entry in self.tenants)
             > RECORD_AUDIT_LIMIT * AUDIT_HASH_LENGTH

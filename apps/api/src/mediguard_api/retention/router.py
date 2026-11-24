@@ -18,6 +18,7 @@ from mediguard_api.retention import (
     configuration_approval,
     configuration_erasure,
     credentials,
+    device_erasure,
     heartbeats,
     identity,
     identity_approval,
@@ -30,6 +31,7 @@ from mediguard_api.retention import (
     sessions,
 )
 from mediguard_api.retention.configuration_erasure_receipt import ConfigurationErasureReceipt
+from mediguard_api.retention.device_erasure_receipt import DeviceErasureReceipt
 from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.retention.identity_binding import IdentityKind
 from mediguard_api.retention.schemas import (
@@ -189,6 +191,27 @@ def identity_retention_erasure_plan(
     no_query(request)
     investigation_read_budget(request, context)
     return identity_erasure.plan(context, operation_id)
+
+
+@router.post("/retention-identity-approvals/{operation_id}/erasure")
+def erase_retained_device(
+    operation_id: UUID,
+    payload: device_erasure.DeviceErasureRequest,
+    context: Administrator,
+    request: Request,
+) -> DeviceErasureReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return device_erasure.erase(context, operation_id, payload, request_id(request))
+
+
+@router.get("/retention-device-erasures/{operation_id}")
+def retained_device_erasure_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> DeviceErasureReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return device_erasure.receipt(context, operation_id)
 
 
 @router.get("/retention-candidates")

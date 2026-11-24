@@ -1322,6 +1322,20 @@ test("identity erasure preview binds the verified receipt and exact preservation
     execution_available: false,
   };
   assert.equal(checkedIdentityErasurePlan(plan, id, identityReceipt), plan);
+  const executable = { ...plan, execution_available: true };
+  assert.equal(
+    checkedIdentityErasurePlan(executable, id, identityReceipt),
+    executable,
+  );
+  assert.throws(
+    () =>
+      checkedIdentityErasurePlan(
+        { ...executable, kind: "source", clear_fields: [] },
+        id,
+        { ...identityReceipt, kind: "source" },
+      ),
+    ApiFailure,
+  );
   const mismatches: IdentityErasurePlan[] = [
     { ...plan, tenant_id: actor },
     { ...plan, approval_id: actor },
@@ -1330,7 +1344,6 @@ test("identity erasure preview binds the verified receipt and exact preservation
     { ...plan, review_sha256: "b".repeat(64) },
     { ...plan, clear_fields: [] },
     { ...plan, preserved_fields: [...plan.preserved_fields, "id"] },
-    { ...plan, execution_available: true } as unknown as IdentityErasurePlan,
   ];
   for (const mismatch of mismatches) {
     assert.throws(

@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint212](212-device-erasure-and-recovery.md) maps MG-066/067, FR-008/009/014/019 and NFR-009/011 to exact device content removal, retained audit and replay lineage, and verified receipt recovery.
+
 [Checkpoint211](211-retained-device-storage.md) maps MG-066, FR-008/009/014/019 and NFR-011 to typed retained device storage, historical reads and compatible review and recovery inputs.
 
 [Checkpoint210](210-identity-erasure-preview.md) maps MG-066, FR-008/009/014/019 and NFR-011 to an exact administrator removal preview and preserved historical and replay references.

@@ -1,5 +1,6 @@
 """Verify exact retained identity approval evidence in a read-only restore snapshot."""
 
+from dataclasses import dataclass
 from datetime import datetime
 from uuid import UUID
 
@@ -19,6 +20,7 @@ from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import Device
 from mediguard_api.retention import identity_binding
 from mediguard_api.retention.configuration import configuration_fingerprint
+from mediguard_api.retention.device_erasure_receipt import verified_erasure
 from mediguard_api.retention.guards import source_is_active
 from mediguard_api.retention.identity_approval import IdentityApprovalReceipt, verified_receipt
 from mediguard_api.retention.models import (
@@ -32,6 +34,15 @@ from mediguard_api.sources.models import SourceCompletion, SourceSession
 LEGACY = "identity_approval_record_required"
 MISSING = "missing_identity_approval"
 MISMATCH = "identity_approval_mismatch"
+ERASURE_LEGACY = "device_erasure_record_required"
+ERASURE_MISSING = "missing_device_erasure"
+ERASURE_MISMATCH = "device_erasure_mismatch"
+
+
+@dataclass(frozen=True)
+class IdentityEvidence:
+    approvals: dict[UUID, tuple[object, ...]]
+    device_erasures: dict[UUID, tuple[object, ...]]
 
 
 def _audit_rows(tenant: UUID) -> Select[AuditEvent]:
@@ -48,18 +59,88 @@ def _approval_rows(tenant: UUID) -> Select[IdentityRetentionApproval]:
     return select(IdentityRetentionApproval).where(IdentityRetentionApproval.tenant_id == tenant)
 
 
-def _require_intact_device_history(session: Session, tenant: UUID) -> None:
-    marker = select(Device.id).where(Device.tenant_id == tenant, Device.erasure_id.is_not(None))
-    receipt = select(DeviceErasure.id).where(DeviceErasure.tenant_id == tenant)
-    audit = select(AuditEvent.id).where(
+def _erasure_audits(tenant: UUID) -> Select[AuditEvent]:
+    return select(AuditEvent).where(
         AuditEvent.tenant_id == tenant,
         or_(
             AuditEvent.action == DEVICE_ERASURE_ACTION,
             AuditEvent.resource_type == DEVICE_ERASURE_RESOURCE,
         ),
     )
-    if session.scalar(select(or_(marker.exists(), receipt.exists(), audit.exists()))):
-        raise RecoveryBlocked("device_erasure_record_required")
+
+
+def _erasure_rows(tenant: UUID) -> Select[DeviceErasure]:
+    return select(DeviceErasure).where(DeviceErasure.tenant_id == tenant)
+
+
+def _erasure_markers(tenant: UUID) -> Select[UUID, UUID | None]:
+    return select(Device.id, Device.erasure_id).where(
+        Device.tenant_id == tenant, Device.erasure_id.is_not(None)
+    )
+
+
+def _require_intact_device_history(session: Session, tenant: UUID) -> None:
+    if session.scalar(
+        select(
+            or_(
+                _erasure_markers(tenant).exists(),
+                _erasure_rows(tenant).exists(),
+                _erasure_audits(tenant).exists(),
+            )
+        )
+    ):
+        raise RecoveryBlocked(ERASURE_LEGACY)
+
+
+def _device_erasures(
+    session: Session,
+    tenant: UUID,
+    scopes: dict[tuple[identity_binding.IdentityKind, UUID], tuple[datetime, str]],
+) -> dict[UUID, tuple[object, ...]]:
+    audits: dict[UUID, AuditEvent] = {}
+    for event in session.scalars(_erasure_audits(tenant).limit(AUDIT_ENTRY_LIMIT + 1)):
+        if event.resource_id in audits or len(audits) >= AUDIT_ENTRY_LIMIT:
+            raise RecoveryBlocked(ERASURE_MISMATCH)
+        audits[event.resource_id] = event
+    rows = session.scalars(_erasure_rows(tenant).limit(AUDIT_ENTRY_LIMIT + 1)).all()
+    if len(rows) > AUDIT_ENTRY_LIMIT:
+        raise RecoveryBlocked(ERASURE_MISMATCH)
+
+    expected = {(row.device_id, row.id) for row in rows}
+    markers = session.execute(_erasure_markers(tenant).limit(AUDIT_ENTRY_LIMIT + 1)).all()
+    if (
+        len(markers) > AUDIT_ENTRY_LIMIT
+        or {(device, operation) for device, operation in markers} != expected
+    ):
+        raise RecoveryBlocked(ERASURE_MISMATCH)
+    ids = {row.id for row in rows}
+    if audits.keys() - ids:
+        raise RecoveryBlocked(ERASURE_MISSING)
+    if ids - audits.keys():
+        raise RecoveryBlocked(ERASURE_MISMATCH)
+
+    evidence: dict[UUID, tuple[object, ...]] = {}
+    for row in rows:
+        audit = audits[row.id]
+        try:
+            verified_erasure(session, row, audit)
+        except (ApiError, ValidationError):
+            raise RecoveryBlocked(ERASURE_MISMATCH) from None
+        scope = scopes.get(("device", row.device_id))
+        if scope is None:
+            raise RecoveryBlocked(ERASURE_MISMATCH)
+        evidence[row.id] = (
+            tenant,
+            row.id,
+            row.device_id,
+            row.approval_id,
+            audit.id,
+            audit.entry_hash,
+            row.plan_sha256,
+            row.device_sha256,
+            scope[1],
+        )
+    return evidence
 
 
 def require_covered(session: Session, tenant: UUID) -> None:
@@ -140,9 +221,12 @@ def _original_policy(session: Session, receipt: IdentityApprovalReceipt) -> str:
     return configuration_fingerprint(dict(row))
 
 
-def evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
-    """Verify the receipt, audit, authoritative clock and exact retained graph."""
-    _require_intact_device_history(session, tenant)
+def evidence(
+    session: Session, tenant: UUID, *, cover_device_erasure: bool = True
+) -> IdentityEvidence:
+    """Verify approvals, device erasures and their exact retained graph."""
+    if not cover_device_erasure:
+        _require_intact_device_history(session, tenant)
     audits: dict[UUID, AuditEvent] = {}
     for event in session.scalars(_audit_rows(tenant).limit(AUDIT_ENTRY_LIMIT + 1)):
         if event.resource_id in audits or len(audits) >= AUDIT_ENTRY_LIMIT:
@@ -156,11 +240,9 @@ def evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
         raise RecoveryBlocked(MISSING)
     if present - audits.keys():
         raise RecoveryBlocked(MISMATCH)
-    if not rows:
-        return {}
-
     # PostgreSQL renders timestamptz in to_jsonb using the session timezone.
-    session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
+    if rows:
+        session.execute(text("SET LOCAL TIME ZONE 'UTC'"))
     scopes: dict[tuple[identity_binding.IdentityKind, UUID], tuple[datetime, str]] = {}
     approvals: dict[UUID, tuple[object, ...]] = {}
     for row in rows:
@@ -179,4 +261,5 @@ def evidence(session: Session, tenant: UUID) -> dict[UUID, tuple[object, ...]]:
             raise RecoveryBlocked(MISMATCH)
         policy = _original_policy(session, receipt)
         approvals[row.id] = (tenant, row.id, audit.id, audit.entry_hash, digest, policy)
-    return approvals
+    erasures = _device_erasures(session, tenant, scopes) if cover_device_erasure else {}
+    return IdentityEvidence(approvals, erasures)

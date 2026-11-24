@@ -165,7 +165,7 @@ async function verifyRemovalPreview(
       plan_sha256: expect.stringMatching(fingerprint),
       clear_fields: device ? deviceClearFields : [],
       preserved_fields: device ? devicePreservedFields : sourcePreservedFields,
-      execution_available: false,
+      execution_available: device,
     });
     const preview = receiptRegion(page).getByRole("region", {
       name: "Identity removal preview",

@@ -1,5 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
+[Checkpoint212](212-device-erasure-and-recovery.md) adds current-scope test-mode device removal and recoverable receipts. The dashboard confirmation follows. Completed source projections and existing replay proofs stay intact.
+
 [Checkpoint211](211-retained-device-storage.md) adds durable erased-device storage and closed retained-header reads. Freeze the intact device v1 projection and preserve the archive clock for replay and historical joins. Exact removal and receipt recovery remain required.
 
 [Checkpoint210](210-identity-erasure-preview.md) defines the bounded preview for five archived-device fields and for preservation of the complete finalized source row. Implement typed erased headers, exact execution authority and verified recovery as the next steps.

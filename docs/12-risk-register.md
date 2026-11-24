@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint212](212-device-erasure-and-recovery.md) adds R-006 and R-014 coverage for stale approval refusal, exact confirmation, atomic removal, verified retry and format 15 recovery. Shared promotion and broader release risks remain open.
+
 [Checkpoint211](211-retained-device-storage.md) adds R-006 and R-014 coverage for closed erased projections, restrictive same-tenant receipt relationships, backward-compatible fingerprints and refusal of uncovered recovery. Execution and release remain open.
 
 [Checkpoint210](210-identity-erasure-preview.md) adds R-006 and R-014 evidence for current approved scope, stale-review refusal, and safe display of field names in a metadata-only preview. Physical removal and release qualification remain open.

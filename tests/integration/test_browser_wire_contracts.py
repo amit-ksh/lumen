@@ -22,7 +22,6 @@ from tests.integration.test_configuration_retention_approval import (
     intent,
     publish_shadowed_revision,
 )
-from tests.integration.test_device_erasure_storage import _stage_erasure
 from tests.integration.test_failure_windows import accept, records
 from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
@@ -708,7 +707,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
     assert identity_plan["approval_id"] == identity_approval["id"]
     assert identity_plan["review_sha256"] == identity_approval["review_sha256"]
-    assert identity_plan["execution_available"] is False
+    assert identity_plan["execution_available"] is True
     identity_audit = call(
         "GET",
         "/api/v1/audit-events",
@@ -720,10 +719,27 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert len(identity_audit["items"][0]["metadata"]["identity_approval_sha256"]) == 64
     erased_path = {"device_id": isolated["id"]}
     original_device = call("GET", "/api/v1/devices/{device_id}", path=erased_path)
-    with transaction(env.auth.engine) as session:
-        erased_id = _stage_erasure(
-            session, env.auth, identity_approval, original_device, identity_plan
+    erasure = call(
+        "POST",
+        "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+        path={"operation_id": identity_approval["id"]},
+        body={
+            "confirm_erasure": True,
+            "operation_id": str(uuid4()),
+            "plan_sha256": identity_plan["plan_sha256"],
+        },
+    )
+    assert erasure["device_id"] == original_device["id"]
+    assert erasure["archived_at"] == original_device["archived_at"]
+    erased_id = erasure["id"]
+    assert (
+        call(
+            "GET",
+            "/api/v1/retention-device-erasures/{operation_id}",
+            path={"operation_id": erased_id},
         )
+        == erasure
+    )
     erased_header = call("GET", "/api/v1/devices/{device_id}", path=erased_path)
     assert erased_header["state"] == "erased" and erased_header["erasure_id"] == str(erased_id)
     assert "name" not in erased_header and "asset_tag" not in erased_header

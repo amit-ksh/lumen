@@ -496,6 +496,14 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get:
+    {
+      path: "/api/v1/retention-device-erasures/{operation_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: {
     path: "/api/v1/retention-heartbeat-runs",
     method: "POST",
@@ -546,6 +554,14 @@ export const browserOperations = {
       path: "/api/v1/retention-identity-approvals/{operation_id}/erasure",
       method: "GET",
       csrf: false,
+      session: "none",
+      status: 200,
+    },
+  erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post:
+    {
+      path: "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+      method: "POST",
+      csrf: true,
       session: "none",
       status: 200,
     },
@@ -1251,6 +1267,11 @@ export interface Inputs {
     string,
     never
   >;
+  retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get: {
+    path: NonNullable<
+      operations["retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get"]["parameters"]["path"]
+    >;
+  };
   start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: {
     body: NonNullable<
       operations["start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post"]["requestBody"]
@@ -1287,6 +1308,14 @@ export interface Inputs {
     path: NonNullable<
       operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"]["parameters"]["path"]
     >;
+  };
+  erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post: {
+    path: NonNullable<
+      operations["erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post"]["requestBody"]
+    >["content"]["application/json"];
   };
   retention_policy_api_v1_retention_policy_get: Record<string, never>;
   update_retention_policy_api_v1_retention_policy_patch: {
@@ -1543,6 +1572,7 @@ export interface Outputs {
   start_credential_retention_run_api_v1_retention_credential_runs_post: operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["responses"][200]["content"]["application/json"];
   credential_retention_run_api_v1_retention_credential_runs__run_id__get: operations["credential_retention_run_api_v1_retention_credential_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   credential_retention_preview_api_v1_retention_credentials_get: operations["credential_retention_preview_api_v1_retention_credentials_get"]["responses"][200]["content"]["application/json"];
+  retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get: operations["retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get"]["responses"][200]["content"]["application/json"];
   start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: operations["start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post"]["responses"][200]["content"]["application/json"];
   heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get: operations["heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   heartbeat_retention_preview_api_v1_retention_heartbeats_get: operations["heartbeat_retention_preview_api_v1_retention_heartbeats_get"]["responses"][200]["content"]["application/json"];
@@ -1550,6 +1580,7 @@ export interface Outputs {
   approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["responses"][200]["content"]["application/json"];
   identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"]["responses"][200]["content"]["application/json"];
   identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get: operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"]["responses"][200]["content"]["application/json"];
+  erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post: operations["erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post"]["responses"][200]["content"]["application/json"];
   retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
   update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
   positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get: operations["positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get"]["responses"][200]["content"]["application/json"];

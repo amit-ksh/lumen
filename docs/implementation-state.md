@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint211 - Typed retained device storage and reads
+## Current checkpoint212 - Exact device removal and recoverable receipt
+
+[Checkpoint212](212-device-erasure-and-recovery.md) adds the test-mode exact device removal transaction, verified receipt and format 15 recovery under MG-066/067. Continue administrator removal confirmation and reconciliation in the dashboard. Protected shared promotion requires separate authorization.
+
+## Prior checkpoint211 - Typed retained device storage and reads
 
 [Checkpoint211](211-retained-device-storage.md) adds schema 0043 retained headers, immutable device erasure receipt relationships, stable v1 approval fingerprints and release-compatible dashboard reads under MG-066. Continue the exact execution and recovery proof. Shared promotion requires separate authorization.
 

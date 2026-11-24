@@ -97,6 +97,7 @@ class RecoveryCoverage:
     configuration_approval_count: int = 0
     configuration_erasure_count: int = 0
     identity_approval_count: int = 0
+    device_erasure_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -779,17 +780,23 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     configuration_approval_count = 0
     configuration_erasure_count = 0
     identity_approval_count = 0
+    device_erasure_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
         expected_identity = identity_recovery.evidence(reference, tenant)
         found_identity = identity_recovery.evidence(candidate, tenant)
-        if expected_identity.keys() - found_identity.keys():
+        if expected_identity.device_erasures.keys() - found_identity.device_erasures.keys():
+            raise RecoveryBlocked(identity_recovery.ERASURE_MISSING)
+        if expected_identity.device_erasures != found_identity.device_erasures:
+            raise RecoveryBlocked(identity_recovery.ERASURE_MISMATCH)
+        device_erasure_count += len(found_identity.device_erasures)
+        if expected_identity.approvals.keys() - found_identity.approvals.keys():
             raise RecoveryBlocked(identity_recovery.MISSING)
-        if expected_identity != found_identity:
+        if expected_identity.approvals != found_identity.approvals:
             raise RecoveryBlocked(identity_recovery.MISMATCH)
-        identity_approval_count += len(found_identity)
+        identity_approval_count += len(found_identity.approvals)
         expected_configuration = configuration_recovery.evidence(reference, tenant)
         found_configuration = configuration_recovery.evidence(candidate, tenant)
         if expected_configuration.erasures.keys() - found_configuration.erasures.keys():
@@ -898,6 +905,7 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         configuration_approval_count,
         configuration_erasure_count,
         identity_approval_count,
+        device_erasure_count,
     )
 
 
@@ -985,10 +993,18 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 configuration_approval_sha256=_binding_digest(configuration.approvals),
                 configuration_erasure_count=len(configuration.erasures),
                 configuration_erasure_sha256=_binding_digest(configuration.erasures),
-                identity_approval_count=len(identity),
-                identity_approval_sha256=_binding_digest(identity),
+                identity_approval_count=len(identity.approvals),
+                identity_approval_sha256=_binding_digest(identity.approvals),
+                device_erasure_count=len(identity.device_erasures),
+                device_erasure_sha256=_binding_digest(identity.device_erasures),
             )
         )
+    if any(entry.device_erasure_count for entry in records):
+        return RecoveryRecord(version=15, tenants=tuple(records))
+    records = [
+        entry.model_copy(update={"device_erasure_count": None, "device_erasure_sha256": None})
+        for entry in records
+    ]
     if any(entry.identity_approval_count for entry in records):
         return RecoveryRecord(version=14, tenants=tuple(records))
     records = [
@@ -1045,6 +1061,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     configuration_approval_count = 0
     configuration_erasure_count = 0
     identity_approval_count = 0
+    device_erasure_count = 0
     for entry in record.tenants:
         if entry.identity_approval_count is None:
             identity_recovery.require_covered(candidate, entry.tenant_id)
@@ -1058,15 +1075,30 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         if expected_hash != head.last_hash:
             raise RecoveryBlocked("audit_lineage_mismatch")
         if entry.identity_approval_count is not None:
-            identity = identity_recovery.evidence(candidate, entry.tenant_id)
-            if len(identity) < entry.identity_approval_count:
+            identity = identity_recovery.evidence(
+                candidate,
+                entry.tenant_id,
+                cover_device_erasure=entry.device_erasure_count is not None,
+            )
+            if entry.device_erasure_count is not None:
+                erased = len(identity.device_erasures)
+                if erased < entry.device_erasure_count:
+                    raise RecoveryBlocked(identity_recovery.ERASURE_MISSING)
+                if (
+                    erased != entry.device_erasure_count
+                    or _binding_digest(identity.device_erasures) != entry.device_erasure_sha256
+                ):
+                    raise RecoveryBlocked(identity_recovery.ERASURE_MISMATCH)
+                device_erasure_count += erased
+            approved = len(identity.approvals)
+            if approved < entry.identity_approval_count:
                 raise RecoveryBlocked(identity_recovery.MISSING)
             if (
-                len(identity) != entry.identity_approval_count
-                or _binding_digest(identity) != entry.identity_approval_sha256
+                approved != entry.identity_approval_count
+                or _binding_digest(identity.approvals) != entry.identity_approval_sha256
             ):
                 raise RecoveryBlocked(identity_recovery.MISMATCH)
-            identity_approval_count += len(identity)
+            identity_approval_count += approved
         if entry.configuration_approval_count is not None:
             configuration = configuration_recovery.evidence(
                 candidate,
@@ -1232,6 +1264,7 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         configuration_approval_count,
         configuration_erasure_count,
         identity_approval_count,
+        device_erasure_count,
     )
 
 

@@ -61,7 +61,7 @@ export function checkedIdentityErasurePlan(
     value.identity_id !== receipt.identity_id ||
     value.policy_version !== receipt.policy_version ||
     value.review_sha256 !== receipt.review_sha256 ||
-    value.execution_available !== false ||
+    (!device && value.execution_available) ||
     !exactFields(
       value.clear_fields,
       device ? Object.keys(deviceClearLabels) : [],

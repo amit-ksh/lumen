@@ -292,11 +292,11 @@ def test_erased_device_reads_preserve_only_owned_history(approved_inventory):
     )
 
     with recovery.snapshot(env.engine) as erased_copy:
-        with pytest.raises(RecoveryBlocked, match="^device_erasure_record_required$"):
+        with pytest.raises(RecoveryBlocked, match="^device_erasure_mismatch$"):
             recovery.capture_record(erased_copy)
         with pytest.raises(RecoveryBlocked, match="^audit_lineage_mismatch$"):
             recovery.check_record(trusted, erased_copy)
-        with pytest.raises(RecoveryBlocked, match="^device_erasure_record_required$"):
+        with pytest.raises(RecoveryBlocked, match="^device_erasure_mismatch$"):
             recovery.check_coverage(erased_copy, erased_copy)
     with pytest.raises(RuntimeError, match="Erased device history requires a recovery decision"):
         with env.engine.begin() as connection:

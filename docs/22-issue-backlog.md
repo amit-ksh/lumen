@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint212](212-device-erasure-and-recovery.md) adds the atomic device removal and exact receipt and restore proof. The next MG-066 increment is connected confirmation, readback and history in Devices.
+
 [Checkpoint211](211-retained-device-storage.md) adds typed retained-device storage and inventory and audit reads under MG-066. Next is the atomic exact execution and recoverable receipt.
 
 [Checkpoint210](210-identity-erasure-preview.md) adds the exact approval-keyed identity removal preview. MG-066 continues with stable retained device headers, execution authority and recovery.

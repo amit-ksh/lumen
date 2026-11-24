@@ -393,6 +393,12 @@ export function request_credential_retention_preview_api_v1_retention_credential
 export function response_credential_retention_preview_api_v1_retention_credentials_get(
   value: unknown,
 ): boolean;
+export function request_retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get(
+  value: unknown,
+): boolean;
 export function request_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post(
   value: unknown,
 ): boolean;
@@ -433,6 +439,12 @@ export function request_identity_retention_erasure_plan_api_v1_retention_identit
   value: unknown,
 ): boolean;
 export function response_identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get(
+  value: unknown,
+): boolean;
+export function request_erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post(
+  value: unknown,
+): boolean;
+export function response_erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post(
   value: unknown,
 ): boolean;
 export function request_retention_policy_api_v1_retention_policy_get(

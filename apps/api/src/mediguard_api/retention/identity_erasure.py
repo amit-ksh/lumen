@@ -1,5 +1,6 @@
 """Prepare the exact, read-only scope for approved identity retention."""
 
+from datetime import datetime
 from hmac import compare_digest
 from typing import Literal
 from uuid import UUID
@@ -11,7 +12,7 @@ from mediguard_api.errors import ApiError
 from mediguard_api.retention.configuration import configuration_fingerprint
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.identity import review
-from mediguard_api.retention.identity_approval import Hash, receipt
+from mediguard_api.retention.identity_approval import Hash, IdentityApprovalReceipt, receipt
 from mediguard_api.retention.identity_binding import IdentityKind
 from mediguard_api.retention.schemas import RetentionView
 
@@ -82,13 +83,29 @@ class IdentityErasurePlan(RetentionView):
     plan_sha256: Hash
     clear_fields: tuple[DeviceClearField, ...] = Field(max_length=5)
     preserved_fields: tuple[PreservedField, ...] = Field(min_length=6, max_length=15)
-    execution_available: Literal[False] = False
+    execution_available: bool
 
 
-def plan(context: AuthContext, operation_id: UUID) -> IdentityErasurePlan:
+def field_scope(
+    kind: IdentityKind,
+) -> tuple[tuple[DeviceClearField, ...], tuple[PreservedField, ...]]:
+    if kind == "device":
+        return DEVICE_CLEAR_FIELDS, DEVICE_PRESERVED_FIELDS
+    return (), SOURCE_PRESERVED_FIELDS
+
+
+def plan_fingerprint(approved: IdentityApprovalReceipt) -> str:
+    clear, preserve = field_scope(approved.kind)
+    return configuration_fingerprint(
+        ("identity-retention-erasure-plan-v1", approved.model_dump(), clear, preserve)
+    )
+
+
+def prepare(
+    context: AuthContext, operation_id: UUID, now: datetime
+) -> tuple[IdentityErasurePlan, IdentityApprovalReceipt]:
     """Bind the verified receipt to the still-current scope under tenant authority."""
     approved = receipt(context, operation_id)
-    now = server_time(context.runtime.clock())
     if now < approved.approved_at:
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     current = review(context, approved.kind, approved.identity_id, now=now)
@@ -106,20 +123,23 @@ def plan(context: AuthContext, operation_id: UUID) -> IdentityErasurePlan:
         raise ApiError(
             409, "identity_erasure_review_changed", "The approved identity review changed"
         )
-    is_device = approved.kind == "device"
-    clear = DEVICE_CLEAR_FIELDS if is_device else ()
-    preserve = DEVICE_PRESERVED_FIELDS if is_device else SOURCE_PRESERVED_FIELDS
-    digest = configuration_fingerprint(
-        ("identity-retention-erasure-plan-v1", approved.model_dump(), clear, preserve)
-    )
-    return IdentityErasurePlan(
+    clear, preserve = field_scope(approved.kind)
+    prepared = IdentityErasurePlan(
         approval_id=approved.id,
         tenant_id=approved.tenant_id,
         kind=approved.kind,
         identity_id=approved.identity_id,
         policy_version=approved.policy_version,
         review_sha256=binding,
-        plan_sha256=digest,
+        plan_sha256=plan_fingerprint(approved),
         clear_fields=clear,
         preserved_fields=preserve,
+        execution_available=approved.kind == "device"
+        and context.runtime.settings.app_env == "test",
     )
+    return prepared, approved
+
+
+def plan(context: AuthContext, operation_id: UUID) -> IdentityErasurePlan:
+    prepared, _ = prepare(context, operation_id, server_time(context.runtime.clock()))
+    return prepared
