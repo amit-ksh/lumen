@@ -32,6 +32,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | DONE (36eee37) |
 | F1b | Unified signal alert family + DNS-001 migration (ADR-0060, 0044) — docs/claude-plans/signal-alerts.md | DONE (see Log; step 7 signal-evidence expiry open) |
+| F1c | Signal-evidence retention: expiry markers, fences, recovery + offline checker for DNS and identity families (F1b step 7, R-036). After F2. | TODO |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | TODO |
 | F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
