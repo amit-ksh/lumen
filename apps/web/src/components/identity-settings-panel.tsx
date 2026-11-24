@@ -116,10 +116,8 @@ export function IdentitySettingsPanel() {
                     busy || (!sensor.opted_in && sensor.capture_mode === "live")
                   }
                   aria-label={`${
-                    sensor.opted_in
-                      ? "Remove passive identity opt-in for"
-                      : "Opt in to passive identity for"
-                  } sensor ${sensor.name}`}
+                    sensor.opted_in ? "Remove opt-in" : "Opt in"
+                  }, passive identity, sensor ${sensor.name}`}
                   onClick={() => void toggleSensor(settings.data, index)}
                 >
                   {sensor.opted_in ? "Remove opt-in" : "Opt in"}

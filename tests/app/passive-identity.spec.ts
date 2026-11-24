@@ -139,12 +139,12 @@ test("passive identity is off by default; an administrator enables it and ID ale
     expect((await ingest(crypto.randomUUID())).status()).toBe(409);
     await panel
       .getByRole("button", {
-        name: `Opt in to passive identity for sensor ${sensor.sensor.name}`,
+        name: `Opt in, passive identity, sensor ${sensor.sensor.name}`,
       })
       .click();
     await expect(
       panel.getByRole("button", {
-        name: `Remove passive identity opt-in for sensor ${sensor.sensor.name}`,
+        name: `Remove opt-in, passive identity, sensor ${sensor.sensor.name}`,
       }),
     ).toBeVisible();
     await accessible(page);
