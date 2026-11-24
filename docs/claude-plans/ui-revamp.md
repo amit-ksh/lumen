@@ -256,3 +256,13 @@ The Overview is accepted structurally. Remaining polish, to do in pass 6:
 2. **Landing preview block.** The "Retained alerts" tile uses a flat dark fill; use the same green gradient as the app's hero card. The heartbeat tile is mostly empty: show the elapsed-timer layout from the app card. Enlarge the identity bars to fill their tile.
 3. **Overview chart.** Three very wide pills look heavy. Cap the pill width (about 64–72px) and centre the group with even gaps, the way the reference's pills look.
 4. Remove the now-unused `.sign-in-layout`, `.welcome-*` and `.network-figure` CSS.
+
+## Opus review of pass 6 (24 Nov 2026)
+
+The landing page is accepted: the first viewport has the collage, the caption and a balanced sign-in. The Overview is accepted.
+
+Pass 7 is queued until after F1b's web changes land, to avoid conflicting edits:
+
+1. **List pages** (Alerts, Incidents, Network events, Devices, Sensors). Add a compact stat strip of 3–4 small stat cards with arrow chips (for example, counts by severity or status from the data already loaded; never invented trends) above the list, the way the reference's stat row looks. Collapse the large Filter and Saved-filters cards into one compact toolbar card: filter selects in a row, plus a saved-filter pill menu. Keep every label and selector the tests use.
+2. **Settings, Users and Audit.** Two-column bento on desktop. Audit gets a chain-verification status card in the dark feature-card style.
+3. Re-screenshot every page after pass 6's opacity fix, and finish the scenario suites (volume, positive-expiry, configuration-retention). Mark row U DONE only when the full app suite is green.
