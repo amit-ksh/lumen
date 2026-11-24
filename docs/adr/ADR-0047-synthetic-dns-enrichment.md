@@ -1,6 +1,6 @@
 # ADR-0047 - Synthetic DNS enrichment and rule DNS-001
 
-- Status - Accepted for MG-080 / FR-022 local implementation, synthetic fixtures only ([checkpoint c007](../c007-dns-enrichment.md)). Zeek's DNS analyzer and SNI stay gated.
+- Status - Accepted for MG-080 / FR-022 local implementation, synthetic fixtures only ([checkpoint c007](../c010-dns-enrichment.md)). Zeek's DNS analyzer and SNI stay gated.
 - Date - 2026-11-24.
 - Related - ADR-0010 (strict Zeek profile), ADR-0016 (immutable baselines), ADR-0021 (retention), ADR-0024 and ADR-0025 (detection scope), ADR-0049 (reviewed synthetic sources).
 - Authorization - The user approved DNS enrichment on 2026-11-23 on these conditions: synthetic fixtures only, off by default, a new ADR, an explicit field allowlist, privacy and retention rules, and no payload. Nothing here widens that approval.
