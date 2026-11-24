@@ -372,6 +372,8 @@ def test_migration_backfills_original_receipts_and_current_timer_without_changin
         command.downgrade(migration_config(connection), "0012_failure_windows")
     with monkeypatch.context() as patch:
         patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
+        # The tenant lifecycle column was added after this schema revision.
+        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
         env.auth.clock.now += timedelta(seconds=181)
         assert heartbeat(env).status_code == 200
         env.auth.clock.now += timedelta(seconds=181)
@@ -540,6 +542,8 @@ def test_migration_rejects_inconsistent_first_receipt_before_changing_schema(
         command.downgrade(migration_config(connection), "0012_failure_windows")
     with monkeypatch.context() as patch:
         patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
+        # The tenant lifecycle column was added after this schema revision.
+        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
         assert heartbeat(env).status_code == 200
     with transaction(env.auth.engine) as session:
         session.execute(update(SensorHeartbeat).values(previous_received_at=env.auth.clock()))

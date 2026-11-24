@@ -59,3 +59,17 @@ Environment caveat: Node v22.16.0 against the pinned 24.22.2 (engine warning on 
 - Full single-pass integration suite on the final SHA.
 - Object-lock anchor flow against the re-pinned MinIO image.
 - B10 product decision.
+
+## T3
+
+Scope: the 8 failures in `pinned-5e5a88e.md`. All reproduced on the first run.
+
+Root cause (one cause for all 8): the legacy-upgrade tests downgrade to an old revision (0011 or 0012) and then call the sensor register/heartbeat endpoints. `sensors.service` calls `tenancy.service.require_active`, which selects `tenants.lifecycle_state` (added later by the tenant lifecycle migration). At the old revision the column does not exist, so SQLAlchemy raised `UndefinedColumn`, the API mapped it to 503 "unavailable", and `register()` then had no `source` key (the 503s and the KeyErrors were the same failure). Found by temporarily printing the exception in the database error handler; that print was removed.
+
+Fix (test helpers only, intent and assertions unchanged): the historical-producer helper `legacy_input` in `tests/integration/window_support.py` and the two migration tests in `tests/integration/test_sensor_gaps.py` now patch `mediguard_api.sensors.service.require_active` to a no-op while the schema is old, the same way the helper already patches the other later-schema checks (retention, admission). Product migrations were not changed; the upgrade and downgrade paths those tests assert still pass, so no migration defect was found.
+
+Results (sequential, this worktree, `--require-postgres`, port 55441):
+- `test_source_completion` + `test_failure_windows` + `test_detection_worker`: 113 passed.
+- `test_sensor_gaps` + `test_foundation` + `test_netsys_golden`: 59 passed (migration round-trips are in `test_foundation` and the migration tests above).
+
+Not run: a full single-pass integration suite; still open.

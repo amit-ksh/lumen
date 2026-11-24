@@ -70,7 +70,9 @@ def legacy_input(env, monkeypatch):
         patch.setattr(
             "mediguard_api.sources.service.require_configuration_window", lambda *args: None
         )
-        patch.setattr(worker, "source_is_active", lambda *_: true())
+        # The tenant lifecycle column was added after this schema revision.
+        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
+        patch.setattr(worker, "source_is_active",lambda *_: true())
         patch.setattr(worker, "volume_configured", lambda: false())
         cached_statements = (
             worker._available_statement,
