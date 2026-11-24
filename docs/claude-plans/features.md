@@ -265,3 +265,5 @@ Keep steps 2–9 strictly sequential. Regenerate OpenAPI and the client once per
 F1b (ADR-0060, migration 0044_signal_alerts) is inserted before F2, and every later migration shifts by one. F2 MUST follow docs/claude-plans/signal-alerts.md "Rules F2 must follow".
 
 Revision 2: F1c takes 0046_signal_evidence_retention, and later migrations shift by one.
+
+F11 shipped as 0047_external_imports (ADR-0057, checkpoint c015); F5 onward keep 0048 and later.

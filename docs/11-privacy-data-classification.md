@@ -159,6 +159,17 @@ everything not listed here stays prohibited.
 - **Not claimed.** A device's real identity, process, user, intent, or that a hardware address
   change is malicious.
 
+### Synthetic external imports (F11; local lab only, external gate open)
+
+Administrator-uploaded CMMS, NAC and LLDP files carry an asset tag, model, location label,
+synthetic `02:` MAC, address, segment label, posture label and LLDP chassis and port. No person,
+patient, owner or contact field is accepted (the whole file is refused), values are printable
+ASCII, and nothing leaves the host. Values are rendered as text and exported with every cell
+apostrophe-prefixed. Analysts and administrators read attributes; viewers get 403. Imported data
+is descriptive and never changes identity resolution, severity or confidence. `external_import_days`
+is a policy-level period with no purge yet. Application retention does not prove backup erasure.
+See [ADR-0057](adr/ADR-0057-synthetic-external-imports.md).
+
 ## AI egress
 
 External AI disabled by default. Before enabling: record provider/region, review data terms/retention, send minimum evidence, redact/pseudonymize, exclude PHI/real hospital metadata for MVP, log egress appropriately, and ensure provider failures do not interrupt detections.

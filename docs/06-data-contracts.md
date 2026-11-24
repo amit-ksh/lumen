@@ -328,6 +328,20 @@ instant). Administrator only: `GET`/`PATCH /api/v1/identity/settings`,
 Analysts also read `GET /api/v1/device-bindings`, `/device-bindings/{id}` and `/revisions`.
 Viewers receive 403 on all of these. The retention policy gains `passive_identity_days`.
 
+### Synthetic external imports (F11, ADR-0057; local lab only, external gate open)
+
+Versioned (`contract_version` 1) closed CSV or JSON files, uploaded by an administrator as
+`POST /api/v1/imports {kind, format, content}` (dry run, stores a `previewed` batch and its diff),
+then `POST /api/v1/imports/{id}/apply`. Kinds: `cmms_assets` (`asset_tag`, `model`,
+`location_label`), `nac_endpoints` (`mac` with the synthetic `02:` prefix, `ip`, `segment` slug,
+`posture`) and `lldp_neighbors` (`asset_tag`, `neighbor_chassis`, `neighbor_port`). Unknown or
+person-like columns refuse the file; limits are 200,000 characters, 500 rows and 64 characters per
+cell. The digest is per tenant, so a repeat upload or apply is idempotent. Reads: `GET /imports`,
+`/imports/{id}`, `/imports/{id}/export` (CSV with every cell apostrophe-prefixed), all administrator
+only; `GET /devices/{id}/external-attributes` and `GET /binding-suggestions` for analysts and
+administrators; `POST /binding-suggestions/{id}/approve|reject` administrator only. Viewers receive
+403. The retention policy gains `external_import_days` (stored and audited; no expiry yet).
+
 Signal alerts add family `identity`, rules `ID-001` (device subject) and `ID-002`
 (`segment_address` subject) and the evidence kind `identity_evaluation` (`IdentityEvidence`):
 `macs_withheld` is true for viewers and then no hardware address appears in the evidence;
