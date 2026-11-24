@@ -119,6 +119,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/audit/anchors": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Anchors */
+    get: operations["audit_anchors_api_v1_audit_anchors_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/audit/verify": {
     parameters: {
       query?: never;
@@ -2605,6 +2622,68 @@ export interface components {
       recommended_checks: components["schemas"]["CitedText"][];
       /** Summary */
       summary: string;
+    };
+    /** AnchorList */
+    AnchorList: {
+      /** Items */
+      items: components["schemas"]["AnchorView"][];
+      status: components["schemas"]["AnchorStatusView"];
+    };
+    /**
+     * AnchorStatusView
+     * @description Database-recorded anchor state. The bucket is checked with `audit-verify-anchor`.
+     */
+    AnchorStatusView: {
+      /**
+       * Anchor Count
+       * @default 0
+       */
+      anchor_count: number;
+      /** Anchored At */
+      anchored_at: string | null;
+      /** Anchored Sequence */
+      anchored_sequence: string | null;
+      /**
+       * Custody
+       * @default local_lab_not_independent
+       * @constant
+       */
+      custody: "local_lab_not_independent";
+      /** Events Since Anchor */
+      events_since_anchor: string | null;
+      /** Retain Until */
+      retain_until: string | null;
+      /**
+       * State
+       * @default none
+       * @enum {string}
+       */
+      state: "none" | "current" | "behind" | "truncated" | "mismatch";
+    };
+    /** AnchorView */
+    AnchorView: {
+      /** Anchor Index */
+      anchor_index: number;
+      /**
+       * Anchored At
+       * Format: date-time
+       */
+      anchored_at: string;
+      /** Last Hash */
+      last_hash: string;
+      /** Last Sequence */
+      last_sequence: string;
+      /** Object Key */
+      object_key: string;
+      /** Object Version */
+      object_version: string;
+      /**
+       * Retain Until
+       * Format: date-time
+       */
+      retain_until: string;
+      /** Signature Key Id */
+      signature_key_id: string;
     };
     /** ApprovedFixture */
     ApprovedFixture: {
@@ -6810,6 +6889,7 @@ export interface components {
     };
     /** IncompleteAudit */
     IncompleteAudit: {
+      anchor_status: components["schemas"]["AnchorStatusView"];
       /**
        * Assurance
        * @default local_chain_only
@@ -6902,6 +6982,7 @@ export interface components {
     };
     /** InvalidAudit */
     InvalidAudit: {
+      anchor_status: components["schemas"]["AnchorStatusView"];
       /**
        * Assurance
        * @default local_chain_only
@@ -10132,6 +10213,7 @@ export interface components {
     };
     /** VerifiedAudit */
     VerifiedAudit: {
+      anchor_status: components["schemas"]["AnchorStatusView"];
       /**
        * Assurance
        * @default local_chain_only
@@ -11217,6 +11299,116 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AuditEventView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_anchors_api_v1_audit_anchors_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AnchorList"];
         };
       };
       /** @description Bad Request */

@@ -17,6 +17,7 @@ import {
   checkedAuditPage,
   checkedAuditRecord,
   checkedAuditVerification,
+  checkedAuditAnchors,
   auditFilters,
   type AuditFilters,
 } from "./audit-read.ts";
@@ -24,7 +25,8 @@ import {
 type Read =
   | "audit_events_api_v1_audit_events_get"
   | "audit_event_detail_api_v1_audit_events__event_id__get"
-  | "audit_verification_api_v1_audit_verify_get";
+  | "audit_verification_api_v1_audit_verify_get"
+  | "audit_anchors_api_v1_audit_anchors_get";
 function useAuditRead<K extends Read>(
   operation: K,
   args: Inputs[NoInfer<K>],
@@ -336,6 +338,11 @@ function Verification() {
     false,
   );
   const result = check.data;
+  const anchors = useAuditRead(
+    "audit_anchors_api_v1_audit_anchors_get",
+    {},
+    (value) => checkedAuditAnchors(value),
+  );
   return (
     <section
       className="panel audit-controls chain-card"
@@ -356,6 +363,7 @@ function Verification() {
           </p>
         </div>
       </div>
+      <AnchorStatus anchors={anchors} />
       <details className="audit-disclosure">
         <summary>Check the local chain · Read-only</summary>
         <p>
@@ -438,6 +446,75 @@ function Verification() {
         )}
       </details>
     </section>
+  );
+}
+const anchorText = {
+  none: "No anchor has been recorded for this tenant.",
+  current: "The recorded head matches the latest anchor.",
+  behind: "Newer entries exist since the latest anchor.",
+  truncated:
+    "The recorded chain is shorter than the latest anchor. Preserve the evidence and investigate MediGuard audit storage and access; this does not establish a medical-device compromise.",
+  mismatch:
+    "The entry at the anchored position differs from the anchor. Preserve the evidence and investigate MediGuard audit storage and access; this does not establish a medical-device compromise.",
+} as const;
+function AnchorStatus({
+  anchors,
+}: {
+  anchors: ReturnType<
+    typeof useAuditRead<"audit_anchors_api_v1_audit_anchors_get">
+  >;
+}) {
+  const data = anchors.data;
+  return (
+    <div className="audit-check-result" aria-label="Audit anchor status">
+      <h2>Anchor status � Local lab; independent custody gated</h2>
+      {anchors.isError ? (
+        <p role="alert">
+          Anchor status is unavailable. The chain check below is unaffected.
+        </p>
+      ) : !data ? (
+        <p>Reading anchor status�</p>
+      ) : (
+        <>
+          <p role="status">{anchorText[data.status.state]}</p>
+          <p>
+            Anchors are signed chain heads written to a lab object-lock bucket.
+            They are recorded by an operator command; this page shows the
+            database record, and the bucket itself is checked with the
+            independent verifier command. Lab custody is not independent.
+          </p>
+          <Facts
+            values={[
+              ["Anchors recorded", String(data.status.anchor_count)],
+              [
+                "Latest anchored sequence",
+                data.status.anchored_sequence ?? "None",
+              ],
+              [
+                "Latest anchored at",
+                data.status.anchored_at ? (
+                  <Time key="anchored-at" value={data.status.anchored_at} />
+                ) : (
+                  "None"
+                ),
+              ],
+              [
+                "Retained until",
+                data.status.retain_until ? (
+                  <Time key="retain-until" value={data.status.retain_until} />
+                ) : (
+                  "None"
+                ),
+              ],
+              [
+                "Entries since latest anchor",
+                data.status.events_since_anchor ?? "Not applicable",
+              ],
+            ]}
+          />
+        </>
+      )}
+    </div>
   );
 }
 function AuditDetail({ id, back }: { id: string; back: () => void }) {

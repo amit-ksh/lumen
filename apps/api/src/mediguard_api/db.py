@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0050_sensor_certificates"
+MIGRATION_HEAD = "0051_audit_anchors"
 
 
 class Base(DeclarativeBase):

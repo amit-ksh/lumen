@@ -37,6 +37,12 @@ export function request_audit_event_detail_api_v1_audit_events__event_id__get(
 export function response_audit_event_detail_api_v1_audit_events__event_id__get(
   value: unknown,
 ): boolean;
+export function request_audit_anchors_api_v1_audit_anchors_get(
+  value: unknown,
+): boolean;
+export function response_audit_anchors_api_v1_audit_anchors_get(
+  value: unknown,
+): boolean;
 export function request_audit_verification_api_v1_audit_verify_get(
   value: unknown,
 ): boolean;

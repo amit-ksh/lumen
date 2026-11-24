@@ -23,6 +23,9 @@ SECRET_REFS = (
     "mfa_key",
     "sensor_ca_key",
     "sensor_mtls_proxy_key",
+    "audit_anchor_access_key",
+    "audit_anchor_secret_key",
+    "audit_anchor_signing_key",
 )
 MAX_GRACE = timedelta(days=31)
 
@@ -58,6 +61,16 @@ class Settings(BaseSettings):
     sensor_ca_chain_file: str | None = Field(default=None, max_length=1024)
     sensor_ca_key: SecretStr | None = None
     sensor_ca_key_ref: str | None = None
+    # Audit anchoring to a loopback object-lock bucket (ADR-0055). Off unless an endpoint is set.
+    audit_anchor_endpoint: str | None = Field(default=None, max_length=200)
+    audit_anchor_bucket: str = Field(default="mediguard-audit-anchors", max_length=63)
+    audit_anchor_retention_days: int = Field(default=1, ge=1, le=3650)
+    audit_anchor_access_key: SecretStr | None = None
+    audit_anchor_access_key_ref: str | None = None
+    audit_anchor_secret_key: SecretStr | None = None
+    audit_anchor_secret_key_ref: str | None = None
+    audit_anchor_signing_key: SecretStr | None = None
+    audit_anchor_signing_key_ref: str | None = None
     # Optional lab-only OpenBao/Vault KV v2 on loopback; its token is itself a ref.
     lab_kv_addr: str | None = None
     lab_kv_token_ref: str | None = None

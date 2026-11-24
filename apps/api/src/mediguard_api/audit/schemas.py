@@ -184,6 +184,34 @@ class AuditPage(AuditView):
     next_cursor: Cursor | None
 
 
+class AnchorStatusView(AuditView):
+    """Database-recorded anchor state. The bucket is checked with `audit-verify-anchor`."""
+
+    state: Literal["none", "current", "behind", "truncated", "mismatch"] = "none"
+    anchor_count: int = Field(default=0, ge=0, le=1_000_000)
+    anchored_sequence: Sequence | None = None
+    anchored_at: AwareDatetime | None = None
+    retain_until: AwareDatetime | None = None
+    events_since_anchor: Sequence | None = None
+    custody: Literal["local_lab_not_independent"] = "local_lab_not_independent"
+
+
+class AnchorView(AuditView):
+    anchor_index: int = Field(ge=1)
+    last_sequence: Sequence
+    last_hash: Hash
+    object_key: str = Field(max_length=200)
+    object_version: str = Field(max_length=200)
+    retain_until: AwareDatetime
+    anchored_at: AwareDatetime
+    signature_key_id: str = Field(pattern=r"^[a-f0-9]{16}$")
+
+
+class AnchorList(AuditView):
+    status: AnchorStatusView
+    items: tuple[AnchorView, ...] = Field(max_length=50)
+
+
 class VerificationView(AuditView):
     tenant_id: UUID
     checked_at: AwareDatetime
@@ -192,6 +220,7 @@ class VerificationView(AuditView):
     head_sequence: Sequence
     head_hash: Hash
     assurance: Literal["local_chain_only"] = "local_chain_only"
+    anchor_status: AnchorStatusView = Field(default_factory=AnchorStatusView)
 
     @model_validator(mode="after")
     def bounds(self) -> "VerificationView":

@@ -6,8 +6,13 @@ from pydantic import Field, ValidationError
 from sqlalchemy import select, text
 
 from mediguard_api import pagination
+from mediguard_api.anchoring.models import AuditAnchor
+from mediguard_api.anchoring.service import anchor_rows_status
 from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.schemas import (
+    AnchorList,
+    AnchorStatusView,
+    AnchorView,
     AuditEventView,
     AuditPage,
     AuditQuery,
@@ -148,9 +153,40 @@ def verification(context: AuthContext, query: VerificationQuery) -> AuditVerific
         max_entries=query.max_entries,
         head_sequence=str(head.last_sequence),
         head_hash=head.last_hash,
+        anchor_status=AnchorStatusView.model_validate(
+            anchor_rows_status(context.session, scope, head)
+        ),
     )
     if result.valid:
         return VerifiedAudit.model_validate(values)
     if result.failure_code == "verification_limit":
         return IncompleteAudit.model_validate(values)
     return InvalidAudit.model_validate({**values, "failure_code": result.failure_code})
+
+
+def anchors(context: AuthContext) -> AnchorList:
+    deadline(context)
+    scope = context.identity.scope
+    head = context.session.scalar(select(AuditHead).where(AuditHead.tenant_id == scope.tenant_id))
+    rows = context.session.scalars(
+        select(AuditAnchor)
+        .where(AuditAnchor.tenant_id == scope.tenant_id)
+        .order_by(AuditAnchor.anchor_index.desc())
+        .limit(50)
+    )
+    return AnchorList(
+        status=AnchorStatusView.model_validate(anchor_rows_status(context.session, scope, head)),
+        items=tuple(
+            AnchorView(
+                anchor_index=row.anchor_index,
+                last_sequence=str(row.last_sequence),
+                last_hash=row.last_hash,
+                object_key=row.object_key,
+                object_version=row.object_version,
+                retain_until=row.retain_until,
+                anchored_at=row.anchored_at,
+                signature_key_id=row.signature_key_id,
+            )
+            for row in rows
+        ),
+    )

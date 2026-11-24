@@ -6,6 +6,7 @@ from sqlalchemy.engine import Engine
 
 from mediguard_api.audit import reads
 from mediguard_api.audit.schemas import (
+    AnchorList,
     AuditEventView,
     AuditPage,
     AuditQuery,
@@ -59,3 +60,11 @@ def audit_verification(
         context.runtime.clock(),
     )
     return reads.verification(context, query)
+
+
+@router.get("/audit/anchors", response_model=AnchorList)
+def audit_anchors(context: Administrator, request: Request) -> AnchorList:
+    if request.query_params:
+        raise ApiError(422, "invalid_request", "Request could not be validated")
+    budget(request, context)
+    return reads.anchors(context)

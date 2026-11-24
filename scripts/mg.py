@@ -56,6 +56,8 @@ def main() -> int:
         "mfa-reseal",
         "lab-ca",
         "mtls-proxy",
+        "audit-anchor",
+        "audit-verify-anchor",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
@@ -71,6 +73,13 @@ def main() -> int:
     tenants.add_argument("--slug")
     tenants.add_argument("--name")
     tenants.add_argument("--admin-username", default="admin")
+    anchors = parser.add_argument_group("audit-anchor, audit-verify-anchor (local lab)")
+    anchors.add_argument("--tenant-slug")
+    anchors.add_argument("--tenant-id")
+    anchors.add_argument("--public-key-file")
+    anchors.add_argument("--no-db", action="store_true")
+    anchors.add_argument("--init-bucket", action="store_true")
+    anchors.add_argument("--loop-seconds", default="0")
     args = parser.parse_args()
     if args.task.startswith("tenant-") and not args.slug:
         parser.error("tenant commands require --slug")
@@ -203,6 +212,40 @@ def main() -> int:
             [uv, "run", "--locked", "--package", "mediguard-api", "python", "scripts/lab_ca.py"]
         ],
         "mtls-proxy": [[sys.executable, "scripts/mtls_proxy.py"]],
+        "audit-anchor": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "-m",
+                "mediguard_api.anchoring.cli",
+                "anchor",
+                *(["--tenant-slug", args.tenant_slug] if args.tenant_slug else []),
+                *(["--init-bucket"] if args.init_bucket else []),
+                "--loop-seconds",
+                args.loop_seconds,
+            ]
+        ],
+        "audit-verify-anchor": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "-m",
+                "mediguard_api.anchoring.cli",
+                "verify",
+                *(["--tenant-slug", args.tenant_slug] if args.tenant_slug else []),
+                *(["--tenant-id", args.tenant_id] if args.tenant_id else []),
+                *(["--public-key-file", args.public_key_file] if args.public_key_file else []),
+                *(["--no-db"] if args.no_db else []),
+            ]
+        ],
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
         "infra-down": [compose + ["stop"]],

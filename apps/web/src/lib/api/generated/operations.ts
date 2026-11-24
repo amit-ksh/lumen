@@ -50,6 +50,13 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  audit_anchors_api_v1_audit_anchors_get: {
+    path: "/api/v1/audit/anchors",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   audit_verification_api_v1_audit_verify_get: {
     path: "/api/v1/audit/verify",
     method: "GET",
@@ -1241,6 +1248,7 @@ export interface Inputs {
       operations["audit_event_detail_api_v1_audit_events__event_id__get"]["parameters"]["path"]
     >;
   };
+  audit_anchors_api_v1_audit_anchors_get: Record<string, never>;
   audit_verification_api_v1_audit_verify_get: {
     query?: NonNullable<
       operations["audit_verification_api_v1_audit_verify_get"]["parameters"]["query"]
@@ -2150,6 +2158,7 @@ export interface Outputs {
   alert_incidents_api_v1_alerts__alert_id__incidents_get: operations["alert_incidents_api_v1_alerts__alert_id__incidents_get"]["responses"][200]["content"]["application/json"];
   audit_events_api_v1_audit_events_get: operations["audit_events_api_v1_audit_events_get"]["responses"][200]["content"]["application/json"];
   audit_event_detail_api_v1_audit_events__event_id__get: operations["audit_event_detail_api_v1_audit_events__event_id__get"]["responses"][200]["content"]["application/json"];
+  audit_anchors_api_v1_audit_anchors_get: operations["audit_anchors_api_v1_audit_anchors_get"]["responses"][200]["content"]["application/json"];
   audit_verification_api_v1_audit_verify_get: operations["audit_verification_api_v1_audit_verify_get"]["responses"][200]["content"]["application/json"];
   login_route_api_v1_auth_login_post: operations["login_route_api_v1_auth_login_post"]["responses"][200]["content"]["application/json"];
   logout_route_api_v1_auth_logout_post: operations["logout_route_api_v1_auth_logout_post"]["responses"][200]["content"]["application/json"];

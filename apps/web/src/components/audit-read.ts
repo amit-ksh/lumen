@@ -8,6 +8,7 @@ export type AuditPage = Outputs["audit_events_api_v1_audit_events_get"];
 export type AuditFilters = NonNullable<
   Inputs["audit_events_api_v1_audit_events_get"]["query"]
 >;
+export type AuditAnchors = Outputs["audit_anchors_api_v1_audit_anchors_get"];
 export type AuditVerification =
   Outputs["audit_verification_api_v1_audit_verify_get"];
 
@@ -144,5 +145,30 @@ export function checkedAuditVerification(
   )
     reject();
   // Invalid head/count may disagree; that discrepancy is the actual evidence.
+  return result;
+}
+export function checkedAuditAnchors(result: AuditAnchors): AuditAnchors {
+  let previous = BigInt(0);
+  let index = Number.MAX_SAFE_INTEGER;
+  if (result.items.length > 50) reject();
+  for (const item of [...result.items].reverse()) {
+    const at = sequence(item.last_sequence, BigInt(1));
+    if (at <= previous) reject();
+    previous = at;
+  }
+  for (const item of result.items) {
+    if (!Number.isSafeInteger(item.anchor_index) || item.anchor_index >= index)
+      reject();
+    index = item.anchor_index;
+  }
+  const status = result.status;
+  if (
+    (status.state === "none") !== (result.items.length === 0) ||
+    status.anchor_count < result.items.length ||
+    (status.anchored_sequence !== null &&
+      result.items.length > 0 &&
+      status.anchored_sequence !== result.items[0].last_sequence)
+  )
+    reject();
   return result;
 }

@@ -429,6 +429,183 @@
         "title": "Analysis",
         "type": "object"
       },
+      "AnchorList": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/AnchorView"
+            },
+            "maxItems": 50,
+            "title": "Items",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AnchorStatusView"
+          }
+        },
+        "required": [
+          "status",
+          "items"
+        ],
+        "title": "AnchorList",
+        "type": "object"
+      },
+      "AnchorStatusView": {
+        "additionalProperties": false,
+        "description": "Database-recorded anchor state. The bucket is checked with `audit-verify-anchor`.",
+        "properties": {
+          "anchor_count": {
+            "default": 0,
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Anchor Count",
+            "type": "integer"
+          },
+          "anchored_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchored At"
+          },
+          "anchored_sequence": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "minLength": 1,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchored Sequence"
+          },
+          "custody": {
+            "const": "local_lab_not_independent",
+            "default": "local_lab_not_independent",
+            "title": "Custody",
+            "type": "string"
+          },
+          "events_since_anchor": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "minLength": 1,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Events Since Anchor"
+          },
+          "retain_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retain Until"
+          },
+          "state": {
+            "default": "none",
+            "enum": [
+              "none",
+              "current",
+              "behind",
+              "truncated",
+              "mismatch"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "anchor_count",
+          "anchored_sequence",
+          "anchored_at",
+          "retain_until",
+          "events_since_anchor",
+          "custody"
+        ],
+        "title": "AnchorStatusView",
+        "type": "object"
+      },
+      "AnchorView": {
+        "additionalProperties": false,
+        "properties": {
+          "anchor_index": {
+            "minimum": 1.0,
+            "title": "Anchor Index",
+            "type": "integer"
+          },
+          "anchored_at": {
+            "format": "date-time",
+            "title": "Anchored At",
+            "type": "string"
+          },
+          "last_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Last Hash",
+            "type": "string"
+          },
+          "last_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Last Sequence",
+            "type": "string"
+          },
+          "object_key": {
+            "maxLength": 200,
+            "title": "Object Key",
+            "type": "string"
+          },
+          "object_version": {
+            "maxLength": 200,
+            "title": "Object Version",
+            "type": "string"
+          },
+          "retain_until": {
+            "format": "date-time",
+            "title": "Retain Until",
+            "type": "string"
+          },
+          "signature_key_id": {
+            "pattern": "^[a-f0-9]{16}$",
+            "title": "Signature Key Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "anchor_index",
+          "last_sequence",
+          "last_hash",
+          "object_key",
+          "object_version",
+          "retain_until",
+          "anchored_at",
+          "signature_key_id"
+        ],
+        "title": "AnchorView",
+        "type": "object"
+      },
       "ApprovedFixture": {
         "additionalProperties": false,
         "properties": {
@@ -9747,6 +9924,9 @@
       "IncompleteAudit": {
         "additionalProperties": false,
         "properties": {
+          "anchor_status": {
+            "$ref": "#/components/schemas/AnchorStatusView"
+          },
           "assurance": {
             "const": "local_chain_only",
             "default": "local_chain_only",
@@ -9810,6 +9990,7 @@
           "head_sequence",
           "head_hash",
           "assurance",
+          "anchor_status",
           "status",
           "failure_code"
         ],
@@ -9930,6 +10111,9 @@
       "InvalidAudit": {
         "additionalProperties": false,
         "properties": {
+          "anchor_status": {
+            "$ref": "#/components/schemas/AnchorStatusView"
+          },
           "assurance": {
             "const": "local_chain_only",
             "default": "local_chain_only",
@@ -9996,6 +10180,7 @@
           "head_sequence",
           "head_hash",
           "assurance",
+          "anchor_status",
           "status",
           "failure_code"
         ],
@@ -17365,6 +17550,9 @@
       "VerifiedAudit": {
         "additionalProperties": false,
         "properties": {
+          "anchor_status": {
+            "$ref": "#/components/schemas/AnchorStatusView"
+          },
           "assurance": {
             "const": "local_chain_only",
             "default": "local_chain_only",
@@ -17426,6 +17614,7 @@
           "head_sequence",
           "head_hash",
           "assurance",
+          "anchor_status",
           "status",
           "failure_code"
         ],
@@ -19359,6 +19548,132 @@
           }
         },
         "summary": "Audit Event Detail",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/anchors": {
+      "get": {
+        "operationId": "audit_anchors_api_v1_audit_anchors_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnchorList"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Anchors",
         "tags": [
           "audit"
         ],

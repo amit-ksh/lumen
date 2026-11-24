@@ -861,6 +861,15 @@ function auditVerification() {
     head_sequence: "1",
     head_hash: "a".repeat(64),
     assurance: "local_chain_only",
+    anchor_status: {
+      state: "none",
+      anchor_count: 0,
+      anchored_sequence: null,
+      anchored_at: null,
+      retain_until: null,
+      events_since_anchor: null,
+      custody: "local_lab_not_independent",
+    },
   };
 }
 

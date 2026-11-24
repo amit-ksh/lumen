@@ -1,6 +1,7 @@
 """Use a supplied transaction for tests; never print the database URL."""
 
 from alembic import context
+from mediguard_api.anchoring.models import AuditAnchor  # noqa: F401
 from mediguard_api.audit.models import AuditEvent, AuditHead  # noqa: F401
 from mediguard_api.auth.models import User  # noqa: F401
 from mediguard_api.baselines.models import (  # noqa: F401
