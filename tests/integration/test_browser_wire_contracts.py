@@ -420,7 +420,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "ip": address,
             "lease_seconds": 3600,
         }
-        for offset, address in ((0, "192.0.2.97"), (10, "192.0.2.98"))
+        for offset, address in ((0, "198.18.77.1"), (10, "198.18.77.2"))
     ]
     identity_ingest = env.auth.client.post(
         "/api/v1/ingest/zeek/identity",
@@ -445,7 +445,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         "/api/v1/identity/resolution",
         query={
             "capture_segment_id": segment["id"],
-            "address": "192.0.2.98",
+            "address": "198.18.77.2",
             "at": (env.auth.clock() + timedelta(seconds=60)).isoformat(),
         },
     )
@@ -705,11 +705,12 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert window_drain(wire_sensor)
     call("GET", "/api/v1/sensors", query={"limit": 1})
     call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
+    current = call("GET", "/api/v1/sensors/{sensor_id}", path=sensor_path)
     sensor = call(
         "PATCH",
         "/api/v1/sensors/{sensor_id}",
         path=sensor_path,
-        body={"version": 2, "name": "Fictional wire renamed"},
+        body={"version": current["version"], "name": "Fictional wire renamed"},
     )
     rotated = call(
         "POST",
