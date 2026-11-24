@@ -39,6 +39,7 @@ def main() -> int:
         "build",
         "db-migrate",
         "seed-demo",
+        "seed-demo-scenario",
         "zeek-replay",
         "zeek-verify",
         "pcap-source",
@@ -88,6 +89,8 @@ def main() -> int:
     backups.add_argument("--runs", default="1")
     backups.add_argument("--backup-id")
     backups.add_argument("--report-file")
+    scenario = parser.add_argument_group("seed-demo-scenario (local lab only)")
+    scenario.add_argument("--keepalive", action="store_true")
     updates = parser.add_argument_group("appliance-update (local lab; HA/fleet gated)")
     updates.add_argument("--verify", action="store_true")
     updates.add_argument("--rollback", action="store_true")
@@ -352,6 +355,18 @@ def main() -> int:
                 "python",
                 "-m",
                 "mediguard_api.demo",
+            ]
+        ],
+        "seed-demo-scenario": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--all-packages",
+                "python",
+                "-m",
+                "scripts.demo_scenario",
+                *(["--keepalive"] if args.keepalive else []),
             ]
         ],
         "test": [[uv, "run", "--locked", "--all-packages", "pytest", "-m", "not capacity"]],
