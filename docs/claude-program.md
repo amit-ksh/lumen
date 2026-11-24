@@ -31,7 +31,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | P | Feature plans (Opus) -> docs/claude-plans/features.md (ADR-0047..0059, migrations 0042..0049, order in file) | DONE |
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | DONE (36eee37) |
-| F1b | Unified signal alert family + DNS-001 migration (ADR-0060, 0044) — docs/claude-plans/signal-alerts.md | TODO |
+| F1b | Unified signal alert family + DNS-001 migration (ADR-0060, 0044) — docs/claude-plans/signal-alerts.md | DONE (see Log; step 7 signal-evidence expiry open) |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | TODO |
 | F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
@@ -56,6 +56,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Log
 
+- 2026-11-24 F1b unified signal alerts: ADR-0060, migration 0044 (DNS-001 moved into signal_* tables with IDs kept), kind=signal across lists, evidence (names withheld for viewers), workflow, hold, retirement, manual attach, CSV, bundle, assistance, saved filters and dashboard; DNS alert endpoints and panel removed; NET/SYS golden reads recorded on 0043 and identical. 113 operations. See c011. Open: signal-evidence expiry/fences/recovery (step 7), dns.spec not run.
 - 2026-11-24 U review polish (e9a0c13: landing hero collage, preview tiles, capped Overview pills, dead CSS removed) and pass 6 page adoption (ffdd5aa, a0fc4d8: shared pages.css, modal focus trap fixing WT-001, table and nav scroll cues fixing WT-002, skeleton rows, striped empties, alert detail bento, staggered entrance, dialog enter; new dialogs.spec.ts). Axe 0 on every page at 1440, 390 and reduced. App specs green in batches except `volume-evidence` (2, undiagnosed); see c009. Row U stays WIP.
 - 2026-11-24 F1 synthetic DNS enrichment + DNS-001: reserved-name allowlist contract, migration 0043, off-by-default workspace switch plus sensor opt-in, idempotent ingest, analyst reads and observed_names, approved_domain baselines, low-severity DNS-001 alerts with evidence, dns_observation_days policy period, forwarder --dns-fixture, admin/alert/baseline UI, ADR-0047, c007. Open: DNS purge execution, unified alert/incident integration. Zeek DNS analyzer still gated.
 - 2026-11-24 U UI revamp passes 3b-5: bento re-map, striped full-height chart, truthful gauge, framed shell, second-precision times (81c2803); public landing with synthetic preview, how it works, boundaries and demo notice (23471f4); live signals, 60s refresh with pause, count-up on change, skeleton lines (see c008). analyst 60/60 and shell/overview/session-visibility/users/landing 61/61; axe clean. Pass 6 open.

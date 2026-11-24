@@ -15,7 +15,16 @@ Scope: every non-NET, non-SYS rule gets one path into the human workflow. DNS-00
 
 ## Checks run
 
-Record the real commands here after the final run. See the Log row in `docs/claude-program.md`.
+Sequential scoped runs against the test DB (port 55441):
+
+- `pytest tests/integration/test_netsys_golden.py`: 3 passed (NET/SYS reads, evidence, snapshots, members, bundle, assistance, CSV and dashboard totals identical to the recording made on 0043; NET/SYS OpenAPI components pinned). Stable over repeated runs.
+- `pytest tests/integration/test_dns_enrichment.py`: 44 passed (updated to the unified endpoints).
+- `pytest tests/integration/test_signal_alerts.py`: 13 passed (unified lists and filters, viewer redaction, workflow, hold, manual attach, export, bundle, assistance, saved filter, dashboard, replay, buckets, foreign-tenant 404 on every resource, viewer 403, CSRF and Origin, DB constraints, retirement, migration round trip with IDs and audit chain, downgrade refusal).
+- Combined run of retirement, erasure, recovery, identity-retention binding and review, schema health, assistance, browser wire contracts (every browser operation) and golden: 65 passed.
+- Earlier run of reads, workflow, holds, exports, bundle, assistance, monitoring, saved filters, wire contracts, connection volume: 262 passed, 2 setup errors in assistance under load that pass when rerun alone, 1 wire-test expectation fixed.
+- `test_foundation.py`: 15 passed; the 2 MG015 upgrade tests fail as on the base (baseline.md).
+- `apps/api/tests` contract files 299 passed; ruff check and format, mypy (213 files), `pnpm typecheck`, `pnpm lint`, `pnpm format:check` clean; `pnpm test:client` 369 passed; OpenAPI and client regenerated (113 operations).
+- Not run: `tests/app/dns.spec.ts` (updated, not executed), full pytest suite, `pnpm build`, dependency and secret scans. `test_openapi_contract` still fails as on the base (stale operation count).
 
 ## Not built (open)
 
