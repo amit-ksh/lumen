@@ -1,0 +1,5082 @@
+{
+ "_pinned_components": {
+  "ConnectionVolume": "c8e7e14d6ce198e716cfe02197a66dd2a641fcec640c925f8c2b8fd3d8090070",
+  "EvidenceFact": "87367ae8149a502249101ce3d4e5df2d5eb6e96a278329477a15d98aad4d60db",
+  "FailureSnapshotView": "5c698d4dad73c29579e62f997d3be5ec70770a3390568b67f669c748b6cbd8e3",
+  "NetworkAlertView": "c4a6c14734c199bbd817b9b62249cf1e483e8db636d5a90a82407c17a7b8cfe1",
+  "NetworkEvidence": "a76c4899fde8096345a754f809915fd4c0f2566ec336b93cf7418ccc3d3f0359",
+  "NetworkIncidentView": "98f34c77111f0405d39107899fcfd23e072f414d2b817c044e6bb0c5aaa99fff",
+  "SensorAlertView": "28c00768625e7d891f0c2fb63cfc8078c0ca04e9a19e16478e8efccc3ba49346",
+  "SensorEpisodeView": "6dd6a906d113dada4855b7e65861a036083cf2ea34170d6282f023fa71ec075a",
+  "SensorEvidence": "a360fab4687a14196e6222694e5a56e10549c31c22ea83a0a2adb662d5f7a0cb",
+  "SensorIncidentView": "0a962ab9d8e410b54ccab8d15add71113b9e31cc959f399ecd7574f1c4d5fa76"
+ },
+ "failure_windows_and_gap": {
+  "alert:network:NET-003:": [
+   200,
+   {
+    "bucket_at": "2026-11-05T06:30:00Z",
+    "created_at": "2026-11-05T12:00:00Z",
+    "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+    "device_id": "U6",
+    "evidence_confidence": "high",
+    "first_seen_at": "2026-11-05T06:30:20Z",
+    "id": "alert-network-NET-003",
+    "identity_confidence": "high",
+    "kind": "network",
+    "last_seen_at": "2026-11-05T06:30:25Z",
+    "match_count": 2,
+    "responder_ip": "198.51.100.20",
+    "responder_port": 443,
+    "rule_id": "NET-003",
+    "rule_version": 1,
+    "severity": "medium",
+    "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+    "time_basis": "source_event_time",
+    "title": "Repeated connection failures",
+    "transport": "tcp",
+    "updated_at": "2026-11-05T12:00:00Z"
+   }
+  ],
+  "alert:network:NET-003:/evidence": [
+   200,
+   {
+    "items": [
+     {
+      "evaluation_id": "U10",
+      "event": {
+       "baseline_id": "U15",
+       "baseline_reason": "active",
+       "baseline_revision_id": "U16",
+       "capture_segment_id": "U9",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_id": "U6",
+       "fixture_id": "metadata-v1-failures",
+       "id": "U11",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_id": "U13",
+       "mapping_revision_id": "U14",
+       "observed_at": "2026-11-05T06:30:25Z",
+       "origin_ip": "192.0.2.11",
+       "received_at": "2026-11-05T12:00:00Z",
+       "responder_ip": "198.51.100.20",
+       "responder_port": 443,
+       "sensor_id": "U8",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_session_id": "U12",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      "kind": "network",
+      "reason": "failure_threshold",
+      "volume": null
+     },
+     {
+      "evaluation_id": "U17",
+      "event": {
+       "baseline_id": "U15",
+       "baseline_reason": "active",
+       "baseline_revision_id": "U16",
+       "capture_segment_id": "U9",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_id": "U6",
+       "fixture_id": "metadata-v1-failures",
+       "id": "U18",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_id": "U13",
+       "mapping_revision_id": "U14",
+       "observed_at": "2026-11-05T06:30:20Z",
+       "origin_ip": "192.0.2.11",
+       "received_at": "2026-11-05T12:00:00Z",
+       "responder_ip": "198.51.100.20",
+       "responder_port": 443,
+       "sensor_id": "U8",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_session_id": "U12",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      "kind": "network",
+      "reason": "failure_threshold",
+      "volume": null
+     }
+    ],
+    "next_cursor": null,
+    "total_matches": 2
+   }
+  ],
+  "alert:network:NET-003:/failure-snapshots": [
+   200,
+   {
+    "applicable": true,
+    "items": [
+     {
+      "anchor": {
+       "baseline_id": "U15",
+       "baseline_reason": "active",
+       "baseline_revision_id": "U16",
+       "capture_segment_id": "U9",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_id": "U6",
+       "fixture_id": "metadata-v1-failures",
+       "id": "U11",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_id": "U13",
+       "mapping_revision_id": "U14",
+       "observed_at": "2026-11-05T06:30:25Z",
+       "origin_ip": "192.0.2.11",
+       "received_at": "2026-11-05T12:00:00Z",
+       "responder_ip": "198.51.100.20",
+       "responder_port": 443,
+       "sensor_id": "U8",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_session_id": "U12",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      "device_id": "U6",
+      "evaluation_id": "U10",
+      "id": "U19",
+      "qualifying_count": 6,
+      "recorded_at": "2026-11-05T12:00:00Z",
+      "source_session_id": "U12",
+      "threshold": 5,
+      "window_seconds": 60,
+      "witnesses": [
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U20",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:05Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U21",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:15Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U22",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:00Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U23",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:10Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U18",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:20Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       }
+      ]
+     },
+     {
+      "anchor": {
+       "baseline_id": "U15",
+       "baseline_reason": "active",
+       "baseline_revision_id": "U16",
+       "capture_segment_id": "U9",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_id": "U6",
+       "fixture_id": "metadata-v1-failures",
+       "id": "U18",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_id": "U13",
+       "mapping_revision_id": "U14",
+       "observed_at": "2026-11-05T06:30:20Z",
+       "origin_ip": "192.0.2.11",
+       "received_at": "2026-11-05T12:00:00Z",
+       "responder_ip": "198.51.100.20",
+       "responder_port": 443,
+       "sensor_id": "U8",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_session_id": "U12",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      "device_id": "U6",
+      "evaluation_id": "U17",
+      "id": "U24",
+      "qualifying_count": 5,
+      "recorded_at": "2026-11-05T12:00:00Z",
+      "source_session_id": "U12",
+      "threshold": 5,
+      "window_seconds": 60,
+      "witnesses": [
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U20",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:05Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U21",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:15Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U18",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:20Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U22",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:00Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_id": "U15",
+        "baseline_reason": "active",
+        "baseline_revision_id": "U16",
+        "capture_segment_id": "U9",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_id": "U6",
+        "fixture_id": "metadata-v1-failures",
+        "id": "U23",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_id": "U13",
+        "mapping_revision_id": "U14",
+        "observed_at": "2026-11-05T06:30:10Z",
+        "origin_ip": "192.0.2.11",
+        "received_at": "2026-11-05T12:00:00Z",
+        "responder_ip": "198.51.100.20",
+        "responder_port": 443,
+        "sensor_id": "U8",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_session_id": "U12",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       }
+      ]
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "alert:network:NET-003:/incidents": [
+   200,
+   {
+    "items": [
+     {
+      "alert_count": 1,
+      "assigned_user_id": null,
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "device_id": "U6",
+      "first_seen_at": "2026-11-05T06:30:20Z",
+      "id": "incident-network-Network obse",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:25Z",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Deterministic network predicates matched metadata. Human investigation is required.",
+      "time_basis": "source_event_time",
+      "title": "Network observations",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z",
+      "version": 1
+     },
+     {
+      "alert_count": 2,
+      "assigned_user_id": null,
+      "created_at": "2026-11-05T12:03:01Z",
+      "id": "incident-manual-Synthetic ma",
+      "kind": "manual",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Human investigation of reviewed synthetic metadata.",
+      "time_basis": "human_record_time",
+      "title": "Synthetic manual investigation",
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 3
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "alert:sensor:SYS-001:": [
+   200,
+   {
+    "created_at": "2026-11-05T12:03:01Z",
+    "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+    "episode": {
+     "basis_at": "2026-11-05T12:00:00Z",
+     "basis_heartbeat_id": null,
+     "basis_sequence": "0",
+     "capture_mode": "fixture",
+     "capture_segment_id": "U9",
+     "detected_at": "2026-11-05T12:03:01Z",
+     "enrolled_at": "2026-11-05T12:00:00Z",
+     "id": "U7",
+     "reason": "never_seen_overdue",
+     "recovery_at": null,
+     "recovery_heartbeat_id": null,
+     "recovery_sequence": null,
+     "sensor_id": "U8",
+     "started_at": "2026-11-05T12:03:00.000001Z",
+     "strictly_greater": true,
+     "threshold_seconds": 180
+    },
+    "evidence_confidence": "high",
+    "id": "alert-sensor-SYS-001",
+    "identity_confidence": "unknown",
+    "kind": "sensor",
+    "rule_id": "SYS-001",
+    "rule_version": 1,
+    "severity": "low",
+    "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+    "time_basis": "server_time",
+    "title": "Sensor heartbeat gap",
+    "updated_at": "2026-11-05T12:03:01Z"
+   }
+  ],
+  "alert:sensor:SYS-001:/evidence": [
+   200,
+   {
+    "items": [
+     {
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U9",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U7",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U8",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "kind": "sensor"
+     }
+    ],
+    "next_cursor": null,
+    "total_matches": 1
+   }
+  ],
+  "alert:sensor:SYS-001:/failure-snapshots": [
+   200,
+   {
+    "applicable": false,
+    "items": [],
+    "next_cursor": null
+   }
+  ],
+  "alert:sensor:SYS-001:/incidents": [
+   200,
+   {
+    "items": [
+     {
+      "alert_count": 1,
+      "alert_id": "alert-sensor-SYS-001",
+      "assigned_user_id": null,
+      "created_at": "2026-11-05T12:03:01Z",
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U9",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U7",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U8",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "first_seen_at": "2026-11-05T12:03:00.000001Z",
+      "id": "incident-sensor-Sensor visib",
+      "kind": "sensor",
+      "last_seen_at": "2026-11-05T12:03:01Z",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "severity_max": "low",
+      "status": "open",
+      "summary": "Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.",
+      "time_basis": "server_time",
+      "title": "Sensor visibility investigation",
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 1
+     },
+     {
+      "alert_count": 2,
+      "assigned_user_id": null,
+      "created_at": "2026-11-05T12:03:01Z",
+      "id": "incident-manual-Synthetic ma",
+      "kind": "manual",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Human investigation of reviewed synthetic metadata.",
+      "time_basis": "human_record_time",
+      "title": "Synthetic manual investigation",
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 3
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "alerts": {
+   "items": [
+    {
+     "bucket_at": "2026-11-05T06:30:00Z",
+     "created_at": "2026-11-05T12:00:00Z",
+     "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+     "device_id": "U6",
+     "evidence_confidence": "high",
+     "first_seen_at": "2026-11-05T06:30:20Z",
+     "id": "alert-network-NET-003",
+     "identity_confidence": "high",
+     "kind": "network",
+     "last_seen_at": "2026-11-05T06:30:25Z",
+     "match_count": 2,
+     "responder_ip": "198.51.100.20",
+     "responder_port": 443,
+     "rule_id": "NET-003",
+     "rule_version": 1,
+     "severity": "medium",
+     "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+     "time_basis": "source_event_time",
+     "title": "Repeated connection failures",
+     "transport": "tcp",
+     "updated_at": "2026-11-05T12:00:00Z"
+    },
+    {
+     "created_at": "2026-11-05T12:03:01Z",
+     "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+     "episode": {
+      "basis_at": "2026-11-05T12:00:00Z",
+      "basis_heartbeat_id": null,
+      "basis_sequence": "0",
+      "capture_mode": "fixture",
+      "capture_segment_id": "U9",
+      "detected_at": "2026-11-05T12:03:01Z",
+      "enrolled_at": "2026-11-05T12:00:00Z",
+      "id": "U7",
+      "reason": "never_seen_overdue",
+      "recovery_at": null,
+      "recovery_heartbeat_id": null,
+      "recovery_sequence": null,
+      "sensor_id": "U8",
+      "started_at": "2026-11-05T12:03:00.000001Z",
+      "strictly_greater": true,
+      "threshold_seconds": 180
+     },
+     "evidence_confidence": "high",
+     "id": "alert-sensor-SYS-001",
+     "identity_confidence": "unknown",
+     "kind": "sensor",
+     "rule_id": "SYS-001",
+     "rule_version": 1,
+     "severity": "low",
+     "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+     "time_basis": "server_time",
+     "title": "Sensor heartbeat gap",
+     "updated_at": "2026-11-05T12:03:01Z"
+    }
+   ],
+   "next_cursor": null
+  },
+  "assistance:manual:Synthetic manual investigation": [
+   200,
+   {
+    "analysis": {
+     "draft": "Deterministic explanation - prepared from selected evidence.\nDraft for human review and editing.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-003 version 1 recorded 5 qualifying TCP S0/REJ events against threshold 5 within 60 source-event seconds. Anchor source time: 2026-11-05T06:30:20+00:00; original snapshot record time: 2026-11-05T12:00:00+00:00. Only the original five selected witnesses are included; the count is the recorded aggregate. Snapshot time does not establish first promotion time. [?, ?, ?, ?, ?, ?, ?, ?]\nNET-003 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 3. Selected 2 of 2 linked alerts; case time basis: human_record_time. [?]\nRecorded total alerts: 2. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]",
+     "explanations": [
+      {
+       "references": [
+        "window:R71",
+        "alert:R49",
+        "match:R70",
+        "event:R68",
+        "event:R66",
+        "event:R54",
+        "event:R67",
+        "event:R64"
+       ],
+       "text": "NET-003 version 1 recorded 5 qualifying TCP S0/REJ events against threshold 5 within 60 source-event seconds. Anchor source time: 2026-11-05T06:30:20+00:00; original snapshot record time: 2026-11-05T12:00:00+00:00. Only the original five selected witnesses are included; the count is the recorded aggregate. Snapshot time does not establish first promotion time."
+      },
+      {
+       "references": [
+        "episode:R53",
+        "alert:R52"
+       ],
+       "text": "SYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case."
+      }
+     ],
+     "facts_sha256": "<opaque>",
+     "hypotheses": [],
+     "missing_evidence": [
+      {
+       "references": [
+        "case:R48"
+       ],
+       "text": "Human notes, names and narrative context are omitted from the minimized evidence."
+      },
+      {
+       "references": [
+        "episode:R53"
+       ],
+       "text": "Sensor contact and recorded capture-mode declarations do not establish packet coverage or device condition."
+      },
+      {
+       "references": [
+        "case:R48"
+       ],
+       "text": "The selected metadata does not establish cause, intent, compromise or clinical condition."
+      },
+      {
+       "references": [
+        "alert:R52"
+       ],
+       "text": "The sensor alert does not establish a device identity."
+      }
+     ],
+     "mode": "deterministic",
+     "model_version": null,
+     "observed_facts": [
+      {
+       "references": [
+        "case:R48"
+       ],
+       "text": "Recorded human status: open."
+      },
+      {
+       "references": [
+        "case:R48"
+       ],
+       "text": "Recorded total alerts: 2."
+      }
+     ],
+     "reason": "disabled",
+     "recommended_checks": [
+      {
+       "references": [
+        "alert:R49"
+       ],
+       "text": "Review the original baseline revision and its recorded approval context."
+      },
+      {
+       "references": [
+        "case:R48"
+       ],
+       "text": "Review the original human investigation context and cited source evidence."
+      },
+      {
+       "references": [
+        "episode:R53"
+       ],
+       "text": "Review the original sensor contact and recovery receipts."
+      },
+      {
+       "references": [
+        "episode:R53"
+       ],
+       "text": "Review the recorded capture context and its stated visibility limitations."
+      },
+      {
+       "references": [
+        "alert:R49"
+       ],
+       "text": "Verify the recorded peer's ownership and approval context through existing records."
+      }
+     ],
+     "summary": "Deterministic explanation - prepared from selected evidence.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-003 version 1 recorded 5 qualifying TCP S0/REJ events against threshold 5 within 60 source-event seconds. Anchor source time: 2026-11-05T06:30:20+00:00; original snapshot record time: 2026-11-05T12:00:00+00:00. Only the original five selected witnesses are included; the count is the recorded aggregate. Snapshot time does not establish first promotion time. [?, ?, ?, ?, ?, ?, ?, ?]\nNET-003 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 3. Selected 2 of 2 linked alerts; case time basis: human_record_time. [?]\nRecorded total alerts: 2. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]"
+    },
+    "bundle": {
+     "facts_sha256": "<opaque>",
+     "local_references": [
+      {
+       "kind": "manual",
+       "parent_alert_id": null,
+       "record_id": "incident-manual-Synthetic ma",
+       "ref": "case:R48",
+       "resource": "incident"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U10",
+       "ref": "match:R69",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U11",
+       "ref": "event:R65",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U17",
+       "ref": "match:R70",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U18",
+       "ref": "event:R68",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U19",
+       "ref": "window:R72",
+       "resource": "failure_snapshot"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U20",
+       "ref": "event:R54",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U21",
+       "ref": "event:R64",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U22",
+       "ref": "event:R66",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U23",
+       "ref": "event:R67",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U24",
+       "ref": "window:R71",
+       "resource": "failure_snapshot"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "alert-network-NET-003",
+       "ref": "alert:R49",
+       "resource": "alert"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": "alert-sensor-SYS-001",
+       "record_id": "U7",
+       "ref": "episode:R53",
+       "resource": "sensor_episode"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": null,
+       "record_id": "alert-sensor-SYS-001",
+       "ref": "alert:R52",
+       "resource": "alert"
+      }
+     ],
+     "minimized_evidence": {
+      "alerts": [
+       {
+        "bucket_at": "2026-11-05T06:30:00Z",
+        "created_at": "2026-11-05T12:00:00Z",
+        "device_ref": "device:R50",
+        "evidence_confidence": "high",
+        "first_seen_at": "2026-11-05T06:30:20Z",
+        "identity_confidence": "high",
+        "kind": "network",
+        "last_seen_at": "2026-11-05T06:30:25Z",
+        "matches_truncated": false,
+        "ref": "alert:R49",
+        "responder_port": 443,
+        "responder_ref": "address:R51",
+        "rule_id": "NET-003",
+        "rule_version": 1,
+        "severity": "medium",
+        "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+        "time_basis": "source_event_time",
+        "total_matches": 2,
+        "transport": "tcp",
+        "updated_at": "2026-11-05T12:00:00Z",
+        "windows_truncated": false
+       },
+       {
+        "created_at": "2026-11-05T12:03:01Z",
+        "episode_ref": "episode:R53",
+        "evidence_confidence": "high",
+        "identity_confidence": "unknown",
+        "kind": "sensor",
+        "ref": "alert:R52",
+        "rule_id": "SYS-001",
+        "rule_version": 1,
+        "severity": "low",
+        "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+        "time_basis": "server_time",
+        "updated_at": "2026-11-05T12:03:01Z"
+       }
+      ],
+      "case": {
+       "alerts_truncated": false,
+       "created_at": "2026-11-05T12:03:01Z",
+       "human_status": "open",
+       "kind": "manual",
+       "ref": "case:R48",
+       "severity_max": "medium",
+       "time_basis": "human_record_time",
+       "total_alerts": 2,
+       "updated_at": "2026-11-05T12:03:01Z",
+       "version": 3
+      },
+      "data_class": "synthetic_network_metadata",
+      "episodes": [
+       {
+        "basis_at": "2026-11-05T12:00:00Z",
+        "basis_heartbeat_ref": null,
+        "basis_sequence": "0",
+        "capture_mode": "fixture",
+        "capture_mode_basis": "recorded_episode_declaration",
+        "capture_segment_ref": "segment:R57",
+        "detected_at": "2026-11-05T12:03:01Z",
+        "enrolled_at": "2026-11-05T12:00:00Z",
+        "reason": "never_seen_overdue",
+        "recovery_at": null,
+        "recovery_heartbeat_ref": null,
+        "recovery_sequence": null,
+        "ref": "episode:R53",
+        "sensor_ref": "sensor:R56",
+        "started_at": "2026-11-05T12:03:00.000001Z",
+        "strictly_greater": true,
+        "threshold_seconds": 180
+       }
+      ],
+      "events": [
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R62",
+        "baseline_revision_ref": "baseline_revision:R63",
+        "capture_segment_ref": "segment:R57",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_ref": "device:R50",
+        "fixture_ref": "fixture:R58",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R60",
+        "mapping_revision_ref": "mapping_revision:R61",
+        "observed_at": "2026-11-05T06:30:05Z",
+        "origin_ref": "address:R59",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R54",
+        "responder_port": 443,
+        "responder_ref": "address:R51",
+        "sensor_ref": "sensor:R56",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R55",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R62",
+        "baseline_revision_ref": "baseline_revision:R63",
+        "capture_segment_ref": "segment:R57",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_ref": "device:R50",
+        "fixture_ref": "fixture:R58",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R60",
+        "mapping_revision_ref": "mapping_revision:R61",
+        "observed_at": "2026-11-05T06:30:15Z",
+        "origin_ref": "address:R59",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R64",
+        "responder_port": 443,
+        "responder_ref": "address:R51",
+        "sensor_ref": "sensor:R56",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R55",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R62",
+        "baseline_revision_ref": "baseline_revision:R63",
+        "capture_segment_ref": "segment:R57",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_ref": "device:R50",
+        "fixture_ref": "fixture:R58",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R60",
+        "mapping_revision_ref": "mapping_revision:R61",
+        "observed_at": "2026-11-05T06:30:25Z",
+        "origin_ref": "address:R59",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R65",
+        "responder_port": 443,
+        "responder_ref": "address:R51",
+        "sensor_ref": "sensor:R56",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R55",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R62",
+        "baseline_revision_ref": "baseline_revision:R63",
+        "capture_segment_ref": "segment:R57",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_ref": "device:R50",
+        "fixture_ref": "fixture:R58",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R60",
+        "mapping_revision_ref": "mapping_revision:R61",
+        "observed_at": "2026-11-05T06:30:00Z",
+        "origin_ref": "address:R59",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R66",
+        "responder_port": 443,
+        "responder_ref": "address:R51",
+        "sensor_ref": "sensor:R56",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R55",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R62",
+        "baseline_revision_ref": "baseline_revision:R63",
+        "capture_segment_ref": "segment:R57",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_ref": "device:R50",
+        "fixture_ref": "fixture:R58",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R60",
+        "mapping_revision_ref": "mapping_revision:R61",
+        "observed_at": "2026-11-05T06:30:10Z",
+        "origin_ref": "address:R59",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R67",
+        "responder_port": 443,
+        "responder_ref": "address:R51",
+        "sensor_ref": "sensor:R56",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R55",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R62",
+        "baseline_revision_ref": "baseline_revision:R63",
+        "capture_segment_ref": "segment:R57",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_ref": "device:R50",
+        "fixture_ref": "fixture:R58",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R60",
+        "mapping_revision_ref": "mapping_revision:R61",
+        "observed_at": "2026-11-05T06:30:20Z",
+        "origin_ref": "address:R59",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R68",
+        "responder_port": 443,
+        "responder_ref": "address:R51",
+        "sensor_ref": "sensor:R56",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R55",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       }
+      ],
+      "interpretation": "investigative_signals_require_human_review",
+      "matches": [
+       {
+        "alert_ref": "alert:R49",
+        "event_ref": "event:R65",
+        "reason": "failure_threshold",
+        "ref": "match:R69"
+       },
+       {
+        "alert_ref": "alert:R49",
+        "event_ref": "event:R68",
+        "reason": "failure_threshold",
+        "ref": "match:R70"
+       }
+      ],
+      "windows": [
+       {
+        "alert_ref": "alert:R49",
+        "anchor_ref": "event:R68",
+        "device_ref": "device:R50",
+        "match_ref": "match:R70",
+        "qualifying_count": 5,
+        "recorded_at": "2026-11-05T12:00:00Z",
+        "ref": "window:R71",
+        "source_ref": "source:R55",
+        "threshold": 5,
+        "window_seconds": 60,
+        "witness_refs": [
+         "event:R66",
+         "event:R54",
+         "event:R67",
+         "event:R64",
+         "event:R68"
+        ]
+       },
+       {
+        "alert_ref": "alert:R49",
+        "anchor_ref": "event:R65",
+        "device_ref": "device:R50",
+        "match_ref": "match:R69",
+        "qualifying_count": 6,
+        "recorded_at": "2026-11-05T12:00:00Z",
+        "ref": "window:R72",
+        "source_ref": "source:R55",
+        "threshold": 5,
+        "window_seconds": 60,
+        "witness_refs": [
+         "event:R66",
+         "event:R54",
+         "event:R67",
+         "event:R64",
+         "event:R68"
+        ]
+       }
+      ]
+     },
+     "prepared_at": "<opaque>",
+     "schema_version": 1
+    },
+    "schema_version": 1
+   }
+  ],
+  "assistance:network:Network observations": [
+   200,
+   {
+    "analysis": {
+     "draft": "Deterministic explanation - prepared from selected evidence.\nDraft for human review and editing.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-003 version 1 recorded 5 qualifying TCP S0/REJ events against threshold 5 within 60 source-event seconds. Anchor source time: 2026-11-05T06:30:20+00:00; original snapshot record time: 2026-11-05T12:00:00+00:00. Only the original five selected witnesses are included; the count is the recorded aggregate. Snapshot time does not establish first promotion time. [?, ?, ?, ?, ?, ?, ?, ?]\nNET-003 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 1 of 1 linked alerts; case time basis: source_event_time. [?]\nRecorded total alerts: 1. [?]\nReview source observation, server receive and snapshot times as distinct clocks. [?]\nReview source observation, server receive and snapshot times as distinct clocks. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]",
+     "explanations": [
+      {
+       "references": [
+        "window:R46",
+        "alert:R26",
+        "match:R45",
+        "event:R43",
+        "event:R41",
+        "event:R29",
+        "event:R42",
+        "event:R39"
+       ],
+       "text": "NET-003 version 1 recorded 5 qualifying TCP S0/REJ events against threshold 5 within 60 source-event seconds. Anchor source time: 2026-11-05T06:30:20+00:00; original snapshot record time: 2026-11-05T12:00:00+00:00. Only the original five selected witnesses are included; the count is the recorded aggregate. Snapshot time does not establish first promotion time."
+      }
+     ],
+     "facts_sha256": "<opaque>",
+     "hypotheses": [],
+     "missing_evidence": [
+      {
+       "references": [
+        "case:R25"
+       ],
+       "text": "Human notes, names and narrative context are omitted from the minimized evidence."
+      },
+      {
+       "references": [
+        "case:R25"
+       ],
+       "text": "The selected metadata does not establish cause, intent, compromise or clinical condition."
+      }
+     ],
+     "mode": "deterministic",
+     "model_version": null,
+     "observed_facts": [
+      {
+       "references": [
+        "case:R25"
+       ],
+       "text": "Recorded human status: open."
+      },
+      {
+       "references": [
+        "case:R25"
+       ],
+       "text": "Recorded total alerts: 1."
+      }
+     ],
+     "reason": "disabled",
+     "recommended_checks": [
+      {
+       "references": [
+        "event:R40"
+       ],
+       "text": "Review source observation, server receive and snapshot times as distinct clocks."
+      },
+      {
+       "references": [
+        "event:R43"
+       ],
+       "text": "Review source observation, server receive and snapshot times as distinct clocks."
+      },
+      {
+       "references": [
+        "alert:R26"
+       ],
+       "text": "Review the original baseline revision and its recorded approval context."
+      },
+      {
+       "references": [
+        "case:R25"
+       ],
+       "text": "Review the original human investigation context and cited source evidence."
+      },
+      {
+       "references": [
+        "alert:R26"
+       ],
+       "text": "Verify the recorded peer's ownership and approval context through existing records."
+      }
+     ],
+     "summary": "Deterministic explanation - prepared from selected evidence.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-003 version 1 recorded 5 qualifying TCP S0/REJ events against threshold 5 within 60 source-event seconds. Anchor source time: 2026-11-05T06:30:20+00:00; original snapshot record time: 2026-11-05T12:00:00+00:00. Only the original five selected witnesses are included; the count is the recorded aggregate. Snapshot time does not establish first promotion time. [?, ?, ?, ?, ?, ?, ?, ?]\nNET-003 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 1 of 1 linked alerts; case time basis: source_event_time. [?]\nRecorded total alerts: 1. [?]\nReview source observation, server receive and snapshot times as distinct clocks. [?]\nReview source observation, server receive and snapshot times as distinct clocks. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]"
+    },
+    "bundle": {
+     "facts_sha256": "<opaque>",
+     "local_references": [
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U10",
+       "ref": "match:R44",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U11",
+       "ref": "event:R40",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U17",
+       "ref": "match:R45",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U18",
+       "ref": "event:R43",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U19",
+       "ref": "window:R47",
+       "resource": "failure_snapshot"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U20",
+       "ref": "event:R29",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U21",
+       "ref": "event:R39",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U22",
+       "ref": "event:R41",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U23",
+       "ref": "event:R42",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-003",
+       "record_id": "U24",
+       "ref": "window:R46",
+       "resource": "failure_snapshot"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "alert-network-NET-003",
+       "ref": "alert:R26",
+       "resource": "alert"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "incident-network-Network obse",
+       "ref": "case:R25",
+       "resource": "incident"
+      }
+     ],
+     "minimized_evidence": {
+      "alerts": [
+       {
+        "bucket_at": "2026-11-05T06:30:00Z",
+        "created_at": "2026-11-05T12:00:00Z",
+        "device_ref": "device:R27",
+        "evidence_confidence": "high",
+        "first_seen_at": "2026-11-05T06:30:20Z",
+        "identity_confidence": "high",
+        "kind": "network",
+        "last_seen_at": "2026-11-05T06:30:25Z",
+        "matches_truncated": false,
+        "ref": "alert:R26",
+        "responder_port": 443,
+        "responder_ref": "address:R28",
+        "rule_id": "NET-003",
+        "rule_version": 1,
+        "severity": "medium",
+        "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+        "time_basis": "source_event_time",
+        "total_matches": 2,
+        "transport": "tcp",
+        "updated_at": "2026-11-05T12:00:00Z",
+        "windows_truncated": false
+       }
+      ],
+      "case": {
+       "alerts_truncated": false,
+       "created_at": "2026-11-05T12:00:00Z",
+       "human_status": "open",
+       "kind": "network",
+       "ref": "case:R25",
+       "severity_max": "medium",
+       "time_basis": "source_event_time",
+       "total_alerts": 1,
+       "updated_at": "2026-11-05T12:00:00Z",
+       "version": 1
+      },
+      "data_class": "synthetic_network_metadata",
+      "episodes": [],
+      "events": [
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R37",
+        "baseline_revision_ref": "baseline_revision:R38",
+        "capture_segment_ref": "segment:R32",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_ref": "device:R27",
+        "fixture_ref": "fixture:R33",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R35",
+        "mapping_revision_ref": "mapping_revision:R36",
+        "observed_at": "2026-11-05T06:30:05Z",
+        "origin_ref": "address:R34",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R29",
+        "responder_port": 443,
+        "responder_ref": "address:R28",
+        "sensor_ref": "sensor:R31",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R30",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R37",
+        "baseline_revision_ref": "baseline_revision:R38",
+        "capture_segment_ref": "segment:R32",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_ref": "device:R27",
+        "fixture_ref": "fixture:R33",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R35",
+        "mapping_revision_ref": "mapping_revision:R36",
+        "observed_at": "2026-11-05T06:30:15Z",
+        "origin_ref": "address:R34",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R39",
+        "responder_port": 443,
+        "responder_ref": "address:R28",
+        "sensor_ref": "sensor:R31",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R30",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R37",
+        "baseline_revision_ref": "baseline_revision:R38",
+        "capture_segment_ref": "segment:R32",
+        "clock_basis": "registered_fixture",
+        "connection_state": "REJ",
+        "device_ref": "device:R27",
+        "fixture_ref": "fixture:R33",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R35",
+        "mapping_revision_ref": "mapping_revision:R36",
+        "observed_at": "2026-11-05T06:30:25Z",
+        "origin_ref": "address:R34",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R40",
+        "responder_port": 443,
+        "responder_ref": "address:R28",
+        "sensor_ref": "sensor:R31",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R30",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R37",
+        "baseline_revision_ref": "baseline_revision:R38",
+        "capture_segment_ref": "segment:R32",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_ref": "device:R27",
+        "fixture_ref": "fixture:R33",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R35",
+        "mapping_revision_ref": "mapping_revision:R36",
+        "observed_at": "2026-11-05T06:30:00Z",
+        "origin_ref": "address:R34",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R41",
+        "responder_port": 443,
+        "responder_ref": "address:R28",
+        "sensor_ref": "sensor:R31",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R30",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R37",
+        "baseline_revision_ref": "baseline_revision:R38",
+        "capture_segment_ref": "segment:R32",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_ref": "device:R27",
+        "fixture_ref": "fixture:R33",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R35",
+        "mapping_revision_ref": "mapping_revision:R36",
+        "observed_at": "2026-11-05T06:30:10Z",
+        "origin_ref": "address:R34",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R42",
+        "responder_port": 443,
+        "responder_ref": "address:R28",
+        "sensor_ref": "sensor:R31",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R30",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       },
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R37",
+        "baseline_revision_ref": "baseline_revision:R38",
+        "capture_segment_ref": "segment:R32",
+        "clock_basis": "registered_fixture",
+        "connection_state": "S0",
+        "device_ref": "device:R27",
+        "fixture_ref": "fixture:R33",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R35",
+        "mapping_revision_ref": "mapping_revision:R36",
+        "observed_at": "2026-11-05T06:30:20Z",
+        "origin_ref": "address:R34",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R43",
+        "responder_port": 443,
+        "responder_ref": "address:R28",
+        "sensor_ref": "sensor:R31",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R30",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       }
+      ],
+      "interpretation": "investigative_signals_require_human_review",
+      "matches": [
+       {
+        "alert_ref": "alert:R26",
+        "event_ref": "event:R40",
+        "reason": "failure_threshold",
+        "ref": "match:R44"
+       },
+       {
+        "alert_ref": "alert:R26",
+        "event_ref": "event:R43",
+        "reason": "failure_threshold",
+        "ref": "match:R45"
+       }
+      ],
+      "windows": [
+       {
+        "alert_ref": "alert:R26",
+        "anchor_ref": "event:R43",
+        "device_ref": "device:R27",
+        "match_ref": "match:R45",
+        "qualifying_count": 5,
+        "recorded_at": "2026-11-05T12:00:00Z",
+        "ref": "window:R46",
+        "source_ref": "source:R30",
+        "threshold": 5,
+        "window_seconds": 60,
+        "witness_refs": [
+         "event:R41",
+         "event:R29",
+         "event:R42",
+         "event:R39",
+         "event:R43"
+        ]
+       },
+       {
+        "alert_ref": "alert:R26",
+        "anchor_ref": "event:R40",
+        "device_ref": "device:R27",
+        "match_ref": "match:R44",
+        "qualifying_count": 6,
+        "recorded_at": "2026-11-05T12:00:00Z",
+        "ref": "window:R47",
+        "source_ref": "source:R30",
+        "threshold": 5,
+        "window_seconds": 60,
+        "witness_refs": [
+         "event:R41",
+         "event:R29",
+         "event:R42",
+         "event:R39",
+         "event:R43"
+        ]
+       }
+      ]
+     },
+     "prepared_at": "<opaque>",
+     "schema_version": 1
+    },
+    "schema_version": 1
+   }
+  ],
+  "assistance:sensor:Sensor visibility investigation": [
+   200,
+   {
+    "analysis": {
+     "draft": "Deterministic explanation - prepared from selected evidence.\nDraft for human review and editing.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 1 of 1 linked alerts; case time basis: server_time. [?]\nRecorded total alerts: 1. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]",
+     "explanations": [
+      {
+       "references": [
+        "episode:R75",
+        "alert:R74"
+       ],
+       "text": "SYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case."
+      }
+     ],
+     "facts_sha256": "<opaque>",
+     "hypotheses": [],
+     "missing_evidence": [
+      {
+       "references": [
+        "case:R73"
+       ],
+       "text": "Human notes, names and narrative context are omitted from the minimized evidence."
+      },
+      {
+       "references": [
+        "episode:R75"
+       ],
+       "text": "Sensor contact and recorded capture-mode declarations do not establish packet coverage or device condition."
+      },
+      {
+       "references": [
+        "case:R73"
+       ],
+       "text": "The selected metadata does not establish cause, intent, compromise or clinical condition."
+      },
+      {
+       "references": [
+        "alert:R74"
+       ],
+       "text": "The sensor alert does not establish a device identity."
+      }
+     ],
+     "mode": "deterministic",
+     "model_version": null,
+     "observed_facts": [
+      {
+       "references": [
+        "case:R73"
+       ],
+       "text": "Recorded human status: open."
+      },
+      {
+       "references": [
+        "case:R73"
+       ],
+       "text": "Recorded total alerts: 1."
+      }
+     ],
+     "reason": "disabled",
+     "recommended_checks": [
+      {
+       "references": [
+        "case:R73"
+       ],
+       "text": "Review the original human investigation context and cited source evidence."
+      },
+      {
+       "references": [
+        "episode:R75"
+       ],
+       "text": "Review the original sensor contact and recovery receipts."
+      },
+      {
+       "references": [
+        "episode:R75"
+       ],
+       "text": "Review the recorded capture context and its stated visibility limitations."
+      }
+     ],
+     "summary": "Deterministic explanation - prepared from selected evidence.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 1 of 1 linked alerts; case time basis: server_time. [?]\nRecorded total alerts: 1. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]"
+    },
+    "bundle": {
+     "facts_sha256": "<opaque>",
+     "local_references": [
+      {
+       "kind": "sensor",
+       "parent_alert_id": "alert-sensor-SYS-001",
+       "record_id": "U7",
+       "ref": "episode:R75",
+       "resource": "sensor_episode"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": null,
+       "record_id": "alert-sensor-SYS-001",
+       "ref": "alert:R74",
+       "resource": "alert"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": null,
+       "record_id": "incident-sensor-Sensor visib",
+       "ref": "case:R73",
+       "resource": "incident"
+      }
+     ],
+     "minimized_evidence": {
+      "alerts": [
+       {
+        "created_at": "2026-11-05T12:03:01Z",
+        "episode_ref": "episode:R75",
+        "evidence_confidence": "high",
+        "identity_confidence": "unknown",
+        "kind": "sensor",
+        "ref": "alert:R74",
+        "rule_id": "SYS-001",
+        "rule_version": 1,
+        "severity": "low",
+        "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+        "time_basis": "server_time",
+        "updated_at": "2026-11-05T12:03:01Z"
+       }
+      ],
+      "case": {
+       "alerts_truncated": false,
+       "created_at": "2026-11-05T12:03:01Z",
+       "human_status": "open",
+       "kind": "sensor",
+       "ref": "case:R73",
+       "severity_max": "low",
+       "time_basis": "server_time",
+       "total_alerts": 1,
+       "updated_at": "2026-11-05T12:03:01Z",
+       "version": 1
+      },
+      "data_class": "synthetic_network_metadata",
+      "episodes": [
+       {
+        "basis_at": "2026-11-05T12:00:00Z",
+        "basis_heartbeat_ref": null,
+        "basis_sequence": "0",
+        "capture_mode": "fixture",
+        "capture_mode_basis": "recorded_episode_declaration",
+        "capture_segment_ref": "segment:R77",
+        "detected_at": "2026-11-05T12:03:01Z",
+        "enrolled_at": "2026-11-05T12:00:00Z",
+        "reason": "never_seen_overdue",
+        "recovery_at": null,
+        "recovery_heartbeat_ref": null,
+        "recovery_sequence": null,
+        "ref": "episode:R75",
+        "sensor_ref": "sensor:R76",
+        "started_at": "2026-11-05T12:03:00.000001Z",
+        "strictly_greater": true,
+        "threshold_seconds": 180
+       }
+      ],
+      "events": [],
+      "interpretation": "investigative_signals_require_human_review",
+      "matches": [],
+      "windows": []
+     },
+     "prepared_at": "<opaque>",
+     "schema_version": 1
+    },
+    "schema_version": 1
+   }
+  ],
+  "csv": "\ufeff\"data_scope\",\"kind\",\"id\",\"title\",\"summary\",\"status\",\"version\",\"assigned_user_id\",\"resolved_at\",\"resolution_reason\",\"created_at\",\"updated_at\",\"first_seen_at\",\"last_seen_at\",\"time_basis\",\"severity_max\",\"alert_count\"\r\n\r\n\"'synthetic_lab\",\"'manual\",\"'incident-manual-Synthetic ma\",\"'Synthetic manual investigation\",\"'Human investigation of reviewed synthetic metadata.\",\"'open\",\"'3\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"\",\"\",\"'human_record_time\",\"'medium\",\"'2\"\r\n\"'synthetic_lab\",\"'network\",\"'incident-network-Network obse\",\"'Network observations\",\"'Deterministic network predicates matched metadata. Human investigation is required.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T06:30:20.000000Z\",\"'2026-11-05T06:30:25.000000Z\",\"'source_event_time\",\"'medium\",\"'1\"\r\n\"'synthetic_lab\",\"'sensor\",\"'incident-sensor-Sensor visib\",\"'Sensor visibility investigation\",\"'Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:00.000001Z\",\"'2026-11-05T12:03:01.000000Z\",\"'server_time\",\"'low\",\"'1\"",
+  "incident:manual:Synthetic manual investigation:": [
+   200,
+   {
+    "alert_count": 2,
+    "assigned_user_id": null,
+    "created_at": "2026-11-05T12:03:01Z",
+    "id": "incident-manual-Synthetic ma",
+    "kind": "manual",
+    "resolution_reason": null,
+    "resolved_at": null,
+    "severity_max": "medium",
+    "status": "open",
+    "summary": "Human investigation of reviewed synthetic metadata.",
+    "time_basis": "human_record_time",
+    "title": "Synthetic manual investigation",
+    "updated_at": "2026-11-05T12:03:01Z",
+    "version": 3
+   }
+  ],
+  "incident:manual:Synthetic manual investigation:/alerts": [
+   200,
+   {
+    "items": [
+     {
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+      "device_id": "U6",
+      "evidence_confidence": "high",
+      "first_seen_at": "2026-11-05T06:30:20Z",
+      "id": "alert-network-NET-003",
+      "identity_confidence": "high",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:25Z",
+      "match_count": 2,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "rule_id": "NET-003",
+      "rule_version": 1,
+      "severity": "medium",
+      "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+      "time_basis": "source_event_time",
+      "title": "Repeated connection failures",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z"
+     },
+     {
+      "created_at": "2026-11-05T12:03:01Z",
+      "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U9",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U7",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U8",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "evidence_confidence": "high",
+      "id": "alert-sensor-SYS-001",
+      "identity_confidence": "unknown",
+      "kind": "sensor",
+      "rule_id": "SYS-001",
+      "rule_version": 1,
+      "severity": "low",
+      "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+      "time_basis": "server_time",
+      "title": "Sensor heartbeat gap",
+      "updated_at": "2026-11-05T12:03:01Z"
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "incident:manual:Synthetic manual investigation:/evidence-bundle": [
+   200,
+   {
+    "facts_sha256": "<opaque>",
+    "local_references": [
+     {
+      "kind": "manual",
+      "parent_alert_id": null,
+      "record_id": "incident-manual-Synthetic ma",
+      "ref": "case:R48",
+      "resource": "incident"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U10",
+      "ref": "match:R69",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U11",
+      "ref": "event:R65",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U17",
+      "ref": "match:R70",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U18",
+      "ref": "event:R68",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U19",
+      "ref": "window:R72",
+      "resource": "failure_snapshot"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U20",
+      "ref": "event:R54",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U21",
+      "ref": "event:R64",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U22",
+      "ref": "event:R66",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U23",
+      "ref": "event:R67",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U24",
+      "ref": "window:R71",
+      "resource": "failure_snapshot"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "alert-network-NET-003",
+      "ref": "alert:R49",
+      "resource": "alert"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": "alert-sensor-SYS-001",
+      "record_id": "U7",
+      "ref": "episode:R53",
+      "resource": "sensor_episode"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": null,
+      "record_id": "alert-sensor-SYS-001",
+      "ref": "alert:R52",
+      "resource": "alert"
+     }
+    ],
+    "minimized_evidence": {
+     "alerts": [
+      {
+       "bucket_at": "2026-11-05T06:30:00Z",
+       "created_at": "2026-11-05T12:00:00Z",
+       "device_ref": "device:R50",
+       "evidence_confidence": "high",
+       "first_seen_at": "2026-11-05T06:30:20Z",
+       "identity_confidence": "high",
+       "kind": "network",
+       "last_seen_at": "2026-11-05T06:30:25Z",
+       "matches_truncated": false,
+       "ref": "alert:R49",
+       "responder_port": 443,
+       "responder_ref": "address:R51",
+       "rule_id": "NET-003",
+       "rule_version": 1,
+       "severity": "medium",
+       "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+       "time_basis": "source_event_time",
+       "total_matches": 2,
+       "transport": "tcp",
+       "updated_at": "2026-11-05T12:00:00Z",
+       "windows_truncated": false
+      },
+      {
+       "created_at": "2026-11-05T12:03:01Z",
+       "episode_ref": "episode:R53",
+       "evidence_confidence": "high",
+       "identity_confidence": "unknown",
+       "kind": "sensor",
+       "ref": "alert:R52",
+       "rule_id": "SYS-001",
+       "rule_version": 1,
+       "severity": "low",
+       "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+       "time_basis": "server_time",
+       "updated_at": "2026-11-05T12:03:01Z"
+      }
+     ],
+     "case": {
+      "alerts_truncated": false,
+      "created_at": "2026-11-05T12:03:01Z",
+      "human_status": "open",
+      "kind": "manual",
+      "ref": "case:R48",
+      "severity_max": "medium",
+      "time_basis": "human_record_time",
+      "total_alerts": 2,
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 3
+     },
+     "data_class": "synthetic_network_metadata",
+     "episodes": [
+      {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_ref": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_mode_basis": "recorded_episode_declaration",
+       "capture_segment_ref": "segment:R57",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_ref": null,
+       "recovery_sequence": null,
+       "ref": "episode:R53",
+       "sensor_ref": "sensor:R56",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      }
+     ],
+     "events": [
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R62",
+       "baseline_revision_ref": "baseline_revision:R63",
+       "capture_segment_ref": "segment:R57",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_ref": "device:R50",
+       "fixture_ref": "fixture:R58",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R60",
+       "mapping_revision_ref": "mapping_revision:R61",
+       "observed_at": "2026-11-05T06:30:05Z",
+       "origin_ref": "address:R59",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R54",
+       "responder_port": 443,
+       "responder_ref": "address:R51",
+       "sensor_ref": "sensor:R56",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R55",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R62",
+       "baseline_revision_ref": "baseline_revision:R63",
+       "capture_segment_ref": "segment:R57",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_ref": "device:R50",
+       "fixture_ref": "fixture:R58",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R60",
+       "mapping_revision_ref": "mapping_revision:R61",
+       "observed_at": "2026-11-05T06:30:15Z",
+       "origin_ref": "address:R59",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R64",
+       "responder_port": 443,
+       "responder_ref": "address:R51",
+       "sensor_ref": "sensor:R56",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R55",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R62",
+       "baseline_revision_ref": "baseline_revision:R63",
+       "capture_segment_ref": "segment:R57",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_ref": "device:R50",
+       "fixture_ref": "fixture:R58",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R60",
+       "mapping_revision_ref": "mapping_revision:R61",
+       "observed_at": "2026-11-05T06:30:25Z",
+       "origin_ref": "address:R59",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R65",
+       "responder_port": 443,
+       "responder_ref": "address:R51",
+       "sensor_ref": "sensor:R56",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R55",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R62",
+       "baseline_revision_ref": "baseline_revision:R63",
+       "capture_segment_ref": "segment:R57",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_ref": "device:R50",
+       "fixture_ref": "fixture:R58",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R60",
+       "mapping_revision_ref": "mapping_revision:R61",
+       "observed_at": "2026-11-05T06:30:00Z",
+       "origin_ref": "address:R59",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R66",
+       "responder_port": 443,
+       "responder_ref": "address:R51",
+       "sensor_ref": "sensor:R56",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R55",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R62",
+       "baseline_revision_ref": "baseline_revision:R63",
+       "capture_segment_ref": "segment:R57",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_ref": "device:R50",
+       "fixture_ref": "fixture:R58",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R60",
+       "mapping_revision_ref": "mapping_revision:R61",
+       "observed_at": "2026-11-05T06:30:10Z",
+       "origin_ref": "address:R59",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R67",
+       "responder_port": 443,
+       "responder_ref": "address:R51",
+       "sensor_ref": "sensor:R56",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R55",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R62",
+       "baseline_revision_ref": "baseline_revision:R63",
+       "capture_segment_ref": "segment:R57",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_ref": "device:R50",
+       "fixture_ref": "fixture:R58",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R60",
+       "mapping_revision_ref": "mapping_revision:R61",
+       "observed_at": "2026-11-05T06:30:20Z",
+       "origin_ref": "address:R59",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R68",
+       "responder_port": 443,
+       "responder_ref": "address:R51",
+       "sensor_ref": "sensor:R56",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R55",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      }
+     ],
+     "interpretation": "investigative_signals_require_human_review",
+     "matches": [
+      {
+       "alert_ref": "alert:R49",
+       "event_ref": "event:R65",
+       "reason": "failure_threshold",
+       "ref": "match:R69"
+      },
+      {
+       "alert_ref": "alert:R49",
+       "event_ref": "event:R68",
+       "reason": "failure_threshold",
+       "ref": "match:R70"
+      }
+     ],
+     "windows": [
+      {
+       "alert_ref": "alert:R49",
+       "anchor_ref": "event:R68",
+       "device_ref": "device:R50",
+       "match_ref": "match:R70",
+       "qualifying_count": 5,
+       "recorded_at": "2026-11-05T12:00:00Z",
+       "ref": "window:R71",
+       "source_ref": "source:R55",
+       "threshold": 5,
+       "window_seconds": 60,
+       "witness_refs": [
+        "event:R66",
+        "event:R54",
+        "event:R67",
+        "event:R64",
+        "event:R68"
+       ]
+      },
+      {
+       "alert_ref": "alert:R49",
+       "anchor_ref": "event:R65",
+       "device_ref": "device:R50",
+       "match_ref": "match:R69",
+       "qualifying_count": 6,
+       "recorded_at": "2026-11-05T12:00:00Z",
+       "ref": "window:R72",
+       "source_ref": "source:R55",
+       "threshold": 5,
+       "window_seconds": 60,
+       "witness_refs": [
+        "event:R66",
+        "event:R54",
+        "event:R67",
+        "event:R64",
+        "event:R68"
+       ]
+      }
+     ]
+    },
+    "prepared_at": "<opaque>",
+    "schema_version": 1
+   }
+  ],
+  "incident:network:Network observations:": [
+   200,
+   {
+    "alert_count": 1,
+    "assigned_user_id": null,
+    "bucket_at": "2026-11-05T06:30:00Z",
+    "created_at": "2026-11-05T12:00:00Z",
+    "device_id": "U6",
+    "first_seen_at": "2026-11-05T06:30:20Z",
+    "id": "incident-network-Network obse",
+    "kind": "network",
+    "last_seen_at": "2026-11-05T06:30:25Z",
+    "resolution_reason": null,
+    "resolved_at": null,
+    "responder_ip": "198.51.100.20",
+    "responder_port": 443,
+    "severity_max": "medium",
+    "status": "open",
+    "summary": "Deterministic network predicates matched metadata. Human investigation is required.",
+    "time_basis": "source_event_time",
+    "title": "Network observations",
+    "transport": "tcp",
+    "updated_at": "2026-11-05T12:00:00Z",
+    "version": 1
+   }
+  ],
+  "incident:network:Network observations:/alerts": [
+   200,
+   {
+    "items": [
+     {
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+      "device_id": "U6",
+      "evidence_confidence": "high",
+      "first_seen_at": "2026-11-05T06:30:20Z",
+      "id": "alert-network-NET-003",
+      "identity_confidence": "high",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:25Z",
+      "match_count": 2,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "rule_id": "NET-003",
+      "rule_version": 1,
+      "severity": "medium",
+      "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+      "time_basis": "source_event_time",
+      "title": "Repeated connection failures",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z"
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "incident:network:Network observations:/evidence-bundle": [
+   200,
+   {
+    "facts_sha256": "<opaque>",
+    "local_references": [
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U10",
+      "ref": "match:R44",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U11",
+      "ref": "event:R40",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U17",
+      "ref": "match:R45",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U18",
+      "ref": "event:R43",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U19",
+      "ref": "window:R47",
+      "resource": "failure_snapshot"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U20",
+      "ref": "event:R29",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U21",
+      "ref": "event:R39",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U22",
+      "ref": "event:R41",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U23",
+      "ref": "event:R42",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-003",
+      "record_id": "U24",
+      "ref": "window:R46",
+      "resource": "failure_snapshot"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "alert-network-NET-003",
+      "ref": "alert:R26",
+      "resource": "alert"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "incident-network-Network obse",
+      "ref": "case:R25",
+      "resource": "incident"
+     }
+    ],
+    "minimized_evidence": {
+     "alerts": [
+      {
+       "bucket_at": "2026-11-05T06:30:00Z",
+       "created_at": "2026-11-05T12:00:00Z",
+       "device_ref": "device:R27",
+       "evidence_confidence": "high",
+       "first_seen_at": "2026-11-05T06:30:20Z",
+       "identity_confidence": "high",
+       "kind": "network",
+       "last_seen_at": "2026-11-05T06:30:25Z",
+       "matches_truncated": false,
+       "ref": "alert:R26",
+       "responder_port": 443,
+       "responder_ref": "address:R28",
+       "rule_id": "NET-003",
+       "rule_version": 1,
+       "severity": "medium",
+       "spec_sha256": "1dd6b8416d500c57af65b3b86c1ec0515ceff0e48233ae06710495bda3ff857a",
+       "time_basis": "source_event_time",
+       "total_matches": 2,
+       "transport": "tcp",
+       "updated_at": "2026-11-05T12:00:00Z",
+       "windows_truncated": false
+      }
+     ],
+     "case": {
+      "alerts_truncated": false,
+      "created_at": "2026-11-05T12:00:00Z",
+      "human_status": "open",
+      "kind": "network",
+      "ref": "case:R25",
+      "severity_max": "medium",
+      "time_basis": "source_event_time",
+      "total_alerts": 1,
+      "updated_at": "2026-11-05T12:00:00Z",
+      "version": 1
+     },
+     "data_class": "synthetic_network_metadata",
+     "episodes": [],
+     "events": [
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R37",
+       "baseline_revision_ref": "baseline_revision:R38",
+       "capture_segment_ref": "segment:R32",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_ref": "device:R27",
+       "fixture_ref": "fixture:R33",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R35",
+       "mapping_revision_ref": "mapping_revision:R36",
+       "observed_at": "2026-11-05T06:30:05Z",
+       "origin_ref": "address:R34",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R29",
+       "responder_port": 443,
+       "responder_ref": "address:R28",
+       "sensor_ref": "sensor:R31",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R30",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R37",
+       "baseline_revision_ref": "baseline_revision:R38",
+       "capture_segment_ref": "segment:R32",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_ref": "device:R27",
+       "fixture_ref": "fixture:R33",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R35",
+       "mapping_revision_ref": "mapping_revision:R36",
+       "observed_at": "2026-11-05T06:30:15Z",
+       "origin_ref": "address:R34",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R39",
+       "responder_port": 443,
+       "responder_ref": "address:R28",
+       "sensor_ref": "sensor:R31",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R30",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R37",
+       "baseline_revision_ref": "baseline_revision:R38",
+       "capture_segment_ref": "segment:R32",
+       "clock_basis": "registered_fixture",
+       "connection_state": "REJ",
+       "device_ref": "device:R27",
+       "fixture_ref": "fixture:R33",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R35",
+       "mapping_revision_ref": "mapping_revision:R36",
+       "observed_at": "2026-11-05T06:30:25Z",
+       "origin_ref": "address:R34",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R40",
+       "responder_port": 443,
+       "responder_ref": "address:R28",
+       "sensor_ref": "sensor:R31",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R30",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R37",
+       "baseline_revision_ref": "baseline_revision:R38",
+       "capture_segment_ref": "segment:R32",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_ref": "device:R27",
+       "fixture_ref": "fixture:R33",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R35",
+       "mapping_revision_ref": "mapping_revision:R36",
+       "observed_at": "2026-11-05T06:30:00Z",
+       "origin_ref": "address:R34",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R41",
+       "responder_port": 443,
+       "responder_ref": "address:R28",
+       "sensor_ref": "sensor:R31",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R30",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R37",
+       "baseline_revision_ref": "baseline_revision:R38",
+       "capture_segment_ref": "segment:R32",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_ref": "device:R27",
+       "fixture_ref": "fixture:R33",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R35",
+       "mapping_revision_ref": "mapping_revision:R36",
+       "observed_at": "2026-11-05T06:30:10Z",
+       "origin_ref": "address:R34",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R42",
+       "responder_port": 443,
+       "responder_ref": "address:R28",
+       "sensor_ref": "sensor:R31",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R30",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R37",
+       "baseline_revision_ref": "baseline_revision:R38",
+       "capture_segment_ref": "segment:R32",
+       "clock_basis": "registered_fixture",
+       "connection_state": "S0",
+       "device_ref": "device:R27",
+       "fixture_ref": "fixture:R33",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R35",
+       "mapping_revision_ref": "mapping_revision:R36",
+       "observed_at": "2026-11-05T06:30:20Z",
+       "origin_ref": "address:R34",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R43",
+       "responder_port": 443,
+       "responder_ref": "address:R28",
+       "sensor_ref": "sensor:R31",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R30",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      }
+     ],
+     "interpretation": "investigative_signals_require_human_review",
+     "matches": [
+      {
+       "alert_ref": "alert:R26",
+       "event_ref": "event:R40",
+       "reason": "failure_threshold",
+       "ref": "match:R44"
+      },
+      {
+       "alert_ref": "alert:R26",
+       "event_ref": "event:R43",
+       "reason": "failure_threshold",
+       "ref": "match:R45"
+      }
+     ],
+     "windows": [
+      {
+       "alert_ref": "alert:R26",
+       "anchor_ref": "event:R43",
+       "device_ref": "device:R27",
+       "match_ref": "match:R45",
+       "qualifying_count": 5,
+       "recorded_at": "2026-11-05T12:00:00Z",
+       "ref": "window:R46",
+       "source_ref": "source:R30",
+       "threshold": 5,
+       "window_seconds": 60,
+       "witness_refs": [
+        "event:R41",
+        "event:R29",
+        "event:R42",
+        "event:R39",
+        "event:R43"
+       ]
+      },
+      {
+       "alert_ref": "alert:R26",
+       "anchor_ref": "event:R40",
+       "device_ref": "device:R27",
+       "match_ref": "match:R44",
+       "qualifying_count": 6,
+       "recorded_at": "2026-11-05T12:00:00Z",
+       "ref": "window:R47",
+       "source_ref": "source:R30",
+       "threshold": 5,
+       "window_seconds": 60,
+       "witness_refs": [
+        "event:R41",
+        "event:R29",
+        "event:R42",
+        "event:R39",
+        "event:R43"
+       ]
+      }
+     ]
+    },
+    "prepared_at": "<opaque>",
+    "schema_version": 1
+   }
+  ],
+  "incident:sensor:Sensor visibility investigation:": [
+   200,
+   {
+    "alert_count": 1,
+    "alert_id": "alert-sensor-SYS-001",
+    "assigned_user_id": null,
+    "created_at": "2026-11-05T12:03:01Z",
+    "episode": {
+     "basis_at": "2026-11-05T12:00:00Z",
+     "basis_heartbeat_id": null,
+     "basis_sequence": "0",
+     "capture_mode": "fixture",
+     "capture_segment_id": "U9",
+     "detected_at": "2026-11-05T12:03:01Z",
+     "enrolled_at": "2026-11-05T12:00:00Z",
+     "id": "U7",
+     "reason": "never_seen_overdue",
+     "recovery_at": null,
+     "recovery_heartbeat_id": null,
+     "recovery_sequence": null,
+     "sensor_id": "U8",
+     "started_at": "2026-11-05T12:03:00.000001Z",
+     "strictly_greater": true,
+     "threshold_seconds": 180
+    },
+    "first_seen_at": "2026-11-05T12:03:00.000001Z",
+    "id": "incident-sensor-Sensor visib",
+    "kind": "sensor",
+    "last_seen_at": "2026-11-05T12:03:01Z",
+    "resolution_reason": null,
+    "resolved_at": null,
+    "severity_max": "low",
+    "status": "open",
+    "summary": "Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.",
+    "time_basis": "server_time",
+    "title": "Sensor visibility investigation",
+    "updated_at": "2026-11-05T12:03:01Z",
+    "version": 1
+   }
+  ],
+  "incident:sensor:Sensor visibility investigation:/alerts": [
+   200,
+   {
+    "items": [
+     {
+      "created_at": "2026-11-05T12:03:01Z",
+      "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U9",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U7",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U8",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "evidence_confidence": "high",
+      "id": "alert-sensor-SYS-001",
+      "identity_confidence": "unknown",
+      "kind": "sensor",
+      "rule_id": "SYS-001",
+      "rule_version": 1,
+      "severity": "low",
+      "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+      "time_basis": "server_time",
+      "title": "Sensor heartbeat gap",
+      "updated_at": "2026-11-05T12:03:01Z"
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "incident:sensor:Sensor visibility investigation:/evidence-bundle": [
+   200,
+   {
+    "facts_sha256": "<opaque>",
+    "local_references": [
+     {
+      "kind": "sensor",
+      "parent_alert_id": "alert-sensor-SYS-001",
+      "record_id": "U7",
+      "ref": "episode:R75",
+      "resource": "sensor_episode"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": null,
+      "record_id": "alert-sensor-SYS-001",
+      "ref": "alert:R74",
+      "resource": "alert"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": null,
+      "record_id": "incident-sensor-Sensor visib",
+      "ref": "case:R73",
+      "resource": "incident"
+     }
+    ],
+    "minimized_evidence": {
+     "alerts": [
+      {
+       "created_at": "2026-11-05T12:03:01Z",
+       "episode_ref": "episode:R75",
+       "evidence_confidence": "high",
+       "identity_confidence": "unknown",
+       "kind": "sensor",
+       "ref": "alert:R74",
+       "rule_id": "SYS-001",
+       "rule_version": 1,
+       "severity": "low",
+       "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+       "time_basis": "server_time",
+       "updated_at": "2026-11-05T12:03:01Z"
+      }
+     ],
+     "case": {
+      "alerts_truncated": false,
+      "created_at": "2026-11-05T12:03:01Z",
+      "human_status": "open",
+      "kind": "sensor",
+      "ref": "case:R73",
+      "severity_max": "low",
+      "time_basis": "server_time",
+      "total_alerts": 1,
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 1
+     },
+     "data_class": "synthetic_network_metadata",
+     "episodes": [
+      {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_ref": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_mode_basis": "recorded_episode_declaration",
+       "capture_segment_ref": "segment:R77",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_ref": null,
+       "recovery_sequence": null,
+       "ref": "episode:R75",
+       "sensor_ref": "sensor:R76",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      }
+     ],
+     "events": [],
+     "interpretation": "investigative_signals_require_human_review",
+     "matches": [],
+     "windows": []
+    },
+    "prepared_at": "<opaque>",
+    "schema_version": 1
+   }
+  ],
+  "incidents": {
+   "items": [
+    {
+     "alert_count": 1,
+     "alert_id": "alert-sensor-SYS-001",
+     "assigned_user_id": null,
+     "created_at": "2026-11-05T12:03:01Z",
+     "episode": {
+      "basis_at": "2026-11-05T12:00:00Z",
+      "basis_heartbeat_id": null,
+      "basis_sequence": "0",
+      "capture_mode": "fixture",
+      "capture_segment_id": "U9",
+      "detected_at": "2026-11-05T12:03:01Z",
+      "enrolled_at": "2026-11-05T12:00:00Z",
+      "id": "U7",
+      "reason": "never_seen_overdue",
+      "recovery_at": null,
+      "recovery_heartbeat_id": null,
+      "recovery_sequence": null,
+      "sensor_id": "U8",
+      "started_at": "2026-11-05T12:03:00.000001Z",
+      "strictly_greater": true,
+      "threshold_seconds": 180
+     },
+     "first_seen_at": "2026-11-05T12:03:00.000001Z",
+     "id": "incident-sensor-Sensor visib",
+     "kind": "sensor",
+     "last_seen_at": "2026-11-05T12:03:01Z",
+     "resolution_reason": null,
+     "resolved_at": null,
+     "severity_max": "low",
+     "status": "open",
+     "summary": "Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.",
+     "time_basis": "server_time",
+     "title": "Sensor visibility investigation",
+     "updated_at": "2026-11-05T12:03:01Z",
+     "version": 1
+    },
+    {
+     "alert_count": 1,
+     "assigned_user_id": null,
+     "bucket_at": "2026-11-05T06:30:00Z",
+     "created_at": "2026-11-05T12:00:00Z",
+     "device_id": "U6",
+     "first_seen_at": "2026-11-05T06:30:20Z",
+     "id": "incident-network-Network obse",
+     "kind": "network",
+     "last_seen_at": "2026-11-05T06:30:25Z",
+     "resolution_reason": null,
+     "resolved_at": null,
+     "responder_ip": "198.51.100.20",
+     "responder_port": 443,
+     "severity_max": "medium",
+     "status": "open",
+     "summary": "Deterministic network predicates matched metadata. Human investigation is required.",
+     "time_basis": "source_event_time",
+     "title": "Network observations",
+     "transport": "tcp",
+     "updated_at": "2026-11-05T12:00:00Z",
+     "version": 1
+    },
+    {
+     "alert_count": 2,
+     "assigned_user_id": null,
+     "created_at": "2026-11-05T12:03:01Z",
+     "id": "incident-manual-Synthetic ma",
+     "kind": "manual",
+     "resolution_reason": null,
+     "resolved_at": null,
+     "severity_max": "medium",
+     "status": "open",
+     "summary": "Human investigation of reviewed synthetic metadata.",
+     "time_basis": "human_record_time",
+     "title": "Synthetic manual investigation",
+     "updated_at": "2026-11-05T12:03:01Z",
+     "version": 3
+    }
+   ],
+   "next_cursor": null
+  },
+  "summary": {
+   "alerts": {
+    "latest_created_at": "2026-11-05T12:03:01Z",
+    "low": "1",
+    "medium": "1",
+    "network": "1",
+    "sensor": "1",
+    "total": "2"
+   },
+   "as_of": "2026-11-05T12:03:01Z",
+   "coverage_status": "unverified",
+   "events": {
+    "ambiguous_identity": "0",
+    "latest_observed_at": "2026-11-05T06:30:25Z",
+    "latest_received_at": "2026-11-05T12:00:00Z",
+    "resolved_identity": "6",
+    "retained": "6",
+    "skew_suspected": "6",
+    "unknown_identity": "0"
+   },
+   "incidents": {
+    "latest_created_at": "2026-11-05T12:03:01Z",
+    "manual": "1",
+    "network": "1",
+    "open": "3",
+    "resolved": "0",
+    "sensor": "1",
+    "total": "3",
+    "unassigned": "3",
+    "under_review": "0"
+   },
+   "inventory": {
+    "active": "1",
+    "archived": "0",
+    "registered": "1"
+   },
+   "scope": "retained_synthetic_metadata",
+   "sensors": {
+    "clock_uncertain": "0",
+    "latest_received_at": null,
+    "recent_contact": "0",
+    "registered": "1",
+    "stale_contact": "1",
+    "unknown_contact": "0"
+   }
+  }
+ },
+ "peer_and_gap": {
+  "alert:network:NET-001:": [
+   200,
+   {
+    "bucket_at": "2026-11-05T06:30:00Z",
+    "created_at": "2026-11-05T12:00:00Z",
+    "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+    "device_id": "U7",
+    "evidence_confidence": "high",
+    "first_seen_at": "2026-11-05T06:30:00.123456Z",
+    "id": "alert-network-NET-001",
+    "identity_confidence": "high",
+    "kind": "network",
+    "last_seen_at": "2026-11-05T06:30:00.123456Z",
+    "match_count": 1,
+    "responder_ip": "198.51.100.20",
+    "responder_port": 443,
+    "rule_id": "NET-001",
+    "rule_version": 1,
+    "severity": "medium",
+    "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+    "time_basis": "source_event_time",
+    "title": "Peer outside approved baseline",
+    "transport": "tcp",
+    "updated_at": "2026-11-05T12:00:00Z"
+   }
+  ],
+  "alert:network:NET-001:/evidence": [
+   200,
+   {
+    "items": [
+     {
+      "evaluation_id": "U11",
+      "event": {
+       "baseline_id": "U16",
+       "baseline_reason": "active",
+       "baseline_revision_id": "U17",
+       "capture_segment_id": "U10",
+       "clock_basis": "registered_fixture",
+       "connection_state": "SF",
+       "device_id": "U7",
+       "fixture_id": "metadata-v1-normal",
+       "id": "U12",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_id": "U14",
+       "mapping_revision_id": "U15",
+       "observed_at": "2026-11-05T06:30:00.123456Z",
+       "origin_ip": "192.0.2.11",
+       "received_at": "2026-11-05T12:00:00Z",
+       "responder_ip": "198.51.100.20",
+       "responder_port": 443,
+       "sensor_id": "U9",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_session_id": "U13",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      "kind": "network",
+      "reason": "peer_not_approved",
+      "volume": null
+     }
+    ],
+    "next_cursor": null,
+    "total_matches": 1
+   }
+  ],
+  "alert:network:NET-001:/failure-snapshots": [
+   200,
+   {
+    "applicable": false,
+    "items": [],
+    "next_cursor": null
+   }
+  ],
+  "alert:network:NET-001:/incidents": [
+   200,
+   {
+    "items": [
+     {
+      "alert_count": 2,
+      "assigned_user_id": null,
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "device_id": "U7",
+      "first_seen_at": "2026-11-05T06:30:00.123456Z",
+      "id": "incident-network-Network obse",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:00.123456Z",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Deterministic network predicates matched metadata. Human investigation is required.",
+      "time_basis": "source_event_time",
+      "title": "Network observations",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z",
+      "version": 1
+     },
+     {
+      "alert_count": 3,
+      "assigned_user_id": null,
+      "created_at": "2026-11-05T12:03:01Z",
+      "id": "incident-manual-Synthetic ma",
+      "kind": "manual",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Human investigation of reviewed synthetic metadata.",
+      "time_basis": "human_record_time",
+      "title": "Synthetic manual investigation",
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 4
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "alert:network:NET-002:": [
+   200,
+   {
+    "bucket_at": "2026-11-05T06:30:00Z",
+    "created_at": "2026-11-05T12:00:00Z",
+    "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+    "device_id": "U7",
+    "evidence_confidence": "high",
+    "first_seen_at": "2026-11-05T06:30:00.123456Z",
+    "id": "alert-network-NET-002",
+    "identity_confidence": "high",
+    "kind": "network",
+    "last_seen_at": "2026-11-05T06:30:00.123456Z",
+    "match_count": 1,
+    "responder_ip": "198.51.100.20",
+    "responder_port": 443,
+    "rule_id": "NET-002",
+    "rule_version": 1,
+    "severity": "medium",
+    "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+    "time_basis": "source_event_time",
+    "title": "Port or transport outside approved baseline",
+    "transport": "tcp",
+    "updated_at": "2026-11-05T12:00:00Z"
+   }
+  ],
+  "alert:network:NET-002:/evidence": [
+   200,
+   {
+    "items": [
+     {
+      "evaluation_id": "U18",
+      "event": {
+       "baseline_id": "U16",
+       "baseline_reason": "active",
+       "baseline_revision_id": "U17",
+       "capture_segment_id": "U10",
+       "clock_basis": "registered_fixture",
+       "connection_state": "SF",
+       "device_id": "U7",
+       "fixture_id": "metadata-v1-normal",
+       "id": "U12",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_id": "U14",
+       "mapping_revision_id": "U15",
+       "observed_at": "2026-11-05T06:30:00.123456Z",
+       "origin_ip": "192.0.2.11",
+       "received_at": "2026-11-05T12:00:00Z",
+       "responder_ip": "198.51.100.20",
+       "responder_port": 443,
+       "sensor_id": "U9",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_session_id": "U13",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      },
+      "kind": "network",
+      "reason": "port_transport_not_approved",
+      "volume": null
+     }
+    ],
+    "next_cursor": null,
+    "total_matches": 1
+   }
+  ],
+  "alert:network:NET-002:/failure-snapshots": [
+   200,
+   {
+    "applicable": false,
+    "items": [],
+    "next_cursor": null
+   }
+  ],
+  "alert:network:NET-002:/incidents": [
+   200,
+   {
+    "items": [
+     {
+      "alert_count": 2,
+      "assigned_user_id": null,
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "device_id": "U7",
+      "first_seen_at": "2026-11-05T06:30:00.123456Z",
+      "id": "incident-network-Network obse",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:00.123456Z",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Deterministic network predicates matched metadata. Human investigation is required.",
+      "time_basis": "source_event_time",
+      "title": "Network observations",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z",
+      "version": 1
+     },
+     {
+      "alert_count": 3,
+      "assigned_user_id": null,
+      "created_at": "2026-11-05T12:03:01Z",
+      "id": "incident-manual-Synthetic ma",
+      "kind": "manual",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Human investigation of reviewed synthetic metadata.",
+      "time_basis": "human_record_time",
+      "title": "Synthetic manual investigation",
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 4
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "alert:sensor:SYS-001:": [
+   200,
+   {
+    "created_at": "2026-11-05T12:03:01Z",
+    "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+    "episode": {
+     "basis_at": "2026-11-05T12:00:00Z",
+     "basis_heartbeat_id": null,
+     "basis_sequence": "0",
+     "capture_mode": "fixture",
+     "capture_segment_id": "U10",
+     "detected_at": "2026-11-05T12:03:01Z",
+     "enrolled_at": "2026-11-05T12:00:00Z",
+     "id": "U8",
+     "reason": "never_seen_overdue",
+     "recovery_at": null,
+     "recovery_heartbeat_id": null,
+     "recovery_sequence": null,
+     "sensor_id": "U9",
+     "started_at": "2026-11-05T12:03:00.000001Z",
+     "strictly_greater": true,
+     "threshold_seconds": 180
+    },
+    "evidence_confidence": "high",
+    "id": "alert-sensor-SYS-001",
+    "identity_confidence": "unknown",
+    "kind": "sensor",
+    "rule_id": "SYS-001",
+    "rule_version": 1,
+    "severity": "low",
+    "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+    "time_basis": "server_time",
+    "title": "Sensor heartbeat gap",
+    "updated_at": "2026-11-05T12:03:01Z"
+   }
+  ],
+  "alert:sensor:SYS-001:/evidence": [
+   200,
+   {
+    "items": [
+     {
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U10",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U8",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U9",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "kind": "sensor"
+     }
+    ],
+    "next_cursor": null,
+    "total_matches": 1
+   }
+  ],
+  "alert:sensor:SYS-001:/failure-snapshots": [
+   200,
+   {
+    "applicable": false,
+    "items": [],
+    "next_cursor": null
+   }
+  ],
+  "alert:sensor:SYS-001:/incidents": [
+   200,
+   {
+    "items": [
+     {
+      "alert_count": 1,
+      "alert_id": "alert-sensor-SYS-001",
+      "assigned_user_id": null,
+      "created_at": "2026-11-05T12:03:01Z",
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U10",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U8",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U9",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "first_seen_at": "2026-11-05T12:03:00.000001Z",
+      "id": "incident-sensor-Sensor visib",
+      "kind": "sensor",
+      "last_seen_at": "2026-11-05T12:03:01Z",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "severity_max": "low",
+      "status": "open",
+      "summary": "Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.",
+      "time_basis": "server_time",
+      "title": "Sensor visibility investigation",
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 1
+     },
+     {
+      "alert_count": 3,
+      "assigned_user_id": null,
+      "created_at": "2026-11-05T12:03:01Z",
+      "id": "incident-manual-Synthetic ma",
+      "kind": "manual",
+      "resolution_reason": null,
+      "resolved_at": null,
+      "severity_max": "medium",
+      "status": "open",
+      "summary": "Human investigation of reviewed synthetic metadata.",
+      "time_basis": "human_record_time",
+      "title": "Synthetic manual investigation",
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 4
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "alerts": {
+   "items": [
+    {
+     "bucket_at": "2026-11-05T06:30:00Z",
+     "created_at": "2026-11-05T12:00:00Z",
+     "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+     "device_id": "U7",
+     "evidence_confidence": "high",
+     "first_seen_at": "2026-11-05T06:30:00.123456Z",
+     "id": "alert-network-NET-001",
+     "identity_confidence": "high",
+     "kind": "network",
+     "last_seen_at": "2026-11-05T06:30:00.123456Z",
+     "match_count": 1,
+     "responder_ip": "198.51.100.20",
+     "responder_port": 443,
+     "rule_id": "NET-001",
+     "rule_version": 1,
+     "severity": "medium",
+     "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+     "time_basis": "source_event_time",
+     "title": "Peer outside approved baseline",
+     "transport": "tcp",
+     "updated_at": "2026-11-05T12:00:00Z"
+    },
+    {
+     "bucket_at": "2026-11-05T06:30:00Z",
+     "created_at": "2026-11-05T12:00:00Z",
+     "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+     "device_id": "U7",
+     "evidence_confidence": "high",
+     "first_seen_at": "2026-11-05T06:30:00.123456Z",
+     "id": "alert-network-NET-002",
+     "identity_confidence": "high",
+     "kind": "network",
+     "last_seen_at": "2026-11-05T06:30:00.123456Z",
+     "match_count": 1,
+     "responder_ip": "198.51.100.20",
+     "responder_port": 443,
+     "rule_id": "NET-002",
+     "rule_version": 1,
+     "severity": "medium",
+     "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+     "time_basis": "source_event_time",
+     "title": "Port or transport outside approved baseline",
+     "transport": "tcp",
+     "updated_at": "2026-11-05T12:00:00Z"
+    },
+    {
+     "created_at": "2026-11-05T12:03:01Z",
+     "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+     "episode": {
+      "basis_at": "2026-11-05T12:00:00Z",
+      "basis_heartbeat_id": null,
+      "basis_sequence": "0",
+      "capture_mode": "fixture",
+      "capture_segment_id": "U10",
+      "detected_at": "2026-11-05T12:03:01Z",
+      "enrolled_at": "2026-11-05T12:00:00Z",
+      "id": "U8",
+      "reason": "never_seen_overdue",
+      "recovery_at": null,
+      "recovery_heartbeat_id": null,
+      "recovery_sequence": null,
+      "sensor_id": "U9",
+      "started_at": "2026-11-05T12:03:00.000001Z",
+      "strictly_greater": true,
+      "threshold_seconds": 180
+     },
+     "evidence_confidence": "high",
+     "id": "alert-sensor-SYS-001",
+     "identity_confidence": "unknown",
+     "kind": "sensor",
+     "rule_id": "SYS-001",
+     "rule_version": 1,
+     "severity": "low",
+     "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+     "time_basis": "server_time",
+     "title": "Sensor heartbeat gap",
+     "updated_at": "2026-11-05T12:03:01Z"
+    }
+   ],
+   "next_cursor": null
+  },
+  "assistance:manual:Synthetic manual investigation": [
+   200,
+   {
+    "analysis": {
+     "draft": "Deterministic explanation - prepared from selected evidence.\nDraft for human review and editing.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-001 version 1 compared the recorded peer against the original baseline. The original evaluation recorded peer_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-001 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nNET-002 version 1 compared destination port 443 and transport tcp against the original baseline. The original evaluation recorded port_transport_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-002 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 4. Selected 3 of 3 linked alerts; case time basis: human_record_time. [?]\nRecorded total alerts: 3. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]",
+     "explanations": [
+      {
+       "references": [
+        "alert:R37",
+        "match:R53",
+        "event:R43"
+       ],
+       "text": "NET-001 version 1 compared the recorded peer against the original baseline. The original evaluation recorded peer_not_approved; captured baseline revision baseline_revision:R52. This is an investigative signal, not established cause."
+      },
+      {
+       "references": [
+        "alert:R40",
+        "match:R54",
+        "event:R43"
+       ],
+       "text": "NET-002 version 1 compared destination port 443 and transport tcp against the original baseline. The original evaluation recorded port_transport_not_approved; captured baseline revision baseline_revision:R52. This is an investigative signal, not established cause."
+      },
+      {
+       "references": [
+        "episode:R42",
+        "alert:R41"
+       ],
+       "text": "SYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case."
+      }
+     ],
+     "facts_sha256": "<opaque>",
+     "hypotheses": [],
+     "missing_evidence": [
+      {
+       "references": [
+        "case:R36"
+       ],
+       "text": "Human notes, names and narrative context are omitted from the minimized evidence."
+      },
+      {
+       "references": [
+        "episode:R42"
+       ],
+       "text": "Sensor contact and recorded capture-mode declarations do not establish packet coverage or device condition."
+      },
+      {
+       "references": [
+        "case:R36"
+       ],
+       "text": "The selected metadata does not establish cause, intent, compromise or clinical condition."
+      },
+      {
+       "references": [
+        "alert:R41"
+       ],
+       "text": "The sensor alert does not establish a device identity."
+      }
+     ],
+     "mode": "deterministic",
+     "model_version": null,
+     "observed_facts": [
+      {
+       "references": [
+        "case:R36"
+       ],
+       "text": "Recorded human status: open."
+      },
+      {
+       "references": [
+        "case:R36"
+       ],
+       "text": "Recorded total alerts: 3."
+      }
+     ],
+     "reason": "disabled",
+     "recommended_checks": [
+      {
+       "references": [
+        "alert:R37"
+       ],
+       "text": "Review the original baseline revision and its recorded approval context."
+      },
+      {
+       "references": [
+        "case:R36"
+       ],
+       "text": "Review the original human investigation context and cited source evidence."
+      },
+      {
+       "references": [
+        "episode:R42"
+       ],
+       "text": "Review the original sensor contact and recovery receipts."
+      },
+      {
+       "references": [
+        "episode:R42"
+       ],
+       "text": "Review the recorded capture context and its stated visibility limitations."
+      },
+      {
+       "references": [
+        "alert:R37"
+       ],
+       "text": "Verify the recorded peer's ownership and approval context through existing records."
+      }
+     ],
+     "summary": "Deterministic explanation - prepared from selected evidence.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-001 version 1 compared the recorded peer against the original baseline. The original evaluation recorded peer_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-001 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nNET-002 version 1 compared destination port 443 and transport tcp against the original baseline. The original evaluation recorded port_transport_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-002 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 4. Selected 3 of 3 linked alerts; case time basis: human_record_time. [?]\nRecorded total alerts: 3. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]"
+    },
+    "bundle": {
+     "facts_sha256": "<opaque>",
+     "local_references": [
+      {
+       "kind": "manual",
+       "parent_alert_id": null,
+       "record_id": "incident-manual-Synthetic ma",
+       "ref": "case:R36",
+       "resource": "incident"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-001",
+       "record_id": "U11",
+       "ref": "match:R53",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-001",
+       "record_id": "U12",
+       "ref": "event:R43",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-002",
+       "record_id": "U18",
+       "ref": "match:R54",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "alert-network-NET-001",
+       "ref": "alert:R37",
+       "resource": "alert"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "alert-network-NET-002",
+       "ref": "alert:R40",
+       "resource": "alert"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": "alert-sensor-SYS-001",
+       "record_id": "U8",
+       "ref": "episode:R42",
+       "resource": "sensor_episode"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": null,
+       "record_id": "alert-sensor-SYS-001",
+       "ref": "alert:R41",
+       "resource": "alert"
+      }
+     ],
+     "minimized_evidence": {
+      "alerts": [
+       {
+        "bucket_at": "2026-11-05T06:30:00Z",
+        "created_at": "2026-11-05T12:00:00Z",
+        "device_ref": "device:R38",
+        "evidence_confidence": "high",
+        "first_seen_at": "2026-11-05T06:30:00.123456Z",
+        "identity_confidence": "high",
+        "kind": "network",
+        "last_seen_at": "2026-11-05T06:30:00.123456Z",
+        "matches_truncated": false,
+        "ref": "alert:R37",
+        "responder_port": 443,
+        "responder_ref": "address:R39",
+        "rule_id": "NET-001",
+        "rule_version": 1,
+        "severity": "medium",
+        "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+        "time_basis": "source_event_time",
+        "total_matches": 1,
+        "transport": "tcp",
+        "updated_at": "2026-11-05T12:00:00Z",
+        "windows_truncated": false
+       },
+       {
+        "bucket_at": "2026-11-05T06:30:00Z",
+        "created_at": "2026-11-05T12:00:00Z",
+        "device_ref": "device:R38",
+        "evidence_confidence": "high",
+        "first_seen_at": "2026-11-05T06:30:00.123456Z",
+        "identity_confidence": "high",
+        "kind": "network",
+        "last_seen_at": "2026-11-05T06:30:00.123456Z",
+        "matches_truncated": false,
+        "ref": "alert:R40",
+        "responder_port": 443,
+        "responder_ref": "address:R39",
+        "rule_id": "NET-002",
+        "rule_version": 1,
+        "severity": "medium",
+        "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+        "time_basis": "source_event_time",
+        "total_matches": 1,
+        "transport": "tcp",
+        "updated_at": "2026-11-05T12:00:00Z",
+        "windows_truncated": false
+       },
+       {
+        "created_at": "2026-11-05T12:03:01Z",
+        "episode_ref": "episode:R42",
+        "evidence_confidence": "high",
+        "identity_confidence": "unknown",
+        "kind": "sensor",
+        "ref": "alert:R41",
+        "rule_id": "SYS-001",
+        "rule_version": 1,
+        "severity": "low",
+        "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+        "time_basis": "server_time",
+        "updated_at": "2026-11-05T12:03:01Z"
+       }
+      ],
+      "case": {
+       "alerts_truncated": false,
+       "created_at": "2026-11-05T12:03:01Z",
+       "human_status": "open",
+       "kind": "manual",
+       "ref": "case:R36",
+       "severity_max": "medium",
+       "time_basis": "human_record_time",
+       "total_alerts": 3,
+       "updated_at": "2026-11-05T12:03:01Z",
+       "version": 4
+      },
+      "data_class": "synthetic_network_metadata",
+      "episodes": [
+       {
+        "basis_at": "2026-11-05T12:00:00Z",
+        "basis_heartbeat_ref": null,
+        "basis_sequence": "0",
+        "capture_mode": "fixture",
+        "capture_mode_basis": "recorded_episode_declaration",
+        "capture_segment_ref": "segment:R46",
+        "detected_at": "2026-11-05T12:03:01Z",
+        "enrolled_at": "2026-11-05T12:00:00Z",
+        "reason": "never_seen_overdue",
+        "recovery_at": null,
+        "recovery_heartbeat_ref": null,
+        "recovery_sequence": null,
+        "ref": "episode:R42",
+        "sensor_ref": "sensor:R45",
+        "started_at": "2026-11-05T12:03:00.000001Z",
+        "strictly_greater": true,
+        "threshold_seconds": 180
+       }
+      ],
+      "events": [
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R51",
+        "baseline_revision_ref": "baseline_revision:R52",
+        "capture_segment_ref": "segment:R46",
+        "clock_basis": "registered_fixture",
+        "connection_state": "SF",
+        "device_ref": "device:R38",
+        "fixture_ref": "fixture:R47",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R49",
+        "mapping_revision_ref": "mapping_revision:R50",
+        "observed_at": "2026-11-05T06:30:00.123456Z",
+        "origin_ref": "address:R48",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R43",
+        "responder_port": 443,
+        "responder_ref": "address:R39",
+        "sensor_ref": "sensor:R45",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R44",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       }
+      ],
+      "interpretation": "investigative_signals_require_human_review",
+      "matches": [
+       {
+        "alert_ref": "alert:R37",
+        "event_ref": "event:R43",
+        "reason": "peer_not_approved",
+        "ref": "match:R53"
+       },
+       {
+        "alert_ref": "alert:R40",
+        "event_ref": "event:R43",
+        "reason": "port_transport_not_approved",
+        "ref": "match:R54"
+       }
+      ],
+      "windows": []
+     },
+     "prepared_at": "<opaque>",
+     "schema_version": 1
+    },
+    "schema_version": 1
+   }
+  ],
+  "assistance:network:Network observations": [
+   200,
+   {
+    "analysis": {
+     "draft": "Deterministic explanation - prepared from selected evidence.\nDraft for human review and editing.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-001 version 1 compared the recorded peer against the original baseline. The original evaluation recorded peer_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-001 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nNET-002 version 1 compared destination port 443 and transport tcp against the original baseline. The original evaluation recorded port_transport_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-002 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 2 of 2 linked alerts; case time basis: source_event_time. [?]\nRecorded total alerts: 2. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]",
+     "explanations": [
+      {
+       "references": [
+        "alert:R20",
+        "match:R34",
+        "event:R24"
+       ],
+       "text": "NET-001 version 1 compared the recorded peer against the original baseline. The original evaluation recorded peer_not_approved; captured baseline revision baseline_revision:R33. This is an investigative signal, not established cause."
+      },
+      {
+       "references": [
+        "alert:R23",
+        "match:R35",
+        "event:R24"
+       ],
+       "text": "NET-002 version 1 compared destination port 443 and transport tcp against the original baseline. The original evaluation recorded port_transport_not_approved; captured baseline revision baseline_revision:R33. This is an investigative signal, not established cause."
+      }
+     ],
+     "facts_sha256": "<opaque>",
+     "hypotheses": [],
+     "missing_evidence": [
+      {
+       "references": [
+        "case:R19"
+       ],
+       "text": "Human notes, names and narrative context are omitted from the minimized evidence."
+      },
+      {
+       "references": [
+        "case:R19"
+       ],
+       "text": "The selected metadata does not establish cause, intent, compromise or clinical condition."
+      }
+     ],
+     "mode": "deterministic",
+     "model_version": null,
+     "observed_facts": [
+      {
+       "references": [
+        "case:R19"
+       ],
+       "text": "Recorded human status: open."
+      },
+      {
+       "references": [
+        "case:R19"
+       ],
+       "text": "Recorded total alerts: 2."
+      }
+     ],
+     "reason": "disabled",
+     "recommended_checks": [
+      {
+       "references": [
+        "alert:R20"
+       ],
+       "text": "Review the original baseline revision and its recorded approval context."
+      },
+      {
+       "references": [
+        "alert:R23"
+       ],
+       "text": "Review the original baseline revision and its recorded approval context."
+      },
+      {
+       "references": [
+        "case:R19"
+       ],
+       "text": "Review the original human investigation context and cited source evidence."
+      },
+      {
+       "references": [
+        "alert:R20"
+       ],
+       "text": "Verify the recorded peer's ownership and approval context through existing records."
+      },
+      {
+       "references": [
+        "alert:R23"
+       ],
+       "text": "Verify the recorded peer's ownership and approval context through existing records."
+      }
+     ],
+     "summary": "Deterministic explanation - prepared from selected evidence.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nNET-001 version 1 compared the recorded peer against the original baseline. The original evaluation recorded peer_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-001 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nNET-002 version 1 compared destination port 443 and transport tcp against the original baseline. The original evaluation recorded port_transport_not_approved; captured baseline revision ?. This is an investigative signal, not established cause. [?, ?, ?]\nNET-002 version 1: recorded severity medium; evidence confidence high; identity confidence high. [?]\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 2 of 2 linked alerts; case time basis: source_event_time. [?]\nRecorded total alerts: 2. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original baseline revision and its recorded approval context. [?]\nReview the original human investigation context and cited source evidence. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]\nVerify the recorded peer's ownership and approval context through existing records. [?]"
+    },
+    "bundle": {
+     "facts_sha256": "<opaque>",
+     "local_references": [
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-001",
+       "record_id": "U11",
+       "ref": "match:R34",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-001",
+       "record_id": "U12",
+       "ref": "event:R24",
+       "resource": "event"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": "alert-network-NET-002",
+       "record_id": "U18",
+       "ref": "match:R35",
+       "resource": "evaluation"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "alert-network-NET-001",
+       "ref": "alert:R20",
+       "resource": "alert"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "alert-network-NET-002",
+       "ref": "alert:R23",
+       "resource": "alert"
+      },
+      {
+       "kind": "network",
+       "parent_alert_id": null,
+       "record_id": "incident-network-Network obse",
+       "ref": "case:R19",
+       "resource": "incident"
+      }
+     ],
+     "minimized_evidence": {
+      "alerts": [
+       {
+        "bucket_at": "2026-11-05T06:30:00Z",
+        "created_at": "2026-11-05T12:00:00Z",
+        "device_ref": "device:R21",
+        "evidence_confidence": "high",
+        "first_seen_at": "2026-11-05T06:30:00.123456Z",
+        "identity_confidence": "high",
+        "kind": "network",
+        "last_seen_at": "2026-11-05T06:30:00.123456Z",
+        "matches_truncated": false,
+        "ref": "alert:R20",
+        "responder_port": 443,
+        "responder_ref": "address:R22",
+        "rule_id": "NET-001",
+        "rule_version": 1,
+        "severity": "medium",
+        "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+        "time_basis": "source_event_time",
+        "total_matches": 1,
+        "transport": "tcp",
+        "updated_at": "2026-11-05T12:00:00Z",
+        "windows_truncated": false
+       },
+       {
+        "bucket_at": "2026-11-05T06:30:00Z",
+        "created_at": "2026-11-05T12:00:00Z",
+        "device_ref": "device:R21",
+        "evidence_confidence": "high",
+        "first_seen_at": "2026-11-05T06:30:00.123456Z",
+        "identity_confidence": "high",
+        "kind": "network",
+        "last_seen_at": "2026-11-05T06:30:00.123456Z",
+        "matches_truncated": false,
+        "ref": "alert:R23",
+        "responder_port": 443,
+        "responder_ref": "address:R22",
+        "rule_id": "NET-002",
+        "rule_version": 1,
+        "severity": "medium",
+        "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+        "time_basis": "source_event_time",
+        "total_matches": 1,
+        "transport": "tcp",
+        "updated_at": "2026-11-05T12:00:00Z",
+        "windows_truncated": false
+       }
+      ],
+      "case": {
+       "alerts_truncated": false,
+       "created_at": "2026-11-05T12:00:00Z",
+       "human_status": "open",
+       "kind": "network",
+       "ref": "case:R19",
+       "severity_max": "medium",
+       "time_basis": "source_event_time",
+       "total_alerts": 2,
+       "updated_at": "2026-11-05T12:00:00Z",
+       "version": 1
+      },
+      "data_class": "synthetic_network_metadata",
+      "episodes": [],
+      "events": [
+       {
+        "baseline_reason": "active",
+        "baseline_ref": "baseline:R32",
+        "baseline_revision_ref": "baseline_revision:R33",
+        "capture_segment_ref": "segment:R27",
+        "clock_basis": "registered_fixture",
+        "connection_state": "SF",
+        "device_ref": "device:R21",
+        "fixture_ref": "fixture:R28",
+        "identity_confidence": "high",
+        "identity_method": "static_ip",
+        "identity_status": "resolved",
+        "mapping_ref": "mapping:R30",
+        "mapping_revision_ref": "mapping_revision:R31",
+        "observed_at": "2026-11-05T06:30:00.123456Z",
+        "origin_ref": "address:R29",
+        "received_at": "2026-11-05T12:00:00Z",
+        "ref": "event:R24",
+        "responder_port": 443,
+        "responder_ref": "address:R22",
+        "sensor_ref": "sensor:R26",
+        "snapshot_at": "2026-11-05T12:00:00Z",
+        "source_ref": "source:R25",
+        "source_type": "fixture",
+        "time_quality": "skew_suspected",
+        "transport": "tcp"
+       }
+      ],
+      "interpretation": "investigative_signals_require_human_review",
+      "matches": [
+       {
+        "alert_ref": "alert:R20",
+        "event_ref": "event:R24",
+        "reason": "peer_not_approved",
+        "ref": "match:R34"
+       },
+       {
+        "alert_ref": "alert:R23",
+        "event_ref": "event:R24",
+        "reason": "port_transport_not_approved",
+        "ref": "match:R35"
+       }
+      ],
+      "windows": []
+     },
+     "prepared_at": "<opaque>",
+     "schema_version": 1
+    },
+    "schema_version": 1
+   }
+  ],
+  "assistance:sensor:Sensor visibility investigation": [
+   200,
+   {
+    "analysis": {
+     "draft": "Deterministic explanation - prepared from selected evidence.\nDraft for human review and editing.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 1 of 1 linked alerts; case time basis: server_time. [?]\nRecorded total alerts: 1. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]",
+     "explanations": [
+      {
+       "references": [
+        "episode:R57",
+        "alert:R56"
+       ],
+       "text": "SYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case."
+      }
+     ],
+     "facts_sha256": "<opaque>",
+     "hypotheses": [],
+     "missing_evidence": [
+      {
+       "references": [
+        "case:R55"
+       ],
+       "text": "Human notes, names and narrative context are omitted from the minimized evidence."
+      },
+      {
+       "references": [
+        "episode:R57"
+       ],
+       "text": "Sensor contact and recorded capture-mode declarations do not establish packet coverage or device condition."
+      },
+      {
+       "references": [
+        "case:R55"
+       ],
+       "text": "The selected metadata does not establish cause, intent, compromise or clinical condition."
+      },
+      {
+       "references": [
+        "alert:R56"
+       ],
+       "text": "The sensor alert does not establish a device identity."
+      }
+     ],
+     "mode": "deterministic",
+     "model_version": null,
+     "observed_facts": [
+      {
+       "references": [
+        "case:R55"
+       ],
+       "text": "Recorded human status: open."
+      },
+      {
+       "references": [
+        "case:R55"
+       ],
+       "text": "Recorded total alerts: 1."
+      }
+     ],
+     "reason": "disabled",
+     "recommended_checks": [
+      {
+       "references": [
+        "case:R55"
+       ],
+       "text": "Review the original human investigation context and cited source evidence."
+      },
+      {
+       "references": [
+        "episode:R57"
+       ],
+       "text": "Review the original sensor contact and recovery receipts."
+      },
+      {
+       "references": [
+        "episode:R57"
+       ],
+       "text": "Review the recorded capture context and its stated visibility limitations."
+      }
+     ],
+     "summary": "Deterministic explanation - prepared from selected evidence.\nHuman notes, names and narrative context are omitted from the minimized evidence. [?]\nMissing evidence and limitations:\nObserved facts:\nOriginal rule explanations:\nRead-only investigative checks:\nRecorded human status: open. [?]\nRecorded human status: open; version 1. Selected 1 of 1 linked alerts; case time basis: server_time. [?]\nRecorded total alerts: 1. [?]\nReview the original human investigation context and cited source evidence. [?]\nReview the original sensor contact and recovery receipts. [?]\nReview the recorded capture context and its stated visibility limitations. [?]\nSYS-001 version 1 recorded a contact gap strictly greater than 180 seconds after server-time basis 2026-11-05T12:00:00+00:00. Episode start: 2026-11-05T12:03:00.000001+00:00; detection time: 2026-11-05T12:03:01+00:00. No recovery receipt is included. Capture mode fixture is a recorded declaration, not coverage proof. Contact or recovery does not establish device condition or resolve a human case. [?, ?]\nSYS-001 version 1: recorded severity low; evidence confidence high; identity confidence unknown. [?]\nSensor contact and recorded capture-mode declarations do not establish packet coverage or device condition. [?]\nSynthetic network metadata; human investigation only.\nThe selected metadata does not establish cause, intent, compromise or clinical condition. [?]\nThe sensor alert does not establish a device identity. [?]"
+    },
+    "bundle": {
+     "facts_sha256": "<opaque>",
+     "local_references": [
+      {
+       "kind": "sensor",
+       "parent_alert_id": "alert-sensor-SYS-001",
+       "record_id": "U8",
+       "ref": "episode:R57",
+       "resource": "sensor_episode"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": null,
+       "record_id": "alert-sensor-SYS-001",
+       "ref": "alert:R56",
+       "resource": "alert"
+      },
+      {
+       "kind": "sensor",
+       "parent_alert_id": null,
+       "record_id": "incident-sensor-Sensor visib",
+       "ref": "case:R55",
+       "resource": "incident"
+      }
+     ],
+     "minimized_evidence": {
+      "alerts": [
+       {
+        "created_at": "2026-11-05T12:03:01Z",
+        "episode_ref": "episode:R57",
+        "evidence_confidence": "high",
+        "identity_confidence": "unknown",
+        "kind": "sensor",
+        "ref": "alert:R56",
+        "rule_id": "SYS-001",
+        "rule_version": 1,
+        "severity": "low",
+        "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+        "time_basis": "server_time",
+        "updated_at": "2026-11-05T12:03:01Z"
+       }
+      ],
+      "case": {
+       "alerts_truncated": false,
+       "created_at": "2026-11-05T12:03:01Z",
+       "human_status": "open",
+       "kind": "sensor",
+       "ref": "case:R55",
+       "severity_max": "low",
+       "time_basis": "server_time",
+       "total_alerts": 1,
+       "updated_at": "2026-11-05T12:03:01Z",
+       "version": 1
+      },
+      "data_class": "synthetic_network_metadata",
+      "episodes": [
+       {
+        "basis_at": "2026-11-05T12:00:00Z",
+        "basis_heartbeat_ref": null,
+        "basis_sequence": "0",
+        "capture_mode": "fixture",
+        "capture_mode_basis": "recorded_episode_declaration",
+        "capture_segment_ref": "segment:R59",
+        "detected_at": "2026-11-05T12:03:01Z",
+        "enrolled_at": "2026-11-05T12:00:00Z",
+        "reason": "never_seen_overdue",
+        "recovery_at": null,
+        "recovery_heartbeat_ref": null,
+        "recovery_sequence": null,
+        "ref": "episode:R57",
+        "sensor_ref": "sensor:R58",
+        "started_at": "2026-11-05T12:03:00.000001Z",
+        "strictly_greater": true,
+        "threshold_seconds": 180
+       }
+      ],
+      "events": [],
+      "interpretation": "investigative_signals_require_human_review",
+      "matches": [],
+      "windows": []
+     },
+     "prepared_at": "<opaque>",
+     "schema_version": 1
+    },
+    "schema_version": 1
+   }
+  ],
+  "csv": "\ufeff\"data_scope\",\"kind\",\"id\",\"title\",\"summary\",\"status\",\"version\",\"assigned_user_id\",\"resolved_at\",\"resolution_reason\",\"created_at\",\"updated_at\",\"first_seen_at\",\"last_seen_at\",\"time_basis\",\"severity_max\",\"alert_count\"\r\n\r\n\"'synthetic_lab\",\"'manual\",\"'incident-manual-Synthetic ma\",\"'Synthetic manual investigation\",\"'Human investigation of reviewed synthetic metadata.\",\"'open\",\"'4\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"\",\"\",\"'human_record_time\",\"'medium\",\"'3\"\r\n\"'synthetic_lab\",\"'network\",\"'incident-network-Network obse\",\"'Network observations\",\"'Deterministic network predicates matched metadata. Human investigation is required.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T06:30:00.123456Z\",\"'2026-11-05T06:30:00.123456Z\",\"'source_event_time\",\"'medium\",\"'2\"\r\n\"'synthetic_lab\",\"'sensor\",\"'incident-sensor-Sensor visib\",\"'Sensor visibility investigation\",\"'Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:00.000001Z\",\"'2026-11-05T12:03:01.000000Z\",\"'server_time\",\"'low\",\"'1\"",
+  "incident:manual:Synthetic manual investigation:": [
+   200,
+   {
+    "alert_count": 3,
+    "assigned_user_id": null,
+    "created_at": "2026-11-05T12:03:01Z",
+    "id": "incident-manual-Synthetic ma",
+    "kind": "manual",
+    "resolution_reason": null,
+    "resolved_at": null,
+    "severity_max": "medium",
+    "status": "open",
+    "summary": "Human investigation of reviewed synthetic metadata.",
+    "time_basis": "human_record_time",
+    "title": "Synthetic manual investigation",
+    "updated_at": "2026-11-05T12:03:01Z",
+    "version": 4
+   }
+  ],
+  "incident:manual:Synthetic manual investigation:/alerts": [
+   200,
+   {
+    "items": [
+     {
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+      "device_id": "U7",
+      "evidence_confidence": "high",
+      "first_seen_at": "2026-11-05T06:30:00.123456Z",
+      "id": "alert-network-NET-001",
+      "identity_confidence": "high",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:00.123456Z",
+      "match_count": 1,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "rule_id": "NET-001",
+      "rule_version": 1,
+      "severity": "medium",
+      "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+      "time_basis": "source_event_time",
+      "title": "Peer outside approved baseline",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z"
+     },
+     {
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+      "device_id": "U7",
+      "evidence_confidence": "high",
+      "first_seen_at": "2026-11-05T06:30:00.123456Z",
+      "id": "alert-network-NET-002",
+      "identity_confidence": "high",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:00.123456Z",
+      "match_count": 1,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "rule_id": "NET-002",
+      "rule_version": 1,
+      "severity": "medium",
+      "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+      "time_basis": "source_event_time",
+      "title": "Port or transport outside approved baseline",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z"
+     },
+     {
+      "created_at": "2026-11-05T12:03:01Z",
+      "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U10",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U8",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U9",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "evidence_confidence": "high",
+      "id": "alert-sensor-SYS-001",
+      "identity_confidence": "unknown",
+      "kind": "sensor",
+      "rule_id": "SYS-001",
+      "rule_version": 1,
+      "severity": "low",
+      "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+      "time_basis": "server_time",
+      "title": "Sensor heartbeat gap",
+      "updated_at": "2026-11-05T12:03:01Z"
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "incident:manual:Synthetic manual investigation:/evidence-bundle": [
+   200,
+   {
+    "facts_sha256": "<opaque>",
+    "local_references": [
+     {
+      "kind": "manual",
+      "parent_alert_id": null,
+      "record_id": "incident-manual-Synthetic ma",
+      "ref": "case:R36",
+      "resource": "incident"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-001",
+      "record_id": "U11",
+      "ref": "match:R53",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-001",
+      "record_id": "U12",
+      "ref": "event:R43",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-002",
+      "record_id": "U18",
+      "ref": "match:R54",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "alert-network-NET-001",
+      "ref": "alert:R37",
+      "resource": "alert"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "alert-network-NET-002",
+      "ref": "alert:R40",
+      "resource": "alert"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": "alert-sensor-SYS-001",
+      "record_id": "U8",
+      "ref": "episode:R42",
+      "resource": "sensor_episode"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": null,
+      "record_id": "alert-sensor-SYS-001",
+      "ref": "alert:R41",
+      "resource": "alert"
+     }
+    ],
+    "minimized_evidence": {
+     "alerts": [
+      {
+       "bucket_at": "2026-11-05T06:30:00Z",
+       "created_at": "2026-11-05T12:00:00Z",
+       "device_ref": "device:R38",
+       "evidence_confidence": "high",
+       "first_seen_at": "2026-11-05T06:30:00.123456Z",
+       "identity_confidence": "high",
+       "kind": "network",
+       "last_seen_at": "2026-11-05T06:30:00.123456Z",
+       "matches_truncated": false,
+       "ref": "alert:R37",
+       "responder_port": 443,
+       "responder_ref": "address:R39",
+       "rule_id": "NET-001",
+       "rule_version": 1,
+       "severity": "medium",
+       "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+       "time_basis": "source_event_time",
+       "total_matches": 1,
+       "transport": "tcp",
+       "updated_at": "2026-11-05T12:00:00Z",
+       "windows_truncated": false
+      },
+      {
+       "bucket_at": "2026-11-05T06:30:00Z",
+       "created_at": "2026-11-05T12:00:00Z",
+       "device_ref": "device:R38",
+       "evidence_confidence": "high",
+       "first_seen_at": "2026-11-05T06:30:00.123456Z",
+       "identity_confidence": "high",
+       "kind": "network",
+       "last_seen_at": "2026-11-05T06:30:00.123456Z",
+       "matches_truncated": false,
+       "ref": "alert:R40",
+       "responder_port": 443,
+       "responder_ref": "address:R39",
+       "rule_id": "NET-002",
+       "rule_version": 1,
+       "severity": "medium",
+       "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+       "time_basis": "source_event_time",
+       "total_matches": 1,
+       "transport": "tcp",
+       "updated_at": "2026-11-05T12:00:00Z",
+       "windows_truncated": false
+      },
+      {
+       "created_at": "2026-11-05T12:03:01Z",
+       "episode_ref": "episode:R42",
+       "evidence_confidence": "high",
+       "identity_confidence": "unknown",
+       "kind": "sensor",
+       "ref": "alert:R41",
+       "rule_id": "SYS-001",
+       "rule_version": 1,
+       "severity": "low",
+       "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+       "time_basis": "server_time",
+       "updated_at": "2026-11-05T12:03:01Z"
+      }
+     ],
+     "case": {
+      "alerts_truncated": false,
+      "created_at": "2026-11-05T12:03:01Z",
+      "human_status": "open",
+      "kind": "manual",
+      "ref": "case:R36",
+      "severity_max": "medium",
+      "time_basis": "human_record_time",
+      "total_alerts": 3,
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 4
+     },
+     "data_class": "synthetic_network_metadata",
+     "episodes": [
+      {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_ref": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_mode_basis": "recorded_episode_declaration",
+       "capture_segment_ref": "segment:R46",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_ref": null,
+       "recovery_sequence": null,
+       "ref": "episode:R42",
+       "sensor_ref": "sensor:R45",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      }
+     ],
+     "events": [
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R51",
+       "baseline_revision_ref": "baseline_revision:R52",
+       "capture_segment_ref": "segment:R46",
+       "clock_basis": "registered_fixture",
+       "connection_state": "SF",
+       "device_ref": "device:R38",
+       "fixture_ref": "fixture:R47",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R49",
+       "mapping_revision_ref": "mapping_revision:R50",
+       "observed_at": "2026-11-05T06:30:00.123456Z",
+       "origin_ref": "address:R48",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R43",
+       "responder_port": 443,
+       "responder_ref": "address:R39",
+       "sensor_ref": "sensor:R45",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R44",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      }
+     ],
+     "interpretation": "investigative_signals_require_human_review",
+     "matches": [
+      {
+       "alert_ref": "alert:R37",
+       "event_ref": "event:R43",
+       "reason": "peer_not_approved",
+       "ref": "match:R53"
+      },
+      {
+       "alert_ref": "alert:R40",
+       "event_ref": "event:R43",
+       "reason": "port_transport_not_approved",
+       "ref": "match:R54"
+      }
+     ],
+     "windows": []
+    },
+    "prepared_at": "<opaque>",
+    "schema_version": 1
+   }
+  ],
+  "incident:network:Network observations:": [
+   200,
+   {
+    "alert_count": 2,
+    "assigned_user_id": null,
+    "bucket_at": "2026-11-05T06:30:00Z",
+    "created_at": "2026-11-05T12:00:00Z",
+    "device_id": "U7",
+    "first_seen_at": "2026-11-05T06:30:00.123456Z",
+    "id": "incident-network-Network obse",
+    "kind": "network",
+    "last_seen_at": "2026-11-05T06:30:00.123456Z",
+    "resolution_reason": null,
+    "resolved_at": null,
+    "responder_ip": "198.51.100.20",
+    "responder_port": 443,
+    "severity_max": "medium",
+    "status": "open",
+    "summary": "Deterministic network predicates matched metadata. Human investigation is required.",
+    "time_basis": "source_event_time",
+    "title": "Network observations",
+    "transport": "tcp",
+    "updated_at": "2026-11-05T12:00:00Z",
+    "version": 1
+   }
+  ],
+  "incident:network:Network observations:/alerts": [
+   200,
+   {
+    "items": [
+     {
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+      "device_id": "U7",
+      "evidence_confidence": "high",
+      "first_seen_at": "2026-11-05T06:30:00.123456Z",
+      "id": "alert-network-NET-001",
+      "identity_confidence": "high",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:00.123456Z",
+      "match_count": 1,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "rule_id": "NET-001",
+      "rule_version": 1,
+      "severity": "medium",
+      "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+      "time_basis": "source_event_time",
+      "title": "Peer outside approved baseline",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z"
+     },
+     {
+      "bucket_at": "2026-11-05T06:30:00Z",
+      "created_at": "2026-11-05T12:00:00Z",
+      "description": "A deterministic network predicate matched metadata. Human investigation is required; this is not proof of compromise.",
+      "device_id": "U7",
+      "evidence_confidence": "high",
+      "first_seen_at": "2026-11-05T06:30:00.123456Z",
+      "id": "alert-network-NET-002",
+      "identity_confidence": "high",
+      "kind": "network",
+      "last_seen_at": "2026-11-05T06:30:00.123456Z",
+      "match_count": 1,
+      "responder_ip": "198.51.100.20",
+      "responder_port": 443,
+      "rule_id": "NET-002",
+      "rule_version": 1,
+      "severity": "medium",
+      "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+      "time_basis": "source_event_time",
+      "title": "Port or transport outside approved baseline",
+      "transport": "tcp",
+      "updated_at": "2026-11-05T12:00:00Z"
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "incident:network:Network observations:/evidence-bundle": [
+   200,
+   {
+    "facts_sha256": "<opaque>",
+    "local_references": [
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-001",
+      "record_id": "U11",
+      "ref": "match:R34",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-001",
+      "record_id": "U12",
+      "ref": "event:R24",
+      "resource": "event"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": "alert-network-NET-002",
+      "record_id": "U18",
+      "ref": "match:R35",
+      "resource": "evaluation"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "alert-network-NET-001",
+      "ref": "alert:R20",
+      "resource": "alert"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "alert-network-NET-002",
+      "ref": "alert:R23",
+      "resource": "alert"
+     },
+     {
+      "kind": "network",
+      "parent_alert_id": null,
+      "record_id": "incident-network-Network obse",
+      "ref": "case:R19",
+      "resource": "incident"
+     }
+    ],
+    "minimized_evidence": {
+     "alerts": [
+      {
+       "bucket_at": "2026-11-05T06:30:00Z",
+       "created_at": "2026-11-05T12:00:00Z",
+       "device_ref": "device:R21",
+       "evidence_confidence": "high",
+       "first_seen_at": "2026-11-05T06:30:00.123456Z",
+       "identity_confidence": "high",
+       "kind": "network",
+       "last_seen_at": "2026-11-05T06:30:00.123456Z",
+       "matches_truncated": false,
+       "ref": "alert:R20",
+       "responder_port": 443,
+       "responder_ref": "address:R22",
+       "rule_id": "NET-001",
+       "rule_version": 1,
+       "severity": "medium",
+       "spec_sha256": "5cc092c9275abf87673c40c9de31ff857bc1ca454f084a196c31336e6f140a34",
+       "time_basis": "source_event_time",
+       "total_matches": 1,
+       "transport": "tcp",
+       "updated_at": "2026-11-05T12:00:00Z",
+       "windows_truncated": false
+      },
+      {
+       "bucket_at": "2026-11-05T06:30:00Z",
+       "created_at": "2026-11-05T12:00:00Z",
+       "device_ref": "device:R21",
+       "evidence_confidence": "high",
+       "first_seen_at": "2026-11-05T06:30:00.123456Z",
+       "identity_confidence": "high",
+       "kind": "network",
+       "last_seen_at": "2026-11-05T06:30:00.123456Z",
+       "matches_truncated": false,
+       "ref": "alert:R23",
+       "responder_port": 443,
+       "responder_ref": "address:R22",
+       "rule_id": "NET-002",
+       "rule_version": 1,
+       "severity": "medium",
+       "spec_sha256": "62c566247d5372e583bfd64cfb853a6421a5921bf6bf343a5624d5f5793681f7",
+       "time_basis": "source_event_time",
+       "total_matches": 1,
+       "transport": "tcp",
+       "updated_at": "2026-11-05T12:00:00Z",
+       "windows_truncated": false
+      }
+     ],
+     "case": {
+      "alerts_truncated": false,
+      "created_at": "2026-11-05T12:00:00Z",
+      "human_status": "open",
+      "kind": "network",
+      "ref": "case:R19",
+      "severity_max": "medium",
+      "time_basis": "source_event_time",
+      "total_alerts": 2,
+      "updated_at": "2026-11-05T12:00:00Z",
+      "version": 1
+     },
+     "data_class": "synthetic_network_metadata",
+     "episodes": [],
+     "events": [
+      {
+       "baseline_reason": "active",
+       "baseline_ref": "baseline:R32",
+       "baseline_revision_ref": "baseline_revision:R33",
+       "capture_segment_ref": "segment:R27",
+       "clock_basis": "registered_fixture",
+       "connection_state": "SF",
+       "device_ref": "device:R21",
+       "fixture_ref": "fixture:R28",
+       "identity_confidence": "high",
+       "identity_method": "static_ip",
+       "identity_status": "resolved",
+       "mapping_ref": "mapping:R30",
+       "mapping_revision_ref": "mapping_revision:R31",
+       "observed_at": "2026-11-05T06:30:00.123456Z",
+       "origin_ref": "address:R29",
+       "received_at": "2026-11-05T12:00:00Z",
+       "ref": "event:R24",
+       "responder_port": 443,
+       "responder_ref": "address:R22",
+       "sensor_ref": "sensor:R26",
+       "snapshot_at": "2026-11-05T12:00:00Z",
+       "source_ref": "source:R25",
+       "source_type": "fixture",
+       "time_quality": "skew_suspected",
+       "transport": "tcp"
+      }
+     ],
+     "interpretation": "investigative_signals_require_human_review",
+     "matches": [
+      {
+       "alert_ref": "alert:R20",
+       "event_ref": "event:R24",
+       "reason": "peer_not_approved",
+       "ref": "match:R34"
+      },
+      {
+       "alert_ref": "alert:R23",
+       "event_ref": "event:R24",
+       "reason": "port_transport_not_approved",
+       "ref": "match:R35"
+      }
+     ],
+     "windows": []
+    },
+    "prepared_at": "<opaque>",
+    "schema_version": 1
+   }
+  ],
+  "incident:sensor:Sensor visibility investigation:": [
+   200,
+   {
+    "alert_count": 1,
+    "alert_id": "alert-sensor-SYS-001",
+    "assigned_user_id": null,
+    "created_at": "2026-11-05T12:03:01Z",
+    "episode": {
+     "basis_at": "2026-11-05T12:00:00Z",
+     "basis_heartbeat_id": null,
+     "basis_sequence": "0",
+     "capture_mode": "fixture",
+     "capture_segment_id": "U10",
+     "detected_at": "2026-11-05T12:03:01Z",
+     "enrolled_at": "2026-11-05T12:00:00Z",
+     "id": "U8",
+     "reason": "never_seen_overdue",
+     "recovery_at": null,
+     "recovery_heartbeat_id": null,
+     "recovery_sequence": null,
+     "sensor_id": "U9",
+     "started_at": "2026-11-05T12:03:00.000001Z",
+     "strictly_greater": true,
+     "threshold_seconds": 180
+    },
+    "first_seen_at": "2026-11-05T12:03:00.000001Z",
+    "id": "incident-sensor-Sensor visib",
+    "kind": "sensor",
+    "last_seen_at": "2026-11-05T12:03:01Z",
+    "resolution_reason": null,
+    "resolved_at": null,
+    "severity_max": "low",
+    "status": "open",
+    "summary": "Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.",
+    "time_basis": "server_time",
+    "title": "Sensor visibility investigation",
+    "updated_at": "2026-11-05T12:03:01Z",
+    "version": 1
+   }
+  ],
+  "incident:sensor:Sensor visibility investigation:/alerts": [
+   200,
+   {
+    "items": [
+     {
+      "created_at": "2026-11-05T12:03:01Z",
+      "description": "A server-time heartbeat gap was recorded. This is a visibility signal requiring human investigation; it does not establish device compromise or clinical state.",
+      "episode": {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_id": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_segment_id": "U10",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "id": "U8",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_id": null,
+       "recovery_sequence": null,
+       "sensor_id": "U9",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      },
+      "evidence_confidence": "high",
+      "id": "alert-sensor-SYS-001",
+      "identity_confidence": "unknown",
+      "kind": "sensor",
+      "rule_id": "SYS-001",
+      "rule_version": 1,
+      "severity": "low",
+      "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+      "time_basis": "server_time",
+      "title": "Sensor heartbeat gap",
+      "updated_at": "2026-11-05T12:03:01Z"
+     }
+    ],
+    "next_cursor": null
+   }
+  ],
+  "incident:sensor:Sensor visibility investigation:/evidence-bundle": [
+   200,
+   {
+    "facts_sha256": "<opaque>",
+    "local_references": [
+     {
+      "kind": "sensor",
+      "parent_alert_id": "alert-sensor-SYS-001",
+      "record_id": "U8",
+      "ref": "episode:R57",
+      "resource": "sensor_episode"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": null,
+      "record_id": "alert-sensor-SYS-001",
+      "ref": "alert:R56",
+      "resource": "alert"
+     },
+     {
+      "kind": "sensor",
+      "parent_alert_id": null,
+      "record_id": "incident-sensor-Sensor visib",
+      "ref": "case:R55",
+      "resource": "incident"
+     }
+    ],
+    "minimized_evidence": {
+     "alerts": [
+      {
+       "created_at": "2026-11-05T12:03:01Z",
+       "episode_ref": "episode:R57",
+       "evidence_confidence": "high",
+       "identity_confidence": "unknown",
+       "kind": "sensor",
+       "ref": "alert:R56",
+       "rule_id": "SYS-001",
+       "rule_version": 1,
+       "severity": "low",
+       "spec_sha256": "15942c84a33d1419bbec0135c5dab31f07e77cb1da74ca111dfb0ea4ec237d88",
+       "time_basis": "server_time",
+       "updated_at": "2026-11-05T12:03:01Z"
+      }
+     ],
+     "case": {
+      "alerts_truncated": false,
+      "created_at": "2026-11-05T12:03:01Z",
+      "human_status": "open",
+      "kind": "sensor",
+      "ref": "case:R55",
+      "severity_max": "low",
+      "time_basis": "server_time",
+      "total_alerts": 1,
+      "updated_at": "2026-11-05T12:03:01Z",
+      "version": 1
+     },
+     "data_class": "synthetic_network_metadata",
+     "episodes": [
+      {
+       "basis_at": "2026-11-05T12:00:00Z",
+       "basis_heartbeat_ref": null,
+       "basis_sequence": "0",
+       "capture_mode": "fixture",
+       "capture_mode_basis": "recorded_episode_declaration",
+       "capture_segment_ref": "segment:R59",
+       "detected_at": "2026-11-05T12:03:01Z",
+       "enrolled_at": "2026-11-05T12:00:00Z",
+       "reason": "never_seen_overdue",
+       "recovery_at": null,
+       "recovery_heartbeat_ref": null,
+       "recovery_sequence": null,
+       "ref": "episode:R57",
+       "sensor_ref": "sensor:R58",
+       "started_at": "2026-11-05T12:03:00.000001Z",
+       "strictly_greater": true,
+       "threshold_seconds": 180
+      }
+     ],
+     "events": [],
+     "interpretation": "investigative_signals_require_human_review",
+     "matches": [],
+     "windows": []
+    },
+    "prepared_at": "<opaque>",
+    "schema_version": 1
+   }
+  ],
+  "incidents": {
+   "items": [
+    {
+     "alert_count": 1,
+     "alert_id": "alert-sensor-SYS-001",
+     "assigned_user_id": null,
+     "created_at": "2026-11-05T12:03:01Z",
+     "episode": {
+      "basis_at": "2026-11-05T12:00:00Z",
+      "basis_heartbeat_id": null,
+      "basis_sequence": "0",
+      "capture_mode": "fixture",
+      "capture_segment_id": "U10",
+      "detected_at": "2026-11-05T12:03:01Z",
+      "enrolled_at": "2026-11-05T12:00:00Z",
+      "id": "U8",
+      "reason": "never_seen_overdue",
+      "recovery_at": null,
+      "recovery_heartbeat_id": null,
+      "recovery_sequence": null,
+      "sensor_id": "U9",
+      "started_at": "2026-11-05T12:03:00.000001Z",
+      "strictly_greater": true,
+      "threshold_seconds": 180
+     },
+     "first_seen_at": "2026-11-05T12:03:00.000001Z",
+     "id": "incident-sensor-Sensor visib",
+     "kind": "sensor",
+     "last_seen_at": "2026-11-05T12:03:01Z",
+     "resolution_reason": null,
+     "resolved_at": null,
+     "severity_max": "low",
+     "status": "open",
+     "summary": "Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.",
+     "time_basis": "server_time",
+     "title": "Sensor visibility investigation",
+     "updated_at": "2026-11-05T12:03:01Z",
+     "version": 1
+    },
+    {
+     "alert_count": 2,
+     "assigned_user_id": null,
+     "bucket_at": "2026-11-05T06:30:00Z",
+     "created_at": "2026-11-05T12:00:00Z",
+     "device_id": "U7",
+     "first_seen_at": "2026-11-05T06:30:00.123456Z",
+     "id": "incident-network-Network obse",
+     "kind": "network",
+     "last_seen_at": "2026-11-05T06:30:00.123456Z",
+     "resolution_reason": null,
+     "resolved_at": null,
+     "responder_ip": "198.51.100.20",
+     "responder_port": 443,
+     "severity_max": "medium",
+     "status": "open",
+     "summary": "Deterministic network predicates matched metadata. Human investigation is required.",
+     "time_basis": "source_event_time",
+     "title": "Network observations",
+     "transport": "tcp",
+     "updated_at": "2026-11-05T12:00:00Z",
+     "version": 1
+    },
+    {
+     "alert_count": 3,
+     "assigned_user_id": null,
+     "created_at": "2026-11-05T12:03:01Z",
+     "id": "incident-manual-Synthetic ma",
+     "kind": "manual",
+     "resolution_reason": null,
+     "resolved_at": null,
+     "severity_max": "medium",
+     "status": "open",
+     "summary": "Human investigation of reviewed synthetic metadata.",
+     "time_basis": "human_record_time",
+     "title": "Synthetic manual investigation",
+     "updated_at": "2026-11-05T12:03:01Z",
+     "version": 4
+    }
+   ],
+   "next_cursor": null
+  },
+  "summary": {
+   "alerts": {
+    "latest_created_at": "2026-11-05T12:03:01Z",
+    "low": "1",
+    "medium": "2",
+    "network": "2",
+    "sensor": "1",
+    "total": "3"
+   },
+   "as_of": "2026-11-05T12:03:01Z",
+   "coverage_status": "unverified",
+   "events": {
+    "ambiguous_identity": "0",
+    "latest_observed_at": "2026-11-05T06:30:00.123456Z",
+    "latest_received_at": "2026-11-05T12:00:00Z",
+    "resolved_identity": "1",
+    "retained": "1",
+    "skew_suspected": "1",
+    "unknown_identity": "0"
+   },
+   "incidents": {
+    "latest_created_at": "2026-11-05T12:03:01Z",
+    "manual": "1",
+    "network": "1",
+    "open": "3",
+    "resolved": "0",
+    "sensor": "1",
+    "total": "3",
+    "unassigned": "3",
+    "under_review": "0"
+   },
+   "inventory": {
+    "active": "1",
+    "archived": "0",
+    "registered": "1"
+   },
+   "scope": "retained_synthetic_metadata",
+   "sensors": {
+    "clock_uncertain": "0",
+    "latest_received_at": null,
+    "recent_contact": "0",
+    "registered": "1",
+    "stale_contact": "1",
+    "unknown_contact": "0"
+   }
+  }
+ }
+}
