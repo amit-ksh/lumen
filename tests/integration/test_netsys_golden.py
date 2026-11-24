@@ -39,6 +39,7 @@ def deterministic_defaults():
     finally:
         event.remove(Base, "before_insert", assign)
 
+
 GOLDEN = Path(__file__).parent / "golden" / "netsys_0043.json"
 UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 REF_RE = re.compile(
@@ -132,17 +133,25 @@ def crawl(env, info) -> dict[str, object]:
         query = "?kind=" + item["kind"]
         for suffix in ("", "/evidence", "/failure-snapshots", "/incidents"):
             response = client.get(base + suffix + query)
-            record(f"alert:{item['kind']}:{item['rule_id']}:{suffix}", [response.status_code, response.json()])
+            record(
+                f"alert:{item['kind']}:{item['rule_id']}:{suffix}",
+                [response.status_code, response.json()],
+            )
     for item in incidents["items"]:
         base = INCIDENTS + "/" + item["id"]
         query = "?kind=" + item["kind"]
         for suffix in ("", "/alerts", "/evidence-bundle"):
             response = client.get(base + suffix + query)
-            record(f"incident:{item['kind']}:{item['title']}:{suffix}", [response.status_code, response.json()])
+            record(
+                f"incident:{item['kind']}:{item['title']}:{suffix}",
+                [response.status_code, response.json()],
+            )
         assisted = client.post(
             base + "/assistance", params={"kind": item["kind"]}, headers=mutation_headers(info)
         )
-        record(f"assistance:{item['kind']}:{item['title']}", [assisted.status_code, assisted.json()])
+        record(
+            f"assistance:{item['kind']}:{item['title']}", [assisted.status_code, assisted.json()]
+        )
     requested = [{"kind": row["kind"], "id": row["id"]} for row in incidents["items"]]
     exported = client.post(
         "/api/v1/exports",

@@ -65,7 +65,7 @@ preserves human disposition; later gaps create separate episodes. See
 
 ## Optional rules (P1)
 
-- DNS query to unapproved synthetic lab domain: implemented as DNS-001 v1 for synthetic reserved-name fixtures only ([ADR-0047](adr/ADR-0047-synthetic-dns-enrichment.md)). It needs `unambiguous_high_static` identity, an active baseline and a non-empty approved-domain list; matches whole labels; severity low, evidence confidence high. Off by default. Zeek DNS analyzer output from real traffic stays gated.
+- DNS query to unapproved synthetic lab domain: implemented as DNS-001 v1 for synthetic reserved-name fixtures only ([ADR-0047](adr/ADR-0047-synthetic-dns-enrichment.md)). It needs `unambiguous_high_static` identity, an active baseline and a non-empty approved-domain list; matches whole labels; severity low, evidence confidence high. Off by default. Its alerts use the unified signal family ([ADR-0060](adr/ADR-0060-unified-signal-alerts.md)): one alert per device and 300-second bucket with typed observation evidence, one automatic signal incident per group, and the same human workflow, export, bundle and assistance paths as other kinds. Zeek DNS analyzer output from real traffic stays gated.
 - DHCP/ARP identity change with cautious confidence.
 - Unusual volume versus fixed synthetic profile; deterministic thresholds only.
 

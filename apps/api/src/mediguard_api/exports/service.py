@@ -19,6 +19,7 @@ from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import ManualIncident
 from mediguard_api.investigations.retirement import active_case
 from mediguard_api.retention.guards import source_is_active
+from mediguard_api.signals.models import SignalIncident
 
 EVENT_COLUMNS = (
     "data_scope",
@@ -114,6 +115,7 @@ def selected_rows(context: AuthContext, selection: ExportSelection) -> list[dict
             ("network", NetworkIncident, "source_event_time"),
             ("sensor", SensorGapIncident, "server_time"),
             ("manual", ManualIncident, "human_record_time"),
+            ("signal", SignalIncident, "source_event_time"),
         ):
             identifiers = [row.id for row in selection.records if row.kind == kind]
             if not identifiers:

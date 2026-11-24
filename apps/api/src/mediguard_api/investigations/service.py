@@ -4,7 +4,7 @@ import json
 from collections import defaultdict
 from collections.abc import Sequence
 from datetime import datetime, timedelta
-from typing import cast
+from typing import Any, cast
 from uuid import UUID
 
 from pydantic import BaseModel, ValidationError
@@ -15,7 +15,11 @@ from sqlalchemy.sql.elements import ColumnElement
 from mediguard_api import pagination
 from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.auth.models import Role
-from mediguard_api.baselines.models import BaselineRevision, BaselineState
+from mediguard_api.baselines.models import (
+    BaselineDomain,
+    BaselineRevision,
+    BaselineState,
+)
 from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
 from mediguard_api.detection.models import (
     AlertMatch,
@@ -24,13 +28,14 @@ from mediguard_api.detection.models import (
     NetworkIncident,
     RuleEvaluation,
 )
-from mediguard_api.detection.rules import Observation, evaluate
+from mediguard_api.detection.rules import RULE_FAMILY, Observation, evaluate
 from mediguard_api.detection.temporal_models import (
     FailureWindowSnapshot,
     FailureWindowWitness,
     WindowAdmission,
 )
 from mediguard_api.detection.worker import bucket, definition
+from mediguard_api.dns.models import DnsObservation
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import ManualIncident
@@ -41,6 +46,7 @@ from mediguard_api.investigations.schemas import (
     AlertPage,
     AlertView,
     ConnectionVolume,
+    DnsEvidence,
     EvidenceFact,
     EvidencePage,
     FailureSnapshotPage,
@@ -61,13 +67,22 @@ from mediguard_api.investigations.schemas import (
     SensorEpisodeView,
     SensorEvidence,
     SensorIncidentView,
+    SignalAlertView,
+    SignalIncidentView,
     TypedPageQuery,
 )
 from mediguard_api.investigations.workflow_schemas import IncidentPageQuery
 from mediguard_api.retention.guards import source_is_active
+from mediguard_api.signals.models import (
+    SignalAlert,
+    SignalAlertEvidence,
+    SignalIncident,
+    SignalIncidentAlert,
+)
 
-Alert = NetworkAlert | SensorGapAlert
-Incident = NetworkIncident | SensorGapIncident | ManualIncident
+Alert = NetworkAlert | SensorGapAlert | SignalAlert
+Incident = NetworkIncident | SensorGapIncident | ManualIncident | SignalIncident
+SIGNAL_RULES = frozenset(RULE_FAMILY)
 
 
 def unavailable() -> ApiError:
@@ -212,10 +227,15 @@ def episode(context: AuthContext, identifier: UUID) -> SensorGapEpisode:
     return result
 
 
-def alert_view(context: AuthContext, item: Alert) -> NetworkAlertView | SensorAlertView:
+def alert_view(
+    context: AuthContext, item: Alert
+) -> NetworkAlertView | SensorAlertView | SignalAlertView:
     if isinstance(item, NetworkAlert):
         rule(context.session, item.rule_id, item.rule_version, item.spec_sha256)
         return NetworkAlertView.model_validate(item)
+    if isinstance(item, SignalAlert):
+        rule(context.session, item.rule_id, item.rule_version, item.spec_sha256)
+        return SignalAlertView.model_validate(item)
     gap = episode(context, item.episode_id)
     return SensorAlertView.model_validate(
         {**values(item, SensorAlertView), "spec_sha256": gap.spec_sha256, "episode": gap}
@@ -224,9 +244,11 @@ def alert_view(context: AuthContext, item: Alert) -> NetworkAlertView | SensorAl
 
 def incident_view(
     context: AuthContext, item: Incident
-) -> NetworkIncidentView | SensorIncidentView | ManualIncidentView:
+) -> NetworkIncidentView | SensorIncidentView | ManualIncidentView | SignalIncidentView:
     if isinstance(item, ManualIncident):
         return ManualIncidentView.model_validate(item)
+    if isinstance(item, SignalIncident):
+        return SignalIncidentView.model_validate(item)
     if isinstance(item, NetworkIncident):
         return NetworkIncidentView.model_validate(item)
     gap = episode(context, item.episode_id)
@@ -234,7 +256,12 @@ def incident_view(
 
 
 def load_alert(context: AuthContext, kind: Kind, identifier: UUID) -> Alert:
-    model = NetworkAlert if kind == "network" else SensorGapAlert
+    alert_models: dict[Kind, type[Alert]] = {
+        "network": NetworkAlert,
+        "sensor": SensorGapAlert,
+        "signal": SignalAlert,
+    }
+    model = alert_models[kind]
     statement = select(model).where(
         model.tenant_id == context.identity.scope.tenant_id, model.id == identifier
     )
@@ -251,6 +278,7 @@ def load_incident(context: AuthContext, kind: IncidentKind, identifier: UUID) ->
         "network": NetworkIncident,
         "sensor": SensorGapIncident,
         "manual": ManualIncident,
+        "signal": SignalIncident,
     }
     model = models[kind]
     result = context.session.scalar(
@@ -304,7 +332,7 @@ def seek(
     return or_(at < pos.at, and_(at == pos.at, identifier < pos.id))
 
 
-def finish[T: AlertBase | IncidentBase | ManualIncidentView](
+def finish[T: AlertBase | IncidentBase | ManualIncidentView | SignalAlertView](
     context: AuthContext, items: list[T], query: PageQuery, binding: str
 ) -> tuple[tuple[T, ...], str | None]:
     items.sort(key=lambda item: (item.created_at, item.kind, item.id.int), reverse=True)
@@ -341,31 +369,104 @@ def matching_sensor(
     )
 
 
+def signal_filters(
+    statement: Select[Any],
+    tenant: UUID,
+    query: InvestigationQuery | IncidentQuery,
+    *,
+    incidents: bool,
+) -> Select[Any]:
+    """Device, rule and sensor filters for the signal branch (same tenant scope as the others)."""
+    if incidents:
+        member = (
+            select(SignalIncidentAlert.alert_id)
+            .join(
+                SignalAlert,
+                and_(
+                    SignalAlert.tenant_id == tenant,
+                    SignalAlert.id == SignalIncidentAlert.alert_id,
+                ),
+            )
+            .where(
+                SignalIncidentAlert.tenant_id == tenant,
+                SignalIncidentAlert.incident_id == SignalIncident.id,
+            )
+        )
+        if query.device_id is not None:
+            statement = statement.where(SignalIncident.device_id == query.device_id)
+        if query.rule_id:
+            member = member.where(SignalAlert.rule_id == query.rule_id)
+        if query.sensor_id:
+            member = member.where(signal_on_sensor(tenant, SignalAlert.id, query.sensor_id))
+        if query.rule_id or query.sensor_id:
+            statement = statement.where(member.exists())
+        return statement
+    if query.device_id is not None:
+        statement = statement.where(SignalAlert.device_id == query.device_id)
+    if query.rule_id:
+        statement = statement.where(SignalAlert.rule_id == query.rule_id)
+    if query.sensor_id:
+        statement = statement.where(signal_on_sensor(tenant, SignalAlert.id, query.sensor_id))
+    return statement
+
+
+def signal_on_sensor(
+    tenant: UUID, alert_id: InstrumentedAttribute[UUID], sensor: UUID
+) -> ColumnElement[bool]:
+    return (
+        select(SignalAlertEvidence.id)
+        .join(
+            DnsObservation,
+            and_(
+                DnsObservation.tenant_id == tenant,
+                DnsObservation.id == SignalAlertEvidence.dns_observation_id,
+            ),
+        )
+        .where(
+            SignalAlertEvidence.tenant_id == tenant,
+            SignalAlertEvidence.alert_id == alert_id,
+            DnsObservation.sensor_id == sensor,
+        )
+        .exists()
+    )
+
+
 def search(
     context: AuthContext, query: InvestigationQuery | IncidentQuery, *, incidents: bool
 ) -> AlertPage | IncidentPage:
     deadline(context)
     binding, pos = position(context, query, "incidents-v1" if incidents else "alerts-v1")
     tenant = context.identity.scope.tenant_id
-    alert_items: list[NetworkAlertView | SensorAlertView] = []
-    incident_items: list[NetworkIncidentView | SensorIncidentView | ManualIncidentView] = []
+    alert_items: list[NetworkAlertView | SensorAlertView | SignalAlertView] = []
+    incident_items: list[
+        NetworkIncidentView | SensorIncidentView | ManualIncidentView | SignalIncidentView
+    ] = []
     if incidents and isinstance(query, IncidentQuery) and query.kind in {None, "manual"}:
         from mediguard_api.investigations.manual_reads import page_rows
 
         incident_items.extend(page_rows(context, query, pos))
-    for kind in ("network", "sensor"):
+    for kind in ("network", "sensor", "signal"):
         if query.kind is not None and query.kind != kind:
             continue
         if kind == "sensor" and (query.device_id or query.rule_id not in {None, "SYS-001"}):
             continue
-        if kind == "network" and query.rule_id == "SYS-001":
+        if kind == "network" and query.rule_id in {"SYS-001", *SIGNAL_RULES}:
             continue
-        model: type[NetworkIncident | SensorGapIncident | NetworkAlert | SensorGapAlert]
-        if incidents:
-            model = NetworkIncident if kind == "network" else SensorGapIncident
-        else:
-            model = NetworkAlert if kind == "network" else SensorGapAlert
-        statement = select(model).where(model.tenant_id == tenant)
+        if kind == "signal" and query.rule_id not in {None, *SIGNAL_RULES}:
+            continue
+        model: type[Incident] | type[Alert]
+        incident_models: dict[str, type[Incident]] = {
+            "network": NetworkIncident,
+            "sensor": SensorGapIncident,
+            "signal": SignalIncident,
+        }
+        alert_models: dict[str, type[Alert]] = {
+            "network": NetworkAlert,
+            "sensor": SensorGapAlert,
+            "signal": SignalAlert,
+        }
+        model = incident_models[kind] if incidents else alert_models[kind]
+        statement: Select[Any] = select(model).where(model.tenant_id == tenant)
         if incidents:
             statement = statement.where(active_case(model.tenant_id, kind, model.id))
         if query.created_from is not None:
@@ -376,9 +477,11 @@ def search(
             column = getattr(model, "severity_max" if incidents else "severity")
             statement = statement.where(column == query.severity)
         if isinstance(query, IncidentQuery) and query.status is not None:
-            status_column = (
-                NetworkIncident.status if kind == "network" else SensorGapIncident.status
-            )
+            status_column = {
+                "network": NetworkIncident.status,
+                "sensor": SensorGapIncident.status,
+                "signal": SignalIncident.status,
+            }[kind]
             statement = statement.where(status_column == query.status)
         if kind == "network":
             if query.device_id is not None:
@@ -411,6 +514,8 @@ def search(
                     statement = statement.where(
                         matching_sensor(context, NetworkAlert.id, query.sensor_id)
                     )
+        elif kind == "signal":
+            statement = signal_filters(statement, tenant, query, incidents=incidents)
         elif query.sensor_id:
             statement = statement.where(
                 select(SensorGapEpisode.id)
@@ -517,6 +622,8 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
             next_cursor=None,
             total_matches=1,
         )
+    if isinstance(item, SignalAlert):
+        return signal_evidence(context, item, query, binding, pos)
     statement = network_match_rows(tenant).where(NetworkAlert.id == item.id)
     count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
     if count != item.match_count:
@@ -552,6 +659,114 @@ def evidence(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> E
         next_cursor=cursor,
         total_matches=count,
     )
+
+
+def signal_evidence(
+    context: AuthContext,
+    item: SignalAlert,
+    query: TypedPageQuery,
+    binding: str,
+    pos: pagination.Position | None,
+) -> EvidencePage:
+    """Matched DNS observations behind a DNS-001 alert; names only for analyst and admin."""
+    tenant = context.identity.scope.tenant_id
+    withheld = context.identity.user.role is Role.VIEWER
+    statement = (
+        select(DnsObservation)
+        .join(
+            SignalAlertEvidence,
+            and_(
+                SignalAlertEvidence.tenant_id == tenant,
+                SignalAlertEvidence.dns_observation_id == DnsObservation.id,
+            ),
+        )
+        .where(
+            DnsObservation.tenant_id == tenant,
+            SignalAlertEvidence.alert_id == item.id,
+            SignalAlertEvidence.rule_id == item.rule_id,
+            SignalAlertEvidence.rule_version == item.rule_version,
+            DnsObservation.eval_outcome == "matched",
+            DnsObservation.eval_reason == "domain_not_approved",
+            DnsObservation.rule_id == item.rule_id,
+            DnsObservation.rule_version == item.rule_version,
+            DnsObservation.rule_spec_sha256 == item.spec_sha256,
+            DnsObservation.device_id == item.device_id,
+        )
+    )
+    count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
+    if count != item.match_count:
+        raise unavailable()
+    if pos is not None:
+        statement = statement.where(
+            seek(DnsObservation.observed_at, DnsObservation.id, "signal", pos)
+        )
+    rows = context.session.scalars(
+        statement.order_by(DnsObservation.observed_at.desc(), DnsObservation.id.desc()).limit(
+            query.limit + 1
+        )
+    ).all()
+    cursor = None
+    if len(rows) > query.limit:
+        last = rows[query.limit - 1]
+        assert context.runtime.proofs is not None
+        cursor = pagination.encode(
+            context.runtime.proofs, binding, last.observed_at, last.id, kind="signal"
+        )
+    selected = rows[: query.limit]
+    revisions = {
+        row.id: row
+        for row in context.session.scalars(
+            select(BaselineRevision).where(
+                BaselineRevision.tenant_id == tenant,
+                BaselineRevision.id.in_({row.baseline_revision_id for row in selected}),
+            )
+        )
+    }
+    suffixes: defaultdict[UUID, list[str]] = defaultdict(list)
+    if selected and not withheld:
+        for revision_id, suffix in context.session.execute(
+            select(BaselineDomain.revision_id, BaselineDomain.suffix)
+            .where(
+                BaselineDomain.tenant_id == tenant,
+                BaselineDomain.revision_id.in_(list(revisions)),
+            )
+            .order_by(BaselineDomain.revision_id, BaselineDomain.suffix)
+            .limit(2501)
+        ):
+            suffixes[revision_id].append(suffix)
+    items = []
+    for row in selected:
+        revision = revisions.get(row.baseline_revision_id) if row.baseline_revision_id else None
+        if (
+            revision is None
+            or row.device_id is None
+            or row.mapping_id is None
+            or row.mapping_revision_id is None
+            or row.identity_method != "static_ip"
+            or row.identity_confidence != "high"
+            or row.baseline_reason != "active"
+        ):
+            raise unavailable()
+        try:
+            items.append(
+                DnsEvidence.model_validate(
+                    {
+                        **values(row, DnsEvidence),
+                        "observation_id": row.id,
+                        "reason": "domain_not_approved",
+                        "names_withheld": withheld,
+                        "baseline_version": revision.version,
+                        "baseline_state": revision.state.value,
+                        "baseline_erased": revision.erasure_id is not None,
+                        "query": None if withheld else row.query,
+                        "answers": None if withheld else tuple(row.answers),
+                        "approved_domains": None if withheld else tuple(suffixes[revision.id]),
+                    }
+                )
+            )
+        except ValidationError:
+            raise unavailable() from None
+    return EvidencePage(items=tuple(items), next_cursor=cursor, total_matches=count)
 
 
 def snapshots(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> FailureSnapshotPage:
@@ -745,6 +960,8 @@ def members(
             raise unavailable()
         return AlertPage(items=(alert_view(context, alert),), next_cursor=None)
     tenant = context.identity.scope.tenant_id
+    if isinstance(item, SignalIncident):
+        return signal_members(context, item, query, binding, pos)
     statement = (
         select(NetworkAlert)
         .join(
@@ -774,4 +991,46 @@ def members(
     ).all()
     items = [alert_view(context, row) for row in rows]
     results, cursor = finish(context, items, query, binding)
+    return AlertPage(items=results, next_cursor=cursor)
+
+
+def signal_members(
+    context: AuthContext,
+    item: SignalIncident,
+    query: TypedPageQuery | IncidentPageQuery,
+    binding: str,
+    pos: pagination.Position | None,
+) -> AlertPage:
+    tenant = context.identity.scope.tenant_id
+    statement = (
+        select(SignalAlert)
+        .join(
+            SignalIncidentAlert,
+            and_(
+                SignalIncidentAlert.tenant_id == tenant,
+                SignalIncidentAlert.alert_id == SignalAlert.id,
+            ),
+        )
+        .where(
+            SignalAlert.tenant_id == tenant,
+            SignalIncidentAlert.incident_id == item.id,
+            SignalAlert.family == item.family,
+            SignalAlert.subject_kind == item.subject_kind,
+            SignalAlert.device_id.is_not_distinct_from(item.device_id),
+            SignalAlert.capture_segment_id.is_not_distinct_from(item.capture_segment_id),
+            SignalAlert.subject_ip.is_not_distinct_from(item.subject_ip),
+            SignalAlert.bucket_at == item.bucket_at,
+        )
+    )
+    count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
+    if count != item.alert_count:
+        raise unavailable()
+    if pos is not None:
+        statement = statement.where(seek(SignalAlert.created_at, SignalAlert.id, "signal", pos))
+    rows = context.session.scalars(
+        statement.order_by(SignalAlert.created_at.desc(), SignalAlert.id.desc()).limit(
+            query.limit + 1
+        )
+    ).all()
+    results, cursor = finish(context, [alert_view(context, row) for row in rows], query, binding)
     return AlertPage(items=results, next_cursor=cursor)

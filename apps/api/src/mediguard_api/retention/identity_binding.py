@@ -34,7 +34,7 @@ from mediguard_api.detection.temporal_models import (
     SourceWindowClock,
     WindowAdmission,
 )
-from mediguard_api.dns.models import DnsAlert, DnsAlertMatch, DnsObservation
+from mediguard_api.dns.models import DnsObservation
 from mediguard_api.errors import ApiError
 from mediguard_api.ingestion.models import (
     EvaluationJob,
@@ -57,6 +57,12 @@ from mediguard_api.retention.models import (
     RetentionRun,
 )
 from mediguard_api.retention.schemas import RetentionView
+from mediguard_api.signals.models import (
+    SignalAlert,
+    SignalAlertEvidence,
+    SignalIncident,
+    SignalIncidentAlert,
+)
 from mediguard_api.sources.models import SourceCompletion, SourceSession
 
 MAX_IDENTITY_REVIEW_ROWS = 50_000
@@ -182,16 +188,10 @@ def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]
         ),
         _rows(BaselineDomain.__table__, tenant, BaselineDomain.revision_id.in_(baseline_versions)),
         _rows(DnsObservation.__table__, tenant, DnsObservation.device_id == identity),
-        _rows(DnsAlert.__table__, tenant, DnsAlert.device_id == identity),
-        _rows(
-            DnsAlertMatch.__table__,
-            tenant,
-            DnsAlertMatch.alert_id.in_(
-                select(DnsAlert.id).where(
-                    DnsAlert.tenant_id == tenant, DnsAlert.device_id == identity
-                )
-            ),
-        ),
+        _rows(SignalAlert.__table__, tenant, SignalAlert.device_id == identity),
+        _rows(SignalAlertEvidence.__table__, tenant, SignalAlertEvidence.device_id == identity),
+        _rows(SignalIncident.__table__, tenant, SignalIncident.device_id == identity),
+        _rows(SignalIncidentAlert.__table__, tenant, SignalIncidentAlert.device_id == identity),
         _rows(
             approval.__table__,
             tenant,

@@ -122,12 +122,21 @@ class InvestigationHandle(Base):
             name="fk_handle_manual",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            ["tenant_id", "signal_id"],
+            ["signal_incidents.tenant_id", "signal_incidents.id"],
+            name="fk_handle_signal",
+            ondelete="RESTRICT",
+        ),
         CheckConstraint(
             "(kind='network' AND network_id=id AND network_id IS NOT NULL AND "
-            "sensor_id IS NULL AND manual_id IS NULL) OR (kind='sensor' AND "
-            "sensor_id=id AND sensor_id IS NOT NULL AND network_id IS NULL AND "
-            "manual_id IS NULL) OR (kind='manual' AND manual_id=id AND manual_id "
-            "IS NOT NULL AND network_id IS NULL AND sensor_id IS NULL)",
+            "sensor_id IS NULL AND manual_id IS NULL AND signal_id IS NULL) OR "
+            "(kind='sensor' AND sensor_id=id AND sensor_id IS NOT NULL AND network_id IS NULL "
+            "AND manual_id IS NULL AND signal_id IS NULL) OR "
+            "(kind='manual' AND manual_id=id AND manual_id IS NOT NULL AND network_id IS NULL "
+            "AND sensor_id IS NULL AND signal_id IS NULL) OR "
+            "(kind='signal' AND signal_id=id AND signal_id IS NOT NULL AND network_id IS NULL "
+            "AND sensor_id IS NULL AND manual_id IS NULL)",
             name="typed_parent",
         ),
         CheckConstraint(
@@ -141,6 +150,7 @@ class InvestigationHandle(Base):
     network_id: Mapped[UUID | None]
     sensor_id: Mapped[UUID | None]
     manual_id: Mapped[UUID | None]
+    signal_id: Mapped[UUID | None]
     initial_state: Mapped[dict[str, object]] = mapped_column(JSONB)
     registered_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
@@ -409,6 +419,12 @@ class ManualIncidentAlert(Base):
             ondelete="RESTRICT",
         ),
         ForeignKeyConstraint(
+            ["tenant_id", "signal_id"],
+            ["signal_alerts.tenant_id", "signal_alerts.id"],
+            name="fk_manual_alert_signal",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
             ["tenant_id", "history_id", "history_kind", "case_id", "history_action"],
             [
                 "investigation_history.tenant_id",
@@ -423,8 +439,10 @@ class ManualIncidentAlert(Base):
         CheckConstraint("history_kind='manual' AND history_action='attached'", name="history_type"),
         CheckConstraint(
             "(kind='network' AND network_id=alert_id AND network_id IS NOT NULL AND "
-            "sensor_id IS NULL) OR (kind='sensor' AND sensor_id=alert_id AND "
-            "sensor_id IS NOT NULL AND network_id IS NULL)",
+            "sensor_id IS NULL AND signal_id IS NULL) OR (kind='sensor' AND "
+            "sensor_id=alert_id AND sensor_id IS NOT NULL AND network_id IS NULL AND "
+            "signal_id IS NULL) OR (kind='signal' AND signal_id=alert_id AND "
+            "signal_id IS NOT NULL AND network_id IS NULL AND sensor_id IS NULL)",
             name="typed_alert",
         ),
     )
@@ -435,6 +453,7 @@ class ManualIncidentAlert(Base):
     alert_id: Mapped[UUID]
     network_id: Mapped[UUID | None]
     sensor_id: Mapped[UUID | None]
+    signal_id: Mapped[UUID | None]
     history_id: Mapped[UUID]
     history_kind: Mapped[str] = mapped_column(String(8), default="manual")
     history_action: Mapped[str] = mapped_column(String(16), default="attached")

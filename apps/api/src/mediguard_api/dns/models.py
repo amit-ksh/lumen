@@ -1,4 +1,4 @@
-"""Synthetic DNS observations, DNS-001 alerts and their evidence links (ADR-0047)."""
+"""Synthetic DNS observations (ADR-0047). DNS-001 alerts live in signal_* tables (ADR-0060)."""
 
 from datetime import datetime
 from ipaddress import IPv4Address, IPv6Address
@@ -31,6 +31,15 @@ class DnsObservation(Base):
         ),
         UniqueConstraint(
             "tenant_id", "sensor_id", "stable_record_key", name="uq_dns_observations_stable_key"
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "id",
+            "device_id",
+            "rule_id",
+            "rule_version",
+            "eval_outcome",
+            name="uq_dns_observations_evidence_binding",
         ),
         ForeignKeyConstraint(
             ["tenant_id", "sensor_id", "capture_segment_id"],
@@ -171,67 +180,3 @@ class DnsObservation(Base):
     eval_outcome: Mapped[str] = mapped_column(String(14))
     eval_reason: Mapped[str] = mapped_column(String(32))
     evaluated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-
-class DnsAlert(Base):
-    """DNS-001 v1: severity low, evidence confidence high, grouped per device per 300s bucket."""
-
-    __tablename__ = "dns_alerts"
-    __table_args__ = (
-        UniqueConstraint("tenant_id", "id", name="uq_dns_alerts_tenant_id_id"),
-        UniqueConstraint("tenant_id", "device_id", "bucket_at", name="uq_dns_alerts_group"),
-        ForeignKeyConstraint(
-            ["tenant_id", "device_id"],
-            ["devices.tenant_id", "devices.id"],
-            name="fk_dns_alerts_device",
-            ondelete="RESTRICT",
-        ),
-        CheckConstraint("rule_id = 'DNS-001' AND rule_version = 1", name="rule"),
-        CheckConstraint("spec_sha256 ~ '^[a-f0-9]{64}$'", name="spec_digest"),
-        CheckConstraint(
-            "severity = 'low' AND evidence_confidence = 'high' AND identity_confidence = 'high'",
-            name="v1_classification",
-        ),
-        CheckConstraint("match_count >= 1", name="match_count"),
-        CheckConstraint("last_seen_at >= first_seen_at AND updated_at >= created_at", name="times"),
-        Index("ix_dns_alerts_tenant_time", "tenant_id", "created_at", "id"),
-    )
-    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
-    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
-    device_id: Mapped[UUID]
-    rule_id: Mapped[str] = mapped_column(String(16))
-    rule_version: Mapped[int] = mapped_column(Integer)
-    spec_sha256: Mapped[str] = mapped_column(String(64))
-    bucket_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    severity: Mapped[str] = mapped_column(String(8))
-    evidence_confidence: Mapped[str] = mapped_column(String(7))
-    identity_confidence: Mapped[str] = mapped_column(String(7))
-    title: Mapped[str] = mapped_column(String(120))
-    description: Mapped[str] = mapped_column(String(600))
-    match_count: Mapped[int] = mapped_column(Integer)
-    first_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-
-
-class DnsAlertMatch(Base):
-    __tablename__ = "dns_alert_matches"
-    __table_args__ = (
-        ForeignKeyConstraint(
-            ["tenant_id", "alert_id"],
-            ["dns_alerts.tenant_id", "dns_alerts.id"],
-            name="fk_dns_alert_matches_alert",
-            ondelete="RESTRICT",
-        ),
-        ForeignKeyConstraint(
-            ["tenant_id", "observation_id"],
-            ["dns_observations.tenant_id", "dns_observations.id"],
-            name="fk_dns_alert_matches_observation",
-            ondelete="RESTRICT",
-        ),
-        UniqueConstraint("tenant_id", "observation_id", name="uq_dns_alert_matches_observation"),
-    )
-    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
-    alert_id: Mapped[UUID] = mapped_column(primary_key=True)
-    observation_id: Mapped[UUID] = mapped_column(primary_key=True)

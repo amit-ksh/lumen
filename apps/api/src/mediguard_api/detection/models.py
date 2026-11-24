@@ -25,7 +25,8 @@ class RuleDefinition(Base):
     __table_args__ = (
         UniqueConstraint("rule_id", "version", "spec_sha256", name="uq_rules_digest"),
         CheckConstraint(
-            "rule_id IN ('NET-001','NET-002','NET-003','NET-004','SYS-001') AND version = 1",
+            "rule_id IN ('NET-001','NET-002','NET-003','NET-004','SYS-001','DNS-001') "
+            "AND version = 1",
             name="known_version",
         ),
         CheckConstraint(

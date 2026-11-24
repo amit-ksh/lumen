@@ -115,6 +115,8 @@ ResourceType = Literal[
     "network_incident",
     "sensor_incident",
     "manual_incident",
+    "signal_incident",
+    "signal_alert",
     "alert",
     "audit",
     "workspace_settings",

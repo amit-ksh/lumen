@@ -24,7 +24,7 @@ class CursorPosition(BaseModel):
 class Position(CursorPosition):
     at: AwareDatetime
     id: UUID
-    kind: Literal["network", "sensor", "manual"] | None = None
+    kind: Literal["network", "sensor", "manual", "signal"] | None = None
     version: int | None = Field(default=None, ge=1, le=2**31 - 1)
 
 
@@ -40,7 +40,7 @@ def encode(
     at: datetime,
     identifier: UUID,
     *,
-    kind: Literal["network", "sensor", "manual"] | None = None,
+    kind: Literal["network", "sensor", "manual", "signal"] | None = None,
     version: int | None = None,
 ) -> str:
     return encode_payload(

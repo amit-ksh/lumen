@@ -12,6 +12,7 @@ from mediguard_api.ai.projection import (
     project_match,
     project_network_alert,
     project_sensor_alert,
+    project_signal_alert,
     project_window,
 )
 from mediguard_api.ai.schemas import (
@@ -27,6 +28,7 @@ from mediguard_api.ai.schemas import (
 )
 from mediguard_api.investigations.registry import IncidentKind
 from mediguard_api.investigations.schemas import (
+    DnsEvidence,
     EvidencePage,
     FailureSnapshotPage,
     IncidentView,
@@ -34,12 +36,13 @@ from mediguard_api.investigations.schemas import (
     NetworkEvidence,
     SensorAlertView,
     SensorEvidence,
+    SignalAlertView,
 )
 
 
 @dataclass(frozen=True)
 class SelectedEvidence:
-    alert: NetworkAlertView | SensorAlertView
+    alert: NetworkAlertView | SensorAlertView | SignalAlertView
     evidence: EvidencePage
     snapshots: FailureSnapshotPage
 
@@ -108,6 +111,20 @@ def assemble(
             _remember(episodes, episode.ref, episode)
             navigate(episode.ref, "sensor_episode", alert.episode.id, "sensor", alert.id)
             alerts.append(project_sensor_alert(alert, alias))
+            continue
+        if isinstance(alert, SignalAlertView):
+            if (
+                page.total_matches != alert.match_count
+                or len(page.items) != min(3, alert.match_count)
+                or (page.next_cursor is not None) != (alert.match_count > 3)
+                or not all(isinstance(item, DnsEvidence) for item in page.items)
+                or snapshots.applicable
+                or snapshots.items
+                or snapshots.next_cursor is not None
+            ):
+                raise ValueError("Inconsistent selected signal evidence")
+            # The selected rows contain names; only counts and classification enter the bundle.
+            alerts.append(project_signal_alert(alert, alias))
             continue
         if (
             page.total_matches != alert.match_count

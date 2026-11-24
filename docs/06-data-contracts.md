@@ -280,13 +280,32 @@ HTTP: `POST /api/v1/ingest/zeek/dns` (sensor bearer; body `schema_version`, `bat
 `records[{stable_record_key, zeek_json}]`, at most 500 rows of 16 KiB; no `sensor_id` or
 `tenant_id`; 409 `dns_enrichment_disabled` / `dns_sensor_not_enabled` when off; per-row
 codes `invalid_dns_query`, `record_conflict`, ...). Analyst and administrator reads:
-`GET /api/v1/events/dns`, `/events/dns/{id}`, `/dns/alerts`, `/dns/alerts/{id}`, and
-`EventDetail.observed_names` (at most 10, read-time). Administrator only:
+`GET /api/v1/events/dns`, `/events/dns/{id}`, and `EventDetail.observed_names` (at most 10,
+read-time). DNS-001 alerts are not served from private endpoints any more; see the signal
+alert contracts below. Administrator only:
 `GET`/`PATCH /api/v1/dns/settings` (workspace switch, version checked) and
 `PATCH /api/v1/dns/sensors/{id}` (per-sensor opt-in). Baseline publication accepts optional
 `approved_domains` (normalized reserved suffixes, at most 100; omitted means carried
 forward) and snapshots return `approved_domains[{id, suffix}]`. The retention policy gains
 `dns_observation_days`.
+
+## Unified signal alert contracts (ADR-0060)
+
+Every non-NET, non-SYS rule writes `signal_alerts`, typed `signal_alert_evidence`,
+`signal_incidents` and `signal_incident_alerts`. The existing unified reads gain `kind=signal`
+(alerts and incidents) and the rule filter gains `DNS-001`. `SignalAlertView` keeps
+`severity` (`low`/`medium`), `evidence_confidence` (`high`/`medium`) and `identity_confidence`
+(`high`/`medium`/`low`/`unknown`) as separate fields, declares `time_basis=source_event_time`
+and names its subject (`device`, or `segment_address` for later rules). `SignalIncidentView`
+shares the human disposition fields with the other incident kinds. Evidence items are a
+discriminated union on `kind`: `network`, `sensor` and `dns_observation` (`DnsEvidence`).
+`DnsEvidence` carries `names_withheld`; for viewers `query`, `answers` and `approved_domains`
+are null and no name appears. Names for analysts and administrators are untrusted text and are
+rendered as text. The evidence bundle and assistance draft carry `SignalAlertFact` with
+`evidence_names_excluded=true` and no name or address. The CSV export, saved filters (schema
+version 1), manual attachment (`alert_kind=signal`), notes, history, assignment, status,
+retention hold and retirement accept the `signal` kind. Dashboard totals gain a `signal`
+count. `GET /api/v1/dns/alerts` and `/dns/alerts/{id}` are removed.
 
 ## Persisted source expiry
 

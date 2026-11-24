@@ -12,6 +12,7 @@ from mediguard_api.ai.schemas import (
     MatchFact,
     NetworkAlertFact,
     SensorAlertFact,
+    SignalAlertFact,
     WindowFact,
 )
 from mediguard_api.investigations.schemas import (
@@ -22,6 +23,7 @@ from mediguard_api.investigations.schemas import (
     NetworkEvidence,
     SensorAlertView,
     SensorEpisodeView,
+    SignalAlertView,
 )
 
 Aliases = Callable[[str, UUID | str], str]
@@ -185,4 +187,28 @@ def project_window(alert_id: UUID, window: FailureSnapshotView, alias: Aliases) 
         window_seconds=window.window_seconds,
         anchor_ref=alias("event", window.anchor.id),
         witness_refs=tuple(alias("event", event.id) for event in window.witnesses),
+    )
+
+
+def project_signal_alert(alert: SignalAlertView, alias: Aliases) -> SignalAlertFact:
+    return SignalAlertFact(
+        ref=alias("alert", f"signal:{alert.id}"),
+        kind=alert.kind,
+        family=alert.family,
+        rule_id=alert.rule_id,
+        rule_version=alert.rule_version,
+        spec_sha256=alert.spec_sha256,
+        severity=alert.severity,
+        evidence_confidence=alert.evidence_confidence,
+        identity_confidence=alert.identity_confidence,
+        time_basis=alert.time_basis,
+        subject_kind=alert.subject_kind,
+        device_ref=alias("device", alert.device_id) if alert.device_id is not None else None,
+        bucket_at=alert.bucket_at,
+        first_seen_at=alert.first_seen_at,
+        last_seen_at=alert.last_seen_at,
+        total_matches=alert.match_count,
+        evidence_names_excluded=True,
+        created_at=alert.created_at,
+        updated_at=alert.updated_at,
     )

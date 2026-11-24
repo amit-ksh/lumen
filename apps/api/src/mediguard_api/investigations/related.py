@@ -20,6 +20,7 @@ from mediguard_api.investigations.schemas import (
     IncidentView,
     TypedPageQuery,
 )
+from mediguard_api.signals.models import SignalAlert, SignalIncident, SignalIncidentAlert
 
 
 def page(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> IncidentPage:
@@ -30,7 +31,7 @@ def page(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> Incid
     binding, position = service.position(
         context, query, "alert-incidents-v1", (query.kind, str(identifier))
     )
-    automatic: NetworkIncident | SensorGapIncident | None
+    automatic: NetworkIncident | SensorGapIncident | SignalIncident | None
     if isinstance(alert, NetworkAlert):
         automatic = context.session.scalar(
             select(NetworkIncident)
@@ -59,6 +60,39 @@ def page(context: AuthContext, identifier: UUID, query: TypedPageQuery) -> Incid
             alert.responder_ip,
             alert.responder_port,
             alert.transport,
+            alert.bucket_at,
+        ):
+            raise service.unavailable()
+    elif isinstance(alert, SignalAlert):
+        automatic = context.session.scalar(
+            select(SignalIncident)
+            .join(
+                SignalIncidentAlert,
+                and_(
+                    SignalIncidentAlert.tenant_id == tenant,
+                    SignalIncidentAlert.incident_id == SignalIncident.id,
+                ),
+            )
+            .where(
+                SignalIncident.tenant_id == tenant,
+                SignalIncidentAlert.alert_id == alert.id,
+                SignalIncidentAlert.family == alert.family,
+            )
+            .limit(1)
+        )
+        if automatic is None or (
+            automatic.family,
+            automatic.subject_kind,
+            automatic.device_id,
+            automatic.capture_segment_id,
+            automatic.subject_ip,
+            automatic.bucket_at,
+        ) != (
+            alert.family,
+            alert.subject_kind,
+            alert.device_id,
+            alert.capture_segment_id,
+            alert.subject_ip,
             alert.bucket_at,
         ):
             raise service.unavailable()

@@ -8,9 +8,10 @@ from mediguard_api.audit.models import AuditEvent
 from mediguard_api.baselines.schemas import BaselinePublish
 from mediguard_api.baselines.service import publish_baseline
 from mediguard_api.db import transaction
-from mediguard_api.dns.models import DnsAlert, DnsAlertMatch, DnsObservation
+from mediguard_api.dns.models import DnsObservation
 from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate
 from mediguard_api.inventory.service import create_device, create_mapping
+from mediguard_api.signals.models import SignalAlert, SignalAlertEvidence
 from mediguard_contracts.dns_catalog import reviewed_dns_input
 from sqlalchemy import func, select
 
@@ -153,5 +154,5 @@ def counts(env):
     with transaction(env.auth.engine) as session:
         return tuple(
             session.scalar(select(func.count()).select_from(model).where(model.tenant_id == tenant))
-            for model in (DnsObservation, DnsAlert, DnsAlertMatch, AuditEvent)
+            for model in (DnsObservation, SignalAlert, SignalAlertEvidence, AuditEvent)
         )

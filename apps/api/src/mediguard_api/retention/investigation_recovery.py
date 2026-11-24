@@ -59,6 +59,7 @@ from mediguard_api.investigations.workflow_schemas import Disposition
 from mediguard_api.retention.models import RetentionPolicyRevision
 from mediguard_api.retention.recovery_record import AUDIT_ENTRY_LIMIT, RecoveryBlocked
 from mediguard_api.sensors.models import SensorHeartbeat
+from mediguard_api.signals.models import SignalIncident
 
 CONTENT = "investigation_retirement_content_mismatch"
 HISTORY = "investigation_retirement_history_mismatch"
@@ -536,6 +537,7 @@ def _case(
         "manual": ManualIncident,
         "network": NetworkIncident,
         "sensor": SensorGapIncident,
+        "signal": SignalIncident,
     }
     model = models[marker.kind]
     tenant, identifier = marker.tenant_id, marker.incident_id
@@ -582,6 +584,8 @@ def _case(
         raise RecoveryBlocked(DETECTOR)
     if isinstance(item, SensorGapIncident):
         return history, _sensor(session, item)
+    if isinstance(item, SignalIncident):
+        return history, None
     if (
         item.title != RETIRED_TITLE
         or item.summary != RETIRED_REASON

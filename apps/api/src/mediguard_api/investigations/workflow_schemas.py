@@ -77,7 +77,7 @@ class Assign(Reasoned):
 
 
 class Attach(Reasoned):
-    alert_kind: Literal["network", "sensor"]
+    alert_kind: Literal["network", "sensor", "signal"]
     alert_id: UUID
 
 

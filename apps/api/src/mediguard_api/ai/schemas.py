@@ -98,6 +98,7 @@ class CaseFact(View):
             "network": "source_event_time",
             "sensor": "server_time",
             "manual": "human_record_time",
+            "signal": "source_event_time",
         }
         if self.time_basis != expected[self.kind] or self.updated_at < self.created_at:
             raise ValueError("Invalid incident provenance")
@@ -109,6 +110,8 @@ class CaseFact(View):
             raise ValueError("Invalid network incident facts")
         if self.kind == "sensor" and (self.total_alerts != 1 or self.severity_max != "low"):
             raise ValueError("Invalid sensor incident facts")
+        if self.kind == "signal" and self.total_alerts < 1:
+            raise ValueError("Invalid signal incident facts")
         return self
 
 
@@ -148,7 +151,33 @@ class SensorAlertFact(AlertBase):
     episode_ref: EpisodeRef
 
 
-AlertFact = Annotated[NetworkAlertFact | SensorAlertFact, Field(discriminator="kind")]
+class SignalAlertFact(View):
+    """Signal alert facts without any observed name, address or evidence row (ADR-0060)."""
+
+    ref: AlertRef
+    kind: Literal["signal"]
+    family: Literal["dns"]
+    rule_id: Literal["DNS-001"]
+    rule_version: One
+    spec_sha256: Digest
+    severity: Literal["low", "medium"]
+    evidence_confidence: Literal["high", "medium"]
+    identity_confidence: Literal["high", "medium", "low", "unknown"]
+    time_basis: Literal["source_event_time"]
+    subject_kind: Literal["device", "segment_address"]
+    device_ref: DeviceRef | None
+    bucket_at: At
+    first_seen_at: At
+    last_seen_at: At
+    total_matches: Count
+    evidence_names_excluded: Literal[True]
+    created_at: At
+    updated_at: At
+
+
+AlertFact = Annotated[
+    NetworkAlertFact | SensorAlertFact | SignalAlertFact, Field(discriminator="kind")
+]
 
 
 class EventFact(View):
@@ -306,6 +335,13 @@ class BundleFacts(View):
                 if alert.episode_ref not in episodes:
                     raise ValueError("Missing sensor episode")
                 used_episodes.add(alert.episode_ref)
+            elif isinstance(alert, SignalAlertFact):
+                if (
+                    alert.first_seen_at > alert.last_seen_at
+                    or any(item.alert_ref == alert.ref for item in self.matches)
+                    or any(item.alert_ref == alert.ref for item in self.windows)
+                ):
+                    raise ValueError("Invalid signal alert facts")
             else:
                 selected = [item for item in self.matches if item.alert_ref == alert.ref]
                 windows = [item for item in self.windows if item.alert_ref == alert.ref]

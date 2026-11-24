@@ -10,7 +10,7 @@ MAX_CSV_BYTES = 131_072
 
 
 class ExportRecord(RequestContract):
-    kind: Literal["event", "network", "sensor", "manual"]
+    kind: Literal["event", "network", "sensor", "manual", "signal"]
     id: UUID
 
 

@@ -7,7 +7,6 @@ by stable key and fingerprint, no payload, and alerts that are investigative sig
 
 import hmac
 from datetime import UTC, datetime, timedelta
-from typing import cast
 from uuid import UUID, uuid4
 
 from mediguard_contracts.dns import (
@@ -18,31 +17,24 @@ from mediguard_contracts.dns import (
     parse_dns_query,
 )
 from mediguard_contracts.network import MetadataDecodeError
-from sqlalchemy import and_, func, or_, select, text
+from sqlalchemy import and_, or_, select, text
 from sqlalchemy.orm import Session, undefer
 
 from mediguard_api import pagination
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
 from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.baselines.models import BaselineDomain, BaselineRevision
 from mediguard_api.baselines.service import effective_baseline
-from mediguard_api.detection.rules import DNS_SPEC, evaluate_dns, spec_digest
-from mediguard_api.dns.models import DnsAlert, DnsAlertMatch, DnsObservation
+from mediguard_api.detection.rules import DNS_SPEC, RULE_FAMILY, evaluate_dns, spec_digest
+from mediguard_api.dns.models import DnsObservation
 from mediguard_api.dns.schemas import (
-    ApprovedSnapshot,
-    DnsAlertDetail,
-    DnsAlertPage,
-    DnsAlertSummary,
     DnsBatchReceipt,
-    DnsEvidence,
     DnsIngestRequest,
     DnsObservationDetail,
     DnsObservationPage,
     DnsObservationQuery,
     DnsObservationSummary,
     DnsRowOutcome,
-    DnsRuleFacts,
     DnsSensorPatch,
     DnsSettings,
     DnsSettingsPatch,
@@ -54,6 +46,7 @@ from mediguard_api.inventory.resolver import resolve_static_identity
 from mediguard_api.inventory.service import current_version
 from mediguard_api.sensors.models import CaptureMode, Sensor
 from mediguard_api.sensors.service import SensorIdentity, find_sensor
+from mediguard_api.signals.service import Decision, DnsObservationRef, Subject, record_match
 from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope
 from mediguard_api.workspace.models import WorkspaceSettings
@@ -64,6 +57,7 @@ NAME_WINDOW = timedelta(seconds=300)
 OBSERVED_NAME_LIMIT = 10
 EVIDENCE_LIMIT = 25
 TITLE = "Query name outside approved domains"
+INCIDENT_TITLE = "Query names outside approved domains"
 DESCRIPTION = (
     "A synthetic DNS observation did not match any approved domain suffix for this device. "
     "Human investigation is required; this is not proof of compromise."
@@ -272,68 +266,29 @@ def create_observation(
 
 
 def consequence(session: Session, scope: TenantScope, item: DnsObservation, now: datetime) -> None:
+    """Record one matched observation as evidence on the device's signal alert (ADR-0060)."""
     assert item.device_id is not None
-    start = bucket(item.observed_at)
-    alert = session.scalar(
-        select(DnsAlert).where(
-            DnsAlert.tenant_id == scope.tenant_id,
-            DnsAlert.device_id == item.device_id,
-            DnsAlert.bucket_at == start,
-        )
-    )
-    if alert is None:
-        alert = DnsAlert(
-            tenant_id=scope.tenant_id,
-            device_id=item.device_id,
+    record_match(
+        session,
+        scope,
+        Decision(
+            family=RULE_FAMILY["DNS-001"],
             rule_id="DNS-001",
             rule_version=1,
             spec_sha256=DNS_SPEC_SHA256,
-            bucket_at=start,
+            subject=Subject(kind="device", device_id=item.device_id),
+            bucket_at=bucket(item.observed_at),
             severity="low",
             evidence_confidence="high",
             identity_confidence="high",
             title=TITLE,
             description=DESCRIPTION,
-            match_count=1,
-            first_seen_at=item.observed_at,
-            last_seen_at=item.observed_at,
-            created_at=now,
-            updated_at=now,
-        )
-        session.add(alert)
-        session.flush()
-        append_audit(
-            session,
-            scope,
-            actor=AuditActor(actor_type="system"),
-            action="dns.alert_created",
-            resource_type="dns_alert",
-            resource_id=alert.id,
-            request_id=uuid4(),
-            metadata=AuditMetadata(reason_code="deterministic_rule"),
-        )
-    session.add(DnsAlertMatch(tenant_id=scope.tenant_id, alert_id=alert.id, observation_id=item.id))
-    session.flush()
-    alert.match_count = (
-        session.scalar(
-            select(func.count())
-            .select_from(DnsAlertMatch)
-            .where(DnsAlertMatch.tenant_id == scope.tenant_id, DnsAlertMatch.alert_id == alert.id)
-        )
-        or 0
-    )
-    alert.first_seen_at = min(alert.first_seen_at, item.observed_at)
-    alert.last_seen_at = max(alert.last_seen_at, item.observed_at)
-    alert.updated_at = now
-    append_audit(
-        session,
-        scope,
-        actor=AuditActor(actor_type="system"),
-        action="dns.alert_evidence_added",
-        resource_type="dns_alert",
-        resource_id=alert.id,
-        request_id=uuid4(),
-        metadata=AuditMetadata(reason_code="deterministic_rule"),
+            incident_title=INCIDENT_TITLE,
+            incident_summary=DESCRIPTION,
+        ),
+        DnsObservationRef(observation_id=item.id, device_id=item.device_id),
+        item.observed_at,
+        now,
     )
 
 
@@ -447,133 +402,6 @@ def observed_names(
             }
         )
         for row in rows
-    )
-
-
-def alert_page(context: AuthContext, limit: int, after: str | None) -> DnsAlertPage:
-    _timeout(context)
-    scope = context.identity.scope
-    proofs = context.runtime.proofs
-    assert proofs is not None
-    binding = pagination.binding(
-        proofs, scope.tenant_id, context.identity.user.id, "dns-alerts-v1", "{}"
-    )
-    statement = select(DnsAlert).where(DnsAlert.tenant_id == scope.tenant_id)
-    if after is not None:
-        position = pagination.decode(proofs, binding, after)
-        statement = statement.where(
-            or_(
-                DnsAlert.created_at < position.at,
-                and_(DnsAlert.created_at == position.at, DnsAlert.id < position.id),
-            )
-        )
-    rows = list(
-        context.session.scalars(
-            statement.order_by(DnsAlert.created_at.desc(), DnsAlert.id.desc()).limit(limit + 1)
-        )
-    )
-    cursor = None
-    if len(rows) > limit:
-        last = rows[limit - 1]
-        cursor = pagination.encode(proofs, binding, last.created_at, last.id)
-    return DnsAlertPage(
-        items=tuple(DnsAlertSummary.model_validate(row) for row in rows[:limit]),
-        next_cursor=cursor,
-    )
-
-
-def alert_detail(context: AuthContext, identifier: UUID) -> DnsAlertDetail:
-    _timeout(context)
-    session, scope = context.session, context.identity.scope
-    alert = session.scalar(
-        select(DnsAlert).where(DnsAlert.tenant_id == scope.tenant_id, DnsAlert.id == identifier)
-    )
-    if alert is None:
-        raise ApiError(404, "dns_alert_not_found", "DNS alert not found")
-    if alert.spec_sha256 != DNS_SPEC_SHA256:
-        raise ApiError(503, "evidence_unavailable", "Investigation evidence is incomplete")
-    rows = list(
-        session.scalars(
-            select(DnsObservation)
-            .join(
-                DnsAlertMatch,
-                and_(
-                    DnsAlertMatch.tenant_id == DnsObservation.tenant_id,
-                    DnsAlertMatch.observation_id == DnsObservation.id,
-                ),
-            )
-            .where(
-                DnsAlertMatch.tenant_id == scope.tenant_id,
-                DnsAlertMatch.alert_id == alert.id,
-                DnsObservation.eval_outcome == "matched",
-                DnsObservation.rule_spec_sha256 == alert.spec_sha256,
-                DnsObservation.device_id == alert.device_id,
-            )
-            .order_by(DnsObservation.observed_at.desc(), DnsObservation.id.desc())
-            .limit(EVIDENCE_LIMIT)
-        )
-    )
-    total = (
-        session.scalar(
-            select(func.count())
-            .select_from(DnsAlertMatch)
-            .where(DnsAlertMatch.tenant_id == scope.tenant_id, DnsAlertMatch.alert_id == alert.id)
-        )
-        or 0
-    )
-    if total != alert.match_count:
-        raise ApiError(503, "evidence_unavailable", "Investigation evidence is incomplete")
-    revisions = sorted({row.baseline_revision_id for row in rows if row.baseline_revision_id})
-    snapshots: list[ApprovedSnapshot] = []
-    for revision_id in revisions:
-        revision = session.scalar(
-            select(BaselineRevision).where(
-                BaselineRevision.tenant_id == scope.tenant_id, BaselineRevision.id == revision_id
-            )
-        )
-        if revision is None:
-            raise ApiError(503, "evidence_unavailable", "Investigation evidence is incomplete")
-        domains = tuple(
-            session.scalars(
-                select(BaselineDomain.suffix)
-                .where(
-                    BaselineDomain.tenant_id == scope.tenant_id,
-                    BaselineDomain.revision_id == revision.id,
-                )
-                .order_by(BaselineDomain.suffix)
-                .limit(100)
-            )
-        )
-        snapshots.append(
-            ApprovedSnapshot(
-                baseline_revision_id=revision.id,
-                baseline_version=revision.version,
-                state=revision.state.value,
-                erased=revision.erasure_id is not None,
-                approved_domains=domains,
-            )
-        )
-    return DnsAlertDetail(
-        alert=DnsAlertSummary.model_validate(alert),
-        rule=DnsRuleFacts(
-            rule_id="DNS-001",
-            version=1,
-            spec_sha256=DNS_SPEC_SHA256,
-            predicate=str(DNS_SPEC["predicate"]),
-            match=str(DNS_SPEC["match"]),
-            normalization=str(DNS_SPEC["normalization"]),
-            identity_requirement=str(DNS_SPEC["identity"]),
-        ),
-        evidence=tuple(
-            DnsEvidence(
-                observation=DnsObservationSummary.model_validate(row),
-                baseline_revision_id=cast(UUID, row.baseline_revision_id),
-                reason="domain_not_approved",
-            )
-            for row in rows
-        ),
-        evidence_total=total,
-        snapshots=tuple(snapshots),
     )
 
 

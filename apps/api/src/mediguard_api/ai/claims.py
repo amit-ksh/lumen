@@ -20,6 +20,7 @@ from mediguard_api.ai.schemas import (
     NetworkAlertFact,
     One,
     SensorAlertFact,
+    SignalAlertFact,
     View,
     WindowFact,
     canonical_facts,
@@ -35,6 +36,7 @@ GapKind = Literal[
     "windows_sampled",
     "contact_not_coverage",
     "identity_unknown",
+    "evidence_names_excluded",
     "human_context_not_included",
     "cause_not_established",
 ]
@@ -126,7 +128,7 @@ def checked_facts(facts: BundleFacts) -> BundleFacts:
         raise ClaimError("invalid_evidence")
     groups = (
         ((facts.case,), 1, (CaseFact,)),
-        (facts.alerts, 5, (NetworkAlertFact, SensorAlertFact)),
+        (facts.alerts, 5, (NetworkAlertFact, SensorAlertFact, SignalAlertFact)),
         (facts.events, 105, (EventFact,)),
         (facts.matches, 30, (MatchFact,)),
         (facts.windows, 15, (WindowFact,)),
@@ -177,6 +179,8 @@ def available_gaps(facts: BundleFacts) -> tuple[Gap, ...]:
                 gaps.append(Gap(kind="matches_sampled", ref=alert.ref))
             if alert.windows_truncated:
                 gaps.append(Gap(kind="windows_sampled", ref=alert.ref))
+        elif isinstance(alert, SignalAlertFact):
+            gaps.append(Gap(kind="evidence_names_excluded", ref=alert.ref))
         else:
             gaps.extend(
                 (
@@ -197,6 +201,8 @@ def available_checks(facts: BundleFacts) -> tuple[Check, ...]:
                     Check(kind="review_baseline_approval", ref=alert.ref),
                 )
             )
+        elif isinstance(alert, SignalAlertFact):
+            checks.append(Check(kind="review_baseline_approval", ref=alert.ref))
         else:
             checks.extend(
                 (
@@ -219,6 +225,8 @@ def explained_alerts(ref: str, facts: BundleFacts, index: dict[str, View]) -> se
             "NET-004",
         }:
             return {alert.ref}
+    elif isinstance(item, SignalAlertFact):
+        return {item.ref}
     elif isinstance(item, WindowFact):
         return {item.alert_ref}
     elif isinstance(item, EpisodeFact):
@@ -270,7 +278,7 @@ def validate_candidate(data: bytes, evidence: BundleFacts) -> Candidate:
         raise ClaimError("unsupported_claim")
     for hypothesis in candidate.hypotheses:
         alert = index.get(hypothesis.alert_ref)
-        if not isinstance(alert, (NetworkAlertFact, SensorAlertFact)) or (
+        if not isinstance(alert, (NetworkAlertFact, SensorAlertFact, SignalAlertFact)) or (
             alert.rule_id != rules[hypothesis.kind]
         ):
             raise ClaimError("unsupported_claim")
@@ -291,6 +299,8 @@ def fallback_candidate(facts: BundleFacts) -> Candidate:
     for alert in facts.alerts:
         if isinstance(alert, SensorAlertFact):
             refs.append(alert.episode_ref)
+        elif isinstance(alert, SignalAlertFact):
+            refs.append(alert.ref)
         elif alert.rule_id == "NET-003":
             refs.append(next(item.ref for item in facts.windows if item.alert_ref == alert.ref))
         else:

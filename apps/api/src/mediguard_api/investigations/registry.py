@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from mediguard_api.investigations.models import InvestigationHandle
 
-IncidentKind = Literal["network", "sensor", "manual"]
+IncidentKind = Literal["network", "sensor", "manual", "signal"]
 
 
 class HumanRecord(Protocol):
@@ -40,6 +40,7 @@ def register(session: Session, kind: IncidentKind, item: HumanRecord, now: datet
             network_id=item.id if kind == "network" else None,
             sensor_id=item.id if kind == "sensor" else None,
             manual_id=item.id if kind == "manual" else None,
+            signal_id=item.id if kind == "signal" else None,
             initial_state=state(item),
             registered_at=now,
         )

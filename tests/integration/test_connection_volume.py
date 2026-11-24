@@ -15,7 +15,7 @@ from mediguard_api.baselines.service import publish_baseline
 from mediguard_api.db import transaction
 from mediguard_api.detection import worker
 from mediguard_api.detection.models import AlertMatch, RuleDefinition, RuleEvaluation, RuleTask
-from mediguard_api.detection.rules import SPECS, spec_digest
+from mediguard_api.detection.rules import CATALOG, spec_digest
 from mediguard_api.ingestion import service as ingest_service
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.retention import recovery
@@ -249,7 +249,7 @@ def test_catalog_is_frozen_and_legacy_sources_ignore_unused_volume_definition(se
     with transaction(env.auth.engine) as session:
         assert {
             item.rule_id: item.spec_sha256 for item in session.scalars(select(RuleDefinition))
-        } == {str(spec["rule_id"]): spec_digest(spec) for spec in SPECS}
+        } == {str(spec["rule_id"]): spec_digest(spec) for spec in CATALOG}
         # A missing optional definition must not block an old-policy source.
         session.execute(
             update(RuleDefinition).where(RuleDefinition.rule_id == "NET-004").values(spec_json="{}")

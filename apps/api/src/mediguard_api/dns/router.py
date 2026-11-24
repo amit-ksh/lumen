@@ -13,8 +13,6 @@ from mediguard_api.auth.dependencies import (
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.dns import service
 from mediguard_api.dns.schemas import (
-    DnsAlertDetail,
-    DnsAlertPage,
     DnsBatchReceipt,
     DnsIngestRequest,
     DnsObservationDetail,
@@ -25,7 +23,6 @@ from mediguard_api.dns.schemas import (
     DnsSettingsPatch,
 )
 from mediguard_api.errors import ApiError
-from mediguard_api.events.schemas import Cursor
 from mediguard_api.sensors.dependencies import AuthenticatedSensor
 
 ingest_router = APIRouter(
@@ -71,25 +68,6 @@ def dns_event_detail(
     no_query(request)
     metadata_read_budget(request, context)
     return service.observation_detail(context, observation_id)
-
-
-@router.get("/dns/alerts", response_model=DnsAlertPage)
-def dns_alerts(
-    context: Analyst,
-    request: Request,
-    limit: int = Query(default=50, ge=1, le=100),
-    after: Annotated[Cursor | None, Query()] = None,
-) -> DnsAlertPage:
-    unique_query(request)
-    investigation_read_budget(request, context)
-    return service.alert_page(context, limit, after)
-
-
-@router.get("/dns/alerts/{alert_id}", response_model=DnsAlertDetail)
-def dns_alert_detail(alert_id: UUID, context: Analyst, request: Request) -> DnsAlertDetail:
-    no_query(request)
-    investigation_read_budget(request, context)
-    return service.alert_detail(context, alert_id)
 
 
 @router.get("/dns/settings", response_model=DnsSettings)

@@ -20,14 +20,21 @@ from mediguard_api.investigations.schemas import (
     NetworkAlertView,
     PageQuery,
     SensorAlertView,
+    SignalAlertView,
 )
+from mediguard_api.signals.models import SignalAlert
 
 
 def linked(
     context: AuthContext, item_id: UUID | InstrumentedAttribute[UUID], kind: Kind
-) -> Select[tuple[NetworkAlert | SensorGapAlert]]:
+) -> Select[tuple[NetworkAlert | SensorGapAlert | SignalAlert]]:
     tenant = context.identity.scope.tenant_id
-    model = NetworkAlert if kind == "network" else SensorGapAlert
+    models: dict[str, type[NetworkAlert] | type[SensorGapAlert] | type[SignalAlert]] = {
+        "network": NetworkAlert,
+        "sensor": SensorGapAlert,
+        "signal": SignalAlert,
+    }
+    model = models[kind]
     statement = (
         select(model)
         .join(
@@ -42,7 +49,7 @@ def linked(
     )
     if kind == "network":
         statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
-    return cast(Select[tuple[NetworkAlert | SensorGapAlert]], statement)
+    return cast(Select[tuple[NetworkAlert | SensorGapAlert | SignalAlert]], statement)
 
 
 def page_rows(
@@ -66,7 +73,7 @@ def page_rows(
         statement = statement.where(ManualIncident.severity_max == query.severity)
     if query.rule_id or query.sensor_id or query.device_id:
         choices = []
-        if query.rule_id != "SYS-001":
+        if query.rule_id not in {"SYS-001", *service.SIGNAL_RULES}:
             net = linked(context, ManualIncident.id, "network")
             if query.device_id:
                 net = net.where(NetworkAlert.device_id == query.device_id)
@@ -75,6 +82,19 @@ def page_rows(
             if query.sensor_id:
                 net = net.where(service.matching_sensor(context, NetworkAlert.id, query.sensor_id))
             choices.append(net.exists())
+        if query.rule_id in {None, *service.SIGNAL_RULES}:
+            signal = linked(context, ManualIncident.id, "signal")
+            if query.device_id:
+                signal = signal.where(SignalAlert.device_id == query.device_id)
+            if query.rule_id:
+                signal = signal.where(SignalAlert.rule_id == query.rule_id)
+            if query.sensor_id:
+                signal = signal.where(
+                    service.signal_on_sensor(
+                        context.identity.scope.tenant_id, SignalAlert.id, query.sensor_id
+                    )
+                )
+            choices.append(signal.exists())
         if not query.device_id and query.rule_id in {None, "SYS-001"}:
             sensor = linked(context, ManualIncident.id, "sensor")
             if query.sensor_id:
@@ -110,10 +130,14 @@ def members_page(
     binding: str,
     pos: pagination.Position | None,
 ) -> AlertPage:
-    items: list[NetworkAlertView | SensorAlertView] = []
+    items: list[NetworkAlertView | SensorAlertView | SignalAlertView] = []
     total = 0
     maximum = None
-    for kind, model in (("network", NetworkAlert), ("sensor", SensorGapAlert)):
+    for kind, model in (
+        ("network", NetworkAlert),
+        ("sensor", SensorGapAlert),
+        ("signal", SignalAlert),
+    ):
         statement = linked(context, item.id, cast(Kind, kind))
         sub = statement.subquery()
         count, severity = context.session.execute(

@@ -45,8 +45,9 @@ from mediguard_api.investigations.workflow_schemas import (
     Reopen,
     SetStatus,
 )
+from mediguard_api.signals.models import SignalIncident
 
-HumanIncident = NetworkIncident | SensorGapIncident | ManualIncident
+HumanIncident = NetworkIncident | SensorGapIncident | ManualIncident | SignalIncident
 
 
 def check_chain(
@@ -119,6 +120,7 @@ def owned(context: AuthContext, kind: IncidentKind, identifier: UUID) -> HumanIn
         "network": NetworkIncident,
         "sensor": SensorGapIncident,
         "manual": ManualIncident,
+        "signal": SignalIncident,
     }
     model = models[kind]
     item = context.session.scalar(
@@ -417,6 +419,7 @@ def change(
                 alert_id=payload.alert_id,
                 network_id=payload.alert_id if payload.alert_kind == "network" else None,
                 sensor_id=payload.alert_id if payload.alert_kind == "sensor" else None,
+                signal_id=payload.alert_id if payload.alert_kind == "signal" else None,
                 history_id=history_id,
             )
         )

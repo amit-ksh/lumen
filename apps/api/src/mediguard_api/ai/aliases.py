@@ -36,7 +36,7 @@ def scoped_aliases(
     if (
         not isinstance(tenant_id, UUID)
         or not isinstance(case_id, UUID)
-        or case_kind not in {"network", "sensor", "manual"}
+        or case_kind not in {"network", "sensor", "manual", "signal"}
     ):
         raise ValueError("Invalid evidence scope")
 
@@ -51,7 +51,8 @@ def scoped_aliases(
         if tag == "case" and identity != f"{case_kind}:{case_id}":
             raise ValueError("Foreign evidence case")
         if tag == "alert" and (
-            not isinstance(identity, str) or not identity.startswith(("network:", "sensor:"))
+            not isinstance(identity, str)
+            or not identity.startswith(("network:", "sensor:", "signal:"))
         ):
             raise ValueError("Alert kind is required")
         content = json.dumps(

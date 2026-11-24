@@ -9,7 +9,8 @@ from alembic import command
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import verify_chain
 from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.dns.models import DnsAlert, DnsObservation
+from mediguard_api.dns.models import DnsObservation
+from mediguard_api.signals.models import SignalAlert
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
@@ -39,7 +40,7 @@ def observations(env):
 
 def alerts(env):
     with transaction(env.auth.engine) as session:
-        return list(session.scalars(select(DnsAlert)))
+        return list(session.scalars(select(SignalAlert)))
 
 
 # ------------------------------------------------------------------ off by default
@@ -138,23 +139,32 @@ def test_positive_fixture_creates_one_explainable_low_alert(sensor_env):
         "high",
     )
     assert alert.match_count == 3 and alert.rule_id == "DNS-001" and alert.rule_version == 1
-    detail = env.auth.client.get(f"/api/v1/dns/alerts/{alert.id}")
+    detail = env.auth.client.get(f"/api/v1/alerts/{alert.id}", params={"kind": "signal"})
     assert detail.status_code == 200, detail.text
     view = detail.json()
-    assert view["evidence_total"] == 3 and len(view["evidence"]) == 3
-    assert view["rule"]["rule_id"] == "DNS-001" and len(view["rule"]["spec_sha256"]) == 64
-    assert view["snapshots"][0]["approved_domains"] == [APPROVED]
-    assert view["snapshots"][0]["baseline_version"] == 1
-    assert "not confirmed compromise" in view["note"]
-    assert {item["observation"]["query"] for item in view["evidence"]} == {
-        row.query for row in rows
-    }
-    listing = env.auth.client.get("/api/v1/dns/alerts").json()
+    assert view["kind"] == "signal" and view["family"] == "dns" and view["match_count"] == 3
+    assert view["rule_id"] == "DNS-001" and len(view["spec_sha256"]) == 64
+    assert (view["severity"], view["evidence_confidence"], view["identity_confidence"]) == (
+        "low",
+        "high",
+        "high",
+    )
+    assert view["time_basis"] == "source_event_time"
+    assert "not proof of compromise" in view["description"]
+    evidence = env.auth.client.get(
+        f"/api/v1/alerts/{alert.id}/evidence", params={"kind": "signal"}
+    ).json()
+    assert evidence["total_matches"] == 3 and len(evidence["items"]) == 3
+    assert {item["query"] for item in evidence["items"]} == {row.query for row in rows}
+    assert all(item["approved_domains"] == [APPROVED] for item in evidence["items"])
+    assert all(item["baseline_version"] == 1 for item in evidence["items"])
+    listing = env.auth.client.get("/api/v1/alerts", params={"kind": "signal"}).json()
     assert [item["id"] for item in listing["items"]] == [str(alert.id)]
     with transaction(env.auth.engine) as session:
         assert verify_chain(session, env.auth.scope).valid
         actions = set(session.scalars(select(AuditEvent.action)))
-    assert {"dns.ingest_recorded", "dns.alert_created", "dns.alert_evidence_added"} <= actions
+    assert {"dns.ingest_recorded", "alert.created", "alert.evidence_added"} <= actions
+    assert {"incident.created", "incident.alert_linked"} <= actions
 
 
 def test_near_misses_do_not_alert_including_case_variant_and_trailing_dot(sensor_env):
@@ -345,14 +355,11 @@ def seeded(env):
 def test_dns_reads_are_analyst_and_above(sensor_env, role, expected):
     env = sensor_env
     observation = seeded(env)
-    alert = alerts(env)[0].id
     env.auth.client.cookies.clear()
     signin(env.auth, role)
     for target in (
         "/api/v1/events/dns",
         f"/api/v1/events/dns/{observation}",
-        "/api/v1/dns/alerts",
-        f"/api/v1/dns/alerts/{alert}",
     ):
         response = env.auth.client.get(target)
         assert response.status_code == expected, (target, response.text)
@@ -368,7 +375,7 @@ def test_unauthenticated_reads_and_non_admin_settings_are_denied(sensor_env):
     for target in (
         "/api/v1/events/dns",
         f"/api/v1/events/dns/{observation}",
-        "/api/v1/dns/alerts",
+        "/api/v1/alerts",
         "/api/v1/dns/settings",
     ):
         assert env.auth.client.get(target).status_code == 401
@@ -410,9 +417,11 @@ def test_cross_tenant_reads_and_settings_are_isolated(sensor_env):
     env.auth.client.cookies.clear()
     info = signin(env.auth, "foreign", tenant="lab-b")
     assert env.auth.client.get(f"/api/v1/events/dns/{observation}").status_code == 404
-    assert env.auth.client.get(f"/api/v1/dns/alerts/{alert}").status_code == 404
+    assert (
+        env.auth.client.get(f"/api/v1/alerts/{alert}", params={"kind": "signal"}).status_code == 404
+    )
     assert env.auth.client.get("/api/v1/events/dns").json()["items"] == []
-    assert env.auth.client.get("/api/v1/dns/alerts").json()["items"] == []
+    assert env.auth.client.get("/api/v1/alerts", params={"kind": "signal"}).json()["items"] == []
     foreign = env.auth.client.get("/api/v1/dns/settings").json()
     assert foreign["enabled"] is False and foreign["sensors"] == []
     # A foreign administrator cannot opt in someone else's sensor.
@@ -710,7 +719,7 @@ def test_database_constrains_dns_rows(sensor_env):
                 connection.execute(text("UPDATE dns_observations SET " + update))
     with pytest.raises(IntegrityError):
         with env.auth.engine.begin() as connection:
-            connection.execute(text("UPDATE dns_alerts SET severity = 'medium'"))
+            connection.execute(text("UPDATE signal_alerts SET severity = 'medium'"))
 
 
 # ------------------------------------------------------------------ retention and migration

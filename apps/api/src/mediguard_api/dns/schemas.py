@@ -120,65 +120,6 @@ class DnsObservationQuery(RequestContract):
         return self.model_dump_json(exclude={"limit", "after"})
 
 
-class DnsAlertSummary(DnsView):
-    id: UUID
-    device_id: UUID
-    rule_id: Literal["DNS-001"]
-    rule_version: Literal[1]
-    spec_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
-    bucket_at: AwareDatetime
-    severity: Literal["low"]
-    evidence_confidence: Literal["high"]
-    identity_confidence: Literal["high"]
-    title: str = Field(max_length=120)
-    description: str = Field(max_length=600)
-    match_count: int = Field(ge=1)
-    first_seen_at: AwareDatetime
-    last_seen_at: AwareDatetime
-    created_at: AwareDatetime
-    updated_at: AwareDatetime
-
-
-class DnsAlertPage(DnsView):
-    items: tuple[DnsAlertSummary, ...] = Field(max_length=100)
-    next_cursor: Cursor | None
-
-
-class ApprovedSnapshot(DnsView):
-    baseline_revision_id: UUID
-    baseline_version: int
-    state: Literal["active", "retired"]
-    erased: bool
-    approved_domains: tuple[str, ...] = Field(max_length=100)
-
-
-class DnsEvidence(DnsView):
-    observation: DnsObservationSummary
-    baseline_revision_id: UUID
-    reason: Literal["domain_not_approved"]
-
-
-class DnsRuleFacts(DnsView):
-    rule_id: Literal["DNS-001"]
-    version: Literal[1]
-    spec_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
-    predicate: str
-    match: str
-    normalization: str
-    identity_requirement: str
-
-
-class DnsAlertDetail(DnsView):
-    alert: DnsAlertSummary
-    rule: DnsRuleFacts
-    evidence: tuple[DnsEvidence, ...] = Field(max_length=25)
-    evidence_total: int = Field(ge=0)
-    snapshots: tuple[ApprovedSnapshot, ...] = Field(max_length=25)
-    note: Literal[
-        "Investigative signal from synthetic metadata only; this is not confirmed compromise."
-    ] = "Investigative signal from synthetic metadata only; this is not confirmed compromise."
-
-
 class SensorDnsSetting(DnsView):
     sensor_id: UUID
     slug: str

@@ -25,6 +25,7 @@ from mediguard_api.ai.schemas import (
     FactRef,
     MatchFact,
     NetworkAlertFact,
+    SignalAlertFact,
     View,
     WindowFact,
 )
@@ -67,6 +68,11 @@ _GAPS: dict[GapKind, str] = {
         "packet coverage or device condition."
     ),
     "identity_unknown": "The sensor alert does not establish a device identity.",
+    "evidence_names_excluded": (
+        "The observed query names are excluded from the minimized evidence; review the cited "
+        "alert's original evidence locally. An unapproved name is an investigative signal, "
+        "not proof of intent or compromise."
+    ),
     "human_context_not_included": (
         "Human notes, names and narrative context are omitted from the minimized evidence."
     ),
@@ -139,6 +145,15 @@ def _explanation(ref: str, facts: BundleFacts) -> CitedText:
             f"{event.baseline_revision_ref}. This is an investigative signal, "
             "not established cause." + limitation,
             references=(alert.ref, item.ref, event.ref),
+        )
+    if isinstance(item, SignalAlertFact):
+        return CitedText(
+            text=f"{item.rule_id} version {item.rule_version} recorded {item.total_matches} "
+            "synthetic DNS observation(s) outside the device's approved domain snapshot between "
+            f"{item.first_seen_at.isoformat()} and {item.last_seen_at.isoformat()} source-event "
+            "time. Severity, evidence confidence and identity confidence are separate recorded "
+            "fields. This is an investigative signal, not established cause.",
+            references=(item.ref,),
         )
     if isinstance(item, WindowFact):
         anchor = index[item.anchor_ref]

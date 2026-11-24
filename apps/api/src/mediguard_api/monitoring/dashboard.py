@@ -24,6 +24,7 @@ from mediguard_api.monitoring.schemas import (
 )
 from mediguard_api.retention.guards import source_is_active
 from mediguard_api.sensors.models import Sensor, SensorCredential
+from mediguard_api.signals.models import SignalAlert, SignalIncident
 
 
 def unavailable() -> ApiError:
@@ -79,7 +80,11 @@ def alerts(context: AuthContext) -> AlertTotals:
     counts: dict[str, int] = {}
     low = medium = 0
     times: list[datetime] = []
-    for kind, model in (("network", NetworkAlert), ("sensor", SensorGapAlert)):
+    for kind, model in (
+        ("network", NetworkAlert),
+        ("sensor", SensorGapAlert),
+        ("signal", SignalAlert),
+    ):
         statement = select(
             func.count(),
             func.count().filter(model.severity == "low"),
@@ -113,6 +118,7 @@ def incidents(context: AuthContext) -> IncidentTotals:
         ("network", NetworkIncident),
         ("sensor", SensorGapIncident),
         ("manual", ManualIncident),
+        ("signal", SignalIncident),
     ):
         total, part_open, part_review, part_resolved, part_unassigned, latest = (
             context.session.execute(

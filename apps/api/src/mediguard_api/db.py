@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0043_dns_observations"
+MIGRATION_HEAD = "0044_signal_alerts"
 
 
 class Base(DeclarativeBase):

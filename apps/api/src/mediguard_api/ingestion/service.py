@@ -6,7 +6,6 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 from mediguard_contracts.fixture_catalog import reviewed_input
-from mediguard_contracts.pcap_catalog import reviewed_pcap_input
 from mediguard_contracts.network import (
     MetadataDecodeError,
     SourceContext,
@@ -15,6 +14,7 @@ from mediguard_contracts.network import (
     parse_connection,
     record_digest,
 )
+from mediguard_contracts.pcap_catalog import reviewed_pcap_input
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 

@@ -10,8 +10,8 @@ from mediguard_api.events.schemas import CounterText, Cursor, EventDetail, Event
 from mediguard_api.inventory.schemas import Address
 from mediguard_api.investigations.registry import IncidentKind
 
-Kind = Literal["network", "sensor"]
-Rule = Literal["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001"]
+Kind = Literal["network", "sensor", "signal"]
+Rule = Literal["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001", "DNS-001"]
 Status = Literal["open", "under_review", "resolved"]
 
 
@@ -155,7 +155,36 @@ class SensorAlertView(AlertBase):
     episode: SensorEpisodeView
 
 
-AlertView = Annotated[NetworkAlertView | SensorAlertView, Field(discriminator="kind")]
+class SignalAlertView(View):
+    """Generic signal alert (ADR-0060). Severity and both confidences are separate fields."""
+
+    kind: Literal["signal"] = "signal"
+    id: UUID
+    family: Literal["dns"]
+    title: str = Field(min_length=1, max_length=120)
+    description: str = Field(min_length=1, max_length=600)
+    rule_id: Literal["DNS-001"]
+    rule_version: Literal[1]
+    spec_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
+    severity: Literal["low", "medium"]
+    evidence_confidence: Literal["high", "medium"]
+    identity_confidence: Literal["high", "medium", "low", "unknown"]
+    time_basis: Literal["source_event_time"] = "source_event_time"
+    subject_kind: Literal["device", "segment_address"]
+    device_id: UUID | None
+    capture_segment_id: UUID | None
+    subject_ip: Address | None
+    bucket_at: AwareDatetime
+    match_count: int = Field(ge=1, le=2**31 - 1)
+    first_seen_at: AwareDatetime
+    last_seen_at: AwareDatetime
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+
+
+AlertView = Annotated[
+    NetworkAlertView | SensorAlertView | SignalAlertView, Field(discriminator="kind")
+]
 
 
 class AlertPage(View):
@@ -208,6 +237,19 @@ class SensorIncidentView(IncidentBase):
     episode: SensorEpisodeView
 
 
+class SignalIncidentView(IncidentBase):
+    kind: Literal["signal"] = "signal"
+    family: Literal["dns"]
+    time_basis: Literal["source_event_time"] = "source_event_time"
+    severity_max: Literal["low", "medium"]
+    subject_kind: Literal["device", "segment_address"]
+    device_id: UUID | None
+    capture_segment_id: UUID | None
+    subject_ip: Address | None
+    bucket_at: AwareDatetime
+    alert_count: int = Field(ge=1, le=2**31 - 1)
+
+
 class ManualIncidentView(View):
     id: UUID
     kind: Literal["manual"] = "manual"
@@ -226,7 +268,8 @@ class ManualIncidentView(View):
 
 
 IncidentView = Annotated[
-    NetworkIncidentView | SensorIncidentView | ManualIncidentView, Field(discriminator="kind")
+    NetworkIncidentView | SensorIncidentView | ManualIncidentView | SignalIncidentView,
+    Field(discriminator="kind"),
 ]
 
 
@@ -296,10 +339,49 @@ class SensorEvidence(View):
     episode: SensorEpisodeView
 
 
+class DnsEvidence(View):
+    """One matched synthetic DNS observation. Names are withheld from viewers (ADR-0060)."""
+
+    kind: Literal["dns_observation"] = "dns_observation"
+    observation_id: UUID
+    reason: Literal["domain_not_approved"]
+    names_withheld: bool
+    observed_at: AwareDatetime
+    received_at: AwareDatetime
+    time_quality: Literal["normal", "skew_suspected"]
+    sensor_id: UUID
+    capture_segment_id: UUID
+    origin_ip: Address
+    responder_ip: Address
+    responder_port: int = Field(ge=0, le=65535)
+    transport: Literal["tcp", "udp"]
+    qtype: Literal["A", "AAAA", "CNAME", "PTR", "SRV"]
+    rcode: Literal["NOERROR", "FORMERR", "SERVFAIL", "NXDOMAIN", "NOTIMP", "REFUSED"] | None
+    identity_method: Literal["static_ip"]
+    identity_confidence: Literal["high"]
+    device_id: UUID
+    mapping_id: UUID
+    mapping_revision_id: UUID
+    baseline_revision_id: UUID
+    baseline_version: int = Field(ge=1, le=2**31 - 1)
+    baseline_state: Literal["active", "retired"]
+    baseline_erased: bool
+    query: str | None = Field(max_length=253)
+    answers: tuple[Address, ...] | None = Field(max_length=8)
+    approved_domains: tuple[str, ...] | None = Field(max_length=100)
+
+    @model_validator(mode="after")
+    def redaction(self) -> "DnsEvidence":
+        values = (self.query, self.answers, self.approved_domains)
+        if self.names_withheld != all(item is None for item in values):
+            raise ValueError("Names are withheld exactly when no name is present")
+        return self
+
+
 class EvidencePage(View):
-    items: tuple[Annotated[NetworkEvidence | SensorEvidence, Field(discriminator="kind")], ...] = (
-        Field(max_length=100)
-    )
+    items: tuple[
+        Annotated[NetworkEvidence | SensorEvidence | DnsEvidence, Field(discriminator="kind")], ...
+    ] = Field(max_length=100)
     next_cursor: Cursor | None
     total_matches: int = Field(ge=1, le=2**31 - 1)
 

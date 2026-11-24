@@ -36,7 +36,7 @@ from mediguard_api.detection.temporal_models import (  # noqa: F401
     SourceWindowClock,
     WindowAdmission,
 )
-from mediguard_api.dns.models import DnsAlert, DnsAlertMatch, DnsObservation  # noqa: F401
+from mediguard_api.dns.models import DnsObservation  # noqa: F401
 from mediguard_api.ingestion.models import (  # noqa: F401
     EvaluationJob,
     EventIdentityCandidate,
@@ -57,6 +57,12 @@ from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
 from mediguard_api.saved_filters.models import SavedFilter  # noqa: F401
 from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat  # noqa: F401
 from mediguard_api.settings import get_settings
+from mediguard_api.signals.models import (  # noqa: F401
+    SignalAlert,
+    SignalAlertEvidence,
+    SignalIncident,
+    SignalIncidentAlert,
+)
 from mediguard_api.sources.models import SourceCompletion, SourceSession  # noqa: F401
 from mediguard_api.tenancy.models import Tenant  # noqa: F401
 from mediguard_api.workspace.models import WorkspaceSettings  # noqa: F401

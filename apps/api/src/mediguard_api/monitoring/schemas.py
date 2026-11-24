@@ -65,13 +65,14 @@ class AlertTotals(View):
     total: Count
     network: Count
     sensor: Count
+    signal: Count
     low: Count
     medium: Count
     latest_created_at: AwareDatetime | None
 
     @model_validator(mode="after")
     def counts(self) -> "AlertTotals":
-        if not partition(self.total, self.network, self.sensor) or not partition(
+        if not partition(self.total, self.network, self.sensor, self.signal) or not partition(
             self.total, self.low, self.medium
         ):
             raise ValueError("Inconsistent alert partition")
@@ -83,6 +84,7 @@ class IncidentTotals(View):
     network: Count
     sensor: Count
     manual: Count
+    signal: Count
     open: Count
     under_review: Count
     resolved: Count
@@ -92,7 +94,7 @@ class IncidentTotals(View):
     @model_validator(mode="after")
     def counts(self) -> "IncidentTotals":
         if (
-            not partition(self.total, self.network, self.sensor, self.manual)
+            not partition(self.total, self.network, self.sensor, self.manual, self.signal)
             or not partition(self.total, self.open, self.under_review, self.resolved)
             or int(self.unassigned) > int(self.total)
         ):
