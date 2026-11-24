@@ -11,7 +11,7 @@ from mediguard_api.inventory.schemas import Address
 from mediguard_api.investigations.registry import IncidentKind
 
 Kind = Literal["network", "sensor", "signal"]
-Rule = Literal["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001", "DNS-001"]
+Rule = Literal["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001", "DNS-001", "ID-001", "ID-002"]
 Status = Literal["open", "under_review", "resolved"]
 
 
@@ -160,10 +160,10 @@ class SignalAlertView(View):
 
     kind: Literal["signal"] = "signal"
     id: UUID
-    family: Literal["dns"]
+    family: Literal["dns", "identity"]
     title: str = Field(min_length=1, max_length=120)
     description: str = Field(min_length=1, max_length=600)
-    rule_id: Literal["DNS-001"]
+    rule_id: Literal["DNS-001", "ID-001", "ID-002"]
     rule_version: Literal[1]
     spec_sha256: str = Field(pattern=r"^[a-f0-9]{64}$")
     severity: Literal["low", "medium"]
@@ -239,7 +239,7 @@ class SensorIncidentView(IncidentBase):
 
 class SignalIncidentView(IncidentBase):
     kind: Literal["signal"] = "signal"
-    family: Literal["dns"]
+    family: Literal["dns", "identity"]
     time_basis: Literal["source_event_time"] = "source_event_time"
     severity_max: Literal["low", "medium"]
     subject_kind: Literal["device", "segment_address"]
@@ -378,9 +378,56 @@ class DnsEvidence(View):
         return self
 
 
+class IdentityWitness(View):
+    """One observation behind an identity decision, frozen at evaluation time (ADR-0048)."""
+
+    observation_id: UUID
+    observation_kind: Literal["dhcp_lease", "arp_observation"]
+    observed_at: AwareDatetime
+    mac: str | None = Field(pattern=r"^02(:[0-9a-f]{2}){5}$")
+
+
+class IdentityEvidence(View):
+    """One matched ID-001/ID-002 decision. MACs are withheld from viewers (ADR-0048)."""
+
+    kind: Literal["identity_evaluation"] = "identity_evaluation"
+    evaluation_id: UUID
+    observation_id: UUID
+    rule_id: Literal["ID-001", "ID-002"]
+    reason: Literal["bound_mac_new_address", "address_claimed_by_multiple_macs"]
+    macs_withheld: bool
+    observed_at: AwareDatetime
+    received_at: AwareDatetime
+    time_quality: Literal["normal", "skew_suspected"]
+    sensor_id: UUID
+    capture_segment_id: UUID
+    observation_kind: Literal["dhcp_lease", "arp_observation"]
+    address: Address
+    lease_seconds: int | None = Field(ge=60, le=604800)
+    identity_method: Literal["dhcp_lease", "arp_observation", "unresolved"]
+    identity_confidence: Literal["medium", "low", "unknown"]
+    device_id: UUID | None
+    binding_revision_id: UUID | None
+    prior_address: Address | None
+    window_seconds: Literal[60] | None
+    mac: str | None = Field(pattern=r"^02(:[0-9a-f]{2}){5}$")
+    witnesses: tuple[IdentityWitness, ...] = Field(max_length=10)
+
+    @model_validator(mode="after")
+    def redaction(self) -> "IdentityEvidence":
+        values = (self.mac, *(item.mac for item in self.witnesses))
+        if self.macs_withheld != all(item is None for item in values):
+            raise ValueError("MACs are withheld exactly when no MAC is present")
+        return self
+
+
 class EvidencePage(View):
     items: tuple[
-        Annotated[NetworkEvidence | SensorEvidence | DnsEvidence, Field(discriminator="kind")], ...
+        Annotated[
+            NetworkEvidence | SensorEvidence | DnsEvidence | IdentityEvidence,
+            Field(discriminator="kind"),
+        ],
+        ...,
     ] = Field(max_length=100)
     next_cursor: Cursor | None
     total_matches: int = Field(ge=1, le=2**31 - 1)

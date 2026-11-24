@@ -36,6 +36,11 @@ from mediguard_api.detection.temporal_models import (
 )
 from mediguard_api.dns.models import DnsObservation
 from mediguard_api.errors import ApiError
+from mediguard_api.identity.models import (
+    DeviceHardwareBinding,
+    IdentityObservation,
+    IdentityRuleEvaluation,
+)
 from mediguard_api.ingestion.models import (
     EvaluationJob,
     EventIdentityCandidate,
@@ -192,6 +197,11 @@ def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]
         _rows(SignalAlertEvidence.__table__, tenant, SignalAlertEvidence.device_id == identity),
         _rows(SignalIncident.__table__, tenant, SignalIncident.device_id == identity),
         _rows(SignalIncidentAlert.__table__, tenant, SignalIncidentAlert.device_id == identity),
+        _rows(IdentityObservation.__table__, tenant, IdentityObservation.device_id == identity),
+        _rows(DeviceHardwareBinding.__table__, tenant, DeviceHardwareBinding.device_id == identity),
+        _rows(
+            IdentityRuleEvaluation.__table__, tenant, IdentityRuleEvaluation.device_id == identity
+        ),
         _rows(
             approval.__table__,
             tenant,

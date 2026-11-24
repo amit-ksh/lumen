@@ -109,7 +109,9 @@
                   "NET-003",
                   "NET-004",
                   "SYS-001",
-                  "DNS-001"
+                  "DNS-001",
+                  "ID-001",
+                  "ID-002"
                 ],
                 "type": "string"
               },
@@ -823,6 +825,9 @@
               "dns.ingest_recorded",
               "dns.alert_created",
               "dns.alert_evidence_added",
+              "identity.ingest_recorded",
+              "binding.created",
+              "binding.published",
               "device.created",
               "device.updated",
               "device.archived",
@@ -965,6 +970,8 @@
               "ingest_batch",
               "dns_ingest",
               "dns_alert",
+              "identity_ingest",
+              "device_binding",
               "device",
               "segment",
               "mapping",
@@ -1470,6 +1477,309 @@
           "results"
         ],
         "title": "BatchReceipt",
+        "type": "object"
+      },
+      "BindingCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "effective_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "mac": {
+            "maxLength": 17,
+            "minLength": 17,
+            "title": "Mac",
+            "type": "string"
+          },
+          "rationale": {
+            "maxLength": 500,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rationale",
+          "device_id",
+          "capture_segment_id",
+          "mac"
+        ],
+        "title": "BindingCreate",
+        "type": "object"
+      },
+      "BindingPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BindingView"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "BindingPage",
+        "type": "object"
+      },
+      "BindingPublish": {
+        "additionalProperties": false,
+        "properties": {
+          "effective_from": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective From"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "rationale": {
+            "maxLength": 500,
+            "minLength": 10,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "version": {
+            "maximum": 2147483646.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rationale",
+          "version",
+          "state"
+        ],
+        "title": "BindingPublish",
+        "type": "object"
+      },
+      "BindingRevisionPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/BindingRevisionView"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Version"
+          }
+        },
+        "required": [
+          "items",
+          "next_version"
+        ],
+        "title": "BindingRevisionPage",
+        "type": "object"
+      },
+      "BindingRevisionView": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_user_id": {
+            "format": "uuid",
+            "title": "Actor User Id",
+            "type": "string"
+          },
+          "binding_id": {
+            "format": "uuid",
+            "title": "Binding Id",
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date-time",
+            "title": "Effective From",
+            "type": "string"
+          },
+          "effective_until": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effective Until"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "rationale": {
+            "title": "Rationale",
+            "type": "string"
+          },
+          "recorded_at": {
+            "format": "date-time",
+            "title": "Recorded At",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "retired"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "binding_id",
+          "version",
+          "state",
+          "effective_from",
+          "effective_until",
+          "rationale",
+          "actor_user_id",
+          "recorded_at"
+        ],
+        "title": "BindingRevisionView",
+        "type": "object"
+      },
+      "BindingView": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "mac": {
+            "pattern": "^02(:[0-9a-f]{2}){5}$",
+            "title": "Mac",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "device_id",
+          "capture_segment_id",
+          "mac",
+          "version",
+          "created_at"
+        ],
+        "title": "BindingView",
         "type": "object"
       },
       "BoundaryFacts": {
@@ -2864,11 +3174,12 @@
                 "network_alert",
                 "network_incident",
                 "dns_evidence",
+                "passive_identity",
                 "audit_history"
               ],
               "type": "string"
             },
-            "maxItems": 8,
+            "maxItems": 9,
             "title": "Retained Dependencies",
             "type": "array"
           },
@@ -4660,6 +4971,85 @@
         "title": "ErrorEnvelope",
         "type": "object"
       },
+      "EvaluationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "eval_outcome": {
+            "enum": [
+              "matched",
+              "not_matched",
+              "not_applicable"
+            ],
+            "title": "Eval Outcome",
+            "type": "string"
+          },
+          "eval_reason": {
+            "enum": [
+              "mac_not_bound",
+              "static_mapping_overrides",
+              "no_prior_observation",
+              "same_address_as_prior",
+              "bound_mac_new_address",
+              "single_mac_claim",
+              "address_claimed_by_multiple_macs"
+            ],
+            "title": "Eval Reason",
+            "type": "string"
+          },
+          "evaluated_at": {
+            "format": "date-time",
+            "title": "Evaluated At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "rule_id": {
+            "enum": [
+              "ID-001",
+              "ID-002"
+            ],
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "rule_spec_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Rule Spec Sha256",
+            "type": "string"
+          },
+          "rule_version": {
+            "const": 1,
+            "title": "Rule Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "rule_id",
+          "rule_version",
+          "rule_spec_sha256",
+          "eval_outcome",
+          "eval_reason",
+          "device_id",
+          "evaluated_at"
+        ],
+        "title": "EvaluationSummary",
+        "type": "object"
+      },
       "EventDetail": {
         "additionalProperties": false,
         "properties": {
@@ -6054,6 +6444,7 @@
               "discriminator": {
                 "mapping": {
                   "dns_observation": "#/components/schemas/DnsEvidence",
+                  "identity_evaluation": "#/components/schemas/IdentityEvidence",
                   "network": "#/components/schemas/NetworkEvidence",
                   "sensor": "#/components/schemas/SensorEvidence"
                 },
@@ -6068,6 +6459,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/DnsEvidence"
+                },
+                {
+                  "$ref": "#/components/schemas/IdentityEvidence"
                 }
               ]
             },
@@ -6902,6 +7296,71 @@
         "title": "HistoryView",
         "type": "object"
       },
+      "IdentityBatchReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "accepted_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Accepted Count",
+            "type": "integer"
+          },
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "duplicate_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Duplicate Count",
+            "type": "integer"
+          },
+          "input_count": {
+            "maximum": 500.0,
+            "minimum": 1.0,
+            "title": "Input Count",
+            "type": "integer"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "rejected_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Rejected Count",
+            "type": "integer"
+          },
+          "results": {
+            "items": {
+              "$ref": "#/components/schemas/IdentityRowOutcome"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Results",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "received_at",
+          "input_count",
+          "accepted_count",
+          "duplicate_count",
+          "rejected_count",
+          "results"
+        ],
+        "title": "IdentityBatchReceipt",
+        "type": "object"
+      },
       "IdentityConfidence": {
         "enum": [
           "high",
@@ -6948,6 +7407,570 @@
         "title": "IdentityConfidenceCounts",
         "type": "object"
       },
+      "IdentityEvidence": {
+        "additionalProperties": false,
+        "description": "One matched ID-001/ID-002 decision. MACs are withheld from viewers (ADR-0048).",
+        "properties": {
+          "address": {
+            "format": "ipvanyaddress",
+            "title": "Address",
+            "type": "string"
+          },
+          "binding_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Revision Id"
+          },
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "evaluation_id": {
+            "format": "uuid",
+            "title": "Evaluation Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "enum": [
+              "dhcp_lease",
+              "arp_observation",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "kind": {
+            "const": "identity_evaluation",
+            "default": "identity_evaluation",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lease_seconds": {
+            "anyOf": [
+              {
+                "maximum": 604800.0,
+                "minimum": 60.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Seconds"
+          },
+          "mac": {
+            "anyOf": [
+              {
+                "pattern": "^02(:[0-9a-f]{2}){5}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mac"
+          },
+          "macs_withheld": {
+            "title": "Macs Withheld",
+            "type": "boolean"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "observation_kind": {
+            "enum": [
+              "dhcp_lease",
+              "arp_observation"
+            ],
+            "title": "Observation Kind",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "prior_address": {
+            "anyOf": [
+              {
+                "format": "ipvanyaddress",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prior Address"
+          },
+          "reason": {
+            "enum": [
+              "bound_mac_new_address",
+              "address_claimed_by_multiple_macs"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "rule_id": {
+            "enum": [
+              "ID-001",
+              "ID-002"
+            ],
+            "title": "Rule Id",
+            "type": "string"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          },
+          "window_seconds": {
+            "anyOf": [
+              {
+                "const": 60,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Window Seconds"
+          },
+          "witnesses": {
+            "items": {
+              "$ref": "#/components/schemas/IdentityWitness"
+            },
+            "maxItems": 10,
+            "title": "Witnesses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "evaluation_id",
+          "observation_id",
+          "rule_id",
+          "reason",
+          "macs_withheld",
+          "observed_at",
+          "received_at",
+          "time_quality",
+          "sensor_id",
+          "capture_segment_id",
+          "observation_kind",
+          "address",
+          "lease_seconds",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "binding_revision_id",
+          "prior_address",
+          "window_seconds",
+          "mac",
+          "witnesses"
+        ],
+        "title": "IdentityEvidence",
+        "type": "object"
+      },
+      "IdentityIngestRequest": {
+        "additionalProperties": false,
+        "description": "Synthetic passive identity rows (ADR-0048). Tenant and sensor come from the token.",
+        "properties": {
+          "batch_id": {
+            "format": "uuid",
+            "title": "Batch Id",
+            "type": "string"
+          },
+          "records": {
+            "items": {
+              "$ref": "#/components/schemas/IngestRow"
+            },
+            "maxItems": 500,
+            "minItems": 1,
+            "title": "Records",
+            "type": "array"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "batch_id",
+          "records"
+        ],
+        "title": "IdentityIngestRequest",
+        "type": "object"
+      },
+      "IdentityObservationDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "binding_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Id"
+          },
+          "binding_revision_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Binding Revision Id"
+          },
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "evaluations": {
+            "items": {
+              "$ref": "#/components/schemas/EvaluationSummary"
+            },
+            "maxItems": 4,
+            "title": "Evaluations",
+            "type": "array"
+          },
+          "fingerprint": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Fingerprint",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_fingerprint_version": {
+            "const": 1,
+            "title": "Identity Fingerprint Version",
+            "type": "integer"
+          },
+          "identity_method": {
+            "enum": [
+              "dhcp_lease",
+              "arp_observation",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "ip": {
+            "format": "ipvanyaddress",
+            "title": "Ip",
+            "type": "string"
+          },
+          "lease_seconds": {
+            "anyOf": [
+              {
+                "maximum": 604800.0,
+                "minimum": 60.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Seconds"
+          },
+          "mac": {
+            "pattern": "^02(:[0-9a-f]{2}){5}$",
+            "title": "Mac",
+            "type": "string"
+          },
+          "observation_kind": {
+            "enum": [
+              "dhcp_lease",
+              "arp_observation"
+            ],
+            "title": "Observation Kind",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "source_event_id": {
+            "maxLength": 128,
+            "title": "Source Event Id",
+            "type": "string"
+          },
+          "stable_record_key": {
+            "maxLength": 128,
+            "title": "Stable Record Key",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sensor_id",
+          "capture_segment_id",
+          "observed_at",
+          "received_at",
+          "time_quality",
+          "observation_kind",
+          "mac",
+          "ip",
+          "lease_seconds",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "identity_fingerprint_version",
+          "source_event_id",
+          "stable_record_key",
+          "fingerprint",
+          "binding_id",
+          "binding_revision_id",
+          "evaluations"
+        ],
+        "title": "IdentityObservationDetail",
+        "type": "object"
+      },
+      "IdentityObservationPage": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/IdentityObservationSummary"
+            },
+            "maxItems": 100,
+            "title": "Items",
+            "type": "array"
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "maxLength": 2048,
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "required": [
+          "items",
+          "next_cursor"
+        ],
+        "title": "IdentityObservationPage",
+        "type": "object"
+      },
+      "IdentityObservationSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_segment_id": {
+            "format": "uuid",
+            "title": "Capture Segment Id",
+            "type": "string"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_confidence": {
+            "enum": [
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "enum": [
+              "dhcp_lease",
+              "arp_observation",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "ip": {
+            "format": "ipvanyaddress",
+            "title": "Ip",
+            "type": "string"
+          },
+          "lease_seconds": {
+            "anyOf": [
+              {
+                "maximum": 604800.0,
+                "minimum": 60.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lease Seconds"
+          },
+          "mac": {
+            "pattern": "^02(:[0-9a-f]{2}){5}$",
+            "title": "Mac",
+            "type": "string"
+          },
+          "observation_kind": {
+            "enum": [
+              "dhcp_lease",
+              "arp_observation"
+            ],
+            "title": "Observation Kind",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          },
+          "received_at": {
+            "format": "date-time",
+            "title": "Received At",
+            "type": "string"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "time_quality": {
+            "enum": [
+              "normal",
+              "skew_suspected"
+            ],
+            "title": "Time Quality",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sensor_id",
+          "capture_segment_id",
+          "observed_at",
+          "received_at",
+          "time_quality",
+          "observation_kind",
+          "mac",
+          "ip",
+          "lease_seconds",
+          "identity_method",
+          "identity_confidence",
+          "device_id"
+        ],
+        "title": "IdentityObservationSummary",
+        "type": "object"
+      },
       "IdentityReviewBinding": {
         "additionalProperties": false,
         "properties": {
@@ -6978,6 +8001,139 @@
           "review_sha256"
         ],
         "title": "IdentityReviewBinding",
+        "type": "object"
+      },
+      "IdentityRowOutcome": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "ok",
+              "invalid_identity_observation",
+              "line_too_large",
+              "duplicate_json_key",
+              "nonfinite_number",
+              "expected_object",
+              "record_conflict",
+              "segment_mismatch"
+            ],
+            "title": "Code",
+            "type": "string"
+          },
+          "index": {
+            "maximum": 499.0,
+            "minimum": 0.0,
+            "title": "Index",
+            "type": "integer"
+          },
+          "observation_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Id"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "duplicate",
+              "rejected"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "outcome",
+          "code",
+          "observation_id"
+        ],
+        "title": "IdentityRowOutcome",
+        "type": "object"
+      },
+      "IdentitySensorPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "opted_in": {
+            "title": "Opted In",
+            "type": "boolean"
+          },
+          "version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "version",
+          "opted_in"
+        ],
+        "title": "IdentitySensorPatch",
+        "type": "object"
+      },
+      "IdentitySettings": {
+        "additionalProperties": false,
+        "properties": {
+          "boundary": {
+            "const": "Synthetic locally administered MACs from reviewed fixtures only. Zeek DHCP/ARP analyzers on real traffic and active probing stay gated.",
+            "default": "Synthetic locally administered MACs from reviewed fixtures only. Zeek DHCP/ARP analyzers on real traffic and active probing stay gated.",
+            "title": "Boundary",
+            "type": "string"
+          },
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "sensors": {
+            "items": {
+              "$ref": "#/components/schemas/SensorIdentitySetting"
+            },
+            "maxItems": 100,
+            "title": "Sensors",
+            "type": "array"
+          },
+          "workspace_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Workspace Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "workspace_version",
+          "sensors",
+          "boundary"
+        ],
+        "title": "IdentitySettings",
+        "type": "object"
+      },
+      "IdentitySettingsPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "title": "Enabled",
+            "type": "boolean"
+          },
+          "workspace_version": {
+            "maximum": 2147483647.0,
+            "minimum": 0.0,
+            "title": "Workspace Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workspace_version",
+          "enabled"
+        ],
+        "title": "IdentitySettingsPatch",
         "type": "object"
       },
       "IdentityTiming": {
@@ -7046,6 +8202,50 @@
           "review_after"
         ],
         "title": "IdentityTiming",
+        "type": "object"
+      },
+      "IdentityWitness": {
+        "additionalProperties": false,
+        "description": "One observation behind an identity decision, frozen at evaluation time (ADR-0048).",
+        "properties": {
+          "mac": {
+            "anyOf": [
+              {
+                "pattern": "^02(:[0-9a-f]{2}){5}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mac"
+          },
+          "observation_id": {
+            "format": "uuid",
+            "title": "Observation Id",
+            "type": "string"
+          },
+          "observation_kind": {
+            "enum": [
+              "dhcp_lease",
+              "arp_observation"
+            ],
+            "title": "Observation Kind",
+            "type": "string"
+          },
+          "observed_at": {
+            "format": "date-time",
+            "title": "Observed At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "observation_id",
+          "observation_kind",
+          "observed_at",
+          "mac"
+        ],
+        "title": "IdentityWitness",
         "type": "object"
       },
       "IncidentFilters": {
@@ -7119,7 +8319,9 @@
                   "NET-003",
                   "NET-004",
                   "SYS-001",
-                  "DNS-001"
+                  "DNS-001",
+                  "ID-001",
+                  "ID-002"
                 ],
                 "type": "string"
               },
@@ -9998,6 +11200,68 @@
         "title": "ReportedCaptureState",
         "type": "string"
       },
+      "ResolutionView": {
+        "additionalProperties": false,
+        "description": "Identity precedence outcome at one instant; ambiguity is reported, never guessed.",
+        "properties": {
+          "conflicting_mac_count": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Conflicting Mac Count",
+            "type": "integer"
+          },
+          "device_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device Id"
+          },
+          "identity_confidence": {
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              "unknown"
+            ],
+            "title": "Identity Confidence",
+            "type": "string"
+          },
+          "identity_method": {
+            "enum": [
+              "static_ip",
+              "dhcp_lease",
+              "arp_observation",
+              "unresolved"
+            ],
+            "title": "Identity Method",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "resolved",
+              "unknown",
+              "ambiguous"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "identity_method",
+          "identity_confidence",
+          "device_id",
+          "conflicting_mac_count"
+        ],
+        "title": "ResolutionView",
+        "type": "object"
+      },
       "RetentionCandidate": {
         "additionalProperties": false,
         "properties": {
@@ -10357,6 +11621,19 @@
             ],
             "title": "Heartbeat Diagnostics Days"
           },
+          "passive_identity_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passive Identity Days"
+          },
           "positive_evidence_days": {
             "anyOf": [
               {
@@ -10534,6 +11811,19 @@
             ],
             "title": "Heartbeat Diagnostics Days"
           },
+          "passive_identity_days": {
+            "anyOf": [
+              {
+                "maximum": 3650.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Passive Identity Days"
+          },
           "positive_evidence_days": {
             "anyOf": [
               {
@@ -10597,6 +11887,7 @@
           "archived_device_days",
           "completed_source_identity_days",
           "dns_observation_days",
+          "passive_identity_days",
           "approved_at",
           "approved_by",
           "rationale"
@@ -12099,6 +13390,51 @@
         "title": "SensorEvidence",
         "type": "object"
       },
+      "SensorIdentitySetting": {
+        "additionalProperties": false,
+        "properties": {
+          "capture_mode": {
+            "enum": [
+              "fixture",
+              "pcap_replay",
+              "live"
+            ],
+            "title": "Capture Mode",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "opted_in": {
+            "title": "Opted In",
+            "type": "boolean"
+          },
+          "sensor_id": {
+            "format": "uuid",
+            "title": "Sensor Id",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sensor_id",
+          "slug",
+          "name",
+          "capture_mode",
+          "opted_in",
+          "version"
+        ],
+        "title": "SensorIdentitySetting",
+        "type": "object"
+      },
       "SensorIncidentView": {
         "additionalProperties": false,
         "properties": {
@@ -12828,7 +14164,10 @@
             "type": "boolean"
           },
           "family": {
-            "const": "dns",
+            "enum": [
+              "dns",
+              "identity"
+            ],
             "title": "Family",
             "type": "string"
           },
@@ -12863,7 +14202,11 @@
             "type": "string"
           },
           "rule_id": {
-            "const": "DNS-001",
+            "enum": [
+              "DNS-001",
+              "ID-001",
+              "ID-002"
+            ],
             "title": "Rule Id",
             "type": "string"
           },
@@ -12988,7 +14331,10 @@
             "type": "string"
           },
           "family": {
-            "const": "dns",
+            "enum": [
+              "dns",
+              "identity"
+            ],
             "title": "Family",
             "type": "string"
           },
@@ -13030,7 +14376,11 @@
             "type": "integer"
           },
           "rule_id": {
-            "const": "DNS-001",
+            "enum": [
+              "DNS-001",
+              "ID-001",
+              "ID-002"
+            ],
             "title": "Rule Id",
             "type": "string"
           },
@@ -13173,7 +14523,10 @@
             "title": "Device Id"
           },
           "family": {
-            "const": "dns",
+            "enum": [
+              "dns",
+              "identity"
+            ],
             "title": "Family",
             "type": "string"
           },
@@ -14322,7 +15675,9 @@
                     "NET-003",
                     "NET-004",
                     "SYS-001",
-                    "DNS-001"
+                    "DNS-001",
+                    "ID-001",
+                    "ID-002"
                   ],
                   "type": "string"
                 },
@@ -15335,6 +16690,9 @@
                     "dns.ingest_recorded",
                     "dns.alert_created",
                     "dns.alert_evidence_added",
+                    "identity.ingest_recorded",
+                    "binding.created",
+                    "binding.published",
                     "device.created",
                     "device.updated",
                     "device.archived",
@@ -15404,6 +16762,8 @@
                     "ingest_batch",
                     "dns_ingest",
                     "dns_alert",
+                    "identity_ingest",
+                    "device_binding",
                     "device",
                     "segment",
                     "mapping",
@@ -17312,6 +18672,760 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/device-bindings": {
+      "get": {
+        "operationId": "device_bindings_api_v1_device_bindings_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Device Bindings",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "post": {
+        "operationId": "create_device_binding_api_v1_device_bindings_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindingCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Create Device Binding",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/device-bindings/{binding_id}": {
+      "get": {
+        "operationId": "device_binding_detail_api_v1_device_bindings__binding_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "binding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Binding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Device Binding Detail",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/device-bindings/{binding_id}/revisions": {
+      "get": {
+        "operationId": "device_binding_history_api_v1_device_bindings__binding_id__revisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "binding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Binding Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after_version",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "After Version",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingRevisionPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Device Binding History",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "post": {
+        "operationId": "publish_device_binding_api_v1_device_bindings__binding_id__revisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "binding_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Binding Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BindingPublish"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BindingRevisionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Publish Device Binding",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
           "session": "none"
         }
       }
@@ -21046,6 +23160,1000 @@
         }
       }
     },
+    "/api/v1/identity-observations": {
+      "get": {
+        "operationId": "identity_observations_api_v1_identity_observations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 2048,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+\\.[a-f0-9]{64}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "in": "query",
+            "name": "device_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Device Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sensor_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sensor Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "capture_segment_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capture Segment Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "ip",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "ipvanyaddress",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ip"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observation_kind",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "dhcp_lease",
+                    "arp_observation"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observation Kind"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed From"
+            }
+          },
+          {
+            "in": "query",
+            "name": "observed_until",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "maxLength": 32,
+                  "minLength": 20,
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Observed Until"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityObservationPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Observations",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/identity-observations/{observation_id}": {
+      "get": {
+        "operationId": "identity_observation_detail_api_v1_identity_observations__observation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "observation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Observation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityObservationDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Observation Detail",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/identity/resolution": {
+      "get": {
+        "operationId": "identity_resolution_api_v1_identity_resolution_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "capture_segment_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Capture Segment Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "address",
+            "required": true,
+            "schema": {
+              "format": "ipvanyaddress",
+              "title": "Address",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "at",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "maxLength": 32,
+              "minLength": 20,
+              "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]{1,6})?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+              "title": "At",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResolutionView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Resolution",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/identity/sensors/{sensor_id}": {
+      "patch": {
+        "operationId": "update_identity_sensor_api_v1_identity_sensors__sensor_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sensor_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Sensor Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentitySensorPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Update Identity Sensor",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/identity/settings": {
+      "get": {
+        "operationId": "identity_settings_api_v1_identity_settings_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Settings",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "patch": {
+        "operationId": "update_identity_settings_api_v1_identity_settings_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentitySettingsPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentitySettings"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Update Identity Settings",
+        "tags": [
+          "passive identity"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
     "/api/v1/incidents": {
       "get": {
         "operationId": "incidents_api_v1_incidents_get",
@@ -21116,7 +24224,9 @@
                     "NET-003",
                     "NET-004",
                     "SYS-001",
-                    "DNS-001"
+                    "DNS-001",
+                    "ID-001",
+                    "ID-002"
                   ],
                   "type": "string"
                 },
@@ -24724,6 +27834,142 @@
         "summary": "Ingest Dns",
         "tags": [
           "dns enrichment"
+        ],
+        "x-mediguard-client": {
+          "browser": false,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/ingest/zeek/identity": {
+      "post": {
+        "operationId": "ingest_identity_api_v1_ingest_zeek_identity_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityIngestRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityBatchReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Ingest Identity",
+        "tags": [
+          "passive identity"
         ],
         "x-mediguard-client": {
           "browser": false,

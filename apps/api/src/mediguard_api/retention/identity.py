@@ -18,6 +18,11 @@ from mediguard_api.detection.models import NetworkAlert, NetworkIncident
 from mediguard_api.detection.temporal_models import SourceWindowClock
 from mediguard_api.dns.models import DnsObservation
 from mediguard_api.errors import ApiError
+from mediguard_api.identity.models import (
+    DeviceHardwareBinding,
+    IdentityObservation,
+    IdentityRuleEvaluation,
+)
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.inventory.models import Device, DeviceMapping
 from mediguard_api.retention.eligibility import server_time
@@ -47,6 +52,7 @@ DeviceDependency = Literal[
     "network_alert",
     "network_incident",
     "dns_evidence",
+    "passive_identity",
     "audit_history",
 ]
 SourceDependency = Literal[
@@ -133,7 +139,7 @@ class DeviceIdentityReview(RetentionView):
     identity_id: UUID
     kind: Literal["device"] = "device"
     state: Literal["active", "archived"]
-    retained_dependencies: list[DeviceDependency] = Field(max_length=8)
+    retained_dependencies: list[DeviceDependency] = Field(max_length=9)
     timing: IdentityTiming
     binding: IdentityReviewBinding
 
@@ -197,6 +203,20 @@ def _device_review(
         .exists()
         | select(SignalIncident.id)
         .where(SignalIncident.tenant_id == tenant, SignalIncident.device_id == identity)
+        .exists(),
+        "passive_identity": select(IdentityObservation.id)
+        .where(IdentityObservation.tenant_id == tenant, IdentityObservation.device_id == identity)
+        .exists()
+        | select(DeviceHardwareBinding.id)
+        .where(
+            DeviceHardwareBinding.tenant_id == tenant, DeviceHardwareBinding.device_id == identity
+        )
+        .exists()
+        | select(IdentityRuleEvaluation.id)
+        .where(
+            IdentityRuleEvaluation.tenant_id == tenant,
+            IdentityRuleEvaluation.device_id == identity,
+        )
         .exists(),
         "audit_history": _audit(tenant, identity, "device"),
     }

@@ -290,6 +290,59 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/device-bindings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Device Bindings */
+    get: operations["device_bindings_api_v1_device_bindings_get"];
+    put?: never;
+    /** Create Device Binding */
+    post: operations["create_device_binding_api_v1_device_bindings_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/device-bindings/{binding_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Device Binding Detail */
+    get: operations["device_binding_detail_api_v1_device_bindings__binding_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/device-bindings/{binding_id}/revisions": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Device Binding History */
+    get: operations["device_binding_history_api_v1_device_bindings__binding_id__revisions_get"];
+    put?: never;
+    /** Publish Device Binding */
+    post: operations["publish_device_binding_api_v1_device_bindings__binding_id__revisions_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/device-mappings": {
     parameters: {
       query?: never;
@@ -568,6 +621,92 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/identity-observations": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Observations */
+    get: operations["identity_observations_api_v1_identity_observations_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/identity-observations/{observation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Observation Detail */
+    get: operations["identity_observation_detail_api_v1_identity_observations__observation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/identity/resolution": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Resolution */
+    get: operations["identity_resolution_api_v1_identity_resolution_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/identity/sensors/{sensor_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Identity Sensor */
+    patch: operations["update_identity_sensor_api_v1_identity_sensors__sensor_id__patch"];
+    trace?: never;
+  };
+  "/api/v1/identity/settings": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Settings */
+    get: operations["identity_settings_api_v1_identity_settings_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Identity Settings */
+    patch: operations["update_identity_settings_api_v1_identity_settings_patch"];
+    trace?: never;
+  };
   "/api/v1/incidents": {
     parameters: {
       query?: never;
@@ -840,6 +979,23 @@ export interface paths {
     put?: never;
     /** Ingest Dns */
     post: operations["ingest_dns_api_v1_ingest_zeek_dns_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/ingest/zeek/identity": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Ingest Identity */
+    post: operations["ingest_identity_api_v1_ingest_zeek_identity_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -1732,6 +1888,8 @@ export interface components {
             | "NET-004"
             | "SYS-001"
             | "DNS-001"
+            | "ID-001"
+            | "ID-002"
           )
         | null;
       /** Sensor Id */
@@ -2022,6 +2180,9 @@ export interface components {
         | "dns.ingest_recorded"
         | "dns.alert_created"
         | "dns.alert_evidence_added"
+        | "identity.ingest_recorded"
+        | "binding.created"
+        | "binding.published"
         | "device.created"
         | "device.updated"
         | "device.archived"
@@ -2123,6 +2284,8 @@ export interface components {
         | "ingest_batch"
         | "dns_ingest"
         | "dns_alert"
+        | "identity_ingest"
+        | "device_binding"
         | "device"
         | "segment"
         | "mapping"
@@ -2346,6 +2509,133 @@ export interface components {
        * Format: uuid
        */
       source_session_id: string;
+    };
+    /** BindingCreate */
+    BindingCreate: {
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /** Effective From */
+      effective_from?: string | null;
+      /** Effective Until */
+      effective_until?: string | null;
+      /** Mac */
+      mac: string;
+      /** Rationale */
+      rationale: string;
+    };
+    /** BindingPage */
+    BindingPage: {
+      /** Items */
+      items: components["schemas"]["BindingView"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** BindingPublish */
+    BindingPublish: {
+      /** Effective From */
+      effective_from?: string | null;
+      /** Effective Until */
+      effective_until?: string | null;
+      /** Rationale */
+      rationale: string;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "retired";
+      /** Version */
+      version: number;
+    };
+    /** BindingRevisionPage */
+    BindingRevisionPage: {
+      /** Items */
+      items: components["schemas"]["BindingRevisionView"][];
+      /** Next Version */
+      next_version: number | null;
+    };
+    /** BindingRevisionView */
+    BindingRevisionView: {
+      /**
+       * Actor User Id
+       * Format: uuid
+       */
+      actor_user_id: string;
+      /**
+       * Binding Id
+       * Format: uuid
+       */
+      binding_id: string;
+      /**
+       * Effective From
+       * Format: date-time
+       */
+      effective_from: string;
+      /** Effective Until */
+      effective_until: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Rationale */
+      rationale: string;
+      /**
+       * Recorded At
+       * Format: date-time
+       */
+      recorded_at: string;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "retired";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
+    };
+    /** BindingView */
+    BindingView: {
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Mac */
+      mac: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Version */
+      version: number;
     };
     /** BoundaryFacts */
     BoundaryFacts: {
@@ -3029,6 +3319,7 @@ export interface components {
         | "network_alert"
         | "network_incident"
         | "dns_evidence"
+        | "passive_identity"
         | "audit_history"
       )[];
       /**
@@ -3862,6 +4153,50 @@ export interface components {
       /** Request Id */
       request_id: string;
     };
+    /** EvaluationSummary */
+    EvaluationSummary: {
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Eval Outcome
+       * @enum {string}
+       */
+      eval_outcome: "matched" | "not_matched" | "not_applicable";
+      /**
+       * Eval Reason
+       * @enum {string}
+       */
+      eval_reason:
+        | "mac_not_bound"
+        | "static_mapping_overrides"
+        | "no_prior_observation"
+        | "same_address_as_prior"
+        | "bound_mac_new_address"
+        | "single_mac_claim"
+        | "address_claimed_by_multiple_macs";
+      /**
+       * Evaluated At
+       * Format: date-time
+       */
+      evaluated_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Rule Id
+       * @enum {string}
+       */
+      rule_id: "ID-001" | "ID-002";
+      /** Rule Spec Sha256 */
+      rule_spec_sha256: string;
+      /**
+       * Rule Version
+       * @constant
+       */
+      rule_version: 1;
+    };
     /** EventDetail */
     EventDetail: {
       /** Baseline Id */
@@ -4440,6 +4775,7 @@ export interface components {
         | components["schemas"]["NetworkEvidence"]
         | components["schemas"]["SensorEvidence"]
         | components["schemas"]["DnsEvidence"]
+        | components["schemas"]["IdentityEvidence"]
       )[];
       /** Next Cursor */
       next_cursor: string | null;
@@ -4800,6 +5136,35 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** IdentityBatchReceipt */
+    IdentityBatchReceipt: {
+      /** Accepted Count */
+      accepted_count: number;
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Duplicate Count */
+      duplicate_count: number;
+      /** Input Count */
+      input_count: number;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /** Rejected Count */
+      rejected_count: number;
+      /** Results */
+      results: components["schemas"]["IdentityRowOutcome"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version?: 1;
+    };
     /**
      * IdentityConfidence
      * @enum {string}
@@ -4816,6 +5181,259 @@ export interface components {
       /** Unknown */
       unknown: string;
     };
+    /**
+     * IdentityEvidence
+     * @description One matched ID-001/ID-002 decision. MACs are withheld from viewers (ADR-0048).
+     */
+    IdentityEvidence: {
+      /**
+       * Address
+       * Format: ipvanyaddress
+       */
+      address: string;
+      /** Binding Revision Id */
+      binding_revision_id: string | null;
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Evaluation Id
+       * Format: uuid
+       */
+      evaluation_id: string;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "medium" | "low" | "unknown";
+      /**
+       * Identity Method
+       * @enum {string}
+       */
+      identity_method: "dhcp_lease" | "arp_observation" | "unresolved";
+      /**
+       * @description discriminator enum property added by openapi-typescript
+       * @enum {string}
+       */
+      kind: "identity_evaluation";
+      /** Lease Seconds */
+      lease_seconds: number | null;
+      /** Mac */
+      mac: string | null;
+      /** Macs Withheld */
+      macs_withheld: boolean;
+      /**
+       * Observation Id
+       * Format: uuid
+       */
+      observation_id: string;
+      /**
+       * Observation Kind
+       * @enum {string}
+       */
+      observation_kind: "dhcp_lease" | "arp_observation";
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /** Prior Address */
+      prior_address: string | null;
+      /**
+       * Reason
+       * @enum {string}
+       */
+      reason: "bound_mac_new_address" | "address_claimed_by_multiple_macs";
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /**
+       * Rule Id
+       * @enum {string}
+       */
+      rule_id: "ID-001" | "ID-002";
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /**
+       * Time Quality
+       * @enum {string}
+       */
+      time_quality: "normal" | "skew_suspected";
+      /** Window Seconds */
+      window_seconds: 60 | null;
+      /** Witnesses */
+      witnesses: components["schemas"]["IdentityWitness"][];
+    };
+    /**
+     * IdentityIngestRequest
+     * @description Synthetic passive identity rows (ADR-0048). Tenant and sensor come from the token.
+     */
+    IdentityIngestRequest: {
+      /**
+       * Batch Id
+       * Format: uuid
+       */
+      batch_id: string;
+      /** Records */
+      records: components["schemas"]["IngestRow"][];
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version?: 1;
+    };
+    /** IdentityObservationDetail */
+    IdentityObservationDetail: {
+      /** Binding Id */
+      binding_id: string | null;
+      /** Binding Revision Id */
+      binding_revision_id: string | null;
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /** Device Id */
+      device_id: string | null;
+      /** Evaluations */
+      evaluations: components["schemas"]["EvaluationSummary"][];
+      /** Fingerprint */
+      fingerprint: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "medium" | "low" | "unknown";
+      /**
+       * Identity Fingerprint Version
+       * @constant
+       */
+      identity_fingerprint_version: 1;
+      /**
+       * Identity Method
+       * @enum {string}
+       */
+      identity_method: "dhcp_lease" | "arp_observation" | "unresolved";
+      /**
+       * Ip
+       * Format: ipvanyaddress
+       */
+      ip: string;
+      /** Lease Seconds */
+      lease_seconds: number | null;
+      /** Mac */
+      mac: string;
+      /**
+       * Observation Kind
+       * @enum {string}
+       */
+      observation_kind: "dhcp_lease" | "arp_observation";
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /** Source Event Id */
+      source_event_id: string;
+      /** Stable Record Key */
+      stable_record_key: string;
+      /**
+       * Time Quality
+       * @enum {string}
+       */
+      time_quality: "normal" | "skew_suspected";
+    };
+    /** IdentityObservationPage */
+    IdentityObservationPage: {
+      /** Items */
+      items: components["schemas"]["IdentityObservationSummary"][];
+      /** Next Cursor */
+      next_cursor: string | null;
+    };
+    /** IdentityObservationSummary */
+    IdentityObservationSummary: {
+      /**
+       * Capture Segment Id
+       * Format: uuid
+       */
+      capture_segment_id: string;
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "medium" | "low" | "unknown";
+      /**
+       * Identity Method
+       * @enum {string}
+       */
+      identity_method: "dhcp_lease" | "arp_observation" | "unresolved";
+      /**
+       * Ip
+       * Format: ipvanyaddress
+       */
+      ip: string;
+      /** Lease Seconds */
+      lease_seconds: number | null;
+      /** Mac */
+      mac: string;
+      /**
+       * Observation Kind
+       * @enum {string}
+       */
+      observation_kind: "dhcp_lease" | "arp_observation";
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+      /**
+       * Received At
+       * Format: date-time
+       */
+      received_at: string;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /**
+       * Time Quality
+       * @enum {string}
+       */
+      time_quality: "normal" | "skew_suspected";
+    };
     /** IdentityReviewBinding */
     IdentityReviewBinding: {
       /** Review Sha256 */
@@ -4825,6 +5443,60 @@ export interface components {
        * @enum {string}
        */
       status: "awaiting_timing" | "scope_too_large" | "bound";
+    };
+    /** IdentityRowOutcome */
+    IdentityRowOutcome: {
+      /**
+       * Code
+       * @enum {string}
+       */
+      code:
+        | "ok"
+        | "invalid_identity_observation"
+        | "line_too_large"
+        | "duplicate_json_key"
+        | "nonfinite_number"
+        | "expected_object"
+        | "record_conflict"
+        | "segment_mismatch";
+      /** Index */
+      index: number;
+      /** Observation Id */
+      observation_id: string | null;
+      /**
+       * Outcome
+       * @enum {string}
+       */
+      outcome: "accepted" | "duplicate" | "rejected";
+    };
+    /** IdentitySensorPatch */
+    IdentitySensorPatch: {
+      /** Opted In */
+      opted_in: boolean;
+      /** Version */
+      version: number;
+    };
+    /** IdentitySettings */
+    IdentitySettings: {
+      /**
+       * Boundary
+       * @default Synthetic locally administered MACs from reviewed fixtures only. Zeek DHCP/ARP analyzers on real traffic and active probing stay gated.
+       * @constant
+       */
+      boundary: "Synthetic locally administered MACs from reviewed fixtures only. Zeek DHCP/ARP analyzers on real traffic and active probing stay gated.";
+      /** Enabled */
+      enabled: boolean;
+      /** Sensors */
+      sensors: components["schemas"]["SensorIdentitySetting"][];
+      /** Workspace Version */
+      workspace_version: number;
+    };
+    /** IdentitySettingsPatch */
+    IdentitySettingsPatch: {
+      /** Enabled */
+      enabled: boolean;
+      /** Workspace Version */
+      workspace_version: number;
     };
     /** IdentityTiming */
     IdentityTiming: {
@@ -4847,6 +5519,29 @@ export interface components {
         | "age_not_reached"
         | "age_reached";
     };
+    /**
+     * IdentityWitness
+     * @description One observation behind an identity decision, frozen at evaluation time (ADR-0048).
+     */
+    IdentityWitness: {
+      /** Mac */
+      mac: string | null;
+      /**
+       * Observation Id
+       * Format: uuid
+       */
+      observation_id: string;
+      /**
+       * Observation Kind
+       * @enum {string}
+       */
+      observation_kind: "dhcp_lease" | "arp_observation";
+      /**
+       * Observed At
+       * Format: date-time
+       */
+      observed_at: string;
+    };
     /** IncidentFilters */
     IncidentFilters: {
       /** Created From */
@@ -4866,6 +5561,8 @@ export interface components {
             | "NET-004"
             | "SYS-001"
             | "DNS-001"
+            | "ID-001"
+            | "ID-002"
           )
         | null;
       /** Sensor Id */
@@ -6186,6 +6883,32 @@ export interface components {
      * @enum {string}
      */
     ReportedCaptureState: "unknown" | "running" | "stopped" | "not_applicable";
+    /**
+     * ResolutionView
+     * @description Identity precedence outcome at one instant; ambiguity is reported, never guessed.
+     */
+    ResolutionView: {
+      /** Conflicting Mac Count */
+      conflicting_mac_count: number;
+      /** Device Id */
+      device_id: string | null;
+      /**
+       * Identity Confidence
+       * @enum {string}
+       */
+      identity_confidence: "high" | "medium" | "low" | "unknown";
+      /**
+       * Identity Method
+       * @enum {string}
+       */
+      identity_method:
+        "static_ip" | "dhcp_lease" | "arp_observation" | "unresolved";
+      /**
+       * Status
+       * @enum {string}
+       */
+      status: "resolved" | "unknown" | "ambiguous";
+    };
     /** RetentionCandidate */
     RetentionCandidate: {
       /** Completed At */
@@ -6286,6 +7009,8 @@ export interface components {
       expired_session_days?: number | null;
       /** Heartbeat Diagnostics Days */
       heartbeat_diagnostics_days?: number | null;
+      /** Passive Identity Days */
+      passive_identity_days?: number | null;
       /** Positive Evidence Days */
       positive_evidence_days?: number | null;
       /** Rationale */
@@ -6317,6 +7042,8 @@ export interface components {
       expired_session_days: number | null;
       /** Heartbeat Diagnostics Days */
       heartbeat_diagnostics_days: number | null;
+      /** Passive Identity Days */
+      passive_identity_days: number | null;
       /** Positive Evidence Days */
       positive_evidence_days: number | null;
       /** Rationale */
@@ -7032,6 +7759,27 @@ export interface components {
        */
       kind: "sensor";
     };
+    /** SensorIdentitySetting */
+    SensorIdentitySetting: {
+      /**
+       * Capture Mode
+       * @enum {string}
+       */
+      capture_mode: "fixture" | "pcap_replay" | "live";
+      /** Name */
+      name: string;
+      /** Opted In */
+      opted_in: boolean;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /** Slug */
+      slug: string;
+      /** Version */
+      version: number;
+    };
     /** SensorIncidentView */
     SensorIncidentView: {
       /**
@@ -7331,9 +8079,9 @@ export interface components {
       evidence_names_excluded: true;
       /**
        * Family
-       * @constant
+       * @enum {string}
        */
-      family: "dns";
+      family: "dns" | "identity";
       /**
        * First Seen At
        * Format: date-time
@@ -7358,9 +8106,9 @@ export interface components {
       ref: string;
       /**
        * Rule Id
-       * @constant
+       * @enum {string}
        */
-      rule_id: "DNS-001";
+      rule_id: "DNS-001" | "ID-001" | "ID-002";
       /** Rule Version */
       rule_version: number;
       /**
@@ -7416,9 +8164,9 @@ export interface components {
       evidence_confidence: "high" | "medium";
       /**
        * Family
-       * @constant
+       * @enum {string}
        */
-      family: "dns";
+      family: "dns" | "identity";
       /**
        * First Seen At
        * Format: date-time
@@ -7448,9 +8196,9 @@ export interface components {
       match_count: number;
       /**
        * Rule Id
-       * @constant
+       * @enum {string}
        */
-      rule_id: "DNS-001";
+      rule_id: "DNS-001" | "ID-001" | "ID-002";
       /**
        * Rule Version
        * @constant
@@ -7506,9 +8254,9 @@ export interface components {
       device_id: string | null;
       /**
        * Family
-       * @constant
+       * @enum {string}
        */
-      family: "dns";
+      family: "dns" | "identity";
       /**
        * First Seen At
        * Format: date-time
@@ -7997,6 +8745,8 @@ export interface operations {
               | "NET-004"
               | "SYS-001"
               | "DNS-001"
+              | "ID-001"
+              | "ID-002"
             )
           | null;
         severity?: ("low" | "medium") | null;
@@ -8605,6 +9355,9 @@ export interface operations {
               | "dns.ingest_recorded"
               | "dns.alert_created"
               | "dns.alert_evidence_added"
+              | "identity.ingest_recorded"
+              | "binding.created"
+              | "binding.published"
               | "device.created"
               | "device.updated"
               | "device.archived"
@@ -8660,6 +9413,8 @@ export interface operations {
               | "ingest_batch"
               | "dns_ingest"
               | "dns_alert"
+              | "identity_ingest"
+              | "device_binding"
               | "device"
               | "segment"
               | "mapping"
@@ -10064,6 +10819,577 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["MonitoringSummary"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  device_bindings_api_v1_device_bindings_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        after?: string | null;
+        device_id?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BindingPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  create_device_binding_api_v1_device_bindings_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BindingCreate"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BindingView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  device_binding_detail_api_v1_device_bindings__binding_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        binding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BindingView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  device_binding_history_api_v1_device_bindings__binding_id__revisions_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        after_version?: number;
+      };
+      header?: never;
+      path: {
+        binding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BindingRevisionPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  publish_device_binding_api_v1_device_bindings__binding_id__revisions_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        binding_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["BindingPublish"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["BindingRevisionView"];
         };
       };
       /** @description Bad Request */
@@ -12701,6 +14027,692 @@ export interface operations {
       };
     };
   };
+  identity_observations_api_v1_identity_observations_get: {
+    parameters: {
+      query?: {
+        limit?: number;
+        after?: string | null;
+        device_id?: string | null;
+        sensor_id?: string | null;
+        capture_segment_id?: string | null;
+        ip?: string | null;
+        observation_kind?: ("dhcp_lease" | "arp_observation") | null;
+        observed_from?: string | null;
+        observed_until?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityObservationPage"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_observation_detail_api_v1_identity_observations__observation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        observation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityObservationDetail"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_resolution_api_v1_identity_resolution_get: {
+    parameters: {
+      query: {
+        capture_segment_id: string;
+        address: string;
+        at: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ResolutionView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_identity_sensor_api_v1_identity_sensors__sensor_id__patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sensor_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdentitySensorPatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentitySettings"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_settings_api_v1_identity_settings_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentitySettings"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_identity_settings_api_v1_identity_settings_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdentitySettingsPatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentitySettings"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   incidents_api_v1_incidents_get: {
     parameters: {
       query?: {
@@ -12715,6 +14727,8 @@ export interface operations {
               | "NET-004"
               | "SYS-001"
               | "DNS-001"
+              | "ID-001"
+              | "ID-002"
             )
           | null;
         severity?: ("low" | "medium") | null;
@@ -15180,6 +17194,120 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["DnsBatchReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  ingest_identity_api_v1_ingest_zeek_identity_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdentityIngestRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityBatchReceipt"];
         };
       };
       /** @description Bad Request */

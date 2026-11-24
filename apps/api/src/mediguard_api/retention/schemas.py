@@ -30,6 +30,7 @@ POLICY_DURATIONS = (
     "archived_device_days",
     "completed_source_identity_days",
     "dns_observation_days",
+    "passive_identity_days",
 )
 
 
@@ -45,6 +46,7 @@ class RetentionPolicyPatch(RequestContract):
     archived_device_days: RetentionDays | None = None
     completed_source_identity_days: RetentionDays | None = None
     dns_observation_days: RetentionDays | None = None
+    passive_identity_days: RetentionDays | None = None
     rationale: Annotated[Rationale, AfterValidator(no_controls)]
 
     @model_validator(mode="after")
@@ -90,6 +92,7 @@ class RetentionPolicyView(RetentionView):
     archived_device_days: RetentionDays | None
     completed_source_identity_days: RetentionDays | None
     dns_observation_days: RetentionDays | None
+    passive_identity_days: RetentionDays | None
     approved_at: AwareDatetime | None
     approved_by: UUID | None
     rationale: str | None = Field(max_length=500)

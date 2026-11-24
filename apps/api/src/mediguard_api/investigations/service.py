@@ -37,6 +37,7 @@ from mediguard_api.detection.temporal_models import (
 from mediguard_api.detection.worker import bucket, definition
 from mediguard_api.dns.models import DnsObservation
 from mediguard_api.errors import ApiError
+from mediguard_api.identity.models import IdentityObservation, IdentityRuleEvaluation
 from mediguard_api.ingestion.models import NetworkEvent
 from mediguard_api.investigations.models import ManualIncident
 from mediguard_api.investigations.registry import IncidentKind
@@ -51,6 +52,8 @@ from mediguard_api.investigations.schemas import (
     EvidencePage,
     FailureSnapshotPage,
     FailureSnapshotView,
+    IdentityEvidence,
+    IdentityWitness,
     IncidentBase,
     IncidentPage,
     IncidentQuery,
@@ -413,7 +416,7 @@ def signal_filters(
 def signal_on_sensor(
     tenant: UUID, alert_id: InstrumentedAttribute[UUID], sensor: UUID
 ) -> ColumnElement[bool]:
-    return (
+    dns = (
         select(SignalAlertEvidence.id)
         .join(
             DnsObservation,
@@ -429,6 +432,30 @@ def signal_on_sensor(
         )
         .exists()
     )
+    identity = (
+        select(SignalAlertEvidence.id)
+        .join(
+            IdentityRuleEvaluation,
+            and_(
+                IdentityRuleEvaluation.tenant_id == tenant,
+                IdentityRuleEvaluation.id == SignalAlertEvidence.identity_evaluation_id,
+            ),
+        )
+        .join(
+            IdentityObservation,
+            and_(
+                IdentityObservation.tenant_id == tenant,
+                IdentityObservation.id == IdentityRuleEvaluation.observation_id,
+            ),
+        )
+        .where(
+            SignalAlertEvidence.tenant_id == tenant,
+            SignalAlertEvidence.alert_id == alert_id,
+            IdentityObservation.sensor_id == sensor,
+        )
+        .exists()
+    )
+    return or_(dns, identity)
 
 
 def search(
@@ -668,7 +695,9 @@ def signal_evidence(
     binding: str,
     pos: pagination.Position | None,
 ) -> EvidencePage:
-    """Matched DNS observations behind a DNS-001 alert; names only for analyst and admin."""
+    """Matched observations behind a signal alert; names and MACs only for analyst and admin."""
+    if item.family == "identity":
+        return identity_evidence(context, item, query, binding, pos)
     tenant = context.identity.scope.tenant_id
     withheld = context.identity.user.role is Role.VIEWER
     statement = (
@@ -765,6 +794,117 @@ def signal_evidence(
                 )
             )
         except ValidationError:
+            raise unavailable() from None
+    return EvidencePage(items=tuple(items), next_cursor=cursor, total_matches=count)
+
+
+def identity_evidence(
+    context: AuthContext,
+    item: SignalAlert,
+    query: TypedPageQuery,
+    binding: str,
+    pos: pagination.Position | None,
+) -> EvidencePage:
+    """Matched ID-001/ID-002 decisions with their frozen witness; MACs withheld from viewers."""
+    tenant = context.identity.scope.tenant_id
+    withheld = context.identity.user.role is Role.VIEWER
+    statement = (
+        select(IdentityRuleEvaluation, IdentityObservation)
+        .join(
+            SignalAlertEvidence,
+            and_(
+                SignalAlertEvidence.tenant_id == tenant,
+                SignalAlertEvidence.identity_evaluation_id == IdentityRuleEvaluation.id,
+            ),
+        )
+        .join(
+            IdentityObservation,
+            and_(
+                IdentityObservation.tenant_id == tenant,
+                IdentityObservation.id == IdentityRuleEvaluation.observation_id,
+            ),
+        )
+        .where(
+            IdentityRuleEvaluation.tenant_id == tenant,
+            SignalAlertEvidence.alert_id == item.id,
+            SignalAlertEvidence.rule_id == item.rule_id,
+            SignalAlertEvidence.rule_version == item.rule_version,
+            IdentityRuleEvaluation.eval_outcome == "matched",
+            IdentityRuleEvaluation.rule_id == item.rule_id,
+            IdentityRuleEvaluation.rule_version == item.rule_version,
+            IdentityRuleEvaluation.rule_spec_sha256 == item.spec_sha256,
+        )
+    )
+    count = context.session.scalar(select(func.count()).select_from(statement.subquery()))
+    if count != item.match_count:
+        raise unavailable()
+    if pos is not None:
+        statement = statement.where(
+            seek(IdentityObservation.observed_at, IdentityRuleEvaluation.id, "signal", pos)
+        )
+    rows = context.session.execute(
+        statement.order_by(
+            IdentityObservation.observed_at.desc(), IdentityRuleEvaluation.id.desc()
+        ).limit(query.limit + 1)
+    ).all()
+    cursor = None
+    if len(rows) > query.limit:
+        evaluation, observation = rows[query.limit - 1]
+        assert context.runtime.proofs is not None
+        cursor = pagination.encode(
+            context.runtime.proofs, binding, observation.observed_at, evaluation.id, kind="signal"
+        )
+    items = []
+    for evaluation, observation in rows[: query.limit]:
+        witness = evaluation.witness
+        if witness is None:
+            raise unavailable()
+        try:
+            if evaluation.rule_id == "ID-001":
+                claims = [
+                    IdentityWitness(
+                        observation_id=UUID(str(witness["prior_observation_id"])),
+                        observation_kind=cast(Any, observation.observation_kind),
+                        observed_at=datetime.fromisoformat(str(witness["prior_observed_at"])),
+                        mac=None if withheld else observation.mac,
+                    )
+                ]
+                prior_address = witness["prior_address"]
+                window = None
+                reason = "bound_mac_new_address"
+            else:
+                claims = [
+                    IdentityWitness(
+                        observation_id=UUID(str(claim["observation_id"])),
+                        observation_kind=cast(Any, claim["observation_kind"]),
+                        observed_at=datetime.fromisoformat(str(claim["observed_at"])),
+                        mac=None if withheld else str(claim["mac"]),
+                    )
+                    for claim in witness["claims"]
+                ]
+                prior_address = None
+                window = 60
+                reason = "address_claimed_by_multiple_macs"
+            items.append(
+                IdentityEvidence.model_validate(
+                    {
+                        **values(observation, IdentityEvidence),
+                        "evaluation_id": evaluation.id,
+                        "observation_id": observation.id,
+                        "rule_id": evaluation.rule_id,
+                        "reason": reason,
+                        "macs_withheld": withheld,
+                        "address": observation.ip,
+                        "binding_revision_id": evaluation.binding_revision_id,
+                        "device_id": evaluation.device_id,
+                        "prior_address": prior_address,
+                        "window_seconds": window,
+                        "mac": None if withheld else observation.mac,
+                        "witnesses": tuple(claims),
+                    }
+                )
+            )
+        except (ValidationError, KeyError, ValueError):
             raise unavailable() from None
     return EvidencePage(items=tuple(items), next_cursor=cursor, total_matches=count)
 

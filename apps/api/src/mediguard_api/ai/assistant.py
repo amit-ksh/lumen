@@ -146,6 +146,15 @@ def _explanation(ref: str, facts: BundleFacts) -> CitedText:
             "not established cause." + limitation,
             references=(alert.ref, item.ref, event.ref),
         )
+    if isinstance(item, SignalAlertFact) and item.family == "identity":
+        return CitedText(
+            text=f"{item.rule_id} version {item.rule_version} recorded {item.total_matches} "
+            "synthetic passive identity observation(s) showing an identity change or conflict "
+            f"between {item.first_seen_at.isoformat()} and {item.last_seen_at.isoformat()} "
+            "source-event time. Severity, evidence confidence and identity confidence are "
+            "separate recorded fields. This is an investigative signal, not established cause.",
+            references=(item.ref,),
+        )
     if isinstance(item, SignalAlertFact):
         return CitedText(
             text=f"{item.rule_id} version {item.rule_version} recorded {item.total_matches} "

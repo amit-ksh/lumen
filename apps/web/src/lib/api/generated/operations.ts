@@ -127,6 +127,41 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  device_bindings_api_v1_device_bindings_get: {
+    path: "/api/v1/device-bindings",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  create_device_binding_api_v1_device_bindings_post: {
+    path: "/api/v1/device-bindings",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 201,
+  },
+  device_binding_detail_api_v1_device_bindings__binding_id__get: {
+    path: "/api/v1/device-bindings/{binding_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  device_binding_history_api_v1_device_bindings__binding_id__revisions_get: {
+    path: "/api/v1/device-bindings/{binding_id}/revisions",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  publish_device_binding_api_v1_device_bindings__binding_id__revisions_post: {
+    path: "/api/v1/device-bindings/{binding_id}/revisions",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 201,
+  },
   mappings_api_v1_device_mappings_get: {
     path: "/api/v1/device-mappings",
     method: "GET",
@@ -277,6 +312,49 @@ export const browserOperations = {
   prepare_export_api_v1_exports_post: {
     path: "/api/v1/exports",
     method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  identity_observations_api_v1_identity_observations_get: {
+    path: "/api/v1/identity-observations",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  identity_observation_detail_api_v1_identity_observations__observation_id__get:
+    {
+      path: "/api/v1/identity-observations/{observation_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  identity_resolution_api_v1_identity_resolution_get: {
+    path: "/api/v1/identity/resolution",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_identity_sensor_api_v1_identity_sensors__sensor_id__patch: {
+    path: "/api/v1/identity/sensors/{sensor_id}",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  identity_settings_api_v1_identity_settings_get: {
+    path: "/api/v1/identity/settings",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_identity_settings_api_v1_identity_settings_patch: {
+    path: "/api/v1/identity/settings",
+    method: "PATCH",
     csrf: true,
     session: "none",
     status: 200,
@@ -897,6 +975,37 @@ export interface Inputs {
     >;
   };
   monitoring_summary_api_v1_dashboard_summary_get: Record<string, never>;
+  device_bindings_api_v1_device_bindings_get: {
+    query?: NonNullable<
+      operations["device_bindings_api_v1_device_bindings_get"]["parameters"]["query"]
+    >;
+  };
+  create_device_binding_api_v1_device_bindings_post: {
+    body: NonNullable<
+      operations["create_device_binding_api_v1_device_bindings_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  device_binding_detail_api_v1_device_bindings__binding_id__get: {
+    path: NonNullable<
+      operations["device_binding_detail_api_v1_device_bindings__binding_id__get"]["parameters"]["path"]
+    >;
+  };
+  device_binding_history_api_v1_device_bindings__binding_id__revisions_get: {
+    path: NonNullable<
+      operations["device_binding_history_api_v1_device_bindings__binding_id__revisions_get"]["parameters"]["path"]
+    >;
+    query?: NonNullable<
+      operations["device_binding_history_api_v1_device_bindings__binding_id__revisions_get"]["parameters"]["query"]
+    >;
+  };
+  publish_device_binding_api_v1_device_bindings__binding_id__revisions_post: {
+    path: NonNullable<
+      operations["publish_device_binding_api_v1_device_bindings__binding_id__revisions_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["publish_device_binding_api_v1_device_bindings__binding_id__revisions_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   mappings_api_v1_device_mappings_get: {
     query?: NonNullable<
       operations["mappings_api_v1_device_mappings_get"]["parameters"]["query"]
@@ -1031,6 +1140,35 @@ export interface Inputs {
   prepare_export_api_v1_exports_post: {
     body: NonNullable<
       operations["prepare_export_api_v1_exports_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  identity_observations_api_v1_identity_observations_get: {
+    query?: NonNullable<
+      operations["identity_observations_api_v1_identity_observations_get"]["parameters"]["query"]
+    >;
+  };
+  identity_observation_detail_api_v1_identity_observations__observation_id__get: {
+    path: NonNullable<
+      operations["identity_observation_detail_api_v1_identity_observations__observation_id__get"]["parameters"]["path"]
+    >;
+  };
+  identity_resolution_api_v1_identity_resolution_get: {
+    query: NonNullable<
+      operations["identity_resolution_api_v1_identity_resolution_get"]["parameters"]["query"]
+    >;
+  };
+  update_identity_sensor_api_v1_identity_sensors__sensor_id__patch: {
+    path: NonNullable<
+      operations["update_identity_sensor_api_v1_identity_sensors__sensor_id__patch"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["update_identity_sensor_api_v1_identity_sensors__sensor_id__patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  identity_settings_api_v1_identity_settings_get: Record<string, never>;
+  update_identity_settings_api_v1_identity_settings_patch: {
+    body: NonNullable<
+      operations["update_identity_settings_api_v1_identity_settings_patch"]["requestBody"]
     >["content"]["application/json"];
   };
   incidents_api_v1_incidents_get: {
@@ -1509,6 +1647,11 @@ export interface Outputs {
   create_segment_api_v1_capture_segments_post: operations["create_segment_api_v1_capture_segments_post"]["responses"][201]["content"]["application/json"];
   segment_detail_api_v1_capture_segments__segment_id__get: operations["segment_detail_api_v1_capture_segments__segment_id__get"]["responses"][200]["content"]["application/json"];
   monitoring_summary_api_v1_dashboard_summary_get: operations["monitoring_summary_api_v1_dashboard_summary_get"]["responses"][200]["content"]["application/json"];
+  device_bindings_api_v1_device_bindings_get: operations["device_bindings_api_v1_device_bindings_get"]["responses"][200]["content"]["application/json"];
+  create_device_binding_api_v1_device_bindings_post: operations["create_device_binding_api_v1_device_bindings_post"]["responses"][201]["content"]["application/json"];
+  device_binding_detail_api_v1_device_bindings__binding_id__get: operations["device_binding_detail_api_v1_device_bindings__binding_id__get"]["responses"][200]["content"]["application/json"];
+  device_binding_history_api_v1_device_bindings__binding_id__revisions_get: operations["device_binding_history_api_v1_device_bindings__binding_id__revisions_get"]["responses"][200]["content"]["application/json"];
+  publish_device_binding_api_v1_device_bindings__binding_id__revisions_post: operations["publish_device_binding_api_v1_device_bindings__binding_id__revisions_post"]["responses"][201]["content"]["application/json"];
   mappings_api_v1_device_mappings_get: operations["mappings_api_v1_device_mappings_get"]["responses"][200]["content"]["application/json"];
   create_mapping_api_v1_device_mappings_post: operations["create_mapping_api_v1_device_mappings_post"]["responses"][201]["content"]["application/json"];
   mapping_detail_api_v1_device_mappings__mapping_id__get: operations["mapping_detail_api_v1_device_mappings__mapping_id__get"]["responses"][200]["content"]["application/json"];
@@ -1531,6 +1674,12 @@ export interface Outputs {
   dns_event_detail_api_v1_events_dns__observation_id__get: operations["dns_event_detail_api_v1_events_dns__observation_id__get"]["responses"][200]["content"]["application/json"];
   event_detail_api_v1_events__event_id__get: operations["event_detail_api_v1_events__event_id__get"]["responses"][200]["content"]["application/json"];
   prepare_export_api_v1_exports_post: operations["prepare_export_api_v1_exports_post"]["responses"][200]["content"]["application/json"];
+  identity_observations_api_v1_identity_observations_get: operations["identity_observations_api_v1_identity_observations_get"]["responses"][200]["content"]["application/json"];
+  identity_observation_detail_api_v1_identity_observations__observation_id__get: operations["identity_observation_detail_api_v1_identity_observations__observation_id__get"]["responses"][200]["content"]["application/json"];
+  identity_resolution_api_v1_identity_resolution_get: operations["identity_resolution_api_v1_identity_resolution_get"]["responses"][200]["content"]["application/json"];
+  update_identity_sensor_api_v1_identity_sensors__sensor_id__patch: operations["update_identity_sensor_api_v1_identity_sensors__sensor_id__patch"]["responses"][200]["content"]["application/json"];
+  identity_settings_api_v1_identity_settings_get: operations["identity_settings_api_v1_identity_settings_get"]["responses"][200]["content"]["application/json"];
+  update_identity_settings_api_v1_identity_settings_patch: operations["update_identity_settings_api_v1_identity_settings_patch"]["responses"][200]["content"]["application/json"];
   incidents_api_v1_incidents_get: operations["incidents_api_v1_incidents_get"]["responses"][200]["content"]["application/json"];
   create_incident_api_v1_incidents_post: operations["create_incident_api_v1_incidents_post"]["responses"][200]["content"]["application/json"];
   incident_detail_api_v1_incidents__incident_id__get: operations["incident_detail_api_v1_incidents__incident_id__get"]["responses"][200]["content"]["application/json"];

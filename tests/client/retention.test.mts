@@ -68,6 +68,7 @@ const policy: Policy = {
   archived_device_days: null,
   completed_source_identity_days: null,
   dns_observation_days: null,
+  passive_identity_days: null,
   approved_at: null,
   approved_by: null,
   rationale: null,

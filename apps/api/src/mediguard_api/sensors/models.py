@@ -84,6 +84,10 @@ class Sensor(Base):
     dns_enrichment_opt_in: Mapped[bool] = mapped_column(
         Boolean, server_default=text("false"), deferred=True
     )
+    # Per-sensor opt-in for synthetic passive identity (ADR-0048); same deferred server default.
+    passive_identity_opt_in: Mapped[bool] = mapped_column(
+        Boolean, server_default=text("false"), deferred=True
+    )
 
 
 class SensorCredential(Base):

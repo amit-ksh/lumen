@@ -156,8 +156,8 @@ class SignalAlertFact(View):
 
     ref: AlertRef
     kind: Literal["signal"]
-    family: Literal["dns"]
-    rule_id: Literal["DNS-001"]
+    family: Literal["dns", "identity"]
+    rule_id: Literal["DNS-001", "ID-001", "ID-002"]
     rule_version: One
     spec_sha256: Digest
     severity: Literal["low", "medium"]

@@ -14,6 +14,8 @@ from mediguard_contracts.machine import (
     DnsBatchReceipt,
     DnsIngestRequest,
     HeartbeatAck,
+    IdentityBatchReceipt,
+    IdentityIngestRequest,
     HeartbeatRequest,
     IngestRequest,
     PcapSourceRegister,
@@ -181,6 +183,30 @@ class Transport:
         # 409 means the server refuses DNS enrichment (disabled workspace or sensor not opted in).
         receipt = self.request(
             "/api/v1/ingest/zeek/dns", payload, DnsBatchReceipt, conflict="dns_enrichment_refused"
+        )
+        if (
+            receipt.batch_id != payload.batch_id
+            or receipt.input_count != len(payload.records)
+            or len(receipt.results) != len(payload.records)
+            or tuple(row.index for row in receipt.results) != tuple(range(len(payload.records)))
+            or any(
+                (row.observation_id is not None) != (row.outcome in {"accepted", "duplicate"})
+                for row in receipt.results
+            )
+            or receipt.accepted_count != sum(row.outcome == "accepted" for row in receipt.results)
+            or receipt.duplicate_count != sum(row.outcome == "duplicate" for row in receipt.results)
+            or receipt.rejected_count != sum(row.outcome == "rejected" for row in receipt.results)
+        ):
+            raise ForwarderError("invalid_receipt")
+        return receipt
+
+    def ingest_identity(self, payload: IdentityIngestRequest) -> IdentityBatchReceipt:
+        # 409 means the server refuses passive identity (disabled workspace or sensor not opted in).
+        receipt = self.request(
+            "/api/v1/ingest/zeek/identity",
+            payload,
+            IdentityBatchReceipt,
+            conflict="identity_enrichment_refused",
         )
         if (
             receipt.batch_id != payload.batch_id

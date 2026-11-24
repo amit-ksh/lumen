@@ -31,6 +31,7 @@ from mediguard_api.investigations.schemas import (
     DnsEvidence,
     EvidencePage,
     FailureSnapshotPage,
+    IdentityEvidence,
     IncidentView,
     NetworkAlertView,
     NetworkEvidence,
@@ -117,7 +118,7 @@ def assemble(
                 page.total_matches != alert.match_count
                 or len(page.items) != min(3, alert.match_count)
                 or (page.next_cursor is not None) != (alert.match_count > 3)
-                or not all(isinstance(item, DnsEvidence) for item in page.items)
+                or not all(isinstance(item, (DnsEvidence, IdentityEvidence)) for item in page.items)
                 or snapshots.applicable
                 or snapshots.items
                 or snapshots.next_cursor is not None

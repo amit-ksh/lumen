@@ -104,6 +104,7 @@ class RetentionPolicyRevision(Base):
                 "archived_device_days",
                 "completed_source_identity_days",
                 "dns_observation_days",
+                "passive_identity_days",
             )
         ),
         ForeignKeyConstraint(
@@ -137,6 +138,7 @@ class RetentionPolicyRevision(Base):
     archived_device_days: Mapped[int | None] = mapped_column(Integer)
     completed_source_identity_days: Mapped[int | None] = mapped_column(Integer)
     dns_observation_days: Mapped[int | None] = mapped_column(Integer)
+    passive_identity_days: Mapped[int | None] = mapped_column(Integer)
     rationale: Mapped[str] = mapped_column(String(500))
     approved_by: Mapped[UUID]
     approved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

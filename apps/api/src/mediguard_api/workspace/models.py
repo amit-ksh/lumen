@@ -43,3 +43,5 @@ class WorkspaceSettings(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     # Synthetic DNS enrichment (ADR-0047): closed boolean, off unless an administrator opts in.
     dns_enrichment_enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    # Synthetic passive DHCP/ARP identity (ADR-0048): off unless an administrator opts in.
+    passive_identity_enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))

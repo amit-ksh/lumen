@@ -76,6 +76,50 @@ class DnsBatchReceipt(BaseModel):
     results: tuple[DnsRowOutcome, ...] = Field(min_length=1, max_length=500)
 
 
+class IdentityIngestRequest(RequestContract):
+    """Synthetic passive identity rows (ADR-0048). Tenant and sensor come from the token."""
+
+    schema_version: Literal[1] = 1
+    batch_id: UUID
+    records: tuple[IngestRow, ...] = Field(min_length=1, max_length=MAX_BATCH_RECORDS)
+
+    @field_validator("schema_version", mode="before")
+    @classmethod
+    def exact_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Schema version must be an integer")
+        return value
+
+
+class IdentityRowOutcome(BaseModel):
+    model_config = ConfigDict(from_attributes=True, frozen=True, extra="forbid")
+    index: int = Field(ge=0, le=499)
+    outcome: Literal["accepted", "duplicate", "rejected"]
+    code: Literal[
+        "ok",
+        "invalid_identity_observation",
+        "line_too_large",
+        "duplicate_json_key",
+        "nonfinite_number",
+        "expected_object",
+        "record_conflict",
+        "segment_mismatch",
+    ]
+    observation_id: UUID | None
+
+
+class IdentityBatchReceipt(BaseModel):
+    model_config = ConfigDict(from_attributes=True, frozen=True, extra="forbid")
+    schema_version: Literal[1] = 1
+    batch_id: UUID
+    received_at: AwareDatetime
+    input_count: int = Field(ge=1, le=500)
+    accepted_count: int = Field(ge=0, le=500)
+    duplicate_count: int = Field(ge=0, le=500)
+    rejected_count: int = Field(ge=0, le=500)
+    results: tuple[IdentityRowOutcome, ...] = Field(min_length=1, max_length=500)
+
+
 class RowOutcome(BaseModel):
     model_config = ConfigDict(from_attributes=True, frozen=True)
     index: int = Field(ge=0, le=499)

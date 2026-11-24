@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0044_signal_alerts"
+MIGRATION_HEAD = "0045_passive_identity"
 
 
 class Base(DeclarativeBase):

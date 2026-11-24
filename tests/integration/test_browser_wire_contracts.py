@@ -383,7 +383,93 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         "/api/v1/events/dns/{observation_id}",
         path={"observation_id": dns_page["items"][0]["id"]},
     )
-    signal_alerts = call("GET", "/api/v1/alerts", query={"kind": "signal", "limit": 1})
+    # Synthetic passive identity (ADR-0048): settings, opt-in, binding, ingest and reads.
+    identity_settings = call("GET", "/api/v1/identity/settings")
+    assert identity_settings["enabled"] is False
+    call(
+        "PATCH",
+        "/api/v1/identity/settings",
+        body={"workspace_version": identity_settings["workspace_version"], "enabled": True},
+    )
+    opted = call("GET", "/api/v1/identity/settings")["sensors"]
+    current_sensor = next(item for item in opted if item["sensor_id"] == sensor_path["sensor_id"])
+    call(
+        "PATCH",
+        "/api/v1/identity/sensors/{sensor_id}",
+        path=sensor_path,
+        body={"version": current_sensor["version"], "opted_in": True},
+    )
+    binding = call(
+        "POST",
+        "/api/v1/device-bindings",
+        body={
+            "device_id": dns_device["id"],
+            "capture_segment_id": segment["id"],
+            "mac": "02:00:5e:77:00:01",
+            "rationale": "Reviewed fictional passive identity wire binding",
+        },
+    )
+    call("GET", "/api/v1/device-bindings", query={"device_id": dns_device["id"], "limit": 5})
+    call("GET", "/api/v1/device-bindings/{binding_id}", path={"binding_id": binding["id"]})
+    identity_rows = [
+        {
+            "ts": int(env.auth.clock().timestamp()) + 20 + offset,
+            "uid": f"WireId00{offset}",
+            "kind": "dhcp_lease",
+            "mac": "02:00:5e:77:00:01",
+            "ip": address,
+            "lease_seconds": 3600,
+        }
+        for offset, address in ((0, "192.0.2.97"), (10, "192.0.2.98"))
+    ]
+    identity_ingest = env.auth.client.post(
+        "/api/v1/ingest/zeek/identity",
+        headers=machine_headers,
+        json={
+            "batch_id": str(uuid4()),
+            "records": [
+                {"stable_record_key": f"wire-id-{index}", "zeek_json": json.dumps(row)}
+                for index, row in enumerate(identity_rows)
+            ],
+        },
+    )
+    assert identity_ingest.status_code == 200 and identity_ingest.json()["accepted_count"] == 2
+    identity_page = call("GET", "/api/v1/identity-observations", query={"limit": 1})
+    call(
+        "GET",
+        "/api/v1/identity-observations/{observation_id}",
+        path={"observation_id": identity_page["items"][0]["id"]},
+    )
+    call(
+        "GET",
+        "/api/v1/identity/resolution",
+        query={
+            "capture_segment_id": segment["id"],
+            "address": "192.0.2.98",
+            "at": (env.auth.clock() + timedelta(seconds=60)).isoformat(),
+        },
+    )
+    id_alerts = call("GET", "/api/v1/alerts", query={"kind": "signal", "rule_id": "ID-001"})
+    id_path = {"alert_id": id_alerts["items"][0]["id"]}
+    call("GET", "/api/v1/alerts/{alert_id}/evidence", path=id_path, query={"kind": "signal"})
+    call(
+        "GET",
+        "/api/v1/device-bindings/{binding_id}/revisions",
+        path={"binding_id": binding["id"]},
+    )
+    call(
+        "POST",
+        "/api/v1/device-bindings/{binding_id}/revisions",
+        path={"binding_id": binding["id"]},
+        body={
+            "version": binding["version"],
+            "state": "retired",
+            "rationale": "Retire the fictional passive identity wire binding",
+        },
+    )
+    signal_alerts = call(
+        "GET", "/api/v1/alerts", query={"kind": "signal", "rule_id": "DNS-001", "limit": 1}
+    )
     signal_path = {"alert_id": signal_alerts["items"][0]["id"]}
     call("GET", "/api/v1/alerts/{alert_id}", path=signal_path, query={"kind": "signal"})
     call("GET", "/api/v1/alerts/{alert_id}/evidence", path=signal_path, query={"kind": "signal"})

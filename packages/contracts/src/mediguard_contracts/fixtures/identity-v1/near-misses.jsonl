@@ -1,0 +1,4 @@
+{"ts":1793862210,"uid":"CIdent101","kind":"dhcp_lease","mac":"02:00:5e:10:00:01","ip":"192.0.2.77","lease_seconds":3600}
+{"ts":1793862810,"uid":"CIdent102","kind":"dhcp_lease","mac":"02:00:5e:10:00:01","ip":"192.0.2.77","lease_seconds":3600}
+{"ts":1793863210,"uid":"CIdent103","kind":"arp_observation","mac":"02:00:5e:10:00:04","ip":"192.0.2.60"}
+{"ts":1793863271,"uid":"CIdent104","kind":"arp_observation","mac":"02:00:5e:10:00:05","ip":"192.0.2.60"}

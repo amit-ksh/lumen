@@ -26,10 +26,16 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from mediguard_api.db import Base
 
-# One branch per rule. F2 widens this with ID-001 and ID-002 in migration 0045.
+# One branch per rule (migration 0045 added ID-001 and ID-002).
 CLASSIFICATION = (
     "(rule_id = 'DNS-001' AND rule_version = 1 AND family = 'dns' AND subject_kind = 'device' "
-    "AND severity = 'low' AND evidence_confidence = 'high' AND identity_confidence = 'high')"
+    "AND severity = 'low' AND evidence_confidence = 'high' AND identity_confidence = 'high') OR "
+    "(rule_id = 'ID-001' AND rule_version = 1 AND family = 'identity' "
+    "AND subject_kind = 'device' AND severity = 'low' AND evidence_confidence = 'high' "
+    "AND identity_confidence IN ('medium','low')) OR "
+    "(rule_id = 'ID-002' AND rule_version = 1 AND family = 'identity' "
+    "AND subject_kind = 'segment_address' AND severity = 'medium' "
+    "AND evidence_confidence = 'medium' AND identity_confidence = 'unknown')"
 )
 SUBJECT_SHAPE = (
     "(subject_kind = 'device' AND device_id IS NOT NULL AND capture_segment_id IS NULL "
@@ -40,7 +46,18 @@ SEVERITY_SHAPE = (
     "severity IN ('low','medium') AND evidence_confidence IN ('high','medium') "
     "AND identity_confidence IN ('high','medium','low','unknown')"
 )
-FAMILY_SHAPE = "family IN ('dns')"
+FAMILY_SHAPE = "family IN ('dns','identity')"
+EVIDENCE_REF = (
+    "(evidence_kind = 'dns_observation' AND dns_observation_id IS NOT NULL "
+    "AND identity_evaluation_id IS NULL AND device_id IS NOT NULL "
+    "AND capture_segment_id IS NULL AND subject_ip IS NULL) OR "
+    "(evidence_kind = 'identity_evaluation' AND identity_evaluation_id IS NOT NULL "
+    "AND dns_observation_id IS NULL AND ("
+    "(rule_id = 'ID-001' AND device_id IS NOT NULL AND capture_segment_id IS NULL "
+    "AND subject_ip IS NULL) OR "
+    "(rule_id = 'ID-002' AND device_id IS NULL AND capture_segment_id IS NOT NULL "
+    "AND subject_ip IS NOT NULL)))"
+)
 
 
 class SignalAlert(Base):
@@ -51,6 +68,13 @@ class SignalAlert(Base):
         UniqueConstraint("tenant_id", "id", "device_id", name="uq_signal_alerts_device_binding"),
         UniqueConstraint(
             "tenant_id", "id", "rule_id", "rule_version", name="uq_signal_alerts_rule_binding"
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "id",
+            "capture_segment_id",
+            "subject_ip",
+            name="uq_signal_alerts_segment_binding",
         ),
         Index(
             "uq_signal_alerts_device_group",
@@ -169,15 +193,70 @@ class SignalAlertEvidence(Base):
             name="fk_signal_evidence_dns_observation",
             ondelete="RESTRICT",
         ),
+        ForeignKeyConstraint(
+            [
+                "tenant_id",
+                "identity_evaluation_id",
+                "device_id",
+                "rule_id",
+                "rule_version",
+                "evaluation_outcome",
+            ],
+            [
+                "identity_rule_evaluations.tenant_id",
+                "identity_rule_evaluations.id",
+                "identity_rule_evaluations.device_id",
+                "identity_rule_evaluations.rule_id",
+                "identity_rule_evaluations.rule_version",
+                "identity_rule_evaluations.eval_outcome",
+            ],
+            name="fk_signal_evidence_identity_device",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            [
+                "tenant_id",
+                "identity_evaluation_id",
+                "capture_segment_id",
+                "subject_ip",
+                "rule_id",
+                "rule_version",
+                "evaluation_outcome",
+            ],
+            [
+                "identity_rule_evaluations.tenant_id",
+                "identity_rule_evaluations.id",
+                "identity_rule_evaluations.capture_segment_id",
+                "identity_rule_evaluations.subject_ip",
+                "identity_rule_evaluations.rule_id",
+                "identity_rule_evaluations.rule_version",
+                "identity_rule_evaluations.eval_outcome",
+            ],
+            name="fk_signal_evidence_identity_segment",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "alert_id", "capture_segment_id", "subject_ip"],
+            [
+                "signal_alerts.tenant_id",
+                "signal_alerts.id",
+                "signal_alerts.capture_segment_id",
+                "signal_alerts.subject_ip",
+            ],
+            name="fk_signal_evidence_alert_segment",
+            ondelete="RESTRICT",
+        ),
         UniqueConstraint(
             "tenant_id", "dns_observation_id", "rule_id", name="uq_signal_evidence_dns_observation"
         ),
-        CheckConstraint("evaluation_outcome = 'matched'", name="positive_only"),
-        CheckConstraint(
-            "evidence_kind = 'dns_observation' AND dns_observation_id IS NOT NULL "
-            "AND device_id IS NOT NULL",
-            name="typed_ref",
+        UniqueConstraint(
+            "tenant_id",
+            "identity_evaluation_id",
+            "rule_id",
+            name="uq_signal_evidence_identity_evaluation",
         ),
+        CheckConstraint("evaluation_outcome = 'matched'", name="positive_only"),
+        CheckConstraint(EVIDENCE_REF, name="typed_ref"),
         Index("ix_signal_evidence_alert", "tenant_id", "alert_id"),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -185,7 +264,10 @@ class SignalAlertEvidence(Base):
     alert_id: Mapped[UUID]
     evidence_kind: Mapped[str] = mapped_column(String(24))
     dns_observation_id: Mapped[UUID | None]
+    identity_evaluation_id: Mapped[UUID | None]
     device_id: Mapped[UUID | None]
+    capture_segment_id: Mapped[UUID | None]
+    subject_ip: Mapped[IPv4Address | IPv6Address | None] = mapped_column(INET)
     rule_id: Mapped[str] = mapped_column(String(16))
     rule_version: Mapped[int] = mapped_column(Integer)
     evaluation_outcome: Mapped[str] = mapped_column(String(14))

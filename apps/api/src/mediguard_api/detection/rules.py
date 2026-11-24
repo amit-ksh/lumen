@@ -84,10 +84,37 @@ DNS_SPEC: dict[str, object] = {
     "grouping_key": "device_bucket",
     "input": "synthetic_reserved_names_only",
 }
-SIGNAL_SPECS: tuple[dict[str, object], ...] = (DNS_SPEC,)
+ID_001_SPEC: dict[str, object] = {
+    "rule_id": "ID-001",
+    "version": 1,
+    "predicate": "bound_mac_observed_at_new_address",
+    "identity": "approved_hardware_binding_effective_at_observation",
+    "prior": "latest_earlier_observation_same_segment_and_mac",
+    "static_mapping": "overrides",
+    "severity": "low",
+    "evidence_confidence": "high",
+    "grouping_seconds": 300,
+    "grouping_key": "device_bucket",
+    "input": "synthetic_passive_identity_only",
+}
+ID_002_SPEC: dict[str, object] = {
+    "rule_id": "ID-002",
+    "version": 1,
+    "predicate": "address_claimed_by_multiple_macs",
+    "window_seconds": 60,
+    "window": "inclusive_either_direction",
+    "scope": "same_segment_same_address",
+    "witness": "snapshot_of_claiming_observations",
+    "severity": "medium",
+    "evidence_confidence": "medium",
+    "grouping_seconds": 300,
+    "grouping_key": "segment_address_bucket",
+    "input": "synthetic_passive_identity_only",
+}
+SIGNAL_SPECS: tuple[dict[str, object], ...] = (DNS_SPEC, ID_001_SPEC, ID_002_SPEC)
 CATALOG: tuple[dict[str, object], ...] = (*SPECS, *SIGNAL_SPECS)
 # Alert family per signal rule. Kept outside the spec JSON so no digest changes.
-RULE_FAMILY: dict[str, str] = {"DNS-001": "dns"}
+RULE_FAMILY: dict[str, str] = {"DNS-001": "dns", "ID-001": "identity", "ID-002": "identity"}
 BASELINE_RULES = ("NET-001", "NET-002", "NET-004")
 DEFAULT_EVENT_RULES = ("NET-001", "NET-002", "NET-003")
 SUPPORTED = (*DEFAULT_EVENT_RULES, "NET-004")
@@ -201,3 +228,36 @@ def evaluate_dns(
     if any(query == item or query.endswith("." + item) for item in approved_domains):
         return Decision("not_matched", "within_approved_domains")
     return Decision("matched", "domain_not_approved")
+
+
+ID_WINDOW_SECONDS = 60
+ID_001_REASONS = (
+    "mac_not_bound",
+    "static_mapping_overrides",
+    "no_prior_observation",
+    "same_address_as_prior",
+    "bound_mac_new_address",
+)
+ID_002_REASONS = ("single_mac_claim", "address_claimed_by_multiple_macs")
+
+
+def evaluate_id001(
+    *, bound: bool, static_mapping: bool, prior_address: str | None, address: str
+) -> Decision:
+    """ID-001 v1: a bound MAC is observed at an address different from its previous sighting."""
+    if not bound:
+        return Decision("not_applicable", "mac_not_bound")
+    if static_mapping:
+        return Decision("not_applicable", "static_mapping_overrides")
+    if prior_address is None:
+        return Decision("not_applicable", "no_prior_observation")
+    if prior_address == address:
+        return Decision("not_matched", "same_address_as_prior")
+    return Decision("matched", "bound_mac_new_address")
+
+
+def evaluate_id002(*, other_mac_claims: int) -> Decision:
+    """ID-002 v1: at least one other MAC claimed the same address within the 60 second window."""
+    if other_mac_claims >= 1:
+        return Decision("matched", "address_claimed_by_multiple_macs")
+    return Decision("not_matched", "single_mac_claim")

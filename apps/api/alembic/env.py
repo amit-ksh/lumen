@@ -37,6 +37,12 @@ from mediguard_api.detection.temporal_models import (  # noqa: F401
     WindowAdmission,
 )
 from mediguard_api.dns.models import DnsObservation  # noqa: F401
+from mediguard_api.identity.models import (  # noqa: F401
+    DeviceHardwareBinding,
+    DeviceHardwareBindingRevision,
+    IdentityObservation,
+    IdentityRuleEvaluation,
+)
 from mediguard_api.ingestion.models import (  # noqa: F401
     EvaluationJob,
     EventIdentityCandidate,

@@ -66,6 +66,19 @@ class DnsObservationRef:
     device_id: UUID
 
 
+@dataclass(frozen=True)
+class IdentityEvaluationRef:
+    """A matched ID-001 (device subject) or ID-002 (segment and address subject) evaluation."""
+
+    evaluation_id: UUID
+    device_id: UUID | None = None
+    capture_segment_id: UUID | None = None
+    subject_ip: Address | None = None
+
+
+CONFIDENCE_ORDER = ("unknown", "low", "medium", "high")
+
+
 def _subject_filter(
     model: type[SignalAlert] | type[SignalIncident], subject: Subject
 ) -> list[ColumnElement[bool]]:
@@ -97,7 +110,7 @@ def record_match(
     session: Session,
     scope: TenantScope,
     decision: Decision,
-    evidence: DnsObservationRef,
+    evidence: DnsObservationRef | IdentityEvaluationRef,
     observed_at: datetime,
     now: datetime,
 ) -> SignalAlert:
@@ -140,8 +153,8 @@ def record_match(
         session.add(alert)
         session.flush()
         _system_audit(session, scope, "alert.created", "signal_alert", alert.id)
-    session.add(
-        SignalAlertEvidence(
+    if isinstance(evidence, DnsObservationRef):
+        row = SignalAlertEvidence(
             id=uuid4(),
             tenant_id=tenant,
             alert_id=alert.id,
@@ -152,8 +165,27 @@ def record_match(
             rule_version=decision.rule_version,
             evaluation_outcome="matched",
         )
-    )
+    else:
+        row = SignalAlertEvidence(
+            id=uuid4(),
+            tenant_id=tenant,
+            alert_id=alert.id,
+            evidence_kind="identity_evaluation",
+            identity_evaluation_id=evidence.evaluation_id,
+            device_id=evidence.device_id,
+            capture_segment_id=evidence.capture_segment_id,
+            subject_ip=evidence.subject_ip,
+            rule_id=decision.rule_id,
+            rule_version=decision.rule_version,
+            evaluation_outcome="matched",
+        )
+    session.add(row)
     session.flush()
+    # The alert reports the weakest identity basis among its evidence, never an upgrade.
+    if CONFIDENCE_ORDER.index(decision.identity_confidence) < CONFIDENCE_ORDER.index(
+        alert.identity_confidence
+    ):
+        alert.identity_confidence = decision.identity_confidence
     alert.match_count = (
         session.scalar(
             select(func.count())

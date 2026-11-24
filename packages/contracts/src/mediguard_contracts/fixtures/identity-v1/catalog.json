@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "provenance": "hand_authored_synthetic",
+  "bound_mac": "02:00:5e:10:00:01",
+  "bound_address": "192.0.2.21",
+  "fixtures": [
+    {
+      "fixture_id": "identity-v1-positive",
+      "file": "positive.jsonl",
+      "sha256": "1dc16724b1d05715b08a571cb6e348cc31fdb9ae8ba6b85d11679d6528914559",
+      "record_count": 4,
+      "purpose": "A bound MAC leases a new address (ID-001) and two MACs claim 192.0.2.50 thirty seconds apart (ID-002)."
+    },
+    {
+      "fixture_id": "identity-v1-near-misses",
+      "file": "near-misses.jsonl",
+      "sha256": "abb971d133e9fc29d49fe79df0a691375be083c90149a69edac64b5c58c3ae5d",
+      "record_count": 4,
+      "purpose": "Lease renewal at an unchanged address, and two MACs claiming 192.0.2.60 sixty-one seconds apart."
+    }
+  ]
+}

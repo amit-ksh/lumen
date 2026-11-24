@@ -97,6 +97,36 @@ export function request_monitoring_summary_api_v1_dashboard_summary_get(
 export function response_monitoring_summary_api_v1_dashboard_summary_get(
   value: unknown,
 ): boolean;
+export function request_device_bindings_api_v1_device_bindings_get(
+  value: unknown,
+): boolean;
+export function response_device_bindings_api_v1_device_bindings_get(
+  value: unknown,
+): boolean;
+export function request_create_device_binding_api_v1_device_bindings_post(
+  value: unknown,
+): boolean;
+export function response_create_device_binding_api_v1_device_bindings_post(
+  value: unknown,
+): boolean;
+export function request_device_binding_detail_api_v1_device_bindings__binding_id__get(
+  value: unknown,
+): boolean;
+export function response_device_binding_detail_api_v1_device_bindings__binding_id__get(
+  value: unknown,
+): boolean;
+export function request_device_binding_history_api_v1_device_bindings__binding_id__revisions_get(
+  value: unknown,
+): boolean;
+export function response_device_binding_history_api_v1_device_bindings__binding_id__revisions_get(
+  value: unknown,
+): boolean;
+export function request_publish_device_binding_api_v1_device_bindings__binding_id__revisions_post(
+  value: unknown,
+): boolean;
+export function response_publish_device_binding_api_v1_device_bindings__binding_id__revisions_post(
+  value: unknown,
+): boolean;
 export function request_mappings_api_v1_device_mappings_get(
   value: unknown,
 ): boolean;
@@ -219,6 +249,42 @@ export function request_prepare_export_api_v1_exports_post(
   value: unknown,
 ): boolean;
 export function response_prepare_export_api_v1_exports_post(
+  value: unknown,
+): boolean;
+export function request_identity_observations_api_v1_identity_observations_get(
+  value: unknown,
+): boolean;
+export function response_identity_observations_api_v1_identity_observations_get(
+  value: unknown,
+): boolean;
+export function request_identity_observation_detail_api_v1_identity_observations__observation_id__get(
+  value: unknown,
+): boolean;
+export function response_identity_observation_detail_api_v1_identity_observations__observation_id__get(
+  value: unknown,
+): boolean;
+export function request_identity_resolution_api_v1_identity_resolution_get(
+  value: unknown,
+): boolean;
+export function response_identity_resolution_api_v1_identity_resolution_get(
+  value: unknown,
+): boolean;
+export function request_update_identity_sensor_api_v1_identity_sensors__sensor_id__patch(
+  value: unknown,
+): boolean;
+export function response_update_identity_sensor_api_v1_identity_sensors__sensor_id__patch(
+  value: unknown,
+): boolean;
+export function request_identity_settings_api_v1_identity_settings_get(
+  value: unknown,
+): boolean;
+export function response_identity_settings_api_v1_identity_settings_get(
+  value: unknown,
+): boolean;
+export function request_update_identity_settings_api_v1_identity_settings_patch(
+  value: unknown,
+): boolean;
+export function response_update_identity_settings_api_v1_identity_settings_patch(
   value: unknown,
 ): boolean;
 export function request_incidents_api_v1_incidents_get(value: unknown): boolean;
