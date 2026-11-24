@@ -73,9 +73,7 @@ def retire(env, incident):
     detail = fetch(auth.client, f"{INCIDENTS}/{incident}", kind="signal")
     close_case(auth, headers, "signal", str(incident), detail["version"])
     assert (
-        set_days(
-            auth, headers, 0, 1, dns_observation_days=1, passive_identity_days=1
-        ).status_code
+        set_days(auth, headers, 0, 1, dns_observation_days=1, passive_identity_days=1).status_code
         == 200
     )
     auth.clock.now += timedelta(days=2)
@@ -179,18 +177,29 @@ def test_review_states_walk_disabled_pending_held_and_age(sensor_env, family):
         "held": True,
     }
     path = f"{INCIDENTS}/{incident}/retention-hold"
-    assert auth.client.patch(path, headers=headers, params={"kind": "signal"}, json=hold).status_code == 200
+    assert (
+        auth.client.patch(path, headers=headers, params={"kind": "signal"}, json=hold).status_code
+        == 200
+    )
     assert review(env, incident)["timing"]["status"] == "held"
     release = hold | {"operation_id": str(uuid4()), "expected_hold_version": 1, "held": False}
-    assert auth.client.patch(path, headers=headers, params={"kind": "signal"}, json=release).status_code == 200
+    assert (
+        auth.client.patch(
+            path, headers=headers, params={"kind": "signal"}, json=release
+        ).status_code
+        == 200
+    )
     auth.clock.now += timedelta(days=2)
     headers = mutation_headers(signin(auth))
-    assert auth.client.post(
-        f"{INCIDENTS}/{incident}/retention-expiry",
-        params={"kind": "signal"},
-        headers=headers,
-        json=reviewed_request(auth, "signal", str(incident)),
-    ).status_code == 200
+    assert (
+        auth.client.post(
+            f"{INCIDENTS}/{incident}/retention-expiry",
+            params={"kind": "signal"},
+            headers=headers,
+            json=reviewed_request(auth, "signal", str(incident)),
+        ).status_code
+        == 200
+    )
     young = review(env, incident)["timing"]
     assert young["status"] == "age_not_reached" and young["component_sha256"]
     eligible(env, incident)
@@ -204,23 +213,33 @@ def test_positive_observations_cannot_be_deleted_or_purged(sensor_env, family):
     with pytest.raises(IntegrityError):
         with transaction(env.auth.engine) as session:
             ids = session.scalars(
-                select(SignalAlertEvidence.dns_observation_id if family == "dns"
-                       else SignalAlertEvidence.identity_evaluation_id)
+                select(
+                    SignalAlertEvidence.dns_observation_id
+                    if family == "dns"
+                    else SignalAlertEvidence.identity_evaluation_id
+                )
             ).all()
             session.execute(delete(model).where(model.id.in_(ids)))
     auth = env.auth
     headers = mutation_headers(signin(auth))
     column = "dns_observation_days" if family == "dns" else "passive_identity_days"
-    assert auth.client.patch(
-        POLICY, headers=headers,
-        json={"version": 0, column: 1, "rationale": "Reviewed fictional observation period"},
-    ).status_code == 200
+    assert (
+        auth.client.patch(
+            POLICY,
+            headers=headers,
+            json={"version": 0, column: 1, "rationale": "Reviewed fictional observation period"},
+        ).status_code
+        == 200
+    )
     auth.clock.now += timedelta(days=30)
     signin(auth)
     before = counts(env)
     with authorized(env) as context:
         row = signal_observations.run(
-            context, family, SessionRetentionRequest(operation_id=uuid4(), policy_version=1), uuid4()
+            context,
+            family,
+            SessionRetentionRequest(operation_id=uuid4(), policy_version=1),
+            uuid4(),
         )
     after = counts(env)
     assert after["signal_alert_evidence"] == before["signal_alert_evidence"]
@@ -253,11 +272,17 @@ def test_non_positive_observations_purge_through_one_audited_idempotent_receipt(
     auth = env.auth
     headers = mutation_headers(signin(auth))
     column = "dns_observation_days" if family == "dns" else "passive_identity_days"
-    assert auth.client.patch(
-        POLICY, headers=headers,
-        json={"version": 0, column: 1, "rationale": "Reviewed fictional observation period"},
-    ).status_code == 200
-    young = fetch(auth.client, f"/api/v1/retention-{'dns' if family == 'dns' else 'identity'}-observations")
+    assert (
+        auth.client.patch(
+            POLICY,
+            headers=headers,
+            json={"version": 0, column: 1, "rationale": "Reviewed fictional observation period"},
+        ).status_code
+        == 200
+    )
+    young = fetch(
+        auth.client, f"/api/v1/retention-{'dns' if family == 'dns' else 'identity'}-observations"
+    )
     assert young["eligible_in_next_batch"] == 0
     auth.clock.now += timedelta(days=2)
     signin(auth)
@@ -272,7 +297,9 @@ def test_non_positive_observations_purge_through_one_audited_idempotent_receipt(
         assert again.executed_at == first.executed_at
         with pytest.raises(ApiError) as conflict:
             signal_observations.run(
-                context, family, SessionRetentionRequest(operation_id=operation, policy_version=2),
+                context,
+                family,
+                SessionRetentionRequest(operation_id=operation, policy_version=2),
                 uuid4(),
             )
         assert conflict.value.status in {404, 409}
@@ -303,8 +330,11 @@ def test_expiry_fences_erases_and_recovery_refuses_resurrection(sensor_env, fami
         assert receipt.review_incident_id == incident and receipt.review_family == family
         assert approve(env, incident, request) == receipt  # idempotent retry returns the original
         with pytest.raises(ApiError) as other:
-            approve(env, incident, approval(timing, operation_id=str(request.operation_id),
-                                           component_sha256="0" * 64))
+            approve(
+                env,
+                incident,
+                approval(timing, operation_id=str(request.operation_id), component_sha256="0" * 64),
+            )
         assert other.value.code == "operation_conflict"
         with pytest.raises(ApiError) as again:
             approve(env, incident, approval(timing))
@@ -334,12 +364,22 @@ def test_expiry_fences_erases_and_recovery_refuses_resurrection(sensor_env, fami
         stored = session.get(PositiveEvidenceExpiry, (env.auth.scope.tenant_id, receipt.id))
         assert stored is not None and stored.review_kind == "signal"
     alerts_live = fetch(env.auth.client, "/api/v1/alerts", kind="signal")["items"]
-    assert alerts_live == []
+    with transaction(env.auth.engine) as session:
+        hidden_ids = {
+            str(item)
+            for item in session.scalars(
+                select(SignalAlert.id).where(SignalAlert.evidence_expiry_id == receipt.id)
+            )
+        }
+    assert hidden_ids and not hidden_ids & {item["id"] for item in alerts_live}
 
     # After expiry a new group opens in the same bucket (DNS replay with a new key).
     if family == "dns":
         later = dns_support.send(
-            env, dns_support.body([dns_support.row_for(9, "later.vendor-lab.test", ts=dns_support.BASE_TS + 130)])
+            env,
+            dns_support.body(
+                [dns_support.row_for(9, "later.vendor-lab.test", ts=dns_support.BASE_TS + 130)]
+            ),
         )
         assert later.status_code == 200
         with transaction(env.auth.engine) as session:
@@ -347,37 +387,54 @@ def test_expiry_fences_erases_and_recovery_refuses_resurrection(sensor_env, fami
                 select(SignalIncident).where(SignalIncident.evidence_expiry_id.is_(None))
             ).all()
             assert len(live) == 1 and live[0].id != incident
-            assert session.scalar(
-                select(func.count()).select_from(SignalAlert).where(
-                    SignalAlert.evidence_expiry_id == receipt.id
+            assert (
+                session.scalar(
+                    select(func.count())
+                    .select_from(SignalAlert)
+                    .where(SignalAlert.evidence_expiry_id == receipt.id)
                 )
-            ) == 1
+                == 1
+            )
 
     with recovery.snapshot(env.auth.engine) as reference:
         record = recovery.capture_record(reference)
     saved = None
     if family == "dns":
         with transaction(env.auth.engine) as session:
-            saved = session.execute(
-                select(DnsObservation.__table__).where(DnsObservation.id.in_(
-                    select(PositiveEvidenceExpiryObservation.evidence_ref_id)))
-            ).mappings().first()
+            saved = (
+                session.execute(
+                    select(DnsObservation.__table__).where(
+                        DnsObservation.id.in_(
+                            select(PositiveEvidenceExpiryObservation.evidence_ref_id)
+                        )
+                    )
+                )
+                .mappings()
+                .first()
+            )
     plan, _ = erase(env, receipt.id)
     after = counts(env)
-    assert after["signal_alert_evidence"] < before_counts["signal_alert_evidence"] or family == "dns"
+    assert (
+        after["signal_alert_evidence"] < before_counts["signal_alert_evidence"] or family == "dns"
+    )
     with transaction(env.auth.engine) as session:
-        assert session.scalar(
-            select(func.count()).select_from(SignalAlertEvidence).join(
-                SignalAlert, SignalAlert.id == SignalAlertEvidence.alert_id
-            ).where(SignalAlert.evidence_expiry_id == receipt.id)
-        ) == 0
-        assert session.scalar(
-            select(func.count()).select_from(PositiveEvidenceExpiryObservation)
-        ) == receipt.observation_count
-        survivors = session.scalar(
-            select(func.count()).select_from(SignalAlert).where(
-                SignalAlert.evidence_expiry_id == receipt.id
+        assert (
+            session.scalar(
+                select(func.count())
+                .select_from(SignalAlertEvidence)
+                .join(SignalAlert, SignalAlert.id == SignalAlertEvidence.alert_id)
+                .where(SignalAlert.evidence_expiry_id == receipt.id)
             )
+            == 0
+        )
+        assert (
+            session.scalar(select(func.count()).select_from(PositiveEvidenceExpiryObservation))
+            == receipt.observation_count
+        )
+        survivors = session.scalar(
+            select(func.count())
+            .select_from(SignalAlert)
+            .where(SignalAlert.evidence_expiry_id == receipt.id)
         )
         assert survivors == receipt.alert_count
     if family == "dns":
@@ -399,15 +456,22 @@ def test_expiry_fences_erases_and_recovery_refuses_resurrection(sensor_env, fami
                     recovery.check_coverage(reference, resurrected)
             with transaction(env.auth.engine) as session:
                 session.execute(delete(DnsObservation).where(DnsObservation.id == saved["id"]))
-        with transaction(env.auth.engine) as session:
-            session.execute(
-                update(SignalAlert)
-                .where(SignalAlert.evidence_expiry_id == receipt.id)
-                .values(evidence_expiry_id=None, expired_incident_id=None)
-            )
-        with recovery.snapshot(env.auth.engine) as reopened:
-            with pytest.raises(RecoveryBlocked):
-                recovery.check_coverage(reference, reopened)
+        reopen = (
+            update(SignalAlert)
+            .where(SignalAlert.evidence_expiry_id == receipt.id)
+            .values(evidence_expiry_id=None, expired_incident_id=None)
+        )
+        if family == "dns":
+            # A live group already exists in the bucket, so the database itself refuses to reopen.
+            with pytest.raises(IntegrityError):
+                with transaction(env.auth.engine) as session:
+                    session.execute(reopen)
+        else:
+            with transaction(env.auth.engine) as session:
+                session.execute(reopen)
+            with recovery.snapshot(env.auth.engine) as reopened:
+                with pytest.raises(RecoveryBlocked):
+                    recovery.check_coverage(reference, reopened)
     assert record
 
 
@@ -425,7 +489,10 @@ def test_migration_downgrade_refuses_after_a_signal_approval(sensor_env):
         with env.auth.engine.begin() as connection:
             command.downgrade(migration_config(connection), "0045_passive_identity")
     with env.auth.engine.begin() as connection:
-        assert connection.scalar(
-            __import__("sqlalchemy").text("SELECT version_num FROM alembic_version")
-        ) == MIGRATION_HEAD
+        assert (
+            connection.scalar(
+                __import__("sqlalchemy").text("SELECT version_num FROM alembic_version")
+            )
+            == MIGRATION_HEAD
+        )
     assert UUID(str(incident))

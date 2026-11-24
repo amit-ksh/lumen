@@ -179,7 +179,7 @@ def verified_retained_scope(
         from mediguard_api.retention import signal_evidence
 
         material = signal_evidence.verify_retained_component(session, row)
-        if material.fences != scope.fences:
+        if len(material.fences) != len(scope.fences) or set(material.fences) != set(scope.fences):
             raise unavailable()
         return scope
     verify_retained_component(
