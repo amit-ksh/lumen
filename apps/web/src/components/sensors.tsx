@@ -13,6 +13,7 @@ import {
   useResource,
 } from "./ui";
 import { SensorEditor } from "./sensor-editor";
+import { StatStrip, tally } from "./stat-strip";
 import type { Sensor, SensorAction } from "./sensor-intent.ts";
 
 function ProvenanceBadge({ value }: { value: Sensor["source_provenance"] }) {
@@ -97,6 +98,41 @@ export function Sensors() {
           </p>
         </div>
       </div>
+      {query.data && (
+        <StatStrip
+          label="Sensors on this page at a glance"
+          stats={[
+            {
+              label: "Sensors loaded",
+              value: query.data.items.length,
+              note: "this page only",
+              hero: true,
+            },
+            {
+              label: "Sensors with recent contact",
+              value: tally(
+                query.data.items,
+                (s) => s.health.state === "recent",
+              ),
+              note: "contact only",
+            },
+            {
+              label: "Sensors with stale contact",
+              value: tally(query.data.items, (s) => s.health.state === "stale"),
+              note: "contact only",
+            },
+            {
+              label: "Sensors with unknown contact",
+              value: tally(
+                query.data.items,
+                (s) =>
+                  s.health.state !== "recent" && s.health.state !== "stale",
+              ),
+              note: "contact only",
+            },
+          ]}
+        />
+      )}
       <section className="panel">
         <h2>Registered sensors</h2>
         {query.isPending || query.isFetching ? (

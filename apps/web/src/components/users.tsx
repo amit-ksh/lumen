@@ -69,73 +69,99 @@ function UserWorkspace() {
       >
         Manage synthetic lab accounts and browser access.
       </PageHeading>
-      <div className="visibility-note">
-        <Icon icon={Shield01Icon} size={40} />
-        <div>
-          <strong>Workspace permissions</strong>
-          <p>
-            Roles control access to MediGuard records. They do not grant
-            medical-device control. Keep at least one active administrator.
-          </p>
-        </div>
-      </div>
-      <section className="panel">
-        <h2>Workspace accounts</h2>
-        {list.isPending || list.isFetching ? (
-          <Loading />
-        ) : list.isError ? (
-          <ErrorPanel error={list.error} retry={refresh} />
-        ) : (
-          <>
-            {!list.data.items.length && <p>No accounts on this page.</p>}
-            <div className="table-scroll">
-              <table>
-                <caption className="sr-only">
-                  Registered workspace users
-                </caption>
-                <thead>
-                  <tr>
-                    <th>Account</th>
-                    <th>Role</th>
-                    <th>Access</th>
-                    <th>Version</th>
-                    <th>Review</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {list.data.items.map((user) => (
-                    <tr key={user.id}>
-                      <td>
-                        <strong>{user.display_name}</strong>
-                        <span className="cell-subtitle">{user.username}</span>
-                      </td>
-                      <td>{user.role}</td>
-                      <td>{user.active ? "Active" : "Inactive"}</td>
-                      <td>{user.version}</td>
-                      <td>
-                        <button
-                          className="text-button"
-                          aria-label={"Review user " + user.username}
-                          onClick={() => setSelected(user.id)}
-                        >
-                          Review →
-                        </button>
-                      </td>
+      <div className="bento-users">
+        <section className="panel">
+          <h2>Workspace accounts</h2>
+          {list.isPending || list.isFetching ? (
+            <Loading />
+          ) : list.isError ? (
+            <ErrorPanel error={list.error} retry={refresh} />
+          ) : (
+            <>
+              {!list.data.items.length && <p>No accounts on this page.</p>}
+              <div className="table-scroll">
+                <table>
+                  <caption className="sr-only">
+                    Registered workspace users
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th>Account</th>
+                      <th>Role</th>
+                      <th>Access</th>
+                      <th>Version</th>
+                      <th>Review</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {list.data.items.map((user) => (
+                      <tr key={user.id}>
+                        <td>
+                          <strong>{user.display_name}</strong>
+                          <span className="cell-subtitle">{user.username}</span>
+                        </td>
+                        <td>{user.role}</td>
+                        <td>{user.active ? "Active" : "Inactive"}</td>
+                        <td>{user.version}</td>
+                        <td>
+                          <button
+                            className="text-button"
+                            aria-label={"Review user " + user.username}
+                            onClick={() => setSelected(user.id)}
+                          >
+                            Review →
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <Pagination
+                label="Workspace user pages"
+                hasNext={!!list.data.next_cursor}
+                hasPrevious={cursors.length > 1}
+                next={() => setCursors([...cursors, list.data.next_cursor!])}
+                previous={() => setCursors(cursors.slice(0, -1))}
+              />
+            </>
+          )}
+        </section>
+        <aside className="users-side" aria-label="Workspace permissions">
+          <div className="visibility-note">
+            <Icon icon={Shield01Icon} size={40} />
+            <div>
+              <strong>Workspace permissions</strong>
+              <p>
+                Roles control access to MediGuard records. They do not grant
+                medical-device control. Keep at least one active administrator.
+              </p>
             </div>
-            <Pagination
-              label="Workspace user pages"
-              hasNext={!!list.data.next_cursor}
-              hasPrevious={cursors.length > 1}
-              next={() => setCursors([...cursors, list.data.next_cursor!])}
-              previous={() => setCursors(cursors.slice(0, -1))}
-            />
-          </>
-        )}
-      </section>
+          </div>
+          {list.data && (
+            <section className="panel role-mix">
+              <h2>Accounts on this page</h2>
+              <dl>
+                <dt>Administrator accounts</dt>
+                <dd>
+                  {list.data.items.filter((u) => u.role === "admin").length}
+                </dd>
+                <dt>Analyst accounts</dt>
+                <dd>
+                  {list.data.items.filter((u) => u.role === "analyst").length}
+                </dd>
+                <dt>Viewer accounts</dt>
+                <dd>
+                  {list.data.items.filter((u) => u.role === "viewer").length}
+                </dd>
+                <dt>Inactive accounts</dt>
+                <dd>{list.data.items.filter((u) => !u.active).length}</dd>
+              </dl>
+              <p className="small muted">Counts cover the loaded page only.</p>
+            </section>
+          )}
+        </aside>
+      </div>
       {create && (
         <UserEditor
           close={() => setCreate(false)}

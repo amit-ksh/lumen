@@ -143,75 +143,77 @@ function SettingsWorkspace() {
           </p>
         </div>
       </div>
-      {current.isPending || current.isFetching ? (
-        <Loading text="Loading current workspace settings…" />
-      ) : current.isError ? (
-        <ErrorPanel error={current.error} retry={refresh} />
-      ) : (
-        <>
-          {receipt && (
-            <p className="form-notice" role="status">
-              Workspace label confirmed at version {receipt.version}. Full
-              settings and shared context agree.
-            </p>
-          )}
-          <section className="panel" aria-label="Workspace presentation">
-            <div className="panel-heading">
-              <h2>Workspace label</h2>
-              <button className="button" onClick={() => setEditing(true)}>
-                Edit workspace label
-              </button>
-            </div>
-            <Facts
-              values={[
-                [
-                  "Current label",
-                  <bdi key="label">{current.data.display_label}</bdi>,
-                ],
-                [
-                  "Workspace reference",
-                  <Reference key="tenant" value={current.data.tenant_id} />,
-                ],
-                ["Settings version", current.data.version],
-                [
-                  "Label origin",
-                  current.data.origin === "tenant_registration"
-                    ? "Inherited from tenant registration"
-                    : "Administrator override",
-                ],
-                [
-                  "Update actor",
-                  current.data.updated_by ? (
-                    <Reference key="actor" value={current.data.updated_by} />
-                  ) : (
-                    "No override recorded"
-                  ),
-                ],
-                [
-                  "Recorded update time",
-                  <Time key="time" value={current.data.updated_at} />,
-                ],
-              ]}
-            />
-            <p className="small">
-              Version 0 is inherited registration data. Reading settings does
-              not create an approval.
-            </p>
-          </section>
-          <BoundaryPanel retention={current.data.boundaries.retention} />
-        </>
-      )}
-      <RetentionSettings
-        refreshBoundary={() => {
-          void session.queries.invalidateQueries({
-            queryKey: key(state, contextOperation),
-          });
-          void session.queries.invalidateQueries({
-            queryKey: key(state, settingsOperation),
-          });
-        }}
-      />
-      <DnsSettingsPanel />
+      <div className="bento-columns">
+        {current.isPending || current.isFetching ? (
+          <Loading text="Loading current workspace settings…" />
+        ) : current.isError ? (
+          <ErrorPanel error={current.error} retry={refresh} />
+        ) : (
+          <>
+            {receipt && (
+              <p className="form-notice" role="status">
+                Workspace label confirmed at version {receipt.version}. Full
+                settings and shared context agree.
+              </p>
+            )}
+            <section className="panel" aria-label="Workspace presentation">
+              <div className="panel-heading">
+                <h2>Workspace label</h2>
+                <button className="button" onClick={() => setEditing(true)}>
+                  Edit workspace label
+                </button>
+              </div>
+              <Facts
+                values={[
+                  [
+                    "Current label",
+                    <bdi key="label">{current.data.display_label}</bdi>,
+                  ],
+                  [
+                    "Workspace reference",
+                    <Reference key="tenant" value={current.data.tenant_id} />,
+                  ],
+                  ["Settings version", current.data.version],
+                  [
+                    "Label origin",
+                    current.data.origin === "tenant_registration"
+                      ? "Inherited from tenant registration"
+                      : "Administrator override",
+                  ],
+                  [
+                    "Update actor",
+                    current.data.updated_by ? (
+                      <Reference key="actor" value={current.data.updated_by} />
+                    ) : (
+                      "No override recorded"
+                    ),
+                  ],
+                  [
+                    "Recorded update time",
+                    <Time key="time" value={current.data.updated_at} />,
+                  ],
+                ]}
+              />
+              <p className="small">
+                Version 0 is inherited registration data. Reading settings does
+                not create an approval.
+              </p>
+            </section>
+            <BoundaryPanel retention={current.data.boundaries.retention} />
+          </>
+        )}
+        <RetentionSettings
+          refreshBoundary={() => {
+            void session.queries.invalidateQueries({
+              queryKey: key(state, contextOperation),
+            });
+            void session.queries.invalidateQueries({
+              queryKey: key(state, settingsOperation),
+            });
+          }}
+        />
+        <DnsSettingsPanel />
+      </div>
       {editing && (
         <ConfigurationDialog
           title="Edit workspace label"

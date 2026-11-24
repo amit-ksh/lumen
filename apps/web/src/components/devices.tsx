@@ -16,6 +16,7 @@ import { DevicePeers } from "./device-peers";
 import { AlertTable, type AlertRef } from "./investigation-common";
 import { useSession } from "./session-provider";
 import { DeviceEditor } from "./device-editor";
+import { StatStrip, tally } from "./stat-strip";
 import { IdentityRetentionReview } from "./identity-retention-review";
 import { BaselinePanel, MappingPanel } from "./inventory-detail";
 import {
@@ -97,6 +98,34 @@ export function Devices(actions: DeviceActions = {}) {
           </p>
         </div>
       </div>
+      {query.data && (
+        <StatStrip
+          label="Devices on this page at a glance"
+          stats={[
+            {
+              label: "Devices loaded",
+              value: query.data.items.length,
+              note: "this page only",
+              hero: true,
+            },
+            {
+              label: "Registered devices",
+              value: tally(query.data.items, (d) => !d.archived_at),
+              note: "this page",
+            },
+            {
+              label: "Archived devices",
+              value: tally(query.data.items, (d) => !!d.archived_at),
+              note: archived ? "this page" : "not requested",
+            },
+            {
+              label: "Matching the page filter",
+              value: rows.length,
+              note: filter ? "filter applied" : "no filter",
+            },
+          ]}
+        />
+      )}
       <section className="panel" aria-labelledby="inventory-title">
         <div className="panel-heading">
           <div>

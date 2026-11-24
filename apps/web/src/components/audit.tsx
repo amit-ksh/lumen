@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Clock01Icon } from "@hugeicons/core-free-icons";
+import { Clock01Icon, ShieldKeyIcon } from "@hugeicons/core-free-icons";
 import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, PageHeading, Time } from "./ui";
@@ -115,27 +115,29 @@ function AuditWorkspace() {
         first.
       </PageHeading>
       <Caveat />
-      <Verification />
-      <section
-        className="panel audit-controls"
-        aria-label="Audit event filters"
-      >
-        <details className="audit-disclosure">
-          <summary>
-            Find an application action ·{" "}
-            {Object.keys(filters).length
-              ? "Filters applied"
-              : "All recorded actions"}
-          </summary>
-          <AuditFilterForm
-            filters={filters}
-            apply={(value) => {
-              pages.reset();
-              setFilters(value);
-            }}
-          />
-        </details>
-      </section>
+      <div className="bento-columns">
+        <Verification />
+        <section
+          className="panel audit-controls"
+          aria-label="Audit event filters"
+        >
+          <details className="audit-disclosure">
+            <summary>
+              Find an application action ·{" "}
+              {Object.keys(filters).length
+                ? "Filters applied"
+                : "All recorded actions"}
+            </summary>
+            <AuditFilterForm
+              filters={filters}
+              apply={(value) => {
+                pages.reset();
+                setFilters(value);
+              }}
+            />
+          </details>
+        </section>
+      </div>
       <section className="panel" aria-label="Audit events">
         <h2>Recorded actions</h2>
         {list.isPending || list.isFetching ? (
@@ -336,9 +338,24 @@ function Verification() {
   const result = check.data;
   return (
     <section
-      className="panel audit-controls"
+      className="panel audit-controls chain-card"
       aria-label="Local audit verification"
     >
+      <div className="chain-head">
+        <Icon icon={ShieldKeyIcon} size={30} />
+        <div>
+          <strong>Local audit chain</strong>
+          <p>
+            {!check.isFetched || check.isError
+              ? "Not yet checked in this session."
+              : result?.status === "verified"
+                ? "Last check passed at the recorded head. This is not an independent anchor."
+                : result?.status === "invalid"
+                  ? "Last check found an inconsistency. Review the result below."
+                  : "Last check was incomplete. No integrity result is available."}
+          </p>
+        </div>
+      </div>
       <details className="audit-disclosure">
         <summary>Check the local chain · Read-only</summary>
         <p>

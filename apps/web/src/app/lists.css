@@ -1,0 +1,270 @@
+/* Pass 7: stat strip (counts from the loaded page only), compact filter
+   toolbar, and the two-column bento for Settings, Users and Audit. */
+
+/* stat strip */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--bento-gap);
+  margin-bottom: 20px;
+}
+.mini-stat {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 8px;
+  padding: 14px 18px;
+  min-width: 0;
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-border);
+}
+.mini-stat-label {
+  grid-column: 1 / -1;
+  color: var(--color-accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.mini-stat-value {
+  font-size: 1.9rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.mini-stat-note {
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  text-align: end;
+}
+.mini-stat.hero {
+  background: var(--color-hero);
+  box-shadow: 0 8px 20px -10px oklch(0.35 0.08 160 / 0.55);
+  color: #fff;
+}
+.mini-stat.hero .mini-stat-label,
+.mini-stat.hero .mini-stat-note {
+  color: #fff;
+}
+@media (max-width: 1099px) {
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .stat-strip {
+    gap: 10px;
+  }
+  .mini-stat {
+    padding: 12px 14px;
+  }
+  .mini-stat-note {
+    display: none;
+  }
+}
+
+/* one compact filter toolbar card (filter form plus saved filters) */
+.filter-toolbar {
+  background: var(--color-bg-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-border);
+  margin-bottom: 20px;
+  min-width: 0;
+}
+.filter-toolbar > .panel {
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  margin: 0;
+  padding: 16px 20px;
+}
+.filter-toolbar > .panel + .panel {
+  border-top: 1px solid var(--color-divider);
+}
+.filter-toolbar .panel > h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--color-accent-text);
+}
+.filter-toolbar form:not(.saved-filter-approval) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+}
+.filter-toolbar .filter-grid {
+  flex: 1 1 480px;
+  margin: 0;
+  gap: 10px 12px;
+}
+.filter-toolbar .filter-grid > label,
+.filter-toolbar .saved-filter-choice > label {
+  gap: 4px;
+  margin: 0;
+}
+.filter-toolbar select,
+.filter-toolbar input:not([type="checkbox"]) {
+  min-height: 40px;
+  padding: 8px 12px;
+  font-size: 13px;
+}
+.filter-toolbar details {
+  flex: 1 1 100%;
+  order: 3;
+}
+.filter-toolbar form > .form-actions {
+  margin: 0;
+  flex-wrap: nowrap;
+}
+.filter-toolbar .button {
+  min-height: 40px;
+  padding-block: 8px;
+}
+.filter-toolbar .saved-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 12px;
+}
+.filter-toolbar .saved-filters > .saved-filter-heading {
+  flex: 1 1 260px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.filter-toolbar .saved-filter-heading svg {
+  width: 22px;
+  height: 22px;
+}
+.filter-toolbar .saved-filter-heading h2 {
+  margin: 0;
+}
+.filter-toolbar .saved-filter-heading p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+}
+.filter-toolbar .saved-filters > [role="status"]:empty {
+  display: none;
+}
+.filter-toolbar .saved-filters > [role="status"] {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.filter-toolbar .saved-filter-choice {
+  flex: 2 1 380px;
+  margin: 0;
+  align-items: flex-end;
+}
+.filter-toolbar .saved-filters > details,
+.filter-toolbar .personal-filter-retention,
+.filter-toolbar .saved-filters > .action-error,
+.filter-toolbar .saved-filters > .skeleton-lines {
+  flex: 1 1 100%;
+  margin: 0;
+}
+.filter-toolbar .saved-filters > .skeleton-lines.page .skeleton-line {
+  height: 40px;
+}
+@media (max-width: 700px) {
+  .filter-toolbar form > .form-actions {
+    flex: 1 1 100%;
+    justify-content: stretch;
+  }
+  .filter-toolbar form > .form-actions .button {
+    flex: 1;
+  }
+  .filter-toolbar .saved-filter-choice {
+    flex-basis: 100%;
+  }
+}
+
+/* two-column bento for the settings-style pages */
+.bento-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--bento-gap);
+  align-items: start;
+  margin-bottom: 20px;
+}
+.bento-columns > * {
+  margin-bottom: 0;
+  min-width: 0;
+}
+.bento-columns > .span-all {
+  grid-column: 1 / -1;
+}
+@media (max-width: 1099px) {
+  .bento-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* users: table beside a permissions column */
+.bento-users {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--bento-gap);
+  align-items: start;
+  margin-bottom: 20px;
+}
+.bento-users > *,
+.users-side > * {
+  min-width: 0;
+  margin-bottom: 0;
+}
+.users-side {
+  display: grid;
+  gap: var(--bento-gap);
+}
+.role-mix dl {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 12px;
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.role-mix dt {
+  color: var(--color-text-secondary);
+}
+.role-mix dd {
+  margin: 0;
+  font-weight: 600;
+}
+@media (max-width: 1099px) {
+  .bento-users {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* audit chain verification card: dark feature head, light controls below */
+.bento-columns > :not(.panel):not(dialog) {
+  grid-column: 1 / -1;
+}
+.chain-card {
+  padding: 0;
+  overflow: hidden;
+}
+.chain-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 22px;
+  background: var(--color-feature-bg);
+  color: #fff;
+}
+.chain-head svg {
+  flex-shrink: 0;
+}
+.chain-head strong {
+  font-size: 15px;
+}
+.chain-head p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--color-feature-text-secondary);
+}
+.chain-card > details {
+  padding: 16px 22px 20px;
+}

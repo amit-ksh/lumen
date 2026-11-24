@@ -5,6 +5,7 @@ import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
 import { SavedFilters } from "./saved-filters";
+import { StatStrip, tally } from "./stat-strip";
 import { CsvSelection } from "./csv-selection";
 import { ErrorPanel, Icon, Loading, PageHeading, useResource } from "./ui";
 import { AlertRecord } from "./alert-record";
@@ -227,145 +228,211 @@ function InvestigationList({
           : "Human investigation state, original membership and immutable activity."}
       </PageHeading>
       <InvestigationCaveat />
-      <section className="panel" aria-labelledby="investigation-filter-title">
-        <h2 id="investigation-filter-title">Filter {mode}</h2>
-        <form key={filterForm} onSubmit={apply}>
-          <div className="filter-grid">
-            <label>
-              Record type
-              <select name="kind" defaultValue={filters.kind ?? ""}>
-                <option value="">All types</option>
-                <option value="network">Network</option>
-                <option value="sensor">Sensor visibility</option>
-                <option value="signal">Signal (DNS)</option>
-                {mode === "incidents" && <option value="manual">Manual</option>}
-              </select>
-            </label>
-            <label>
-              Rule
-              <select name="rule_id" defaultValue={filters.rule_id ?? ""}>
-                <option value="">All rules</option>
-                {[
-                  "NET-001",
-                  "NET-002",
-                  "NET-003",
-                  "NET-004",
-                  "SYS-001",
-                  "DNS-001",
-                ].map((rule) => (
-                  <option key={rule} value={rule}>
-                    {rule}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Severity
-              <select name="severity" defaultValue={filters.severity ?? ""}>
-                <option value="">All severities, including unknown</option>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-              </select>
-            </label>
-            {mode === "incidents" && (
-              <label>
-                Human status
-                <select name="status" defaultValue={filters.status ?? ""}>
-                  <option value="">All human statuses</option>
-                  <option value="open">Open</option>
-                  <option value="under_review">Under review</option>
-                  <option value="resolved">Resolved</option>
-                </select>
-              </label>
-            )}
-          </div>
-          <details>
-            <summary>Creation-time and reference filters</summary>
+      {mode === "alerts" && alerts.data && (
+        <StatStrip
+          label="Alerts on this page at a glance"
+          stats={[
+            {
+              label: "Alerts loaded",
+              value: alerts.data.items.length,
+              note: "this page only",
+              hero: true,
+            },
+            {
+              label: "Medium-severity alerts",
+              value: tally(alerts.data.items, (a) => a.severity === "medium"),
+              note: "this page",
+            },
+            {
+              label: "Low-severity alerts",
+              value: tally(alerts.data.items, (a) => a.severity === "low"),
+              note: "this page",
+            },
+            {
+              label: "Alerts without a severity",
+              value: tally(alerts.data.items, (a) => a.severity === null),
+              note: "this page",
+            },
+          ]}
+        />
+      )}
+      {mode === "incidents" && incidents.data && (
+        <StatStrip
+          label="Investigations on this page at a glance"
+          stats={[
+            {
+              label: "Investigations loaded",
+              value: incidents.data.items.length,
+              note: "this page only",
+              hero: true,
+            },
+            {
+              label: "Open investigations",
+              value: tally(incidents.data.items, (i) => i.status === "open"),
+              note: "this page",
+            },
+            {
+              label: "Investigations under review",
+              value: tally(
+                incidents.data.items,
+                (i) => i.status === "under_review",
+              ),
+              note: "this page",
+            },
+            {
+              label: "Resolved investigations",
+              value: tally(
+                incidents.data.items,
+                (i) => i.status === "resolved",
+              ),
+              note: "this page",
+            },
+          ]}
+        />
+      )}
+      <div className="filter-toolbar">
+        <section className="panel" aria-labelledby="investigation-filter-title">
+          <h2 id="investigation-filter-title">Filter {mode}</h2>
+          <form key={filterForm} onSubmit={apply}>
             <div className="filter-grid">
               <label>
-                Device reference
-                <input
-                  name="device_id"
-                  defaultValue={filters.device_id ?? ""}
-                  pattern={uuidPattern}
-                  maxLength={36}
-                  spellCheck={false}
-                />
+                Record type
+                <select name="kind" defaultValue={filters.kind ?? ""}>
+                  <option value="">All types</option>
+                  <option value="network">Network</option>
+                  <option value="sensor">Sensor visibility</option>
+                  <option value="signal">Signal (DNS)</option>
+                  {mode === "incidents" && (
+                    <option value="manual">Manual</option>
+                  )}
+                </select>
               </label>
               <label>
-                Sensor reference
-                <input
-                  name="sensor_id"
-                  defaultValue={filters.sensor_id ?? ""}
-                  pattern={uuidPattern}
-                  maxLength={36}
-                  spellCheck={false}
-                />
+                Rule
+                <select name="rule_id" defaultValue={filters.rule_id ?? ""}>
+                  <option value="">All rules</option>
+                  {[
+                    "NET-001",
+                    "NET-002",
+                    "NET-003",
+                    "NET-004",
+                    "SYS-001",
+                    "DNS-001",
+                  ].map((rule) => (
+                    <option key={rule} value={rule}>
+                      {rule}
+                    </option>
+                  ))}
+                </select>
               </label>
               <label>
-                Created from (inclusive)
-                <input
-                  name="created_from"
-                  defaultValue={filters.created_from ?? ""}
-                  placeholder="2026-11-06T00:00:00Z"
-                  minLength={20}
-                  maxLength={32}
-                  spellCheck={false}
-                />
+                Severity
+                <select name="severity" defaultValue={filters.severity ?? ""}>
+                  <option value="">All severities, including unknown</option>
+                  <option value="low">Low</option>
+                  <option value="medium">Medium</option>
+                </select>
               </label>
-              <label>
-                Created until (exclusive)
-                <input
-                  name="created_until"
-                  defaultValue={filters.created_until ?? ""}
-                  placeholder="2026-11-07T00:00:00Z"
-                  minLength={20}
-                  maxLength={32}
-                  spellCheck={false}
-                />
-              </label>
+              {mode === "incidents" && (
+                <label>
+                  Human status
+                  <select name="status" defaultValue={filters.status ?? ""}>
+                    <option value="">All human statuses</option>
+                    <option value="open">Open</option>
+                    <option value="under_review">Under review</option>
+                    <option value="resolved">Resolved</option>
+                  </select>
+                </label>
+              )}
             </div>
-            <p className="small">
-              Use ISO timestamps with UTC or an explicit offset. Creation
-              filters use server record time; original event/contact clocks
-              remain separate.
-            </p>
-          </details>
-          <div className="form-actions">
-            <button type="submit" className="button">
-              Apply {mode} filters
-            </button>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => {
-                pages.reset();
-                setFilters({});
-                setFilterForm((value) => value + 1);
-              }}
-            >
-              Clear {mode} filters
-            </button>
-          </div>
-        </form>
-      </section>
-      <SavedFilters
-        resource={mode}
-        filters={
-          mode === "alerts"
-            ? {
-                ...common,
-                kind: common.kind === "manual" ? undefined : common.kind,
-              }
-            : filters
-        }
-        apply={(selection) => {
-          if (selection.resource === "events") return;
-          pages.reset();
-          setFilters({ ...selection.filters });
-          setFilterForm((value) => value + 1);
-        }}
-      />
+            <details>
+              <summary>Creation-time and reference filters</summary>
+              <div className="filter-grid">
+                <label>
+                  Device reference
+                  <input
+                    name="device_id"
+                    defaultValue={filters.device_id ?? ""}
+                    pattern={uuidPattern}
+                    maxLength={36}
+                    spellCheck={false}
+                  />
+                </label>
+                <label>
+                  Sensor reference
+                  <input
+                    name="sensor_id"
+                    defaultValue={filters.sensor_id ?? ""}
+                    pattern={uuidPattern}
+                    maxLength={36}
+                    spellCheck={false}
+                  />
+                </label>
+                <label>
+                  Created from (inclusive)
+                  <input
+                    name="created_from"
+                    defaultValue={filters.created_from ?? ""}
+                    placeholder="2026-11-06T00:00:00Z"
+                    minLength={20}
+                    maxLength={32}
+                    spellCheck={false}
+                  />
+                </label>
+                <label>
+                  Created until (exclusive)
+                  <input
+                    name="created_until"
+                    defaultValue={filters.created_until ?? ""}
+                    placeholder="2026-11-07T00:00:00Z"
+                    minLength={20}
+                    maxLength={32}
+                    spellCheck={false}
+                  />
+                </label>
+              </div>
+              <p className="small">
+                Use ISO timestamps with UTC or an explicit offset. Creation
+                filters use server record time; original event/contact clocks
+                remain separate.
+              </p>
+            </details>
+            <div className="form-actions">
+              <button type="submit" className="button">
+                Apply {mode} filters
+              </button>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  pages.reset();
+                  setFilters({});
+                  setFilterForm((value) => value + 1);
+                }}
+              >
+                Clear {mode} filters
+              </button>
+            </div>
+          </form>
+        </section>
+        <SavedFilters
+          resource={mode}
+          filters={
+            mode === "alerts"
+              ? {
+                  ...common,
+                  kind: common.kind === "manual" ? undefined : common.kind,
+                }
+              : filters
+          }
+          apply={(selection) => {
+            if (selection.resource === "events") return;
+            pages.reset();
+            setFilters({ ...selection.filters });
+            setFilterForm((value) => value + 1);
+          }}
+        />
+      </div>
       <section className="panel" aria-labelledby="investigation-records-title">
         <h2 id="investigation-records-title">
           {mode === "alerts"

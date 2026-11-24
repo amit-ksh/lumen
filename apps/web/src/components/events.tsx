@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
 import { SavedFilters } from "./saved-filters";
+import { StatStrip, tally } from "./stat-strip";
 import { CsvSelection } from "./csv-selection";
 import { ErrorPanel, Loading, PageHeading, Time, useResource } from "./ui";
 import {
@@ -385,149 +386,182 @@ function AuthorizedEvents({ initialEvent, initialFilters }: EventsProps) {
         times remain separate.
       </PageHeading>
       <InvestigationCaveat />
-      <section className="panel" aria-labelledby="event-filter-title">
-        <h2 id="event-filter-title">Filter network events</h2>
-        <form key={filterForm} onSubmit={apply}>
-          <div className="filter-grid">
-            <label>
-              Transport
-              <select name="transport" defaultValue={filters.transport ?? ""}>
-                <option value="">All transports</option>
-                <option value="tcp">TCP</option>
-                <option value="udp">UDP</option>
-                <option value="icmp">ICMP</option>
-                <option value="unknown">Unknown</option>
-              </select>
-            </label>
-            <label>
-              Original identity
-              <select
-                name="identity_status"
-                defaultValue={filters.identity_status ?? ""}
-              >
-                <option value="">All identity states</option>
-                <option value="resolved">Resolved</option>
-                <option value="unknown">Unknown</option>
-                <option value="ambiguous">Ambiguous</option>
-              </select>
-            </label>
-            <label>
-              Time quality
-              <select
-                name="time_quality"
-                defaultValue={filters.time_quality ?? ""}
-              >
-                <option value="">All time qualities</option>
-                <option value="normal">Normal</option>
-                <option value="skew_suspected">Clock skew suspected</option>
-              </select>
-            </label>
-          </div>
-          <details open={Boolean(initialFilters)}>
-            <summary>Endpoint, original-time and reference filters</summary>
+      {query.data && (
+        <StatStrip
+          label="Network events on this page at a glance"
+          stats={[
+            {
+              label: "Events loaded",
+              value: query.data.items.length,
+              note: "this page only",
+              hero: true,
+            },
+            {
+              label: "TCP events",
+              value: tally(query.data.items, (e) => e.transport === "tcp"),
+              note: "this page",
+            },
+            {
+              label: "UDP events",
+              value: tally(query.data.items, (e) => e.transport === "udp"),
+              note: "this page",
+            },
+            {
+              label: "ICMP or unknown transport",
+              value: tally(
+                query.data.items,
+                (e) => e.transport !== "tcp" && e.transport !== "udp",
+              ),
+              note: "this page",
+            },
+          ]}
+        />
+      )}
+      <div className="filter-toolbar">
+        <section className="panel" aria-labelledby="event-filter-title">
+          <h2 id="event-filter-title">Filter network events</h2>
+          <form key={filterForm} onSubmit={apply}>
             <div className="filter-grid">
               <label>
-                Origin address
-                <input
-                  name="origin_ip"
-                  defaultValue={filters.origin_ip ?? ""}
-                  maxLength={45}
-                  spellCheck={false}
-                />
+                Transport
+                <select name="transport" defaultValue={filters.transport ?? ""}>
+                  <option value="">All transports</option>
+                  <option value="tcp">TCP</option>
+                  <option value="udp">UDP</option>
+                  <option value="icmp">ICMP</option>
+                  <option value="unknown">Unknown</option>
+                </select>
               </label>
               <label>
-                Responder address
-                <input
-                  name="responder_ip"
-                  defaultValue={filters.responder_ip ?? ""}
-                  maxLength={45}
-                  spellCheck={false}
-                />
+                Original identity
+                <select
+                  name="identity_status"
+                  defaultValue={filters.identity_status ?? ""}
+                >
+                  <option value="">All identity states</option>
+                  <option value="resolved">Resolved</option>
+                  <option value="unknown">Unknown</option>
+                  <option value="ambiguous">Ambiguous</option>
+                </select>
               </label>
-              {(["origin_port", "responder_port"] as const).map((name) => (
-                <label key={name}>
-                  {name === "origin_port" ? "Origin port" : "Responder port"}
+              <label>
+                Time quality
+                <select
+                  name="time_quality"
+                  defaultValue={filters.time_quality ?? ""}
+                >
+                  <option value="">All time qualities</option>
+                  <option value="normal">Normal</option>
+                  <option value="skew_suspected">Clock skew suspected</option>
+                </select>
+              </label>
+            </div>
+            <details open={Boolean(initialFilters)}>
+              <summary>Endpoint, original-time and reference filters</summary>
+              <div className="filter-grid">
+                <label>
+                  Origin address
                   <input
-                    name={name}
-                    defaultValue={filters[name] ?? ""}
-                    inputMode="numeric"
-                    pattern="[0-9]{1,5}"
-                    maxLength={5}
-                    placeholder="0–65535"
-                    onInput={(event) =>
-                      event.currentTarget.setCustomValidity("")
-                    }
-                  />
-                </label>
-              ))}
-              {references.map(([name, label]) => (
-                <label key={name}>
-                  {label}
-                  <input
-                    name={name}
-                    defaultValue={filters[name] ?? ""}
-                    pattern={uuidPattern}
-                    maxLength={36}
+                    name="origin_ip"
+                    defaultValue={filters.origin_ip ?? ""}
+                    maxLength={45}
                     spellCheck={false}
                   />
                 </label>
-              ))}
-              <label>
-                Observed from (inclusive)
-                <input
-                  name="observed_from"
-                  defaultValue={filters.observed_from ?? ""}
-                  placeholder="2026-11-06T00:00:00Z"
-                  minLength={20}
-                  maxLength={32}
-                  spellCheck={false}
-                />
-              </label>
-              <label>
-                Observed until (exclusive)
-                <input
-                  name="observed_until"
-                  defaultValue={filters.observed_until ?? ""}
-                  placeholder="2026-11-07T00:00:00Z"
-                  minLength={20}
-                  maxLength={32}
-                  spellCheck={false}
-                />
-              </label>
+                <label>
+                  Responder address
+                  <input
+                    name="responder_ip"
+                    defaultValue={filters.responder_ip ?? ""}
+                    maxLength={45}
+                    spellCheck={false}
+                  />
+                </label>
+                {(["origin_port", "responder_port"] as const).map((name) => (
+                  <label key={name}>
+                    {name === "origin_port" ? "Origin port" : "Responder port"}
+                    <input
+                      name={name}
+                      defaultValue={filters[name] ?? ""}
+                      inputMode="numeric"
+                      pattern="[0-9]{1,5}"
+                      maxLength={5}
+                      placeholder="0–65535"
+                      onInput={(event) =>
+                        event.currentTarget.setCustomValidity("")
+                      }
+                    />
+                  </label>
+                ))}
+                {references.map(([name, label]) => (
+                  <label key={name}>
+                    {label}
+                    <input
+                      name={name}
+                      defaultValue={filters[name] ?? ""}
+                      pattern={uuidPattern}
+                      maxLength={36}
+                      spellCheck={false}
+                    />
+                  </label>
+                ))}
+                <label>
+                  Observed from (inclusive)
+                  <input
+                    name="observed_from"
+                    defaultValue={filters.observed_from ?? ""}
+                    placeholder="2026-11-06T00:00:00Z"
+                    minLength={20}
+                    maxLength={32}
+                    spellCheck={false}
+                  />
+                </label>
+                <label>
+                  Observed until (exclusive)
+                  <input
+                    name="observed_until"
+                    defaultValue={filters.observed_until ?? ""}
+                    placeholder="2026-11-07T00:00:00Z"
+                    minLength={20}
+                    maxLength={32}
+                    spellCheck={false}
+                  />
+                </label>
+              </div>
+              <p className="small">
+                Use ISO timestamps with UTC or an explicit offset. These bounds
+                filter original source observation time.
+              </p>
+            </details>
+            <div className="form-actions">
+              <button type="submit" className="button">
+                Apply event filters
+              </button>
+              <button
+                type="button"
+                className="button secondary"
+                onClick={() => {
+                  pages.reset();
+                  setFilters({});
+                  setFilterForm((value) => value + 1);
+                }}
+              >
+                Clear event filters
+              </button>
             </div>
-            <p className="small">
-              Use ISO timestamps with UTC or an explicit offset. These bounds
-              filter original source observation time.
-            </p>
-          </details>
-          <div className="form-actions">
-            <button type="submit" className="button">
-              Apply event filters
-            </button>
-            <button
-              type="button"
-              className="button secondary"
-              onClick={() => {
-                pages.reset();
-                setFilters({});
-                setFilterForm((value) => value + 1);
-              }}
-            >
-              Clear event filters
-            </button>
-          </div>
-        </form>
-      </section>
-      <SavedFilters
-        resource="events"
-        filters={filters}
-        apply={(selection) => {
-          if (selection.resource !== "events") return;
-          pages.reset();
-          setFilters({ ...selection.filters });
-          setFilterForm((value) => value + 1);
-        }}
-      />
+          </form>
+        </section>
+        <SavedFilters
+          resource="events"
+          filters={filters}
+          apply={(selection) => {
+            if (selection.resource !== "events") return;
+            pages.reset();
+            setFilters({ ...selection.filters });
+            setFilterForm((value) => value + 1);
+          }}
+        />
+      </div>
       <section className="panel" aria-labelledby="events-title">
         <h2 id="events-title">Original normalized records</h2>
         {query.isPending || query.isFetching ? (
