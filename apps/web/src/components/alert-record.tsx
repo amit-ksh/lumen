@@ -12,6 +12,7 @@ import {
   Time,
   useResource,
 } from "./ui";
+import { IdentityConfidenceCopy, IdentityMethodBadge } from "./identity-badge";
 import {
   BackButton,
   endpoint,
@@ -289,6 +290,92 @@ function DnsObservationFacts({ entry }: { entry: DnsEntry }) {
     </>
   );
 }
+type IdentityEntry = Extract<Evidence, { kind: "identity_evaluation" }>;
+/** Hardware addresses are untrusted text: rendered as React text inside bdi, never as markup. */
+function IdentityEvaluationFacts({ entry }: { entry: IdentityEntry }) {
+  const conflict = entry.rule_id === "ID-002";
+  return (
+    <>
+      <h3>
+        {conflict
+          ? "Address claimed by more than one hardware address"
+          : "Approved hardware address observed at a new address"}
+      </h3>
+      {entry.macs_withheld ? (
+        <p className="small">
+          Hardware addresses are withheld for your role. Counts, times and
+          classification remain visible.
+        </p>
+      ) : (
+        <p>
+          Observed hardware address: <bdi className="mono">{entry.mac}</bdi>
+        </p>
+      )}
+      <Facts
+        values={[
+          [
+            "Source observed time",
+            <Time key="observed" value={entry.observed_at} />,
+          ],
+          [
+            "Server receive time",
+            <Time key="received" value={entry.received_at} />,
+          ],
+          ["Time quality", entry.time_quality],
+          [
+            "Observation",
+            entry.observation_kind === "dhcp_lease"
+              ? "DHCP lease" +
+                (entry.lease_seconds ? " · " + entry.lease_seconds + " s" : "")
+              : "ARP observation",
+          ],
+          ["Observed address", entry.address],
+          conflict
+            ? [
+                "Conflict window",
+                "within " + entry.window_seconds + " seconds on one segment",
+              ]
+            : ["Previous sighting address", entry.prior_address ?? "none"],
+          [
+            "Identity",
+            <IdentityMethodBadge
+              key="method"
+              method={entry.identity_method}
+              confidence={entry.identity_confidence}
+            />,
+          ],
+          ["Device reference", <Reference key="d" value={entry.device_id} />],
+          [
+            "Binding revision",
+            <Reference key="b" value={entry.binding_revision_id} />,
+          ],
+        ]}
+      />
+      <h4>Witness snapshot · {entry.witnesses.length}</h4>
+      <ul className="policy-list">
+        {entry.witnesses.map((witness) => (
+          <li key={witness.observation_id}>
+            <span>
+              <Time value={witness.observed_at} /> ·{" "}
+              {witness.observation_kind === "dhcp_lease" ? "DHCP" : "ARP"}
+              {witness.mac !== null && (
+                <>
+                  {" "}
+                  · <bdi className="mono">{witness.mac}</bdi>
+                </>
+              )}
+            </span>
+            <span className="break-id small">{witness.observation_id}</span>
+          </li>
+        ))}
+      </ul>
+      <IdentityConfidenceCopy />
+      <p className="small">
+        Evaluation reference: <Reference value={entry.evaluation_id} />
+      </p>
+    </>
+  );
+}
 function EvidencePanel({
   target,
   openEvent,
@@ -337,11 +424,15 @@ function EvidencePanel({
                     ? entry.evaluation_id
                     : entry.kind === "dns_observation"
                       ? entry.observation_id
-                      : entry.episode.id
+                      : entry.kind === "identity_evaluation"
+                        ? entry.evaluation_id
+                        : entry.episode.id
                 }
               >
                 {entry.kind === "dns_observation" ? (
                   <DnsObservationFacts entry={entry} />
+                ) : entry.kind === "identity_evaluation" ? (
+                  <IdentityEvaluationFacts entry={entry} />
                 ) : entry.kind === "sensor" ? (
                   <>
                     <h3>Server-derived sensor gap</h3>

@@ -318,6 +318,8 @@ function InvestigationList({
                     "NET-004",
                     "SYS-001",
                     "DNS-001",
+                    "ID-001",
+                    "ID-002",
                   ].map((rule) => (
                     <option key={rule} value={rule}>
                       {rule}

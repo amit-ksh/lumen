@@ -7,6 +7,7 @@ import { RecordPager, usePages } from "./investigation-common";
 import { ConfigurationRetentionReview } from "./configuration-retention-review";
 import { ErasedConfiguration } from "./configuration-erasure";
 import { MappingEditor } from "./mapping-editor";
+import { BindingsPanel } from "./bindings-panel";
 import type { Mapping, MappingRevision } from "./identity-draft.ts";
 
 export function MappingPanel({
@@ -37,71 +38,74 @@ export function MappingPanel({
     refresh();
   }
   return (
-    <section className="panel" aria-label="Static identity configuration">
-      <div className="panel-heading">
-        <h2>Static identity configuration</h2>
-        {editable && (
-          <button
-            type="button"
-            className="button secondary"
-            onClick={() => setEditing("new")}
-          >
-            Create static mapping
-          </button>
-        )}
-      </div>
-      <p>
-        Published approvals describe configuration. An IP address alone does not
-        establish hardware identity. Overlapping mappings can leave identity
-        ambiguous.
-      </p>
-      {ack && (
-        <p className="form-notice" role="status">
-          Mapping approval verified at publication version {ack.version}. Review
-          its retained history; scheduled publication does not mean current
-          event attribution.
-        </p>
-      )}
-      {archived && (
-        <p>
-          Archived inventory retains its mapping history. New approvals are
-          unavailable.
-        </p>
-      )}
-      {query.isPending || query.isFetching ? (
-        <Loading />
-      ) : query.isError ? (
-        <ErrorPanel error={query.error} retry={refresh} />
-      ) : (
-        <>
-          {!query.data.items.length && (
-            <p>No static mapping has been configured.</p>
+    <>
+      <section className="panel" aria-label="Static identity configuration">
+        <div className="panel-heading">
+          <h2>Static identity configuration</h2>
+          {editable && (
+            <button
+              type="button"
+              className="button secondary"
+              onClick={() => setEditing("new")}
+            >
+              Create static mapping
+            </button>
           )}
-          {query.data.items.map((mapping) => (
-            <MappingHistory
-              key={mapping.id + ":" + mapping.version}
-              mapping={mapping}
-              select={() => selectSegment(mapping.capture_segment_id)}
-              edit={editable ? () => setEditing(mapping) : undefined}
+        </div>
+        <p>
+          Published approvals describe configuration. An IP address alone does
+          not establish hardware identity. Overlapping mappings can leave
+          identity ambiguous.
+        </p>
+        {ack && (
+          <p className="form-notice" role="status">
+            Mapping approval verified at publication version {ack.version}.
+            Review its retained history; scheduled publication does not mean
+            current event attribution.
+          </p>
+        )}
+        {archived && (
+          <p>
+            Archived inventory retains its mapping history. New approvals are
+            unavailable.
+          </p>
+        )}
+        {query.isPending || query.isFetching ? (
+          <Loading />
+        ) : query.isError ? (
+          <ErrorPanel error={query.error} retry={refresh} />
+        ) : (
+          <>
+            {!query.data.items.length && (
+              <p>No static mapping has been configured.</p>
+            )}
+            {query.data.items.map((mapping) => (
+              <MappingHistory
+                key={mapping.id + ":" + mapping.version}
+                mapping={mapping}
+                select={() => selectSegment(mapping.capture_segment_id)}
+                edit={editable ? () => setEditing(mapping) : undefined}
+              />
+            ))}
+            <RecordPager
+              label="Static mappings"
+              pages={pages}
+              next={query.data.next_cursor}
             />
-          ))}
-          <RecordPager
-            label="Static mappings"
-            pages={pages}
-            next={query.data.next_cursor}
+          </>
+        )}
+        {editing && (
+          <MappingEditor
+            deviceId={deviceId}
+            mapping={editing === "new" ? undefined : editing}
+            saved={saved}
+            close={() => setEditing(undefined)}
+            reconcile={refresh}
           />
-        </>
-      )}
-      {editing && (
-        <MappingEditor
-          deviceId={deviceId}
-          mapping={editing === "new" ? undefined : editing}
-          saved={saved}
-          close={() => setEditing(undefined)}
-          reconcile={refresh}
-        />
-      )}
-    </section>
+        )}
+      </section>
+      <BindingsPanel deviceId={deviceId} archived={archived} />
+    </>
   );
 }
 
