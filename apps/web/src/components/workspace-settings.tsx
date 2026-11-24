@@ -145,7 +145,7 @@ function SettingsWorkspace() {
           </p>
         </div>
       </div>
-      <div className="bento-columns">
+      <div className="bento-columns bento-masonry">
         {current.isPending || current.isFetching ? (
           <Loading text="Loading current workspace settings…" />
         ) : current.isError ? (

@@ -487,3 +487,33 @@ test("late reviewed settings cannot restore a draft after cross-tab sign-out", a
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(workspaceLabel(page)).toHaveCount(0);
 });
+
+test("settings panels flow into balanced columns with an even gap on wide screens", async ({
+  page,
+}, info) => {
+  test.skip(
+    info.project.name !== "desktop",
+    "Two columns apply at 1100px and wider.",
+  );
+  await signIn(page);
+  await navigate(page);
+  const boxes = await page
+    .locator(".bento-masonry > .panel")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => {
+        const box = node.getBoundingClientRect();
+        return { left: Math.round(box.left), top: box.top, bottom: box.bottom };
+      }),
+    );
+  const columns = new Map<number, typeof boxes>();
+  for (const box of boxes)
+    columns.set(box.left, [...(columns.get(box.left) ?? []), box]);
+  expect(columns.size).toBe(2);
+  for (const column of columns.values()) {
+    column.sort((a, b) => a.top - b.top);
+    for (let index = 1; index < column.length; index++)
+      expect(
+        Math.abs(column[index]!.top - column[index - 1]!.bottom - 16),
+      ).toBeLessThanOrEqual(1);
+  }
+});

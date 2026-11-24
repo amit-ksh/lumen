@@ -207,6 +207,26 @@
   }
 }
 
+/* Settings panels differ a lot in height. A two-row grid left uneven gaps under the short
+   panels, so they flow into balanced CSS columns instead. Notices, loaders and errors span both. */
+.bento-columns.bento-masonry {
+  display: block;
+  column-count: 2;
+  column-gap: var(--bento-gap);
+}
+.bento-columns.bento-masonry > * {
+  break-inside: avoid;
+  margin-bottom: var(--bento-gap);
+}
+.bento-columns.bento-masonry > :not(.panel):not(dialog) {
+  column-span: all;
+}
+@media (max-width: 1099px) {
+  .bento-columns.bento-masonry {
+    column-count: 1;
+  }
+}
+
 /* users: table beside a permissions column */
 .bento-users {
   display: grid;
