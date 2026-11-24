@@ -119,9 +119,13 @@ class ApiBoundary:
                 262_144
                 if scope["path"].startswith("/api/v1/devices/")
                 and scope["path"].endswith("/baseline/revisions")
+                else 262_144
+                if scope["path"].rstrip("/") == "/api/v1/imports"
                 else 4096
                 if scope["path"].startswith(
                     (
+                        "/api/v1/imports/",
+                        "/api/v1/binding-suggestions",
                         "/api/v1/auth",
                         "/api/v1/users",
                         "/api/v1/settings",

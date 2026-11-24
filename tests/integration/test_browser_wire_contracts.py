@@ -467,6 +467,54 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "rationale": "Retire the fictional passive identity wire binding",
         },
     )
+    # Synthetic external imports (F11): dry run, apply, reads, export, suggestions and attributes.
+    env.auth.clock.now += timedelta(minutes=10)  # a fresh administrator rate-limit window
+    cmms_file = "asset_tag,model,location_label\nWIRE-DNS-01,Wire model,Wire bay 1\n"
+    import_preview = call(
+        "POST",
+        "/api/v1/imports",
+        body={"kind": "cmms_assets", "format": "csv", "content": cmms_file},
+    )
+    nac_file = f"mac,ip,segment,posture\n02:00:5e:77:00:09,192.0.2.96,{segment['slug']},compliant\n"
+    nac_preview = call(
+        "POST",
+        "/api/v1/imports",
+        body={"kind": "nac_endpoints", "format": "csv", "content": nac_file},
+    )
+    call("GET", "/api/v1/imports", query={"limit": 5})
+    call("GET", "/api/v1/imports/{batch_id}", path={"batch_id": import_preview["id"]})
+    call("POST", "/api/v1/imports/{batch_id}/apply", path={"batch_id": import_preview["id"]})
+    call("POST", "/api/v1/imports/{batch_id}/apply", path={"batch_id": nac_preview["id"]})
+    call("GET", "/api/v1/imports/{batch_id}/export", path={"batch_id": import_preview["id"]})
+    call(
+        "GET",
+        "/api/v1/devices/{device_id}/external-attributes",
+        path={"device_id": dns_device["id"]},
+    )
+    suggestions = call("GET", "/api/v1/binding-suggestions", query={"status": "pending"})
+    call(
+        "POST",
+        "/api/v1/binding-suggestions/{suggestion_id}/reject",
+        path={"suggestion_id": suggestions["items"][0]["id"]},
+        body={"rationale": "Reviewed fictional NAC suggestion on the wire"},
+    )
+    nac_again = call(
+        "POST",
+        "/api/v1/imports",
+        body={
+            "kind": "nac_endpoints",
+            "format": "csv",
+            "content": nac_file.replace("compliant", "ok"),
+        },
+    )
+    call("POST", "/api/v1/imports/{batch_id}/apply", path={"batch_id": nac_again["id"]})
+    again = call("GET", "/api/v1/binding-suggestions", query={"status": "pending"})
+    call(
+        "POST",
+        "/api/v1/binding-suggestions/{suggestion_id}/approve",
+        path={"suggestion_id": again["items"][0]["id"]},
+        body={"rationale": "Reviewed fictional NAC suggestion approval on the wire"},
+    )
     signal_alerts = call(
         "GET", "/api/v1/alerts", query={"kind": "signal", "rule_id": "DNS-001", "limit": 1}
     )

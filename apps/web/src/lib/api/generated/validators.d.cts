@@ -73,6 +73,24 @@ export function request_detail_api_v1_baselines__baseline_id__revisions__revisio
 export function response_detail_api_v1_baselines__baseline_id__revisions__revision_id__get(
   value: unknown,
 ): boolean;
+export function request_binding_suggestions_api_v1_binding_suggestions_get(
+  value: unknown,
+): boolean;
+export function response_binding_suggestions_api_v1_binding_suggestions_get(
+  value: unknown,
+): boolean;
+export function request_approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post(
+  value: unknown,
+): boolean;
+export function response_approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post(
+  value: unknown,
+): boolean;
+export function request_reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post(
+  value: unknown,
+): boolean;
+export function response_reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post(
+  value: unknown,
+): boolean;
 export function request_segments_api_v1_capture_segments_get(
   value: unknown,
 ): boolean;
@@ -201,6 +219,12 @@ export function request_publish_api_v1_devices__device_id__baseline_revisions_po
 export function response_publish_api_v1_devices__device_id__baseline_revisions_post(
   value: unknown,
 ): boolean;
+export function request_device_external_attributes_api_v1_devices__device_id__external_attributes_get(
+  value: unknown,
+): boolean;
+export function response_device_external_attributes_api_v1_devices__device_id__external_attributes_get(
+  value: unknown,
+): boolean;
 export function request_observed_peers_api_v1_devices__device_id__peers_get(
   value: unknown,
 ): boolean;
@@ -285,6 +309,36 @@ export function request_update_identity_settings_api_v1_identity_settings_patch(
   value: unknown,
 ): boolean;
 export function response_update_identity_settings_api_v1_identity_settings_patch(
+  value: unknown,
+): boolean;
+export function request_import_batches_api_v1_imports_get(
+  value: unknown,
+): boolean;
+export function response_import_batches_api_v1_imports_get(
+  value: unknown,
+): boolean;
+export function request_preview_import_api_v1_imports_post(
+  value: unknown,
+): boolean;
+export function response_preview_import_api_v1_imports_post(
+  value: unknown,
+): boolean;
+export function request_import_batch_detail_api_v1_imports__batch_id__get(
+  value: unknown,
+): boolean;
+export function response_import_batch_detail_api_v1_imports__batch_id__get(
+  value: unknown,
+): boolean;
+export function request_apply_import_api_v1_imports__batch_id__apply_post(
+  value: unknown,
+): boolean;
+export function response_apply_import_api_v1_imports__batch_id__apply_post(
+  value: unknown,
+): boolean;
+export function request_export_import_api_v1_imports__batch_id__export_get(
+  value: unknown,
+): boolean;
+export function response_export_import_api_v1_imports__batch_id__export_get(
   value: unknown,
 ): boolean;
 export function request_incidents_api_v1_incidents_get(value: unknown): boolean;

@@ -99,6 +99,29 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  binding_suggestions_api_v1_binding_suggestions_get: {
+    path: "/api/v1/binding-suggestions",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post:
+    {
+      path: "/api/v1/binding-suggestions/{suggestion_id}/approve",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
+  reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post:
+    {
+      path: "/api/v1/binding-suggestions/{suggestion_id}/reject",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
   segments_api_v1_capture_segments_get: {
     path: "/api/v1/capture-segments",
     method: "GET",
@@ -253,6 +276,14 @@ export const browserOperations = {
     session: "none",
     status: 201,
   },
+  device_external_attributes_api_v1_devices__device_id__external_attributes_get:
+    {
+      path: "/api/v1/devices/{device_id}/external-attributes",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   observed_peers_api_v1_devices__device_id__peers_get: {
     path: "/api/v1/devices/{device_id}/peers",
     method: "GET",
@@ -356,6 +387,41 @@ export const browserOperations = {
     path: "/api/v1/identity/settings",
     method: "PATCH",
     csrf: true,
+    session: "none",
+    status: 200,
+  },
+  import_batches_api_v1_imports_get: {
+    path: "/api/v1/imports",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  preview_import_api_v1_imports_post: {
+    path: "/api/v1/imports",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 201,
+  },
+  import_batch_detail_api_v1_imports__batch_id__get: {
+    path: "/api/v1/imports/{batch_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  apply_import_api_v1_imports__batch_id__apply_post: {
+    path: "/api/v1/imports/{batch_id}/apply",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  export_import_api_v1_imports__batch_id__export_get: {
+    path: "/api/v1/imports/{batch_id}/export",
+    method: "GET",
+    csrf: false,
     session: "none",
     status: 200,
   },
@@ -1028,6 +1094,27 @@ export interface Inputs {
       operations["detail_api_v1_baselines__baseline_id__revisions__revision_id__get"]["parameters"]["path"]
     >;
   };
+  binding_suggestions_api_v1_binding_suggestions_get: {
+    query?: NonNullable<
+      operations["binding_suggestions_api_v1_binding_suggestions_get"]["parameters"]["query"]
+    >;
+  };
+  approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post: {
+    path: NonNullable<
+      operations["approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post: {
+    path: NonNullable<
+      operations["reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   segments_api_v1_capture_segments_get: {
     query?: NonNullable<
       operations["segments_api_v1_capture_segments_get"]["parameters"]["query"]
@@ -1164,6 +1251,11 @@ export interface Inputs {
       operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["requestBody"]
     >["content"]["application/json"];
   };
+  device_external_attributes_api_v1_devices__device_id__external_attributes_get: {
+    path: NonNullable<
+      operations["device_external_attributes_api_v1_devices__device_id__external_attributes_get"]["parameters"]["path"]
+    >;
+  };
   observed_peers_api_v1_devices__device_id__peers_get: {
     path: NonNullable<
       operations["observed_peers_api_v1_devices__device_id__peers_get"]["parameters"]["path"]
@@ -1239,6 +1331,31 @@ export interface Inputs {
     body: NonNullable<
       operations["update_identity_settings_api_v1_identity_settings_patch"]["requestBody"]
     >["content"]["application/json"];
+  };
+  import_batches_api_v1_imports_get: {
+    query?: NonNullable<
+      operations["import_batches_api_v1_imports_get"]["parameters"]["query"]
+    >;
+  };
+  preview_import_api_v1_imports_post: {
+    body: NonNullable<
+      operations["preview_import_api_v1_imports_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  import_batch_detail_api_v1_imports__batch_id__get: {
+    path: NonNullable<
+      operations["import_batch_detail_api_v1_imports__batch_id__get"]["parameters"]["path"]
+    >;
+  };
+  apply_import_api_v1_imports__batch_id__apply_post: {
+    path: NonNullable<
+      operations["apply_import_api_v1_imports__batch_id__apply_post"]["parameters"]["path"]
+    >;
+  };
+  export_import_api_v1_imports__batch_id__export_get: {
+    path: NonNullable<
+      operations["export_import_api_v1_imports__batch_id__export_get"]["parameters"]["path"]
+    >;
   };
   incidents_api_v1_incidents_get: {
     query?: NonNullable<
@@ -1758,6 +1875,9 @@ export interface Outputs {
   rotate_route_api_v1_auth_rotate_session_post: operations["rotate_route_api_v1_auth_rotate_session_post"]["responses"][200]["content"]["application/json"];
   baselines_api_v1_baselines_get: operations["baselines_api_v1_baselines_get"]["responses"][200]["content"]["application/json"];
   detail_api_v1_baselines__baseline_id__revisions__revision_id__get: operations["detail_api_v1_baselines__baseline_id__revisions__revision_id__get"]["responses"][200]["content"]["application/json"];
+  binding_suggestions_api_v1_binding_suggestions_get: operations["binding_suggestions_api_v1_binding_suggestions_get"]["responses"][200]["content"]["application/json"];
+  approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post: operations["approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post"]["responses"][200]["content"]["application/json"];
+  reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post: operations["reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post"]["responses"][200]["content"]["application/json"];
   segments_api_v1_capture_segments_get: operations["segments_api_v1_capture_segments_get"]["responses"][200]["content"]["application/json"];
   create_segment_api_v1_capture_segments_post: operations["create_segment_api_v1_capture_segments_post"]["responses"][201]["content"]["application/json"];
   segment_detail_api_v1_capture_segments__segment_id__get: operations["segment_detail_api_v1_capture_segments__segment_id__get"]["responses"][200]["content"]["application/json"];
@@ -1780,6 +1900,7 @@ export interface Outputs {
   current_api_v1_devices__device_id__baseline_get: operations["current_api_v1_devices__device_id__baseline_get"]["responses"][200]["content"]["application/json"];
   history_api_v1_devices__device_id__baseline_revisions_get: operations["history_api_v1_devices__device_id__baseline_revisions_get"]["responses"][200]["content"]["application/json"];
   publish_api_v1_devices__device_id__baseline_revisions_post: operations["publish_api_v1_devices__device_id__baseline_revisions_post"]["responses"][201]["content"]["application/json"];
+  device_external_attributes_api_v1_devices__device_id__external_attributes_get: operations["device_external_attributes_api_v1_devices__device_id__external_attributes_get"]["responses"][200]["content"]["application/json"];
   observed_peers_api_v1_devices__device_id__peers_get: operations["observed_peers_api_v1_devices__device_id__peers_get"]["responses"][200]["content"]["application/json"];
   update_dns_sensor_api_v1_dns_sensors__sensor_id__patch: operations["update_dns_sensor_api_v1_dns_sensors__sensor_id__patch"]["responses"][200]["content"]["application/json"];
   dns_settings_api_v1_dns_settings_get: operations["dns_settings_api_v1_dns_settings_get"]["responses"][200]["content"]["application/json"];
@@ -1795,6 +1916,11 @@ export interface Outputs {
   update_identity_sensor_api_v1_identity_sensors__sensor_id__patch: operations["update_identity_sensor_api_v1_identity_sensors__sensor_id__patch"]["responses"][200]["content"]["application/json"];
   identity_settings_api_v1_identity_settings_get: operations["identity_settings_api_v1_identity_settings_get"]["responses"][200]["content"]["application/json"];
   update_identity_settings_api_v1_identity_settings_patch: operations["update_identity_settings_api_v1_identity_settings_patch"]["responses"][200]["content"]["application/json"];
+  import_batches_api_v1_imports_get: operations["import_batches_api_v1_imports_get"]["responses"][200]["content"]["application/json"];
+  preview_import_api_v1_imports_post: operations["preview_import_api_v1_imports_post"]["responses"][201]["content"]["application/json"];
+  import_batch_detail_api_v1_imports__batch_id__get: operations["import_batch_detail_api_v1_imports__batch_id__get"]["responses"][200]["content"]["application/json"];
+  apply_import_api_v1_imports__batch_id__apply_post: operations["apply_import_api_v1_imports__batch_id__apply_post"]["responses"][200]["content"]["application/json"];
+  export_import_api_v1_imports__batch_id__export_get: operations["export_import_api_v1_imports__batch_id__export_get"]["responses"][200]["content"]["application/json"];
   incidents_api_v1_incidents_get: operations["incidents_api_v1_incidents_get"]["responses"][200]["content"]["application/json"];
   create_incident_api_v1_incidents_post: operations["create_incident_api_v1_incidents_post"]["responses"][200]["content"]["application/json"];
   incident_detail_api_v1_incidents__incident_id__get: operations["incident_detail_api_v1_incidents__incident_id__get"]["responses"][200]["content"]["application/json"];

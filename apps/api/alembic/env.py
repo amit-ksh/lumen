@@ -43,6 +43,11 @@ from mediguard_api.identity.models import (  # noqa: F401
     IdentityObservation,
     IdentityRuleEvaluation,
 )
+from mediguard_api.imports.models import (  # noqa: F401
+    BindingSuggestion,
+    ExternalAssetAttribute,
+    ImportBatch,
+)
 from mediguard_api.ingestion.models import (  # noqa: F401
     EvaluationJob,
     EventIdentityCandidate,

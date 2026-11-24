@@ -41,6 +41,7 @@ def test_policy_uses_current_browser_authority_and_updates_workspace_fact(auth_e
         "completed_source_identity_days": None,
         "dns_observation_days": None,
         "passive_identity_days": None,
+        "external_import_days": None,
         "approved_by": None,
         "approved_at": None,
         "rationale": None,

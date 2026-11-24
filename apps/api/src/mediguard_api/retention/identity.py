@@ -24,6 +24,7 @@ from mediguard_api.identity.models import (
     IdentityRuleEvaluation,
 )
 from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
+from mediguard_api.imports.models import BindingSuggestion, ExternalAssetAttribute
 from mediguard_api.inventory.models import Device, DeviceMapping
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.guards import source_is_active
@@ -53,6 +54,7 @@ DeviceDependency = Literal[
     "network_incident",
     "dns_evidence",
     "passive_identity",
+    "external_import",
     "audit_history",
 ]
 SourceDependency = Literal[
@@ -217,6 +219,14 @@ def _device_review(
             IdentityRuleEvaluation.tenant_id == tenant,
             IdentityRuleEvaluation.device_id == identity,
         )
+        .exists(),
+        "external_import": select(ExternalAssetAttribute.id)
+        .where(
+            ExternalAssetAttribute.tenant_id == tenant, ExternalAssetAttribute.device_id == identity
+        )
+        .exists()
+        | select(BindingSuggestion.id)
+        .where(BindingSuggestion.tenant_id == tenant, BindingSuggestion.device_id == identity)
         .exists(),
         "audit_history": _audit(tenant, identity, "device"),
     }
