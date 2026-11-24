@@ -323,3 +323,7 @@ row/UTF8 bytes, reviewed column header and SHA256 before requesting a download.
 Pending requests cancel on view close; duplicate activations do not prepare twice.
 The existing audit workspace projects only minimized preparation facts and does
 not treat preparation as delivery or independent integrity assurance.
+
+## MFA and OIDC lab routes (F6; ADR-0052)
+
+`POST /api/v1/auth/login` returns `SessionView` (unchanged) or, when a second step is needed, `MfaChallengeView` with no cookie. Pre-session routes check the configured Origin and rate limits: `POST /auth/mfa/verify`, `POST /auth/mfa/challenge/enrollment`, `POST /auth/mfa/challenge/enrollment/confirm`, `GET /auth/oidc/providers?tenant_slug=`, `POST /auth/oidc/start`; `GET /auth/oidc/callback` is a browser redirect authenticated by the single-use state and a binding cookie. Session routes (CSRF on writes): `GET /auth/mfa`, `POST /auth/mfa/enrollment`, `POST /auth/mfa/enrollment/confirm`, `POST /auth/mfa/remove` (password and code); administrator: `GET|PUT /auth/mfa/policy`, `GET|POST /oidc-providers`, `GET|PATCH|DELETE /oidc-providers/{provider_id}`, `GET|POST /oidc-providers/{provider_id}/identities`, `DELETE /oidc-providers/{provider_id}/identities/{external_identity_id}`. No response contains a TOTP secret after enrollment, a recovery code after its first display, a client secret, or a challenge token other than the one just issued.

@@ -37,7 +37,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
 | F5 | MG-089/094 multi-tenant onboarding and tenant lifecycle (local lab only; commercial tenancy gated) | DONE (15deebc, 10c7cbb; c016, ADR-0051, migration 0048) |
-| F6 | MG-086 local MFA (TOTP) + OIDC lab | TODO |
+| F6 | MG-086 local MFA (TOTP) + OIDC lab | DONE (20dae38, 68f7987; c017, ADR-0052, migration 0049) |
 | F7 | MG-087 sensor mTLS with local CA lab | TODO |
 | F8 | MG-102 secrets-provider abstraction + local lab | DONE (c218166) |
 | F9 | MG-088 WORM/external audit anchoring (local object-lock lab) | TODO |
@@ -57,6 +57,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Log
 
+- 2026-11-24 F6 local MFA + OIDC lab: ADR-0052, migration 0049 (factors, recovery codes, challenges, providers, external identities, tenants.mfa_required), no session before the second step, TOTP drift/replay/brute-force limits, F8-keyed sealed secrets, tenant MFA policy, OIDC code flow (PKCE/state/nonce, HS256 loopback issuers, tenant-scoped (issuer, subject) mapping, never admin), provider admin, QR enrollment, challenge/enrollment/SSO UI, Account security page, sweep extended, c017. Open: AES-GCM and RS256/JWKS (with F7), wire samples for 19 new operations, MFA key rotation, no live Compose IdP.
 - 2026-11-24 F11 synthetic CMMS/NAC/LLDP file imports: ADR-0057, migration 0047 (batches with per-tenant digests, effective-dated attributes with source and confidence, binding suggestions), closed versioned CSV/JSON contracts with 02: MACs and no person fields, dry-run diff then idempotent apply, formula-safe export, NAC suggestions inert until an administrator approves each (resolver untouched), external_import_days retention period plus device pin, wizard and imported-attributes panel, c015. Open: expiry of imported rows; wire-contract test still lacks F1c operations; stale pinned counts in test_openapi_contract; retention.spec expects a metadata-v1-normal source.
 - 2026-11-24 F5 tenant lifecycle: ADR-0051, migration 0048 (lifecycle_state, append-only lifecycle events), CLI-only operator plane (tenant-onboard/suspend/resume, lab-only guard, one-time private credential bundle), suspension refuses login, sessions and sensor credentials, GET/PATCH /api/v1/tenant, Settings profile and suspended screen, OpenAPI-generated cross-tenant sweep (no isolation defects found; mutation-checked), c016. Open: sweep cannot seed retention executions; operator auth is the OS account; test_local_tasks web-port test fails on the agent environment variables.
 - 2026-11-24 U pass 7 (72bba3d, 6886465): list-page stat strips from loaded data, compact filter/saved-filter toolbar, Settings/Users/Audit two-column bento with dark audit-chain card; volume-evidence failures traced to load timeouts and a spec response-body race (not UI); positive-expiry lab, configuration-retention lab, dns and full app suite run green in batches; screenshots in artifacts/ui-revamp/pass-7 (c013).

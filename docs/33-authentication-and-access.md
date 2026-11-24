@@ -61,3 +61,7 @@ This is synthetic local integration evidence, not zero-defect, clinical, complia
 Login UI, deterministic seed, password change/recovery, SSO/MFA, sensor credentials, inventory/detection routes and their role/tenant tests remain pending. Session history purge is part of retained MG-066; expiry/revocation already deny authentication. Shared budgets intentionally trade availability for bounded work; deployment still needs reviewed proxy attribution, request/DB timeouts, clock synchronization and abuse/load testing. Tenant-head serialization needs measurement before changing the concurrency design. Restricted DB privileges, independent audit anchoring and release gates remain open.
 
 Next ready issues are MG-014 and MG-022–026: deterministic synthetic seed, tenant-scoped segments/devices/effective-dated identity mappings and sensor registry/credentials/heartbeat. Extend migrations and tenant/role/CSRF/concurrency evidence before wiring the production UI. Preserve all CP6–11 features and external boundary gates.
+
+## Addendum: local MFA and OIDC lab (F6)
+
+Added 24 November 2026 under [ADR-0052](adr/ADR-0052-local-mfa-and-oidc-lab.md) and [checkpoint c017](c017-local-mfa-oidc-lab.md): TOTP factors with recovery codes, a sign-in challenge that issues no session until the second step, an optional per-tenant MFA requirement, and an OIDC lab with PKCE, state, nonce and tenant-scoped (issuer, subject) mapping. The password path for users without MFA is unchanged. Customer IdP federation and SAML stay gated.
