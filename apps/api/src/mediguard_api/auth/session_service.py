@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from typing import Literal
 from uuid import UUID, uuid4
 
 from pydantic import SecretStr
@@ -15,8 +16,9 @@ from mediguard_api.auth.passwords import Passwords
 from mediguard_api.auth.proofs import SessionProofs
 from mediguard_api.auth.schemas import LoginRequest, UserPatch
 from mediguard_api.errors import ApiError
-from mediguard_api.tenancy.models import Tenant
+from mediguard_api.tenancy.models import LifecycleState, Tenant
 from mediguard_api.tenancy.repository import TenantScope, find_user_by_name
+from mediguard_api.tenancy.service import require_active
 
 
 @dataclass(frozen=True)
@@ -81,6 +83,8 @@ def resolve_session(
     )
     if user is None or not user.active or user.version != record.user_version:
         raise ApiError(401, "unauthenticated", "Authentication required")
+    # Defense in depth: suspension also revokes every session, so this only fires on a race.
+    require_active(session, scope)
     return Identity(scope, user, record, SecretStr(raw or ""))
 
 
@@ -119,11 +123,15 @@ def login(
     request_id: UUID,
     ttl: int,
     previous_token: str | None,
-) -> IssuedSession | None:
-    tenant_id = session.scalar(select(Tenant.id).where(Tenant.slug == payload.tenant_slug))
-    if tenant_id is None:
+) -> IssuedSession | Literal["suspended"] | None:
+    """ "suspended" is returned only after valid credentials, so it reveals nothing to others."""
+    tenant = session.execute(
+        select(Tenant.id, Tenant.lifecycle_state).where(Tenant.slug == payload.tenant_slug)
+    ).one_or_none()
+    if tenant is None:
         passwords.verify(payload.password.get_secret_value(), None)
         return None
+    tenant_id = tenant.id
     scope = TenantScope(tenant_id)
     lock_tenant(session, scope, write=True)
     user = find_user_by_name(session, scope, payload.username)
@@ -141,6 +149,18 @@ def login(
             metadata=AuditMetadata(outcome="denied", reason_code="invalid_credentials"),
         )
         return None
+    if tenant.lifecycle_state != LifecycleState.ACTIVE.value:
+        append_audit(
+            session,
+            scope,
+            actor=AuditActor(actor_type="user", user_id=user.id),
+            action="auth.login",
+            resource_type="tenant",
+            resource_id=tenant_id,
+            request_id=request_id,
+            metadata=AuditMetadata(outcome="denied", reason_code="tenant_suspended"),
+        )
+        return "suspended"
     if passwords.needs_rehash(user.password_hash):
         user.password_hash = passwords.hash(payload.password.get_secret_value())
         append_audit(

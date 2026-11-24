@@ -791,6 +791,18 @@ export function request_update_workspace_settings_api_v1_settings_patch(
 export function response_update_workspace_settings_api_v1_settings_patch(
   value: unknown,
 ): boolean;
+export function request_tenant_profile_api_v1_tenant_get(
+  value: unknown,
+): boolean;
+export function response_tenant_profile_api_v1_tenant_get(
+  value: unknown,
+): boolean;
+export function request_update_tenant_api_v1_tenant_patch(
+  value: unknown,
+): boolean;
+export function response_update_tenant_api_v1_tenant_patch(
+  value: unknown,
+): boolean;
 export function request_users_api_v1_users_get(value: unknown): boolean;
 export function response_users_api_v1_users_get(value: unknown): boolean;
 export function request_create_user_api_v1_users_post(value: unknown): boolean;

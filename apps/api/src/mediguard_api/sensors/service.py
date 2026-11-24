@@ -30,6 +30,7 @@ from mediguard_api.sensors.schemas import (
 )
 from mediguard_api.sources.models import SourceSession
 from mediguard_api.tenancy.repository import TenantScope
+from mediguard_api.tenancy.service import require_active
 
 
 @dataclass(frozen=True)
@@ -380,6 +381,8 @@ def authenticate_sensor(
     )
     if sensor is None:
         raise ApiError(401, "sensor_unauthenticated", "Sensor authentication required")
+    # After the token proof, so an unauthenticated caller cannot probe tenant state.
+    require_active(session, scope)
     return SensorIdentity(scope, sensor, credential)
 
 

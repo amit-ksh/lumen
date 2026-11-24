@@ -919,6 +919,9 @@
           "action": {
             "enum": [
               "tenant.created",
+              "tenant.updated",
+              "tenant.suspended",
+              "tenant.resumed",
               "user.created",
               "user.updated",
               "user.deactivated",
@@ -1197,7 +1200,9 @@
               "invalid_credentials",
               "access_changed",
               "deterministic_rule",
-              "retention_approved"
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -2333,7 +2338,9 @@
               "invalid_credentials",
               "access_changed",
               "deterministic_rule",
-              "retention_approved"
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -2516,7 +2523,9 @@
               "invalid_credentials",
               "access_changed",
               "deterministic_rule",
-              "retention_approved"
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -6709,7 +6718,9 @@
               "invalid_credentials",
               "access_changed",
               "deterministic_rule",
-              "retention_approved"
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -9607,7 +9618,9 @@
               "invalid_credentials",
               "access_changed",
               "deterministic_rule",
-              "retention_approved"
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -11557,7 +11570,9 @@
               "invalid_credentials",
               "access_changed",
               "deterministic_rule",
-              "retention_approved"
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -11705,7 +11720,9 @@
               "invalid_credentials",
               "access_changed",
               "deterministic_rule",
-              "retention_approved"
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request"
             ],
             "title": "Reason Code",
             "type": "string"
@@ -16147,6 +16164,62 @@
         "title": "SuggestionView",
         "type": "object"
       },
+      "TenantPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "display_name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Display Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name"
+        ],
+        "title": "TenantPatch",
+        "type": "object"
+      },
+      "TenantProfile": {
+        "description": "The caller's own tenant only; operator fields (events, other tenants) are never exposed.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "lifecycle_state": {
+            "enum": [
+              "active",
+              "suspended"
+            ],
+            "title": "Lifecycle State",
+            "type": "string"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "display_name",
+          "lifecycle_state",
+          "created_at"
+        ],
+        "title": "TenantProfile",
+        "type": "object"
+      },
       "UserCreate": {
         "additionalProperties": false,
         "properties": {
@@ -17843,6 +17916,9 @@
                 {
                   "enum": [
                     "tenant.created",
+                    "tenant.updated",
+                    "tenant.suspended",
+                    "tenant.resumed",
                     "user.created",
                     "user.updated",
                     "user.deactivated",
@@ -39216,6 +39292,266 @@
         "summary": "Update Workspace Settings",
         "tags": [
           "workspace context"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/tenant": {
+      "get": {
+        "operationId": "tenant_profile_api_v1_tenant_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Tenant Profile",
+        "tags": [
+          "tenant"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "patch": {
+        "operationId": "update_tenant_api_v1_tenant_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantProfile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Update Tenant",
+        "tags": [
+          "tenant"
         ],
         "x-mediguard-client": {
           "browser": true,

@@ -44,6 +44,7 @@ from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sensors.router import router as sensors_router
 from mediguard_api.settings import Settings
 from mediguard_api.sources.router import router as sources_router
+from mediguard_api.tenancy.router import router as tenancy_router
 from mediguard_api.workspace.router import router as workspace_router
 
 
@@ -185,6 +186,7 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         monitoring_router,
         audit_router,
         workspace_router,
+        tenancy_router,
         retention_router,
     ):
         mark_client_operations(router)

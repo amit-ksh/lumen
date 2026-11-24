@@ -979,6 +979,20 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  tenant_profile_api_v1_tenant_get: {
+    path: "/api/v1/tenant",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_tenant_api_v1_tenant_patch: {
+    path: "/api/v1/tenant",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
   users_api_v1_users_get: {
     path: "/api/v1/users",
     method: "GET",
@@ -1830,6 +1844,12 @@ export interface Inputs {
       operations["update_workspace_settings_api_v1_settings_patch"]["requestBody"]
     >["content"]["application/json"];
   };
+  tenant_profile_api_v1_tenant_get: Record<string, never>;
+  update_tenant_api_v1_tenant_patch: {
+    body: NonNullable<
+      operations["update_tenant_api_v1_tenant_patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
   users_api_v1_users_get: {
     query?: NonNullable<
       operations["users_api_v1_users_get"]["parameters"]["query"]
@@ -1997,6 +2017,8 @@ export interface Outputs {
   rotate_token_api_v1_sensors__sensor_id__rotate_token_post: operations["rotate_token_api_v1_sensors__sensor_id__rotate_token_post"]["responses"][200]["content"]["application/json"];
   workspace_settings_api_v1_settings_get: operations["workspace_settings_api_v1_settings_get"]["responses"][200]["content"]["application/json"];
   update_workspace_settings_api_v1_settings_patch: operations["update_workspace_settings_api_v1_settings_patch"]["responses"][200]["content"]["application/json"];
+  tenant_profile_api_v1_tenant_get: operations["tenant_profile_api_v1_tenant_get"]["responses"][200]["content"]["application/json"];
+  update_tenant_api_v1_tenant_patch: operations["update_tenant_api_v1_tenant_patch"]["responses"][200]["content"]["application/json"];
   users_api_v1_users_get: operations["users_api_v1_users_get"]["responses"][200]["content"]["application/json"];
   create_user_api_v1_users_post: operations["create_user_api_v1_users_post"]["responses"][201]["content"]["application/json"];
   user_detail_api_v1_users__user_id__get: operations["user_detail_api_v1_users__user_id__get"]["responses"][200]["content"]["application/json"];

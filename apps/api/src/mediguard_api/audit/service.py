@@ -34,6 +34,9 @@ PositiveEvidenceErasureHash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 
 AuditAction = Literal[
     "tenant.created",
+    "tenant.updated",
+    "tenant.suspended",
+    "tenant.resumed",
     "user.created",
     "user.updated",
     "user.deactivated",
@@ -180,6 +183,8 @@ class AuditMetadataBase(BaseModel):
         "access_changed",
         "deterministic_rule",
         "retention_approved",
+        "tenant_suspended",
+        "operator_request",
     ] = "user_requested"
 
 

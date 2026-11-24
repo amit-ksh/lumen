@@ -50,6 +50,9 @@ def main() -> int:
         "api-generate",
         "api-check",
         "secrets-rotate",
+        "tenant-onboard",
+        "tenant-suspend",
+        "tenant-resume",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
@@ -61,7 +64,15 @@ def main() -> int:
     rotation.add_argument("--apply", action="store_true")
     rotation.add_argument("--retire", action="store_true")
     rotation.add_argument("--grace-hours", default="24")
+    tenants = parser.add_argument_group("tenant-onboard, tenant-suspend, tenant-resume (local lab)")
+    tenants.add_argument("--slug")
+    tenants.add_argument("--name")
+    tenants.add_argument("--admin-username", default="admin")
     args = parser.parse_args()
+    if args.task.startswith("tenant-") and not args.slug:
+        parser.error("tenant commands require --slug")
+    if args.task == "tenant-onboard" and not args.name:
+        parser.error("tenant-onboard requires --name")
     if (args.task == "pcap-source") != (args.catalog_id is not None):
         parser.error("pcap-source takes exactly one reviewed catalog id; other tasks take none")
     local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
@@ -150,6 +161,29 @@ def main() -> int:
                 args.grace_hours,
             ]
         ],
+        **{
+            f"tenant-{verb}": [
+                [
+                    uv,
+                    "run",
+                    "--locked",
+                    "--package",
+                    "mediguard-api",
+                    "python",
+                    "-m",
+                    "mediguard_api.tenancy",
+                    verb,
+                    "--slug",
+                    str(args.slug),
+                    *(
+                        ["--name", str(args.name), "--admin-username", args.admin_username]
+                        if verb == "onboard"
+                        else []
+                    ),
+                ]
+            ]
+            for verb in ("onboard", "suspend", "resume")
+        },
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
         "infra-down": [compose + ["stop"]],

@@ -97,11 +97,13 @@ def login_route(payload: LoginRequest, request: Request, response: Response) -> 
             runtime.settings.session_ttl_seconds,
             request.cookies.get(runtime.cookie_name),
         )
-        if issued is not None:
+        if isinstance(issued, IssuedSession):
             view = _view(runtime, issued)
     # A failure is raised after the transaction so denied-login audit records persist.
     if issued is None:
         raise ApiError(401, "invalid_credentials", "Invalid credentials")
+    if not isinstance(issued, IssuedSession):
+        raise ApiError(403, "tenant_suspended", "This tenant is suspended")
     _cookie(response, runtime, issued)
     return view
 

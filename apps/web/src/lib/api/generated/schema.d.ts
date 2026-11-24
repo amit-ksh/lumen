@@ -2041,6 +2041,24 @@ export interface paths {
     patch: operations["update_workspace_settings_api_v1_settings_patch"];
     trace?: never;
   };
+  "/api/v1/tenant": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Tenant Profile */
+    get: operations["tenant_profile_api_v1_tenant_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /** Update Tenant */
+    patch: operations["update_tenant_api_v1_tenant_patch"];
+    trace?: never;
+  };
   "/api/v1/users": {
     parameters: {
       query?: never;
@@ -2513,6 +2531,9 @@ export interface components {
        */
       action:
         | "tenant.created"
+        | "tenant.updated"
+        | "tenant.suspended"
+        | "tenant.resumed"
         | "user.created"
         | "user.updated"
         | "user.deactivated"
@@ -2714,7 +2735,9 @@ export interface components {
         | "invalid_credentials"
         | "access_changed"
         | "deterministic_rule"
-        | "retention_approved";
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request";
     };
     /** AuditPage */
     AuditPage: {
@@ -3227,7 +3250,9 @@ export interface components {
         | "invalid_credentials"
         | "access_changed"
         | "deterministic_rule"
-        | "retention_approved";
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request";
     };
     /** ConfigurationApprovalReceipt */
     ConfigurationApprovalReceipt: {
@@ -3332,7 +3357,9 @@ export interface components {
         | "invalid_credentials"
         | "access_changed"
         | "deterministic_rule"
-        | "retention_approved";
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request";
     };
     /** ConfigurationErasurePlan */
     ConfigurationErasurePlan: {
@@ -5194,7 +5221,9 @@ export interface components {
         | "invalid_credentials"
         | "access_changed"
         | "deterministic_rule"
-        | "retention_approved";
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request";
     };
     /** ExportFile */
     ExportFile: {
@@ -6422,7 +6451,9 @@ export interface components {
         | "invalid_credentials"
         | "access_changed"
         | "deterministic_rule"
-        | "retention_approved";
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request";
     };
     /** InvestigationExpiryReview */
     InvestigationExpiryReview: {
@@ -7357,7 +7388,9 @@ export interface components {
         | "invalid_credentials"
         | "access_changed"
         | "deterministic_rule"
-        | "retention_approved";
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request";
     };
     /** PositiveEvidenceApprovalReceipt */
     PositiveEvidenceApprovalReceipt: {
@@ -7439,7 +7472,9 @@ export interface components {
         | "invalid_credentials"
         | "access_changed"
         | "deterministic_rule"
-        | "retention_approved";
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request";
     };
     /** PositiveEvidenceReview */
     PositiveEvidenceReview: {
@@ -9296,6 +9331,36 @@ export interface components {
        */
       tenant_id: string;
     };
+    /** TenantPatch */
+    TenantPatch: {
+      /** Display Name */
+      display_name: string;
+    };
+    /**
+     * TenantProfile
+     * @description The caller's own tenant only; operator fields (events, other tenants) are never exposed.
+     */
+    TenantProfile: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Display Name */
+      display_name: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Lifecycle State
+       * @enum {string}
+       */
+      lifecycle_state: "active" | "suspended";
+      /** Slug */
+      slug: string;
+    };
     /** UserCreate */
     UserCreate: {
       /** Display Name */
@@ -10165,6 +10230,9 @@ export interface operations {
         action?:
           | (
               | "tenant.created"
+              | "tenant.updated"
+              | "tenant.suspended"
+              | "tenant.resumed"
               | "user.created"
               | "user.updated"
               | "user.deactivated"
@@ -26257,6 +26325,230 @@ export interface operations {
           "application/json":
             | components["schemas"]["InheritedWorkspace"]
             | components["schemas"]["ConfiguredWorkspace"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  tenant_profile_api_v1_tenant_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TenantProfile"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  update_tenant_api_v1_tenant_patch: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["TenantPatch"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["TenantProfile"];
         };
       };
       /** @description Bad Request */

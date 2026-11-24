@@ -75,7 +75,7 @@ from mediguard_api.signals.models import (  # noqa: F401
     SignalIncidentAlert,
 )
 from mediguard_api.sources.models import SourceCompletion, SourceSession  # noqa: F401
-from mediguard_api.tenancy.models import Tenant  # noqa: F401
+from mediguard_api.tenancy.models import Tenant, TenantLifecycleEvent  # noqa: F401
 from mediguard_api.workspace.models import WorkspaceSettings  # noqa: F401
 from sqlalchemy.engine import Connection
 
