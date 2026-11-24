@@ -2,7 +2,11 @@ import json
 
 from fastapi import APIRouter
 from mediguard_api.auth.dependencies import Authenticated
-from mediguard_api.openapi import mark_client_operations
+from mediguard_api.openapi import (
+    PUBLIC_BROWSER_ROUTES,
+    PUBLIC_REDIRECT_PATHS,
+    mark_client_operations,
+)
 
 from scripts import export_openapi
 
@@ -11,8 +15,8 @@ def test_checked_schema_matches_current_factory_and_all_operations_classified() 
     schema = json.loads(export_openapi.schema_bytes())
     assert export_openapi.TARGET.read_bytes() == export_openapi.schema_bytes()
     operations = [op for entry in schema["paths"].values() for op in entry.values()]
-    assert len(operations) == 105
-    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 96
+    assert len(operations) == 179
+    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 167
     bundle = schema["paths"]["/api/v1/incidents/{incident_id}/evidence-bundle"]["get"]
     assert bundle["x-mediguard-client"] == {"browser": True, "csrf": False, "session": "none"}
     assert "requestBody" not in bundle
@@ -28,11 +32,16 @@ def test_checked_schema_matches_current_factory_and_all_operations_classified() 
     for path, entries in schema["paths"].items():
         for method, operation in entries.items():
             policy = operation["x-mediguard-client"]
-            if path.startswith(("/health/", "/api/v1/sensor/", "/api/v1/ingest/")):
+            if (
+                path.startswith(("/health/", "/api/v1/sensor/", "/api/v1/ingest/"))
+                or path in PUBLIC_REDIRECT_PATHS
+            ):
                 assert policy == {"browser": False, "csrf": False, "session": "none"}
             else:
                 assert policy["browser"]
-                assert policy["csrf"] == (method != "get" and path != "/api/v1/auth/login")
+                # Pre-session routes carry no cookie, so no CSRF token; they are Origin-checked.
+                pre_session = (path, method.upper()) in PUBLIC_BROWSER_ROUTES
+                assert policy["csrf"] == (method != "get" and not pre_session)
                 assert (
                     "application/json"
                     in next(
@@ -105,14 +114,33 @@ def test_machine_expiry_is_documented_only_on_source_bound_operations():
         ("/api/v1/sensor/source-sessions/{source_id}/completion", "get"),
         ("/api/v1/ingest/zeek/connections", "post"),
     }
+    # Administrator-read operations that answer 410 once reviewed configuration content has
+    # been erased (configuration_revision_erased / source_configuration_erased). They are not
+    # machine-facing and are pinned separately so machine expiry stays source-bound only.
+    configuration_erasure = {
+        ("/api/v1/baselines/{baseline_id}/revisions/{revision_id}", "get"),
+        ("/api/v1/devices/{device_id}/baseline", "get"),
+        ("/api/v1/retention-configuration-approvals/{operation_id}/erasure", "get"),
+        ("/api/v1/retention-configuration-approvals/{operation_id}/erasure", "post"),
+        ("/api/v1/retention-configuration-revisions/{kind}/{revision_id}", "get"),
+        ("/api/v1/retention-configuration-revisions/{kind}/{revision_id}/approval", "post"),
+    }
     actual = {
         (path, method)
         for path, entries in schema["paths"].items()
         for method, operation in entries.items()
         if "410" in operation["responses"]
     }
-    assert actual == expected
-    for path, method in expected:
+    assert actual == expected | configuration_erasure
+    assert all(
+        schema["paths"][path][method]["x-mediguard-client"]["browser"]
+        for path, method in configuration_erasure
+    )
+    assert not any(
+        schema["paths"][path][method]["x-mediguard-client"]["browser"]
+        for path, method in expected
+    )
+    for path, method in expected | configuration_erasure:
         response = schema["paths"][path][method]["responses"]["410"]
         assert response["content"]["application/json"]["schema"] == {
             "$ref": "#/components/schemas/ErrorEnvelope"
