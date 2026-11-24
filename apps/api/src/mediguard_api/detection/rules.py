@@ -66,9 +66,9 @@ VOLUME_SPEC: dict[str, object] = {
     "grouping_seconds": 300,
 }
 SPECS = (*SPECS, SYS_SPEC, VOLUME_SPEC)
-# DNS-001 is deliberately outside SPECS: SPECS is the frozen rule_definitions catalog backing
-# the connection-rule queue, while DNS evaluation is a separate off-by-default path that stores
-# its own digest on each observation and alert (ADR-0047).
+# SPECS is the frozen connection and sensor catalog backing the rule queue (digests pinned by
+# test). Rules that write signal alerts live in SIGNAL_SPECS; CATALOG is every rule_definitions
+# row (ADR-0060, which supersedes the ADR-0047 "outside the catalog" paragraph).
 DNS_SPEC: dict[str, object] = {
     "rule_id": "DNS-001",
     "version": 1,
@@ -84,6 +84,10 @@ DNS_SPEC: dict[str, object] = {
     "grouping_key": "device_bucket",
     "input": "synthetic_reserved_names_only",
 }
+SIGNAL_SPECS: tuple[dict[str, object], ...] = (DNS_SPEC,)
+CATALOG: tuple[dict[str, object], ...] = (*SPECS, *SIGNAL_SPECS)
+# Alert family per signal rule. Kept outside the spec JSON so no digest changes.
+RULE_FAMILY: dict[str, str] = {"DNS-001": "dns"}
 BASELINE_RULES = ("NET-001", "NET-002", "NET-004")
 DEFAULT_EVENT_RULES = ("NET-001", "NET-002", "NET-003")
 SUPPORTED = (*DEFAULT_EVENT_RULES, "NET-004")

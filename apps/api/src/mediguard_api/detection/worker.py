@@ -36,8 +36,8 @@ from mediguard_api.detection.models import (
     RuleTask,
 )
 from mediguard_api.detection.rules import (
+    CATALOG,
     DEFAULT_EVENT_RULES,
-    SPECS,
     SUPPORTED,
     Observation,
     Service,
@@ -199,7 +199,8 @@ def definition(session: Session, rule_id: str, version: int) -> RuleDefinition:
 
 def _validated_definition(row: RuleDefinition | None, rule_id: str, version: int) -> RuleDefinition:
     expected = next(
-        (spec for spec in SPECS if spec["rule_id"] == rule_id and spec["version"] == version), None
+        (spec for spec in CATALOG if spec["rule_id"] == rule_id and spec["version"] == version),
+        None,
     )
     if (
         expected is None
