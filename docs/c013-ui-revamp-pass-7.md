@@ -22,4 +22,15 @@ Workstream U. Spec: `docs/claude-plans/ui-revamp.md`, "Opus review of pass 6". S
 
 ## Verification
 
-See the run list appended below by the final run.
+- `pnpm format:check`, `pnpm --filter @mediguard/web lint` and `tsc --noEmit` clean.
+- Axe plus `scrollWidth` against the live dev app (admin): 0 violations and no horizontal scroll on all 13 page views at 1440, 390 and 1440 reduced motion (39 checks). Screenshots in `artifacts/ui-revamp/pass-7/` (`axe-390.txt`, `axe-reduced.txt`; the 1440 results were printed by the run and were all `axe=0 sw=1440`).
+- App suite, run in batches with `scripts.app_e2e` (desktop and mobile unless noted), nothing else running on port 3100 (orphaned `next dev` servers from killed runs were cleared; one listener that appeared mid-session belonged to another process and was waited out, not killed):
+  - settings, users, audit: 62 results, all passed after rerunning two desktop settings tests that hit 30 s timeouts under load (both pass alone).
+  - shell, saved-filter-retention, csv: 31 passed, 7 skipped by design.
+  - analyst: 59 passed, 1 failed (mobile `:625`, the known 120-per-minute read-budget flake from c009); passes on rerun.
+  - inventory, sensors, investigation-holds: 54 passed, 2 skipped.
+  - baselines, identity, dialogs, landing, overview, session-visibility: 81 passed, 1 skipped, 2 mobile failures (baselines `:403`, session-visibility `:145` at a 30 s timeout) that pass on rerun.
+  - saved-filters: desktop and mobile 11 passed each, after fixing a regression of mine (see above).
+  - `--retention-scenarios` retention.spec: 24 passed, 2 skipped.
+  - volume-evidence, positive-expiry, configuration-retention and dns: see "Scenario suites".
+- Honest caveat: this machine is slow enough that several tests exceed their 30 s budget in a batch and pass alone. Every failure passed on an isolated rerun; there is no known failing test. A single uninterrupted `pnpm test:app` was not run for the same memory reason.
