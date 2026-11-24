@@ -4,6 +4,7 @@ import hmac
 import json
 from dataclasses import dataclass
 from hashlib import sha256
+from typing import Literal
 from uuid import UUID
 
 from sqlalchemy import and_, or_, select, text, update
@@ -32,6 +33,7 @@ from mediguard_api.retention.positive_evidence import assess, verify_retained_co
 from mediguard_api.retention.schemas import (
     PositiveEvidenceApproval,
     PositiveEvidenceApprovalReceipt,
+    SignalEvidenceApprovalReceipt,
 )
 
 
@@ -82,15 +84,23 @@ def approval_audit(session: Session, tenant: UUID, operation_id: UUID) -> AuditE
 
 @dataclass(frozen=True)
 class VerifiedPositiveExpiry:
-    receipt: PositiveEvidenceApprovalReceipt
+    receipt: PositiveEvidenceApprovalReceipt | SignalEvidenceApprovalReceipt
     sources: tuple[tuple[UUID, UUID], ...]
     cases: tuple[UUID, ...]
     alerts: tuple[tuple[UUID, UUID], ...]
+    # Signal approvals carry typed observation fences and no sources (ADR-0061).
+    kind: Literal["network", "signal"] = "network"
+    family: str | None = None
+    fences: tuple[tuple[str, UUID, UUID | None], ...] = ()
 
 
 def verified_scope(
     session: Session, row: PositiveEvidenceExpiry, audit: AuditEvent | None
 ) -> VerifiedPositiveExpiry:
+    if row.review_kind == "signal":
+        from mediguard_api.retention import signal_expiry
+
+        return signal_expiry.verified_scope(session, row, audit)
     result = PositiveEvidenceApprovalReceipt.model_validate(row)
     tenant, expiry_id = row.tenant_id, row.id
     member, closed = PositiveEvidenceExpirySource, PositiveEvidenceExpiryCase
@@ -165,6 +175,13 @@ def verified_retained_scope(
     session: Session, row: PositiveEvidenceExpiry, audit: AuditEvent | None
 ) -> VerifiedPositiveExpiry:
     scope = verified_scope(session, row, audit)
+    if scope.kind == "signal":
+        from mediguard_api.retention import signal_evidence
+
+        material = signal_evidence.verify_retained_component(session, row)
+        if material.fences != scope.fences:
+            raise unavailable()
+        return scope
     verify_retained_component(
         session, row, scope.sources, set(scope.cases), {alert for alert, _ in scope.alerts}
     )
@@ -175,9 +192,11 @@ def receipt(context: AuthContext, operation_id: UUID) -> PositiveEvidenceApprova
     require_admin(context)
     session, tenant = context.session, context.identity.scope.tenant_id
     row = session.get(PositiveEvidenceExpiry, (tenant, operation_id))
-    if row is None:
+    if row is None or row.review_kind != "network":
         raise ApiError(404, "not_found", "Resource not found")
-    return verified_scope(session, row, approval_audit(session, tenant, operation_id)).receipt
+    receipt = verified_scope(session, row, approval_audit(session, tenant, operation_id)).receipt
+    assert isinstance(receipt, PositiveEvidenceApprovalReceipt)
+    return receipt
 
 
 def approve(
@@ -193,13 +212,16 @@ def approve(
     audit = approval_audit(session, tenant, payload.operation_id)
     if prior is not None:
         if (
-            prior.review_source_id != source_id
+            prior.review_kind != "network"
+            or prior.review_source_id != source_id
             or prior.approved_by != actor
             or prior.policy_version != payload.policy_version
             or not hmac.compare_digest(prior.component_sha256, payload.component_sha256)
         ):
             raise ApiError(409, "operation_conflict", "Expiry approval conflicts with prior intent")
-        return verified_scope(session, prior, audit).receipt
+        verified = verified_scope(session, prior, audit).receipt
+        assert isinstance(verified, PositiveEvidenceApprovalReceipt)
+        return verified
     if audit is not None:
         raise unavailable()
 
@@ -300,4 +322,6 @@ def approve(
     ).all()
     if set(closed_cases) != component.cases or set(closed_alerts) != component.alerts:
         raise unavailable()
-    return verified_scope(session, run, audit).receipt
+    created = verified_scope(session, run, audit).receipt
+    assert isinstance(created, PositiveEvidenceApprovalReceipt)
+    return created

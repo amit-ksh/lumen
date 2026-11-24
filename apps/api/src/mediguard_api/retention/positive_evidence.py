@@ -536,6 +536,8 @@ def verify_retained_component(
     tenant = approval.tenant_id
     scope = TenantScope(tenant)
     sources = {source for source, _ in source_completions}
+    if approval.review_source_id is None:
+        raise _unavailable()
     nodes = _dependencies(session, tenant, approval.review_source_id)
     if nodes["source"] != sources or nodes["alert"] != alerts or nodes["network"] != cases:
         raise _unavailable()

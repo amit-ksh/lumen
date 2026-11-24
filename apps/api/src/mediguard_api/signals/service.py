@@ -123,6 +123,7 @@ def record_match(
             SignalAlert.rule_id == decision.rule_id,
             SignalAlert.rule_version == decision.rule_version,
             SignalAlert.bucket_at == decision.bucket_at,
+            SignalAlert.evidence_expiry_id.is_(None),
             *_subject_filter(SignalAlert, subject),
         )
     )
@@ -219,6 +220,7 @@ def _group(
             SignalIncident.tenant_id == tenant,
             SignalIncident.family == decision.family,
             SignalIncident.bucket_at == decision.bucket_at,
+            SignalIncident.evidence_expiry_id.is_(None),
             *_subject_filter(SignalIncident, subject),
         )
     )

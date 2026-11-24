@@ -28,6 +28,7 @@ from mediguard_api.detection.models import AlertMatch
 from mediguard_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
 from mediguard_api.errors import ApiError
 from mediguard_api.events.schemas import CounterText
+from mediguard_api.retention import signal_targets
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.models import (
     PositiveEvidenceErasure,
@@ -78,7 +79,7 @@ class ErasureReceipt(RetentionView):
     authorized_at: AwareDatetime
     plan_sha256: PlanDigest
     retained_sha256: PlanDigest
-    phase_manifest: tuple[PhaseCommitment, ...] = Field(min_length=12, max_length=12)
+    phase_manifest: tuple[PhaseCommitment, ...] = Field(min_length=1, max_length=12)
 
 
 class ErasurePhaseView(RetentionView):
@@ -90,7 +91,7 @@ class ErasurePlanView(RetentionView):
     tenant_id: UUID
     expiry_id: UUID
     plan_sha256: PlanDigest
-    phases: tuple[ErasurePhaseView, ...] = Field(min_length=12, max_length=12)
+    phases: tuple[ErasurePhaseView, ...] = Field(min_length=1, max_length=12)
 
 
 class ErasureReviewView(ErasurePlanView):
@@ -128,6 +129,8 @@ class ErasurePlan:
 
 
 def targets(scope: VerifiedPositiveExpiry) -> tuple[tuple[Table, ColumnElement[bool]], ...]:
+    if scope.kind == "signal":
+        return signal_targets.erasable(scope)
     tenant = scope.receipt.tenant_id
     sources = tuple(source for source, _ in scope.sources)
     alerts = tuple(alert for alert, _ in scope.alerts)

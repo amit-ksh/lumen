@@ -37,6 +37,7 @@ from mediguard_api.ingestion.models import (
     IngestResult,
     NetworkEvent,
 )
+from mediguard_api.retention import signal_targets
 from mediguard_api.retention.models import PositiveEvidenceExpiry
 from mediguard_api.retention.positive_expiry import (
     VerifiedPositiveExpiry,
@@ -71,6 +72,8 @@ def retained_rows_digest(
     session: Session, scope: VerifiedPositiveExpiry, *, preserved_only: bool = False
 ) -> str:
     tenant = scope.receipt.tenant_id
+    if scope.kind == "signal":
+        return _signal_rows_digest(session, scope, preserved_only=preserved_only)
     sources = [source for source, _ in scope.sources]
     alerts = [alert for alert, _ in scope.alerts]
     # Keep the portable record compact and independent of database timezone.
@@ -138,6 +141,31 @@ def retained_rows_digest(
         digest.update(table.name.encode("ascii") + b"\0")
         with session.execute(
             statement.order_by(*table.primary_key).execution_options(yield_per=100)
+        ) as rows:
+            for row in rows:
+                digest.update(canonical_row(tuple(row)) + b"\n")
+    return digest.hexdigest()
+
+
+def _signal_rows_digest(
+    session: Session, scope: VerifiedPositiveExpiry, *, preserved_only: bool
+) -> str:
+    digest = sha256(
+        b"signal-evidence-preserved-rows-v1\n"
+        if preserved_only
+        else b"signal-evidence-retained-rows-v1\n"
+    )
+    statements = [
+        *signal_targets.preserved(scope),
+        *(() if preserved_only else signal_targets.erasable(scope)),
+    ]
+    for table, predicate in statements:
+        digest.update(table.name.encode("ascii") + b"\0")
+        with session.execute(
+            select(table)
+            .where(predicate)
+            .order_by(*table.primary_key)
+            .execution_options(yield_per=100)
         ) as rows:
             for row in rows:
                 digest.update(canonical_row(tuple(row)) + b"\n")

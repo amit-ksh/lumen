@@ -26,6 +26,9 @@ from mediguard_api.retention import (
     reads,
     service,
     sessions,
+    signal_evidence,
+    signal_expiry,
+    signal_observations,
 )
 from mediguard_api.retention.configuration_erasure_receipt import ConfigurationErasureReceipt
 from mediguard_api.retention.eligibility import current_policy
@@ -33,6 +36,7 @@ from mediguard_api.retention.identity_binding import IdentityKind
 from mediguard_api.retention.schemas import (
     CredentialRetentionRunView,
     HeartbeatRetentionRunView,
+    ObservationRetentionRunView,
     PositiveEvidenceApproval,
     PositiveEvidenceApprovalReceipt,
     PositiveEvidenceReview,
@@ -47,6 +51,8 @@ from mediguard_api.retention.schemas import (
     SessionRetentionPreview,
     SessionRetentionRequest,
     SessionRetentionRunView,
+    SignalEvidenceApprovalReceipt,
+    SignalEvidenceReview,
 )
 from mediguard_api.workspace.router import no_query
 
@@ -344,4 +350,97 @@ def heartbeat_retention_run(
     investigation_read_budget(request, context)
     return HeartbeatRetentionRunView.model_validate(
         heartbeats.receipt(context, run_id), from_attributes=True
+    )
+
+
+@router.get("/retention-signal-incidents/{incident_id}/evidence")
+def signal_evidence_review(
+    incident_id: UUID, context: Administrator, request: Request
+) -> SignalEvidenceReview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    context.session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+    return signal_evidence.review(
+        context.session, context.identity.scope, incident_id, context.runtime.clock()
+    )
+
+
+@router.post("/retention-signal-incidents/{incident_id}/evidence/expiry")
+def approve_signal_evidence_expiry(
+    incident_id: UUID, payload: PositiveEvidenceApproval, context: Administrator, request: Request
+) -> SignalEvidenceApprovalReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return signal_expiry.approve(context, incident_id, payload, request_id(request))
+
+
+@router.get("/retention-signal-expiries/{operation_id}")
+def signal_evidence_expiry_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> SignalEvidenceApprovalReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    context.session.execute(text("SET LOCAL transaction_timeout = '10s'"))
+    return signal_expiry.receipt(context, operation_id)
+
+
+@router.get("/retention-dns-observations")
+def dns_retention_preview(context: Administrator, request: Request) -> SessionRetentionPreview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return signal_observations.preview(context, "dns")
+
+
+@router.post("/retention-dns-observation-runs")
+def start_dns_retention_run(
+    payload: SessionRetentionRequest, context: Administrator, request: Request
+) -> ObservationRetentionRunView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return ObservationRetentionRunView.model_validate(
+        signal_observations.run(context, "dns", payload, request_id(request)),
+        from_attributes=True,
+    )
+
+
+@router.get("/retention-dns-observation-runs/{run_id}")
+def dns_retention_run(
+    run_id: UUID, context: Administrator, request: Request
+) -> ObservationRetentionRunView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return ObservationRetentionRunView.model_validate(
+        signal_observations.receipt(context, "dns", run_id), from_attributes=True
+    )
+
+
+@router.get("/retention-identity-observations")
+def identity_observation_retention_preview(
+    context: Administrator, request: Request
+) -> SessionRetentionPreview:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return signal_observations.preview(context, "identity")
+
+
+@router.post("/retention-identity-observation-runs")
+def start_identity_observation_retention_run(
+    payload: SessionRetentionRequest, context: Administrator, request: Request
+) -> ObservationRetentionRunView:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return ObservationRetentionRunView.model_validate(
+        signal_observations.run(context, "identity", payload, request_id(request)),
+        from_attributes=True,
+    )
+
+
+@router.get("/retention-identity-observation-runs/{run_id}")
+def identity_observation_retention_run(
+    run_id: UUID, context: Administrator, request: Request
+) -> ObservationRetentionRunView:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return ObservationRetentionRunView.model_validate(
+        signal_observations.receipt(context, "identity", run_id), from_attributes=True
     )

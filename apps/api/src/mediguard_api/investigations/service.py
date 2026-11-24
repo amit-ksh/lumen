@@ -270,6 +270,8 @@ def load_alert(context: AuthContext, kind: Kind, identifier: UUID) -> Alert:
     )
     if kind == "network":
         statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
+    elif kind == "signal":
+        statement = statement.where(SignalAlert.evidence_expiry_id.is_(None))
     result = context.session.scalar(statement)
     if result is None:
         raise ApiError(404, "alert_not_found", "Alert not found")
@@ -404,6 +406,8 @@ def signal_filters(
         if query.rule_id or query.sensor_id:
             statement = statement.where(member.exists())
         return statement
+    # Alerts of an expired group keep their facts but leave the live alert list (as NET does).
+    statement = statement.where(SignalAlert.evidence_expiry_id.is_(None))
     if query.device_id is not None:
         statement = statement.where(SignalAlert.device_id == query.device_id)
     if query.rule_id:

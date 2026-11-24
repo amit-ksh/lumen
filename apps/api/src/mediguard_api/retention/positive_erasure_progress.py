@@ -5,7 +5,7 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 from pydantic import Field, ValidationError
-from sqlalchemy import Select, Table, and_, delete, or_, select, tuple_
+from sqlalchemy import Select, Table, and_, delete, func, or_, select, tuple_
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
@@ -27,7 +27,7 @@ from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.db import transaction
 from mediguard_api.errors import ApiError
 from mediguard_api.investigations.models import InvestigationRetirement
-from mediguard_api.retention import positive_erasure
+from mediguard_api.retention import positive_erasure, signal_evidence
 from mediguard_api.retention.investigation_recovery import retirement_binding
 from mediguard_api.retention.models import PositiveErasureChunk, PositiveEvidenceErasure
 from mediguard_api.retention.positive_erasure import ErasureReceipt, PhaseCommitment, PlanDigest
@@ -82,6 +82,8 @@ def _sealed_cases(
     session: Session, scope: VerifiedPositiveExpiry, prior: tuple[CaseSeal, ...] | None = None
 ) -> tuple[CaseSeal, ...]:
     tenant = scope.receipt.tenant_id
+    if scope.kind == "signal":
+        return _sealed_signal(session, scope)
     marker = InvestigationRetirement
     rows = session.execute(
         select(marker, AuditEvent)
@@ -118,6 +120,45 @@ def _sealed_cases(
             CaseSeal(
                 id=item.incident_id,
                 detector_sha256=detector,
+                binding_sha256=sha256(canonical_row(binding)).hexdigest(),
+            )
+        )
+    return tuple(sealed)
+
+
+def _sealed_signal(session: Session, scope: VerifiedPositiveExpiry) -> tuple[CaseSeal, ...]:
+    tenant = scope.receipt.tenant_id
+    expiry = scope.receipt.id
+    sealed = []
+    for incident in scope.cases:
+        marker = session.scalar(
+            select(InvestigationRetirement).where(
+                InvestigationRetirement.tenant_id == tenant,
+                InvestigationRetirement.kind == "signal",
+                InvestigationRetirement.incident_id == incident,
+            )
+        )
+        audit = (
+            session.scalar(
+                select(AuditEvent).where(
+                    AuditEvent.tenant_id == tenant,
+                    AuditEvent.resource_id == marker.operation_id,
+                    or_(
+                        AuditEvent.action == INVESTIGATION_ERASURE_ACTION,
+                        AuditEvent.resource_type == INVESTIGATION_ERASURE_RESOURCE,
+                    ),
+                )
+            )
+            if marker is not None
+            else None
+        )
+        if marker is None or audit is None:
+            raise _unavailable()
+        binding = retirement_binding(session, marker, audit)
+        sealed.append(
+            CaseSeal(
+                id=incident,
+                detector_sha256=signal_evidence.detector_digest(session, tenant, incident, expiry),
                 binding_sha256=sha256(canonical_row(binding)).hexdigest(),
             )
         )
@@ -381,7 +422,7 @@ def pending(scope: TenantScope) -> ColumnElement[bool]:
         .where(
             chunk.tenant_id == row.tenant_id,
             chunk.erasure_id == row.id,
-            chunk.phase == 11,
+            chunk.phase == func.jsonb_array_length(row.phase_manifest) - 1,
             chunk.finished_phase.is_(True),
             AuditEvent.actor_type == "system",
             AuditEvent.action == POSITIVE_CHUNK_ACTION,

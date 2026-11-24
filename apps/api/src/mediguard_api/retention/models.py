@@ -7,6 +7,7 @@ from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Computed,
     DateTime,
     ForeignKey,
     ForeignKeyConstraint,
@@ -95,6 +96,15 @@ class RetentionPolicyRevision(Base):
         CheckConstraint(
             "configuration_revision_days IS NULL OR configuration_revision_days BETWEEN 1 AND 3650",
             name="configuration_revision_duration",
+        ),
+        UniqueConstraint(
+            "tenant_id", "version", "dns_observation_days", name="uq_retention_policy_dns_days"
+        ),
+        UniqueConstraint(
+            "tenant_id",
+            "version",
+            "passive_identity_days",
+            name="uq_retention_policy_identity_days",
         ),
         *(
             CheckConstraint(
@@ -406,14 +416,27 @@ class PositiveEvidenceExpiry(Base):
             name="fk_positive_expiry_audit",
             ondelete="RESTRICT",
         ),
+        *(
+            ForeignKeyConstraint(
+                ["tenant_id", "policy_version", column],
+                [
+                    "retention_policy_revisions.tenant_id",
+                    "retention_policy_revisions.version",
+                    f"retention_policy_revisions.{policy}",
+                ],
+                name=name,
+                ondelete="RESTRICT",
+            )
+            for column, policy, name in (
+                ("positive_days", "positive_evidence_days", "fk_positive_expiry_policy"),
+                ("dns_days", "dns_observation_days", "fk_positive_expiry_dns_policy"),
+                ("identity_days", "passive_identity_days", "fk_positive_expiry_identity_policy"),
+            )
+        ),
         ForeignKeyConstraint(
-            ["tenant_id", "policy_version", "retention_days"],
-            [
-                "retention_policy_revisions.tenant_id",
-                "retention_policy_revisions.version",
-                "retention_policy_revisions.positive_evidence_days",
-            ],
-            name="fk_positive_expiry_policy",
+            ["tenant_id", "review_incident_id"],
+            ["signal_incidents.tenant_id", "signal_incidents.id"],
+            name="fk_positive_expiry_review_incident",
             ondelete="RESTRICT",
         ),
         ForeignKeyConstraint(
@@ -446,17 +469,43 @@ class PositiveEvidenceExpiry(Base):
             name="approval_clock",
         ),
         CheckConstraint(
-            "source_count BETWEEN 1 AND 10000 AND case_count BETWEEN 1 AND alert_count "
+            "(review_kind = 'network' AND source_count BETWEEN 1 AND 10000 "
+            "AND case_count BETWEEN 1 AND alert_count AND alert_count BETWEEN 1 AND 10000 "
+            "AND source_count + case_count + alert_count <= 10000) OR "
+            "(review_kind = 'signal' AND source_count = 0 AND case_count = 1 "
             "AND alert_count BETWEEN 1 AND 10000 "
-            "AND source_count + case_count + alert_count <= 10000",
+            "AND case_count + alert_count + observation_count <= 10000)",
             name="review_counts",
+        ),
+        CheckConstraint(
+            "(review_kind = 'network' AND review_family IS NULL AND review_source_id IS NOT NULL "
+            "AND review_incident_id IS NULL AND observation_count = 0) OR "
+            "(review_kind = 'signal' AND review_family IN ('dns','identity') "
+            "AND review_source_id IS NULL AND review_incident_id IS NOT NULL "
+            "AND observation_count BETWEEN 1 AND 10000)",
+            name="review_shape",
         ),
     )
     tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
     id: Mapped[UUID] = mapped_column(primary_key=True)
-    review_source_id: Mapped[UUID]
+    review_source_id: Mapped[UUID | None]
+    review_kind: Mapped[str] = mapped_column(String(8), server_default="network")
+    review_family: Mapped[str | None] = mapped_column(String(16))
+    review_incident_id: Mapped[UUID | None]
+    observation_count: Mapped[int] = mapped_column(Integer, server_default="0")
     policy_version: Mapped[int] = mapped_column(Integer)
     retention_days: Mapped[int] = mapped_column(Integer)
+    positive_days: Mapped[int | None] = mapped_column(
+        Integer,
+        Computed("CASE WHEN review_kind = 'network' THEN retention_days END", persisted=True),
+    )
+    dns_days: Mapped[int | None] = mapped_column(
+        Integer, Computed("CASE WHEN review_family = 'dns' THEN retention_days END", persisted=True)
+    )
+    identity_days: Mapped[int | None] = mapped_column(
+        Integer,
+        Computed("CASE WHEN review_family = 'identity' THEN retention_days END", persisted=True),
+    )
     approved_by: Mapped[UUID]
     audit_id: Mapped[UUID]
     audit_action: Mapped[str] = mapped_column(String(64), server_default=POSITIVE_EXPIRY_ACTION)
@@ -523,13 +572,38 @@ class PositiveEvidenceExpiryCase(Base):
         UniqueConstraint(
             "tenant_id", "incident_id", "expiry_id", name="uq_positive_expiry_case_group"
         ),
-        CheckConstraint("kind = 'network'", name="network_only"),
+        CheckConstraint("kind IN ('network','signal')", name="known_kind"),
         Index("ix_positive_expiry_cases_operation", "tenant_id", "expiry_id", "incident_id"),
     )
     tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
     incident_id: Mapped[UUID] = mapped_column(primary_key=True)
     expiry_id: Mapped[UUID]
     kind: Mapped[str] = mapped_column(String(8), server_default="network")
+
+
+class PositiveEvidenceExpiryObservation(Base):
+    """Typed fence for one erasable observation or evaluation; a tombstone after erasure."""
+
+    __tablename__ = "positive_evidence_expiry_observations"
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "expiry_id"],
+            ["positive_evidence_expiries.tenant_id", "positive_evidence_expiries.id"],
+            name="fk_positive_expiry_fence_operation",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint(
+            "(evidence_kind = 'dns_observation' AND identity_observation_id IS NULL) OR "
+            "(evidence_kind = 'identity_evaluation' AND identity_observation_id IS NOT NULL)",
+            name="typed_ref",
+        ),
+        Index("ix_positive_expiry_fences_operation", "tenant_id", "expiry_id"),
+    )
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    evidence_kind: Mapped[str] = mapped_column(String(24), primary_key=True)
+    evidence_ref_id: Mapped[UUID] = mapped_column(primary_key=True)
+    expiry_id: Mapped[UUID]
+    identity_observation_id: Mapped[UUID | None]
 
 
 class PositiveEvidenceErasure(Base):
@@ -573,7 +647,7 @@ class PositiveEvidenceErasure(Base):
         CheckConstraint("isfinite(authorized_at)", name="clock"),
         CheckConstraint(
             "CASE WHEN jsonb_typeof(phase_manifest) = 'array' "
-            "THEN jsonb_array_length(phase_manifest) = 12 ELSE false END "
+            "THEN jsonb_array_length(phase_manifest) BETWEEN 1 AND 12 ELSE false END "
             "AND octet_length(phase_manifest::text) <= 4096",
             name="phase_shape",
         ),
@@ -827,3 +901,58 @@ class HeartbeatRetentionRun(Base):
     executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     diagnostics_erased: Mapped[int]
+
+
+def _run_constraints(short: str, column: str) -> tuple[object, ...]:
+    return (
+        ForeignKeyConstraint(
+            ["tenant_id", "policy_version", "retention_days"],
+            [
+                "retention_policy_revisions.tenant_id",
+                "retention_policy_revisions.version",
+                f"retention_policy_revisions.{column}",
+            ],
+            name=f"fk_{short}_retention_policy",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "approved_by"],
+            ["users.tenant_id", "users.id"],
+            name=f"fk_{short}_retention_actor",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("observations_erased BETWEEN 0 AND 100", name="batch_size"),
+        CheckConstraint(
+            "cutoff_at = executed_at - retention_days * INTERVAL '24 hours'", name="cutoff_clock"
+        ),
+    )
+
+
+class DnsRetentionRun(Base):
+    """Receipt for one approved removal of non-positive DNS observations."""
+
+    __tablename__ = "dns_retention_runs"
+    __table_args__ = _run_constraints("dns", "dns_observation_days")
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    policy_version: Mapped[int]
+    retention_days: Mapped[int]
+    approved_by: Mapped[UUID]
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    observations_erased: Mapped[int]
+
+
+class IdentityRetentionRun(Base):
+    """Receipt for one approved removal of non-positive passive-identity observations."""
+
+    __tablename__ = "identity_retention_runs"
+    __table_args__ = _run_constraints("identity", "passive_identity_days")
+    tenant_id: Mapped[UUID] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(primary_key=True)
+    policy_version: Mapped[int]
+    retention_days: Mapped[int]
+    approved_by: Mapped[UUID]
+    executed_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    cutoff_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    observations_erased: Mapped[int]

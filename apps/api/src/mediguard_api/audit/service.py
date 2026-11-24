@@ -92,6 +92,8 @@ AuditAction = Literal[
     "retention.sessions_removed",
     "retention.credential_proofs_erased",
     "retention.heartbeat_diagnostics_erased",
+    "retention.dns_observations_erased",
+    "retention.identity_observations_erased",
     "retention.investigation_content_erased",
     "retention.positive_evidence_approved",
     "retention.positive_evidence_erasure_authorized",
@@ -141,6 +143,8 @@ ResourceType = Literal[
     "session_retention_run",
     "credential_retention_run",
     "heartbeat_retention_run",
+    "dns_retention_run",
+    "identity_retention_run",
 ]
 
 

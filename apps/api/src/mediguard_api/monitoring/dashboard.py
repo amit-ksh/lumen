@@ -93,6 +93,8 @@ def alerts(context: AuthContext) -> AlertTotals:
         ).where(model.tenant_id == context.identity.scope.tenant_id)
         if kind == "network":
             statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
+        elif kind == "signal":
+            statement = statement.where(SignalAlert.evidence_expiry_id.is_(None))
         total, part_low, part_medium, latest = context.session.execute(statement).one()
         counts[kind] = total
         low += part_low

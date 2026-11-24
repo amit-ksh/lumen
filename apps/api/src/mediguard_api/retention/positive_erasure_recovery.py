@@ -54,12 +54,14 @@ def erasure_evidence(session: Session, tenant: UUID) -> PositiveErasureEvidence:
             journal.phase,
             *journal.latest_audit,
         )
-        if receipt.expiry_id in result.retained_expiry_digests or any(
-            case.id in result.detectors for case in journal.seal.cases
+        if receipt.expiry_id in result.retained_expiry_digests or (
+            stage.scope.kind == "network"
+            and any(case.id in result.detectors for case in journal.seal.cases)
         ):
             raise RecoveryBlocked(MISMATCH)
         result.retained_expiry_digests[receipt.expiry_id] = receipt.retained_sha256
-        result.detectors.update({case.id: case.detector_sha256 for case in journal.seal.cases})
+        if stage.scope.kind == "network":
+            result.detectors.update({case.id: case.detector_sha256 for case in journal.seal.cases})
     if result.progress.keys() != journaled:
         raise RecoveryBlocked(MISMATCH)
     return result

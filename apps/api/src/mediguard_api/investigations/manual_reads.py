@@ -49,6 +49,8 @@ def linked(
     )
     if kind == "network":
         statement = statement.where(NetworkAlert.evidence_expiry_id.is_(None))
+    elif kind == "signal":
+        statement = statement.where(SignalAlert.evidence_expiry_id.is_(None))
     return cast(Select[tuple[NetworkAlert | SensorGapAlert | SignalAlert]], statement)
 
 

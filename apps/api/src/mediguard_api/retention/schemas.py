@@ -191,6 +191,43 @@ class PositiveEvidenceApprovalReceipt(RetentionView):
     alert_count: PositiveReviewCount
 
 
+SignalFamily = Literal["dns", "identity"]
+
+
+class SignalEvidenceReview(RetentionView):
+    """Eligibility for one signal incident and every alert and observation behind it."""
+
+    tenant_id: UUID
+    signal_incident_id: UUID
+    family: SignalFamily
+    alert_count: PositiveReviewCount
+    observation_count: PositiveReviewCount
+    unretired_count: PositiveReviewCount
+    attached_manual_count: PositiveReviewCount
+    held_signal_count: PositiveReviewCount
+    held_manual_count: PositiveReviewCount
+    timing: PositiveEvidenceTiming
+
+
+class SignalEvidenceApprovalReceipt(RetentionView):
+    model_config = ConfigDict(from_attributes=True)
+
+    tenant_id: UUID
+    id: UUID
+    review_incident_id: UUID
+    review_family: SignalFamily
+    policy_version: int = Field(ge=1, le=2**31 - 1)
+    retention_days: RetentionDays
+    approved_by: UUID
+    component_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    age_basis_at: AwareDatetime
+    eligible_at: AwareDatetime
+    approved_at: AwareDatetime
+    case_count: PositiveReviewCount
+    alert_count: PositiveReviewCount
+    observation_count: PositiveReviewCount
+
+
 EligibilityReason = Literal[
     "eligible",
     "disabled",
@@ -290,3 +327,16 @@ class HeartbeatRetentionRunView(RetentionView):
     executed_at: AwareDatetime
     cutoff_at: AwareDatetime
     diagnostics_erased: int = Field(ge=0, le=100)
+
+
+class ObservationRetentionRunView(RetentionView):
+    """Receipt for one approved removal of non-positive DNS or passive-identity observations."""
+
+    tenant_id: UUID
+    id: UUID
+    policy_version: int = Field(ge=1, le=2**31 - 1)
+    retention_days: RetentionDays
+    approved_by: UUID
+    executed_at: AwareDatetime
+    cutoff_at: AwareDatetime
+    observations_erased: int = Field(ge=0, le=100)
