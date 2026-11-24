@@ -58,6 +58,8 @@ def main() -> int:
         "mtls-proxy",
         "audit-anchor",
         "audit-verify-anchor",
+        "backup-offhost",
+        "restore-drill",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
@@ -80,6 +82,11 @@ def main() -> int:
     anchors.add_argument("--no-db", action="store_true")
     anchors.add_argument("--init-bucket", action="store_true")
     anchors.add_argument("--loop-seconds", default="0")
+    backups = parser.add_argument_group("backup-offhost, restore-drill (local lab)")
+    backups.add_argument("--init-bucket-backup", action="store_true")
+    backups.add_argument("--runs", default="1")
+    backups.add_argument("--backup-id")
+    backups.add_argument("--report-file")
     args = parser.parse_args()
     if args.task.startswith("tenant-") and not args.slug:
         parser.error("tenant commands require --slug")
@@ -246,6 +253,26 @@ def main() -> int:
                 *(["--no-db"] if args.no_db else []),
             ]
         ],
+        **{
+            task: [
+                [
+                    uv,
+                    "run",
+                    "--locked",
+                    "--package",
+                    "mediguard-api",
+                    "python",
+                    "-m",
+                    "mediguard_api.backup.cli",
+                    verb,
+                    *(["--init-bucket"] if verb == "backup" and args.init_bucket_backup else []),
+                    *(["--runs", args.runs] if verb == "drill" else []),
+                    *(["--backup-id", args.backup_id] if args.backup_id else []),
+                    *(["--report-file", args.report_file] if args.report_file else []),
+                ]
+            ]
+            for task, verb in (("backup-offhost", "backup"), ("restore-drill", "drill"))
+        },
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
         "infra-down": [compose + ["stop"]],

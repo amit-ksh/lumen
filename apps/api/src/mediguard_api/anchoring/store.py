@@ -74,6 +74,8 @@ class S3AnchorStore:
         *,
         transport: httpx.BaseTransport | None = None,
         clock: Callable[[], datetime] = lambda: datetime.now(UTC),
+        max_object_bytes: int = MAX_OBJECT_BYTES,
+        timeout: float = 5.0,
     ) -> None:
         parts = urlsplit(endpoint)
         if (
@@ -95,6 +97,8 @@ class S3AnchorStore:
         self._secret = secret_key
         self._transport = transport
         self._clock = clock
+        self._max_bytes = max_object_bytes
+        self._timeout = timeout
 
     def __repr__(self) -> str:
         return "S3AnchorStore(<redacted>)"
@@ -144,7 +148,10 @@ class S3AnchorStore:
         )
         try:
             with httpx.Client(
-                transport=self._transport, follow_redirects=False, timeout=5.0, trust_env=False
+                transport=self._transport,
+                follow_redirects=False,
+                timeout=self._timeout,
+                trust_env=False,
             ) as client:
                 return client.request(
                     method,
@@ -192,7 +199,7 @@ class S3AnchorStore:
             raise StoreError("Anchor bucket object lock could not be confirmed")
 
     def put_once(self, key: str, body: bytes, retain_until: datetime) -> str:
-        if not KEY.fullmatch(key) or len(body) > MAX_OBJECT_BYTES:
+        if not KEY.fullmatch(key) or len(body) > self._max_bytes:
             raise StoreError("Anchor object is outside the allowed bounds")
         response = self._request(
             "PUT",
@@ -225,7 +232,7 @@ class S3AnchorStore:
             f"/{self._bucket}/{key}",
             query={"versionId": version_id} if version_id else None,
         )
-        if response.status_code != 200 or len(response.content) > MAX_OBJECT_BYTES:
+        if response.status_code != 200 or len(response.content) > self._max_bytes:
             raise StoreError("Anchor object is not available")
         return response.content
 
