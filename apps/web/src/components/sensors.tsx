@@ -13,6 +13,7 @@ import {
   useResource,
 } from "./ui";
 import { SensorEditor } from "./sensor-editor";
+import { SensorCertificates } from "./sensor-certificates";
 import { StatStrip, tally } from "./stat-strip";
 import type { Sensor, SensorAction } from "./sensor-intent.ts";
 
@@ -355,6 +356,9 @@ function SensorDetail({ id, back }: { id: string; back: () => void }) {
               </div>
             )}
           </section>
+          {state.user?.role === "admin" && (
+            <SensorCertificates sensorId={sensor.id} />
+          )}
           <section className="panel" aria-label="Reported sensor diagnostics">
             <h2>Reported diagnostics</h2>
             <p>

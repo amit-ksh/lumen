@@ -25,6 +25,8 @@ from mediguard_api.demo.bundle import TENANT_SLUG, decode_bundle
 from mediguard_api.demo.private_files import read_private, write_private_once
 from mediguard_api.demo.service import seed_with_delivery
 from mediguard_api.factory import create_app
+from mediguard_api.sensors.mtls import SensorMtls
+from mediguard_api.sensors.pki import IssuingCa
 from mediguard_api.sensors.proofs import SensorProofs
 from pydantic import SecretStr
 from sqlalchemy import create_engine, event
@@ -39,6 +41,7 @@ from scripts.app_scenarios import (
     prepare_retention,
 )
 from scripts.export_openapi import SchemaSettings
+from scripts.lab_ca import create as create_lab_pki
 
 ROOT = Path(__file__).resolve().parents[1]
 PRIVATE_HEADER = re.compile(
@@ -178,6 +181,16 @@ def run() -> int:
             )
         bundle = decode_bundle(read_private(delivery))
         app = create_app(settings, engine=engine)
+        # Throwaway lab issuing CA so the certificate screens can be exercised (ADR-0053).
+        lab_pki = private / "lab-pki"
+        create_lab_pki(lab_pki, datetime.now(UTC))
+        app.state.sensor_mtls = SensorMtls(
+            mode="off",
+            ca=IssuingCa(
+                (lab_pki / "issuing-chain.pem").read_bytes(),
+                (lab_pki / "issuing-ca.key").read_bytes(),
+            ),
+        )
         clock = app.state.auth.clock
         if any(retention_scenarios):
             app.state.auth.clock = lambda: lab_time
@@ -291,6 +304,7 @@ def run() -> int:
                     connection.execute(DropSchema(schema, cascade=True))
             for path in [credentials, delivery]:
                 path.unlink(missing_ok=True)
+            shutil.rmtree(private / "lab-pki", ignore_errors=True)
             if private.exists():
                 private.rmdir()
             print(
