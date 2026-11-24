@@ -59,9 +59,10 @@ test("passive identity is off by default; an administrator enables it and ID ale
     name: "Fictional identity segment " + id,
     capture_scope: "Synthetic identity fixture segment only, no live capture",
   });
+  const deviceName = "Fictional identity client " + id;
   const device = await post("/api/v1/devices", {
     asset_tag: "IDN-" + id.toUpperCase(),
-    name: "Fictional identity client",
+    name: deviceName,
     profile: "other",
   });
   const octets = [
@@ -170,7 +171,7 @@ test("passive identity is off by default; an administrator enables it and ID ale
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("button", { name: "Devices", exact: true })
       .click();
-    await page.getByText("Fictional identity client").first().click();
+    await page.getByText(deviceName, { exact: true }).first().click();
     const bindings = page.getByRole("region", {
       name: "Approved hardware bindings",
     });

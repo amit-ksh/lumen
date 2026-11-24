@@ -240,8 +240,9 @@ test("administrator reviews retained positive evidence dependencies", async ({
   ).toBeVisible();
   expect(requests).toHaveLength(1);
   await accessible(page);
+  // Any other completed source collapses the open detail; peer-edges exists in every lab seed.
   await sources
-    .getByRole("button", { name: /Review source metadata-v1-normal/ })
+    .getByRole("button", { name: /Review source metadata-v1-peer-edges/ })
     .first()
     .click();
   await expect(summary).toBeVisible();
@@ -673,6 +674,19 @@ test("administrator reviews and records separate identity periods", async ({
   await expect(
     review.getByText("Review fingerprint", { exact: true }),
   ).toHaveCount(0);
+});
+
+test("a source with a closed retention run explains its identity dependencies", async ({
+  page,
+}, info) => {
+  const lab = accounts.retention_cases[info.project.name];
+  test.skip(
+    !lab,
+    "Use the owned --retention-scenarios lab, which seeds a retention run.",
+  );
+  await signIn(page);
+  await settings(page);
+  const sources = page.getByRole("region", { name: "Synthetic source review" });
   await sources
     .getByRole("button", { name: /View retention run for metadata-v1-normal/ })
     .first()
@@ -680,6 +694,9 @@ test("administrator reviews and records separate identity periods", async ({
   await sources
     .getByText("Review source identity dependencies", { exact: true })
     .click();
+  const review = sources.getByRole("region", {
+    name: "Source identity dependency review",
+  });
   await expect(
     review.getByText("Replay closed by retention", { exact: true }),
   ).toBeVisible();
