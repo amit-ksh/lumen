@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint213 - Dashboard device removal and verified receipt
+## Current checkpoint214 - Verified audit epoch preview
+
+[Checkpoint214](214-audit-epoch-preview.md) adds the read-only, age-eligible prefix and linked-history count under MG-056/066 on schema 0043. Continue exact administrator epoch sealing and direct and portable recovery. Rehearse the protected candidate independently of shared promotion.
+
+## Prior checkpoint213 - Dashboard device removal and verified receipt
 
 [Checkpoint213](213-device-removal-dashboard.md) adds explicit exact device removal confirmation, safe recovery after a lost response, verified retained header rediscovery and scoped inventory refresh in Devices. Continue the bounded audit epoch preview under MG-066 and protected candidate qualification. Shared promotion requires separate authorization.
 

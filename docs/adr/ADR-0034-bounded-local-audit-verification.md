@@ -42,3 +42,7 @@ expiry/version/revocation, transaction and audit rules remain unchanged. A faile
 lock returns safe unavailable and rolls back before any domain consequence.
 Invalid locators still execute no SQL. This is bounded failure, not a promise of
 capacity or freedom from contention; measured load acceptance remains required.
+
+## Audit epoch preview
+
+[Checkpoint 214](../214-audit-epoch-preview.md) reuses the locked local verification and its shared budget for a proposed age-based prefix. Stop at the first sequence after the server-clock cutoff. Only a verified chain yields a prefix. Bound linked-history counts by the same tenant and prefix. Keep audit and policy rows and portable verification compatible. Separate exact approval and recovery are required before sealing or compacting a prefix.

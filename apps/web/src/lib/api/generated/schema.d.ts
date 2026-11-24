@@ -119,6 +119,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/audit/epoch-preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Epoch Preview */
+    get: operations["audit_epoch_preview_api_v1_audit_epoch_preview_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/audit/verify": {
     parameters: {
       query?: never;
@@ -1923,6 +1940,70 @@ export interface components {
       operation_id: string;
       /** Rationale */
       rationale: string;
+    };
+    /** AuditEpochDependencies */
+    AuditEpochDependencies: {
+      /** Configuration Erasures */
+      configuration_erasures: number;
+      /** Configuration Retention Approvals */
+      configuration_retention_approvals: number;
+      /** Credential Retention Events */
+      credential_retention_events: number;
+      /** Device Erasures */
+      device_erasures: number;
+      /** Heartbeat Retention Events */
+      heartbeat_retention_events: number;
+      /** Identity Retention Approvals */
+      identity_retention_approvals: number;
+      /** Investigation History */
+      investigation_history: number;
+      /** Investigation Hold Events */
+      investigation_hold_events: number;
+      /** Investigation Retirement Events */
+      investigation_retirement_events: number;
+      /** Positive Erasure Chunks */
+      positive_erasure_chunks: number;
+      /** Positive Evidence Erasure Runs */
+      positive_evidence_erasure_runs: number;
+      /** Positive Evidence Expiries */
+      positive_evidence_expiries: number;
+      /** Saved Filter Retention Events */
+      saved_filter_retention_events: number;
+      /** Session Retention Events */
+      session_retention_events: number;
+      /** Source Retention Events */
+      source_retention_events: number;
+    };
+    /** AuditEpochPrefix */
+    AuditEpochPrefix: {
+      dependencies: components["schemas"]["AuditEpochDependencies"];
+      /**
+       * Latest Occurred At
+       * Format: date-time
+       */
+      latest_occurred_at: string;
+      /** Through Hash */
+      through_hash: string;
+      /** Through Sequence */
+      through_sequence: string;
+    };
+    /** AuditEpochPreview */
+    AuditEpochPreview: {
+      /**
+       * Cutoff
+       * Format: date-time
+       */
+      cutoff: string;
+      /** First Ineligible Sequence */
+      first_ineligible_sequence: string | null;
+      prefix: components["schemas"]["AuditEpochPrefix"] | null;
+      /** Retention Days */
+      retention_days: number;
+      /** Verification */
+      verification:
+        | components["schemas"]["VerifiedAudit"]
+        | components["schemas"]["InvalidAudit"]
+        | components["schemas"]["IncompleteAudit"];
     };
     /** AuditEventView */
     AuditEventView: {
@@ -8168,6 +8249,119 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AuditEventView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_epoch_preview_api_v1_audit_epoch_preview_get: {
+    parameters: {
+      query: {
+        max_entries?: number;
+        retention_days: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEpochPreview"];
         };
       };
       /** @description Bad Request */

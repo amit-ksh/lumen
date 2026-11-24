@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint214](214-audit-epoch-preview.md) adds R-006 and R-014 evidence for a tenant-scoped contiguous audit prefix, linked history and refusal to preview unverified history. Epoch sealing and recovery remain open.
+
 [Checkpoint213](213-device-removal-dashboard.md) adds R-006 and R-014 evidence for distinct administrator removal confirmation, exact receipt and header verification, isolated cache refresh and no duplicate write after a lost response. Broader release qualification remains open.
 
 [Checkpoint212](212-device-erasure-and-recovery.md) adds R-006 and R-014 coverage for stale approval refusal, exact confirmation, atomic removal, verified retry and format 15 recovery. Shared promotion and broader release risks remain open.

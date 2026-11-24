@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
 import type { Route, APIResponse } from "@playwright/test";
+import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
 import * as validators from "../../apps/web/src/lib/api/generated/validators.cjs";
 import {
   openSignIn,
@@ -87,6 +88,25 @@ async function requestCheck(page: Page) {
 }
 const result = (page: Page) =>
   page.getByRole("status", { name: "Last requested local check", exact: true });
+type EpochPreview =
+  Outputs["audit_epoch_preview_api_v1_audit_epoch_preview_get"];
+const epochPreviewPath = "/api/v1/audit/epoch-preview";
+const epochPanel = (page: Page) =>
+  page.getByRole("region", { name: "Audit epoch preview", exact: true });
+const epochResult = (page: Page) =>
+  page.getByRole("status", { name: "Audit epoch preview result", exact: true });
+const runEpoch = (page: Page) =>
+  epochPanel(page).getByRole("button", {
+    name: "Run read-only epoch preview",
+    exact: true,
+  });
+
+async function openEpoch(page: Page) {
+  const summary = epochPanel(page).locator("summary");
+  await summary.focus();
+  await summary.press("Enter");
+  await expect(runEpoch(page)).toBeVisible();
+}
 async function openCheck(page: Page) {
   const section = page.getByRole("region", {
     name: "Local audit verification",
@@ -499,6 +519,226 @@ test("a failed requested check hides the previous result and never retries autom
   await expect(result(page)).toBeVisible();
 });
 
+test("administrator explicitly previews the bounded audit prefix and linked history", async ({
+  page,
+}, info) => {
+  test.setTimeout(60_000);
+  await signIn(page);
+  const requested: {
+    method: string;
+    days: string | null;
+    bound: string | null;
+  }[] = [];
+  const matches = (url: URL) => url.pathname === epochPreviewPath;
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    if (matches(url))
+      requested.push({
+        method: request.method(),
+        days: url.searchParams.get("retention_days"),
+        bound: url.searchParams.get("max_entries"),
+      });
+  });
+  await navigate(page);
+  await openEpoch(page);
+  const panel = epochPanel(page);
+  const age = panel.getByRole("spinbutton", {
+    name: "Minimum entry age (days)",
+    exact: true,
+  });
+  const run = runEpoch(page);
+  const outcome = epochResult(page);
+  await expect(age).toHaveValue("30");
+  await expect(panel).toContainText("No epoch preview requested for this age.");
+  await age.fill("3651");
+  await run.click();
+  await expect(panel.getByRole("alert")).toContainText("1 to 3650");
+  await expect(age).toHaveAttribute("aria-invalid", "true");
+  expect(requested).toEqual([]);
+
+  await age.fill("1");
+  const read = await captureJson(page, "GET", matches, () =>
+    age.press("Enter"),
+  );
+  expect(read.status).toBe(200);
+  const live = read.body as EpochPreview;
+  expect(live).toMatchObject({
+    retention_days: 1,
+    verification: { status: "verified", max_entries: 10_000 },
+    prefix: null,
+    first_ineligible_sequence: "1",
+  });
+  await expect(outcome).toContainText("No age-eligible audit prefix");
+  await expect(outcome.locator("time").first()).toHaveAttribute(
+    "datetime",
+    live.cutoff,
+  );
+  await expect(
+    outcome.getByText(live.verification.head_hash, { exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Refresh audit page", exact: true })
+    .click();
+  await expect(page.getByRole("table")).toBeVisible();
+  expect(requested).toEqual([{ method: "GET", days: "1", bound: "10000" }]);
+
+  const validSchema = (body: EpochPreview) =>
+    expect(
+      validators.response_audit_epoch_preview_api_v1_audit_epoch_preview_get(
+        body,
+      ),
+    ).toBe(true);
+  const wrongTenant: EpochPreview = {
+    ...live,
+    verification: { ...live.verification, tenant_id: crypto.randomUUID() },
+  };
+  validSchema(wrongTenant);
+  await page.route(matches, (route) => route.fulfill({ json: wrongTenant }), {
+    times: 1,
+  });
+  await run.click();
+  await expect(panel.getByRole("alert")).toContainText(
+    "preview is unavailable",
+  );
+  await expect(outcome).not.toBeVisible();
+  expect(requested).toHaveLength(2);
+
+  await page.route(matches, (route) => route.abort("failed"), { times: 1 });
+  await run.click();
+  await expect(panel.getByRole("alert")).toContainText(
+    "service could not be reached",
+  );
+  await expect(outcome).not.toBeVisible();
+  expect(requested).toHaveLength(3);
+
+  const prefix = {
+    through_sequence: "1",
+    through_hash: "1".repeat(64),
+    latest_occurred_at: live.cutoff,
+    dependencies: {
+      investigation_history: 2,
+      identity_retention_approvals: 0,
+      device_erasures: 0,
+      configuration_retention_approvals: 0,
+      configuration_erasures: 0,
+      positive_evidence_expiries: 0,
+      positive_evidence_erasure_runs: 0,
+      positive_erasure_chunks: 0,
+      source_retention_events: 0,
+      session_retention_events: 0,
+      credential_retention_events: 0,
+      heartbeat_retention_events: 0,
+      saved_filter_retention_events: 0,
+      investigation_hold_events: 0,
+      investigation_retirement_events: 0,
+    },
+  };
+  const variants: [EpochPreview, string, () => Promise<void>][] = [
+    [
+      { ...live, prefix, first_ineligible_sequence: "2" },
+      "Verified age-eligible audit prefix",
+      async () => {
+        await expect(
+          outcome.getByText(prefix.through_hash, { exact: true }),
+        ).toBeVisible();
+        await expect(
+          outcome
+            .getByText("Investigation history records", { exact: true })
+            .locator("xpath=following-sibling::dd"),
+        ).toHaveText("2");
+        await expect(
+          outcome.getByText("Device removal receipts", { exact: true }),
+        ).toHaveCount(0);
+        await panel.screenshot({
+          path: info.outputPath("audit-epoch-prefix.png"),
+        });
+        expect((await new AxeBuilder({ page }).analyze()).violations).toEqual(
+          [],
+        );
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(page.viewportSize()!.width);
+      },
+    ],
+    [
+      {
+        ...live,
+        first_ineligible_sequence: "2",
+        prefix: {
+          ...prefix,
+          dependencies: { ...prefix.dependencies, investigation_history: 0 },
+        },
+      },
+      "Verified age-eligible audit prefix",
+      async () => {
+        await expect(
+          outcome.getByText(
+            "No linked history was found in the reviewed prefix.",
+          ),
+        ).toBeVisible();
+      },
+    ],
+    [
+      {
+        ...live,
+        first_ineligible_sequence: null,
+        verification: {
+          ...live.verification,
+          status: "invalid",
+          failure_code: "head_mismatch",
+        },
+      },
+      "Audit chain integrity check failed",
+      async () => {
+        await expect(
+          outcome.getByText("head_mismatch", { exact: true }),
+        ).toBeVisible();
+      },
+    ],
+    [
+      {
+        ...live,
+        first_ineligible_sequence: null,
+        verification: {
+          ...live.verification,
+          status: "incomplete",
+          failure_code: "verification_limit",
+          checked_count: 0,
+          head_sequence: "10001",
+        },
+      },
+      "Audit chain check incomplete",
+      async () => {
+        await expect(
+          outcome.getByText("verification_limit", { exact: true }),
+        ).toBeVisible();
+      },
+    ],
+  ];
+  for (const [body, heading, check] of variants) {
+    validSchema(body);
+    await page.route(matches, (route) => route.fulfill({ json: body }), {
+      times: 1,
+    });
+    await run.click();
+    await expect(
+      outcome.getByRole("heading", { name: heading, exact: true }),
+    ).toBeVisible();
+    await check();
+    await expect(outcome.getByRole("button")).toHaveCount(0);
+  }
+  expect(requested).toEqual(
+    Array.from({ length: 7 }, () => ({
+      method: "GET",
+      days: "1",
+      bound: "10000",
+    })),
+  );
+  await age.fill("3650");
+  await expect(outcome).not.toBeVisible();
+  expect(requested).toHaveLength(7);
+});
+
 test("viewer and analyst cannot browse or verify audit history", async ({
   page,
 }) => {
@@ -513,6 +753,7 @@ test("viewer and analyst cannot browse or verify audit history", async ({
       "/api/v1/audit-events",
       "/api/v1/audit-events/" + crypto.randomUUID(),
       "/api/v1/audit/verify",
+      epochPreviewPath + "?retention_days=30",
     ])
       expect((await page.request.get(path)).status()).toBe(403);
     await page.getByRole("button", { name: "Sign out", exact: true }).click();
@@ -525,57 +766,78 @@ test("viewer and analyst cannot browse or verify audit history", async ({
   }
 });
 
-test("late local verification cannot restore audit history after cross-tab sign-out", async ({
-  page,
-  context,
-}) => {
-  await signIn(page);
-  await navigate(page);
-  await openCheck(page);
-  let release!: () => void, entered!: () => void;
-  const holding = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  const ready = new Promise<void>((resolve) => {
-    entered = resolve;
-  });
-  await page.route("**/api/v1/audit/verify?*", async (route) => {
-    const response = await route.fetch();
-    entered();
-    await holding;
-    await route.fulfill({ response }).catch(() => undefined);
-  });
-  await page
-    .getByRole("button", { name: "Run local chain check", exact: true })
-    .click();
-  await ready;
-  const other = await context.newPage();
-  try {
-    await other.bringToFront();
-    await other.goto("/");
+for (const read of [
+  {
+    label: "local verification",
+    path: "/api/v1/audit/verify",
+    open: openCheck,
+    submit: (page: Page) =>
+      page.getByRole("button", { name: "Run local chain check", exact: true }),
+    result,
+  },
+  {
+    label: "audit epoch preview",
+    path: epochPreviewPath,
+    open: openEpoch,
+    submit: runEpoch,
+    result: epochResult,
+  },
+]) {
+  test(`late ${read.label} cannot restore audit history after cross-tab sign-out`, async ({
+    page,
+    context,
+  }) => {
+    await signIn(page);
+    await navigate(page);
+    await read.open(page);
+    let release!: () => void, entered!: () => void;
+    const holding = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const ready = new Promise<void>((resolve) => {
+      entered = resolve;
+    });
+    await page.route(
+      (url) => url.pathname === read.path,
+      async (route) => {
+        const response = await route.fetch();
+        entered();
+        await holding;
+        await route.fulfill({ response }).catch(() => undefined);
+      },
+    );
+    await read.submit(page).click();
+    await ready;
+    const other = await context.newPage();
+    try {
+      await other.bringToFront();
+      await other.goto("/");
+      await expect(
+        other.getByRole("heading", { name: "Overview", exact: true }),
+      ).toBeVisible();
+      await other
+        .getByRole("button", { name: "Sign out", exact: true })
+        .click();
+      await expect(
+        other.getByRole("heading", {
+          name: "Sign in to your workspace",
+          exact: true,
+        }),
+      ).toBeVisible();
+    } finally {
+      release();
+      await other.close();
+    }
+    await page.bringToFront();
     await expect(
-      other.getByRole("heading", { name: "Overview", exact: true }),
-    ).toBeVisible();
-    await other.getByRole("button", { name: "Sign out", exact: true }).click();
-    await expect(
-      other.getByRole("heading", {
+      page.getByRole("heading", {
         name: "Sign in to your workspace",
         exact: true,
       }),
     ).toBeVisible();
-  } finally {
-    release();
-    await other.close();
-  }
-  await page.bringToFront();
-  await expect(
-    page.getByRole("heading", {
-      name: "Sign in to your workspace",
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Audit history", exact: true }),
-  ).not.toBeVisible();
-  await expect(result(page)).not.toBeVisible();
-});
+    await expect(
+      page.getByRole("heading", { name: "Audit history", exact: true }),
+    ).not.toBeVisible();
+    await expect(read.result(page)).not.toBeVisible();
+  });
+}

@@ -703,6 +703,211 @@
         "title": "Attach",
         "type": "object"
       },
+      "AuditEpochDependencies": {
+        "additionalProperties": false,
+        "properties": {
+          "configuration_erasures": {
+            "minimum": 0.0,
+            "title": "Configuration Erasures",
+            "type": "integer"
+          },
+          "configuration_retention_approvals": {
+            "minimum": 0.0,
+            "title": "Configuration Retention Approvals",
+            "type": "integer"
+          },
+          "credential_retention_events": {
+            "minimum": 0.0,
+            "title": "Credential Retention Events",
+            "type": "integer"
+          },
+          "device_erasures": {
+            "minimum": 0.0,
+            "title": "Device Erasures",
+            "type": "integer"
+          },
+          "heartbeat_retention_events": {
+            "minimum": 0.0,
+            "title": "Heartbeat Retention Events",
+            "type": "integer"
+          },
+          "identity_retention_approvals": {
+            "minimum": 0.0,
+            "title": "Identity Retention Approvals",
+            "type": "integer"
+          },
+          "investigation_history": {
+            "minimum": 0.0,
+            "title": "Investigation History",
+            "type": "integer"
+          },
+          "investigation_hold_events": {
+            "minimum": 0.0,
+            "title": "Investigation Hold Events",
+            "type": "integer"
+          },
+          "investigation_retirement_events": {
+            "minimum": 0.0,
+            "title": "Investigation Retirement Events",
+            "type": "integer"
+          },
+          "positive_erasure_chunks": {
+            "minimum": 0.0,
+            "title": "Positive Erasure Chunks",
+            "type": "integer"
+          },
+          "positive_evidence_erasure_runs": {
+            "minimum": 0.0,
+            "title": "Positive Evidence Erasure Runs",
+            "type": "integer"
+          },
+          "positive_evidence_expiries": {
+            "minimum": 0.0,
+            "title": "Positive Evidence Expiries",
+            "type": "integer"
+          },
+          "saved_filter_retention_events": {
+            "minimum": 0.0,
+            "title": "Saved Filter Retention Events",
+            "type": "integer"
+          },
+          "session_retention_events": {
+            "minimum": 0.0,
+            "title": "Session Retention Events",
+            "type": "integer"
+          },
+          "source_retention_events": {
+            "minimum": 0.0,
+            "title": "Source Retention Events",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "investigation_history",
+          "identity_retention_approvals",
+          "device_erasures",
+          "configuration_retention_approvals",
+          "configuration_erasures",
+          "positive_evidence_expiries",
+          "positive_evidence_erasure_runs",
+          "positive_erasure_chunks",
+          "source_retention_events",
+          "session_retention_events",
+          "credential_retention_events",
+          "heartbeat_retention_events",
+          "saved_filter_retention_events",
+          "investigation_hold_events",
+          "investigation_retirement_events"
+        ],
+        "title": "AuditEpochDependencies",
+        "type": "object"
+      },
+      "AuditEpochPrefix": {
+        "additionalProperties": false,
+        "properties": {
+          "dependencies": {
+            "$ref": "#/components/schemas/AuditEpochDependencies"
+          },
+          "latest_occurred_at": {
+            "format": "date-time",
+            "title": "Latest Occurred At",
+            "type": "string"
+          },
+          "through_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Through Hash",
+            "type": "string"
+          },
+          "through_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Through Sequence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "through_sequence",
+          "through_hash",
+          "latest_occurred_at",
+          "dependencies"
+        ],
+        "title": "AuditEpochPrefix",
+        "type": "object"
+      },
+      "AuditEpochPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "cutoff": {
+            "format": "date-time",
+            "title": "Cutoff",
+            "type": "string"
+          },
+          "first_ineligible_sequence": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "minLength": 1,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Ineligible Sequence"
+          },
+          "prefix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditEpochPrefix"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "verification": {
+            "discriminator": {
+              "mapping": {
+                "incomplete": "#/components/schemas/IncompleteAudit",
+                "invalid": "#/components/schemas/InvalidAudit",
+                "verified": "#/components/schemas/VerifiedAudit"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VerifiedAudit"
+              },
+              {
+                "$ref": "#/components/schemas/InvalidAudit"
+              },
+              {
+                "$ref": "#/components/schemas/IncompleteAudit"
+              }
+            ],
+            "title": "Verification"
+          }
+        },
+        "required": [
+          "retention_days",
+          "cutoff",
+          "verification",
+          "prefix",
+          "first_ineligible_sequence"
+        ],
+        "title": "AuditEpochPreview",
+        "type": "object"
+      },
       "AuditEventView": {
         "additionalProperties": false,
         "properties": {
@@ -14382,6 +14587,157 @@
           }
         },
         "summary": "Audit Event Detail",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/epoch-preview": {
+      "get": {
+        "operationId": "audit_epoch_preview_api_v1_audit_epoch_preview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "max_entries",
+            "required": false,
+            "schema": {
+              "default": 10000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Max Entries",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "retention_days",
+            "required": true,
+            "schema": {
+              "maximum": 3650,
+              "minimum": 1,
+              "title": "Retention Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEpochPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Epoch Preview",
         "tags": [
           "audit"
         ],

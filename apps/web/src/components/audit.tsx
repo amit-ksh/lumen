@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock01Icon } from "@hugeicons/core-free-icons";
 import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client.ts";
+import { AuditEpochPreview } from "./audit-epoch-preview";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, PageHeading, Time } from "./ui";
 import {
@@ -116,6 +117,7 @@ function AuditWorkspace() {
       </PageHeading>
       <Caveat />
       <Verification />
+      <AuditEpochPreview />
       <section
         className="panel audit-controls"
         aria-label="Audit event filters"

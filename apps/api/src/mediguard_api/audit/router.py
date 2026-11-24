@@ -4,7 +4,8 @@ from uuid import UUID
 from fastapi import APIRouter, Query, Request
 from sqlalchemy.engine import Engine
 
-from mediguard_api.audit import reads
+from mediguard_api.audit import epochs, reads
+from mediguard_api.audit.epoch_schemas import AuditEpochPreview, AuditEpochQuery
 from mediguard_api.audit.schemas import (
     AuditEventView,
     AuditPage,
@@ -43,10 +44,7 @@ def audit_event_detail(event_id: UUID, context: Administrator, request: Request)
     return reads.detail(context, event_id)
 
 
-@router.get("/audit/verify", response_model=AuditVerification)
-def audit_verification(
-    context: Administrator, request: Request, query: Annotated[VerificationQuery, Query()]
-) -> AuditVerification:
+def verification_budget(request: Request, context: Administrator) -> None:
     budget(request, context)
     assert context.runtime.proofs is not None
     consume_budgets(
@@ -58,4 +56,19 @@ def audit_verification(
         ],
         context.runtime.clock(),
     )
+
+
+@router.get("/audit/verify", response_model=AuditVerification)
+def audit_verification(
+    context: Administrator, request: Request, query: Annotated[VerificationQuery, Query()]
+) -> AuditVerification:
+    verification_budget(request, context)
     return reads.verification(context, query)
+
+
+@router.get("/audit/epoch-preview", response_model=AuditEpochPreview)
+def audit_epoch_preview(
+    context: Administrator, request: Request, query: Annotated[AuditEpochQuery, Query()]
+) -> AuditEpochPreview:
+    verification_budget(request, context)
+    return epochs.preview(context, query)

@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint214](214-audit-epoch-preview.md) adds a contiguous verified audit prefix preview and linked-history counts under MG-066. Exact sealing, recovery, compaction qualification and MG-088 anchoring remain open.
+
 [Checkpoint213](213-device-removal-dashboard.md) verifies the connected device removal and recoverable retained-header workflow. Continue the audit lifecycle, managed recovery and protected release qualification.
 
 [Checkpoint212](212-device-erasure-and-recovery.md) adds exact, scoped device removal and receipt recovery under MG-066/067. Continue the dashboard, protected release and remaining retention and audit lifecycles.

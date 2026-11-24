@@ -3,7 +3,7 @@
 import json
 import shutil
 import subprocess
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -1060,12 +1060,36 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         == chunks[0]
     )
 
+    env.auth.clock.now = max(env.auth.clock.now, datetime.now(UTC) + timedelta(days=2))
+    info = signin(env.auth)
+    preview_route = "/api/v1/audit/epoch-preview"
+    preview = call("GET", preview_route, query={"retention_days": 1})
+    assert preview["verification"]["status"] == "verified"
+    assert preview["first_ineligible_sequence"] is None
+    assert preview["prefix"]["through_sequence"] == preview["verification"]["head_sequence"]
+    dependencies = preview["prefix"]["dependencies"]
+    assert dependencies["investigation_history"] > 0
+    for name in (
+        "identity_retention_approvals",
+        "device_erasures",
+        "configuration_retention_approvals",
+        "configuration_erasures",
+        "positive_evidence_expiries",
+        "positive_evidence_erasure_runs",
+        "positive_erasure_chunks",
+    ):
+        assert dependencies[name] == 1, name
+    limited = call("GET", preview_route, query={"retention_days": 1, "max_entries": 1})
+    assert limited["verification"]["status"] == "incomplete" and limited["prefix"] is None
+
     # Real owned-schema corruption also exercises the third strict response variant.
     with transaction(env.auth.engine) as db_session:
         head = db_session.get(AuditHead, env.auth.scope.tenant_id)
         head.last_hash = "f" * 64
     invalid = call("GET", "/api/v1/audit/verify")
     assert invalid["status"] == "invalid" and invalid["failure_code"] == "head_mismatch"
+    invalid_epoch = call("GET", preview_route, query={"retention_days": 1})
+    assert invalid_epoch["verification"] == invalid and invalid_epoch["prefix"] is None
     call("POST", "/api/v1/auth/logout")
     expected = {
         op["operationId"]

@@ -644,3 +644,7 @@ The gate checks the original 500-byte limit, two matches, maximum exact counters
 ### Protected connection-volume upgrade
 
 [Checkpoint172](172-volume-upgrade-rehearsal.md) restores a read-only schema 0030 developer snapshot into a newly owned test database and verifies the combined upgrade to 0032. Original data, indexes, catalog and schema survive; early rollback matches the prior state. After approving a limit and explicitly disabling it on the clone, downgrade must refuse the immutable approval history and roll back every intermediate change. A second encrypted restore must preserve exact data, direct/portable checks, the rollback guard, indexes and role restrictions. This is an isolated rehearsal; shared promotion requires a fresh protected cutover.
+
+### Audit epoch preview
+
+Sign in as an administrator, open **Audit history**, then open **Preview an audit epoch**. Enter a whole number from 1 to 3650 days and select **Run read-only epoch preview**. Verify the UTC cutoff, check time and observed head. If an eligible prefix is shown, confirm that it ends before the displayed first too-recent sequence and review the linked history counts. A current synthetic lab can legitimately return an empty prefix. The read creates no audit event or policy change. Test verified, empty, incomplete and invalid results in the existing `audit.spec.ts`. [Checkpoint 214](214-audit-epoch-preview.md)
