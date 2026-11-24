@@ -145,7 +145,16 @@ async function createCase(page: Page, title: string) {
   return receipt.incident_id;
 }
 async function read(page: Page, path: string) {
-  const response = await page.request.get(path);
+  let response = await page.request.get(path);
+  if (response.status() === 429) {
+    // The shared read budget is per minute. Only this idempotent read waits out the window
+    // (never a write), so long journeys stay inside the unchanged production limit.
+    const wait = Number(response.headers()["retry-after"]);
+    expect(wait).toBeGreaterThan(0);
+    expect(wait).toBeLessThanOrEqual(60);
+    await new Promise((resolve) => setTimeout(resolve, wait * 1000 + 100));
+    response = await page.request.get(path);
+  }
   expect(response.status()).toBe(200);
   return response.json();
 }
@@ -625,6 +634,8 @@ test("viewer reviews actual overview, peers, typed rule witnesses and related ca
 test("admin completes a manual human investigation and preserves safe immutable history", async ({
   page,
 }, info) => {
+  // A late read may wait out the one-minute read window (see read()).
+  test.setTimeout(120_000);
   await signIn(page, "admin");
   const reads: Record<string, number> = {};
   page.on("request", (request) => {

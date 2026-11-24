@@ -240,5 +240,26 @@ export async function captureJson(
   }
 }
 
+/**
+ * Axe samples computed colors. Wait for finite enter animations (fades, staggers) to finish
+ * first, otherwise a loaded machine can sample text mid-fade and report false contrast.
+ */
+export async function settleAnimations(page: Page) {
+  await page.evaluate(async () => {
+    await Promise.all(
+      document
+        .getAnimations()
+        .filter(
+          (animation) =>
+            animation.effect?.getComputedTiming().iterations !== Infinity,
+        )
+        .map((animation) => animation.finished.catch(() => undefined)),
+    );
+    await new Promise((resolve) =>
+      requestAnimationFrame(() => requestAnimationFrame(resolve)),
+    );
+  });
+}
+
 export { expect };
 export type { Page };

@@ -5,6 +5,7 @@ import {
   captureJson,
   expect,
   openSignIn,
+  settleAnimations,
   test,
   type Page,
 } from "./fixture";
@@ -88,6 +89,7 @@ async function openDecision(page: Page, decision: "Place" | "Release") {
 }
 
 async function checkA11y(page: Page) {
+  await settleAnimations(page);
   expect(
     (await new AxeBuilder({ page }).analyze()).violations.map(({ id }) => id),
   ).toEqual([]);

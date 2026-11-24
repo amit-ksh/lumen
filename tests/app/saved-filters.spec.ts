@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import type { APIResponse, Route } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { openSignIn, test, expect, actorFor, type Page } from "./fixture";
+import {
+  openSignIn,
+  settleAnimations,
+  test,
+  expect,
+  actorFor,
+  type Page,
+} from "./fixture";
 
 const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
@@ -71,6 +78,7 @@ test("private event filter saves applied zero-port predicates and survives reloa
   await expect(page.getByLabel("Origin port", { exact: true })).toHaveValue(
     "0",
   );
+  await settleAnimations(page);
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.map(({ id }) => id)).toEqual([]);
   expect(
