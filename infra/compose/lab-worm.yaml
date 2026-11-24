@@ -2,15 +2,17 @@
 #   LAB_WORM_ROOT_USER=<name> LAB_WORM_ROOT_PASSWORD=<random> \
 #     docker compose -f infra/compose/lab-worm.yaml --profile lab-worm up -d
 # Values come from your own private environment (the F8 secret refs), never from the repo.
-# The image is MinIO RELEASE.2026-11-23T00-10-37Z, pinned by digest (the community project no
-# longer publishes versioned public tags; this is the Chainguard build of the same source,
-# AGPLv3). Object lock COMPLIANCE is applied to the bucket by `mg.py audit-anchor --init-bucket`.
+# The image is MinIO RELEASE.2026-10-23T20-06-51Z, pinned by digest. It is the Chainguard build of
+# 2026-11-08 (17 days old when pinned; chosen by registry creation time and checked with
+# `minio --version`). The community project no longer publishes versioned public tags, so this is
+# the Chainguard build of the same source (AGPLv3). Object lock COMPLIANCE is applied to the bucket
+# by `mg.py audit-anchor --init-bucket`.
 # Data is held in tmpfs and disappears when the container is removed: synthetic lab data only.
 name: mediguard-lab-worm
 services:
   lab-worm:
     profiles: ["lab-worm"]
-    image: cgr.dev/chainguard/minio@sha256:f2e56aceb4d38ad9b05c901270946e2353b19f86ba4396f25cf75b15b455b38c
+    image: cgr.dev/chainguard/minio@sha256:0d9960968d14ee700a913219159e1137d9baf10480115c692dc37a1086db1c77
     command: ["server", "/data", "--address", ":9000", "--console-address", "127.0.0.1:9001"]
     environment:
       MINIO_ROOT_USER: ${LAB_WORM_ROOT_USER:?Set LAB_WORM_ROOT_USER to a lab value}
