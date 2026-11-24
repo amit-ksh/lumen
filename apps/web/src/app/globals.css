@@ -1516,3 +1516,14 @@ p {
 .saved-filters .form-notice {
   overflow-wrap: anywhere;
 }
+.suspended-screen {
+  width: 100%;
+  max-width: 410px;
+  margin: auto 0;
+}
+.suspended-screen h2:focus {
+  outline: none;
+}
+.suspended-screen .button {
+  margin-top: 8px;
+}

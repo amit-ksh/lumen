@@ -7,7 +7,7 @@ import type { components } from "./api/generated/schema.d.ts";
 
 type User = components["schemas"]["UserView"];
 export type SessionState = {
-  status: "checking" | "anonymous" | "ready" | "unavailable";
+  status: "checking" | "anonymous" | "ready" | "unavailable" | "suspended";
   epoch: number;
   user?: User;
   expiresAt?: string;
@@ -134,6 +134,16 @@ export class SessionController {
             operation === "login_route_api_v1_auth_login_post"
               ? "Sign-in was not accepted. Check your workspace and credentials."
               : "Sign in to continue.",
+          );
+        } else if (
+          error instanceof ApiFailure &&
+          error.status === 403 &&
+          operation !== "logout_route_api_v1_auth_logout_post"
+        ) {
+          // Sign-in and session checks answer 403 only when the tenant is suspended (ADR-0051).
+          this.#clear(
+            "suspended",
+            "This workspace is suspended. Contact your lab operator.",
           );
         } else {
           this.#clear(

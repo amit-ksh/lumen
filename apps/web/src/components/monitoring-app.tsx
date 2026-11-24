@@ -156,6 +156,8 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
                     </button>
                   </div>
                 </div>
+              ) : state.status === "suspended" ? (
+                <SuspendedScreen />
               ) : (
                 <Login />
               )}
@@ -172,6 +174,31 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
           <span>Agentless · No clinical interpretation</span>
         </footer>
       </div>
+    </div>
+  );
+}
+function SuspendedScreen() {
+  const { session } = useSession();
+  const heading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => heading.current?.focus(), []);
+  return (
+    <div className="suspended-screen" role="alert">
+      <p className="eyebrow">Workspace status</p>
+      <h2 ref={heading} tabIndex={-1}>
+        This workspace is suspended
+      </h2>
+      <p>
+        Access to this workspace is paused by your lab operator, so sign-in and
+        data collection are not available. Nothing in the workspace was changed
+        or deleted.
+      </p>
+      <p>
+        Suspension is an administrative state. It is not a finding about any
+        device or network. Contact your lab operator to resume access.
+      </p>
+      <button className="button secondary" onClick={session.showSignIn}>
+        Back to sign-in
+      </button>
     </div>
   );
 }

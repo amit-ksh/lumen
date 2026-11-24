@@ -143,3 +143,36 @@ test("queued restoration rechecks foreground/transition permission after pending
   assert.equal(requests, 2);
   assert.equal(controller.getSnapshot().status, "ready");
 });
+
+test("a 403 on sign-in or session check means a suspended tenant and exposes nothing", async () => {
+  const { controller } = create((_, __, index) =>
+    index === 0
+      ? json(ready())
+      : json(
+          { error: { code: "tenant_suspended", message: "x" } },
+          { status: 403 },
+        ),
+  );
+  await controller.refresh();
+  controller.queries.setQueryData(["old-resource"], {
+    name: "fictional record",
+  });
+  await controller.login(loginArgs().body);
+  const state = controller.getSnapshot();
+  assert.equal(state.status, "suspended");
+  assert.equal(state.user, undefined);
+  assert.match(state.message!, /suspended/);
+  assert.equal(controller.queries.getQueryCache().getAll().length, 0);
+  await controller.refresh();
+  assert.equal(controller.getSnapshot().status, "suspended");
+  controller.showSignIn();
+  assert.equal(controller.getSnapshot().status, "anonymous");
+});
+test("a 403 on sign-out is not reported as suspension", async () => {
+  const { controller } = create((_, __, index) =>
+    index === 0 ? json(ready()) : json({}, { status: 403 }),
+  );
+  await controller.refresh();
+  await controller.logout();
+  assert.equal(controller.getSnapshot().status, "unavailable");
+});

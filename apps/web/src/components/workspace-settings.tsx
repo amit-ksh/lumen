@@ -10,6 +10,7 @@ import { ErrorPanel, Icon, Loading, PageHeading, Time } from "./ui";
 import { Facts, Reference } from "./investigation-common";
 import { RetentionSettings } from "./retention-settings";
 import { DnsSettingsPanel } from "./dns-panel";
+import { TenantProfilePanel } from "./tenant-profile";
 import {
   ConfigurationConsent,
   ConfigurationDialog,
@@ -199,6 +200,7 @@ function SettingsWorkspace() {
                 not create an approval.
               </p>
             </section>
+            <TenantProfilePanel />
             <BoundaryPanel retention={current.data.boundaries.retention} />
           </>
         )}
