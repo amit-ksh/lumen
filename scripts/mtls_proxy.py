@@ -18,7 +18,7 @@ import sys
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 MAX_BODY = 1_048_576
 UPSTREAM_TIMEOUT = 15
@@ -70,7 +70,7 @@ def make_handler(upstream: tuple[str, int], key: bytes) -> type[BaseHTTPRequestH
             return  # no request lines, headers or bodies are logged
 
         def _relay(self) -> None:
-            der = self.connection.getpeercert(binary_form=True)  # type: ignore[attr-defined]
+            der = cast(ssl.SSLSocket, self.connection).getpeercert(binary_form=True)
             if not der:
                 self.send_error(401)
                 return
