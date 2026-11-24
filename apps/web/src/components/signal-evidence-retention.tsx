@@ -15,7 +15,8 @@ const timing: Record<Review["timing"]["status"], string> = {
   no_positive_evidence: "No positive evidence is linked",
   policy_disabled: "The period for this signal family is disabled",
   held: "A retention hold protects this case",
-  investigation_pending: "The case needs retirement or has attached manual work",
+  investigation_pending:
+    "The case needs retirement or has attached manual work",
   source_work_incomplete: "Required work is incomplete",
   age_not_reached: "The retention period has not elapsed",
   age_reached: "Eligible for administrator review",
