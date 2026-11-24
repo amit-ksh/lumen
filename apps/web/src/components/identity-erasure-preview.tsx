@@ -6,6 +6,8 @@ import {
   deviceClearLabels,
   identityErasurePlanRead,
 } from "./identity-erasure-intent";
+import type { ArchivedDeviceHeader } from "./device-erasure-intent";
+import { DeviceErasureControl } from "./device-erasure-workflow";
 import type { IdentityReceipt } from "./identity-retention-intent";
 import { Facts, Reference } from "./investigation-common";
 import { useRetentionRead } from "./retention-query";
@@ -13,8 +15,10 @@ import { ErrorPanel, Loading } from "./ui";
 
 export function IdentityErasurePreview({
   receipt,
+  deviceHeader,
 }: {
   receipt: IdentityReceipt;
+  deviceHeader?: ArchivedDeviceHeader;
 }) {
   const [expanded, setExpanded] = useState(false);
   const plan = useRetentionRead(
@@ -72,6 +76,14 @@ export function IdentityErasurePreview({
                 </p>
               )}
             </>
+          )}
+          {deviceHeader && (
+            <DeviceErasureControl
+              header={deviceHeader}
+              approval={receipt}
+              plan={plan.isSuccess && !plan.isFetching ? plan.data : undefined}
+              refresh={() => void plan.refetch()}
+            />
           )}
         </section>
       )}

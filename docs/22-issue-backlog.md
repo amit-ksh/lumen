@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint213](213-device-removal-dashboard.md) completes the local test-mode device removal workflow under MG-066. The next independent increment is the bounded audit epoch preview with complete dependent history and oldest-proof compatibility.
+
 [Checkpoint212](212-device-erasure-and-recovery.md) adds the atomic device removal and exact receipt and restore proof. The next MG-066 increment is connected confirmation, readback and history in Devices.
 
 [Checkpoint211](211-retained-device-storage.md) adds typed retained-device storage and inventory and audit reads under MG-066. Next is the atomic exact execution and recoverable receipt.

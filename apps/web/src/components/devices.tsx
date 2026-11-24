@@ -12,6 +12,11 @@ import {
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { DevicePeers } from "./device-peers";
+import { archivedDeviceHeader } from "./device-erasure-intent";
+import {
+  DeviceErasureResult,
+  useDeviceErasureEvidence,
+} from "./device-erasure-workflow";
 import { AlertTable, Reference, type AlertRef } from "./investigation-common";
 import { useSession } from "./session-provider";
 import { DeviceEditor } from "./device-editor";
@@ -260,7 +265,14 @@ function DeviceDetail({
   const query = useDeviceRead(id);
   const [editor, setEditor] = useState<"edit" | "archive">();
   const [segment, setSegment] = useState("");
-  const device = query.isSuccess && !query.isFetching ? query.data : undefined;
+  const removal = useDeviceErasureEvidence(id, query.data, query.refetch);
+  const observed =
+    query.isSuccess && !query.isFetching ? query.data : undefined;
+  const device =
+    removal.verified?.header ??
+    (removal.reconciling && observed && !("state" in observed)
+      ? undefined
+      : observed);
   const content = device && !("state" in device) ? device : undefined;
   const editable =
     state.user?.role === "admin" && content?.archived_at === null
@@ -296,9 +308,11 @@ function DeviceDetail({
             "Approved inventory and configuration history"
           ))}
       </PageHeading>
-      {query.isPending || query.isFetching ? (
+      <DeviceErasureResult evidence={removal} />
+      {removal.reconciling && !device ? null : !device &&
+        (query.isPending || query.isFetching) ? (
         <Loading />
-      ) : query.isError || !device ? (
+      ) : !device ? (
         <ErrorPanel error={query.error} retry={() => void query.refetch()} />
       ) : (
         <>
@@ -358,7 +372,12 @@ function DeviceDetail({
               </div>
             )}
           </section>
-          <IdentityRetentionReview key={id} kind="device" identityId={id} />
+          <IdentityRetentionReview
+            key={id}
+            kind="device"
+            identityId={id}
+            deviceHeader={archivedDeviceHeader(content)}
+          />
           <div className="detail-grid">
             <MappingPanel
               deviceId={id}

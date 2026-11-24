@@ -1,5 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
+[Checkpoint213](213-device-removal-dashboard.md) verifies the test-mode device removal approval, confirmation and receipt workflow. The audit lifecycle starts with a contiguous audited prefix, explicit dependency pins and original receipt compatibility. Epoch seals and compaction require separate exact recovery proof.
+
 [Checkpoint212](212-device-erasure-and-recovery.md) adds current-scope test-mode device removal and recoverable receipts. The dashboard confirmation follows. Completed source projections and existing replay proofs stay intact.
 
 [Checkpoint211](211-retained-device-storage.md) adds durable erased-device storage and closed retained-header reads. Freeze the intact device v1 projection and preserve the archive clock for replay and historical joins. Exact removal and receipt recovery remain required.

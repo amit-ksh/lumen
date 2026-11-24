@@ -51,6 +51,14 @@ import {
   checkedIdentityErasurePlan,
   type IdentityErasurePlan,
 } from "../../apps/web/src/components/identity-erasure-intent.ts";
+import {
+  sendDeviceErasure,
+  checkedDeviceErasureReceipt,
+  checkedRetainedDevice,
+  type ArchivedDeviceHeader,
+  type DeviceErasureIntent,
+  type DeviceErasureReceipt,
+} from "../../apps/web/src/components/device-erasure-intent.ts";
 import { id } from "./fixtures.mts";
 import {
   type ConfigurationErasurePlan,
@@ -133,6 +141,7 @@ function harness(
     | PositiveExpiryReceipt
     | ConfigurationApproval
     | IdentityReceipt
+    | DeviceErasureReceipt
     | ConfigurationErasureReceipt,
   role = "admin",
 ) {
@@ -1383,4 +1392,138 @@ test("erased device identity retains historical approval without offering anothe
       ),
     ApiFailure,
   );
+});
+
+const removalHeader: ArchivedDeviceHeader = {
+  id: identityReceipt.identity_id,
+  tenant_id: id,
+  version: 2,
+  created_at: ready,
+  updated_at: ready,
+  archived_at: ready,
+};
+const deviceRemovalPlan: IdentityErasurePlan = {
+  approval_id: identityReceipt.id,
+  tenant_id: id,
+  kind: "device",
+  identity_id: removalHeader.id,
+  policy_version: identityReceipt.policy_version,
+  review_sha256: identityReceipt.review_sha256,
+  plan_sha256: "a".repeat(64),
+  clear_fields: [
+    "asset_tag",
+    "name",
+    "profile",
+    "description",
+    "archive_reason",
+  ],
+  preserved_fields: [
+    "id",
+    "tenant_id",
+    "version",
+    "created_at",
+    "updated_at",
+    "archived_at",
+  ],
+  execution_available: true,
+};
+const removalIntent: DeviceErasureIntent = {
+  operationId: completion,
+  actor,
+  approvedAt: deadline,
+  plan: deviceRemovalPlan,
+  header: removalHeader,
+};
+const deviceRemovalReceipt: DeviceErasureReceipt = {
+  id: removalIntent.operationId,
+  tenant_id: id,
+  approval_id: deviceRemovalPlan.approval_id,
+  device_id: removalHeader.id,
+  device_version: removalHeader.version,
+  archived_at: removalHeader.archived_at,
+  actor_id: actor,
+  erased_at: deadline,
+  plan_sha256: deviceRemovalPlan.plan_sha256,
+};
+
+test("device removal is sent once for the exact current enabled plan and administrator", async () => {
+  const good = harness(deviceRemovalReceipt);
+  assert.equal(
+    await sendDeviceErasure(good.session, removalIntent, deviceRemovalPlan),
+    deviceRemovalReceipt,
+  );
+  assert.deepEqual(good.calls, [
+    {
+      path: { operation_id: deviceRemovalPlan.approval_id },
+      body: {
+        operation_id: removalIntent.operationId,
+        plan_sha256: deviceRemovalPlan.plan_sha256,
+        confirm_erasure: true,
+      },
+    },
+  ]);
+  const notSent = (error: unknown) =>
+    error instanceof ApiFailure && error.outcome === "not_sent";
+  const viewer = harness(deviceRemovalReceipt, "viewer");
+  await assert.rejects(
+    sendDeviceErasure(viewer.session, removalIntent, deviceRemovalPlan),
+    notSent,
+  );
+  assert.deepEqual(viewer.calls, []);
+  for (const current of [
+    undefined,
+    { ...deviceRemovalPlan, execution_available: false },
+    { ...deviceRemovalPlan, identity_id: actor },
+    { ...deviceRemovalPlan, review_sha256: "c".repeat(64) },
+    { ...deviceRemovalPlan, plan_sha256: "b".repeat(64) },
+  ]) {
+    const rejected = harness(deviceRemovalReceipt);
+    await assert.rejects(
+      sendDeviceErasure(rejected.session, removalIntent, current),
+      notSent,
+    );
+    assert.deepEqual(rejected.calls, []);
+  }
+});
+
+test("device removal reconciliation requires the exact receipt and retained clocks", () => {
+  const check = (value: DeviceErasureReceipt) =>
+    checkedDeviceErasureReceipt(
+      value,
+      id,
+      removalHeader.id,
+      removalIntent.operationId,
+      removalIntent,
+    );
+  assert.equal(check(deviceRemovalReceipt), deviceRemovalReceipt);
+  for (const mismatch of [
+    { ...deviceRemovalReceipt, id: actor },
+    { ...deviceRemovalReceipt, device_id: actor },
+    { ...deviceRemovalReceipt, actor_id: id },
+    { ...deviceRemovalReceipt, approval_id: actor },
+    { ...deviceRemovalReceipt, device_version: 3 },
+    { ...deviceRemovalReceipt, erased_at: ready },
+  ])
+    assert.throws(() => check(mismatch), ApiFailure);
+  const retained = {
+    ...removalHeader,
+    state: "erased",
+    erasure_id: removalIntent.operationId,
+  } as const;
+  assert.equal(
+    checkedRetainedDevice(retained, deviceRemovalReceipt, removalHeader),
+    retained,
+  );
+  for (const mismatch of [
+    { ...retained, erasure_id: null },
+    { ...retained, tenant_id: actor },
+    { ...retained, id: actor },
+    { ...retained, updated_at: "2026-11-10T00:00:00.123457Z" },
+    { ...retained, archived_at: deadline },
+  ])
+    assert.throws(
+      () =>
+        checkedRetainedDevice(mismatch, deviceRemovalReceipt, removalHeader),
+      ApiFailure,
+    );
 });

@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint212 - Exact device removal and recoverable receipt
+## Current checkpoint213 - Dashboard device removal and verified receipt
+
+[Checkpoint213](213-device-removal-dashboard.md) adds explicit exact device removal confirmation, safe recovery after a lost response, verified retained header rediscovery and scoped inventory refresh in Devices. Continue the bounded audit epoch preview under MG-066 and protected candidate qualification. Shared promotion requires separate authorization.
+
+## Prior checkpoint212 - Exact device removal and recoverable receipt
 
 [Checkpoint212](212-device-erasure-and-recovery.md) adds the test-mode exact device removal transaction, verified receipt and format 15 recovery under MG-066/067. Continue administrator removal confirmation and reconciliation in the dashboard. Protected shared promotion requires separate authorization.
 

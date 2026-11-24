@@ -582,6 +582,14 @@ The lab prepares a separately aged archived device and a verified completed synt
 
 Open **Review identity removal preview** under the current receipt. Check the plan fingerprint and named device fields. The source view retains the replay identity. The same owned desktop and mobile lab verifies both previews without an additional write. [Checkpoint210](210-identity-erasure-preview.md)
 
+Use a fresh owned lab for the separate device removal workflow. Its aged archived-device fixtures are shared with the identity approval spec, so run the two specs in separate lab invocations.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.app_e2e --identity-approval-scenarios device-erasure.spec.ts
+```
+
+Under the approved device preview, open **Review device removal**, verify the plan fingerprint and operation ID, and confirm the five reviewed fields. The result displays a verified receipt and a retained header. Reopening the retained device after load recovers the same receipt. The mobile case drops the original response after the real write and simulates one receipt 404. Reviewing the current device recovers the exact original receipt with one removal write in total. The viewer case verifies the masked retained header and receipt denial. [Checkpoint213](213-device-removal-dashboard.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |

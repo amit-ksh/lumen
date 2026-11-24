@@ -18,6 +18,7 @@ import {
   type IdentityReview,
   type IdentityScope,
 } from "./identity-retention-intent";
+import type { ArchivedDeviceHeader } from "./device-erasure-intent";
 import { IdentityErasurePreview } from "./identity-erasure-preview";
 import { Facts, Reference } from "./investigation-common";
 import { useRetentionRead } from "./retention-query";
@@ -98,10 +99,12 @@ export function IdentityRetentionApproval({
   scope: { kind, identityId },
   review,
   refresh,
+  deviceHeader,
 }: {
   scope: IdentityScope;
   review: IdentityReview | undefined;
   refresh: () => void;
+  deviceHeader?: ArchivedDeviceHeader;
 }) {
   const { session, state } = useSession();
   const actor = state.user?.id ?? "";
@@ -271,6 +274,7 @@ export function IdentityRetentionApproval({
                 <IdentityErasurePreview
                   key={receipt.data.id}
                   receipt={receipt.data}
+                  deviceHeader={deviceHeader}
                 />
               )}
               {attempt && discovery && !discoveredAttempt && (

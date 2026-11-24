@@ -1,5 +1,7 @@
 # 18 — UI and Interaction Specification
 
+[Checkpoint213](213-device-removal-dashboard.md) connects a separate removal confirmation under the exact approved device preview. The dashboard shows the receipt after independent retained-header verification and refreshes the current inventory scope.
+
 [Checkpoint211](211-retained-device-storage.md) specifies a retained device header for archived inventory with removed display content. Keep historical context available and scope the Baselines selector to a verified device UUID and current label.
 
 [Checkpoint210](210-identity-erasure-preview.md) adds the identity removal preview beside the current matching retention receipt. It displays the exact plan fingerprint, named device field scope and the retained identity and replay policy.

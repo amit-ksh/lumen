@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Archive01Icon } from "@hugeicons/core-free-icons";
 import { identityReviewRead } from "./retention-intent";
 import { checkedIdentityReview } from "./identity-retention-intent";
+import type { ArchivedDeviceHeader } from "./device-erasure-intent";
 import { IdentityRetentionApproval } from "./identity-retention-approval";
 import { useRetentionRead } from "./retention-query";
 import { useSession } from "./session-provider";
@@ -46,9 +47,11 @@ const dependencyLabel = {
 export function IdentityRetentionReview({
   kind,
   identityId,
+  deviceHeader,
 }: {
   kind: "device" | "source";
   identityId: string;
+  deviceHeader?: ArchivedDeviceHeader;
 }) {
   const { state } = useSession();
   const [expanded, setExpanded] = useState(false);
@@ -146,6 +149,7 @@ export function IdentityRetentionReview({
               review.isSuccess && !review.isFetching ? review.data : undefined
             }
             refresh={() => void review.refetch()}
+            deviceHeader={deviceHeader}
           />
         </section>
       )}
