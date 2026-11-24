@@ -213,13 +213,45 @@ def snapshot(connection, *, historical=False):
         "positive_evidence_erasure_runs",
         "positive_erasure_chunks",
         "retention_configuration_approvals",
+        "audit_anchors",
+        "baseline_domains",
+        "binding_suggestions",
+        "device_hardware_binding_revisions",
+        "device_hardware_bindings",
+        "dns_observations",
+        "dns_retention_runs",
+        "external_asset_attributes",
+        "identity_retention_runs",
+        "identity_rule_evaluations",
+        "import_batches",
+        "login_challenges",
+        "mfa_recovery_codes",
+        "passive_identity_observations",
+        "positive_evidence_expiry_observations",
+        "retention_configuration_erasures",
+        "sensor_certificates",
+        "signal_alert_evidence",
+        "signal_alerts",
+        "signal_incident_alerts",
+        "signal_incidents",
+        "tenant_lifecycle_events",
+        "tenant_oidc_providers",
+        "user_external_identities",
+        "user_mfa_factors",
     }
     later_columns = {
+        "tenants": {"lifecycle_state", "mfa_required"},
+        "sensors": {"dns_enrichment_opt_in", "passive_identity_opt_in"},
+        "workspace_settings": {"dns_enrichment_enabled", "passive_identity_enabled"},
         "sensor_credentials": {"proof_erasure_run_id"},
         "sensor_heartbeats": {"diagnostic_erasure_run_id"},
-        "baseline_revisions": {"connection_byte_limit"},
+        "baseline_revisions": {"connection_byte_limit", "domain_count", "erasure_id"},
+        "mapping_revisions": {"erasure_id"},
         "network_incidents": {"evidence_expiry_id"},
         "network_alerts": {"evidence_expiry_id", "expired_incident_id"},
+        "source_sessions": {"pcap_sha256", "zeek_runtime_digest"},
+        "investigation_handles": {"signal_id"},
+        "manual_incident_alerts": {"signal_id"},
     }
     result = {}
     for table in Base.metadata.sorted_tables:
@@ -232,7 +264,9 @@ def snapshot(connection, *, historical=False):
         ]
         statement = select(*columns).order_by(*table.primary_key.columns)
         if historical and table.name == "rule_definitions":
-            statement = statement.where(table.c.rule_id != "NET-004")
+            statement = statement.where(
+                table.c.rule_id.not_in(["NET-004", "DNS-001", "ID-001", "ID-002"])
+            )
         result[table.name] = connection.execute(statement).all()
     return result
 

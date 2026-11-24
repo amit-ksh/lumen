@@ -11,6 +11,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import pytest
+from dotenv import dotenv_values
 from mediguard_api.audit.models import AuditHead
 from mediguard_api.audit.service import verify_chain
 from mediguard_api.db import transaction
@@ -27,8 +28,10 @@ from mediguard_api.sources.models import SourceCompletion
 from mediguard_forwarder.errors import Retryable
 from mediguard_forwarder.state import Store
 from sqlalchemy import func, inspect, select, text
+from sqlalchemy.engine import make_url
 
 from scripts.app_e2e import browser_environment
+from tests.conftest import ROOT
 from tests.integration.auth_support import COOKIE, ORIGIN
 from tests.integration.process_support import prepare_cli_workspace, stop_owned_process
 from tests.integration.test_failure_windows import prepare
@@ -46,6 +49,14 @@ def test_installed_api_worker_crashes_preserve_admission_lease_and_human_state(
     verify_installed_recovery(
         sensor_env, tmp_path, fixture, expected_records, expected_rule, expected_matches
     )
+
+
+def configured_test_port() -> int | None:
+    """The port of the configured isolated test database (per-worktree ports, 88bec1f)."""
+    raw = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env.test").get(
+        "TEST_DATABASE_URL"
+    )
+    return make_url(raw).port if raw else None
 
 
 def verify_installed_recovery(
@@ -70,7 +81,7 @@ def verify_installed_recovery(
     assert target.drivername == "postgresql+psycopg" and not target.query
     assert target.database == target.username == "mediguard_test"
     assert target.host in {"127.0.0.1", "localhost"}
-    assert target.port in {5432, 55432} or (
+    assert target.port in {5432, 55432, configured_test_port()} or (
         database_outage is not None and target.port == database_port and 1 <= database_port <= 65535
     )
     settings = env.auth.settings
