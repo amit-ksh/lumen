@@ -1,4 +1,6 @@
+import re
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
@@ -24,7 +26,6 @@ from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbe
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sensors.schemas import HeartbeatRequest, SensorCreate
 from mediguard_api.sensors.service import accept_heartbeat, authenticate_sensor, create_sensor
-from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import (
     TenantScope,
     create_tenant,
@@ -33,7 +34,7 @@ from mediguard_api.tenancy.repository import (
     list_users,
 )
 from pydantic import ValidationError
-from sqlalchemy import inspect, select, text, update
+from sqlalchemy import event, inspect, select, text, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -55,6 +56,53 @@ def tenant(engine: Engine, slug: str = "synthetic-lab") -> TenantScope:
     return scope
 
 
+@contextmanager
+def legacy_columns(engine: Engine, table: str, *columns: str):
+    """Write rows as the old producer did: omit columns a later migration added.
+
+    The services under test use the current ORM, whose INSERT lists columns that do not exist
+    yet at the revision the database is stopped at. Each omitted column is nullable or
+    defaulted, so the statement is valid for the old schema and for the new one.
+    """
+
+    def drop(connection, cursor, statement, parameters, context, executemany):
+        if not statement.startswith(f"INSERT INTO {table} ") or not isinstance(parameters, dict):
+            return statement, parameters
+        parameters = dict(parameters)
+        for column in columns:
+            if column not in parameters:
+                continue
+            del parameters[column]
+            statement, columns_removed = re.subn(rf"{column}, ", "", statement, count=1)
+            statement, values_removed = re.subn(
+                rf"%\({column}\)s(::[A-Z ]+)?, ", "", statement, count=1
+            )
+            assert columns_removed == values_removed == 1
+        return statement, parameters
+
+    event.listen(engine, "before_cursor_execute", drop, retval=True)
+    try:
+        yield
+    finally:
+        event.remove(engine, "before_cursor_execute", drop)
+
+
+def legacy_tenant(engine: Engine, slug: str = "synthetic-lab") -> TenantScope:
+    """Insert a tenant with only the columns that exist at every historical revision.
+
+    The current ORM model also writes lifecycle_state and mfa_required, which a database
+    stopped at an early revision does not have yet.
+    """
+    scope = TenantScope(uuid4())
+    with transaction(engine) as session:
+        session.execute(
+            text("INSERT INTO tenants (id, slug, display_name) VALUES (:id, :slug, :name)"),
+            {"id": scope.tenant_id, "slug": slug, "name": "Fictional lab"},
+        )
+        session.add(AuditHead(tenant_id=scope.tenant_id))
+    return scope
+
+
 def append(session: Session, scope: TenantScope, actor: AuditActor | None = None) -> AuditEvent:
     return append_audit(
         session,
@@ -73,6 +121,20 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         assert set(inspect(connection).get_table_names()) == {
             "baseline_domains",
+            "audit_anchors",
+            "binding_suggestions",
+            "dns_retention_runs",
+            "external_asset_attributes",
+            "identity_retention_runs",
+            "import_batches",
+            "login_challenges",
+            "mfa_recovery_codes",
+            "positive_evidence_expiry_observations",
+            "sensor_certificates",
+            "tenant_lifecycle_events",
+            "tenant_oidc_providers",
+            "user_external_identities",
+            "user_mfa_factors",
             "dns_observations",
             "passive_identity_observations",
             "device_hardware_bindings",
@@ -162,8 +224,10 @@ def test_MG015_prior_schema_upgrade_preserves_users(
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "0001_tenancy_users")
     with transaction(raw_pg_engine) as session:
-        session.add(Tenant(id=tenant_id, slug="prior-lab", display_name="Fictional prior lab"))
-        session.flush()
+        session.execute(
+            text("INSERT INTO tenants (id, slug, display_name) VALUES (:id, 'prior-lab', :name)"),
+            {"id": tenant_id, "name": "Fictional prior lab"},
+        )
         session.add(
             User(
                 id=user_id,
@@ -185,7 +249,7 @@ def test_MG015_prior_schema_upgrade_preserves_users(
 def test_MG015_auth_upgrade_preserves_existing_audit_history(raw_pg_engine: Engine) -> None:
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "0002_audit_chain")
-    scope = tenant(raw_pg_engine)
+    scope = legacy_tenant(raw_pg_engine)
     with transaction(raw_pg_engine) as session:
         previous = append(session, scope).entry_hash
     with raw_pg_engine.begin() as connection:
@@ -204,7 +268,7 @@ def test_MG015_inventory_upgrade_preserves_users_sessions_and_audit(
 ) -> None:
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "0003_browser_auth")
-    scope = tenant(raw_pg_engine)
+    scope = legacy_tenant(raw_pg_engine)
     user_id, session_id = uuid4(), uuid4()
     now = datetime.now(UTC)
     with transaction(raw_pg_engine) as session:
@@ -256,10 +320,13 @@ def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
 ) -> None:
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "0004_inventory")
-    scope = tenant(raw_pg_engine)
+    scope = legacy_tenant(raw_pg_engine)
     actor = uuid4()
     now = datetime.now(UTC)
-    with transaction(raw_pg_engine) as session:
+    with (
+        legacy_columns(raw_pg_engine, "mapping_revisions", "erasure_id"),
+        transaction(raw_pg_engine) as session,
+    ):
         provision_user(
             session,
             scope,
@@ -304,13 +371,16 @@ def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
             now,
             uuid4(),
         )
-        revision = session.scalar(
-            select(MappingRevision).where(
-                MappingRevision.tenant_id == scope.tenant_id,
-                MappingRevision.mapping_id == mapping.id,
-            )
+        # Read with the columns that exist at revision 0004 (erasure_id arrives later).
+        expected = tuple(
+            session.execute(
+                text(
+                    "SELECT id, address, rationale FROM mapping_revisions "
+                    "WHERE tenant_id = :tenant AND mapping_id = :mapping"
+                ),
+                {"tenant": scope.tenant_id, "mapping": mapping.id},
+            ).one()
         )
-        expected = (revision.id, revision.address, revision.rationale)
         prior = list_audit_events(session, scope)[-1].entry_hash
         count = verify_chain(session, scope).checked_count
     with raw_pg_engine.begin() as connection:
@@ -339,7 +409,7 @@ def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
 
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "0005_sensors")
-    scope = tenant(raw_pg_engine)
+    scope = legacy_tenant(raw_pg_engine)
     actor = uuid4()
     now = datetime.now(UTC)
     proofs = SensorProofs(secrets.token_hex(32))
@@ -348,7 +418,12 @@ def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
     with monkeypatch.context() as patch:
         patch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
         patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
-        with transaction(raw_pg_engine) as session:
+        # Tenant lifecycle (suspension) did not exist at revision 0005.
+        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
+        with (
+            legacy_columns(raw_pg_engine, "sensor_credentials", "proof_erasure_run_id"),
+            transaction(raw_pg_engine) as session,
+        ):
             provision_user(
                 session,
                 scope,
