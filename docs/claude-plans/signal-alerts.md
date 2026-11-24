@@ -39,7 +39,7 @@ SYS-001 keeps its own tables but joins the workflow through `investigation_handl
 ## DNS-001 data migration (inside 0044)
 1. Copy dns_alerts into signal_alerts with the same UUIDs; the audit chain is not rewritten.
 2. Copy dns_alert_matches into signal_alert_evidence.
-3. Backfill signal_incidents and handles, with initial_state labelled `schema_0044_backfill` and no invented history.
+3. Backfill signal_incidents and handles, with initial_state labelled `schema_0044_backfill` and no invented history. (Implemented as the existing `registered_state` anchor plus the registration time, because `initial_state` is a plain `Disposition` that rejects extra keys: see c011. Migrated handles therefore carry no `schema_0044_backfill` string; T2 item B12.)
 4. Drop dns_alerts and dns_alert_matches; keep dns_observations.
 5. Downgrade copies back only if every row is DNS-001 with no activity, links, holds, retirements or expiry markers. Otherwise it refuses.
 6. Bump MIGRATION_HEAD and the legacy helpers.
