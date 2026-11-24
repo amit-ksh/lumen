@@ -1,0 +1,33 @@
+# ADR-0056 - Off-host backup lab and restore drill (managed custody, owners, policy and agreed RPO/RTO gated)
+
+- Status - Accepted for F10 local implementation ([checkpoint c020](../c020-offhost-backup-dr-lab.md)). Automates the encrypted logical archive procedure of [doc 63](../63-local-backup-and-restore.md) and reuses the F8 secret references ([ADR-0054](ADR-0054-secrets-provider.md)), the F9 object-lock client and anchors ([ADR-0055](ADR-0055-worm-audit-anchoring-lab.md)). Managed backup custody, named owners, a support and vulnerability policy and an agreed RPO/RTO stay gated.
+- Date - 2026-11-24.
+- Backlog - MG-067, MG-103; NFR-009.
+
+## Context
+
+Doc 63 and checkpoints 128, 161, 171 and 172 proved logical archive and restore by hand, with a Windows DPAPI key that only the same user can open and an archive kept next to the database. That is not off-host and not repeatable. F10 makes the procedure a command with a drill that proves a restore, and measures how long it takes on this machine. It does not claim a recovery objective: nobody has agreed one.
+
+## Decision
+
+1. **No migration, no API, no UI.** Two operator commands: `scripts/mg.py backup-offhost` and `scripts/mg.py restore-drill` (module `mediguard_api.backup`).
+2. **Backup.** A repeatable-read read-only snapshot is opened and exported (`pg_export_snapshot`). In that same snapshot the command reads exact `count(*)` for every public table, the index list (`pg_indexes`) and the existing retention recovery record (`capture_record`), and runs `pg_dump -Fc --snapshot` so the dump, counts and record describe one instant. `pg_dump` runs inside the container that publishes the source port (`docker exec`, no host client, password passed by variable name, never in an argument list).
+3. **Archive.** Bundle (metadata with counts and indexes, recovery record, dump) is sealed with AES-256-GCM. The data key is HKDF-SHA256 over an F8-resolved secret (`MEDIGUARD_BACKUP_KEY_REF`, at least 16 characters) with a per-archive random salt; the backup id is authenticated as associated data. Counts and indexes live inside the encrypted bundle, so an attacker cannot adjust them.
+4. **Off-host store.** A separate bucket (default `mediguard-offhost-backups`, refused if equal to the anchor bucket) outside any database volume, on the F9 MinIO lab profile. The F9 SigV4 client is reused with a larger size bound. `check_posture` refuses to upload unless bucket versioning is Enabled and the default object lock is COMPLIANCE. Objects are `backups/<id>/archive.enc` then `backups/<id>/manifest.json` (the manifest is the commit marker), both written once with `If-None-Match: *` and retention. The manifest carries the archive sha256, size, schema revision, a key fingerprint (not derived reversibly) and the local-lab label; it has no tenant content.
+5. **Restore drill.** Reads the earliest locked version of the newest manifest and archive (a later version is reported as a warning, not trusted), checks the sha256 and decrypts (a flipped bit is `archive_digest_mismatch`; a consistently rewritten manifest or a wrong key is `decryption_refused`), all before any database exists. It then creates a uniquely named owned database (`mgdrill_<32 hex>`, `TEMPLATE template0`) on the test server, restores with `pg_restore --single-transaction --exit-on-error --no-owner --no-privileges`, and compares exact row counts of every table, the full index list and the schema revision against the sealed metadata. It runs the existing retention recovery verifier (`check_record`) and, per tenant, `verify_chain` and the F9 anchor verification against the restored chain. The owned database is dropped in a `finally` (sessions on that exact name are terminated first, absence is verified); a drop refuses any name that does not match the owned pattern.
+6. **Anchor semantics.** A restore from a backup older than the newest anchor is expected to be behind it. `chain_truncated` and `anchor_unrecorded` are reported as warnings with status `backup_older_than_newest_anchor` (this is the data-loss indicator, not a failure of the drill). Every other finding, including a bad signature, rewritten history or an anchor row mismatch, fails the drill. If the restored database holds anchors and no anchor store is configured, that is a finding.
+7. **Boundaries on targets.** Source and drill server must be loopback PostgreSQL on ports 55441-55449 (the isolated test server). The dev database (55440), the main checkout (5432, 55432) and anything else are refused before any connection. The source is supplied explicitly through an F8 reference (`MEDIGUARD_BACKUP_SOURCE_URL_REF`), never inferred from the application settings.
+8. **Timing.** RTO is wall-clock from the start of the drill to the end of verification, excluding the cleanup drop. RPO is the age of the newest good backup when the drill starts (this is the staleness at a point in time; under a schedule the recoverable point is the schedule interval plus backup duration). `--runs N` (at most 25) reports p50 and p95 by nearest rank. Every figure carries the label "local lab only; not an agreed RPO/RTO".
+9. **Secrets and output.** Keys, bucket credentials and database URLs come from F8 references and are never printed, logged or placed in exceptions; output is fixed codes, counts and timings. Reprs are redacted.
+
+## Boundaries kept
+
+Synthetic lab data only; no real patient traffic, no payload, no device telemetry and no agent. The command observes and restores MediGuard's own data. It does not touch a medical device, does not advise action on one, and adds no control action. A restore is a MediGuard database recovery, not a statement about any device. The LLM has no role.
+
+## Limits (recorded, not hidden)
+
+- The same operator holds the database, the key, the bucket and the credentials, so this is not independent custody. Managed backup service, separate key custody, key rotation and escrow, named owners, retention and legal-hold policy, a support and vulnerability policy and an agreed RPO/RTO are all gated.
+- The lab bucket is in tmpfs on the same host; it is "off the database volume", not off the machine. A host loss loses both. The drill proves procedure and verification, not site resilience.
+- A logical snapshot restores authority as of capture: after a real recovery, access review, session invalidation and credential rotation are still required (doc 63).
+- The dump is held in memory (bounded at 512 MiB for the lab); large datasets need streaming and a different design. Cluster roles, extensions outside the application schema and the `.env` are not in the archive.
+- Timings come from one laptop with a small synthetic dataset and are not a capacity or SLA statement.

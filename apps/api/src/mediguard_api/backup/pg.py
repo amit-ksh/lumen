@@ -21,7 +21,8 @@ from sqlalchemy.pool import NullPool
 
 from mediguard_api.backup.crypto import BackupError
 
-SOURCE_PORTS = range(55440, 55450)
+# The dev database (55440) and every main-checkout port are refused as source and target.
+SOURCE_PORTS = range(55441, 55450)
 DRILL_PORTS = range(55441, 55450)
 OWNED_NAME = re.compile(r"mgdrill_[a-f0-9]{32}")
 SUBPROCESS_TIMEOUT = 600

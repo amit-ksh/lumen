@@ -117,6 +117,10 @@ class Source:
 @pytest.fixture
 def source():
     """A fresh owned source database at the migration head with a tenant, events and an anchor."""
+    yield from make_source()
+
+
+def make_source(anchored: bool = True):
     name = "mgsrc_" + secrets.token_hex(8)
     server = server_url()
     admin = admin_engine()
@@ -145,7 +149,8 @@ def source():
             )
         built = Source(url, scope, AnchorSigner(Ed25519PrivateKey.generate()), FakeLockedBucket())
         built.add_events(5)
-        built.anchor()
+        if anchored:
+            built.anchor()
         try:
             yield built
         finally:
@@ -373,7 +378,7 @@ def test_drill_server_refuses_dev_and_main_checkout_ports(port: int) -> None:
     assert not result.ok and result.failure == "drill_server_refused"
 
 
-@pytest.mark.parametrize("port", [5432, 55432, 55439, 55450])
+@pytest.mark.parametrize("port", [5432, 55432, 55439, 55440, 55450])
 def test_backup_source_refuses_main_checkout_ports(port: int) -> None:
     url = f"postgresql+psycopg://u:p@127.0.0.1:{port}/mediguard_dev"
     with pytest.raises(BackupError) as refused:
@@ -383,8 +388,10 @@ def test_backup_source_refuses_main_checkout_ports(port: int) -> None:
         pg.require_source("postgresql+psycopg://u:p@192.168.1.5:55441/x")
 
 
-def test_dev_port_is_a_permitted_read_only_source_but_never_a_drill_target() -> None:
-    assert pg.require_source("postgresql+psycopg://u:p@127.0.0.1:55440/mediguard_dev").port == 55440
+def test_test_server_ports_are_the_only_permitted_targets() -> None:
+    for port in (55441, 55449):
+        assert pg.require_source(f"postgresql+psycopg://u:p@127.0.0.1:{port}/x").port == port
+        assert pg.require_drill_server(f"postgresql+psycopg://u:p@127.0.0.1:{port}/x").port == port
 
 
 # ---- secrets, crypto, store posture ---------------------------------------------------------

@@ -1,5 +1,7 @@
 # Local encrypted backup and restore rehearsal
 
+[Checkpoint c020](c020-offhost-backup-dr-lab.md) and the [DR runbook](dr-runbook-lab.md) automate this procedure as `mg backup-offhost` and `mg restore-drill` with an off-database-volume object-lock bucket and measured local timings (local lab only; not an agreed RPO/RTO).
+
 [Checkpoint196](196-configuration-approval-recovery.md) adds pre-approval and approved schema 0039 configuration recovery. Direct comparison and portable format 12 require the original receipt, audit, publication, successor and policy.
 
 [Checkpoint183](183-positive-expiry-recovery.md) rehearses local encrypted before- and after-approval archives for schema 0035. Format 9 and direct recovery verify exact approvals, retained evidence and replay fences. The older archive is refused. Managed recovery and physical evidence removal remain separate.

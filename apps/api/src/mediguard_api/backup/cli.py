@@ -100,14 +100,10 @@ def _retention_days() -> int:
 
 
 def backup_command(args: argparse.Namespace) -> int:
-    settings = Settings()
-    if settings.database_url is None:
-        raise BackupError("backup_configuration_required")
+    source_url = _resolve("MEDIGUARD_BACKUP_SOURCE_URL_REF")
     secret = _resolve("MEDIGUARD_BACKUP_KEY_REF")
     store = build_backup_store(init_bucket=args.init_bucket, retention_days=_retention_days())
-    outcome = create_backup(
-        settings.database_url.get_secret_value(), store, secret, retention_days=_retention_days()
-    )
+    outcome = create_backup(source_url, store, secret, retention_days=_retention_days())
     print(
         f"status=backed_up backup_id={outcome.backup_id} archive_bytes={outcome.archive_bytes} "
         f"tables={outcome.table_count} rows={outcome.row_total} seconds={outcome.seconds:.2f} "
