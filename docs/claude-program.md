@@ -32,7 +32,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | DONE (36eee37) |
 | F1b | Unified signal alert family + DNS-001 migration (ADR-0060, 0044) — docs/claude-plans/signal-alerts.md | DONE (see Log; step 7 signal-evidence expiry open) |
-| F1c | Signal-evidence retention: expiry markers, fences, recovery + offline checker for DNS and identity families (F1b step 7, R-036). After F2. | IN PROGRESS (e9c8c2d: migration 0046, assessment, approval, fences, erasure targets, purge, endpoints; open: e2e tests, OpenAPI/client, UI, ADR-0061/c014 docs, R-036) |
+| F1c | Signal-evidence retention: expiry markers, fences, recovery + offline checker for DNS and identity families (F1b step 7, R-036). After F2. | WIP (96f8ca9; c014, ADR-0061, migration 0046): backend, tests, OpenAPI/client, Settings UI committed; NOT yet run: web typecheck/lint/format/build, api:check, client tests, tests/app spec, and the wider regression (NET/SYS golden, signal, DNS, identity, retention, positive-expiry suites was ~60% through when stopped) |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | DONE (f02e825, bcf7dab; c012; signal-evidence expiry for identity is F1c) |
 | F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
@@ -103,3 +103,4 @@ python scripts/mg.py test           # non-DB
 ```
 
 `mg.py test-db` picks its database from `TEST_DATABASE_URL` (process env first, then `.env.test`), see `tests/conftest.py`; this worktree's file points to 55441.
+- 2026-11-24 F1c signal-evidence retention (WIP): migration 0046, assessment/approval/fences/erasure/purge/recovery for DNS and identity, 9 new API operations, Settings panel, ADR-0061, c014, R-036 mitigated. Targeted tests green (new file 9 tests, migration, positive-expiry storage/plan, schema health); wider regression and web gates still to run.
