@@ -37,6 +37,7 @@ import { useRetentionRead } from "./retention-query";
 import { PositiveEvidenceDependencies } from "./positive-expiry-settings";
 import { IdentityRetentionReview } from "./identity-retention-review";
 import { RetirementLookup } from "./investigation-retirement";
+import { SignalEvidenceLookup } from "./signal-evidence-retention";
 import { BatchRetentionSettings } from "./batch-retention-settings";
 import { ErrorPanel, Icon, Loading, Pagination, Time } from "./ui";
 
@@ -92,6 +93,18 @@ const policyCopy = {
     enable: "Enable archived device identity period",
     review:
       "The archive time starts this period. Retained evidence and configuration continue to protect the device identity.",
+  },
+  dns_observation_days: {
+    edit: "Edit DNS observation period",
+    enable: "Enable DNS observation retention period",
+    review:
+      "The period starts at server receipt. Observations that an alert references are never removed by this period; they leave only after a retired case is approved and authorized for expiry.",
+  },
+  passive_identity_days: {
+    edit: "Edit passive identity period",
+    enable: "Enable passive identity retention period",
+    review:
+      "The period starts at server receipt. Observations that an alert references are never removed by this period; they leave only after a retired case is approved and authorized for expiry.",
   },
   completed_source_identity_days: {
     edit: "Edit source identity period",
@@ -526,13 +539,23 @@ export function RetentionSettings({
                 "Completed source identity",
                 period(policy.data.completed_source_identity_days),
               ],
+              ["DNS observations", period(policy.data.dns_observation_days)],
+              [
+                "Passive identity observations",
+                period(policy.data.passive_identity_days),
+              ],
               ["Policy version", policy.data.version],
             ]}
           />
         )}
         <div className="record-actions">
           {(
-            ["archived_device_days", "completed_source_identity_days"] as const
+            [
+              "archived_device_days",
+              "completed_source_identity_days",
+              "dns_observation_days",
+              "passive_identity_days",
+            ] as const
           ).map((field) => (
             <button
               key={field}
@@ -547,6 +570,21 @@ export function RetentionSettings({
             </button>
           ))}
         </div>
+      </section>
+
+      <section className="panel" aria-label="Signal evidence retention">
+        <div className="panel-heading">
+          <div className="retention-heading">
+            <Icon icon={Archive01Icon} size={40} />
+            <h2>Signal evidence retention</h2>
+          </div>
+        </div>
+        <p>
+          DNS and passive identity observations that no alert references are
+          eligible once their period passes. Evidence behind an alert stays
+          protected until the case is reviewed here.
+        </p>
+        <SignalEvidenceLookup />
       </section>
 
       <section className="panel" aria-label="Synthetic source review">

@@ -9,6 +9,8 @@ export const candidateRead =
   "retention_candidates_api_v1_retention_candidates_get";
 export const eligibilityRead =
   "retention_eligibility_api_v1_retention_candidates__source_id__get";
+export const signalEvidenceRead =
+  "signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get";
 export const positiveEvidenceRead =
   "positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get";
 export const identityReviewRead =
@@ -57,6 +59,8 @@ const policyFields = [
   "configuration_revision_days",
   "archived_device_days",
   "completed_source_identity_days",
+  "dns_observation_days",
+  "passive_identity_days",
 ] as const;
 export type PolicyField = (typeof policyFields)[number];
 export type BatchKind = keyof typeof batchStart;

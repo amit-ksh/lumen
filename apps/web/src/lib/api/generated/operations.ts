@@ -609,6 +609,27 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  start_dns_retention_run_api_v1_retention_dns_observation_runs_post: {
+    path: "/api/v1/retention-dns-observation-runs",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get: {
+    path: "/api/v1/retention-dns-observation-runs/{run_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  dns_retention_preview_api_v1_retention_dns_observations_get: {
+    path: "/api/v1/retention-dns-observations",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: {
     path: "/api/v1/retention-heartbeat-runs",
     method: "POST",
@@ -633,6 +654,30 @@ export const browserOperations = {
   identity_retention_review_api_v1_retention_identities__kind___identity_id__get:
     {
       path: "/api/v1/retention-identities/{kind}/{identity_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post:
+    {
+      path: "/api/v1/retention-identity-observation-runs",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
+  identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get:
+    {
+      path: "/api/v1/retention-identity-observation-runs/{run_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  identity_observation_retention_preview_api_v1_retention_identity_observations_get:
+    {
+      path: "/api/v1/retention-identity-observations",
       method: "GET",
       csrf: false,
       session: "none",
@@ -718,6 +763,30 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get:
+    {
+      path: "/api/v1/retention-signal-expiries/{operation_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get:
+    {
+      path: "/api/v1/retention-signal-incidents/{incident_id}/evidence",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post:
+    {
+      path: "/api/v1/retention-signal-incidents/{incident_id}/evidence/expiry",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
   saved_filters_api_v1_saved_filters_get: {
     path: "/api/v1/saved-filters",
     method: "GET",
@@ -1424,6 +1493,20 @@ export interface Inputs {
     string,
     never
   >;
+  start_dns_retention_run_api_v1_retention_dns_observation_runs_post: {
+    body: NonNullable<
+      operations["start_dns_retention_run_api_v1_retention_dns_observation_runs_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get: {
+    path: NonNullable<
+      operations["dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get"]["parameters"]["path"]
+    >;
+  };
+  dns_retention_preview_api_v1_retention_dns_observations_get: Record<
+    string,
+    never
+  >;
   start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: {
     body: NonNullable<
       operations["start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post"]["requestBody"]
@@ -1443,6 +1526,20 @@ export interface Inputs {
       operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"]["parameters"]["path"]
     >;
   };
+  start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post: {
+    body: NonNullable<
+      operations["start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get: {
+    path: NonNullable<
+      operations["identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get"]["parameters"]["path"]
+    >;
+  };
+  identity_observation_retention_preview_api_v1_retention_identity_observations_get: Record<
+    string,
+    never
+  >;
   retention_policy_api_v1_retention_policy_get: Record<string, never>;
   update_retention_policy_api_v1_retention_policy_patch: {
     body: NonNullable<
@@ -1499,6 +1596,24 @@ export interface Inputs {
     string,
     never
   >;
+  signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get: {
+    path: NonNullable<
+      operations["signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get"]["parameters"]["path"]
+    >;
+  };
+  signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get: {
+    path: NonNullable<
+      operations["signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get"]["parameters"]["path"]
+    >;
+  };
+  approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post: {
+    path: NonNullable<
+      operations["approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   saved_filters_api_v1_saved_filters_get: {
     query: NonNullable<
       operations["saved_filters_api_v1_saved_filters_get"]["parameters"]["query"]
@@ -1714,10 +1829,16 @@ export interface Outputs {
   start_credential_retention_run_api_v1_retention_credential_runs_post: operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["responses"][200]["content"]["application/json"];
   credential_retention_run_api_v1_retention_credential_runs__run_id__get: operations["credential_retention_run_api_v1_retention_credential_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   credential_retention_preview_api_v1_retention_credentials_get: operations["credential_retention_preview_api_v1_retention_credentials_get"]["responses"][200]["content"]["application/json"];
+  start_dns_retention_run_api_v1_retention_dns_observation_runs_post: operations["start_dns_retention_run_api_v1_retention_dns_observation_runs_post"]["responses"][200]["content"]["application/json"];
+  dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get: operations["dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get"]["responses"][200]["content"]["application/json"];
+  dns_retention_preview_api_v1_retention_dns_observations_get: operations["dns_retention_preview_api_v1_retention_dns_observations_get"]["responses"][200]["content"]["application/json"];
   start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post: operations["start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post"]["responses"][200]["content"]["application/json"];
   heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get: operations["heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   heartbeat_retention_preview_api_v1_retention_heartbeats_get: operations["heartbeat_retention_preview_api_v1_retention_heartbeats_get"]["responses"][200]["content"]["application/json"];
   identity_retention_review_api_v1_retention_identities__kind___identity_id__get: operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"]["responses"][200]["content"]["application/json"];
+  start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post: operations["start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post"]["responses"][200]["content"]["application/json"];
+  identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get: operations["identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get"]["responses"][200]["content"]["application/json"];
+  identity_observation_retention_preview_api_v1_retention_identity_observations_get: operations["identity_observation_retention_preview_api_v1_retention_identity_observations_get"]["responses"][200]["content"]["application/json"];
   retention_policy_api_v1_retention_policy_get: operations["retention_policy_api_v1_retention_policy_get"]["responses"][200]["content"]["application/json"];
   update_retention_policy_api_v1_retention_policy_patch: operations["update_retention_policy_api_v1_retention_policy_patch"]["responses"][200]["content"]["application/json"];
   positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get: operations["positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get"]["responses"][200]["content"]["application/json"];
@@ -1729,6 +1850,9 @@ export interface Outputs {
   start_session_retention_run_api_v1_retention_session_runs_post: operations["start_session_retention_run_api_v1_retention_session_runs_post"]["responses"][200]["content"]["application/json"];
   session_retention_run_api_v1_retention_session_runs__run_id__get: operations["session_retention_run_api_v1_retention_session_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   session_retention_preview_api_v1_retention_sessions_get: operations["session_retention_preview_api_v1_retention_sessions_get"]["responses"][200]["content"]["application/json"];
+  signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get: operations["signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get"]["responses"][200]["content"]["application/json"];
+  signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get: operations["signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get"]["responses"][200]["content"]["application/json"];
+  approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post: operations["approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post"]["responses"][200]["content"]["application/json"];
   saved_filters_api_v1_saved_filters_get: operations["saved_filters_api_v1_saved_filters_get"]["responses"][200]["content"]["application/json"];
   create_saved_filter_api_v1_saved_filters_post: operations["create_saved_filter_api_v1_saved_filters_post"]["responses"][201]["content"]["application/json"];
   saved_filter_retention_policy_api_v1_saved_filters_retention_get: operations["saved_filter_retention_policy_api_v1_saved_filters_retention_get"]["responses"][200]["content"]["application/json"];

@@ -24,6 +24,7 @@ import {
   runRead,
   sessionPreviewRead,
   sessionRunRead,
+  signalEvidenceRead,
 } from "./retention-intent";
 
 import { expiryRead, retiredRead } from "./investigation-retirement-intent";
@@ -48,7 +49,8 @@ type ReadOperation =
   | typeof heartbeatRunRead
   | typeof runRead
   | typeof sessionPreviewRead
-  | typeof sessionRunRead;
+  | typeof sessionRunRead
+  | typeof signalEvidenceRead;
 
 export function useRetentionRead<K extends ReadOperation>(
   operation: K,

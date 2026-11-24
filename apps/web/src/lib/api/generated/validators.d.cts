@@ -489,6 +489,24 @@ export function request_credential_retention_preview_api_v1_retention_credential
 export function response_credential_retention_preview_api_v1_retention_credentials_get(
   value: unknown,
 ): boolean;
+export function request_start_dns_retention_run_api_v1_retention_dns_observation_runs_post(
+  value: unknown,
+): boolean;
+export function response_start_dns_retention_run_api_v1_retention_dns_observation_runs_post(
+  value: unknown,
+): boolean;
+export function request_dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function response_dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function request_dns_retention_preview_api_v1_retention_dns_observations_get(
+  value: unknown,
+): boolean;
+export function response_dns_retention_preview_api_v1_retention_dns_observations_get(
+  value: unknown,
+): boolean;
 export function request_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post(
   value: unknown,
 ): boolean;
@@ -511,6 +529,24 @@ export function request_identity_retention_review_api_v1_retention_identities__k
   value: unknown,
 ): boolean;
 export function response_identity_retention_review_api_v1_retention_identities__kind___identity_id__get(
+  value: unknown,
+): boolean;
+export function request_start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post(
+  value: unknown,
+): boolean;
+export function response_start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post(
+  value: unknown,
+): boolean;
+export function request_identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function response_identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get(
+  value: unknown,
+): boolean;
+export function request_identity_observation_retention_preview_api_v1_retention_identity_observations_get(
+  value: unknown,
+): boolean;
+export function response_identity_observation_retention_preview_api_v1_retention_identity_observations_get(
   value: unknown,
 ): boolean;
 export function request_retention_policy_api_v1_retention_policy_get(
@@ -577,6 +613,24 @@ export function request_session_retention_preview_api_v1_retention_sessions_get(
   value: unknown,
 ): boolean;
 export function response_session_retention_preview_api_v1_retention_sessions_get(
+  value: unknown,
+): boolean;
+export function request_signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get(
+  value: unknown,
+): boolean;
+export function request_signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get(
+  value: unknown,
+): boolean;
+export function response_signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get(
+  value: unknown,
+): boolean;
+export function request_approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post(
+  value: unknown,
+): boolean;
+export function response_approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post(
   value: unknown,
 ): boolean;
 export function request_saved_filters_api_v1_saved_filters_get(
