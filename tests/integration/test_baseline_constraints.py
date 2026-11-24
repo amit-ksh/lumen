@@ -263,7 +263,7 @@ def test_empty_connection_limit_upgrade_preserves_existing_policy(inventory_env)
     policy = publish(env)
     with env.auth.engine.begin() as connection:
         statement = text(
-            "SELECT to_jsonb(b) - 'connection_byte_limit' - 'domain_count' "
+            "SELECT to_jsonb(b) - 'connection_byte_limit' - 'domain_count' - 'erasure_id' "
             "FROM baseline_revisions b"
         )
         original = connection.scalars(statement).all()

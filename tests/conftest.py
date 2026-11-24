@@ -3,8 +3,9 @@
 import os
 import re
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 from uuid import uuid4
 
 import pytest
@@ -112,9 +113,41 @@ def pg_engine(raw_pg_engine: Engine) -> Engine:
     return raw_pg_engine
 
 
+@contextmanager
+def legacy_columns(target: Any, table: str, *columns: str):
+    """Write rows as the old producer did: omit columns a later migration added.
+
+    The services under test use the current ORM, whose INSERT lists columns that do not exist
+    yet at the revision the database is stopped at. Each omitted column is nullable or
+    defaulted, so the statement is valid for the old schema and for the new one.
+    """
+
+    def drop(connection, cursor, statement, parameters, context, executemany):
+        if not statement.startswith(f"INSERT INTO {table} ") or not isinstance(parameters, dict):
+            return statement, parameters
+        parameters = dict(parameters)
+        for column in columns:
+            if column not in parameters:
+                continue
+            del parameters[column]
+            statement, columns_removed = re.subn(rf"{column}, ", "", statement, count=1)
+            statement, values_removed = re.subn(
+                rf"%\({column}\)s(::[A-Z ]+)?, ", "", statement, count=1
+            )
+            assert columns_removed == values_removed == 1
+        return statement, parameters
+
+    event.listen(target, "before_cursor_execute", drop, retval=True)
+    try:
+        yield
+    finally:
+        event.remove(target, "before_cursor_execute", drop)
+
+
 @pytest.fixture
-def original_demo_producer(monkeypatch):
+def original_demo_producer(monkeypatch, request):
     """Reproduce the credential producer used by schema 0006 and 0007 seeds."""
+    from mediguard_api.audit.models import AuditHead
     from mediguard_api.demo.service import provision_demo
     from mediguard_api.sensors.models import SensorCredential
     from mediguard_api.sensors.proofs import SensorLocator
@@ -144,6 +177,20 @@ def original_demo_producer(monkeypatch):
         )
         return IssuedSensor(sensor, prepared_token)
 
+    def original_tenant(session, *, tenant_id, slug, display_name):
+        # Schemas 0006/0007 have no lifecycle_state or mfa_required columns on tenants.
+        session.execute(
+            text("INSERT INTO tenants (id, slug, display_name) VALUES (:id, :slug, :name)"),
+            {"id": tenant_id, "slug": slug, "name": display_name},
+        )
+        session.add(AuditHead(tenant_id=tenant_id))
+        session.flush()
+
+    # The seed's mapping revisions predate the later erasure_id column (mapping_revisions).
+    legacy = legacy_columns(Engine, "mapping_revisions", "erasure_id")
+    legacy.__enter__()
+    request.addfinalizer(lambda: legacy.__exit__(None, None, None))
+    monkeypatch.setattr("mediguard_api.demo.service.create_tenant", original_tenant)
     monkeypatch.setattr("mediguard_api.sensors.service.issue_credential", original_credential)
     monkeypatch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
     return provision_demo

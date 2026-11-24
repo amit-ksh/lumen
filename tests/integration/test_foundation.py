@@ -1,6 +1,4 @@
-import re
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from uuid import uuid4
@@ -34,12 +32,12 @@ from mediguard_api.tenancy.repository import (
     list_users,
 )
 from pydantic import ValidationError
-from sqlalchemy import event, inspect, select, text, update
+from sqlalchemy import inspect, select, text, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from tests.conftest import migration_config
+from tests.conftest import legacy_columns, migration_config
 
 pytestmark = pytest.mark.postgres
 
@@ -54,37 +52,6 @@ def tenant(engine: Engine, slug: str = "synthetic-lab") -> TenantScope:
     with transaction(engine) as session:
         create_tenant(session, tenant_id=scope.tenant_id, slug=slug, display_name="Fictional lab")
     return scope
-
-
-@contextmanager
-def legacy_columns(engine: Engine, table: str, *columns: str):
-    """Write rows as the old producer did: omit columns a later migration added.
-
-    The services under test use the current ORM, whose INSERT lists columns that do not exist
-    yet at the revision the database is stopped at. Each omitted column is nullable or
-    defaulted, so the statement is valid for the old schema and for the new one.
-    """
-
-    def drop(connection, cursor, statement, parameters, context, executemany):
-        if not statement.startswith(f"INSERT INTO {table} ") or not isinstance(parameters, dict):
-            return statement, parameters
-        parameters = dict(parameters)
-        for column in columns:
-            if column not in parameters:
-                continue
-            del parameters[column]
-            statement, columns_removed = re.subn(rf"{column}, ", "", statement, count=1)
-            statement, values_removed = re.subn(
-                rf"%\({column}\)s(::[A-Z ]+)?, ", "", statement, count=1
-            )
-            assert columns_removed == values_removed == 1
-        return statement, parameters
-
-    event.listen(engine, "before_cursor_execute", drop, retval=True)
-    try:
-        yield
-    finally:
-        event.remove(engine, "before_cursor_execute", drop)
 
 
 def legacy_tenant(engine: Engine, slug: str = "synthetic-lab") -> TenantScope:
