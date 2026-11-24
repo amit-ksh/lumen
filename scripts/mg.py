@@ -60,6 +60,7 @@ def main() -> int:
         "audit-verify-anchor",
         "backup-offhost",
         "restore-drill",
+        "appliance-update",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
@@ -87,7 +88,18 @@ def main() -> int:
     backups.add_argument("--runs", default="1")
     backups.add_argument("--backup-id")
     backups.add_argument("--report-file")
+    updates = parser.add_argument_group("appliance-update (local lab; HA/fleet gated)")
+    updates.add_argument("--verify", action="store_true")
+    updates.add_argument("--rollback", action="store_true")
+    updates.add_argument("--manifest")
+    updates.add_argument("--bundle-dir")
+    updates.add_argument("--appliance-root")
     args = parser.parse_args()
+    if (
+        args.task == "appliance-update"
+        and (args.verify, args.apply, args.rollback).count(True) != 1
+    ):
+        parser.error("appliance-update requires exactly one of --verify, --apply, --rollback")
     if args.task.startswith("tenant-") and not args.slug:
         parser.error("tenant commands require --slug")
     if args.task == "tenant-onboard" and not args.name:
@@ -273,6 +285,23 @@ def main() -> int:
             ]
             for task, verb in (("backup-offhost", "backup"), ("restore-drill", "drill"))
         },
+        "appliance-update": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "-m",
+                "mediguard_api.appliance.cli",
+                "verify" if args.verify else "rollback" if args.rollback else "apply",
+                *(["--manifest", args.manifest] if args.manifest else []),
+                *(["--bundle-dir", args.bundle_dir] if args.bundle_dir else []),
+                *(["--appliance-root", args.appliance_root] if args.appliance_root else []),
+                *(["--public-key-file", args.public_key_file] if args.public_key_file else []),
+            ]
+        ],
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
         "infra-down": [compose + ["stop"]],
