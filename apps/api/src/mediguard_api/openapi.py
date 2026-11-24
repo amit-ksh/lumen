@@ -10,6 +10,25 @@ from fastapi.routing import APIRoute
 from mediguard_api.ai.workflow import prepare_assistance
 from mediguard_api.auth.dependencies import authenticated
 
+# Pre-session routes the browser client may call (ADR-0052): no cookie, Origin-checked.
+PUBLIC_BROWSER_ROUTES = {
+    ("/api/v1/auth/login", "POST"),
+    ("/api/v1/auth/mfa/verify", "POST"),
+    ("/api/v1/auth/mfa/challenge/enrollment", "POST"),
+    ("/api/v1/auth/mfa/challenge/enrollment/confirm", "POST"),
+    ("/api/v1/auth/oidc/start", "POST"),
+    ("/api/v1/auth/oidc/providers", "GET"),
+}
+# Browser-navigation callbacks: authenticated by single-use state plus a binding cookie.
+PUBLIC_REDIRECT_PATHS = {"/api/v1/auth/oidc/callback"}
+SESSION_ESTABLISHING = {
+    "/api/v1/auth/login",
+    "/api/v1/auth/me",
+    "/api/v1/auth/rotate-session",
+    "/api/v1/auth/mfa/verify",
+    "/api/v1/auth/mfa/challenge/enrollment/confirm",
+}
+
 
 def dependencies(root: Dependant) -> Iterator[Any]:
     yield root.call
@@ -25,14 +44,15 @@ def mark_client_operations(router: APIRouter) -> None:
             call in (authenticated, prepare_assistance) for call in dependencies(route.dependant)
         )
         methods = route.methods or {"GET"}
-        login = route.path == "/api/v1/auth/login" and methods == {"POST"}
-        browser = cookie or login
+        public = any(
+            route.path == path and methods == {method} for path, method in PUBLIC_BROWSER_ROUTES
+        )
+        browser = cookie or public
         effect = (
             "clear"
             if route.path == "/api/v1/auth/logout"
             else "establish"
-            if route.path
-            in {"/api/v1/auth/login", "/api/v1/auth/me", "/api/v1/auth/rotate-session"}
+            if route.path in SESSION_ESTABLISHING
             else "none"
         )
         route.openapi_extra = {

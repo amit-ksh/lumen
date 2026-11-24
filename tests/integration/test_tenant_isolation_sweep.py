@@ -38,6 +38,7 @@ from tests.integration.isolation_support import (
     sensor_operations,
     tenant_digest,
 )
+from tests.integration.mfa_support import arm
 from tests.integration.test_investigation_reads import prepare
 from tests.integration.test_investigation_workflow import create as create_manual
 
@@ -55,7 +56,13 @@ QUERY_TABLES = {
 # executions, approvals and holds). Their cross-tenant behavior is covered by the existing
 # per-resource suites (tests/integration/test_retention_*.py, test_positive_*.py).
 UNSEEDED_ALLOWED = {"operation_id", "run_id", "expiry_id"}
-NOT_REACHED_ALLOWED = {("POST", "/api/v1/retention-runs/{run_id}/retry")}
+# The provider PATCH body has format-checked fields (domains, secret reference) that the generic
+# forger cannot satisfy; B's PATCH of A's provider is covered with a valid body in
+# tests/integration/test_oidc.py::test_foreign_tenant_cannot_see_or_change_providers.
+NOT_REACHED_ALLOWED = {
+    ("POST", "/api/v1/retention-runs/{run_id}/retry"),
+    ("PATCH", "/api/v1/oidc-providers/{provider_id}"),
+}
 SENSOR_TOKEN_OPERATIONS = [
     ("GET", "/api/v1/sensor/source-inputs"),
     ("GET", "/api/v1/sensor/source-sessions/{source_id}"),
@@ -74,6 +81,29 @@ def test_sensor_token_operations_are_exactly_the_reviewed_set(sensor_env):
     assert sorted(sensor_operations(spec)) == sorted(SENSOR_TOKEN_OPERATIONS)
 
 
+def seed_oidc(env, headers) -> None:
+    """An OIDC provider and a linked external identity, so the sweep reaches both resources."""
+    provider = env.auth.client.post(
+        "/api/v1/oidc-providers",
+        headers=headers,
+        json={
+            "name": "Sweep lab IdP",
+            "issuer": "http://127.0.0.1:9/lab-idp",
+            "client_id": "sweep-client",
+            "client_secret_ref": "env:MEDIGUARD_SWEEP_UNSET",
+            "allowed_domains": ["lab.example"],
+            "role_mapping": {"lab-viewers": "viewer"},
+        },
+    )
+    assert provider.status_code == 201, provider.text
+    linked = env.auth.client.post(
+        f"/api/v1/oidc-providers/{provider.json()['id']}/identities",
+        headers=headers,
+        json={"user_id": str(env.auth.ids["viewer"]), "subject": "sweep-subject"},
+    )
+    assert linked.status_code == 201, linked.text
+
+
 def seed_extras(env) -> None:
     session = signin(env.auth)
     headers = mutation_headers(session)
@@ -88,6 +118,7 @@ def seed_extras(env) -> None:
     assert saved.status_code == 201, saved.text
     create_manual(env, session)
     env.info = session
+    seed_oidc(env, headers)
     assert upload(env, "cmms_assets", cmms(("SWEEP-1", "Model Q", "Lab bay 3"))).status_code == 200
     # A hardware binding, an identity observation and a pending NAC binding suggestion.
     configure(env, bind=True, tag="SWEEP-ID", mac=BOUND_MAC, address=STATIC_ADDRESS)
@@ -148,6 +179,7 @@ def query_variants(spec, operation, ids):
 def test_cross_tenant_sweep(sensor_env):
     env = sensor_env
     prepare(env)
+    arm(env.auth)
     seed_extras(env)
     engine = env.auth.engine
     a_tenant = env.auth.scope.tenant_id

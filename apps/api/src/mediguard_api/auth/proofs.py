@@ -92,6 +92,32 @@ class SessionProofs:
             )
         )
 
+    def challenge_hash(self, token: str) -> str:
+        return self._mac(b"login-challenge-storage", token.encode("ascii")).hex()
+
+    def challenge_hash_candidates(self, token: str) -> tuple[str, ...]:
+        return tuple(
+            self._digest(key, b"login-challenge-storage", token.encode("ascii")).hex()
+            for key in self._ring.keys()
+        )
+
+    def recovery_code_hash(self, normalized: str) -> str:
+        return self._mac(b"mfa-recovery-code", normalized.encode("ascii")).hex()
+
+    def recovery_code_hash_candidates(self, normalized: str) -> tuple[str, ...]:
+        return tuple(
+            self._digest(key, b"mfa-recovery-code", normalized.encode("ascii")).hex()
+            for key in self._ring.keys()
+        )
+
+    def pkce_verifier(self, state: str) -> str:
+        """Derived, so no verifier is ever stored; valid for the life of the state token."""
+        digest = self._mac(b"oidc-pkce-verifier", state.encode("ascii"))
+        return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
+
+    def binding_hash(self, value: str) -> str:
+        return self._mac(b"oidc-binding", value.encode("ascii")).hex()
+
     def budget_key(self, label: str) -> str:
         return self._mac(b"auth-rate", label.encode("utf-8")).hex()
 

@@ -29,12 +29,14 @@ from mediguard_api.auth.schemas import (
 from mediguard_api.auth.service import provision_user
 from mediguard_api.auth.session_service import (
     IssuedSession,
+    LoginChallengeIssued,
     change_access,
     login,
     logout,
     rotate,
 )
 from mediguard_api.errors import ApiError, ErrorEnvelope
+from mediguard_api.mfa.schemas import MfaChallengeView
 from mediguard_api.tenancy.repository import find_user
 
 ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
@@ -69,8 +71,10 @@ def _view(runtime: AuthRuntime, issued: IssuedSession) -> SessionView:
     )
 
 
-@auth_router.post("/login", response_model=SessionView)
-def login_route(payload: LoginRequest, request: Request, response: Response) -> SessionView:
+@auth_router.post("/login", response_model=SessionView | MfaChallengeView)
+def login_route(
+    payload: LoginRequest, request: Request, response: Response
+) -> SessionView | MfaChallengeView:
     runtime = security(request)
     require_origin(request, runtime)
     assert runtime.proofs is not None
@@ -97,14 +101,22 @@ def login_route(payload: LoginRequest, request: Request, response: Response) -> 
             runtime.settings.session_ttl_seconds,
             request.cookies.get(runtime.cookie_name),
         )
-        if isinstance(issued, IssuedSession):
-            view = _view(runtime, issued)
+        view = _view(runtime, issued) if isinstance(issued, IssuedSession) else None
     # A failure is raised after the transaction so denied-login audit records persist.
     if issued is None:
         raise ApiError(401, "invalid_credentials", "Invalid credentials")
+    if isinstance(issued, LoginChallengeIssued):
+        # No session or cookie exists until the second step succeeds (ADR-0052).
+        response.headers["Cache-Control"] = "no-store"
+        return MfaChallengeView(
+            status="mfa_required" if issued.purpose == "mfa" else "mfa_enrollment_required",
+            challenge_token=issued.token.get_secret_value(),
+            expires_at=issued.expires_at,
+        )
     if not isinstance(issued, IssuedSession):
         raise ApiError(403, "tenant_suspended", "This tenant is suspended")
     _cookie(response, runtime, issued)
+    assert view is not None
     return view
 
 

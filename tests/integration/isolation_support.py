@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
+from mediguard_api.openapi import PUBLIC_BROWSER_ROUTES, PUBLIC_REDIRECT_PATHS
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
@@ -60,7 +61,10 @@ PATH_TABLES: dict[str, tuple[str, ...]] = {
     ),
     "expiry_id": ("positive_evidence_expiries",),
     "identity_id": ("devices", "device_hardware_bindings", "device_mappings"),
+    "provider_id": ("tenant_oidc_providers",),
+    "external_identity_id": ("user_external_identities",),
 }
+SESSION_ENTRY_PATHS = ("/api/v1/auth/logout", "/api/v1/auth/rotate-session")
 ENUM_PATH_PARAMS = {"kind"}
 TOKEN_LIKE = re.compile(r"^[a-z]")
 
@@ -68,10 +72,11 @@ TOKEN_LIKE = re.compile(r"^[a-z]")
 def operations(spec: dict[str, Any]) -> Iterator[tuple[str, str, dict[str, Any]]]:
     for path, item in spec["paths"].items():
         for method, operation in item.items():
-            if operation.get("x-mediguard-client", {}).get("browser") and path not in (
-                "/api/v1/auth/login",
-                "/api/v1/auth/logout",
-                "/api/v1/auth/rotate-session",
+            if (
+                operation.get("x-mediguard-client", {}).get("browser")
+                and path not in SESSION_ENTRY_PATHS
+                # Pre-session routes (login, MFA challenge, OIDC start) carry no tenant authority.
+                and path not in {public for public, _ in PUBLIC_BROWSER_ROUTES}
             ):
                 yield method.upper(), path, operation
 
@@ -83,6 +88,7 @@ def sensor_operations(spec: dict[str, Any]) -> list[tuple[str, str]]:
         for path, item in spec["paths"].items()
         for method, operation in item.items()
         if not path.startswith("/health")
+        and path not in PUBLIC_REDIRECT_PATHS
         and not operation.get("x-mediguard-client", {}).get("browser")
     )
 

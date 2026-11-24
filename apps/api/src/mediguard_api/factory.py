@@ -36,10 +36,15 @@ from mediguard_api.ingestion.router import router as ingestion_router
 from mediguard_api.inventory.router import router as inventory_router
 from mediguard_api.investigations.router import router as investigations_router
 from mediguard_api.investigations.workflow_router import router as workflow_router
+from mediguard_api.mfa.router import router as mfa_router
+from mediguard_api.mfa.vault import MfaVault
 from mediguard_api.monitoring.router import router as monitoring_router
+from mediguard_api.oidc.discovery import OidcRuntime
+from mediguard_api.oidc.router import oidc_router, provider_router
 from mediguard_api.openapi import mark_client_operations
 from mediguard_api.retention.router import router as retention_router
 from mediguard_api.saved_filters.router import router as saved_filters_router
+from mediguard_api.secretstore import LabKvConfig, SecretResolver
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sensors.router import router as sensors_router
 from mediguard_api.settings import Settings
@@ -124,6 +129,21 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         )
         if configuration.session_secret
         else None,
+        mfa_vault=MfaVault(configuration.mfa_key.get_secret_value())
+        if configuration.mfa_key
+        else None,
+    )
+    api.state.oidc = OidcRuntime(
+        SecretResolver(
+            lab_kv=LabKvConfig(
+                configuration.lab_kv_addr,
+                configuration.lab_kv_token_ref or "",
+                configuration.lab_kv_mount,
+            )
+            if configuration.lab_kv_addr
+            else None,
+            lab_allowed=configuration.app_env in {"development", "test"},
+        )
     )
     api.add_middleware(ApiBoundary, settings=configuration)
 
@@ -165,6 +185,9 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
     for router in (
         health,
         auth_router,
+        mfa_router,
+        oidc_router,
+        provider_router,
         users_router,
         inventory_router,
         sensors_router,

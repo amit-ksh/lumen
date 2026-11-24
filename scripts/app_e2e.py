@@ -159,6 +159,7 @@ def run() -> int:
             database_url=None,
             session_secret=SecretStr(secrets.token_hex(32)),
             sensor_token_pepper=SecretStr(secrets.token_hex(32)),
+            mfa_key=SecretStr(secrets.token_hex(32)),
             session_cookie_secure=False,
             ai_enabled=False,
             web_origin="http://127.0.0.1:3100",

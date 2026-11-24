@@ -16,6 +16,8 @@ from mediguard_api.auth.passwords import Passwords
 from mediguard_api.auth.proofs import SessionProofs
 from mediguard_api.auth.schemas import LoginRequest, UserPatch
 from mediguard_api.errors import ApiError
+from mediguard_api.mfa.challenges import issue_challenge
+from mediguard_api.mfa.models import UserMfaFactor
 from mediguard_api.tenancy.models import LifecycleState, Tenant
 from mediguard_api.tenancy.repository import TenantScope, find_user_by_name
 from mediguard_api.tenancy.service import require_active
@@ -114,6 +116,74 @@ def _issue(
     return IssuedSession(SecretStr(token), user, record)
 
 
+@dataclass(frozen=True)
+class LoginChallengeIssued:
+    """A password was accepted but a second step is required; no session exists yet."""
+
+    purpose: Literal["mfa", "enroll"]
+    token: SecretStr
+    expires_at: datetime
+
+    def __repr__(self) -> str:
+        return f"LoginChallengeIssued(purpose={self.purpose!r})"
+
+
+def open_session(
+    session: Session,
+    proofs: SessionProofs,
+    scope: TenantScope,
+    user: User,
+    now: datetime,
+    request_id: UUID,
+    ttl: int,
+    previous_token: str | None,
+) -> IssuedSession:
+    """Shared by every sign-in path. Callers have verified credentials, MFA and tenant state."""
+    locator = proofs.locate(previous_token or "")
+    if locator and locator.tenant_id == scope.tenant_id:
+        session.execute(
+            update(BrowserSession)
+            .where(
+                BrowserSession.tenant_id == scope.tenant_id,
+                BrowserSession.user_id == user.id,
+                BrowserSession.id == locator.session_id,
+                BrowserSession.token_hash.in_(proofs.stored_hash_candidates(previous_token or "")),
+            )
+            .values(revoked_at=now)
+        )
+    # Keep at most four previous active sessions; the new login becomes the fifth.
+    overflow = (
+        select(BrowserSession.id)
+        .where(
+            BrowserSession.tenant_id == scope.tenant_id,
+            BrowserSession.user_id == user.id,
+            BrowserSession.revoked_at.is_(None),
+            BrowserSession.expires_at > now,
+        )
+        .order_by(BrowserSession.created_at.desc(), BrowserSession.id)
+    )
+    session.execute(
+        update(BrowserSession)
+        .where(
+            BrowserSession.tenant_id == scope.tenant_id,
+            BrowserSession.user_id == user.id,
+            BrowserSession.id.in_(overflow.offset(4)),
+        )
+        .values(revoked_at=now)
+    )
+    issued = _issue(session, proofs, scope, user, now, now + timedelta(seconds=ttl), now)
+    append_audit(
+        session,
+        scope,
+        actor=AuditActor(actor_type="user", user_id=user.id),
+        action="auth.login",
+        resource_type="session",
+        resource_id=issued.record.id,
+        request_id=request_id,
+    )
+    return issued
+
+
 def login(
     session: Session,
     proofs: SessionProofs,
@@ -123,10 +193,14 @@ def login(
     request_id: UUID,
     ttl: int,
     previous_token: str | None,
-) -> IssuedSession | Literal["suspended"] | None:
-    """ "suspended" is returned only after valid credentials, so it reveals nothing to others."""
+) -> IssuedSession | LoginChallengeIssued | Literal["suspended"] | None:
+    """ "suspended" is returned only after valid credentials, so it reveals nothing to others.
+    A user with an active TOTP factor, or any user of a tenant that requires MFA, receives a
+    challenge instead of a session (ADR-0052). Users without MFA take the unchanged path."""
     tenant = session.execute(
-        select(Tenant.id, Tenant.lifecycle_state).where(Tenant.slug == payload.tenant_slug)
+        select(Tenant.id, Tenant.lifecycle_state, Tenant.mfa_required).where(
+            Tenant.slug == payload.tenant_slug
+        )
     ).one_or_none()
     if tenant is None:
         passwords.verify(payload.password.get_secret_value(), None)
@@ -173,49 +247,28 @@ def login(
             request_id=request_id,
             metadata=AuditMetadata(fields_changed=("password_hash",)),
         )
-    locator = proofs.locate(previous_token or "")
-    if locator and locator.tenant_id == scope.tenant_id:
-        session.execute(
-            update(BrowserSession)
-            .where(
-                BrowserSession.tenant_id == scope.tenant_id,
-                BrowserSession.user_id == user.id,
-                BrowserSession.id == locator.session_id,
-                BrowserSession.token_hash.in_(proofs.stored_hash_candidates(previous_token or "")),
-            )
-            .values(revoked_at=now)
+    has_factor = session.scalar(
+        select(UserMfaFactor.id).where(
+            UserMfaFactor.tenant_id == scope.tenant_id,
+            UserMfaFactor.user_id == user.id,
+            UserMfaFactor.status == "active",
         )
-    # Keep at most four previous active sessions; the new login becomes the fifth.
-    overflow = (
-        select(BrowserSession.id)
-        .where(
-            BrowserSession.tenant_id == scope.tenant_id,
-            BrowserSession.user_id == user.id,
-            BrowserSession.revoked_at.is_(None),
-            BrowserSession.expires_at > now,
+    )
+    if has_factor is not None or tenant.mfa_required:
+        challenge = issue_challenge(
+            session,
+            proofs,
+            scope,
+            purpose="mfa" if has_factor is not None else "enroll",
+            now=now,
+            user_id=user.id,
         )
-        .order_by(BrowserSession.created_at.desc(), BrowserSession.id)
-    )
-    session.execute(
-        update(BrowserSession)
-        .where(
-            BrowserSession.tenant_id == scope.tenant_id,
-            BrowserSession.user_id == user.id,
-            BrowserSession.id.in_(overflow.offset(4)),
+        return LoginChallengeIssued(
+            "mfa" if has_factor is not None else "enroll",
+            challenge.token,
+            challenge.record.expires_at,
         )
-        .values(revoked_at=now)
-    )
-    issued = _issue(session, proofs, scope, user, now, now + timedelta(seconds=ttl), now)
-    append_audit(
-        session,
-        scope,
-        actor=AuditActor(actor_type="user", user_id=user.id),
-        action="auth.login",
-        resource_type="session",
-        resource_id=issued.record.id,
-        request_id=request_id,
-    )
-    return issued
+    return open_session(session, proofs, scope, user, now, request_id, ttl, previous_token)
 
 
 def logout(session: Session, identity: Identity, now: datetime, request_id: UUID) -> None:

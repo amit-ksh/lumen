@@ -57,6 +57,68 @@ export function response_logout_route_api_v1_auth_logout_post(
 ): boolean;
 export function request_me_api_v1_auth_me_get(value: unknown): boolean;
 export function response_me_api_v1_auth_me_get(value: unknown): boolean;
+export function request_status_api_v1_auth_mfa_get(value: unknown): boolean;
+export function response_status_api_v1_auth_mfa_get(value: unknown): boolean;
+export function request_challenge_begin_api_v1_auth_mfa_challenge_enrollment_post(
+  value: unknown,
+): boolean;
+export function response_challenge_begin_api_v1_auth_mfa_challenge_enrollment_post(
+  value: unknown,
+): boolean;
+export function request_challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post(
+  value: unknown,
+): boolean;
+export function response_challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post(
+  value: unknown,
+): boolean;
+export function request_enroll_api_v1_auth_mfa_enrollment_post(
+  value: unknown,
+): boolean;
+export function response_enroll_api_v1_auth_mfa_enrollment_post(
+  value: unknown,
+): boolean;
+export function request_enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post(
+  value: unknown,
+): boolean;
+export function response_enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post(
+  value: unknown,
+): boolean;
+export function request_read_policy_api_v1_auth_mfa_policy_get(
+  value: unknown,
+): boolean;
+export function response_read_policy_api_v1_auth_mfa_policy_get(
+  value: unknown,
+): boolean;
+export function request_write_policy_api_v1_auth_mfa_policy_put(
+  value: unknown,
+): boolean;
+export function response_write_policy_api_v1_auth_mfa_policy_put(
+  value: unknown,
+): boolean;
+export function request_remove_api_v1_auth_mfa_remove_post(
+  value: unknown,
+): boolean;
+export function response_remove_api_v1_auth_mfa_remove_post(
+  value: unknown,
+): boolean;
+export function request_verify_api_v1_auth_mfa_verify_post(
+  value: unknown,
+): boolean;
+export function response_verify_api_v1_auth_mfa_verify_post(
+  value: unknown,
+): boolean;
+export function request_public_providers_api_v1_auth_oidc_providers_get(
+  value: unknown,
+): boolean;
+export function response_public_providers_api_v1_auth_oidc_providers_get(
+  value: unknown,
+): boolean;
+export function request_start_api_v1_auth_oidc_start_post(
+  value: unknown,
+): boolean;
+export function response_start_api_v1_auth_oidc_start_post(
+  value: unknown,
+): boolean;
 export function request_rotate_route_api_v1_auth_rotate_session_post(
   value: unknown,
 ): boolean;
@@ -463,6 +525,54 @@ export function request_investigation_assignees_api_v1_investigation_assignees_g
   value: unknown,
 ): boolean;
 export function response_investigation_assignees_api_v1_investigation_assignees_get(
+  value: unknown,
+): boolean;
+export function request_list_providers_api_v1_oidc_providers_get(
+  value: unknown,
+): boolean;
+export function response_list_providers_api_v1_oidc_providers_get(
+  value: unknown,
+): boolean;
+export function request_create_provider_api_v1_oidc_providers_post(
+  value: unknown,
+): boolean;
+export function response_create_provider_api_v1_oidc_providers_post(
+  value: unknown,
+): boolean;
+export function request_delete_provider_api_v1_oidc_providers__provider_id__delete(
+  value: unknown,
+): boolean;
+export function response_delete_provider_api_v1_oidc_providers__provider_id__delete(
+  value: unknown,
+): boolean;
+export function request_provider_detail_api_v1_oidc_providers__provider_id__get(
+  value: unknown,
+): boolean;
+export function response_provider_detail_api_v1_oidc_providers__provider_id__get(
+  value: unknown,
+): boolean;
+export function request_update_provider_api_v1_oidc_providers__provider_id__patch(
+  value: unknown,
+): boolean;
+export function response_update_provider_api_v1_oidc_providers__provider_id__patch(
+  value: unknown,
+): boolean;
+export function request_list_identities_api_v1_oidc_providers__provider_id__identities_get(
+  value: unknown,
+): boolean;
+export function response_list_identities_api_v1_oidc_providers__provider_id__identities_get(
+  value: unknown,
+): boolean;
+export function request_link_identity_api_v1_oidc_providers__provider_id__identities_post(
+  value: unknown,
+): boolean;
+export function response_link_identity_api_v1_oidc_providers__provider_id__identities_post(
+  value: unknown,
+): boolean;
+export function request_unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete(
+  value: unknown,
+): boolean;
+export function response_unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete(
   value: unknown,
 ): boolean;
 export function request_retention_candidates_api_v1_retention_candidates_get(

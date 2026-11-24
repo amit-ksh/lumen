@@ -78,6 +78,83 @@ export const browserOperations = {
     session: "establish",
     status: 200,
   },
+  status_api_v1_auth_mfa_get: {
+    path: "/api/v1/auth/mfa",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  challenge_begin_api_v1_auth_mfa_challenge_enrollment_post: {
+    path: "/api/v1/auth/mfa/challenge/enrollment",
+    method: "POST",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post: {
+    path: "/api/v1/auth/mfa/challenge/enrollment/confirm",
+    method: "POST",
+    csrf: false,
+    session: "establish",
+    status: 200,
+  },
+  enroll_api_v1_auth_mfa_enrollment_post: {
+    path: "/api/v1/auth/mfa/enrollment",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post: {
+    path: "/api/v1/auth/mfa/enrollment/confirm",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  read_policy_api_v1_auth_mfa_policy_get: {
+    path: "/api/v1/auth/mfa/policy",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  write_policy_api_v1_auth_mfa_policy_put: {
+    path: "/api/v1/auth/mfa/policy",
+    method: "PUT",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  remove_api_v1_auth_mfa_remove_post: {
+    path: "/api/v1/auth/mfa/remove",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  verify_api_v1_auth_mfa_verify_post: {
+    path: "/api/v1/auth/mfa/verify",
+    method: "POST",
+    csrf: false,
+    session: "establish",
+    status: 200,
+  },
+  public_providers_api_v1_auth_oidc_providers_get: {
+    path: "/api/v1/auth/oidc/providers",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  start_api_v1_auth_oidc_start_post: {
+    path: "/api/v1/auth/oidc/start",
+    method: "POST",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   rotate_route_api_v1_auth_rotate_session_post: {
     path: "/api/v1/auth/rotate-session",
     method: "POST",
@@ -576,6 +653,63 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  list_providers_api_v1_oidc_providers_get: {
+    path: "/api/v1/oidc-providers",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  create_provider_api_v1_oidc_providers_post: {
+    path: "/api/v1/oidc-providers",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 201,
+  },
+  delete_provider_api_v1_oidc_providers__provider_id__delete: {
+    path: "/api/v1/oidc-providers/{provider_id}",
+    method: "DELETE",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  provider_detail_api_v1_oidc_providers__provider_id__get: {
+    path: "/api/v1/oidc-providers/{provider_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  update_provider_api_v1_oidc_providers__provider_id__patch: {
+    path: "/api/v1/oidc-providers/{provider_id}",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  list_identities_api_v1_oidc_providers__provider_id__identities_get: {
+    path: "/api/v1/oidc-providers/{provider_id}/identities",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  link_identity_api_v1_oidc_providers__provider_id__identities_post: {
+    path: "/api/v1/oidc-providers/{provider_id}/identities",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 201,
+  },
+  unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete:
+    {
+      path: "/api/v1/oidc-providers/{provider_id}/identities/{external_identity_id}",
+      method: "DELETE",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
   retention_candidates_api_v1_retention_candidates_get: {
     path: "/api/v1/retention-candidates",
     method: "GET",
@@ -1097,6 +1231,49 @@ export interface Inputs {
   };
   logout_route_api_v1_auth_logout_post: Record<string, never>;
   me_api_v1_auth_me_get: Record<string, never>;
+  status_api_v1_auth_mfa_get: Record<string, never>;
+  challenge_begin_api_v1_auth_mfa_challenge_enrollment_post: {
+    body: NonNullable<
+      operations["challenge_begin_api_v1_auth_mfa_challenge_enrollment_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post: {
+    body: NonNullable<
+      operations["challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  enroll_api_v1_auth_mfa_enrollment_post: Record<string, never>;
+  enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post: {
+    body: NonNullable<
+      operations["enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  read_policy_api_v1_auth_mfa_policy_get: Record<string, never>;
+  write_policy_api_v1_auth_mfa_policy_put: {
+    body: NonNullable<
+      operations["write_policy_api_v1_auth_mfa_policy_put"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  remove_api_v1_auth_mfa_remove_post: {
+    body: NonNullable<
+      operations["remove_api_v1_auth_mfa_remove_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  verify_api_v1_auth_mfa_verify_post: {
+    body: NonNullable<
+      operations["verify_api_v1_auth_mfa_verify_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  public_providers_api_v1_auth_oidc_providers_get: {
+    query: NonNullable<
+      operations["public_providers_api_v1_auth_oidc_providers_get"]["parameters"]["query"]
+    >;
+  };
+  start_api_v1_auth_oidc_start_post: {
+    body: NonNullable<
+      operations["start_api_v1_auth_oidc_start_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   rotate_route_api_v1_auth_rotate_session_post: Record<string, never>;
   baselines_api_v1_baselines_get: {
     query?: NonNullable<
@@ -1551,6 +1728,48 @@ export interface Inputs {
       operations["investigation_assignees_api_v1_investigation_assignees_get"]["parameters"]["query"]
     >;
   };
+  list_providers_api_v1_oidc_providers_get: Record<string, never>;
+  create_provider_api_v1_oidc_providers_post: {
+    body: NonNullable<
+      operations["create_provider_api_v1_oidc_providers_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  delete_provider_api_v1_oidc_providers__provider_id__delete: {
+    path: NonNullable<
+      operations["delete_provider_api_v1_oidc_providers__provider_id__delete"]["parameters"]["path"]
+    >;
+  };
+  provider_detail_api_v1_oidc_providers__provider_id__get: {
+    path: NonNullable<
+      operations["provider_detail_api_v1_oidc_providers__provider_id__get"]["parameters"]["path"]
+    >;
+  };
+  update_provider_api_v1_oidc_providers__provider_id__patch: {
+    path: NonNullable<
+      operations["update_provider_api_v1_oidc_providers__provider_id__patch"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["update_provider_api_v1_oidc_providers__provider_id__patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  list_identities_api_v1_oidc_providers__provider_id__identities_get: {
+    path: NonNullable<
+      operations["list_identities_api_v1_oidc_providers__provider_id__identities_get"]["parameters"]["path"]
+    >;
+  };
+  link_identity_api_v1_oidc_providers__provider_id__identities_post: {
+    path: NonNullable<
+      operations["link_identity_api_v1_oidc_providers__provider_id__identities_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["link_identity_api_v1_oidc_providers__provider_id__identities_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete: {
+    path: NonNullable<
+      operations["unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete"]["parameters"]["path"]
+    >;
+  };
   retention_candidates_api_v1_retention_candidates_get: {
     query?: NonNullable<
       operations["retention_candidates_api_v1_retention_candidates_get"]["parameters"]["query"]
@@ -1892,6 +2111,17 @@ export interface Outputs {
   login_route_api_v1_auth_login_post: operations["login_route_api_v1_auth_login_post"]["responses"][200]["content"]["application/json"];
   logout_route_api_v1_auth_logout_post: operations["logout_route_api_v1_auth_logout_post"]["responses"][200]["content"]["application/json"];
   me_api_v1_auth_me_get: operations["me_api_v1_auth_me_get"]["responses"][200]["content"]["application/json"];
+  status_api_v1_auth_mfa_get: operations["status_api_v1_auth_mfa_get"]["responses"][200]["content"]["application/json"];
+  challenge_begin_api_v1_auth_mfa_challenge_enrollment_post: operations["challenge_begin_api_v1_auth_mfa_challenge_enrollment_post"]["responses"][200]["content"]["application/json"];
+  challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post: operations["challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post"]["responses"][200]["content"]["application/json"];
+  enroll_api_v1_auth_mfa_enrollment_post: operations["enroll_api_v1_auth_mfa_enrollment_post"]["responses"][200]["content"]["application/json"];
+  enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post: operations["enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post"]["responses"][200]["content"]["application/json"];
+  read_policy_api_v1_auth_mfa_policy_get: operations["read_policy_api_v1_auth_mfa_policy_get"]["responses"][200]["content"]["application/json"];
+  write_policy_api_v1_auth_mfa_policy_put: operations["write_policy_api_v1_auth_mfa_policy_put"]["responses"][200]["content"]["application/json"];
+  remove_api_v1_auth_mfa_remove_post: operations["remove_api_v1_auth_mfa_remove_post"]["responses"][200]["content"]["application/json"];
+  verify_api_v1_auth_mfa_verify_post: operations["verify_api_v1_auth_mfa_verify_post"]["responses"][200]["content"]["application/json"];
+  public_providers_api_v1_auth_oidc_providers_get: operations["public_providers_api_v1_auth_oidc_providers_get"]["responses"][200]["content"]["application/json"];
+  start_api_v1_auth_oidc_start_post: operations["start_api_v1_auth_oidc_start_post"]["responses"][200]["content"]["application/json"];
   rotate_route_api_v1_auth_rotate_session_post: operations["rotate_route_api_v1_auth_rotate_session_post"]["responses"][200]["content"]["application/json"];
   baselines_api_v1_baselines_get: operations["baselines_api_v1_baselines_get"]["responses"][200]["content"]["application/json"];
   detail_api_v1_baselines__baseline_id__revisions__revision_id__get: operations["detail_api_v1_baselines__baseline_id__revisions__revision_id__get"]["responses"][200]["content"]["application/json"];
@@ -1962,6 +2192,14 @@ export interface Outputs {
   investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get: operations["investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get"]["responses"][200]["content"]["application/json"];
   change_status_api_v1_incidents__incident_id__status_patch: operations["change_status_api_v1_incidents__incident_id__status_patch"]["responses"][200]["content"]["application/json"];
   investigation_assignees_api_v1_investigation_assignees_get: operations["investigation_assignees_api_v1_investigation_assignees_get"]["responses"][200]["content"]["application/json"];
+  list_providers_api_v1_oidc_providers_get: operations["list_providers_api_v1_oidc_providers_get"]["responses"][200]["content"]["application/json"];
+  create_provider_api_v1_oidc_providers_post: operations["create_provider_api_v1_oidc_providers_post"]["responses"][201]["content"]["application/json"];
+  delete_provider_api_v1_oidc_providers__provider_id__delete: operations["delete_provider_api_v1_oidc_providers__provider_id__delete"]["responses"][200]["content"]["application/json"];
+  provider_detail_api_v1_oidc_providers__provider_id__get: operations["provider_detail_api_v1_oidc_providers__provider_id__get"]["responses"][200]["content"]["application/json"];
+  update_provider_api_v1_oidc_providers__provider_id__patch: operations["update_provider_api_v1_oidc_providers__provider_id__patch"]["responses"][200]["content"]["application/json"];
+  list_identities_api_v1_oidc_providers__provider_id__identities_get: operations["list_identities_api_v1_oidc_providers__provider_id__identities_get"]["responses"][200]["content"]["application/json"];
+  link_identity_api_v1_oidc_providers__provider_id__identities_post: operations["link_identity_api_v1_oidc_providers__provider_id__identities_post"]["responses"][201]["content"]["application/json"];
+  unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete: operations["unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete"]["responses"][200]["content"]["application/json"];
   retention_candidates_api_v1_retention_candidates_get: operations["retention_candidates_api_v1_retention_candidates_get"]["responses"][200]["content"]["application/json"];
   retention_eligibility_api_v1_retention_candidates__source_id__get: operations["retention_eligibility_api_v1_retention_candidates__source_id__get"]["responses"][200]["content"]["application/json"];
   positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get: operations["positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get"]["responses"][200]["content"]["application/json"];

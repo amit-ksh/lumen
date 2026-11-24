@@ -15,6 +15,7 @@ from mediguard_api.auth.proofs import SessionProofs
 from mediguard_api.auth.rate_limits import consume_budgets
 from mediguard_api.auth.session_service import Identity, resolve_session
 from mediguard_api.errors import ApiError
+from mediguard_api.mfa.vault import MfaVault
 from mediguard_api.settings import Settings
 
 
@@ -24,6 +25,7 @@ class AuthRuntime:
     passwords: Passwords
     proofs: SessionProofs | None
     clock: Callable[[], datetime] = lambda: datetime.now(UTC)
+    mfa_vault: MfaVault | None = None
 
     @property
     def cookie_name(self) -> str:

@@ -3,6 +3,7 @@ from enum import StrEnum
 from uuid import UUID, uuid4
 
 from sqlalchemy import (
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -37,6 +38,7 @@ class Tenant(Base):
     lifecycle_state: Mapped[str] = mapped_column(
         String(16), default=LifecycleState.ACTIVE.value, server_default=text("'active'")
     )
+    mfa_required: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 

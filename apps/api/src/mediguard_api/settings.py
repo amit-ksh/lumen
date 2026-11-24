@@ -20,6 +20,7 @@ SECRET_REFS = (
     "sensor_token_pepper",
     "session_secret_previous",
     "sensor_token_pepper_previous",
+    "mfa_key",
 )
 MAX_GRACE = timedelta(days=31)
 
@@ -42,6 +43,9 @@ class Settings(BaseSettings):
     session_secret_previous_until: datetime | None = None
     sensor_token_pepper_previous: SecretStr | None = Field(default=None, min_length=32)
     sensor_token_pepper_previous_ref: str | None = None
+    # Seals TOTP secrets at rest (ADR-0052). Absent: MFA enrollment is unavailable, not weakened.
+    mfa_key: SecretStr | None = Field(default=None, min_length=32)
+    mfa_key_ref: str | None = None
     sensor_token_pepper_previous_until: datetime | None = None
     # Optional lab-only OpenBao/Vault KV v2 on loopback; its token is itself a ref.
     lab_kv_addr: str | None = None
@@ -152,6 +156,7 @@ class Settings(BaseSettings):
             self.sensor_token_pepper,
             self.session_secret_previous,
             self.sensor_token_pepper_previous,
+            self.mfa_key,
         ):
             if secret and any(
                 marker in secret.get_secret_value().lower()
