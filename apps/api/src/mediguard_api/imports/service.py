@@ -55,12 +55,27 @@ SOURCE = {"cmms_assets": "cmms", "lldp_neighbors": "lldp", "nac_endpoints": "nac
 PARSE_MESSAGES = {
     "file_too_large": (413, "The file is too large"),
     "too_many_rows": (422, "The file has too many rows"),
+    "forbidden_person_field": (422, "The file has a person or patient column; remove it"),
+    "columns_not_allowed": (422, "The file columns do not match the import contract"),
+    "duplicate_column": (422, "The file repeats a column"),
+    "duplicate_row": (422, "The file repeats a row for the same asset"),
+    "empty_file": (422, "The file has no data rows"),
+    "malformed_csv": (422, "The file is not well-formed CSV"),
+    "malformed_json": (422, "The file is not well-formed JSON for this contract"),
+    "unsupported_version": (422, "The contract version is not supported"),
+    "invalid_asset_tag": (422, "A row has an invalid asset tag"),
+    "invalid_label": (422, "A row has an unusable text value"),
+    "invalid_segment": (422, "A row has an invalid segment label"),
+    "invalid_chassis": (422, "A row has an invalid synthetic chassis identifier"),
+    "invalid_port": (422, "A row has an invalid port label"),
+    "invalid_value": (422, "A row has an invalid or non-synthetic value"),
 }
 
 
 def _refuse(error: ImportParseError) -> ApiError:
     status, message = PARSE_MESSAGES.get(error.code, (422, "The file was not accepted"))
-    return ApiError(status, "import_" + error.code, message)
+    suffix = f" (row {error.row})" if error.row is not None else ""
+    return ApiError(status, "import_" + error.code, message + suffix)
 
 
 def _device_by_tag(session: Session, scope: TenantScope, tags: set[str]) -> dict[str, Device]:

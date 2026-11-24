@@ -61,6 +61,7 @@ const policyFields = [
   "completed_source_identity_days",
   "dns_observation_days",
   "passive_identity_days",
+  "external_import_days",
 ] as const;
 export type PolicyField = (typeof policyFields)[number];
 export type BatchKind = keyof typeof batchStart;

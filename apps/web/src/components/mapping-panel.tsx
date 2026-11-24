@@ -8,6 +8,7 @@ import { ConfigurationRetentionReview } from "./configuration-retention-review";
 import { ErasedConfiguration } from "./configuration-erasure";
 import { MappingEditor } from "./mapping-editor";
 import { BindingsPanel } from "./bindings-panel";
+import { ExternalAttributesPanel } from "./external-attributes-panel";
 import type { Mapping, MappingRevision } from "./identity-draft.ts";
 
 export function MappingPanel({
@@ -105,6 +106,7 @@ export function MappingPanel({
         )}
       </section>
       <BindingsPanel deviceId={deviceId} archived={archived} />
+      <ExternalAttributesPanel deviceId={deviceId} />
     </>
   );
 }

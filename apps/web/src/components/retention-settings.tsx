@@ -106,6 +106,12 @@ const policyCopy = {
     review:
       "The period starts at server receipt. Observations that an alert references are never removed by this period; they leave only after a retired case is approved and authorized for expiry.",
   },
+  external_import_days: {
+    edit: "Edit external import period",
+    enable: "Enable external import retention period",
+    review:
+      "Local lab only; external gate open. The period is stored and audited at policy level. Expiry of imported attributes is not built; imported attributes keep their device identity pinned in the meantime.",
+  },
   completed_source_identity_days: {
     edit: "Edit source identity period",
     enable: "Enable completed source identity period",
@@ -544,6 +550,10 @@ export function RetentionSettings({
                 "Passive identity observations",
                 period(policy.data.passive_identity_days),
               ],
+              [
+                "External imports (lab)",
+                period(policy.data.external_import_days),
+              ],
               ["Policy version", policy.data.version],
             ]}
           />
@@ -555,6 +565,7 @@ export function RetentionSettings({
               "completed_source_identity_days",
               "dns_observation_days",
               "passive_identity_days",
+              "external_import_days",
             ] as const
           ).map((field) => (
             <button

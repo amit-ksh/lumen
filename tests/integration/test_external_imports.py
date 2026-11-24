@@ -56,7 +56,7 @@ def test_cmms_dry_run_applies_nothing_then_apply_writes_effective_dated_attribut
     device = device_with_tag(env)
     content = cmms(("ID-1", "Model Q", "Lab bay 3"), ("NOPE-9", "Model Z", "Lab bay 9"))
     preview = upload(env, "cmms_assets", content)
-    assert preview.status_code == 201, preview.text
+    assert preview.status_code == 200, preview.text
     data = preview.json()
     assert data["duplicate"] is False and data["status"] == "previewed"
     assert data["scope_note"] == "local lab only; external gate open"
@@ -158,7 +158,7 @@ def test_duplicate_digest_is_idempotent_for_upload_and_apply(sensor_env):
     content = cmms(("ID-1", "Model Q", "Lab bay 3"))
     first = upload(env, "cmms_assets", content)
     second = upload(env, "cmms_assets", content)
-    assert (first.status_code, second.status_code) == (201, 200)
+    assert (first.status_code, second.status_code) == (200, 200)
     assert second.json()["duplicate"] is True and second.json()["id"] == first.json()["id"]
     assert table_count(env, "import_batches") == 1
     audit_before = table_count(env, "audit_events")
@@ -197,7 +197,7 @@ def test_formula_injection_is_stored_literally_and_neutralized_on_export(sensor_
         'ID-1,"=HYPERLINK(""http://example.invalid"",""x"")","@SUM(A1)"\n'
         'ID-2,"+1+1","-2+3"\n',
     )
-    assert accepted.status_code == 201, accepted.text
+    assert accepted.status_code == 200, accepted.text
     batch = accepted.json()
     apply(env, batch["id"])
     # Stored and returned exactly as written: neither executed, trimmed nor rewritten.
@@ -351,7 +351,7 @@ def test_cross_tenant_read_apply_and_attribute_access_are_denied(sensor_env):
             "content": cmms(("ID-1", "Model Q", "Lab bay 3")),
         },
     )
-    assert theirs.status_code == 201 and theirs.json()["id"] != batch["id"]
+    assert theirs.status_code == 200 and theirs.json()["id"] != batch["id"]
     assert theirs.json()["entries"][0]["outcome"] == "unmatched_device"
     assert (
         client.post(f"{IMPORTS}/{theirs.json()['id']}/apply", headers=headers).json()["summary"][
@@ -634,7 +634,7 @@ def test_migration_roundtrip_and_downgrade_refuses_import_data(sensor_env):
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
     device_with_tag(env)
-    assert upload(env, "cmms_assets", cmms(("ID-1", "Model Q", "Lab bay 3"))).status_code == 201
+    assert upload(env, "cmms_assets", cmms(("ID-1", "Model Q", "Lab bay 3"))).status_code == 200
     with pytest.raises(RuntimeError, match="Imported data"):
         with env.auth.engine.begin() as connection:
             command.downgrade(migration_config(connection), "0046_signal_evidence_retention")

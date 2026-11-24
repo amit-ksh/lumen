@@ -402,7 +402,7 @@ export const browserOperations = {
     method: "POST",
     csrf: true,
     session: "none",
-    status: 201,
+    status: 200,
   },
   import_batch_detail_api_v1_imports__batch_id__get: {
     path: "/api/v1/imports/{batch_id}",
@@ -1917,7 +1917,7 @@ export interface Outputs {
   identity_settings_api_v1_identity_settings_get: operations["identity_settings_api_v1_identity_settings_get"]["responses"][200]["content"]["application/json"];
   update_identity_settings_api_v1_identity_settings_patch: operations["update_identity_settings_api_v1_identity_settings_patch"]["responses"][200]["content"]["application/json"];
   import_batches_api_v1_imports_get: operations["import_batches_api_v1_imports_get"]["responses"][200]["content"]["application/json"];
-  preview_import_api_v1_imports_post: operations["preview_import_api_v1_imports_post"]["responses"][201]["content"]["application/json"];
+  preview_import_api_v1_imports_post: operations["preview_import_api_v1_imports_post"]["responses"][200]["content"]["application/json"];
   import_batch_detail_api_v1_imports__batch_id__get: operations["import_batch_detail_api_v1_imports__batch_id__get"]["responses"][200]["content"]["application/json"];
   apply_import_api_v1_imports__batch_id__apply_post: operations["apply_import_api_v1_imports__batch_id__apply_post"]["responses"][200]["content"]["application/json"];
   export_import_api_v1_imports__batch_id__export_get: operations["export_import_api_v1_imports__batch_id__export_get"]["responses"][200]["content"]["application/json"];

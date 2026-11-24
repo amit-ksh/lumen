@@ -620,7 +620,15 @@ test("administrator reviews and records separate identity periods", async ({
 
   await approve("device", "14");
   await expect(panel.getByText("14 days", { exact: true })).toBeVisible();
-  await expect(panel.getByText("Disabled", { exact: true })).toBeVisible();
+  // Each period is its own fact row; the others stay disabled while one is set.
+  await expect(
+    panel
+      .locator("div")
+      .filter({
+        has: page.getByText("Completed source identity", { exact: true }),
+      })
+      .getByText("Disabled", { exact: true }),
+  ).toBeVisible();
   await approve("source", "28");
   await expect(panel.getByText("28 days", { exact: true })).toBeVisible();
   const enabled = await (await page.request.get(policyPath)).json();

@@ -26107,7 +26107,7 @@
         }
       },
       "post": {
-        "description": "Dry run: validate the whole file and report the diff. Nothing is applied.",
+        "description": "Dry run: validate the whole file and report the diff. Nothing is applied.\n\nA file whose content was already uploaded returns the existing batch with ``duplicate``.",
         "operationId": "preview_import_api_v1_imports_post",
         "requestBody": {
           "content": {
@@ -26120,7 +26120,7 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {

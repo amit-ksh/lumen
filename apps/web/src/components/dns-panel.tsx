@@ -5,6 +5,7 @@ import { ApiFailure, type Outputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
 import { ActionError, ErrorPanel, Loading, useResource } from "./ui";
 import { IdentitySettingsPanel } from "./identity-settings-panel";
+import { ImportsPanel } from "./imports-panel";
 
 type Settings = Outputs["dns_settings_api_v1_dns_settings_get"];
 
@@ -129,6 +130,7 @@ export function DnsSettingsPanel() {
         )}
       </section>
       <IdentitySettingsPanel />
+      <ImportsPanel />
     </>
   );
 }

@@ -3,7 +3,7 @@
 from typing import Literal
 from uuid import UUID
 
-from fastapi import APIRouter, Query, Request, Response
+from fastapi import APIRouter, Query, Request
 
 from mediguard_api.auth.dependencies import (
     Administrator,
@@ -41,17 +41,17 @@ def no_query(request: Request) -> None:
         raise ApiError(422, "invalid_request", "Request could not be validated")
 
 
-@router.post("/imports", response_model=ImportPreview, status_code=201)
+@router.post("/imports", response_model=ImportPreview)
 def preview_import(
-    payload: ImportCreate, context: Administrator, request: Request, response: Response
+    payload: ImportCreate, context: Administrator, request: Request
 ) -> ImportPreview:
-    """Dry run: validate the whole file and report the diff. Nothing is applied."""
+    """Dry run: validate the whole file and report the diff. Nothing is applied.
+
+    A file whose content was already uploaded returns the existing batch with ``duplicate``.
+    """
     no_query(request)
     admin_mutation_budget(request, context)
-    result = service.preview(context, payload, request_id(request))
-    if result.duplicate:
-        response.status_code = 200
-    return result
+    return service.preview(context, payload, request_id(request))
 
 
 @router.get("/imports", response_model=ImportBatchPage)

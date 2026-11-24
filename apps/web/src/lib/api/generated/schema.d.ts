@@ -791,6 +791,8 @@ export interface paths {
     /**
      * Preview Import
      * @description Dry run: validate the whole file and report the diff. Nothing is applied.
+     *
+     *     A file whose content was already uploaded returns the existing batch with ``duplicate``.
      */
     post: operations["preview_import_api_v1_imports_post"];
     delete?: never;
@@ -16136,7 +16138,7 @@ export interface operations {
     };
     responses: {
       /** @description Successful Response */
-      201: {
+      200: {
         headers: {
           [name: string]: unknown;
         };
