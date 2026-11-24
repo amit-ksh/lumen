@@ -1,4 +1,4 @@
-"""Forwarder ``identity`` mode: sends only a packaged, digest-pinned synthetic identity fixture (ADR-0048).
+"""Forwarder ``identity`` mode: sends only a packaged, digest-pinned identity fixture (ADR-0048).
 
 There is no source session and no local checkpoint: batch ids are derived deterministically from
 the fixture id and optional run id, and the server is idempotent by stable record key, so a
