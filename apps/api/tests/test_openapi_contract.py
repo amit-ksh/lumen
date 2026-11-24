@@ -137,8 +137,7 @@ def test_machine_expiry_is_documented_only_on_source_bound_operations():
         for path, method in configuration_erasure
     )
     assert not any(
-        schema["paths"][path][method]["x-mediguard-client"]["browser"]
-        for path, method in expected
+        schema["paths"][path][method]["x-mediguard-client"]["browser"] for path, method in expected
     )
     for path, method in expected | configuration_erasure:
         response = schema["paths"][path][method]["responses"]["410"]

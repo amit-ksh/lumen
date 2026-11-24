@@ -1,4 +1,4 @@
-"""Signal-evidence retention (ADR-0061): expiry, erasure, recovery and purge for DNS and identity."""
+"""Signal-evidence retention (ADR-0061): expiry, erasure, recovery, purge for DNS and identity."""
 
 from datetime import timedelta
 from hashlib import sha256

@@ -23,8 +23,8 @@ from mediguard_api.identity.models import (
     IdentityObservation,
     IdentityRuleEvaluation,
 )
-from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.imports.models import BindingSuggestion, ExternalAssetAttribute
+from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
 from mediguard_api.inventory.models import Device, DeviceMapping
 from mediguard_api.retention.eligibility import server_time
 from mediguard_api.retention.guards import source_is_active
