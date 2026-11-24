@@ -877,6 +877,24 @@ export function request_rename_sensor_api_v1_sensors__sensor_id__patch(
 export function response_rename_sensor_api_v1_sensors__sensor_id__patch(
   value: unknown,
 ): boolean;
+export function request_list_certificates_api_v1_sensors__sensor_id__certificates_get(
+  value: unknown,
+): boolean;
+export function response_list_certificates_api_v1_sensors__sensor_id__certificates_get(
+  value: unknown,
+): boolean;
+export function request_issue_certificate_api_v1_sensors__sensor_id__certificates_post(
+  value: unknown,
+): boolean;
+export function response_issue_certificate_api_v1_sensors__sensor_id__certificates_post(
+  value: unknown,
+): boolean;
+export function request_revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post(
+  value: unknown,
+): boolean;
+export function response_revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post(
+  value: unknown,
+): boolean;
 export function request_revoke_token_api_v1_sensors__sensor_id__revoke_token_post(
   value: unknown,
 ): boolean;

@@ -20,6 +20,7 @@ coverage/
 playwright-report/
 test-results/
 data/generated/
+data/lab-pki/
 artifacts/
 apps/web/public/prototype.html
 apps/web/public/assets/

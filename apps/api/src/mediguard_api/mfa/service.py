@@ -94,10 +94,14 @@ def begin_enrollment(
 
 
 def _open_secret(vault: MfaVault, factor: UserMfaFactor) -> bytes | None:
+    """Opens the factor's secret; a legacy `v1.` seal is rewritten as `v2.` (ADR-0053)."""
     try:
-        return vault.open(factor.secret_sealed, factor.tenant_id, factor.user_id)
+        secret = vault.open(factor.secret_sealed, factor.tenant_id, factor.user_id)
     except VaultError:
         return None
+    if vault.needs_reseal(factor.secret_sealed):
+        factor.secret_sealed = vault.seal(secret, factor.tenant_id, factor.user_id)
+    return secret
 
 
 def confirm_enrollment(

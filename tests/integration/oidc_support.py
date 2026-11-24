@@ -14,6 +14,8 @@ from datetime import timedelta
 from urllib.parse import parse_qs, urlsplit
 
 import httpx
+from cryptography.hazmat.primitives import hashes
+from cryptography.hazmat.primitives.asymmetric import padding
 from mediguard_api.oidc.discovery import OidcRuntime
 from mediguard_api.oidc.jwt import sign_hs256
 from mediguard_api.secretstore import SecretResolver
@@ -38,6 +40,10 @@ class MockIssuer:
     forged_header: dict | None = None
     signing_secret: str | None = None
     clock: object | None = None
+    # RS256 mode (F7): a private key signs ID tokens and the public half is served as a JWKS.
+    rsa_key: object | None = None
+    kid: str = "lab-key-1"
+    jwks_override: dict | None = None
 
     def transport(self) -> httpx.MockTransport:
         return httpx.MockTransport(self._handle)
@@ -52,8 +58,11 @@ class MockIssuer:
                     "issuer": self.metadata_issuer or self.issuer,
                     "authorization_endpoint": origin + "/authorize",
                     "token_endpoint": origin + "/token",
+                    **({"jwks_uri": origin + "/jwks"} if self.rsa_key is not None else {}),
                 },
             )
+        if request.method == "GET" and url == self.issuer + "/jwks" and self.rsa_key:
+            return httpx.Response(200, json=self.jwks_override or {"keys": [self.jwk()]})
         if request.method == "POST" and url == self.issuer + "/token":
             self.token_calls += 1
             form = {k: v[0] for k, v in parse_qs(request.content.decode()).items()}
@@ -89,9 +98,38 @@ class MockIssuer:
             **entry.get("claims", {}),
         }
         claims = {key: value for key, value in claims.items() if value is not None}
+        if self.rsa_key is not None:
+            return self.sign_rs256(claims)
         return sign_hs256(
             claims, (self.signing_secret or self.secret).encode(), header=self.forged_header
         )
+
+    def jwk(self) -> dict:
+        numbers = self.rsa_key.public_key().public_numbers()
+
+        def encode(value: int) -> str:
+            raw = value.to_bytes((value.bit_length() + 7) // 8, "big")
+            return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+        return {
+            "kty": "RSA",
+            "use": "sig",
+            "alg": "RS256",
+            "kid": self.kid,
+            "n": encode(numbers.n),
+            "e": encode(numbers.e),
+        }
+
+    def sign_rs256(self, claims: dict) -> str:
+        def encode(value: dict) -> str:
+            raw = json.dumps(value, separators=(",", ":"), sort_keys=True).encode()
+            return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+        signing_input = (
+            encode({"alg": "RS256", "typ": "JWT", "kid": self.kid}) + "." + encode(claims)
+        )
+        signature = self.rsa_key.sign(signing_input.encode(), padding.PKCS1v15(), hashes.SHA256())
+        return signing_input + "." + base64.urlsafe_b64encode(signature).decode().rstrip("=")
 
     def authorize(self, authorization_url: str, sub: str, **identity: object) -> tuple[str, str]:
         """Plays the user's browser at the issuer. Returns (code, state)."""

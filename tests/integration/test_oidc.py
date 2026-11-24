@@ -557,3 +557,49 @@ def test_the_client_secret_never_reaches_logs_repr_openapi_or_health(auth_env, c
         assert SECRET not in stored
         audit = "".join(session.execute(text("SELECT metadata::text FROM audit_events")).scalars())
         assert SECRET not in audit and state not in audit
+
+
+def rs256_issuer(env, **fields):
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    return arm_oidc(env, MockIssuer(rsa_key=rsa.generate_private_key(65537, 2048), **fields))
+
+
+def test_rs256_id_token_verified_against_the_issuer_jwks(auth_env):
+    env = auth_env
+    issuer = rs256_issuer(env)
+    provider = create_provider(env)
+    link(env, provider["id"], "analyst", "subject-rs")
+    env.client.cookies.clear()
+    done = sign_in_with(env, issuer, provider["id"], "subject-rs")
+    assert done.status_code == 303 and done.headers["location"] == ORIGIN + "/"
+    assert env.client.get(ME).json()["user"]["username"] == "analyst"
+
+
+def test_rs256_token_refused_for_wrong_key_unknown_kid_or_missing_jwks(auth_env):
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    env = auth_env
+    provider = create_provider(env)
+    link(env, provider["id"], "analyst", "subject-rs")
+    other = MockIssuer(rsa_key=rsa.generate_private_key(65537, 2048))
+    cases = [
+        ({"jwks_override": {"keys": [other.jwk()]}}, "invalid"),
+        ({"jwks_override": {"keys": [{**other.jwk(), "kid": "someone-else"}]}}, "invalid"),
+        ({"jwks_override": {"keys": []}}, "unavailable"),
+    ]
+    for fields, expected in cases:
+        issuer = rs256_issuer(env, **fields)
+        env.client.cookies.clear()
+        refused(env, issuer, provider["id"], expected, sub="subject-rs")
+
+
+def test_a_small_rsa_issuer_key_is_refused(auth_env):
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    env = auth_env
+    issuer = arm_oidc(env, MockIssuer(rsa_key=rsa.generate_private_key(65537, 1024)))
+    provider = create_provider(env)
+    link(env, provider["id"], "analyst", "subject-rs")
+    env.client.cookies.clear()
+    refused(env, issuer, provider["id"], "invalid", sub="subject-rs")

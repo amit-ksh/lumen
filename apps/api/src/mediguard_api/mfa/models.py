@@ -32,7 +32,9 @@ class UserMfaFactor(Base):
         ),
         CheckConstraint("kind = 'totp'", name="kind"),
         CheckConstraint("status IN ('pending','active')", name="status"),
-        CheckConstraint("secret_sealed LIKE 'v1.%'", name="secret_format"),
+        CheckConstraint(
+            "secret_sealed LIKE 'v1.%' OR secret_sealed LIKE 'v2.%'", name="secret_format"
+        ),
         CheckConstraint("last_used_step IS NULL OR last_used_step >= 0", name="step_nonnegative"),
         CheckConstraint("(status = 'active') = (confirmed_at IS NOT NULL)", name="confirmed"),
     )

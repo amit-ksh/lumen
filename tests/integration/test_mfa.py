@@ -96,7 +96,7 @@ def test_enroll_confirm_and_status(auth_env):
     assert again.status_code == 409
     with transaction(env.engine) as session:
         factor = session.scalar(select(UserMfaFactor))
-        assert factor.secret_sealed.startswith("v1.") and body["secret"] not in factor.secret_sealed
+        assert factor.secret_sealed.startswith("v2.") and body["secret"] not in factor.secret_sealed
         hashes = list(session.scalars(select(MfaRecoveryCode.code_hash)))
         assert len(hashes) == 10
         for code in good.json()["recovery_codes"]:

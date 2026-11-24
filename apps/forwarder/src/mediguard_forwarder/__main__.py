@@ -20,6 +20,7 @@ from pydantic import SecretStr
 from mediguard_forwarder.engine import Forwarder
 from mediguard_forwarder.errors import ForwarderError
 from mediguard_forwarder.state import Store, unique_json
+from mediguard_forwarder.tls import tls_client, tls_files
 from mediguard_forwarder.transport import Transport
 
 
@@ -27,6 +28,16 @@ class SafeParser(argparse.ArgumentParser):
     def error(self, message: str) -> Never:
         self.print_usage(sys.stderr)
         self.exit(2, "error: invalid_arguments\n")
+
+
+def make_transport(args: argparse.Namespace, token: str) -> Transport:
+    """Loopback HTTP by default; with all three TLS files, HTTPS to the lab mTLS proxy."""
+    files = tls_files(args.tls_ca, args.tls_cert, args.tls_key)
+    if files is None:
+        return Transport(f"http://127.0.0.1:{args.api_port}", SecretStr(token))
+    return Transport(
+        f"https://127.0.0.1:{args.api_port}", SecretStr(token), client=tls_client(files)
+    )
 
 
 def main() -> int:
@@ -47,6 +58,9 @@ def main() -> int:
     parser.add_argument("--simulation-run-id", type=UUID)
     parser.add_argument("--follow", action="store_true")
     parser.add_argument("--api-port", type=int, default=8000, help="Local API port, 1-65535")
+    parser.add_argument("--tls-ca", help="Lab proxy trust bundle (PEM); enables mTLS (ADR-0053)")
+    parser.add_argument("--tls-cert", help="Client certificate chain (PEM) issued for this sensor")
+    parser.add_argument("--tls-key", help="Client private key (PEM); never printed or sent")
     args = parser.parse_args()
     transport = None
     try:
@@ -85,7 +99,7 @@ def main() -> int:
         directory = base / (approved.fixture_id + "-" + str(args.simulation_run_id or "canonical"))
         ensure_private_directory(directory)
         path = directory / "connections.jsonl"
-        transport = Transport(f"http://127.0.0.1:{args.api_port}", SecretStr(token))
+        transport = make_transport(args, token)
         with exclusive_state(directory):
             if not path.exists() and pcap:
                 entry = next(item for item in pcap_catalog().entries if item.catalog_id == input_id)
@@ -189,7 +203,7 @@ def run_dns(root: Path, args: argparse.Namespace) -> int:
     token = value.get("sensor_token") if isinstance(value, dict) else None
     if not isinstance(token, str) or len(token) != 155 or not token.startswith("mgs1."):
         raise ForwarderError("invalid_sensor_credentials")
-    transport = Transport(f"http://127.0.0.1:{args.api_port}", SecretStr(token))
+    transport = make_transport(args, token)
     try:
         result = send_dns_fixture(transport, args.dns_fixture, run_id=args.simulation_run_id)
     finally:
@@ -226,7 +240,7 @@ def run_identity(root: Path, args: argparse.Namespace) -> int:
     token = value.get("sensor_token") if isinstance(value, dict) else None
     if not isinstance(token, str) or len(token) != 155 or not token.startswith("mgs1."):
         raise ForwarderError("invalid_sensor_credentials")
-    transport = Transport(f"http://127.0.0.1:{args.api_port}", SecretStr(token))
+    transport = make_transport(args, token)
     try:
         result = send_identity_fixture(
             transport, args.identity_fixture, run_id=args.simulation_run_id

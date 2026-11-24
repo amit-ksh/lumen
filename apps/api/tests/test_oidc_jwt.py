@@ -115,3 +115,55 @@ def test_issuers_must_be_exact_loopback_origins(issuer):
 def test_loopback_issuers_are_accepted():
     for issuer in ("http://127.0.0.1:9100", "http://localhost/idp", "https://127.0.0.1/a/b"):
         assert check_issuer(issuer) == issuer
+
+
+def rs256_token(key, claims_, *, kid="k1", alg="RS256"):
+    from cryptography.hazmat.primitives import hashes
+    from cryptography.hazmat.primitives.asymmetric import padding
+
+    def encode(value):
+        return base64.urlsafe_b64encode(json.dumps(value).encode()).decode().rstrip("=")
+
+    signing_input = encode({"alg": alg, "kid": kid}) + "." + encode(claims_)
+    signature = key.sign(signing_input.encode(), padding.PKCS1v15(), hashes.SHA256())
+    return signing_input + "." + base64.urlsafe_b64encode(signature).decode().rstrip("=")
+
+
+def jwk_of(key, kid="k1"):
+    numbers = key.public_key().public_numbers()
+
+    def encode(value):
+        raw = value.to_bytes((value.bit_length() + 7) // 8, "big")
+        return base64.urlsafe_b64encode(raw).decode().rstrip("=")
+
+    return {"kty": "RSA", "kid": kid, "n": encode(numbers.n), "e": encode(numbers.e)}
+
+
+def test_rs256_verifies_against_the_jwks_and_refuses_confusion_and_bad_keys():
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    key = rsa.generate_private_key(65537, 2048)
+    other = rsa.generate_private_key(65537, 2048)
+    token = rs256_token(key, claims())
+    assert verify(token, jwks=[jwk_of(key)]).subject == "subject-1"
+    refuse(token, "signature", jwks=[jwk_of(other)])
+    refuse(token, "signature", jwks=[jwk_of(key, kid="other")])
+    refuse(token, "signature", jwks=[])
+    refuse(
+        rs256_token(key, claims(), kid="k2"), "signature", jwks=[jwk_of(key), jwk_of(other, "k3")]
+    )
+    refuse(token[:-6] + "AAAAAA", "signature", jwks=[jwk_of(key)])
+    refuse(
+        rs256_token(rsa.generate_private_key(65537, 1024), claims()),
+        "signature",
+        jwks=[jwk_of(rsa.generate_private_key(65537, 1024))],
+    )
+    # Claims are still enforced after the signature.
+    refuse(rs256_token(key, claims(aud="x")), "audience", jwks=[jwk_of(key)])
+    # An RS256 token without a JWKS, an HS256 token with one, and other algorithms are refused.
+    refuse(token, "algorithm")
+    refuse(sign_hs256(claims(), KEY), "algorithm", jwks=[jwk_of(key)])
+    refuse(rs256_token(key, claims(), alg="PS256"), "algorithm", jwks=[jwk_of(key)])
+    # HMAC keyed with the public key material cannot pass as RS256 (the confusion attack).
+    public_json = json.dumps(jwk_of(key)).encode()
+    refuse(sign_hs256(claims(), public_json), "algorithm", jwks=[jwk_of(key)])

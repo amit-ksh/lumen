@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from mediguard_api.auth.dependencies import session_factory
 from mediguard_api.auth.rate_limits import consume_budgets
 from mediguard_api.errors import ApiError
+from mediguard_api.sensors.certificates import check_presented_certificate
+from mediguard_api.sensors.mtls import SensorMtls
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sensors.service import SensorIdentity, authenticate_sensor
 
@@ -20,6 +22,10 @@ def sensor_proofs(request: Request) -> SensorProofs:
     if proofs is None:
         raise ApiError(503, "unavailable", "Sensor authentication is unavailable")
     return proofs
+
+
+def sensor_mtls(request: Request) -> SensorMtls:
+    return cast(SensorMtls, getattr(request.app.state, "sensor_mtls", SensorMtls()))
 
 
 @dataclass(frozen=True)
@@ -59,6 +65,15 @@ def authenticated_sensor(request: Request) -> Iterator[SensorContext]:
     )
     with factory.begin() as session:
         identity = authenticate_sensor(session, proofs, locator, raw)
+        # mTLS (ADR-0053): a proxy-verified certificate must match this bearer's sensor, and
+        # "required" mode demands one. Unsigned or untrusted headers count as absent.
+        mtls = sensor_mtls(request)
+        now = request.app.state.auth.clock()
+        fingerprint = mtls.verified_fingerprint(request, now)
+        if fingerprint is not None:
+            check_presented_certificate(session, identity, fingerprint, now)
+        elif mtls.mode == "required":
+            raise ApiError(401, "sensor_certificate_required", "Sensor certificate required")
         # Stamp serialized authenticated contact, not an untrusted sender/wire time.
         yield SensorContext(session, identity, request.app.state.auth.clock())
 

@@ -20,6 +20,7 @@ PATH_TABLES: dict[str, tuple[str, ...]] = {
     "device_id": ("devices",),
     "mapping_id": ("device_mappings",),
     "sensor_id": ("sensors",),
+    "certificate_id": ("sensor_certificates",),
     "baseline_id": ("baselines",),
     "revision_id": (
         "baseline_revisions",

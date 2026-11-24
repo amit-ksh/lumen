@@ -140,6 +140,10 @@ class ApiBoundary:
                 )
                 else 1_048_576
             )
+            if scope["path"].startswith("/api/v1/sensors/") and scope["path"].rstrip("/").endswith(
+                "/certificates"
+            ):
+                limit = 8192  # one bounded CSR; the schema caps the PEM itself
             if scope["path"].rstrip("/") == "/api/v1/saved-filters" or scope["path"].startswith(
                 "/api/v1/saved-filters/"
             ):

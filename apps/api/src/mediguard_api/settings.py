@@ -21,6 +21,8 @@ SECRET_REFS = (
     "session_secret_previous",
     "sensor_token_pepper_previous",
     "mfa_key",
+    "sensor_ca_key",
+    "sensor_mtls_proxy_key",
 )
 MAX_GRACE = timedelta(days=31)
 
@@ -47,6 +49,15 @@ class Settings(BaseSettings):
     mfa_key: SecretStr | None = Field(default=None, min_length=32)
     mfa_key_ref: str | None = None
     sensor_token_pepper_previous_until: datetime | None = None
+    # Sensor mTLS lab (ADR-0053). "required" demands a verified certificate AND the bearer token.
+    sensor_mtls_mode: Literal["off", "required"] = "off"
+    sensor_mtls_proxy_key: SecretStr | None = Field(default=None, min_length=32)
+    sensor_mtls_proxy_key_ref: str | None = None
+    sensor_mtls_proxy_peer: Literal["127.0.0.1", "::1"] = "127.0.0.1"
+    # Local lab issuing CA: a PEM chain file (issuing certificate first) and its key reference.
+    sensor_ca_chain_file: str | None = Field(default=None, max_length=1024)
+    sensor_ca_key: SecretStr | None = None
+    sensor_ca_key_ref: str | None = None
     # Optional lab-only OpenBao/Vault KV v2 on loopback; its token is itself a ref.
     lab_kv_addr: str | None = None
     lab_kv_token_ref: str | None = None
@@ -157,6 +168,7 @@ class Settings(BaseSettings):
             self.session_secret_previous,
             self.sensor_token_pepper_previous,
             self.mfa_key,
+            self.sensor_mtls_proxy_key,
         ):
             if secret and any(
                 marker in secret.get_secret_value().lower()
@@ -178,6 +190,10 @@ class Settings(BaseSettings):
                 raise ValueError(
                     "External AI is unavailable pending repository-specific enablement review"
                 ) from None
+        if self.sensor_mtls_mode == "required" and self.sensor_mtls_proxy_key is None:
+            raise ValueError("Required sensor mTLS needs the proxy signing key")
+        if self.app_env == "production" and (self.sensor_ca_key or self.sensor_ca_chain_file):
+            raise ValueError("The lab certificate authority is disabled in production")
         if self.app_env in {"production", "demo"}:
             if not self.session_cookie_secure:
                 raise ValueError("Deployed sessions require secure cookies")

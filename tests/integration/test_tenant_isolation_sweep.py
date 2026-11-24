@@ -104,6 +104,37 @@ def seed_oidc(env, headers) -> None:
     assert linked.status_code == 201, linked.text
 
 
+def seed_certificate(env) -> None:
+    """One synthetic certificate row for tenant A, so certificate routes have a real id to probe."""
+    from datetime import UTC, datetime
+
+    from mediguard_api.db import transaction
+    from mediguard_api.sensors.certificate_models import SensorCertificate
+    from mediguard_api.sensors.models import Sensor
+    from sqlalchemy import select
+
+    with transaction(env.auth.engine) as session:
+        sensor = session.scalar(
+            select(Sensor).where(Sensor.tenant_id == env.auth.scope.tenant_id).limit(1)
+        )
+        assert sensor is not None
+        now = datetime(2026, 11, 5, tzinfo=UTC)
+        session.add(
+            SensorCertificate(
+                tenant_id=sensor.tenant_id,
+                sensor_id=sensor.id,
+                fingerprint="a1" * 32,
+                serial="1a2b3c",
+                key_algorithm="ec-p256",
+                not_before=now,
+                not_after=now.replace(year=2027),
+                state="active",
+                created_at=now,
+                issued_by_user_id=env.auth.ids["admin"],
+            )
+        )
+
+
 def seed_extras(env) -> None:
     session = signin(env.auth)
     headers = mutation_headers(session)
@@ -119,6 +150,7 @@ def seed_extras(env) -> None:
     create_manual(env, session)
     env.info = session
     seed_oidc(env, headers)
+    seed_certificate(env)
     assert upload(env, "cmms_assets", cmms(("SWEEP-1", "Model Q", "Lab bay 3"))).status_code == 200
     # A hardware binding, an identity observation and a pending NAC binding suggestion.
     configure(env, bind=True, tag="SWEEP-ID", mac=BOUND_MAC, address=STATIC_ADDRESS)

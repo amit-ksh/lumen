@@ -51,7 +51,7 @@ def test_vault_roundtrip_binding_and_tamper():
     vault = MfaVault("k" * 40)
     tenant, user = uuid4(), uuid4()
     sealed = vault.seal(RFC_SECRET, tenant, user)
-    assert sealed.startswith("v1.") and RFC_SECRET.hex() not in sealed
+    assert sealed.startswith("v2.") and RFC_SECRET.hex() not in sealed
     assert vault.open(sealed, tenant, user) == RFC_SECRET
     assert vault.seal(RFC_SECRET, tenant, user) != sealed
     with pytest.raises(VaultError):
@@ -63,7 +63,7 @@ def test_vault_roundtrip_binding_and_tamper():
     flipped = sealed[:-2] + ("AA" if not sealed.endswith("AA") else "BB")
     with pytest.raises(VaultError):
         vault.open(flipped, tenant, user)
-    for malformed in ("", "v2.abcd", "v1.", "v1.!!!!", "v1." + "A" * 5000):
+    for malformed in ("", "v3.abcd", "v1.", "v1.!!!!", "v1." + "A" * 5000, "v2.", "v2.!!!!"):
         with pytest.raises(VaultError):
             vault.open(malformed, tenant, user)
     assert "k" * 40 not in repr(vault) and "k" * 40 not in str(vault)

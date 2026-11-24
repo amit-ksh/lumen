@@ -72,6 +72,7 @@ from mediguard_api.mfa.models import (  # noqa: F401
 from mediguard_api.oidc.models import TenantOidcProvider, UserExternalIdentity  # noqa: F401
 from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun  # noqa: F401
 from mediguard_api.saved_filters.models import SavedFilter  # noqa: F401
+from mediguard_api.sensors.certificate_models import SensorCertificate  # noqa: F401
 from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat  # noqa: F401
 from mediguard_api.settings import get_settings
 from mediguard_api.signals.models import (  # noqa: F401

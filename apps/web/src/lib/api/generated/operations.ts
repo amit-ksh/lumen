@@ -1085,6 +1085,28 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  list_certificates_api_v1_sensors__sensor_id__certificates_get: {
+    path: "/api/v1/sensors/{sensor_id}/certificates",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  issue_certificate_api_v1_sensors__sensor_id__certificates_post: {
+    path: "/api/v1/sensors/{sensor_id}/certificates",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 201,
+  },
+  revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post:
+    {
+      path: "/api/v1/sensors/{sensor_id}/certificates/{certificate_id}/revoke",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
   revoke_token_api_v1_sensors__sensor_id__revoke_token_post: {
     path: "/api/v1/sensors/{sensor_id}/revoke-token",
     method: "POST",
@@ -2041,6 +2063,27 @@ export interface Inputs {
       operations["rename_sensor_api_v1_sensors__sensor_id__patch"]["requestBody"]
     >["content"]["application/json"];
   };
+  list_certificates_api_v1_sensors__sensor_id__certificates_get: {
+    path: NonNullable<
+      operations["list_certificates_api_v1_sensors__sensor_id__certificates_get"]["parameters"]["path"]
+    >;
+  };
+  issue_certificate_api_v1_sensors__sensor_id__certificates_post: {
+    path: NonNullable<
+      operations["issue_certificate_api_v1_sensors__sensor_id__certificates_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["issue_certificate_api_v1_sensors__sensor_id__certificates_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post: {
+    path: NonNullable<
+      operations["revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
   revoke_token_api_v1_sensors__sensor_id__revoke_token_post: {
     path: NonNullable<
       operations["revoke_token_api_v1_sensors__sensor_id__revoke_token_post"]["parameters"]["path"]
@@ -2251,6 +2294,9 @@ export interface Outputs {
   create_sensor_api_v1_sensors_post: operations["create_sensor_api_v1_sensors_post"]["responses"][201]["content"]["application/json"];
   sensor_detail_api_v1_sensors__sensor_id__get: operations["sensor_detail_api_v1_sensors__sensor_id__get"]["responses"][200]["content"]["application/json"];
   rename_sensor_api_v1_sensors__sensor_id__patch: operations["rename_sensor_api_v1_sensors__sensor_id__patch"]["responses"][200]["content"]["application/json"];
+  list_certificates_api_v1_sensors__sensor_id__certificates_get: operations["list_certificates_api_v1_sensors__sensor_id__certificates_get"]["responses"][200]["content"]["application/json"];
+  issue_certificate_api_v1_sensors__sensor_id__certificates_post: operations["issue_certificate_api_v1_sensors__sensor_id__certificates_post"]["responses"][201]["content"]["application/json"];
+  revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post: operations["revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post"]["responses"][200]["content"]["application/json"];
   revoke_token_api_v1_sensors__sensor_id__revoke_token_post: operations["revoke_token_api_v1_sensors__sensor_id__revoke_token_post"]["responses"][200]["content"]["application/json"];
   rotate_token_api_v1_sensors__sensor_id__rotate_token_post: operations["rotate_token_api_v1_sensors__sensor_id__rotate_token_post"]["responses"][200]["content"]["application/json"];
   workspace_settings_api_v1_settings_get: operations["workspace_settings_api_v1_settings_get"]["responses"][200]["content"]["application/json"];

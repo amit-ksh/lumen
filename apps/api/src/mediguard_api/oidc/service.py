@@ -34,6 +34,7 @@ from mediguard_api.oidc.discovery import (
     authorization_url,
     discover,
     exchange_code,
+    fetch_jwks,
 )
 from mediguard_api.oidc.models import TenantOidcProvider, UserExternalIdentity
 from mediguard_api.oidc.schemas import IdentityCreate, ProviderCreate, ProviderPatch
@@ -438,9 +439,18 @@ def fetch_claims(
     except (SecretError, DiscoveryError):
         return "unavailable"
     try:
+        keys = (
+            fetch_jwks(oidc, endpoints)
+            if endpoints.jwks and jwt.peek_algorithm(token) == "RS256"
+            else None
+        )
+    except DiscoveryError:
+        return "unavailable"
+    try:
         return jwt.verify_id_token(
             token,
             secret.get_secret_value().encode("utf-8"),
+            jwks=keys,
             issuer=pending.issuer,
             client_id=pending.client_id,
             nonce=pending.nonce,

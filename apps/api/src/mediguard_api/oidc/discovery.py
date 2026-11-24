@@ -35,6 +35,7 @@ class OidcRuntime:
 class Endpoints:
     authorization: str
     token: str
+    jwks: str | None = None
 
 
 def check_issuer(issuer: str) -> str:
@@ -99,7 +100,26 @@ def discover(runtime: OidcRuntime, issuer: str) -> Endpoints:
     return Endpoints(
         authorization=_same_origin(issuer, metadata.get("authorization_endpoint")),
         token=_same_origin(issuer, metadata.get("token_endpoint")),
+        jwks=_same_origin(issuer, metadata["jwks_uri"]) if "jwks_uri" in metadata else None,
     )
+
+
+MAX_KEYS = 10
+
+
+def fetch_jwks(runtime: OidcRuntime, endpoints: Endpoints) -> list[dict[str, Any]]:
+    """The issuer's signing keys (loopback only, bounded); nothing is cached."""
+    if endpoints.jwks is None:
+        raise DiscoveryError("Issuer publishes no signing keys")
+    try:
+        with _client(runtime) as client:
+            body = _json(client.get(endpoints.jwks))
+    except httpx.HTTPError:
+        raise DiscoveryError("Issuer request failed") from None
+    keys = body.get("keys")
+    if not isinstance(keys, list) or not 1 <= len(keys) <= MAX_KEYS:
+        raise DiscoveryError("Issuer response is invalid")
+    return [item for item in keys if isinstance(item, dict)]
 
 
 def authorization_url(

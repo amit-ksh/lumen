@@ -53,6 +53,9 @@ def main() -> int:
         "tenant-onboard",
         "tenant-suspend",
         "tenant-resume",
+        "mfa-reseal",
+        "lab-ca",
+        "mtls-proxy",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
@@ -184,6 +187,22 @@ def main() -> int:
             ]
             for verb in ("onboard", "suspend", "resume")
         },
+        "mfa-reseal": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "-m",
+                "mediguard_api.mfa.reseal",
+            ]
+        ],
+        "lab-ca": [
+            [uv, "run", "--locked", "--package", "mediguard-api", "python", "scripts/lab_ca.py"]
+        ],
+        "mtls-proxy": [[sys.executable, "scripts/mtls_proxy.py"]],
         "doctor": [[sys.executable, "scripts/doctor.py"]],
         "infra-up": [compose + ["up", "-d", "--wait"]],
         "infra-down": [compose + ["stop"]],

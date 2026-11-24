@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, FastAPI, Request
@@ -45,6 +46,8 @@ from mediguard_api.openapi import mark_client_operations
 from mediguard_api.retention.router import router as retention_router
 from mediguard_api.saved_filters.router import router as saved_filters_router
 from mediguard_api.secretstore import LabKvConfig, SecretResolver
+from mediguard_api.sensors.mtls import SensorMtls
+from mediguard_api.sensors.pki import IssuingCa, PkiError
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.sensors.router import router as sensors_router
 from mediguard_api.settings import Settings
@@ -104,6 +107,21 @@ def _previous(secret: SecretStr | None) -> str | None:
     return secret.get_secret_value() if secret else None
 
 
+def _lab_ca(configuration: Settings) -> IssuingCa | None:
+    """The optional lab issuing CA; any problem leaves issuance unavailable, never partial."""
+    if not configuration.sensor_ca_chain_file or configuration.sensor_ca_key is None:
+        return None
+    try:
+        path = Path(configuration.sensor_ca_chain_file)
+        if not path.is_file() or path.stat().st_size > 32_768:
+            return None
+        return IssuingCa(
+            path.read_bytes(), configuration.sensor_ca_key.get_secret_value().encode("utf-8")
+        )
+    except (OSError, PkiError):
+        return None
+
+
 def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
     configuration = settings
     api = FastAPI(title="MediGuard API", version="0.0.0", lifespan=lifespan)
@@ -118,6 +136,14 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
         )
         if configuration.sensor_token_pepper
         else None
+    )
+    api.state.sensor_mtls = SensorMtls(
+        mode=configuration.sensor_mtls_mode,
+        proxy_key=configuration.sensor_mtls_proxy_key.get_secret_value().encode("utf-8")
+        if configuration.sensor_mtls_proxy_key
+        else None,
+        proxy_peer=configuration.sensor_mtls_proxy_peer,
+        ca=_lab_ca(configuration),
     )
     api.state.auth = AuthRuntime(
         configuration,

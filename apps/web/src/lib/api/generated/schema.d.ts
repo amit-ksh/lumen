@@ -2256,6 +2256,41 @@ export interface paths {
     patch: operations["rename_sensor_api_v1_sensors__sensor_id__patch"];
     trace?: never;
   };
+  "/api/v1/sensors/{sensor_id}/certificates": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List Certificates */
+    get: operations["list_certificates_api_v1_sensors__sensor_id__certificates_get"];
+    put?: never;
+    /** Issue Certificate */
+    post: operations["issue_certificate_api_v1_sensors__sensor_id__certificates_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/sensors/{sensor_id}/certificates/{certificate_id}/revoke": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Revoke Certificate */
+    post: operations["revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/sensors/{sensor_id}/revoke-token": {
     parameters: {
       query?: never;
@@ -2824,6 +2859,8 @@ export interface components {
         | "sensor.gap_recovered"
         | "sensor.token_rotated"
         | "sensor.token_revoked"
+        | "sensor_certificate.issued"
+        | "sensor_certificate.revoked"
         | "source.registered"
         | "source.completed"
         | "source.windows_finalized"
@@ -2939,6 +2976,7 @@ export interface components {
         | "oidc_identity"
         | "sensor"
         | "sensor_gap_episode"
+        | "sensor_certificate"
         | "source_session"
         | "source_completion"
         | "ingest_batch"
@@ -3438,6 +3476,86 @@ export interface components {
       updated_at: string;
       /** Version */
       version: number;
+    };
+    /** CertificateIssue */
+    CertificateIssue: {
+      /** Csr Pem */
+      csr_pem: string;
+      /**
+       * Validity Days
+       * @default 90
+       */
+      validity_days?: number;
+    };
+    /** CertificateList */
+    CertificateList: {
+      /** Issuance Available */
+      issuance_available: boolean;
+      /** Items */
+      items: components["schemas"]["CertificateView"][];
+      /**
+       * Mtls Mode
+       * @enum {string}
+       */
+      mtls_mode: "off" | "required";
+      /**
+       * Note
+       * @default Lab certificate authority only. Customer PKI, HSM custody and OCSP/CRL distribution are not implemented. A certificate identifies a sensor to this API; it is not a statement about device or network integrity.
+       */
+      note?: string;
+    };
+    /** CertificateRevoke */
+    CertificateRevoke: {
+      /** Rationale */
+      rationale: string;
+    };
+    /** CertificateView */
+    CertificateView: {
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Fingerprint */
+      fingerprint: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Key Algorithm */
+      key_algorithm: string;
+      /**
+       * Not After
+       * Format: date-time
+       */
+      not_after: string;
+      /**
+       * Not Before
+       * Format: date-time
+       */
+      not_before: string;
+      /** Revocation Reason */
+      revocation_reason: string | null;
+      /** Revoked At */
+      revoked_at: string | null;
+      /**
+       * Sensor Id
+       * Format: uuid
+       */
+      sensor_id: string;
+      /** Serial */
+      serial: string;
+      /**
+       * State
+       * @enum {string}
+       */
+      state: "active" | "revoked";
+      /**
+       * Validity
+       * @enum {string}
+       */
+      validity: "valid" | "expired" | "not_yet_valid" | "revoked";
     };
     /** ChallengeEnrollmentConfirm */
     ChallengeEnrollmentConfirm: {
@@ -6994,6 +7112,14 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+    };
+    /** IssuedCertificateView */
+    IssuedCertificateView: {
+      certificate: components["schemas"]["CertificateView"];
+      /** Certificate Pem */
+      certificate_pem: string;
+      /** Chain Pem */
+      chain_pem: string;
     };
     /** IssuedCredentialView */
     IssuedCredentialView: {
@@ -10849,6 +10975,8 @@ export interface operations {
               | "sensor.gap_recovered"
               | "sensor.token_rotated"
               | "sensor.token_revoked"
+              | "sensor_certificate.issued"
+              | "sensor_certificate.revoked"
               | "source.registered"
               | "source.completed"
               | "source.windows_finalized"
@@ -10918,6 +11046,7 @@ export interface operations {
               | "oidc_identity"
               | "sensor"
               | "sensor_gap_episode"
+              | "sensor_certificate"
               | "source_session"
               | "source_completion"
               | "ingest_batch"
@@ -28730,6 +28859,351 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["SensorView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  list_certificates_api_v1_sensors__sensor_id__certificates_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sensor_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CertificateList"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  issue_certificate_api_v1_sensors__sensor_id__certificates_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sensor_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CertificateIssue"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IssuedCertificateView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        sensor_id: string;
+        certificate_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["CertificateRevoke"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["CertificateView"];
         };
       };
       /** @description Bad Request */
