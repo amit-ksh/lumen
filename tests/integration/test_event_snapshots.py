@@ -121,6 +121,9 @@ def test_original_event_time_selects_configuration_and_preserves_inactive_reason
     baseline_context_reads = []
 
     def observe_context_read(connection, cursor, statement, parameters, context, executemany):
+        # The configuration-erasure fence is one separate EXISTS probe, not a context read.
+        if "retention_configuration_erasures" in statement.lower():
+            return
         if any(
             table in statement.lower()
             for table in (
@@ -168,6 +171,8 @@ def test_ambiguous_candidates_are_durable_without_guessed_identity(sensor_env):
     mapping_reads = []
 
     def observe_mapping_read(connection, cursor, statement, parameters, context, executemany):
+        if "retention_configuration_erasures" in statement.lower():
+            return  # the erasure fence probe, not a context read
         if "from mapping_revisions" in statement.lower():
             mapping_reads.append(1)
 
