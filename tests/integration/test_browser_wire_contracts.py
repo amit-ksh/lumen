@@ -7,16 +7,27 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
+from fastapi.testclient import TestClient
 from mediguard_api.audit.models import AuditHead
 from mediguard_api.db import transaction
 from mediguard_api.detection.__main__ import run_batch
+from mediguard_api.mfa import totp
 from mediguard_api.retention import positive_erasure_progress as positive_worker
 from mediguard_api.retention.models import RetentionRun
+from mediguard_api.sensors.mtls import SensorMtls
+from mediguard_api.sensors.pki import IssuingCa
 from mediguard_contracts.fixture_catalog import approved_fixtures
 
 from scripts.app_e2e import browser_environment
+from scripts.lab_ca import create as create_lab_ca
 from tests.conftest import ROOT
-from tests.integration.auth_support import mutation_headers, signin
+from tests.integration.auth_support import ORIGIN, mutation_headers, signin
+from tests.integration.mfa_support import advance as mfa_advance
+from tests.integration.mfa_support import arm as mfa_arm
+from tests.integration.mfa_support import login_attempt
+from tests.integration.mfa_support import secret_bytes as mfa_secret
+from tests.integration.mfa_support import step_now as mfa_step
+from tests.integration.oidc_support import arm_oidc, provider_body
 from tests.integration.sensor_support import SensorEnvironment
 from tests.integration.test_configuration_retention_approval import (
     intent,
@@ -26,20 +37,21 @@ from tests.integration.test_failure_windows import accept, records
 from tests.integration.test_failure_windows import drain as window_drain
 from tests.integration.test_failure_windows import prepare as window_prepare
 from tests.integration.test_ingestion import body as ingest_body
-from tests.integration.test_investigation_erasure import ACTION
+from tests.integration.test_investigation_erasure import ACTION, close_case, reviewed_request
 from tests.integration.test_sensor_gaps import drain as gap_drain
+from tests.integration.test_sensor_mtls import csr_for, new_key
 from tests.integration.test_source_completion import complete, ready
 
 pytestmark = pytest.mark.postgres
 
 
-def test_all_browser_operation_inputs_and_real_responses_match_javascript(inventory_env):
+def test_all_browser_operation_inputs_and_real_responses_match_javascript(inventory_env, tmp_path):
     env = inventory_env
     schema = json.loads((ROOT / "packages/contracts/openapi.json").read_text())
     rows, seen = [], set()
     info = env.info
 
-    def call(method, template, *, path=None, query=None, body=None):
+    def call(method, template, *, path=None, query=None, body=None, client=None, headers=None):
         operation = schema["paths"][template][method.lower()]
         assert operation["x-mediguard-client"]["browser"]
         target, args, kwargs = template, {}, {}
@@ -53,7 +65,12 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         if body is not None:
             args["body"] = body
             kwargs["json"] = body
-        response = env.auth.client.request(method, target, headers=mutation_headers(info), **kwargs)
+        response = (client or env.auth.client).request(
+            method,
+            target,
+            headers=mutation_headers(info) if headers is None else headers,
+            **kwargs,
+        )
         assert response.status_code in {200, 201}, (method, template, response.status_code)
         result = response.json()
         identifier = operation["operationId"]
@@ -1170,6 +1187,219 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert (
         call("GET", "/api/v1/audit-events/{event_id}", path={"event_id": chunks[0]["id"]})
         == chunks[0]
+    )
+
+    # Signal-evidence retention (ADR-0061): DNS and passive identity periods, previews and runs,
+    # then the review, approval and receipt for each retired signal incident.
+    env.auth.clock.now += timedelta(days=1)
+    info = signin(env.auth)
+    current_policy = call("GET", "/api/v1/retention-policy")
+    policy = call(
+        "PATCH",
+        "/api/v1/retention-policy",
+        body={
+            "version": current_policy["version"],
+            "closed_investigation_days": 1,
+            "dns_observation_days": 1,
+            "passive_identity_days": 1,
+            "rationale": "Reviewed synthetic signal-evidence wire retention",
+        },
+    )
+    signal_page = call("GET", "/api/v1/incidents", query={"limit": 100})
+    signal_cases = [item for item in signal_page["items"] if item["kind"] == "signal"]
+    assert len(signal_cases) >= 2
+    for signal_incident in signal_cases:
+        detail = call(
+            "GET",
+            "/api/v1/incidents/{incident_id}",
+            path={"incident_id": signal_incident["id"]},
+            query={"kind": "signal"},
+        )
+        close_case(
+            env.auth,
+            mutation_headers(info),
+            "signal",
+            signal_incident["id"],
+            detail["version"],
+        )
+    env.auth.clock.now += timedelta(days=2)
+    info = signin(env.auth)
+    for signal_incident in signal_cases:
+        retired = env.auth.client.post(
+            f"/api/v1/incidents/{signal_incident['id']}/retention-expiry",
+            params={"kind": "signal"},
+            headers=mutation_headers(info),
+            json=reviewed_request(env.auth, "signal", signal_incident["id"]),
+        )
+        assert retired.status_code == 200, retired.text
+    env.auth.clock.now += timedelta(days=2)
+    info = signin(env.auth)
+    for signal_incident in signal_cases:
+        evidence_path = {"incident_id": signal_incident["id"]}
+        reviewed = call(
+            "GET", "/api/v1/retention-signal-incidents/{incident_id}/evidence", path=evidence_path
+        )
+        assert reviewed["timing"]["status"] == "age_reached", reviewed
+        expiry = call(
+            "POST",
+            "/api/v1/retention-signal-incidents/{incident_id}/evidence/expiry",
+            path=evidence_path,
+            body={
+                "confirm_expiry": True,
+                "operation_id": str(uuid4()),
+                "policy_version": reviewed["timing"]["policy_version"],
+                "component_sha256": reviewed["timing"]["component_sha256"],
+            },
+        )
+        call(
+            "GET",
+            "/api/v1/retention-signal-expiries/{operation_id}",
+            path={"operation_id": expiry["id"]},
+        )
+    for preview_path, runs_path in (
+        ("/api/v1/retention-dns-observations", "/api/v1/retention-dns-observation-runs"),
+        (
+            "/api/v1/retention-identity-observations",
+            "/api/v1/retention-identity-observation-runs",
+        ),
+    ):
+        review = call("GET", preview_path)
+        assert review["policy_version"] == policy["version"]
+        receipt = call(
+            "POST",
+            runs_path,
+            body={"operation_id": str(uuid4()), "policy_version": policy["version"]},
+        )
+        assert call("GET", runs_path + "/{run_id}", path={"run_id": receipt["id"]}) == receipt
+
+    # Tenant profile (ADR-0051) and the local audit-anchor status.
+    call("GET", "/api/v1/tenant")
+    call("PATCH", "/api/v1/tenant", body={"display_name": "Fictional wire laboratory"})
+    call("GET", "/api/v1/audit/anchors")
+
+    # Sensor certificates from the local lab CA (ADR-0053), recorded in off mode.
+    create_lab_ca(tmp_path / "pki", env.auth.clock())
+    env.auth.app.state.sensor_mtls = SensorMtls(
+        mode="off",
+        ca=IssuingCa(
+            (tmp_path / "pki" / "issuing-chain.pem").read_bytes(),
+            (tmp_path / "pki" / "issuing-ca.key").read_bytes(),
+        ),
+    )
+    certificates = "/api/v1/sensors/{sensor_id}/certificates"
+    issued_certificate = call(
+        "POST",
+        certificates,
+        path=sensor_path,
+        body={"csr_pem": csr_for(new_key()), "validity_days": 30},
+    )
+    call("GET", certificates, path=sensor_path)
+    call(
+        "POST",
+        certificates + "/{certificate_id}/revoke",
+        path={**sensor_path, "certificate_id": issued_certificate["certificate"]["id"]},
+        body={"rationale": "Reviewed fictional wire certificate revocation"},
+    )
+
+    # Federated sign-in providers (ADR-0052): administrator CRUD, links and public discovery.
+    arm_oidc(env.auth)
+    provider = call("POST", "/api/v1/oidc-providers", body=provider_body())
+    provider_path = {"provider_id": provider["id"]}
+    call("GET", "/api/v1/oidc-providers")
+    call("GET", "/api/v1/oidc-providers/{provider_id}", path=provider_path)
+    call(
+        "PATCH",
+        "/api/v1/oidc-providers/{provider_id}",
+        path=provider_path,
+        body={"version": provider["version"], "name": "Renamed lab IdP"},
+    )
+    link_item = call(
+        "POST",
+        "/api/v1/oidc-providers/{provider_id}/identities",
+        path=provider_path,
+        body={"user_id": user["id"], "subject": "wire-subject-1"},
+    )
+    call("GET", "/api/v1/oidc-providers/{provider_id}/identities", path=provider_path)
+    pre_session = {"Origin": ORIGIN}
+    anonymous = TestClient(env.auth.app)
+    call(
+        "GET",
+        "/api/v1/auth/oidc/providers",
+        query={"tenant_slug": "lab-a"},
+        client=anonymous,
+        headers=pre_session,
+    )
+    call(
+        "POST",
+        "/api/v1/auth/oidc/start",
+        body={"tenant_slug": "lab-a", "provider_id": provider["id"]},
+        client=anonymous,
+        headers=pre_session,
+    )
+    call(
+        "DELETE",
+        "/api/v1/oidc-providers/{provider_id}/identities/{external_identity_id}",
+        path={**provider_path, "external_identity_id": link_item["id"]},
+    )
+    call("DELETE", "/api/v1/oidc-providers/{provider_id}", path=provider_path)
+
+    # Local TOTP second factor (ADR-0052): enroll, policy, sign-in challenges and removal.
+    mfa_arm(env.auth)
+    call("GET", "/api/v1/auth/mfa")
+    call("GET", "/api/v1/auth/mfa/policy")
+    begun = call("POST", "/api/v1/auth/mfa/enrollment")
+    admin_secret = mfa_secret(begun["secret"])
+    call(
+        "POST",
+        "/api/v1/auth/mfa/enrollment/confirm",
+        body={"code": totp.code_for(admin_secret, mfa_step(env.auth))},
+    )
+    call("PUT", "/api/v1/auth/mfa/policy", body={"mfa_required": True})
+    enrolling = TestClient(env.auth.app)
+    first = login_attempt(env.auth, "wire-viewer", client=enrolling)
+    assert first.json()["status"] == "mfa_enrollment_required", first.text
+    challenge_token = first.json()["challenge_token"]
+    started = call(
+        "POST",
+        "/api/v1/auth/mfa/challenge/enrollment",
+        body={"challenge_token": challenge_token},
+        client=enrolling,
+        headers=pre_session,
+    )
+    viewer_secret = mfa_secret(started["secret"])
+    call(
+        "POST",
+        "/api/v1/auth/mfa/challenge/enrollment/confirm",
+        body={
+            "challenge_token": challenge_token,
+            "code": totp.code_for(viewer_secret, mfa_step(env.auth)),
+        },
+        client=enrolling,
+        headers=pre_session,
+    )
+    mfa_advance(env.auth, 30)
+    verifying = TestClient(env.auth.app)
+    second = login_attempt(env.auth, "wire-viewer", client=verifying)
+    assert second.json()["status"] == "mfa_required", second.text
+    call(
+        "POST",
+        "/api/v1/auth/mfa/verify",
+        body={
+            "challenge_token": second.json()["challenge_token"],
+            "code": totp.code_for(viewer_secret, mfa_step(env.auth)),
+        },
+        client=verifying,
+        headers=pre_session,
+    )
+    call("PUT", "/api/v1/auth/mfa/policy", body={"mfa_required": False})
+    mfa_advance(env.auth, 30)
+    call(
+        "POST",
+        "/api/v1/auth/mfa/remove",
+        body={
+            "password": env.auth.passphrase,
+            "code": totp.code_for(admin_secret, mfa_step(env.auth)),
+        },
     )
 
     # Real owned-schema corruption also exercises the third strict response variant.
