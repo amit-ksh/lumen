@@ -1,0 +1,6 @@
+[Unit]
+Description=MediGuard appliance (local lab; HA/fleet gated; agentless, no live capture)
+Wants=mediguard-api.service mediguard-worker.service mediguard-forwarder.service
+
+[Install]
+WantedBy=multi-user.target
