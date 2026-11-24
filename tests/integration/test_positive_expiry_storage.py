@@ -53,7 +53,13 @@ TABLES = {
 def test_upgrade_and_empty_rollback_preserve_recorded_retention(timing_case):
     env, _, _ = timing_case
     with env.engine.begin() as connection:
-        policy = text("SELECT * FROM retention_policy_revisions ORDER BY tenant_id, version")
+        # Compare only the columns that exist at PREVIOUS; later migrations add period columns
+        # (all NULL here: their downgrades refuse to drop recorded values).
+        policy = text(
+            "SELECT to_jsonb(p) - ARRAY['configuration_revision_days', 'archived_device_days', "
+            "'completed_source_identity_days', 'dns_observation_days', 'passive_identity_days', "
+            "'external_import_days'] FROM retention_policy_revisions p ORDER BY tenant_id, version"
+        )
         history = text(
             "SELECT * FROM investigation_retirements ORDER BY tenant_id, kind, incident_id"
         )
