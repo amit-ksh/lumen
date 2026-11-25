@@ -14,7 +14,8 @@ const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
-type Device = Outputs["device_detail_api_v1_devices__device_id__get"];
+type DeviceRead = Outputs["device_detail_api_v1_devices__device_id__get"];
+type Device = Outputs["create_device_api_v1_devices_post"];
 type Mapping = Outputs["create_mapping_api_v1_device_mappings_post"];
 type Revision =
   Outputs["publish_mapping_api_v1_device_mappings__mapping_id__revisions_post"];
@@ -527,7 +528,8 @@ test("mapping publication preserves original event evidence and configured histo
 }, info) => {
   await signIn(page, "admin");
   const device = (await read(page, "/api/v1/devices?limit=100")).items.find(
-    (item: Device) => item.asset_tag === "DEV-PM-01",
+    (item: DeviceRead): item is Device =>
+      !("state" in item) && item.asset_tag === "DEV-PM-01",
   ) as Device;
   const events = await read(
     page,
@@ -627,7 +629,8 @@ test("viewer and analyst can read mappings and scopes but cannot administer them
   for (const role of ["viewer", "analyst"]) {
     await signIn(page, role);
     const device = (await read(page, "/api/v1/devices?limit=100")).items.find(
-      (item: Device) => item.asset_tag === "DEV-PM-01",
+      (item: DeviceRead): item is Device =>
+        !("state" in item) && item.asset_tag === "DEV-PM-01",
     ) as Device;
     await openDevice(page, device);
     await expect(

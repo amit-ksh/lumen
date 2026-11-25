@@ -1,5 +1,25 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) verifies the combined protected developer upgrade under MG-066/067/098 on isolated clones. Continue the current-format WAL recovery drill under MG-067/103.
+
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) connects Audit confirmation and receipt recovery under MG-056/066/067. Continue protected schema 0044 qualification and managed recovery.
+
+[Checkpoint215](215-audit-epoch-seal.md) adds a test-profile seal and original-anchor recovery under MG-056/066/067. Connect dashboard confirmation and qualify the protected candidate and managed recovery.
+
+[Checkpoint214](214-audit-epoch-preview.md) provides the read-only audit epoch preview under MG-066 and MG-056. The next increment binds an additive administrator seal and verifies direct and portable recovery.
+
+[Checkpoint213](213-device-removal-dashboard.md) completes the local test-mode device removal workflow under MG-066. The next independent increment is the bounded audit epoch preview with complete dependent history and oldest-proof compatibility.
+
+[Checkpoint212](212-device-erasure-and-recovery.md) adds the atomic device removal and exact receipt and restore proof. The next MG-066 increment is connected confirmation, readback and history in Devices.
+
+[Checkpoint211](211-retained-device-storage.md) adds typed retained-device storage and inventory and audit reads under MG-066. Next is the atomic exact execution and recoverable receipt.
+
+[Checkpoint210](210-identity-erasure-preview.md) adds the exact approval-keyed identity removal preview. MG-066 continues with stable retained device headers, execution authority and recovery.
+
+[Checkpoint209](209-identity-retention-approval-dashboard.md) adds the connected identity consent and receipt workflow. Next under MG-066 is a bounded approval-keyed removal preview, preserving device and source lineage.
+
+[Checkpoint207](207-identity-retention-consent.md) adds tenant-scoped consent and durable receipt readback. [Checkpoint208](208-identity-approval-recovery.md) verifies direct and portable proof and encrypted recovery. MG-066 continues with dashboard confirmation, bounded identity removal and audit lifecycle.
+
 [Checkpoint206](206-identity-retention-review-binding.md) adds exact identity review binding under MG-066. Continue with tenant-locked consent and verified recovery.
 
 [Checkpoint205](205-identity-retention-periods.md) adds identity policy and timing under MG-066. Continue with exact consent, stable references and verified recovery.

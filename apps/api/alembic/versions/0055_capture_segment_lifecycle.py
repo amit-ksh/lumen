@@ -10,8 +10,8 @@ or archive history exists, because dropping it would erase what a segment used t
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0052_capture_segment_lifecycle"
-down_revision = "0051_audit_anchors"
+revision = "0055_capture_segment_lifecycle"
+down_revision = "0054_audit_anchors"
 branch_labels = None
 depends_on = None
 

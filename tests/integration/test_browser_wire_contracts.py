@@ -3,7 +3,7 @@
 import json
 import shutil
 import subprocess
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
@@ -891,6 +891,21 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "rationale": "Human closes the synthetic detector case",
         },
     )
+    isolated = call(
+        "POST",
+        "/api/v1/devices",
+        body={
+            "asset_tag": "DEV-WIRE-RET",
+            "name": "Fictional retention device",
+            "profile": "patient_monitor",
+        },
+    )
+    call(
+        "POST",
+        "/api/v1/devices/{device_id}/archive",
+        path={"device_id": isolated["id"]},
+        body={"version": 1, "rationale": "Archive isolated fictional retention device"},
+    )
     env.auth.clock.now += timedelta(days=30)
     info = signin(env.auth)
     assert call("GET", "/api/v1/retention-policy")["version"] == 0
@@ -906,7 +921,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "closed_investigation_days": 1,
             "positive_evidence_days": 7,
             "configuration_revision_days": 14,
-            "archived_device_days": 60,
+            "archived_device_days": 30,
             "completed_source_identity_days": 45,
             "rationale": "Reviewed synthetic wire retention",
         },
@@ -920,12 +935,94 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         )
         assert review["kind"] == kind and review["identity_id"] == identifier
         assert "audit_history" in review["retained_dependencies"]
-        assert review["timing"]["retention_days"] == (60 if kind == "device" else 45)
+        assert review["timing"]["retention_days"] == (30 if kind == "device" else 45)
         if kind == "source":
             assert review["binding"]["status"] == "bound"
             assert len(review["binding"]["review_sha256"]) == 64
         else:
             assert review["binding"] == {"status": "awaiting_timing", "review_sha256": None}
+    identity_path = {"kind": "device", "identity_id": isolated["id"]}
+    isolated_review = call(
+        "GET",
+        "/api/v1/retention-identities/{kind}/{identity_id}",
+        path=identity_path,
+    )
+    assert isolated_review["timing"]["status"] == "age_reached"
+    identity_approval = call(
+        "POST",
+        "/api/v1/retention-identities/{kind}/{identity_id}/approval",
+        path=identity_path,
+        body={
+            "operation_id": str(uuid4()),
+            "confirm_approval": True,
+            "policy_version": policy["version"],
+            "review_sha256": isolated_review["binding"]["review_sha256"],
+        },
+    )
+    assert (
+        call(
+            "GET",
+            "/api/v1/retention-identity-approvals/{operation_id}",
+            path={"operation_id": identity_approval["id"]},
+        )
+        == identity_approval
+    )
+    identity_plan = call(
+        "GET",
+        "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+        path={"operation_id": identity_approval["id"]},
+    )
+    assert identity_plan["approval_id"] == identity_approval["id"]
+    assert identity_plan["review_sha256"] == identity_approval["review_sha256"]
+    assert identity_plan["execution_available"] is True
+    identity_audit = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={
+            "action": "retention.identity_approved",
+            "resource_id": identity_approval["id"],
+        },
+    )
+    assert len(identity_audit["items"][0]["metadata"]["identity_approval_sha256"]) == 64
+    erased_path = {"device_id": isolated["id"]}
+    original_device = call("GET", "/api/v1/devices/{device_id}", path=erased_path)
+    erasure = call(
+        "POST",
+        "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+        path={"operation_id": identity_approval["id"]},
+        body={
+            "confirm_erasure": True,
+            "operation_id": str(uuid4()),
+            "plan_sha256": identity_plan["plan_sha256"],
+        },
+    )
+    assert erasure["device_id"] == original_device["id"]
+    assert erasure["archived_at"] == original_device["archived_at"]
+    erased_id = erasure["id"]
+    assert (
+        call(
+            "GET",
+            "/api/v1/retention-device-erasures/{operation_id}",
+            path={"operation_id": erased_id},
+        )
+        == erasure
+    )
+    erased_header = call("GET", "/api/v1/devices/{device_id}", path=erased_path)
+    assert erased_header["state"] == "erased" and erased_header["erasure_id"] == str(erased_id)
+    assert "name" not in erased_header and "asset_tag" not in erased_header
+    mixed_inventory = call("GET", "/api/v1/devices", query={"include_archived": True})
+    assert erased_header in mixed_inventory["items"]
+    assert any("asset_tag" in item for item in mixed_inventory["items"])
+    erased_review = call(
+        "GET", "/api/v1/retention-identities/{kind}/{identity_id}", path=identity_path
+    )
+    assert erased_review["binding"] == {"status": "erased", "review_sha256": None}
+    erased_audit = call(
+        "GET",
+        "/api/v1/audit-events",
+        query={"action": "retention.device_content_erased", "resource_id": str(erased_id)},
+    )
+    assert len(erased_audit["items"][0]["metadata"]["device_erasure_sha256"]) == 64
     eligibility = call(
         "GET", "/api/v1/retention-candidates/{source_id}", path={"source_id": retained["id"]}
     )
@@ -1442,6 +1539,51 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
             "code": totp.code_for(admin_secret, mfa_step(env.auth)),
         },
     )
+    env.auth.clock.now = max(env.auth.clock.now, datetime.now(UTC) + timedelta(days=2))
+    info = signin(env.auth)
+    preview_route = "/api/v1/audit/epoch-preview"
+    preview = call("GET", preview_route, query={"retention_days": 1})
+    assert preview["verification"]["status"] == "verified"
+    assert preview["first_ineligible_sequence"] is None
+    assert preview["seal_execution_available"] is True
+    assert preview["prefix"]["through_sequence"] == preview["verification"]["head_sequence"]
+    dependencies = preview["prefix"]["dependencies"]
+    assert dependencies["investigation_history"] > 0
+    for name in (
+        "identity_retention_approvals",
+        "device_erasures",
+        "configuration_retention_approvals",
+        "configuration_erasures",
+        "positive_evidence_expiries",
+        "positive_evidence_erasure_runs",
+        "positive_erasure_chunks",
+    ):
+        assert dependencies[name] == 1, name
+    limited = call("GET", preview_route, query={"retention_days": 1, "max_entries": 1})
+    assert limited["verification"]["status"] == "incomplete" and limited["prefix"] is None
+    assert limited["seal_execution_available"] is False
+
+    sealed = call(
+        "POST",
+        "/api/v1/audit/epoch-seals",
+        body={
+            "operation_id": str(uuid4()),
+            "retention_days": 1,
+            "plan_sha256": preview["seal_plan_sha256"],
+            "confirm_seal": True,
+        },
+    )
+    assert sealed["dependency_sha256"] == preview["prefix"]["dependency_sha256"]
+    assert sealed["head_sequence"] == preview["verification"]["head_sequence"]
+    assert (
+        call("GET", "/api/v1/audit/epoch-seals/{operation_id}", path={"operation_id": sealed["id"]})
+        == sealed
+    )
+    seal_audit = call(
+        "GET", "/api/v1/audit-events/{event_id}", path={"event_id": sealed["audit_id"]}
+    )
+    assert seal_audit["action"] == "retention.audit_epoch_sealed"
+    assert len(seal_audit["metadata"]["audit_epoch_seal_sha256"]) == 64
 
     # Real owned-schema corruption also exercises the third strict response variant.
     with transaction(env.auth.engine) as db_session:
@@ -1449,6 +1591,8 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         head.last_hash = "f" * 64
     invalid = call("GET", "/api/v1/audit/verify")
     assert invalid["status"] == "invalid" and invalid["failure_code"] == "head_mismatch"
+    invalid_epoch = call("GET", preview_route, query={"retention_days": 1})
+    assert invalid_epoch["verification"] == invalid and invalid_epoch["prefix"] is None
     call("POST", "/api/v1/auth/logout")
     expected = {
         op["operationId"]

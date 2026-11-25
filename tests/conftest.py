@@ -30,7 +30,7 @@ def pytest_addoption(parser: pytest.Parser) -> None:
 
 
 def legacy_segment_reads(patch: Any) -> None:
-    """Segments gained lifecycle columns at 0052 (ADR-0062).
+    """Segments gained lifecycle columns at 0055 (ADR-0062); devices gained erasure_id at 0043.
 
     A database stopped at an older revision cannot answer the current ORM's full segment SELECT,
     so a producer reproduced for that revision only proves the segment exists (tenant scoped).
@@ -51,6 +51,23 @@ def legacy_segment_reads(patch: Any) -> None:
 
     for module in ("inventory", "sensors", "identity", "baselines"):
         patch.setattr(f"mediguard_api.{module}.service.writable_segment", exists)
+
+    # Devices gained erasure_id at 0043 (device erasure); an older database cannot answer it.
+    from mediguard_api.inventory.models import Device
+    from sqlalchemy.orm import defer
+
+    def device(session, scope, device_id):
+        found = session.scalar(
+            select(Device)
+            .options(defer(Device.erasure_id))
+            .where(Device.tenant_id == scope.tenant_id, Device.id == device_id)
+        )
+        if found is None:
+            raise ApiError(404, "not_found", "Resource not found")
+        return found
+
+    for module in ("inventory", "identity", "baselines"):
+        patch.setattr(f"mediguard_api.{module}.service.find_device", device)
 
 
 def migration_config(connection: Connection) -> Config:
@@ -155,10 +172,16 @@ def legacy_columns(target: Any, table: str, *columns: str):
                 continue
             del parameters[column]
             statement, columns_removed = re.subn(rf"{column}, ", "", statement, count=1)
+            if not columns_removed:  # the omitted column is the last one listed
+                statement, columns_removed = re.subn(rf", {column}\)", ")", statement, count=1)
             statement, values_removed = re.subn(
                 rf"%\({column}\)s(::[A-Z ]+)?, ", "", statement, count=1
             )
-            assert columns_removed == values_removed == 1
+            if not values_removed:
+                statement, values_removed = re.subn(
+                    rf", %\({column}\)s(::[A-Z ]+)?\)", ")", statement, count=1
+                )
+            assert columns_removed == values_removed == 1, statement
         return statement, parameters
 
     event.listen(target, "before_cursor_execute", drop, retval=True)

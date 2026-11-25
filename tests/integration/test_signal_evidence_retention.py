@@ -481,13 +481,13 @@ def test_migration_downgrade_refuses_after_a_signal_approval(sensor_env):
     retire(env, incident)
     timing = eligible(env, incident)["timing"]
     with env.auth.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0045_passive_identity")
+        command.downgrade(migration_config(connection), "0048_passive_identity")
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
     approve(env, incident, approval(timing))
     with pytest.raises(RuntimeError, match="Signal evidence retention history"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0045_passive_identity")
+            command.downgrade(migration_config(connection), "0048_passive_identity")
     with env.auth.engine.begin() as connection:
         assert (
             connection.scalar(

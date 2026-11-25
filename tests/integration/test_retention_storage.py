@@ -238,6 +238,10 @@ def snapshot(connection, *, historical=False):
         "tenant_oidc_providers",
         "user_external_identities",
         "user_mfa_factors",
+        "retention_identity_approvals",
+        "retention_device_erasures",
+        "audit_epoch_seals",
+        "capture_segment_revisions",
     }
     later_columns = {
         "tenants": {"lifecycle_state", "mfa_required"},
@@ -247,6 +251,14 @@ def snapshot(connection, *, historical=False):
         "sensor_heartbeats": {"diagnostic_erasure_run_id"},
         "baseline_revisions": {"connection_byte_limit", "domain_count", "erasure_id"},
         "mapping_revisions": {"erasure_id"},
+        "devices": {"erasure_id"},
+        "capture_segments": {
+            "description",
+            "version",
+            "updated_at",
+            "archived_at",
+            "archive_reason",
+        },
         "network_incidents": {"evidence_expiry_id"},
         "network_alerts": {"evidence_expiry_id", "expired_incident_id"},
         "source_sessions": {"pcap_sha256", "zeek_runtime_digest"},

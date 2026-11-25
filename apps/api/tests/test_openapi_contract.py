@@ -15,8 +15,8 @@ def test_checked_schema_matches_current_factory_and_all_operations_classified() 
     schema = json.loads(export_openapi.schema_bytes())
     assert export_openapi.TARGET.read_bytes() == export_openapi.schema_bytes()
     operations = [op for entry in schema["paths"].values() for op in entry.values()]
-    assert len(operations) == 183
-    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 171
+    assert len(operations) == 191
+    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 179
     bundle = schema["paths"]["/api/v1/incidents/{incident_id}/evidence-bundle"]["get"]
     assert bundle["x-mediguard-client"] == {"browser": True, "csrf": False, "session": "none"}
     assert "requestBody" not in bundle
@@ -105,7 +105,7 @@ def test_new_anonymous_or_sensor_routes_do_not_become_browser_authority():
     assert router.routes[1].openapi_extra["x-mediguard-client"]["browser"] is True
 
 
-def test_machine_expiry_is_documented_only_on_source_bound_operations():
+def test_gone_contract_covers_exact_source_and_retained_configuration_operations():
     schema = json.loads(export_openapi.schema_bytes())
     expected = {
         ("/api/v1/sensor/source-sessions", "post"),

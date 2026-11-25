@@ -28,8 +28,18 @@ from mediguard_api.demo.bundle import (
 )
 from mediguard_api.detection.__main__ import run_batch
 from mediguard_api.inventory.models import DeviceProfile, IdentityConfidence, MappingState
-from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, MappingPublish
-from mediguard_api.inventory.service import create_device, create_mapping, publish_mapping
+from mediguard_api.inventory.schemas import (
+    DeviceArchive,
+    DeviceCreate,
+    MappingCreate,
+    MappingPublish,
+)
+from mediguard_api.inventory.service import (
+    archive_device,
+    create_device,
+    create_mapping,
+    publish_mapping,
+)
 from mediguard_api.retention import purge
 from mediguard_api.retention.models import RetentionRun
 from mediguard_api.saved_filters.models import SavedFilter
@@ -90,6 +100,7 @@ def prepare(
     *,
     retention: bool = False,
     volume: bool = False,
+    identity_approval: bool = False,
 ) -> ScenarioPreparation:
     """Actual machine API admission/replay/completion and actual fenced rule work."""
     runtime = _owned_runtime(app, engine)
@@ -98,6 +109,8 @@ def prepare(
     scenarios: tuple[str, ...] = ("failures", "peer-edges")
     if retention:
         scenarios += ("normal",) * 4
+    if identity_approval:
+        scenarios += ("normal",) * 2
     if volume:
         scenarios += ("volume",)
     with TestClient(app, base_url="http://127.0.0.1") as client:
@@ -583,6 +596,97 @@ def prepare_retention(
                 )
                 for _ in range(101)
             )
+    return cases
+
+
+def prepare_identity_approval(
+    app: FastAPI,
+    engine: Engine,
+    bundle: SeedBundle,
+    scenario: ScenarioPreparation,
+    archive_at: datetime,
+) -> dict[str, dict[str, str]]:
+    """Create independent archived identities and real completed cleanup for both viewports."""
+    runtime = _owned_runtime(app, engine)
+    if len(scenario.retention_sources) != 2 or runtime.clock() - archive_at < timedelta(days=1):
+        raise ValueError("owned_aged_identity_approval_fixtures_required")
+    scope = TenantScope(TENANT_ID)
+    actor = resource_id("user:admin")
+    cases: dict[str, dict[str, str]] = {}
+    with transaction(engine) as session:
+        for project, source in zip(("desktop", "mobile"), scenario.retention_sources, strict=True):
+            tag = f"IDENTITY-ARCHIVE-{project.upper()}"
+            device = create_device(
+                session,
+                scope,
+                actor,
+                DeviceCreate(
+                    asset_tag=tag,
+                    name=f"Fictional archived {project} device",
+                    profile=DeviceProfile.OTHER,
+                ),
+                archive_at,
+                uuid4(),
+            )
+            archive_device(
+                session,
+                scope,
+                actor,
+                device.id,
+                DeviceArchive(
+                    version=device.version, rationale="Synthetic identity approval fixture"
+                ),
+                archive_at,
+                uuid4(),
+            )
+            cases[project] = {"device": str(device.id), "tag": tag, "source": source}
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        origin = {"Origin": runtime.settings.web_origin}
+        login = client.post(
+            "/api/v1/auth/login",
+            headers=origin,
+            json={
+                "tenant_slug": TENANT_SLUG,
+                "username": "admin",
+                "password": bundle.passwords[Role.ADMIN].get_secret_value(),
+            },
+        )
+        if login.status_code != 200:
+            raise ValueError("owned_identity_approval_signin_failed")
+        headers = {**origin, "X-CSRF-Token": login.json()["csrf_token"]}
+        policy = client.patch(
+            "/api/v1/retention-policy",
+            headers=headers,
+            json={
+                "version": 0,
+                "completed_source_days": 1,
+                "archived_device_days": 1,
+                "completed_source_identity_days": 1,
+                "rationale": "Prepare aged fictional identity approval cases",
+            },
+        )
+        if policy.status_code != 200:
+            raise ValueError("owned_identity_approval_policy_failed")
+        for case in cases.values():
+            run_id = str(uuid4())
+            run = client.post(
+                "/api/v1/retention-runs",
+                headers=headers,
+                json={
+                    "operation_id": run_id,
+                    "source_session_id": case["source"],
+                    "policy_version": policy.json()["version"],
+                },
+            )
+            if run.status_code != 200:
+                raise ValueError("owned_identity_source_cleanup_failed")
+            case["run"] = run_id
+            for _ in purge.PHASES:
+                if purge.run_one(engine, scope, runtime.clock) != "progressed":
+                    raise ValueError("owned_identity_source_cleanup_progress_required")
+            result = client.get(f"/api/v1/retention-runs/{run_id}")
+            if result.status_code != 200 or result.json()["state"] != "done":
+                raise ValueError("owned_identity_source_cleanup_completion_required")
     return cases
 
 

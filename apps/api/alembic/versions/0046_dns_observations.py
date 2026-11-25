@@ -4,8 +4,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0043_dns_observations"
-down_revision = "0042_pcap_sources"
+revision = "0046_dns_observations"
+down_revision = "0045_pcap_sources"
 branch_labels = None
 depends_on = None
 

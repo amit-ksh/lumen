@@ -43,6 +43,24 @@ export function request_audit_anchors_api_v1_audit_anchors_get(
 export function response_audit_anchors_api_v1_audit_anchors_get(
   value: unknown,
 ): boolean;
+export function request_audit_epoch_preview_api_v1_audit_epoch_preview_get(
+  value: unknown,
+): boolean;
+export function response_audit_epoch_preview_api_v1_audit_epoch_preview_get(
+  value: unknown,
+): boolean;
+export function request_approve_audit_epoch_api_v1_audit_epoch_seals_post(
+  value: unknown,
+): boolean;
+export function response_approve_audit_epoch_api_v1_audit_epoch_seals_post(
+  value: unknown,
+): boolean;
+export function request_audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get(
+  value: unknown,
+): boolean;
 export function request_audit_verification_api_v1_audit_verify_get(
   value: unknown,
 ): boolean;
@@ -683,6 +701,12 @@ export function request_credential_retention_preview_api_v1_retention_credential
 export function response_credential_retention_preview_api_v1_retention_credentials_get(
   value: unknown,
 ): boolean;
+export function request_retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get(
+  value: unknown,
+): boolean;
 export function request_start_dns_retention_run_api_v1_retention_dns_observation_runs_post(
   value: unknown,
 ): boolean;
@@ -723,6 +747,30 @@ export function request_identity_retention_review_api_v1_retention_identities__k
   value: unknown,
 ): boolean;
 export function response_identity_retention_review_api_v1_retention_identities__kind___identity_id__get(
+  value: unknown,
+): boolean;
+export function request_approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post(
+  value: unknown,
+): boolean;
+export function response_approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post(
+  value: unknown,
+): boolean;
+export function request_identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get(
+  value: unknown,
+): boolean;
+export function response_identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get(
+  value: unknown,
+): boolean;
+export function request_identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get(
+  value: unknown,
+): boolean;
+export function response_identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get(
+  value: unknown,
+): boolean;
+export function request_erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post(
+  value: unknown,
+): boolean;
+export function response_erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post(
   value: unknown,
 ): boolean;
 export function request_start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post(

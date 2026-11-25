@@ -473,13 +473,13 @@ def test_migration_roundtrip_and_downgrade_refusals(mtls_env) -> None:
     env = mtls_env.sensors.auth
     # Empty of certificates and v2 factors: a clean down and up, with no model drift.
     with env.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0049_mfa_oidc")
+        command.downgrade(migration_config(connection), "0052_mfa_oidc")
         assert connection.scalar(text("SELECT to_regclass('sensor_certificates')")) is None
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
     assert issue(mtls_env, mtls_env.sensors.sensor["id"]).status_code == 201
     with pytest.raises(RuntimeError, match="certificates exist"):
         with env.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0049_mfa_oidc")
+            command.downgrade(migration_config(connection), "0052_mfa_oidc")
     with env.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD

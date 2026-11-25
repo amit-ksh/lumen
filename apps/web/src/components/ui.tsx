@@ -7,6 +7,12 @@ import { useQuery } from "@tanstack/react-query";
 import { ApiFailure } from "../lib/api/client.ts";
 import { browserOperations } from "../lib/api/generated/operations.ts";
 import type { Inputs, OperationId, Outputs } from "../lib/api/client.ts";
+import type { SessionState } from "../lib/session.ts";
+import {
+  checkedDeviceDetail,
+  checkedDevicePage,
+  type DeviceListQuery,
+} from "./device-read";
 import { useSession } from "./session-provider";
 
 type ReadOperation = {
@@ -20,6 +26,7 @@ export function useResource<K extends ReadOperation>(
   enabled = true,
   readScope = "shared",
   refetchInterval: number | false = false,
+  check?: (value: Outputs[K], user: SessionState["user"]) => Outputs[K],
 ) {
   const { session, state } = useSession();
   return useQuery<Outputs[K], ApiFailure>({
@@ -31,13 +38,38 @@ export function useResource<K extends ReadOperation>(
       args,
       readScope,
     ],
-    queryFn: ({ signal }) => session.request(operation, args, signal),
+    queryFn: async ({ signal }) => {
+      const value = await session.request(operation, args, signal);
+      return check ? check(value, state.user) : value;
+    },
     enabled: enabled && state.status === "ready",
     // React Query stops interval refetches while the tab is hidden.
     refetchInterval,
     refetchIntervalInBackground: false,
   });
 }
+export function useDeviceRead(id: string, readScope = "shared") {
+  return useResource(
+    "device_detail_api_v1_devices__device_id__get",
+    { path: { device_id: id } },
+    !!id,
+    readScope,
+    false,
+    (value, user) => checkedDeviceDetail(value, user, id),
+  );
+}
+
+export function useDevicePage(query: DeviceListQuery) {
+  return useResource(
+    "devices_api_v1_devices_get",
+    { query },
+    true,
+    "shared",
+    false,
+    (value, user) => checkedDevicePage(value, user, query),
+  );
+}
+
 /**
  * 1.5px stroke next to 400-weight text, 2px next to 500-600-weight text.
  * `absoluteStrokeWidth` keeps the drawn stroke the same at every icon size.

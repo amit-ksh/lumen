@@ -57,6 +57,27 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  audit_epoch_preview_api_v1_audit_epoch_preview_get: {
+    path: "/api/v1/audit/epoch-preview",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
+  approve_audit_epoch_api_v1_audit_epoch_seals_post: {
+    path: "/api/v1/audit/epoch-seals",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get: {
+    path: "/api/v1/audit/epoch-seals/{operation_id}",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   audit_verification_api_v1_audit_verify_get: {
     path: "/api/v1/audit/verify",
     method: "GET",
@@ -844,6 +865,14 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get:
+    {
+      path: "/api/v1/retention-device-erasures/{operation_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
   start_dns_retention_run_api_v1_retention_dns_observation_runs_post: {
     path: "/api/v1/retention-dns-observation-runs",
     method: "POST",
@@ -891,6 +920,38 @@ export const browserOperations = {
       path: "/api/v1/retention-identities/{kind}/{identity_id}",
       method: "GET",
       csrf: false,
+      session: "none",
+      status: 200,
+    },
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post:
+    {
+      path: "/api/v1/retention-identities/{kind}/{identity_id}/approval",
+      method: "POST",
+      csrf: true,
+      session: "none",
+      status: 200,
+    },
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get:
+    {
+      path: "/api/v1/retention-identity-approvals/{operation_id}",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get:
+    {
+      path: "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+      method: "GET",
+      csrf: false,
+      session: "none",
+      status: 200,
+    },
+  erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post:
+    {
+      path: "/api/v1/retention-identity-approvals/{operation_id}/erasure",
+      method: "POST",
+      csrf: true,
       session: "none",
       status: 200,
     },
@@ -1277,6 +1338,21 @@ export interface Inputs {
     >;
   };
   audit_anchors_api_v1_audit_anchors_get: Record<string, never>;
+  audit_epoch_preview_api_v1_audit_epoch_preview_get: {
+    query: NonNullable<
+      operations["audit_epoch_preview_api_v1_audit_epoch_preview_get"]["parameters"]["query"]
+    >;
+  };
+  approve_audit_epoch_api_v1_audit_epoch_seals_post: {
+    body: NonNullable<
+      operations["approve_audit_epoch_api_v1_audit_epoch_seals_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get: {
+    path: NonNullable<
+      operations["audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get"]["parameters"]["path"]
+    >;
+  };
   audit_verification_api_v1_audit_verify_get: {
     query?: NonNullable<
       operations["audit_verification_api_v1_audit_verify_get"]["parameters"]["query"]
@@ -1933,6 +2009,11 @@ export interface Inputs {
     string,
     never
   >;
+  retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get: {
+    path: NonNullable<
+      operations["retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get"]["parameters"]["path"]
+    >;
+  };
   start_dns_retention_run_api_v1_retention_dns_observation_runs_post: {
     body: NonNullable<
       operations["start_dns_retention_run_api_v1_retention_dns_observation_runs_post"]["requestBody"]
@@ -1965,6 +2046,32 @@ export interface Inputs {
     path: NonNullable<
       operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"]["parameters"]["path"]
     >;
+  };
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: {
+    path: NonNullable<
+      operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: {
+    path: NonNullable<
+      operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"]["parameters"]["path"]
+    >;
+  };
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get: {
+    path: NonNullable<
+      operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"]["parameters"]["path"]
+    >;
+  };
+  erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post: {
+    path: NonNullable<
+      operations["erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post"]["requestBody"]
+    >["content"]["application/json"];
   };
   start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post: {
     body: NonNullable<
@@ -2219,6 +2326,9 @@ export interface Outputs {
   audit_events_api_v1_audit_events_get: operations["audit_events_api_v1_audit_events_get"]["responses"][200]["content"]["application/json"];
   audit_event_detail_api_v1_audit_events__event_id__get: operations["audit_event_detail_api_v1_audit_events__event_id__get"]["responses"][200]["content"]["application/json"];
   audit_anchors_api_v1_audit_anchors_get: operations["audit_anchors_api_v1_audit_anchors_get"]["responses"][200]["content"]["application/json"];
+  audit_epoch_preview_api_v1_audit_epoch_preview_get: operations["audit_epoch_preview_api_v1_audit_epoch_preview_get"]["responses"][200]["content"]["application/json"];
+  approve_audit_epoch_api_v1_audit_epoch_seals_post: operations["approve_audit_epoch_api_v1_audit_epoch_seals_post"]["responses"][200]["content"]["application/json"];
+  audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get: operations["audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get"]["responses"][200]["content"]["application/json"];
   audit_verification_api_v1_audit_verify_get: operations["audit_verification_api_v1_audit_verify_get"]["responses"][200]["content"]["application/json"];
   login_route_api_v1_auth_login_post: operations["login_route_api_v1_auth_login_post"]["responses"][200]["content"]["application/json"];
   logout_route_api_v1_auth_logout_post: operations["logout_route_api_v1_auth_logout_post"]["responses"][200]["content"]["application/json"];
@@ -2329,6 +2439,7 @@ export interface Outputs {
   start_credential_retention_run_api_v1_retention_credential_runs_post: operations["start_credential_retention_run_api_v1_retention_credential_runs_post"]["responses"][200]["content"]["application/json"];
   credential_retention_run_api_v1_retention_credential_runs__run_id__get: operations["credential_retention_run_api_v1_retention_credential_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   credential_retention_preview_api_v1_retention_credentials_get: operations["credential_retention_preview_api_v1_retention_credentials_get"]["responses"][200]["content"]["application/json"];
+  retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get: operations["retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get"]["responses"][200]["content"]["application/json"];
   start_dns_retention_run_api_v1_retention_dns_observation_runs_post: operations["start_dns_retention_run_api_v1_retention_dns_observation_runs_post"]["responses"][200]["content"]["application/json"];
   dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get: operations["dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   dns_retention_preview_api_v1_retention_dns_observations_get: operations["dns_retention_preview_api_v1_retention_dns_observations_get"]["responses"][200]["content"]["application/json"];
@@ -2336,6 +2447,10 @@ export interface Outputs {
   heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get: operations["heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   heartbeat_retention_preview_api_v1_retention_heartbeats_get: operations["heartbeat_retention_preview_api_v1_retention_heartbeats_get"]["responses"][200]["content"]["application/json"];
   identity_retention_review_api_v1_retention_identities__kind___identity_id__get: operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"]["responses"][200]["content"]["application/json"];
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"]["responses"][200]["content"]["application/json"];
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"]["responses"][200]["content"]["application/json"];
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get: operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"]["responses"][200]["content"]["application/json"];
+  erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post: operations["erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post"]["responses"][200]["content"]["application/json"];
   start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post: operations["start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post"]["responses"][200]["content"]["application/json"];
   identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get: operations["identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get"]["responses"][200]["content"]["application/json"];
   identity_observation_retention_preview_api_v1_retention_identity_observations_get: operations["identity_observation_retention_preview_api_v1_retention_identity_observations_get"]["responses"][200]["content"]["application/json"];

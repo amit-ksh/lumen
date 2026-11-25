@@ -12,7 +12,7 @@ DNS-001 alerts landed in private tables (`dns_alerts`, `dns_alert_matches`) with
 ## Decision
 
 1. **One more kind, `signal`.** SYS-001 keeps its tables and joins the workflow through `investigation_handles(tenant_id, kind, id)`. F1b adds exactly one more kind, `signal`, backed by generic tables. NET and SYS tables, queries, `SPECS` and their digests are not edited, so their behavior is provable as byte-identical.
-2. **Generic tables** (migration `0044_signal_alerts`): `signal_alerts`, `signal_alert_evidence`, `signal_incidents`, `signal_incident_alerts`. `investigation_handles` gains `signal_id` with a real FK and a `kind='signal'` branch; `manual_incident_alerts` gains `signal_id` with a real FK and a typed-alert branch. Audit gains resource types `signal_alert` and `signal_incident`.
+2. **Generic tables** (migration `0047_signal_alerts`): `signal_alerts`, `signal_alert_evidence`, `signal_incidents`, `signal_incident_alerts`. `investigation_handles` gains `signal_id` with a real FK and a `kind='signal'` branch; `manual_incident_alerts` gains `signal_id` with a real FK and a typed-alert branch. Audit gains resource types `signal_alert` and `signal_incident`.
 3. **Three separate confidence/severity fields stay separate.** `severity` is `low` or `medium` only (`high` needs an ADR), `evidence_confidence` is `high` or `medium`, `identity_confidence` is `high`, `medium`, `low` or `unknown`. A per-rule `classification` CHECK pins each rule's exact shape (DNS-001 is `dns` / `device` / `low` / evidence `high` / identity `high`), following the NET-004 precedent in migration 0032.
 4. **Typed evidence.** `signal_alert_evidence` has one typed reference column per evidence kind. `dns_observation_id` exists now; F2 adds `identity_evaluation_id`. A `typed_ref` CHECK requires exactly the reference that matches `evidence_kind`. A composite FK to a new unique key on `dns_observations (tenant_id, id, device_id, rule_id, rule_version, eval_outcome)` lets evidence point only at a matched decision for the same subject. A unique key per `(tenant, evidence_kind, reference, rule)` makes replay idempotent. All FKs are `RESTRICT`.
 5. **Grouping.** One signal incident per `(tenant, family, subject, bucket_at)` while no expiry marker is set (partial unique indexes per subject kind). Families never merge with each other or with NET.
@@ -37,6 +37,6 @@ Migration 0045. ID-001 and ID-002 v1 join `SIGNAL_SPECS` with `rule_definitions`
 
 ## Consequences and accepted limits
 
-- A large cross-cutting change; mitigated by the byte-identical NET/SYS golden test recorded on schema 0043 and by pinned OpenAPI components.
+- A large cross-cutting change; mitigated by the byte-identical NET/SYS golden test recorded on schema 0043 (now `0046_dns_observations` after the mg098 merge renumber) and by pinned OpenAPI components.
 - The DNS-001 backfill has no "created" history row; the anchor is labelled by `registered_at` and the registered-state provenance, as for the earlier backfills.
 - Positive DNS observations accumulate until signal-evidence expiry exists (fail-closed on purpose).

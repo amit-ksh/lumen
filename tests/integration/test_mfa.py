@@ -515,7 +515,7 @@ def test_secrets_never_reach_logs_repr_openapi_or_health(auth_env, caplog):
 def test_migration_roundtrip_and_downgrade_refuses_configuration(auth_env):
     env = auth_env
     with env.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0048_tenant_lifecycle")
+        command.downgrade(migration_config(connection), "0051_tenant_lifecycle")
         for table in ("user_mfa_factors", "tenant_oidc_providers", "login_challenges"):
             assert connection.scalar(text("SELECT to_regclass(:name)"), {"name": table}) is None
         command.upgrade(migration_config(connection), "head")
@@ -525,6 +525,6 @@ def test_migration_roundtrip_and_downgrade_refuses_configuration(auth_env):
     enroll(env)
     with pytest.raises(RuntimeError, match="downgrade refused"):
         with env.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0048_tenant_lifecycle")
+            command.downgrade(migration_config(connection), "0051_tenant_lifecycle")
     with env.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD

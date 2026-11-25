@@ -10,8 +10,8 @@ any factor is sealed in the `v2.` format (the older code could not read it).
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0050_sensor_certificates"
-down_revision = "0049_mfa_oidc"
+revision = "0053_sensor_certificates"
+down_revision = "0052_mfa_oidc"
 branch_labels = None
 depends_on = None
 

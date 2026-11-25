@@ -17,6 +17,7 @@ from pydantic import (
 
 from mediguard_api.auth.schemas import RequestContract
 from mediguard_api.inventory.models import (
+    Device,
     DeviceProfile,
     IdentityConfidence,
     MappingState,
@@ -201,6 +202,8 @@ class SegmentRevisionPage(BaseModel):
 
 
 class DeviceView(View):
+    model_config = ConfigDict(from_attributes=True, extra="forbid")
+
     id: UUID
     tenant_id: UUID
     asset_tag: str
@@ -212,6 +215,31 @@ class DeviceView(View):
     updated_at: datetime
     archived_at: datetime | None
     archive_reason: str | None
+
+
+class ErasedDeviceView(View):
+    model_config = ConfigDict(
+        from_attributes=True, extra="forbid", json_schema_serialization_defaults_required=True
+    )
+
+    state: Literal["erased"] = "erased"
+    id: UUID
+    tenant_id: UUID
+    version: int
+    created_at: AwareDatetime
+    updated_at: AwareDatetime
+    archived_at: AwareDatetime
+    erasure_id: UUID | None
+
+
+DeviceInventoryView = DeviceView | ErasedDeviceView
+
+
+def device_view(row: Device, *, show_receipt: bool) -> DeviceInventoryView:
+    if row.erasure_id is None:
+        return DeviceView.model_validate(row)
+    value = ErasedDeviceView.model_validate(row)
+    return value if show_receipt else value.model_copy(update={"erasure_id": None})
 
 
 class RevisionView(View):
@@ -265,7 +293,7 @@ class SegmentPage(BaseModel):
 
 
 class DevicePage(BaseModel):
-    items: list[DeviceView]
+    items: list[DeviceInventoryView]
     next_cursor: UUID | None
 
 

@@ -16,6 +16,7 @@ from sqlalchemy import delete, event, select, text, update
 from tests.integration.auth_support import AuthEnvironment, signin
 
 pytestmark = pytest.mark.postgres
+PREVIEW = "/audit/epoch-preview?retention_days=30"
 
 
 @pytest.mark.parametrize("role", [None, "viewer", "analyst"])
@@ -23,7 +24,7 @@ def test_audit_routes_require_current_admin(auth_env: AuthEnvironment, role: str
     env = auth_env
     if role:
         signin(env, role)
-    for path in ["/audit-events", "/audit-events/" + str(uuid4()), "/audit/verify"]:
+    for path in ["/audit-events", "/audit-events/" + str(uuid4()), "/audit/verify", PREVIEW]:
         response = env.client.get("/api/v1" + path)
         assert response.status_code == (403 if role else 401)
         assert response.headers["cache-control"] == "no-store"
@@ -39,7 +40,12 @@ def test_revoked_admin_cannot_use_audit_routes_or_an_old_cursor(auth_env: AuthEn
             .where(BrowserSession.tenant_id == env.scope.tenant_id)
             .values(revoked_at=env.clock())
         )
-    for path in ["/audit-events?after=" + cursor, "/audit-events/" + str(uuid4()), "/audit/verify"]:
+    for path in [
+        "/audit-events?after=" + cursor,
+        "/audit-events/" + str(uuid4()),
+        "/audit/verify",
+        PREVIEW,
+    ]:
         assert env.client.get("/api/v1" + path).status_code == 401
 
 
@@ -143,6 +149,14 @@ def test_pages_filters_and_cursor_binding_survive_new_appends(auth_env: AuthEnvi
         ("/audit/verify", "max_entries=1e3"),
         ("/audit/verify", "max_entries=1&max_entries=2"),
         ("/audit/verify", "tenant_id=untrusted-routing-value"),
+        ("/audit/epoch-preview", ""),
+        ("/audit/epoch-preview", "retention_days=0"),
+        ("/audit/epoch-preview", "retention_days=3651"),
+        ("/audit/epoch-preview", "retention_days=1.0"),
+        ("/audit/epoch-preview", "retention_days=1&retention_days=2"),
+        ("/audit/epoch-preview", "retention_days=1&max_entries=10001"),
+        ("/audit/epoch-preview", "retention_days=1&max_entries=1&max_entries=2"),
+        ("/audit/epoch-preview", "retention_days=1&tenant_id=untrusted-routing-value"),
     ],
 )
 def test_audit_query_validation_never_echoes_inputs(
@@ -308,7 +322,7 @@ def test_verification_budget_is_committed_and_resets_normally(auth_env: AuthEnvi
     signin(env)
     for _ in range(6):
         assert env.client.get("/api/v1/audit/verify").status_code == 200
-    limited = env.client.get("/api/v1/audit/verify")
+    limited = env.client.get("/api/v1" + PREVIEW)
     assert limited.status_code == 429 and limited.headers["retry-after"] == "60"
     assert env.client.get("/api/v1/audit-events").status_code == 200
     env.clock.now += timedelta(seconds=61)
@@ -446,5 +460,5 @@ def test_audit_http_interface_never_rewrites_or_repairs_history(
     auth_env: AuthEnvironment, method: str
 ) -> None:
     signin(auth_env)
-    for path in ["/audit-events", "/audit-events/" + str(uuid4()), "/audit/verify"]:
+    for path in ["/audit-events", "/audit-events/" + str(uuid4()), "/audit/verify", PREVIEW]:
         assert auth_env.client.request(method, "/api/v1" + path).status_code == 405

@@ -894,7 +894,7 @@ def test_identity_retention_period_is_policy_level_disabled_by_default(inventory
 def test_migration_roundtrip_and_downgrade_refuses_identity_data(sensor_env):
     env = sensor_env
     with env.auth.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0044_signal_alerts")
+        command.downgrade(migration_config(connection), "0047_signal_alerts")
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
         # The two identity rules are catalogued with the digests the code computes.
@@ -909,7 +909,7 @@ def test_migration_roundtrip_and_downgrade_refuses_identity_data(sensor_env):
     assert send(env, body(fixture_rows("identity-v1-positive"))).status_code == 200
     with pytest.raises(RuntimeError, match="Passive identity data"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0044_signal_alerts")
+            command.downgrade(migration_config(connection), "0047_signal_alerts")
     with env.auth.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         assert connection.scalar(text("SELECT count(*) FROM signal_alerts")) == 2

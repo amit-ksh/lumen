@@ -37,6 +37,7 @@ from sqlalchemy.schema import CreateSchema, DropSchema
 from scripts.app_scenarios import prepare as prepare_scenarios
 from scripts.app_scenarios import (
     prepare_configuration_retention,
+    prepare_identity_approval,
     prepare_positive_expiry,
     prepare_retention,
 )
@@ -122,7 +123,9 @@ def run() -> int:
     volume = "--volume-scenarios" in sys.argv[1:]
     positive_expiry = "--positive-expiry-scenarios" in sys.argv[1:]
     configuration_retention = "--configuration-retention-scenarios" in sys.argv[1:]
-    retention_scenarios = (retention, positive_expiry, configuration_retention)
+    identity_approval = "--identity-approval-scenarios" in sys.argv[1:]
+    audit_epoch = "--audit-epoch-scenarios" in sys.argv[1:]
+    retention_scenarios = (retention, positive_expiry, configuration_retention, identity_approval)
     if sum(retention_scenarios) > 1:
         raise ValueError("select_one_retention_scenario")
     scenario_flags = {
@@ -130,6 +133,8 @@ def run() -> int:
         "--volume-scenarios",
         "--positive-expiry-scenarios",
         "--configuration-retention-scenarios",
+        "--identity-approval-scenarios",
+        "--audit-epoch-scenarios",
     }
     browser_args = [arg for arg in sys.argv[1:] if arg not in scenario_flags]
     raw = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env.test").get(
@@ -215,7 +220,14 @@ def run() -> int:
         if any(retention_scenarios):
             app.state.auth.clock = lambda: lab_time
         try:
-            scenario = prepare_scenarios(app, engine, bundle, retention=retention, volume=volume)
+            scenario = prepare_scenarios(
+                app,
+                engine,
+                bundle,
+                retention=retention,
+                volume=volume,
+                identity_approval=identity_approval,
+            )
             if positive_expiry:
                 prepare_positive_expiry(app, engine, bundle, lab_time)
             if configuration_retention:
@@ -226,12 +238,22 @@ def run() -> int:
             prepare_retention(app, engine, bundle, scenario, lab_time) if retention else {}
         )
 
+        identity_approval_cases = (
+            prepare_identity_approval(app, engine, bundle, scenario, lab_time)
+            if identity_approval
+            else {}
+        )
+        if audit_epoch:
+            # Review persisted synthetic audit history at a later server time.
+            app.state.auth.clock = lambda: clock() + timedelta(days=3)
         write_private_once(
             credentials,
             json.dumps(
                 {
                     "workspace": TENANT_SLUG,
                     "retention_cases": retention_cases,
+                    "identity_approval_cases": identity_approval_cases,
+                    "audit_epoch_scenarios": audit_epoch,
                     "positive_expiry_scenarios": positive_expiry,
                     "positive_expiry_project": next(
                         (

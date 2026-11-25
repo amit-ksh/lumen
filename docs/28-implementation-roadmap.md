@@ -1,5 +1,27 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) qualifies schema 0030-to-0044 upgrade, guarded rollback and combined encrypted format 16 recovery on owned clones. Continue protected promotion and managed recovery as separate work.
+
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) connects the exact administrator seal and recoverable audit receipt. Candidate qualification, compaction and independent anchoring remain required.
+
+[Checkpoint215](215-audit-epoch-seal.md) adds exact audit epoch approval and recoverable lineage. Dashboard confirmation, candidate qualification, compaction and independent anchoring remain required.
+
+[Checkpoint214](214-audit-epoch-preview.md) adds a contiguous verified audit prefix preview and linked-history counts under MG-066. Exact sealing, recovery, compaction qualification and MG-088 anchoring remain open.
+
+[Checkpoint213](213-device-removal-dashboard.md) verifies the connected device removal and recoverable retained-header workflow. Continue the audit lifecycle, managed recovery and protected release qualification.
+
+[Checkpoint212](212-device-erasure-and-recovery.md) adds exact, scoped device removal and receipt recovery under MG-066/067. Continue the dashboard, protected release and remaining retention and audit lifecycles.
+
+[Checkpoint211](211-retained-device-storage.md) verifies backward-compatible device review fingerprints, typed erased device storage and historical reads. Continue MG-066 with exact write and recovery proof.
+
+[Checkpoint210](210-identity-erasure-preview.md) verifies exact scope for possible device content removal and preservation of completed source replay identity. Continue typed storage and verified removal and recovery under MG-066.
+
+[Checkpoint209](209-identity-retention-approval-dashboard.md) connects the administrator identity consent and durable receipt workflow. Continue MG-066 with an exact removal preview and typed identity preservation.
+
+[Checkpoint207](207-identity-retention-consent.md) records exact device and source administrator consent and receipt readback under MG-066. [Checkpoint208](208-identity-approval-recovery.md) verifies independent portable proof and two encrypted restores. Continue the browser and bounded identity lifecycle before release.
+
+Work order keeps core features, security, privacy, integrity, recovery and release blockers on the active path. The extra worker and bundle concurrency exercise under MG-099 can follow the core acceptance path unless required by the exact candidate's release gate. The optional QNX lab source under OD-005 stays queued behind the core work. Both remain recorded in the roadmap. Customer integration and live egress gates retain their original scope and authorization requirements.
+
 [Checkpoint206](206-identity-retention-review-binding.md) verifies bounded exact device and source reviews under MG-066. Durable consent, recoverable identity references and protected rollout remain required.
 
 [Checkpoint205](205-identity-retention-periods.md) verifies independently approved timing for archived devices and completed source identities. Exact review binding, consent and protected identity preservation remain required.

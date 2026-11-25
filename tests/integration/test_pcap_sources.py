@@ -237,7 +237,7 @@ def test_migration_preserves_fixture_rows_and_downgrade_refuses_zeek_rows(sensor
     env = sensor_env
     fixture_source = register(env).json()["source"]
     with env.auth.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0041_identity_retention")
+        command.downgrade(migration_config(connection), "0044_audit_epoch_seal")
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
     with transaction(env.auth.engine) as session:
@@ -247,7 +247,7 @@ def test_migration_preserves_fixture_rows_and_downgrade_refuses_zeek_rows(sensor
     assert register_pcap(pcap_env).status_code == 200
     with pytest.raises(RuntimeError, match="reviewed PCAP source rows"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0041_identity_retention")
+            command.downgrade(migration_config(connection), "0044_audit_epoch_seal")
     with env.auth.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
 

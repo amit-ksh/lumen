@@ -1,5 +1,23 @@
 # 12 — Risk Register
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) adds R-006 and R-014 evidence for matched current authority, explicit exact confirmation and receipt recovery without an automatic duplicate write.
+
+[Checkpoint215](215-audit-epoch-seal.md) adds R-006 and R-014 evidence through exact administrator intent, a tenant-owned seal, verified dependency identity and independent recovery coverage.
+
+[Checkpoint214](214-audit-epoch-preview.md) adds R-006 and R-014 evidence for a tenant-scoped contiguous audit prefix, linked history and refusal to preview unverified history. Epoch sealing and recovery remain open.
+
+[Checkpoint213](213-device-removal-dashboard.md) adds R-006 and R-014 evidence for distinct administrator removal confirmation, exact receipt and header verification, isolated cache refresh and no duplicate write after a lost response. Broader release qualification remains open.
+
+[Checkpoint212](212-device-erasure-and-recovery.md) adds R-006 and R-014 coverage for stale approval refusal, exact confirmation, atomic removal, verified retry and format 15 recovery. Shared promotion and broader release risks remain open.
+
+[Checkpoint211](211-retained-device-storage.md) adds R-006 and R-014 coverage for closed erased projections, restrictive same-tenant receipt relationships, backward-compatible fingerprints and refusal of uncovered recovery. Execution and release remain open.
+
+[Checkpoint210](210-identity-erasure-preview.md) adds R-006 and R-014 evidence for current approved scope, stale-review refusal, and safe display of field names in a metadata-only preview. Physical removal and release qualification remain open.
+
+[Checkpoint209](209-identity-retention-approval-dashboard.md) extends R-006 and R-014 coverage with exact administrator confirmation, cross-identity receipt checks and safe readback following a lost response. Identity data minimization and release risks remain open.
+
+[Checkpoint207](207-identity-retention-consent.md) adds R-006 and R-014 evidence for exact tenant-scoped administrator consent, protection of ambiguous identity evidence, verified source cleanup and receipt integrity. [Checkpoint208](208-identity-approval-recovery.md) adds restore evidence and refuses older incomplete history. Removal, managed recovery and release risks remain open.
+
 [Checkpoint206](206-identity-retention-review-binding.md) adds R-006/R-014 evidence for bounded same-tenant dependency fingerprints and for invalidation when exact evidence changes inside an unchanged dependency category.
 
 [Checkpoint205](205-identity-retention-periods.md) adds R-006/R-014 evidence for tenant-local periods, authoritative archive and completion clocks, and rollback refusal when recorded identity policy would be lost.
@@ -569,7 +587,7 @@ All below are open until executable evidence exists; design decisions alone do n
 | R-027 | Authentication throttling/serialization causes availability loss | Medium / High | Shared HMAC-only budgets, bounded Argon2 work and request sizes; production peer attribution, clocks, timeouts and capacity/abuse measurement pending | P0 / Backend+Ops |
 | R-028 | Browser contract drift, stale session data or retry misrepresents a committed action | Medium / High | Generated contract/drift gates, in-memory proof, scoped session/query invalidation and tested conflict/unknown-outcome reconciliation; coordinated deployment, remaining workflow, proxy and independent review pending | P0 / Frontend+Security |
 | R-034 | Documents or UI imply regulatory status, classification or clinical suitability | Medium / High | [ADR-0059](adr/ADR-0059-regulatory-documentation-boundary.md); [intended-use draft](c001-mg104-intended-use-draft.md) exclusions; no compliance claims; qualified external review required. Not assessed. External gate open | P2 / Product |
-| R-035 | Signal-alert migration or a new surface changes NET/SYS behavior, or a viewer surface leaks an observed name | Medium / High | [ADR-0060](adr/ADR-0060-unified-signal-alerts.md): NET/SYS tables, `SPECS` digests and OpenAPI components pinned; byte-identical golden reads recorded on schema 0043; viewer evidence has `names_withheld`; bundle, CSV and assistance carry no name; tenant 404 and viewer 403 tests. Independent review pending |
+| R-035 | Signal-alert migration or a new surface changes NET/SYS behavior, or a viewer surface leaks an observed name | Medium / High | [ADR-0060](adr/ADR-0060-unified-signal-alerts.md): NET/SYS tables, `SPECS` digests and OpenAPI components pinned; byte-identical golden reads recorded on schema 0043 (now `0046_dns_observations` after the mg098 merge renumber); viewer evidence has `names_withheld`; bundle, CSV and assistance carry no name; tenant 404 and viewer 403 tests. Independent review pending |
 | R-036 | Positive DNS and passive-identity observations could accumulate without signal-evidence expiry | Low / Medium | Mitigated by [ADR-0061](adr/ADR-0061-signal-evidence-retention.md) (checkpoint c014): expiry approval, typed fences, erasure and recovery for both families; non-positive rows purge through an approved audited run; positive rows are protected by RESTRICT keys and NOT EXISTS. Residual: purge receipts are not in the signed recovery record. |
 
 Authentication update: R-006/R-026/R-027 remain **open**. [117-test evidence](33-authentication-and-access.md) adds executable current-resource controls, session limits and shared/concurrent budget tests. It does not cover future resource authorization, full browser flow, distributed abuse or production deployment. [Checkpoint129](129-browser-session-retention.md) adds approved cleanup for expired browser sessions on the retention branch. [Checkpoint130](130-browser-session-retention-settings.md) adds Settings and receipt review. [Checkpoint131](131-browser-session-receipt-recovery.md) adds receipt recovery verification. [Checkpoint133](133-browser-session-retention-local-promotion.md) verifies the developer rollout with cleanup disabled. The remaining MG-066 classes and broader release gates remain required. No zero-error or release assurance is inferred from passing tests.

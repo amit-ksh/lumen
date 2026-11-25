@@ -755,7 +755,7 @@ def test_dns_retention_period_is_policy_level_disabled_by_default(inventory_env)
 def test_migration_roundtrip_and_downgrade_refuses_dns_data(sensor_env):
     env = sensor_env
     with env.auth.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0042_pcap_sources")
+        command.downgrade(migration_config(connection), "0045_pcap_sources")
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
     configure(env)
@@ -763,7 +763,7 @@ def test_migration_roundtrip_and_downgrade_refuses_dns_data(sensor_env):
     assert send(env, body(fixture_rows("dns-v1-positive"))).status_code == 200
     with pytest.raises(RuntimeError, match="DNS enrichment data"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0042_pcap_sources")
+            command.downgrade(migration_config(connection), "0045_pcap_sources")
     with env.auth.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
     assert ORIGIN

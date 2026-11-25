@@ -18,8 +18,11 @@ from mediguard_api.retention import (
     configuration_approval,
     configuration_erasure,
     credentials,
+    device_erasure,
     heartbeats,
     identity,
+    identity_approval,
+    identity_erasure,
     positive_erasure,
     positive_evidence,
     positive_expiry,
@@ -31,6 +34,7 @@ from mediguard_api.retention import (
     signal_observations,
 )
 from mediguard_api.retention.configuration_erasure_receipt import ConfigurationErasureReceipt
+from mediguard_api.retention.device_erasure_receipt import DeviceErasureReceipt
 from mediguard_api.retention.eligibility import current_policy
 from mediguard_api.retention.identity_binding import IdentityKind
 from mediguard_api.retention.schemas import (
@@ -162,6 +166,58 @@ def identity_retention_review(
     no_query(request)
     investigation_read_budget(request, context)
     return identity.review(context, kind, identity_id)
+
+
+@router.post("/retention-identities/{kind}/{identity_id}/approval")
+def approve_identity_retention(
+    kind: IdentityKind,
+    identity_id: UUID,
+    payload: identity_approval.IdentityApprovalRequest,
+    context: Administrator,
+    request: Request,
+) -> identity_approval.IdentityApprovalReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return identity_approval.approve(context, kind, identity_id, payload, request_id(request))
+
+
+@router.get("/retention-identity-approvals/{operation_id}")
+def identity_retention_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> identity_approval.IdentityApprovalReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return identity_approval.receipt(context, operation_id)
+
+
+@router.get("/retention-identity-approvals/{operation_id}/erasure")
+def identity_retention_erasure_plan(
+    operation_id: UUID, context: Administrator, request: Request
+) -> identity_erasure.IdentityErasurePlan:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return identity_erasure.plan(context, operation_id)
+
+
+@router.post("/retention-identity-approvals/{operation_id}/erasure")
+def erase_retained_device(
+    operation_id: UUID,
+    payload: device_erasure.DeviceErasureRequest,
+    context: Administrator,
+    request: Request,
+) -> DeviceErasureReceipt:
+    no_query(request)
+    admin_mutation_budget(request, context)
+    return device_erasure.erase(context, operation_id, payload, request_id(request))
+
+
+@router.get("/retention-device-erasures/{operation_id}")
+def retained_device_erasure_receipt(
+    operation_id: UUID, context: Administrator, request: Request
+) -> DeviceErasureReceipt:
+    no_query(request)
+    investigation_read_budget(request, context)
+    return device_erasure.receipt(context, operation_id)
 
 
 @router.get("/retention-candidates")

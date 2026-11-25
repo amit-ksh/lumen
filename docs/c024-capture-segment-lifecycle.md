@@ -1,6 +1,6 @@
 # c024 - Capture segment lifecycle (edit, archive, restore, revision history)
 
-Local lab only, synthetic data only. Decision record: [ADR-0062](adr/ADR-0062-capture-segment-lifecycle.md). Migration `0052_capture_segment_lifecycle` (head was `0051_audit_anchors`). Branch `claude/segments`, built on `ef4e42d`.
+Local lab only, synthetic data only. Decision record: [ADR-0062](adr/ADR-0062-capture-segment-lifecycle.md). Migration `0055_capture_segment_lifecycle` (head was `0054_audit_anchors`). Branch `claude/segments`, built on `ef4e42d`.
 
 ## Built
 

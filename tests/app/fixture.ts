@@ -16,7 +16,7 @@ type Actor = { username: string; password: string };
 type Authority = { client: APIRequestContext; csrf: string };
 type WorkerFixtures = {
   authority: Authority;
-  mappingDevice: Outputs["device_detail_api_v1_devices__device_id__get"];
+  mappingDevice: Outputs["create_device_api_v1_devices_post"];
 };
 type CaseFixtures = { isolatedActors: void };
 const accounts = JSON.parse(

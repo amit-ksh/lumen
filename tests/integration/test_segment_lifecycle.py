@@ -274,14 +274,14 @@ def test_revision_table_is_append_only_and_migration_downgrade_refuses_history(
                 session.execute(text(statement))
     with pytest.raises(RuntimeError, match="downgrade refused"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0051_audit_anchors")
+            command.downgrade(migration_config(connection), "0054_audit_anchors")
     with env.auth.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         connection.exec_driver_sql("ALTER TABLE capture_segment_revisions DISABLE TRIGGER USER")
         connection.exec_driver_sql("DELETE FROM capture_segment_revisions")
         connection.exec_driver_sql("ALTER TABLE capture_segment_revisions ENABLE TRIGGER USER")
         connection.exec_driver_sql("UPDATE capture_segments SET version = 1")
-        command.downgrade(migration_config(connection), "0051_audit_anchors")
+        command.downgrade(migration_config(connection), "0054_audit_anchors")
         assert connection.scalar(text("SELECT to_regclass('capture_segment_revisions')")) is None
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))

@@ -84,7 +84,7 @@ def _device_by_tag(session: Session, scope: TenantScope, tags: set[str]) -> dict
     rows = session.scalars(
         select(Device).where(Device.tenant_id == scope.tenant_id, Device.asset_tag.in_(tags))
     )
-    return {row.asset_tag: row for row in rows}
+    return {row.asset_tag: row for row in rows if row.asset_tag is not None}
 
 
 def _current(

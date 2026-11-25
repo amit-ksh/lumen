@@ -4,17 +4,27 @@ import { useState } from "react";
 import { Layers01Icon } from "@hugeicons/core-free-icons";
 import { BaselinePanel } from "./inventory-detail";
 import { usePages, RecordPager } from "./investigation-common";
-import { Icon, ErrorPanel, Loading, PageHeading, useResource } from "./ui";
-import type { Outputs } from "../lib/api/client.ts";
+import {
+  Icon,
+  ErrorPanel,
+  Loading,
+  PageHeading,
+  useDevicePage,
+  useDeviceRead,
+} from "./ui";
+import { deviceOptionLabel } from "./device-read";
 
-type Device = Outputs["device_detail_api_v1_devices__device_id__get"];
 export function Baselines() {
   const pages = usePages();
-  const devices = useResource("devices_api_v1_devices_get", {
-    query: { limit: 10, after: pages.after, include_archived: true },
+  const devices = useDevicePage({
+    limit: 10,
+    after: pages.after,
+    include_archived: true,
   });
-  const [device, setDevice] = useState<Device>();
+  const [deviceId, setDeviceId] = useState("");
+  const device = useDeviceRead(deviceId);
   const [segment, setSegment] = useState("");
+  const listed = devices.data?.items.find((item) => item.id === deviceId);
   return (
     <>
       <PageHeading eyebrow="Approved configuration" title="Baselines">
@@ -45,28 +55,26 @@ export function Baselines() {
             <label>
               Device for baseline review
               <select
-                value={device?.id ?? ""}
+                value={deviceId}
                 onChange={(event) => {
-                  setDevice(
-                    devices.data.items.find(
-                      (item) => item.id === event.target.value,
-                    ),
-                  );
+                  setDeviceId(event.target.value);
                   setSegment("");
                 }}
               >
                 <option value="">Choose a device</option>
-                {device &&
-                  !devices.data.items.some((item) => item.id === device.id) && (
-                    <option value={device.id}>
-                      {device.asset_tag} · {device.name}
-                      {device.archived_at ? " · archived" : ""}
+                {deviceId &&
+                  !devices.data.items.some((item) => item.id === deviceId) && (
+                    <option value={deviceId}>
+                      Selected device · {deviceId}
                     </option>
                   )}
                 {devices.data.items.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.asset_tag} · {item.name}
-                    {item.archived_at ? " · archived" : ""}
+                    {deviceId === item.id && !("state" in item)
+                      ? device.isSuccess && !device.isFetching
+                        ? deviceOptionLabel(device.data)
+                        : `Selected device · ${item.id}`
+                      : deviceOptionLabel(item)}
                   </option>
                 ))}
               </select>
@@ -80,15 +88,26 @@ export function Baselines() {
           </>
         )}
       </section>
-      {device && (
-        <BaselinePanel
-          key={device.id}
-          deviceId={device.id}
-          archived={device.archived_at !== null}
-          segment={segment}
-          setSegment={setSegment}
-        />
-      )}
+      {deviceId &&
+        (device.isPending || device.isFetching ? (
+          <Loading text="Checking the selected inventory scope…" />
+        ) : device.isError ? (
+          <ErrorPanel
+            error={device.error}
+            retry={() => void device.refetch()}
+          />
+        ) : (
+          <BaselinePanel
+            key={deviceId}
+            deviceId={deviceId}
+            archived={
+              device.data.archived_at !== null ||
+              (listed != null && listed.archived_at !== null)
+            }
+            segment={segment}
+            setSegment={setSegment}
+          />
+        ))}
     </>
   );
 }
