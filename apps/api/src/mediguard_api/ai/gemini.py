@@ -20,6 +20,7 @@ from mediguard_api.ai.provider import (
     MAX_RESPONSE_BYTES,
     NETWORK_DEADLINE_SECONDS,
     POLICY,
+    READ_TIMEOUT_SECONDS,
     ProviderError,
     Reply,
     post_bounded,
@@ -105,7 +106,13 @@ def _reply(data: bytes, model: str) -> Reply:
 
 class Gemini:
     def __init__(
-        self, key: SecretStr, model: str, *, transport: httpx.AsyncBaseTransport | None = None
+        self,
+        key: SecretStr,
+        model: str,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        deadline: float | None = None,
+        read_timeout: float = READ_TIMEOUT_SECONDS,
     ) -> None:
         if (
             not isinstance(key, SecretStr)
@@ -118,6 +125,8 @@ class Gemini:
         self._key = key
         self._model = model
         self._transport = transport
+        self._deadline = deadline
+        self._read_timeout = read_timeout
 
     async def generate(self, evidence: BundleFacts) -> Reply:
         facts = checked_facts(evidence)
@@ -178,6 +187,7 @@ class Gemini:
             {"x-goog-api-key": self._key.get_secret_value()},
             body,
             self._transport,
-            NETWORK_DEADLINE_SECONDS,
+            self._deadline if self._deadline is not None else NETWORK_DEADLINE_SECONDS,
+            self._read_timeout,
         )
         return _reply(data, self._model)

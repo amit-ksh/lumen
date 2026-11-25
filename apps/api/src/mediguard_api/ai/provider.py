@@ -16,6 +16,13 @@ from mediguard_api.ai.schemas import BundleFacts
 MAX_REQUEST_BYTES = 524_288
 MAX_RESPONSE_BYTES = 65_536
 NETWORK_DEADLINE_SECONDS = 20
+READ_TIMEOUT_SECONDS = 5
+# Worker path (ADR-0063): the adapter deadline stays 20 s with a longer read, inside a 30 s job
+# budget and a 45 s lease. The request path makes no provider call.
+WORKER_DEADLINE_SECONDS = 20
+WORKER_READ_TIMEOUT_SECONDS = 18
+JOB_BUDGET_SECONDS = 30
+LEASE_SECONDS = 45
 ProviderCode = Literal[
     "invalid_configuration",
     "unavailable",
@@ -106,6 +113,7 @@ async def post_bounded(
     body: bytes,
     transport: httpx.AsyncBaseTransport | None,
     deadline: float | None = None,
+    read_timeout: float = READ_TIMEOUT_SECONDS,
 ) -> bytes:
     """One non-redirecting, size-bounded POST; error bodies are never read."""
     try:
@@ -115,7 +123,7 @@ async def post_bounded(
                 follow_redirects=False,
                 transport=transport,
                 limits=httpx.Limits(max_connections=1, max_keepalive_connections=0),
-                timeout=httpx.Timeout(connect=3, read=5, write=5, pool=1),
+                timeout=httpx.Timeout(connect=3, read=read_timeout, write=5, pool=1),
             ) as client:
                 async with client.stream(
                     "POST",

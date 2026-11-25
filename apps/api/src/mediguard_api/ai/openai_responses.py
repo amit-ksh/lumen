@@ -24,6 +24,7 @@ from mediguard_api.ai.provider import (
     MAX_RESPONSE_BYTES,
     NETWORK_DEADLINE_SECONDS,
     POLICY,
+    READ_TIMEOUT_SECONDS,
     ProviderError,
     Reply,
     post_bounded,
@@ -131,6 +132,8 @@ class OpenAIResponses:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
         loopback_endpoint: str | None = None,
+        deadline: float | None = None,
+        read_timeout: float = READ_TIMEOUT_SECONDS,
     ) -> None:
         if (
             not isinstance(key, SecretStr)
@@ -148,6 +151,8 @@ class OpenAIResponses:
         self._key = key
         self._model = model
         self._transport = transport
+        self._deadline = deadline
+        self._read_timeout = read_timeout
         self._endpoint = loopback_endpoint or ENDPOINT
 
     def __repr__(self) -> str:
@@ -194,6 +199,7 @@ class OpenAIResponses:
             {"authorization": "Bearer " + self._key.get_secret_value()},
             body,
             self._transport,
-            NETWORK_DEADLINE_SECONDS,
+            self._deadline if self._deadline is not None else NETWORK_DEADLINE_SECONDS,
+            self._read_timeout,
         )
         return _reply(data, self._model)

@@ -46,6 +46,7 @@ def main() -> int:
         "forwarder",
         "worker",
         "worker-follow",
+        "ai-worker",
         "test-e2e",
         "test-app",
         "api-generate",
@@ -133,6 +134,19 @@ def main() -> int:
                 "python",
                 "-m",
                 "mediguard_api.detection",
+                "--follow",
+            ]
+        ],
+        "ai-worker": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "-m",
+                "mediguard_api.ai.worker",
                 "--follow",
             ]
         ],
