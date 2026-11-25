@@ -1,0 +1,12 @@
+{
+  "review_id": "MG-075-gemini-eval-1",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "status": "approved",
+  "egress_reviewed": true,
+  "minimization_reviewed": true,
+  "retention_reviewed": true,
+  "region_reviewed": true,
+  "reviewed_by": "Amit Sharma (repository owner)",
+  "reviewed_on": "2026-11-25"
+}
