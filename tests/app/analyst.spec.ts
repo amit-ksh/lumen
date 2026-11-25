@@ -1608,3 +1608,78 @@ test("bounded oversized Markdown draft stays local without changing its source",
     (await read(page, `/api/v1/incidents/${id}/notes?kind=manual`)).items,
   ).toHaveLength(0);
 });
+
+test("an AI-assisted summary is offered with a notice and a button, never swapped in", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signIn(page, "analyst");
+  const id = await createCase(
+    page,
+    "Synthetic async assistance " + info.project.name,
+  );
+  let polls = 0;
+  await page.route(`**/api/v1/incidents/${id}/assistance?*`, async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    if (route.request().method() === "POST") {
+      data.generation = { state: "pending", reason: null, ai_analysis: null };
+    } else {
+      polls++;
+      data.generation = {
+        state: "succeeded",
+        reason: null,
+        ai_analysis: {
+          ...data.analysis,
+          mode: "ai_assisted",
+          reason: null,
+          model_version: "synthetic-model-1",
+          summary:
+            "AI-generated investigative assistance - verify against source evidence.\n" +
+            data.analysis.summary,
+        },
+      };
+    }
+    await route.fulfill({ response, json: data });
+  });
+  const panel = page.getByRole("region", {
+    name: "Investigation assistance",
+    exact: true,
+  });
+  await panel
+    .getByRole("button", { name: "Prepare investigation draft", exact: true })
+    .click();
+  await expect(panel.getByText("AI summary generating…")).toBeVisible();
+  const summary = panel.getByRole("region", {
+    name: "Prepared explanation text",
+  });
+  const before = await summary.innerText();
+  await expect(panel.getByText("AI-assisted summary available")).toBeVisible({
+    timeout: 20_000,
+  });
+  expect(polls).toBeGreaterThan(0);
+  // The notice never moves focus or changes the text the analyst is reading.
+  expect(await summary.innerText()).toBe(before);
+  expect(
+    await panel.evaluate((element) => element.contains(document.activeElement)),
+  ).toBe(true);
+  expect(
+    await panel.evaluate(() => document.activeElement?.tagName === "BUTTON"),
+  ).toBe(false);
+  await expect(panel.locator("[class*='spin'], [class*='pulse']")).toHaveCount(
+    0,
+  );
+  await panel
+    .getByRole("button", { name: "Show AI summary", exact: true })
+    .click();
+  await expect(summary).toContainText("AI-generated investigative assistance");
+  const report = await new AxeBuilder({ page }).include("main").analyze();
+  expect(report.violations).toEqual([]);
+  await panel
+    .getByRole("button", {
+      name: "Show deterministic explanation",
+      exact: true,
+    })
+    .click();
+  expect(await summary.innerText()).toBe(before);
+});

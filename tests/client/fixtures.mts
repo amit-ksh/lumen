@@ -13,7 +13,8 @@ export function assistanceDraft(): components["schemas"]["Assistance"] {
   const ref = "case:" + "a".repeat(64);
   const digest = "0".repeat(64);
   return {
-    schema_version: 1,
+    schema_version: 2,
+    generation: { state: "disabled", reason: null, ai_analysis: null },
     bundle: {
       schema_version: 1,
       prepared_at: "2026-11-05T12:00:00Z",
@@ -65,6 +66,25 @@ export function assistanceDraft(): components["schemas"]["Assistance"] {
       draft: "Draft for human review and editing. No selected rule alerts.",
     },
   };
+}
+
+/** A cached AI summary offered next to the deterministic explanation (ADR-0063). */
+export function assistanceWithAiSummary(): components["schemas"]["Assistance"] {
+  const value = assistanceDraft();
+  value.generation = {
+    state: "succeeded",
+    reason: null,
+    ai_analysis: {
+      ...value.analysis,
+      mode: "ai_assisted",
+      reason: null,
+      model_version: "synthetic-model-1",
+      summary:
+        "AI-generated investigative assistance - verify against source evidence.",
+      draft: "Draft for human review and editing. AI-assisted text.",
+    },
+  };
+  return value;
 }
 
 export function monitoringSummary(): components["schemas"]["MonitoringSummary"] {

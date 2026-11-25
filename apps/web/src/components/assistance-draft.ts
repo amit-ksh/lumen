@@ -5,12 +5,34 @@ import type { Incident } from "./investigation-common";
 
 export type Assistance =
   Outputs["investigation_assistance_api_v1_incidents__incident_id__assistance_post"];
+export type AssistancePoll =
+  Outputs["investigation_assistance_state_api_v1_incidents__incident_id__assistance_get"];
+export type Generation = Assistance["generation"];
 export type AssistanceTarget = Pick<Incident, "id" | "kind" | "version">;
 
-export async function prepareAssistance(
+/** POST: the deterministic explanation now; an AI summary is queued when AI is enabled. */
+export function prepareAssistance(
   session: SessionController,
   target: AssistanceTarget,
   signal?: AbortSignal,
+): Promise<Assistance> {
+  return assistance(session, target, signal, "post");
+}
+
+/** GET: read-only poll of the AI summary state; it never queues anything. */
+export function pollAssistance(
+  session: SessionController,
+  target: AssistanceTarget,
+  signal?: AbortSignal,
+): Promise<AssistancePoll> {
+  return assistance(session, target, signal, "get");
+}
+
+async function assistance(
+  session: SessionController,
+  target: AssistanceTarget,
+  signal: AbortSignal | undefined,
+  method: "post" | "get",
 ): Promise<Assistance> {
   const before = session.getSnapshot();
   if (before.status !== "ready" || !before.user)
@@ -23,8 +45,10 @@ export async function prepareAssistance(
   const tenant = before.user.tenant_id;
   const role = before.user.role;
   const { id, kind, version } = target;
-  const result = await session.request(
-    "investigation_assistance_api_v1_incidents__incident_id__assistance_post",
+  const result: Assistance = await session.request(
+    method === "post"
+      ? "investigation_assistance_api_v1_incidents__incident_id__assistance_post"
+      : "investigation_assistance_state_api_v1_incidents__incident_id__assistance_get",
     { path: { incident_id: id }, query: { kind } },
     signal,
   );
@@ -52,13 +76,26 @@ export async function prepareAssistance(
       .filter((entry) => entry.resource === "alert")
       .map((entry) => entry.kind + ":" + entry.record_id),
   );
-  const groups = [
-    analysis.observed_facts,
-    analysis.explanations,
-    analysis.hypotheses,
-    analysis.missing_evidence,
-    analysis.recommended_checks,
-  ];
+  const ai = result.generation.ai_analysis;
+  const groups = [analysis, ...(ai ? [ai] : [])].flatMap((item) => [
+    item.observed_facts,
+    item.explanations,
+    item.hypotheses,
+    item.missing_evidence,
+    item.recommended_checks,
+  ]);
+  if (
+    result.generation.state === "succeeded"
+      ? !ai ||
+        ai.mode !== "ai_assisted" ||
+        ai.reason !== null ||
+        !ai.model_version?.trim() ||
+        ai.facts_sha256 !== bundle.facts_sha256 ||
+        !ai.summary.trim() ||
+        !ai.draft.trim()
+      : ai !== null
+  )
+    throw new ApiFailure("invalid_response", "rejected");
   if (
     source.kind !== kind ||
     origin?.resource !== "incident" ||
@@ -78,9 +115,9 @@ export async function prepareAssistance(
     ) ||
     !analysis.summary.trim() ||
     !analysis.draft.trim() ||
-    (analysis.mode === "deterministic"
-      ? analysis.reason === null || analysis.model_version !== null
-      : analysis.reason !== null || !analysis.model_version?.trim())
+    analysis.mode !== "deterministic" ||
+    analysis.reason === null ||
+    analysis.model_version !== null
   )
     throw new ApiFailure("invalid_response", "rejected");
   if (source.version !== version)
