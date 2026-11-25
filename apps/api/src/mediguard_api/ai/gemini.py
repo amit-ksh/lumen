@@ -10,8 +10,8 @@ from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError
 
 from mediguard_api.ai.claims import (
     MAX_CANDIDATE_BYTES,
-    Candidate,
     ClaimError,
+    candidate_response_schema,
     checked_facts,
     decode_json,
 )
@@ -25,6 +25,8 @@ from mediguard_api.ai.provider import (
     post_bounded,
 )
 from mediguard_api.ai.schemas import BundleFacts, canonical_facts
+
+SEED = 20_260_101  # fixed so repeated evaluations of identical evidence are comparable
 
 
 class _Wire(BaseModel):
@@ -146,9 +148,13 @@ class Gemini:
                 ],
                 "generationConfig": {
                     "candidateCount": 1,
+                    # Thinking tokens share this budget; the candidate itself is far smaller.
                     "maxOutputTokens": 8192,
+                    "temperature": 0,
+                    "seed": SEED,
+                    "thinkingConfig": {"thinkingLevel": "low"},
                     "responseMimeType": "application/json",
-                    "responseJsonSchema": Candidate.model_json_schema(),
+                    "responseJsonSchema": candidate_response_schema(facts),
                 },
             },
             separators=(",", ":"),

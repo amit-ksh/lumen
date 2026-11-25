@@ -403,3 +403,59 @@ def test_explicit_credential_cannot_also_be_sent_in_url_or_json_body(key, model)
     with pytest.raises(ProviderError, match="^invalid_configuration$"):
         asyncio.run(adapter.generate(evidence()))
     assert requests == []
+
+
+@pytest.mark.parametrize("rule", ["NET-001", "NET-003", "SYS-001", "mixed", "empty"])
+def test_request_constrains_references_and_generation_without_changing_validation(rule):
+    from mediguard_api.ai.provider import MAX_REQUEST_BYTES
+
+    facts = evidence(rule)
+    seen = []
+
+    async def handler(request):
+        seen.append(request)
+        return httpx.Response(
+            200,
+            headers={"content-type": "application/json"},
+            stream=ReplyStream(reply_bytes(facts)),
+        )
+
+    asyncio.run(assist(facts, provider=provider(handler)))
+    request = seen[0]
+    assert len(request.content) <= MAX_REQUEST_BYTES and KEY.encode() not in request.content
+    config = json.loads(request.content)["generationConfig"]
+    assert config["temperature"] == 0 and isinstance(config["seed"], int)
+    assert config["thinkingConfig"] == {"thinkingLevel": "low"}
+    schema = config["responseJsonSchema"]
+    refs = {item.ref for group in (facts.alerts, facts.matches, facts.windows) for item in group}
+    refs |= {facts.case.ref} | {item.ref for item in facts.episodes}
+    observed = schema["$defs"]["Observation"]["properties"]["ref"]["enum"]
+    assert facts.case.ref in observed and set(observed) >= refs
+    sent = json.loads(json.loads(request.content)["contents"][0]["parts"][0]["text"])
+    assert schema["properties"]["facts_sha256"]["enum"] == [sent["facts_sha256"]]
+    for ref in schema["properties"]["explanations"]["items"].get("enum", []):
+        assert ref in set(observed) and not ref.startswith(("case:", "event:"))
+    assert schema["properties"]["explanations"]["maxItems"] == min(5, len(facts.alerts))
+    assert all(
+        "enum" not in node or node["enum"]
+        for node in (
+            schema["properties"]["explanations"]["items"],
+            *(
+                d["properties"].get("ref", {})
+                for d in schema["$defs"].values()
+                if "properties" in d
+            ),
+        )
+    )
+    for pair in schema["$defs"]["Gap"]["anyOf"]:
+        assert pair["properties"]["ref"]["enum"][0] in observed
+
+
+def test_constrained_schema_is_only_a_hint_validation_still_rejects():
+    from mediguard_api.ai.claims import ClaimError, candidate_response_schema, validate_candidate
+    from test_ai_claims import candidate
+
+    facts = evidence()
+    assert candidate_response_schema(facts)["properties"]["hypotheses"]["maxItems"] == 5
+    with pytest.raises(ClaimError):
+        validate_candidate(candidate(facts, explanations=[]), facts)
