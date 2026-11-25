@@ -29,3 +29,13 @@ Ignored `.env` gained `MFA_KEY_REF`, `AUDIT_ANCHOR_ENDPOINT` and the three `AUDI
 - `python scripts/mg.py lint`: ruff, ruff format, mypy (278 files), eslint and typecheck clean.
 - Screenshots inspected: Overview, alerts, NET/DNS/ID evidence, investigation, audit and sensors pages show data with no empty or broken states.
 - Not run: full suite, `pnpm build`, browser axe specs (no web changes).
+
+## Reset checklist addendum (2026-11-25)
+
+After a DB reset (volume of this worktree's own compose project only):
+
+1. Migrate to head (`0052` now), `seed-demo`, then `seed-demo-scenario --keepalive` and leave it running while seeding and recording, so the sensor does not open SYS-001 heartbeat-gap alerts.
+2. Move or clear the forwarder checkpoints in `data/generated/forwarder/`; stale checkpoints make the forwarder skip fixtures the new DB has never seen.
+3. Use a fresh audit anchor bucket: set `AUDIT_ANCHOR_BUCKET` in the ignored `.env`, create it with `audit-anchor --init-bucket`, restart the API. The old WORM bucket holds a locked anchor from the wiped chain (`anchor_object_conflict`); do not delete the MinIO container, volume or bucket. The off-host backup bucket (`MEDIGUARD_BACKUP_BUCKET`) is separate and was not touched.
+4. Anchor right before recording; each sign-in makes the anchor go "behind".
+5. `DEMO_OUT_DIR` overrides the screenshot folder of `scripts/demo_screenshots.mjs`. The script also edits the first capture segment once (description) and captures its revision history (`17b`).

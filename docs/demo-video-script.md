@@ -1,6 +1,6 @@
 # MediGuard demo video script (3 to 5 minutes)
 
-Local lab, synthetic data only. Every number, device, MAC, domain and alert in this video comes from reviewed fixtures. Nothing here is a capture of a real network, a real device or a patient. Screenshots of each scene are produced by `node scripts/demo_screenshots.mjs` into `artifacts/demo/` (ignored by git).
+Local lab, synthetic data only. Every number, device, MAC, domain and alert in this video comes from reviewed fixtures. Nothing here is a capture of a real network, a real device or a patient. Screenshots of each scene are produced by `node scripts/demo_screenshots.mjs` into `artifacts/demo/` (ignored by git; set `DEMO_OUT_DIR` to write elsewhere, for example `artifacts/demo/final`).
 
 Runtime: about 4 minutes 20 seconds at a calm pace. Sign in as **analyst** for scenes 3 to 6 and as **admin** for scenes 7 and 8. Passwords are in `data/generated/local-demo/credentials.json`; read them there, never type them on screen in a way a viewer can read, and never put them in a description or a thumbnail.
 
@@ -14,7 +14,7 @@ Runtime: about 4 minutes 20 seconds at a calm pace. Sign in as **analyst** for s
 6. Motion: **reduced-motion OFF** (Windows Settings, Accessibility, Visual effects, Animation effects ON). The count-up, bar growth and heartbeat pulse are part of the story.
 7. Hide the Next.js dev overlay: the small "N" badge at the lower left and any red error toast. Run the web app from a production build (`pnpm build`, then `pnpm --filter @mediguard/web start --port 3010`) for the cleanest recording, or press the badge's close option in dev. Close devtools.
 8. Browser tabs: only the app. Notifications off. Turn off any screen-reader or extension overlays.
-9. Reset steps if you need a clean take. The unread items you change on camera are the new note, the assignee change on a network incident and the approval of the NAC suggestion. To get the suggestion back, delete the lab database volume of this worktree only (`docker compose -p mgclaude down -v`), then `db-migrate`, `seed-demo`, `seed-demo-scenario`. Do not do this in any other checkout. Do not reset a shared lab.
+9. Reset steps if you need a clean take. The unread items you change on camera are the new note, the assignee change on a network incident and the approval of the NAC suggestion. To get the suggestion back, delete the lab database volume of this worktree only (`docker compose -p mgclaude down -v`), then `db-migrate`, `seed-demo`, `seed-demo-scenario --keepalive`. After any DB reset also: (a) move or clear the forwarder checkpoints in `data/generated/forwarder/` (they remember batches the new DB has never seen, so the fixtures would be skipped); (b) use a fresh audit anchor bucket (set `AUDIT_ANCHOR_BUCKET` in the ignored `.env` to a new name and run `audit-anchor --init-bucket --tenant-slug synthetic-lab`), because the old WORM bucket still holds a locked anchor from the wiped chain and refuses the new one with `anchor_object_conflict`; never delete the MinIO container, volume or old bucket. Run `seed-demo-scenario --keepalive` during seeding and recording so the sensor does not open heartbeat-gap alerts. Do not do this in any other checkout. Do not reset a shared lab.
 10. Read budgets: each role gets 120 reads a minute. Do not rehearse and record in the same minute; if a page says "try again in N seconds", wait it out, do not work around it.
 11. Known clutter: this lab database also holds leftover items from earlier QA runs (a revoked "QA R2" sensor shown as a stale contact, QA probe investigations, one QA baseline revision). They are real lab history and the seed never deletes anything. Either start from a fresh volume (step 9) or avoid scrolling to them. If you do show Sensors, narrate the stale one as the example of a telemetry gap.
 
@@ -96,6 +96,14 @@ Point out: the "Local lab only; external gate open" label; that importing create
 
 Voice-over: "Asset inventory and network-access exports arrive as plain files. They are previewed first, then applied. A network-access record only ever becomes a suggestion. It changes nothing until an administrator approves it, and the approval is audited."
 
+### Optional scene 7b: Edit a capture segment and show its history (about 25 seconds). Admin
+
+Click path: **Capture segments**, on the segment card click **Edit segment**, change the **Description** (for example "Fictional lab bench segment"), **Save segment**. The card moves to version 2. Click **Revision history** and show the v1 "Created" and v2 "Edited" entries.
+
+Point out: edits are admin-only and versioned; the history is append-only; an edit changes the declared scope text only and never changes how past events were attributed.
+
+Voice-over: "Capture segments describe where a sensor looks. An administrator can edit one or archive it, and every change adds a revision that cannot be altered afterwards. Editing the description does not rewrite what earlier evidence was attributed to."
+
 ### Scene 8: Audit chain and anchor (4:10 to 4:40). Admin
 
 Click path: **Audit**. Click **Check the local chain** and wait for "verified". Point to the anchor block.
@@ -114,7 +122,7 @@ End card text (optional): "Synthetic lab data. Investigative signals, not findin
 
 ## Screenshot index
 
-`artifacts/demo/`: `01-landing-top`, `01-landing-boundaries`, `02-sign-in`, `03-overview`, `03b-overview-full`, `04-alerts-unified`, `05-alert-net-evidence`, `06-alert-dns`, `07-alert-identity`, `08-incidents-list`, `09-investigation-detail`, `10-settings-imports`, `10b-pending-suggestion`, `11-audit-chain-anchor`, `12-sensors`, `13-devices`, `14-baselines`, `15-network-events`, `16-users`, `17-capture-segments`, `18-overview-admin`, `19-account-security`.
+`artifacts/demo/`: `01-landing-top`, `01-landing-boundaries`, `02-sign-in`, `03-overview`, `03b-overview-full`, `04-alerts-unified`, `05-alert-net-evidence`, `06-alert-dns`, `07-alert-identity`, `08-incidents-list`, `09-investigation-detail`, `10-settings-imports`, `10b-pending-suggestion`, `11-audit-chain-anchor`, `12-sensors`, `13-devices`, `14-baselines`, `15-network-events`, `16-users`, `17-capture-segments`, `17b-segment-revision-history`, `18-overview-admin`, `19-account-security`.
 
 ## What the seed does and does not do
 
