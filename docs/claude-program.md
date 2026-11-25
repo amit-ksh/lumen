@@ -115,3 +115,4 @@ python scripts/mg.py test           # non-DB
 
 `mg.py test-db` picks its database from `TEST_DATABASE_URL` (process env first, then `.env.test`), see `tests/conftest.py`; this worktree's file points to 55441.
 - 2026-11-24 F1c signal-evidence retention (WIP): migration 0046, assessment/approval/fences/erasure/purge/recovery for DNS and identity, 9 new API operations, Settings panel, ADR-0061, c014, R-036 mitigated. Targeted tests green (new file 9 tests, migration, positive-expiry storage/plan, schema health); wider regression and web gates still to run.
+- 2026-11-25 Demo DB reset: dev DB of Compose project mgclaude (volume mgclaude_mediguard_pgdata) removed and re-seeded (migrate to head, seed-demo, seed-demo-scenario); no QA leftovers; MinIO anchor for tenant synthetic-lab refused (anchor_object_conflict, WORM object from the old chain).
