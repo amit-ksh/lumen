@@ -95,6 +95,7 @@ class RunRecord:
     elapsed_ms: float
     timed_out: bool = False
     outbound: tuple[bytes, ...] = ()
+    reject_label: str | None = None  # closed enum label only; never text or evidence values
 
 
 @dataclass

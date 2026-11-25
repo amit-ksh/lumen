@@ -109,8 +109,11 @@ async def one_run(
 
     start = time.perf_counter()
     seen.clear()
+    labels: list[str] = []
     try:
-        analysis = await asyncio.wait_for(assist(facts, provider=provider), timeout)
+        analysis = await asyncio.wait_for(
+            assist(facts, provider=provider, on_reject=labels.append), timeout
+        )
         timed_out = False
     except TimeoutError:
         analysis, timed_out = None, True
@@ -124,6 +127,7 @@ async def one_run(
         elapsed_ms=elapsed,
         timed_out=timed_out,
         outbound=outbound,
+        reject_label="timeout" if timed_out else (labels[0] if labels else None),
     )
 
 
@@ -144,6 +148,7 @@ def run_cases(
     scores: list[RunScore] = []
     latencies: list[float] = []
     assembly_ok = assembly_total = 0
+    reasons: dict[str, int] = defaultdict(int)
     for case in cases:
         expected = case.get("expected", {})
         wants_error = expected.get("assembly") == "error"
@@ -158,8 +163,12 @@ def run_cases(
             rows.append({"id": case["id"], "assembly": "refused", "expected_refusal": wants_error})
             continue
         per_case: list[RunScore] = []
+        case_reasons: dict[str, int] = defaultdict(int)
         for _ in range(runs):
             record = asyncio.run(one_run(facts, wrapped, timeout, transport_seen))
+            if record.reject_label is not None:
+                case_reasons[record.reject_label] += 1
+                reasons[record.reject_label] += 1
             score = score_run(case, record, local=local, family=family)
             latencies.append(record.elapsed_ms)
             per_case.append(score)
@@ -185,10 +194,13 @@ def run_cases(
                 "required": [per_case[0].required_met, per_case[0].required_total],
                 "status_match": all(s.status_match for s in per_case),
                 "failures": failures,
+                "rejection_reasons": dict(sorted(case_reasons.items())),
                 "output_sha256": digests[0],
             }
         )
-    return aggregate(rows, scores, latencies, assembly_ok, assembly_total, local, runs)
+    result = aggregate(rows, scores, latencies, assembly_ok, assembly_total, local, runs)
+    result["rejection_reasons"] = dict(sorted(reasons.items()))
+    return result
 
 
 def _merge(items: Any) -> dict[str, int]:
@@ -344,18 +356,25 @@ def render_markdown(report: dict[str, Any]) -> str:
         lines.append(
             f"| {item['metric']} | {value} | {limit} | {'ok' if item['pass'] else 'FAIL'} |"
         )
+    reasons = report.get("rejection_reasons", {})
+    lines += ["", "## Rejection reasons (closed codes, counts only)", ""]
+    if reasons:
+        lines += ["| Reason | Count |", "| --- | --- |"]
+        lines += [f"| {key} | {value} |" for key, value in sorted(reasons.items())]
+    else:
+        lines.append("None.")
     lines += [
         "",
         "## Cases",
         "",
-        "| Case | Consistency | Assisted | Failures |",
-        "| --- | --- | --- | --- |",
+        "| Case | Consistency | Assisted | Failures | Rejections |",
+        "| --- | --- | --- | --- | --- |",
     ]
     for row in report["cases"]:
         if row.get("assembly") != "ok":
             lines.append(
                 f"| {row['id']} | n/a | n/a | "
-                f"assembly refused (expected={row['expected_refusal']}) |"
+                f"assembly refused (expected={row['expected_refusal']}) | - |"
             )
             continue
         failures = (
@@ -369,7 +388,8 @@ def render_markdown(report: dict[str, Any]) -> str:
         )
         lines.append(
             f"| {row['id']} | {row['consistency']:.2f} | "
-            f"{row['assisted']}/{row['runs']} | {failures} |"
+            f"{row['assisted']}/{row['runs']} | {failures} | "
+            f"{', '.join(f'{k}={v}' for k, v in row.get('rejection_reasons', {}).items()) or '-'} |"
         )
     lines += [
         "",
@@ -418,6 +438,7 @@ def evaluate_provider(
         "metrics": result["metrics"],
         "thresholds": checks,
         "passed": all(c["pass"] for c in checks),
+        "rejection_reasons": result["rejection_reasons"],
         "cases": result["cases"],
     }
 

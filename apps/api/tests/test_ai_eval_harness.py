@@ -518,3 +518,34 @@ def test_mock_self_check_requires_ok_pass_and_every_fault_caught(tmp_path):
 def test_report_directory_is_gitignored():
     ignore = (Path(__file__).resolve().parents[3] / ".gitignore").read_text(encoding="utf-8")
     assert "artifacts/" in ignore.splitlines()
+
+
+def test_reports_count_rejection_reasons_without_raw_text(cases, limits, tmp_path):
+    from mediguard_api.ai.provider import Reply
+
+    marker = "RAW-MODEL-TEXT-MARKER"
+
+    class Wrong:
+        async def generate(self, evidence):
+            body = {
+                "schema_version": 1,
+                "facts_sha256": "0" * 64,
+                "observed_facts": [],
+                "explanations": [],
+                "hypotheses": [],
+                "missing_evidence": [],
+                "recommended_checks": [marker],
+            }
+            return Reply(MODEL_VERSION, json.dumps(body).encode())
+
+    subset = [by_id(cases, "net001-peer-basic")]
+    report = runner.evaluate_provider(
+        Wrong(), kind="mock", family="openai", label="wrong", runs=2, cases=subset, limits=limits
+    )
+    assert report["rejection_reasons"] == {"schema": 2}
+    assert report["cases"][0]["rejection_reasons"] == {"schema": 2}
+    md = runner.render_markdown(report)
+    assert "| schema | 2 |" in md
+    json_path, md_path = runner.write_report(report, tmp_path)
+    for text in (md, json_path.read_text(encoding="utf-8"), md_path.read_text(encoding="utf-8")):
+        assert marker not in text

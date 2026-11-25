@@ -1,5 +1,6 @@
 """Render verified selections; assistance has no domain writes or action tools."""
 
+from collections.abc import Callable
 from typing import Literal
 
 from pydantic import Field
@@ -281,7 +282,19 @@ def _render(
     return result
 
 
-async def assist(evidence: BundleFacts, *, provider: AssistProvider | None = None) -> Analysis:
+def rejection_label(error: ProviderError | ClaimError) -> str:
+    """Closed, text-free label for a rejected provider attempt (diagnostics only)."""
+    if isinstance(error, ProviderError):
+        return "provider_" + error.code
+    return error.detail or error.code
+
+
+async def assist(
+    evidence: BundleFacts,
+    *,
+    provider: AssistProvider | None = None,
+    on_reject: Callable[[str], None] | None = None,
+) -> Analysis:
     facts = checked_facts(evidence)
     reason: Reason = "disabled"
     if provider is not None:
@@ -291,8 +304,12 @@ async def assist(evidence: BundleFacts, *, provider: AssistProvider | None = Non
             return _render(facts, candidate, reason=None, model=reply.model_version)
         except ProviderError as error:
             reason = error.code
+            if on_reject is not None:
+                on_reject(rejection_label(error))
         except ClaimError as error:
             if error.code == "invalid_evidence":
                 raise
             reason = error.code
+            if on_reject is not None:
+                on_reject(rejection_label(error))
     return _render(facts, fallback_candidate(facts), reason=reason, model=None)
