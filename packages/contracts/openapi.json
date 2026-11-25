@@ -1029,10 +1029,13 @@
           "bundle": {
             "$ref": "#/components/schemas/EvidenceBundle"
           },
+          "generation": {
+            "$ref": "#/components/schemas/Generation"
+          },
           "schema_version": {
-            "default": 1,
-            "maximum": 1.0,
-            "minimum": 1.0,
+            "default": 2,
+            "maximum": 2.0,
+            "minimum": 2.0,
             "title": "Schema Version",
             "type": "integer"
           }
@@ -1040,7 +1043,8 @@
         "required": [
           "schema_version",
           "bundle",
-          "analysis"
+          "analysis",
+          "generation"
         ],
         "title": "Assistance",
         "type": "object"
@@ -8247,6 +8251,67 @@
           "witnesses"
         ],
         "title": "FailureSnapshotView",
+        "type": "object"
+      },
+      "Generation": {
+        "additionalProperties": false,
+        "description": "Asynchronous AI summary state (ADR-0063). The AI text is offered, never swapped in.",
+        "properties": {
+          "ai_analysis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Analysis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "enum": [
+                  "invalid_configuration",
+                  "timeout",
+                  "rate_limited",
+                  "unavailable",
+                  "invalid_output",
+                  "blocked",
+                  "too_large",
+                  "unsupported_claim",
+                  "stale_evidence",
+                  "superseded",
+                  "expired",
+                  "lease_lost"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "state": {
+            "enum": [
+              "disabled",
+              "not_requested",
+              "pending",
+              "running",
+              "succeeded",
+              "rejected",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "reason",
+          "ai_analysis"
+        ],
+        "title": "Generation",
         "type": "object"
       },
       "Health": {
@@ -33368,6 +33433,158 @@
       }
     },
     "/api/v1/incidents/{incident_id}/assistance": {
+      "get": {
+        "description": "Poll only: re-prepares under the caller's authority and never enqueues.",
+        "operationId": "investigation_assistance_state_api_v1_incidents__incident_id__assistance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "incident_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Incident Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "network",
+                "sensor",
+                "manual",
+                "signal"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Assistance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Investigation Assistance State",
+        "tags": [
+          "local evidence preparation"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
       "post": {
         "operationId": "investigation_assistance_api_v1_incidents__incident_id__assistance_post",
         "parameters": [

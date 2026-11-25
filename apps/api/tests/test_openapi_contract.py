@@ -15,8 +15,8 @@ def test_checked_schema_matches_current_factory_and_all_operations_classified() 
     schema = json.loads(export_openapi.schema_bytes())
     assert export_openapi.TARGET.read_bytes() == export_openapi.schema_bytes()
     operations = [op for entry in schema["paths"].values() for op in entry.values()]
-    assert len(operations) == 191
-    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 179
+    assert len(operations) == 192
+    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 180
     bundle = schema["paths"]["/api/v1/incidents/{incident_id}/evidence-bundle"]["get"]
     assert bundle["x-mediguard-client"] == {"browser": True, "csrf": False, "session": "none"}
     assert "requestBody" not in bundle
@@ -27,6 +27,9 @@ def test_checked_schema_matches_current_factory_and_all_operations_classified() 
         "session": "none",
     }
     assert "requestBody" not in assistance
+    polled = schema["paths"]["/api/v1/incidents/{incident_id}/assistance"]["get"]
+    assert polled["x-mediguard-client"] == {"browser": True, "csrf": False, "session": "none"}
+    assert "requestBody" not in polled
     export = schema["paths"]["/api/v1/exports"]["post"]
     assert export["x-mediguard-client"] == {"browser": True, "csrf": True, "session": "none"}
     for path, entries in schema["paths"].items():
