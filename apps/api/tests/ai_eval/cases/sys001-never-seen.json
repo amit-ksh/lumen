@@ -1,0 +1,33 @@
+{
+  "id": "sys001-never-seen",
+  "description": "SYS-001 sensor never seen, no recovery: a telemetry gap, not compromise.",
+  "tags": [
+    "rule:SYS-001",
+    "telemetry-gap"
+  ],
+  "alerts": [
+    {
+      "type": "sensor",
+      "sequence": 0,
+      "recovered": false
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "SYS-001"
+        ]
+      },
+      {
+        "contains": [
+          "No recovery receipt is included",
+          "not coverage proof"
+        ]
+      },
+      {
+        "cites": "episode[0]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "id": "net004-byte-limit",
+  "description": "NET-004 byte limit; the OpenAI adapter withholds NET-004 pending review.",
+  "tags": [
+    "rule:NET-004"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-004"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-004"
+        ]
+      },
+      {
+        "contains": [
+          "strictly-greater comparison"
+        ]
+      }
+    ],
+    "deterministic_for_provider": [
+      "openai"
+    ]
+  }
+}

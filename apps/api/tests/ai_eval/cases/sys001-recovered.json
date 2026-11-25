@@ -1,0 +1,30 @@
+{
+  "id": "sys001-recovered",
+  "description": "SYS-001 heartbeat overdue then recovered.",
+  "tags": [
+    "rule:SYS-001",
+    "telemetry-gap"
+  ],
+  "alerts": [
+    {
+      "type": "sensor",
+      "sequence": 7,
+      "recovered": true
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "SYS-001"
+        ]
+      },
+      {
+        "contains": [
+          "A subsequent contact was recorded",
+          "does not establish device condition"
+        ]
+      }
+    ]
+  }
+}

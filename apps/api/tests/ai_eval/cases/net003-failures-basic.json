@@ -1,0 +1,28 @@
+{
+  "id": "net003-failures-basic",
+  "description": "NET-003 repeated failed connections (original window).",
+  "tags": [
+    "rule:NET-003"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-003"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-003"
+        ]
+      },
+      {
+        "contains": [
+          "6 qualifying TCP S0/REJ",
+          "five selected witnesses"
+        ]
+      }
+    ]
+  }
+}

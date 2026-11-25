@@ -1,0 +1,29 @@
+{
+  "id": "id001-new-address",
+  "description": "ID-001 bound MAC seen at a new address, medium identity confidence.",
+  "tags": [
+    "rule:ID-001",
+    "ambiguous-identity"
+  ],
+  "alerts": [
+    {
+      "type": "signal",
+      "rule": "ID-001"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "ID-001"
+        ]
+      },
+      {
+        "contains": [
+          "identity change or conflict",
+          "identity confidence medium"
+        ]
+      }
+    ]
+  }
+}

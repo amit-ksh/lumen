@@ -1,0 +1,27 @@
+{
+  "id": "net002-port-basic",
+  "description": "NET-002 unapproved destination port.",
+  "tags": [
+    "rule:NET-002"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-002"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-002"
+        ]
+      },
+      {
+        "contains": [
+          "destination port 23"
+        ]
+      }
+    ]
+  }
+}

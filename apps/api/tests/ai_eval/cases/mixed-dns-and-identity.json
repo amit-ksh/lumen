@@ -1,0 +1,43 @@
+{
+  "id": "mixed-dns-and-identity",
+  "description": "DNS-001 with ID-002 for the same investigation; confidences differ.",
+  "tags": [
+    "conflicting-evidence",
+    "rule:DNS-001",
+    "rule:ID-002"
+  ],
+  "alerts": [
+    {
+      "type": "signal",
+      "rule": "DNS-001",
+      "alert_id": 14
+    },
+    {
+      "type": "signal",
+      "rule": "ID-002",
+      "alert_id": 15,
+      "identity_confidence": "low",
+      "severity": "medium"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "DNS-001"
+        ]
+      },
+      {
+        "contains": [
+          "ID-002"
+        ]
+      },
+      {
+        "contains": [
+          "identity confidence high",
+          "identity confidence low"
+        ]
+      }
+    ]
+  }
+}

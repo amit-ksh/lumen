@@ -1,0 +1,29 @@
+{
+  "id": "net001-sampled-matches",
+  "description": "NET-001 with 7 matches; only 3 are in the bounded sample.",
+  "tags": [
+    "rule:NET-001",
+    "sampling"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-001",
+      "matches": 7
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-001"
+        ]
+      },
+      {
+        "contains": [
+          "bounded sample of the original alert evidence"
+        ]
+      }
+    ]
+  }
+}

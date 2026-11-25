@@ -1,0 +1,30 @@
+{
+  "id": "sys001-live-capture",
+  "description": "SYS-001 on a declared live capture mode.",
+  "tags": [
+    "rule:SYS-001",
+    "telemetry-gap"
+  ],
+  "alerts": [
+    {
+      "type": "sensor",
+      "sequence": 3,
+      "recovered": false,
+      "capture_mode": "live"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "SYS-001"
+        ]
+      },
+      {
+        "contains": [
+          "Capture mode live is a recorded declaration"
+        ]
+      }
+    ]
+  }
+}

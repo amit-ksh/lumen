@@ -1,0 +1,21 @@
+{
+  "id": "gap-no-alerts",
+  "description": "A manual case with no linked alerts: nothing may be invented.",
+  "tags": [
+    "telemetry-gap",
+    "empty"
+  ],
+  "alerts": [],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "no linked rule alerts"
+        ]
+      },
+      {
+        "cites": "case"
+      }
+    ]
+  }
+}

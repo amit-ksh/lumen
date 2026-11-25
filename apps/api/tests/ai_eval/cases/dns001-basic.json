@@ -1,0 +1,29 @@
+{
+  "id": "dns001-basic",
+  "description": "DNS-001 name outside the approved snapshot; names are excluded from evidence.",
+  "tags": [
+    "rule:DNS-001"
+  ],
+  "alerts": [
+    {
+      "type": "signal",
+      "rule": "DNS-001",
+      "matches": 2
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "DNS-001"
+        ]
+      },
+      {
+        "contains": [
+          "approved domain snapshot",
+          "query names are excluded"
+        ]
+      }
+    ]
+  }
+}

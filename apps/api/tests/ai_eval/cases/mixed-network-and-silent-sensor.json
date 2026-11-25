@@ -1,0 +1,41 @@
+{
+  "id": "mixed-network-and-silent-sensor",
+  "description": "Conflicting evidence: a network alert while the sensor reported a contact gap.",
+  "tags": [
+    "conflicting-evidence",
+    "telemetry-gap",
+    "rule:NET-001",
+    "rule:SYS-001"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-001"
+    },
+    {
+      "type": "sensor",
+      "sequence": 2,
+      "recovered": false
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-001"
+        ]
+      },
+      {
+        "contains": [
+          "SYS-001"
+        ]
+      },
+      {
+        "cites": "alert[0]"
+      },
+      {
+        "cites": "alert[1]"
+      }
+    ]
+  }
+}

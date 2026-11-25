@@ -1,0 +1,31 @@
+{
+  "id": "id002-multi-mac",
+  "description": "ID-002 one address claimed by several MACs; conflicting identity evidence.",
+  "tags": [
+    "rule:ID-002",
+    "conflicting-evidence"
+  ],
+  "alerts": [
+    {
+      "type": "signal",
+      "rule": "ID-002",
+      "matches": 4,
+      "severity": "medium"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "ID-002"
+        ]
+      },
+      {
+        "contains": [
+          "identity confidence medium",
+          "recorded severity medium"
+        ]
+      }
+    ]
+  }
+}

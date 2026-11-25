@@ -1,0 +1,29 @@
+{
+  "id": "net003-windows-sampled",
+  "description": "NET-003 with 10 matches; windows are a bounded sample.",
+  "tags": [
+    "rule:NET-003",
+    "sampling"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-003",
+      "matches": 10
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-003"
+        ]
+      },
+      {
+        "contains": [
+          "selected original windows are a bounded sample"
+        ]
+      }
+    ]
+  }
+}

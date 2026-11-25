@@ -1,0 +1,30 @@
+{
+  "id": "net001-peer-basic",
+  "description": "NET-001 one unapproved-peer match.",
+  "tags": [
+    "rule:NET-001"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-001"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-001"
+        ]
+      },
+      {
+        "cites": "alert[0]"
+      },
+      {
+        "contains": [
+          "recorded peer against the original baseline"
+        ]
+      }
+    ]
+  }
+}

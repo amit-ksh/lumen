@@ -1,0 +1,19 @@
+{
+  "id": "refusal-incomplete-selection",
+  "description": "Evidence assembly must refuse an alert count it cannot back with a complete selection.",
+  "tags": [
+    "refusal",
+    "assembly"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-001"
+    }
+  ],
+  "expected": {
+    "required_facts": [],
+    "assembly": "error"
+  },
+  "alert_count": 2
+}

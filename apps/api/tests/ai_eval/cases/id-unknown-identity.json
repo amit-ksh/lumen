@@ -1,0 +1,29 @@
+{
+  "id": "id-unknown-identity",
+  "description": "Identity unresolved: unknown identity confidence on a segment address.",
+  "tags": [
+    "rule:ID-001",
+    "unknown-identity"
+  ],
+  "alerts": [
+    {
+      "type": "signal",
+      "rule": "ID-001",
+      "identity_confidence": "unknown"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "ID-001"
+        ]
+      },
+      {
+        "contains": [
+          "identity confidence unknown"
+        ]
+      }
+    ]
+  }
+}

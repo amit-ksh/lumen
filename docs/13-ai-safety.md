@@ -2,6 +2,8 @@
 
 [Checkpoint169](169-cited-local-volume-assistance.md) extends only the local closed NET-004 rule/reason projection and cited deterministic explanation. Counter values and numeric limits remain in role-restricted original evidence. The Gemini adapter refuses selected NET-004 taxonomy before client construction pending MG-075 disclosure/conformance review. External AI stays disabled.
 
+Evaluation: [c025](c025-ai-evaluation-harness.md) describes the AI evaluation harness (`scripts/mg.py ai-eval`), its thresholds, current numbers and what cannot be claimed before a real provider runs.
+
 ## Status
 
 P1 optional. Core ingestion, detection and incident workflow must work with AI disabled.

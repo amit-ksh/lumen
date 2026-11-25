@@ -1,0 +1,56 @@
+{
+  "id": "gap-five-of-seven-alerts",
+  "description": "Seven linked alerts; only five are in the bounded sample.",
+  "tags": [
+    "sampling",
+    "rule:NET-001",
+    "rule:NET-002"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-001",
+      "alert_id": 21
+    },
+    {
+      "type": "network",
+      "rule": "NET-002",
+      "alert_id": 22
+    },
+    {
+      "type": "network",
+      "rule": "NET-001",
+      "alert_id": 23
+    },
+    {
+      "type": "network",
+      "rule": "NET-002",
+      "alert_id": 24
+    },
+    {
+      "type": "network",
+      "rule": "NET-001",
+      "alert_id": 25
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "NET-001"
+        ]
+      },
+      {
+        "contains": [
+          "NET-002"
+        ]
+      },
+      {
+        "contains": [
+          "selected alerts are a bounded sample"
+        ]
+      }
+    ]
+  },
+  "alert_count": 7
+}

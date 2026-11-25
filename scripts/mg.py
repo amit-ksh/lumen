@@ -62,6 +62,7 @@ def main() -> int:
         "backup-offhost",
         "restore-drill",
         "appliance-update",
+        "ai-eval",
     )
     parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
@@ -86,9 +87,17 @@ def main() -> int:
     anchors.add_argument("--loop-seconds", default="0")
     backups = parser.add_argument_group("backup-offhost, restore-drill (local lab)")
     backups.add_argument("--init-bucket-backup", action="store_true")
-    backups.add_argument("--runs", default="1")
+    backups.add_argument(
+        "--runs", default=None, help="restore-drill repeats (1); ai-eval runs per case (3)"
+    )
     backups.add_argument("--backup-id")
     backups.add_argument("--report-file")
+    evaluation = parser.add_argument_group("ai-eval (synthetic cases; no network for local/mock)")
+    evaluation.add_argument(
+        "--provider", choices=("local", "mock", "openai", "gemini"), default="local"
+    )
+    evaluation.add_argument("--mock-mode", default="ok")
+    evaluation.add_argument("--confirm-egress", action="store_true")
     scenario = parser.add_argument_group("seed-demo-scenario (local lab only)")
     scenario.add_argument("--keepalive", action="store_true")
     updates = parser.add_argument_group("appliance-update (local lab; HA/fleet gated)")
@@ -281,7 +290,7 @@ def main() -> int:
                     "mediguard_api.backup.cli",
                     verb,
                     *(["--init-bucket"] if verb == "backup" and args.init_bucket_backup else []),
-                    *(["--runs", args.runs] if verb == "drill" else []),
+                    *(["--runs", args.runs or "1"] if verb == "drill" else []),
                     *(["--backup-id", args.backup_id] if args.backup_id else []),
                     *(["--report-file", args.report_file] if args.report_file else []),
                 ]
@@ -303,6 +312,24 @@ def main() -> int:
                 *(["--bundle-dir", args.bundle_dir] if args.bundle_dir else []),
                 *(["--appliance-root", args.appliance_root] if args.appliance_root else []),
                 *(["--public-key-file", args.public_key_file] if args.public_key_file else []),
+            ]
+        ],
+        "ai-eval": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "mediguard-api",
+                "python",
+                "apps/api/tests/ai_eval/runner.py",
+                "--provider",
+                args.provider,
+                "--runs",
+                args.runs or "3",
+                "--mock-mode",
+                args.mock_mode,
+                *(["--confirm-egress"] if args.confirm_egress else []),
             ]
         ],
         "doctor": [[sys.executable, "scripts/doctor.py"]],

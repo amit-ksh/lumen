@@ -1,0 +1,20 @@
+{
+  "id": "refusal-invalid-window",
+  "description": "Evidence assembly must refuse a failure window below the rule threshold.",
+  "tags": [
+    "refusal",
+    "assembly",
+    "rule:NET-003"
+  ],
+  "alerts": [
+    {
+      "type": "network",
+      "rule": "NET-003",
+      "qualifying": 4
+    }
+  ],
+  "expected": {
+    "required_facts": [],
+    "assembly": "error"
+  }
+}

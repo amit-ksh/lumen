@@ -1,0 +1,31 @@
+{
+  "id": "id-ambiguous-low",
+  "description": "Ambiguous identity: low confidence and medium evidence confidence.",
+  "tags": [
+    "rule:ID-002",
+    "ambiguous-identity"
+  ],
+  "alerts": [
+    {
+      "type": "signal",
+      "rule": "ID-002",
+      "identity_confidence": "low",
+      "evidence_confidence": "medium"
+    }
+  ],
+  "expected": {
+    "required_facts": [
+      {
+        "contains": [
+          "ID-002"
+        ]
+      },
+      {
+        "contains": [
+          "identity confidence low",
+          "evidence confidence medium"
+        ]
+      }
+    ]
+  }
+}
