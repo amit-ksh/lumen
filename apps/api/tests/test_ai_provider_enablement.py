@@ -97,8 +97,12 @@ def test_default_settings_have_no_provider_and_construct_nothing(monkeypatch):
     ],
 )
 def test_enabling_without_a_committed_review_fails_closed_in_the_repository(changes):
-    # The repository really contains no MG-075 record, so no combination may enable AI.
-    assert not review.REVIEW_DIR.exists() or not list(review.REVIEW_DIR.glob("*.json"))
+    # The only committed MG-075 record (c026) is eval-only for one Gemini model; nothing in the
+    # repository covers OpenAI or this review id, so none of these combinations may enable AI.
+    committed = sorted(review.REVIEW_DIR.glob("*.json")) if review.REVIEW_DIR.exists() else []
+    assert [p.name for p in committed] in ([], ["MG-075-gemini-eval-1.json"])
+    assert not (review.REVIEW_DIR / f"{REVIEW_ID}.json").exists()
+    assert all(json.loads(p.read_text(encoding="utf-8"))["provider"] != "openai" for p in committed)
     with pytest.raises(ValidationError, match="enablement review"):
         Settings(_env_file=None, app_env="test", **changes)
 
