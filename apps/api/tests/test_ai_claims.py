@@ -397,3 +397,16 @@ def test_assist_reports_only_the_closed_label_never_raw_output():
     assert labels == ["observation_value_mismatch"]
     assert result.mode == "deterministic" and result.reason == "unsupported_claim"
     assert secret not in "".join(labels)
+
+
+def test_policy_names_every_closed_code_and_forbids_actions():
+    from typing import get_args
+
+    from mediguard_api.ai.claims import CheckKind, GapKind, HypothesisKind
+    from mediguard_api.ai.provider import POLICY
+
+    for kind in (*get_args(CheckKind), *get_args(GapKind), *get_args(HypothesisKind)):
+        assert kind in POLICY
+    for phrase in ("not confirmed compromise", "telemetry gap", "never advise disconnecting"):
+        assert phrase in POLICY.replace("Never advise", "never advise")
+    assert POLICY.count('"facts_sha256":"<copy>"') == 1
