@@ -1,5 +1,7 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) connects explicit administrator seal confirmation and verified receipt recovery. Continue protected release qualification and independently qualified audit lifecycle changes.
+
 [Checkpoint215](215-audit-epoch-seal.md) adds the test-profile seal and format 16 proof. Connect administrator confirmation and receipt readback and qualify physical retention and deployment separately.
 
 [Checkpoint214](214-audit-epoch-preview.md) adds the contiguous cutoff and original-chain verification in Audit history. The result shows direct recovery dependencies and conservative legacy events. Next is an exact, additive seal and its recovery evidence.

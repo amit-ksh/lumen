@@ -1,5 +1,7 @@
 # 12 — Risk Register
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) adds R-006 and R-014 evidence for matched current authority, explicit exact confirmation and receipt recovery without an automatic duplicate write.
+
 [Checkpoint215](215-audit-epoch-seal.md) adds R-006 and R-014 evidence through exact administrator intent, a tenant-owned seal, verified dependency identity and independent recovery coverage.
 
 [Checkpoint214](214-audit-epoch-preview.md) adds R-006 and R-014 evidence for a tenant-scoped contiguous audit prefix, linked history and refusal to preview unverified history. Epoch sealing and recovery remain open.

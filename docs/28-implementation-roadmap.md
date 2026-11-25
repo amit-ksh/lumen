@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) connects the exact administrator seal and recoverable audit receipt. Candidate qualification, compaction and independent anchoring remain required.
+
 [Checkpoint215](215-audit-epoch-seal.md) adds exact audit epoch approval and recoverable lineage. Dashboard confirmation, candidate qualification, compaction and independent anchoring remain required.
 
 [Checkpoint214](214-audit-epoch-preview.md) adds a contiguous verified audit prefix preview and linked-history counts under MG-066. Exact sealing, recovery, compaction qualification and MG-088 anchoring remain open.

@@ -883,6 +883,10 @@
             "title": "Retention Days",
             "type": "integer"
           },
+          "seal_execution_available": {
+            "title": "Seal Execution Available",
+            "type": "boolean"
+          },
           "seal_plan_sha256": {
             "anyOf": [
               {
@@ -926,7 +930,8 @@
           "verification",
           "prefix",
           "first_ineligible_sequence",
-          "seal_plan_sha256"
+          "seal_plan_sha256",
+          "seal_execution_available"
         ],
         "title": "AuditEpochPreview",
         "type": "object"

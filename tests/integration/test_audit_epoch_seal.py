@@ -16,6 +16,7 @@ from mediguard_api.audit.service import (
     AuditActor,
     AuditMetadata,
     append_audit,
+    hash_entry,
 )
 from mediguard_api.auth.models import Role
 from mediguard_api.auth.service import provision_user
@@ -41,11 +42,12 @@ def age_owned_chain(env: AuthEnvironment) -> None:
     resequence_clocks(env, [env.clock() - timedelta(days=2)] * count)
 
 
-def get_preview(env: AuthEnvironment) -> dict:
+def get_preview(env: AuthEnvironment, *, execution_available: bool = True) -> dict:
     response = env.client.get(PREVIEW, params={"retention_days": 1})
     assert response.status_code == 200
     data = response.json()
     assert data["verification"]["status"] == "verified" and data["seal_plan_sha256"]
+    assert data["seal_execution_available"] is execution_available
     return data
 
 
@@ -88,6 +90,8 @@ def test_exact_seal_survives_appends_and_requires_format_16(auth_env: AuthEnviro
         _, later_audit = append_event(env, env.scope, "user.updated", "user")
         assert str(later_audit) != receipt["audit_id"]
         env.clock.now += timedelta(seconds=61)
+        sealed_preview = get_preview(env, execution_available=False)
+        assert sealed_preview["prefix"] == plan["prefix"]
         assert env.client.get(path).json() == receipt
         assert env.client.post(SEALS, headers=headers, json=payload).json() == receipt
         alternate = {**payload, "plan_sha256": "f" * 64}
@@ -191,6 +195,8 @@ def test_seal_requires_csrf_confirmation_and_test_profile(
     runtime = env.app.state.auth
     with monkeypatch.context() as patch:
         patch.setattr(runtime, "settings", runtime.settings.model_copy(update={"app_env": "demo"}))
+        disabled = get_preview(env, execution_available=False)
+        assert disabled["seal_plan_sha256"] == payload["plan_sha256"]
         assert env.client.post(SEALS, headers=headers, json=payload).status_code == 403
     assert env.client.get(f"{SEALS}/{payload['operation_id']}").status_code == 404
     with recovery.snapshot(env.engine) as unchanged:
@@ -202,6 +208,7 @@ def test_orphaned_seal_audit_blocks_old_and_new_recovery_attempts(
 ) -> None:
     env = auth_env
     signin(env)
+    age_owned_chain(env)
     with recovery.snapshot(env.engine) as before:
         legacy = recovery.capture_record(before)
     with transaction(env.engine) as session:
@@ -217,11 +224,48 @@ def test_orphaned_seal_audit_blocks_old_and_new_recovery_attempts(
                 reason_code="retention_approved", audit_epoch_seal_sha256="d" * 64
             ),
         )
+    get_preview(env, execution_available=False)
     with recovery.snapshot(env.engine) as damaged:
         with pytest.raises(RecoveryBlocked, match="^missing_audit_epoch_seal$"):
             recovery.capture_record(damaged)
         with pytest.raises(RecoveryBlocked, match="^legacy_audit_epoch_seal_unsupported$"):
             recovery.check_record(legacy, damaged)
+
+
+@pytest.mark.parametrize("marker", ["action", "resource_type"])
+def test_epoch_seal_preview_ignores_foreign_markers_and_blocks_owned_ones(
+    auth_env: AuthEnvironment, marker: str
+) -> None:
+    env = auth_env
+    signin(env)
+    age_owned_chain(env)
+    for scope, actor, available in (
+        (env.foreign_scope, env.ids["foreign"], True),
+        (env.scope, env.ids["admin"], False),
+    ):
+        with transaction(env.engine) as session:
+            event = append_audit(
+                session,
+                scope,
+                actor=AuditActor(actor_type="user", user_id=actor),
+                action=AUDIT_EPOCH_SEAL_ACTION,
+                resource_type=AUDIT_EPOCH_SEAL_RESOURCE,
+                resource_id=uuid4(),
+                request_id=uuid4(),
+                metadata=AuditMetadata(
+                    reason_code="retention_approved", audit_epoch_seal_sha256="d" * 64
+                ),
+            )
+            # Leave one typed marker in the owned fixture and keep its chain valid.
+            if marker == "action":
+                event.resource_type = "user"
+            else:
+                event.action = "user.updated"
+            event.entry_hash = hash_entry(event)
+            head = session.get(AuditHead, scope.tenant_id)
+            assert head is not None
+            head.last_hash = event.entry_hash
+        get_preview(env, execution_available=available)
 
 
 def test_seal_commit_failure_rolls_back_receipt_and_audit(auth_env: AuthEnvironment) -> None:

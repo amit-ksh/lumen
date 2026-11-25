@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint215 - Exact audit epoch seal and recovery
+## Current checkpoint216 - Audit seal confirmation and verified receipt
+
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) connects the test-profile audit seal to explicit dashboard confirmation, exact recovery from a lost response and reload. Continue protected schema 0044 upgrade rehearsal and managed recovery. Shared promotion requires authorization for the exact candidate.
+
+## Prior checkpoint215 - Exact audit epoch seal and recovery
 
 [Checkpoint215](215-audit-epoch-seal.md) adds the test-profile administrator seal, schema 0044 and exact direct and portable recovery. Continue connected Audit confirmation and protected qualification under MG-056/066/067. Shared promotion requires exact authorization.
 

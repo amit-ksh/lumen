@@ -1066,6 +1066,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     preview = call("GET", preview_route, query={"retention_days": 1})
     assert preview["verification"]["status"] == "verified"
     assert preview["first_ineligible_sequence"] is None
+    assert preview["seal_execution_available"] is True
     assert preview["prefix"]["through_sequence"] == preview["verification"]["head_sequence"]
     dependencies = preview["prefix"]["dependencies"]
     assert dependencies["investigation_history"] > 0
@@ -1081,6 +1082,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         assert dependencies[name] == 1, name
     limited = call("GET", preview_route, query={"retention_days": 1, "max_entries": 1})
     assert limited["verification"]["status"] == "incomplete" and limited["prefix"] is None
+    assert limited["seal_execution_available"] is False
 
     sealed = call(
         "POST",

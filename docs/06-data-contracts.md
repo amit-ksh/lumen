@@ -1,5 +1,7 @@
 # 06 — Data Contracts
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) adds the exact preview execution capability and uses the existing seal and independent receipt contracts in Audit history.
+
 [Checkpoint215](215-audit-epoch-seal.md) adds exact audit epoch plan and receipt contracts, schema 0044 and portable format 16 binding.
 
 [Checkpoint214](214-audit-epoch-preview.md) adds a bounded administrator audit epoch preview with a locked head, canonical sequence and hash, the UTC age cutoff, and explicit linked-history counts. Invalid and incomplete results carry verification evidence without a proposed prefix.

@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ApiFailure } from "../../apps/web/src/lib/api/client.ts";
+import type {
+  SessionController,
+  SessionState,
+} from "../../apps/web/src/lib/session.ts";
+import {
+  checkedEpochAudit,
+  checkedEpochReceipt,
+  epochSealAction,
+  epochSealResource,
+  epochSealWrite,
+  reviewedEpochSeal,
+  sendEpochSeal,
+  type EpochPreview,
+  type EpochReceipt,
+} from "../../apps/web/src/components/audit-epoch-seal-intent.ts";
 import { ConfigurationValidation } from "../../apps/web/src/components/configuration-values.ts";
 import {
   auditFilters,
@@ -304,4 +319,182 @@ test("evidence removal progress requires its scoped system audit proof", () => {
   invalid(() =>
     checkedAuditRecord({ ...row, metadata: record().metadata }, id),
   );
+});
+
+const sealOperation = "a31228c0-267e-442b-835e-fc2da55ad334";
+const sealAuditId = "c517c891-b038-461a-b813-3e37d929fb26";
+const sealPlan =
+  "e0be08c20fbc7abcf3b1887c8f8a0b945ff49d9ddbe83f4175310fad06cdaa23"; // pragma: allowlist secret
+const sealDigest =
+  "3347637ec864887e1746a7964e5d1dbfc1952dc9efbb0cea3af325299160b60f"; // pragma: allowlist secret
+const sealReceipt: EpochReceipt = {
+  format_version: 1,
+  id: sealOperation,
+  tenant_id: id,
+  actor_id: other,
+  audit_id: sealAuditId,
+  retention_days: 1,
+  max_entries: 10000,
+  checked_at: "2026-11-09T00:00:00.123456Z",
+  cutoff: "2026-11-08T00:00:00.123456Z",
+  latest_occurred_at: "2026-11-08T00:00:00.000001Z",
+  head_sequence: "4",
+  head_hash: "a".repeat(64),
+  through_sequence: "3",
+  through_hash: "b".repeat(64),
+  dependency_sha256: "c".repeat(64),
+  plan_sha256: sealPlan,
+};
+const sealPreview: EpochPreview = {
+  retention_days: 1,
+  cutoff: sealReceipt.cutoff,
+  verification: verified({ checked_count: 4, head_sequence: "4" }),
+  prefix: {
+    through_sequence: sealReceipt.through_sequence,
+    through_hash: sealReceipt.through_hash,
+    latest_occurred_at: "2026-11-08T02:00:00.000001+02:00",
+    dependency_sha256: sealReceipt.dependency_sha256,
+    dependencies: {
+      investigation_history: 0,
+      identity_retention_approvals: 0,
+      device_erasures: 0,
+      configuration_retention_approvals: 0,
+      configuration_erasures: 0,
+      positive_evidence_expiries: 0,
+      positive_evidence_erasure_runs: 0,
+      positive_erasure_chunks: 0,
+      source_retention_events: 0,
+      session_retention_events: 0,
+      credential_retention_events: 0,
+      heartbeat_retention_events: 0,
+      saved_filter_retention_events: 0,
+      investigation_hold_events: 0,
+      investigation_retirement_events: 0,
+    },
+  },
+  first_ineligible_sequence: "4",
+  seal_plan_sha256: sealPlan,
+  seal_execution_available: true,
+};
+const sealState: SessionState = {
+  status: "ready",
+  epoch: 6,
+  user: {
+    id: other,
+    tenant_id: id,
+    role: "admin",
+    active: true,
+    username: "synthetic",
+    display_name: "Synthetic administrator",
+    version: 1,
+  },
+};
+const sealAudit = record({
+  id: sealAuditId,
+  sequence: "5",
+  resource_type: epochSealResource,
+  resource_id: sealOperation,
+  action: epochSealAction,
+  actor_type: "user",
+  actor_id: other,
+  previous_hash: sealReceipt.head_hash,
+  metadata: {
+    outcome: "success",
+    fields_changed: [],
+    reason_code: "retention_approved",
+    audit_epoch_seal_sha256: sealDigest,
+  },
+});
+const invalidSeal = (error: unknown) =>
+  error instanceof ApiFailure && error.code === "invalid_response";
+
+test("audit seal validates normalized Python plan and exact receipt/audit vectors", async () => {
+  const intent = await reviewedEpochSeal(sealState, sealPreview, sealOperation);
+  assert.equal(intent.preview.seal_plan_sha256, sealPlan);
+  assert.equal(
+    await checkedEpochReceipt(sealReceipt, id, sealOperation, intent),
+    sealReceipt,
+  );
+  assert.equal(await checkedEpochAudit(sealAudit, sealReceipt), sealReceipt);
+  for (const change of [
+    { through_sequence: "2" },
+    { plan_sha256: "e".repeat(64) },
+    { cutoff: "2026-11-08T00:00:00.123457Z" },
+    { actor_id: id },
+    { dependency_sha256: "e".repeat(64) },
+  ])
+    await assert.rejects(
+      checkedEpochReceipt(
+        { ...sealReceipt, ...change },
+        id,
+        sealOperation,
+        intent,
+      ),
+      invalidSeal,
+    );
+  for (const change of [
+    { sequence: "6" },
+    { previous_hash: "e".repeat(64) },
+    { resource_id: other },
+    {
+      metadata: {
+        ...sealAudit.metadata,
+        audit_epoch_seal_sha256: "e".repeat(64),
+      },
+    },
+  ])
+    await assert.rejects(
+      checkedEpochAudit({ ...sealAudit, ...change }, sealReceipt),
+      invalidSeal,
+    );
+});
+
+test("audit seal rejects an altered plan, unavailable capability or changed actor before dispatch", async () => {
+  const intent = await reviewedEpochSeal(sealState, sealPreview, sealOperation);
+  const calls: unknown[] = [];
+  let currentState = sealState;
+  const session = {
+    getSnapshot: () => currentState,
+    request: async (operation: string, args: unknown) => {
+      calls.push([operation, args]);
+      return sealReceipt;
+    },
+  } as unknown as SessionController;
+  await assert.rejects(
+    sendEpochSeal(session, intent, {
+      ...sealPreview,
+      seal_execution_available: false,
+    }),
+    /changed/,
+  );
+  const prefix = sealPreview.prefix!;
+  await assert.rejects(
+    sendEpochSeal(session, intent, {
+      ...sealPreview,
+      prefix: { ...prefix, latest_occurred_at: "2026-11-08T00:00:00.000002Z" },
+    }),
+    invalidSeal,
+  );
+  currentState = { ...sealState, epoch: 7 };
+  await assert.rejects(
+    sendEpochSeal(session, intent, sealPreview),
+    /session changed/,
+  );
+  assert.deepEqual(calls, []);
+  currentState = sealState;
+  assert.equal(await sendEpochSeal(session, intent, sealPreview), sealReceipt);
+  assert.deepEqual(calls, [
+    [
+      epochSealWrite,
+      {
+        body: {
+          operation_id: sealOperation,
+          retention_days: 1,
+          max_entries: 10000,
+          plan_sha256: sealPlan,
+          confirm_seal: true,
+        },
+      },
+    ],
+  ]);
 });

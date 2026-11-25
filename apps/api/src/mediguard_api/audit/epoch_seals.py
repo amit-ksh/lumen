@@ -3,14 +3,13 @@
 from hmac import compare_digest
 from uuid import UUID, uuid4
 
-from sqlalchemy import select, text
+from sqlalchemy import text
 
 from mediguard_api.audit import epochs, reads
 from mediguard_api.audit.epoch_models import AuditEpochSeal
 from mediguard_api.audit.epoch_receipts import (
     audit_metadata,
     receipt_view,
-    typed_events,
     verified_seal,
 )
 from mediguard_api.audit.epoch_schemas import (
@@ -58,7 +57,10 @@ def receipt(context: AuthContext, operation_id: UUID) -> AuditEpochSealReceipt:
     if (
         row is None
         and session.scalar(
-            typed_events(tenant).where(AuditEvent.resource_id == operation_id).exists().select()
+            epochs.typed_events(tenant)
+            .where(AuditEvent.resource_id == operation_id)
+            .exists()
+            .select()
         )
         is not True
     ):
@@ -79,8 +81,7 @@ def seal(
     tenant, actor = scope.tenant_id, context.identity.user.id
     session.execute(text("SET LOCAL transaction_timeout = '10s'"))
     # The write authentication dependency already holds the tenant writer lock.
-    existing = select(AuditEpochSeal.id).where(AuditEpochSeal.tenant_id == tenant)
-    if session.scalar(select(existing.exists() | typed_events(tenant).exists())):
+    if epochs.seal_evidence_present(session, tenant):
         recorded = _verified_current_receipt(context)
         if (
             recorded.id != payload.operation_id

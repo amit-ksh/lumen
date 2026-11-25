@@ -171,6 +171,7 @@ def test_MG066_epoch_stops_at_first_young_entry_and_keeps_only_owned_dependencie
     invalid = epoch_response(env)
     assert invalid["verification"]["status"] == "invalid"
     assert invalid["verification"]["failure_code"] == "hash_mismatch"
+    assert invalid["seal_execution_available"] is False
     assert invalid["prefix"] is None and invalid["first_ineligible_sequence"] is None
 
 
@@ -182,9 +183,11 @@ def test_MG066_epoch_separates_young_limited_and_empty_history(auth_env: AuthEnv
     resequence_clocks(env, [cutoff + timedelta(microseconds=1)] * last)
     young = epoch_response(env)
     assert young["verification"]["status"] == "verified"
+    assert young["seal_execution_available"] is False
     assert young["prefix"] is None and young["first_ineligible_sequence"] == "1"
     limited = epoch_response(env, limit=1)
     assert limited["verification"]["status"] == "incomplete"
+    assert limited["seal_execution_available"] is False
     assert limited["prefix"] is None and limited["first_ineligible_sequence"] is None
 
     resequence_clocks(env, [cutoff] * last)
@@ -199,4 +202,5 @@ def test_MG066_epoch_separates_young_limited_and_empty_history(auth_env: AuthEnv
     empty = epoch_response(env)
     assert empty["verification"]["status"] == "verified"
     assert empty["verification"]["head_sequence"] == "0"
+    assert empty["seal_execution_available"] is False
     assert empty["prefix"] is None and empty["first_ineligible_sequence"] is None

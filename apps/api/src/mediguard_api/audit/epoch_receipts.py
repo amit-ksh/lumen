@@ -3,13 +3,19 @@
 from datetime import UTC, timedelta
 from uuid import UUID
 
-from sqlalchemy import Select, or_, select
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit.epoch_models import AuditEpochSeal
 from mediguard_api.audit.epoch_schemas import AuditEpochSealReceipt
-from mediguard_api.audit.epochs import age_prefix, fingerprint, plan_fingerprint
-from mediguard_api.audit.models import AuditEvent, AuditHead
+from mediguard_api.audit.epochs import (
+    age_prefix,
+    fingerprint,
+    plan_fingerprint,
+    seal_evidence_present,
+    typed_events,
+)
+from mediguard_api.audit.models import AuditHead
 from mediguard_api.audit.service import (
     AUDIT_EPOCH_SEAL_ACTION,
     AUDIT_EPOCH_SEAL_RESOURCE,
@@ -23,19 +29,8 @@ MISMATCH = "audit_epoch_seal_mismatch"
 LEGACY = "legacy_audit_epoch_seal_unsupported"
 
 
-def typed_events(tenant: UUID) -> Select[AuditEvent]:
-    return select(AuditEvent).where(
-        AuditEvent.tenant_id == tenant,
-        or_(
-            AuditEvent.action == AUDIT_EPOCH_SEAL_ACTION,
-            AuditEvent.resource_type == AUDIT_EPOCH_SEAL_RESOURCE,
-        ),
-    )
-
-
 def require_unsealed(session: Session, tenant: UUID) -> None:
-    seals = select(AuditEpochSeal.id).where(AuditEpochSeal.tenant_id == tenant)
-    if session.scalar(select(or_(seals.exists(), typed_events(tenant).exists()))):
+    if seal_evidence_present(session, tenant):
         raise RecoveryBlocked(LEGACY)
 
 

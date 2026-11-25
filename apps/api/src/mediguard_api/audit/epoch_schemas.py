@@ -60,11 +60,14 @@ class AuditEpochPreview(AuditView):
     prefix: AuditEpochPrefix | None
     first_ineligible_sequence: Sequence | None
     seal_plan_sha256: Hash | None
+    seal_execution_available: bool
 
     @model_validator(mode="after")
     def verified_prefix(self) -> "AuditEpochPreview":
         prefix = self.prefix
         first_ineligible = self.first_ineligible_sequence
+        if self.seal_execution_available and self.seal_plan_sha256 is None:
+            raise ValueError("Seal execution requires a verified plan")
         if self.verification.status != "verified":
             if prefix is not None or first_ineligible is not None or self.seal_plan_sha256:
                 raise ValueError("Unverified chain has no epoch preview")

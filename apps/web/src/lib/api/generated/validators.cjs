@@ -23688,6 +23688,10 @@ const schema67 = {
       title: "Retention Days",
       type: "integer",
     },
+    seal_execution_available: {
+      title: "Seal Execution Available",
+      type: "boolean",
+    },
     seal_plan_sha256: {
       anyOf: [
         {
@@ -23716,6 +23720,7 @@ const schema67 = {
     "prefix",
     "first_ineligible_sequence",
     "seal_plan_sha256",
+    "seal_execution_available",
   ],
   title: "AuditEpochPreview",
   type: "object",
@@ -26643,7 +26648,10 @@ function validate146(
         (data.prefix === undefined && (missing0 = "prefix")) ||
         (data.first_ineligible_sequence === undefined &&
           (missing0 = "first_ineligible_sequence")) ||
-        (data.seal_plan_sha256 === undefined && (missing0 = "seal_plan_sha256"))
+        (data.seal_plan_sha256 === undefined &&
+          (missing0 = "seal_plan_sha256")) ||
+        (data.seal_execution_available === undefined &&
+          (missing0 = "seal_execution_available"))
       ) {
         validate146.errors = [
           {
@@ -26662,6 +26670,7 @@ function validate146(
             key0 === "first_ineligible_sequence" ||
             key0 === "prefix" ||
             key0 === "retention_days" ||
+            key0 === "seal_execution_available" ||
             key0 === "seal_plan_sha256" ||
             key0 === "verification"
           )) {
@@ -26957,187 +26966,158 @@ function validate146(
                   var valid0 = true;
                 }
                 if (valid0) {
-                  if (data.seal_plan_sha256 !== undefined) {
-                    let data4 = data.seal_plan_sha256;
+                  if (data.seal_execution_available !== undefined) {
                     const _errs17 = errors;
-                    const _errs18 = errors;
-                    let valid3 = false;
-                    const _errs19 = errors;
-                    if (errors === _errs19) {
-                      if (typeof data4 === "string") {
-                        if (func2(data4) > 64) {
-                          const err8 = {
-                            instancePath: instancePath + "/seal_plan_sha256",
-                            schemaPath:
-                              "#/properties/seal_plan_sha256/anyOf/0/maxLength",
-                            keyword: "maxLength",
-                            params: { limit: 64 },
-                          };
-                          if (vErrors === null) {
-                            vErrors = [err8];
-                          } else {
-                            vErrors.push(err8);
-                          }
-                          errors++;
-                        } else {
-                          if (func2(data4) < 64) {
-                            const err9 = {
-                              instancePath: instancePath + "/seal_plan_sha256",
-                              schemaPath:
-                                "#/properties/seal_plan_sha256/anyOf/0/minLength",
-                              keyword: "minLength",
-                              params: { limit: 64 },
-                            };
-                            if (vErrors === null) {
-                              vErrors = [err9];
-                            } else {
-                              vErrors.push(err9);
-                            }
-                            errors++;
-                          } else {
-                            if (!pattern6.test(data4)) {
-                              const err10 = {
-                                instancePath:
-                                  instancePath + "/seal_plan_sha256",
-                                schemaPath:
-                                  "#/properties/seal_plan_sha256/anyOf/0/pattern",
-                                keyword: "pattern",
-                                params: { pattern: "^[a-f0-9]{64}$" },
-                              };
-                              if (vErrors === null) {
-                                vErrors = [err10];
-                              } else {
-                                vErrors.push(err10);
-                              }
-                              errors++;
-                            }
-                          }
-                        }
-                      } else {
-                        const err11 = {
-                          instancePath: instancePath + "/seal_plan_sha256",
+                    if (typeof data.seal_execution_available !== "boolean") {
+                      validate146.errors = [
+                        {
+                          instancePath:
+                            instancePath + "/seal_execution_available",
                           schemaPath:
-                            "#/properties/seal_plan_sha256/anyOf/0/type",
+                            "#/properties/seal_execution_available/type",
                           keyword: "type",
-                          params: { type: "string" },
-                        };
-                        if (vErrors === null) {
-                          vErrors = [err11];
-                        } else {
-                          vErrors.push(err11);
-                        }
-                        errors++;
-                      }
-                    }
-                    var _valid2 = _errs19 === errors;
-                    valid3 = valid3 || _valid2;
-                    const _errs21 = errors;
-                    if (data4 !== null) {
-                      const err12 = {
-                        instancePath: instancePath + "/seal_plan_sha256",
-                        schemaPath:
-                          "#/properties/seal_plan_sha256/anyOf/1/type",
-                        keyword: "type",
-                        params: { type: "null" },
-                      };
-                      if (vErrors === null) {
-                        vErrors = [err12];
-                      } else {
-                        vErrors.push(err12);
-                      }
-                      errors++;
-                    }
-                    var _valid2 = _errs21 === errors;
-                    valid3 = valid3 || _valid2;
-                    if (!valid3) {
-                      const err13 = {
-                        instancePath: instancePath + "/seal_plan_sha256",
-                        schemaPath: "#/properties/seal_plan_sha256/anyOf",
-                        keyword: "anyOf",
-                        params: {},
-                      };
-                      if (vErrors === null) {
-                        vErrors = [err13];
-                      } else {
-                        vErrors.push(err13);
-                      }
-                      errors++;
-                      validate146.errors = vErrors;
+                          params: { type: "boolean" },
+                        },
+                      ];
                       return false;
-                    } else {
-                      errors = _errs18;
-                      if (vErrors !== null) {
-                        if (_errs18) {
-                          vErrors.length = _errs18;
-                        } else {
-                          vErrors = null;
-                        }
-                      }
                     }
                     var valid0 = _errs17 === errors;
                   } else {
                     var valid0 = true;
                   }
                   if (valid0) {
-                    if (data.verification !== undefined) {
-                      let data5 = data.verification;
+                    if (data.seal_plan_sha256 !== undefined) {
+                      let data5 = data.seal_plan_sha256;
+                      const _errs19 = errors;
+                      const _errs20 = errors;
+                      let valid3 = false;
+                      const _errs21 = errors;
+                      if (errors === _errs21) {
+                        if (typeof data5 === "string") {
+                          if (func2(data5) > 64) {
+                            const err8 = {
+                              instancePath: instancePath + "/seal_plan_sha256",
+                              schemaPath:
+                                "#/properties/seal_plan_sha256/anyOf/0/maxLength",
+                              keyword: "maxLength",
+                              params: { limit: 64 },
+                            };
+                            if (vErrors === null) {
+                              vErrors = [err8];
+                            } else {
+                              vErrors.push(err8);
+                            }
+                            errors++;
+                          } else {
+                            if (func2(data5) < 64) {
+                              const err9 = {
+                                instancePath:
+                                  instancePath + "/seal_plan_sha256",
+                                schemaPath:
+                                  "#/properties/seal_plan_sha256/anyOf/0/minLength",
+                                keyword: "minLength",
+                                params: { limit: 64 },
+                              };
+                              if (vErrors === null) {
+                                vErrors = [err9];
+                              } else {
+                                vErrors.push(err9);
+                              }
+                              errors++;
+                            } else {
+                              if (!pattern6.test(data5)) {
+                                const err10 = {
+                                  instancePath:
+                                    instancePath + "/seal_plan_sha256",
+                                  schemaPath:
+                                    "#/properties/seal_plan_sha256/anyOf/0/pattern",
+                                  keyword: "pattern",
+                                  params: { pattern: "^[a-f0-9]{64}$" },
+                                };
+                                if (vErrors === null) {
+                                  vErrors = [err10];
+                                } else {
+                                  vErrors.push(err10);
+                                }
+                                errors++;
+                              }
+                            }
+                          }
+                        } else {
+                          const err11 = {
+                            instancePath: instancePath + "/seal_plan_sha256",
+                            schemaPath:
+                              "#/properties/seal_plan_sha256/anyOf/0/type",
+                            keyword: "type",
+                            params: { type: "string" },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err11];
+                          } else {
+                            vErrors.push(err11);
+                          }
+                          errors++;
+                        }
+                      }
+                      var _valid2 = _errs21 === errors;
+                      valid3 = valid3 || _valid2;
                       const _errs23 = errors;
-                      const _errs24 = errors;
-                      let valid4 = false;
-                      let passing0 = null;
-                      const _errs25 = errors;
-                      if (
-                        !validate151(data5, {
-                          instancePath: instancePath + "/verification",
-                          parentData: data,
-                          parentDataProperty: "verification",
-                          rootData,
-                          dynamicAnchors,
-                        })
-                      ) {
-                        vErrors =
-                          vErrors === null
-                            ? validate151.errors
-                            : vErrors.concat(validate151.errors);
-                        errors = vErrors.length;
+                      if (data5 !== null) {
+                        const err12 = {
+                          instancePath: instancePath + "/seal_plan_sha256",
+                          schemaPath:
+                            "#/properties/seal_plan_sha256/anyOf/1/type",
+                          keyword: "type",
+                          params: { type: "null" },
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err12];
+                        } else {
+                          vErrors.push(err12);
+                        }
+                        errors++;
                       }
-                      var _valid3 = _errs25 === errors;
-                      if (_valid3) {
-                        valid4 = true;
-                        passing0 = 0;
-                        var props1 = true;
-                      }
-                      const _errs26 = errors;
-                      if (
-                        !validate153(data5, {
-                          instancePath: instancePath + "/verification",
-                          parentData: data,
-                          parentDataProperty: "verification",
-                          rootData,
-                          dynamicAnchors,
-                        })
-                      ) {
-                        vErrors =
-                          vErrors === null
-                            ? validate153.errors
-                            : vErrors.concat(validate153.errors);
-                        errors = vErrors.length;
-                      }
-                      var _valid3 = _errs26 === errors;
-                      if (_valid3 && valid4) {
-                        valid4 = false;
-                        passing0 = [passing0, 1];
+                      var _valid2 = _errs23 === errors;
+                      valid3 = valid3 || _valid2;
+                      if (!valid3) {
+                        const err13 = {
+                          instancePath: instancePath + "/seal_plan_sha256",
+                          schemaPath: "#/properties/seal_plan_sha256/anyOf",
+                          keyword: "anyOf",
+                          params: {},
+                        };
+                        if (vErrors === null) {
+                          vErrors = [err13];
+                        } else {
+                          vErrors.push(err13);
+                        }
+                        errors++;
+                        validate146.errors = vErrors;
+                        return false;
                       } else {
-                        if (_valid3) {
-                          valid4 = true;
-                          passing0 = 1;
-                          if (props1 !== true) {
-                            props1 = true;
+                        errors = _errs20;
+                        if (vErrors !== null) {
+                          if (_errs20) {
+                            vErrors.length = _errs20;
+                          } else {
+                            vErrors = null;
                           }
                         }
+                      }
+                      var valid0 = _errs19 === errors;
+                    } else {
+                      var valid0 = true;
+                    }
+                    if (valid0) {
+                      if (data.verification !== undefined) {
+                        let data6 = data.verification;
+                        const _errs25 = errors;
+                        const _errs26 = errors;
+                        let valid4 = false;
+                        let passing0 = null;
                         const _errs27 = errors;
                         if (
-                          !validate155(data5, {
+                          !validate151(data6, {
                             instancePath: instancePath + "/verification",
                             parentData: data,
                             parentDataProperty: "verification",
@@ -27147,52 +27127,103 @@ function validate146(
                         ) {
                           vErrors =
                             vErrors === null
-                              ? validate155.errors
-                              : vErrors.concat(validate155.errors);
+                              ? validate151.errors
+                              : vErrors.concat(validate151.errors);
                           errors = vErrors.length;
                         }
                         var _valid3 = _errs27 === errors;
+                        if (_valid3) {
+                          valid4 = true;
+                          passing0 = 0;
+                          var props1 = true;
+                        }
+                        const _errs28 = errors;
+                        if (
+                          !validate153(data6, {
+                            instancePath: instancePath + "/verification",
+                            parentData: data,
+                            parentDataProperty: "verification",
+                            rootData,
+                            dynamicAnchors,
+                          })
+                        ) {
+                          vErrors =
+                            vErrors === null
+                              ? validate153.errors
+                              : vErrors.concat(validate153.errors);
+                          errors = vErrors.length;
+                        }
+                        var _valid3 = _errs28 === errors;
                         if (_valid3 && valid4) {
                           valid4 = false;
-                          passing0 = [passing0, 2];
+                          passing0 = [passing0, 1];
                         } else {
                           if (_valid3) {
                             valid4 = true;
-                            passing0 = 2;
+                            passing0 = 1;
                             if (props1 !== true) {
                               props1 = true;
                             }
                           }
-                        }
-                      }
-                      if (!valid4) {
-                        const err14 = {
-                          instancePath: instancePath + "/verification",
-                          schemaPath: "#/properties/verification/oneOf",
-                          keyword: "oneOf",
-                          params: { passingSchemas: passing0 },
-                        };
-                        if (vErrors === null) {
-                          vErrors = [err14];
-                        } else {
-                          vErrors.push(err14);
-                        }
-                        errors++;
-                        validate146.errors = vErrors;
-                        return false;
-                      } else {
-                        errors = _errs24;
-                        if (vErrors !== null) {
-                          if (_errs24) {
-                            vErrors.length = _errs24;
+                          const _errs29 = errors;
+                          if (
+                            !validate155(data6, {
+                              instancePath: instancePath + "/verification",
+                              parentData: data,
+                              parentDataProperty: "verification",
+                              rootData,
+                              dynamicAnchors,
+                            })
+                          ) {
+                            vErrors =
+                              vErrors === null
+                                ? validate155.errors
+                                : vErrors.concat(validate155.errors);
+                            errors = vErrors.length;
+                          }
+                          var _valid3 = _errs29 === errors;
+                          if (_valid3 && valid4) {
+                            valid4 = false;
+                            passing0 = [passing0, 2];
                           } else {
-                            vErrors = null;
+                            if (_valid3) {
+                              valid4 = true;
+                              passing0 = 2;
+                              if (props1 !== true) {
+                                props1 = true;
+                              }
+                            }
                           }
                         }
+                        if (!valid4) {
+                          const err14 = {
+                            instancePath: instancePath + "/verification",
+                            schemaPath: "#/properties/verification/oneOf",
+                            keyword: "oneOf",
+                            params: { passingSchemas: passing0 },
+                          };
+                          if (vErrors === null) {
+                            vErrors = [err14];
+                          } else {
+                            vErrors.push(err14);
+                          }
+                          errors++;
+                          validate146.errors = vErrors;
+                          return false;
+                        } else {
+                          errors = _errs26;
+                          if (vErrors !== null) {
+                            if (_errs26) {
+                              vErrors.length = _errs26;
+                            } else {
+                              vErrors = null;
+                            }
+                          }
+                        }
+                        var valid0 = _errs25 === errors;
+                      } else {
+                        var valid0 = true;
                       }
-                      var valid0 = _errs23 === errors;
-                    } else {
-                      var valid0 = true;
                     }
                   }
                 }

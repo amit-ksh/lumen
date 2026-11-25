@@ -43,16 +43,18 @@ async function signIn(page: Page, role = "admin") {
     page.getByRole("heading", { name: "Overview", exact: true }),
   ).toBeVisible();
 }
+function auditPageRequest(url: URL) {
+  return (
+    url.pathname === "/api/v1/audit-events" &&
+    url.searchParams.get("limit") === "20"
+  );
+}
 async function navigate(page: Page): Promise<AuditPage> {
-  const response = await captureJson(
-    page,
-    "GET",
-    (url) => url.pathname === "/api/v1/audit-events",
-    () =>
-      page
-        .getByRole("navigation", { name: "Main navigation", exact: true })
-        .getByRole("button", { name: "Audit", exact: true })
-        .click(),
+  const response = await captureJson(page, "GET", auditPageRequest, () =>
+    page
+      .getByRole("navigation", { name: "Main navigation", exact: true })
+      .getByRole("button", { name: "Audit", exact: true })
+      .click(),
   );
   expect(response.status).toBe(200);
   await expect(
@@ -355,7 +357,7 @@ test("wrong-tenant audit pages are hidden until an explicit fresh read", async (
   await signIn(page);
   await navigate(page);
   let attempts = 0;
-  await page.route("**/api/v1/audit-events?*", async (route) => {
+  await page.route(auditPageRequest, async (route) => {
     attempts++;
     const response = await route.fetch();
     const body = (await response.json()) as AuditPage;
@@ -375,7 +377,7 @@ test("wrong-tenant audit pages are hidden until an explicit fresh read", async (
   await expect(events.getByRole("alert")).toBeVisible();
   await expect(events.getByRole("table")).not.toBeVisible();
   expect(attempts).toBe(1);
-  await page.unroute("**/api/v1/audit-events?*");
+  await page.unroute(auditPageRequest);
   await events.getByRole("button", { name: "Try again", exact: true }).click();
   await expect(events.getByRole("table")).toBeVisible();
 });

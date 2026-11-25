@@ -1,5 +1,7 @@
 # 18 — UI and Interaction Specification
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) adds a separate administrator confirmation in Audit history. Show the reviewed range, original head and linked commitment, and recover a verified exact receipt after response loss or reload.
+
 [Checkpoint214](214-audit-epoch-preview.md) adds an explicit read-only epoch preview to Audit history. Present the checked local head, cutoff, verified range and linked counts, and distinguish invalid, incomplete and empty results.
 
 [Checkpoint213](213-device-removal-dashboard.md) connects a separate removal confirmation under the exact approved device preview. The dashboard shows the receipt after independent retained-header verification and refreshes the current inventory scope.

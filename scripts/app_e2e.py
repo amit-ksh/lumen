@@ -101,6 +101,7 @@ def run() -> int:
     positive_expiry = "--positive-expiry-scenarios" in sys.argv[1:]
     configuration_retention = "--configuration-retention-scenarios" in sys.argv[1:]
     identity_approval = "--identity-approval-scenarios" in sys.argv[1:]
+    audit_epoch = "--audit-epoch-scenarios" in sys.argv[1:]
     retention_scenarios = (retention, positive_expiry, configuration_retention, identity_approval)
     if sum(retention_scenarios) > 1:
         raise ValueError("select_one_retention_scenario")
@@ -110,6 +111,7 @@ def run() -> int:
         "--positive-expiry-scenarios",
         "--configuration-retention-scenarios",
         "--identity-approval-scenarios",
+        "--audit-epoch-scenarios",
     }
     browser_args = [arg for arg in sys.argv[1:] if arg not in scenario_flags]
     raw = os.environ.get("TEST_DATABASE_URL") or dotenv_values(ROOT / ".env.test").get(
@@ -207,6 +209,9 @@ def run() -> int:
             if identity_approval
             else {}
         )
+        if audit_epoch:
+            # Review persisted synthetic audit history at a later server time.
+            app.state.auth.clock = lambda: clock() + timedelta(days=3)
         write_private_once(
             credentials,
             json.dumps(
@@ -214,6 +219,7 @@ def run() -> int:
                     "workspace": TENANT_SLUG,
                     "retention_cases": retention_cases,
                     "identity_approval_cases": identity_approval_cases,
+                    "audit_epoch_scenarios": audit_epoch,
                     "positive_expiry_scenarios": positive_expiry,
                     "configuration_retention_scenarios": configuration_retention,
                     "volume_scenarios": volume,

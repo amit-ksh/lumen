@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { ApiFailure, type Outputs } from "../lib/api/client.ts";
+import { ApiFailure } from "../lib/api/client.ts";
+import {
+  epochPreviewRead,
+  type EpochPreview,
+} from "./audit-epoch-seal-intent.ts";
+import { AuditEpochSealWorkflow } from "./audit-epoch-seal-workflow";
 import { checkedAuditVerification } from "./audit-read.ts";
 import { Facts, Reference } from "./investigation-common";
 import { micros } from "./retention-intent.ts";
 import { useSession } from "./session-provider";
 import { Loading, Time } from "./ui";
 
-const operation = "audit_epoch_preview_api_v1_audit_epoch_preview_get";
 const maxEntries = 10_000;
 const maxDays = 3_650;
-type Preview = Outputs[typeof operation];
+type Preview = EpochPreview;
 type Dependencies = NonNullable<Preview["prefix"]>["dependencies"];
 type RequestState =
   | { status: "idle" }
@@ -54,7 +58,8 @@ function checkedPreview(preview: Preview, tenant: string, days: number) {
     if (
       prefix !== null ||
       first_ineligible_sequence !== null ||
-      preview.seal_plan_sha256 !== null
+      preview.seal_plan_sha256 !== null ||
+      preview.seal_execution_available
     )
       fail();
     return preview;
@@ -76,6 +81,7 @@ function checkedPreview(preview: Preview, tenant: string, days: number) {
   const firstIneligible = through < head ? String(through + BigInt(1)) : null;
   if (
     first_ineligible_sequence !== firstIneligible ||
+    (preview.seal_execution_available && preview.seal_plan_sha256 === null) ||
     (preview.seal_plan_sha256 !== null) !==
       (prefix !== null && head < BigInt(10_000))
   )
@@ -84,12 +90,27 @@ function checkedPreview(preview: Preview, tenant: string, days: number) {
 }
 
 export function AuditEpochPreview() {
+  const { state } = useSession();
+  return (
+    <EpochPreviewWorkspace
+      key={state.epoch + ":" + state.user?.tenant_id + ":" + state.user?.id}
+    />
+  );
+}
+
+function EpochPreviewWorkspace() {
   const { session } = useSession();
   const [days, setDays] = useState("30");
   const [validation, setValidation] = useState("");
   const [request, setRequest] = useState<RequestState>({ status: "idle" });
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
+
+  function clearPreview() {
+    active.current?.abort();
+    active.current = null;
+    setRequest({ status: "idle" });
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -125,7 +146,7 @@ export function AuditEpochPreview() {
     }
     try {
       const response = await session.request(
-        operation,
+        epochPreviewRead,
         { query: { retention_days: retentionDays, max_entries: maxEntries } },
         controller.signal,
       );
@@ -143,7 +164,7 @@ export function AuditEpochPreview() {
               : "The preview could not be verified.",
         });
     } finally {
-      active.current = null;
+      if (active.current === controller) active.current = null;
     }
   }
 
@@ -205,6 +226,10 @@ export function AuditEpochPreview() {
           <EpochResult value={request.preview} />
         )}
       </details>
+      <AuditEpochSealWorkflow
+        preview={request.status === "ready" ? request.preview : undefined}
+        clearPreview={clearPreview}
+      />
     </section>
   );
 }

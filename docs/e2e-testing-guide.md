@@ -648,3 +648,14 @@ The gate checks the original 500-byte limit, two matches, maximum exact counters
 ### Audit epoch preview
 
 Sign in as an administrator, open **Audit history**, then open **Preview an audit epoch**. Enter a whole number from 1 to 3650 days and select **Run read-only epoch preview**. Verify the UTC cutoff, check time and observed head. If an eligible prefix is shown, confirm that it ends before the displayed first too-recent sequence and review the linked history counts. A current synthetic lab can legitimately return an empty prefix. The read creates no audit event or policy change. Test verified, empty, incomplete and invalid results in the existing `audit.spec.ts`. [Checkpoint 214](214-audit-epoch-preview.md)
+
+### Confirm and verify an audit epoch seal
+
+Use a fresh isolated lab for each viewport because the tenant has one audit seal. The opt-in clock makes the existing synthetic audit entries eligible without altering their timestamps.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.app_e2e --audit-epoch-scenarios audit-epoch-seal.spec.ts --project desktop
+.venv/Scripts/python.exe -m scripts.app_e2e --audit-epoch-scenarios audit-epoch-seal.spec.ts --project mobile
+```
+
+In Audit history as administrator, preview an age of one day. Select **Review audit epoch seal**, compare the displayed operation ID, original head and fingerprints, and confirm the exact prefix. Verify the receipt after reloading Audit history. The mobile flow tests loss of the committed response and the first receipt read, followed by manual read-only recovery. A viewer cannot access the receipt. [Checkpoint 216](216-audit-epoch-seal-dashboard.md)

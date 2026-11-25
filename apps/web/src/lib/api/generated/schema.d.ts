@@ -2035,6 +2035,8 @@ export interface components {
       prefix: components["schemas"]["AuditEpochPrefix"] | null;
       /** Retention Days */
       retention_days: number;
+      /** Seal Execution Available */
+      seal_execution_available: boolean;
       /** Seal Plan Sha256 */
       seal_plan_sha256: string | null;
       /** Verification */

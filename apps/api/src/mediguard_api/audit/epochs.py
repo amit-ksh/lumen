@@ -5,11 +5,12 @@ from datetime import UTC, datetime, timedelta
 from hashlib import sha256
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import Session
 
 from mediguard_api.audit import reads
 from mediguard_api.audit.epoch_dependencies import DependencyLimitExceeded, dependency_proof
+from mediguard_api.audit.epoch_models import AuditEpochSeal
 from mediguard_api.audit.epoch_schemas import (
     AuditEpochDependencies,
     AuditEpochPrefix,
@@ -17,9 +18,25 @@ from mediguard_api.audit.epoch_schemas import (
     AuditEpochQuery,
 )
 from mediguard_api.audit.models import AuditEvent
+from mediguard_api.audit.service import AUDIT_EPOCH_SEAL_ACTION, AUDIT_EPOCH_SEAL_RESOURCE
 from mediguard_api.auth.dependencies import AuthContext
 from mediguard_api.errors import ApiError
 from mediguard_api.tenancy.repository import TenantScope
+
+
+def typed_events(tenant: UUID) -> Select[AuditEvent]:
+    return select(AuditEvent).where(
+        AuditEvent.tenant_id == tenant,
+        or_(
+            AuditEvent.action == AUDIT_EPOCH_SEAL_ACTION,
+            AuditEvent.resource_type == AUDIT_EPOCH_SEAL_RESOURCE,
+        ),
+    )
+
+
+def seal_evidence_present(session: Session, tenant: UUID) -> bool:
+    seals = select(AuditEpochSeal.id).where(AuditEpochSeal.tenant_id == tenant)
+    return session.scalar(select(seals.exists() | typed_events(tenant).exists())) is True
 
 
 def fingerprint(domain: str, facts: object) -> str:
@@ -124,4 +141,9 @@ def preview(context: AuthContext, query: AuditEpochQuery) -> AuditEpochPreview:
         prefix=prefix,
         first_ineligible_sequence=str(first_ineligible) if first_ineligible is not None else None,
         seal_plan_sha256=digest,
+        seal_execution_available=(
+            digest is not None
+            and context.runtime.settings.app_env == "test"
+            and not seal_evidence_present(context.session, scope.tenant_id)
+        ),
     )
