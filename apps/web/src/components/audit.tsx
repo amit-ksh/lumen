@@ -467,13 +467,13 @@ function AnchorStatus({
   const data = anchors.data;
   return (
     <div className="audit-check-result" aria-label="Audit anchor status">
-      <h2>Anchor status � Local lab; independent custody gated</h2>
+      <h2>Anchor status · Local lab; independent custody gated</h2>
       {anchors.isError ? (
         <p role="alert">
           Anchor status is unavailable. The chain check below is unaffected.
         </p>
       ) : !data ? (
-        <p>Reading anchor status�</p>
+        <p>Reading anchor status…</p>
       ) : (
         <>
           <p role="status">{anchorText[data.status.state]}</p>

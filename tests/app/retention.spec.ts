@@ -148,7 +148,7 @@ test("administrator reviews retained positive evidence dependencies", async ({
   page,
 }) => {
   test.skip(
-    accounts.positive_expiry_scenarios,
+    Boolean(accounts.positive_expiry_scenarios),
     "The --positive-expiry-scenarios lab seeds a one-day positive period; this test needs the default disabled period.",
   );
   let duplicateKeys = 0;
@@ -433,7 +433,7 @@ test("administrator approves and disables the positive evidence period separatel
   page,
 }) => {
   test.skip(
-    accounts.positive_expiry_scenarios,
+    Boolean(accounts.positive_expiry_scenarios),
     "The --positive-expiry-scenarios lab seeds a one-day positive period; this test needs the default disabled period.",
   );
   await signIn(page);

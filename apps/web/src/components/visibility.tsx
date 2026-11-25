@@ -124,11 +124,11 @@ function Segments({ cursors, setCursors }: CursorProps) {
                   {segment.description && <p>{segment.description}</p>}
                   <p>{segment.capture_scope}</p>
                   <span className="small muted">
-                    {segment.slug} � version {segment.version}
+                    {segment.slug} · version {segment.version}
                   </span>
                   {segment.archived_at && (
                     <p className="small muted">
-                      Archived <Time value={segment.archived_at} /> �{" "}
+                      Archived <Time value={segment.archived_at} /> ·{" "}
                       {segment.archive_reason}. Existing history stays readable;
                       no new mappings or sensors are accepted.
                     </p>
