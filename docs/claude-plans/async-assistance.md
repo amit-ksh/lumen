@@ -80,3 +80,8 @@ Table `ai_assistance_jobs`:
 - Vitest UI states and poll stop; Playwright plus axe; reduced motion.
 
 Gates: ruff, mypy, pytest including DB tests, the local/mock/faulty evals, eslint/tsc/web tests, axe, api-check, the secret scan and the build.
+
+## Owner decisions (25 Nov 2026)
+1. Evidence for the worker: **A**. Store the minimized `request_facts` briefly in the job row, tenant-scoped, wipe it on completion and exclude it from backups.
+2. Upgrade: **a button**. A polite notice says "AI-assisted summary available" and the analyst clicks "Show AI summary". The text never changes under the reader.
+3. Defaults the owner did not override: 20 s/30 s budgets, 24 h expiry, concurrency 2, at most one retry, for rate_limited/unavailable only.
