@@ -36,7 +36,8 @@ confidence stay separate and unchanged. Human context is omitted from the eviden
 
 Your output is checked mechanically; any broken rule below discards the whole answer.
 - schema_version is 1. facts_sha256 is copied exactly from the input.
-- Use only refs that appear in the supplied evidence, copied exactly.
+- Use only refs that appear in the supplied evidence (each begins case:, alert:, event:,
+  match:, window: or episode:), copied exactly, character for character.
 - observed_facts: each item is {ref, field, value}. field must be an existing field of
   that fact and value must equal it exactly, with the same JSON type (text, integer,
   boolean or null). Each (ref, field) pair at most once. Prefer few, certain facts, for

@@ -1,6 +1,5 @@
 """Closed, cited assistance claims; model prose is never verified evidence."""
 
-import copy
 import hashlib
 import json
 import math
@@ -324,39 +323,16 @@ def validate_candidate(data: bytes, evidence: BundleFacts) -> Candidate:
 
 
 def candidate_response_schema(evidence: BundleFacts) -> dict[str, Any]:
-    """Per-request JSON schema: references and codes become enums of what this bundle offers.
+    """Flat, small JSON schema for constrained decoding; short code enums only.
 
-    This is only a generation hint for providers that support constrained decoding. The
-    result is still untrusted and ``validate_candidate`` alone decides acceptance.
+    Providers reject large or bounded schemas ("too many states"), so there are no refs,
+    patterns, lengths, item bounds or numeric bounds here: refs and the digest stay plain
+    strings (the policy says to copy them) and ``validate_candidate`` alone decides.
     """
     facts = checked_facts(evidence)
     index = fact_index(facts)
-    schema = copy.deepcopy(Candidate.model_json_schema())
-    defs, props = schema["$defs"], schema["properties"]
-    digest = hashlib.sha256(canonical_facts(facts)).hexdigest()
-    props["facts_sha256"] = {"type": "string", "enum": [digest]}
-    all_refs = list(index)
-    explainable: list[str] = []
-    for ref in index:
-        try:
-            if explained_alerts(ref, facts, index):
-                explainable.append(ref)
-        except ClaimError:
-            continue
-    fields = sorted({name for fact in index.values() for name in fact.model_dump(mode="json")})
-    defs["Observation"]["properties"]["ref"] = {"type": "string", "enum": all_refs}
-    defs["Observation"]["properties"]["field"] = {"type": "string", "enum": fields}
-    # Explanations: only refs that describe an alert; at most one per alert.
-    if explainable:
-        props["explanations"]["items"] = {"type": "string", "enum": explainable}
-        props["explanations"]["maxItems"] = min(5, len(facts.alerts))
-    else:  # an empty enum is not a valid schema; no alert means nothing to explain
-        props["explanations"]["maxItems"] = 0
-    rules = {
-        item.rule_id
-        for item in facts.alerts
-        if isinstance(item, NetworkAlertFact | SensorAlertFact | SignalAlertFact)
-    }
+    text: dict[str, Any] = {"type": "string"}
+    rules = {item.rule_id for item in facts.alerts}
     kinds = [
         kind
         for kind, rule in (
@@ -366,30 +342,71 @@ def candidate_response_schema(evidence: BundleFacts) -> dict[str, Any]:
             ("sensor_contact_path", "SYS-001"),
         )
         if rule in rules
-    ]
-    alert_refs = [item.ref for item in facts.alerts]
-    hypothesis = defs["Hypothesis"]["properties"]
-    props["hypotheses"]["maxItems"] = 5 if kinds else 0
-    if kinds:
-        hypothesis["kind"] = {"type": "string", "enum": kinds}
-        hypothesis["alert_ref"] = {"type": "string", "enum": alert_refs}
-    gaps = sorted({(item.kind, item.ref) for item in available_gaps(facts)})
-    checks = available_checks(facts)
-    defs["Gap"] = {
-        "anyOf": [
-            {
-                "type": "object",
-                "additionalProperties": False,
-                "required": ["kind", "ref"],
-                "properties": {"kind": {"enum": [kind]}, "ref": {"enum": [ref]}},
-            }
-            for kind, ref in gaps
-        ]
+    ] or ["peer_context"]
+    fields = sorted({name for fact in index.values() for name in fact.model_dump(mode="json")})
+
+    def obj(**props: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "type": "object",
+            "properties": props,
+            "required": list(props),
+            "additionalProperties": False,
+        }
+
+    def array(item: dict[str, Any]) -> dict[str, Any]:
+        return {"type": "array", "items": item}
+
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "schema_version": {"type": "integer"},
+            "facts_sha256": text,
+            "observed_facts": array(
+                obj(
+                    ref=text,
+                    field={"type": "string", "enum": fields},
+                    value={
+                        "anyOf": [
+                            {"type": "string"},
+                            {"type": "integer"},
+                            {"type": "boolean"},
+                            {"type": "null"},
+                        ]
+                    },
+                )
+            ),
+            "explanations": array(text),
+            "hypotheses": array(obj(kind={"type": "string", "enum": kinds}, alert_ref=text)),
+            "missing_evidence": array(
+                obj(
+                    kind={
+                        "type": "string",
+                        "enum": sorted({g.kind for g in available_gaps(facts)}),
+                    },
+                    ref=text,
+                )
+            ),
+            "recommended_checks": array(
+                obj(
+                    kind={
+                        "type": "string",
+                        "enum": sorted({c.kind for c in available_checks(facts)}),
+                    },
+                    ref=text,
+                )
+            ),
+        },
+        "required": [
+            "schema_version",
+            "facts_sha256",
+            "observed_facts",
+            "explanations",
+            "hypotheses",
+            "missing_evidence",
+            "recommended_checks",
+        ],
     }
-    check_props = defs["Check"]["properties"]
-    check_props["kind"] = {"type": "string", "enum": sorted({item.kind for item in checks})}
-    check_props["ref"] = {"type": "string", "enum": sorted({item.ref for item in checks})}
-    return schema
 
 
 def fallback_candidate(facts: BundleFacts) -> Candidate:
