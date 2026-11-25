@@ -13,6 +13,7 @@ from sqlalchemy import Row, Select, and_, or_, select, text
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
 
+from mediguard_api.audit import epoch_receipts
 from mediguard_api.audit.models import AuditEvent, AuditHead
 from mediguard_api.audit.service import (
     POSITIVE_EXPIRY_ACTION,
@@ -28,6 +29,7 @@ from mediguard_api.investigations.models import (
 )
 from mediguard_api.retention import (
     configuration_recovery,
+    identity_recovery,
     positive_erasure,
     positive_erasure_recovery,
 )
@@ -95,6 +97,9 @@ class RecoveryCoverage:
     positive_progress_count: int = 0
     configuration_approval_count: int = 0
     configuration_erasure_count: int = 0
+    identity_approval_count: int = 0
+    device_erasure_count: int = 0
+    audit_epoch_seal_count: int = 0
 
 
 @dataclass(frozen=True)
@@ -776,10 +781,32 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     configuration_approval_count = 0
     configuration_erasure_count = 0
+    identity_approval_count = 0
+    device_erasure_count = 0
+    audit_epoch_seal_count = 0
     for tenant in tenants:
         current = _head(reference, tenant)
         prior = _head(candidate, tenant)
         _check_prefix(reference, current, prior)
+        expected_seals = epoch_receipts.seal_evidence(reference, tenant, current)
+        found_seals = epoch_receipts.seal_evidence(candidate, tenant, prior)
+        if expected_seals.keys() - found_seals.keys():
+            raise RecoveryBlocked("missing_audit_epoch_seal")
+        if expected_seals != found_seals:
+            raise RecoveryBlocked("audit_epoch_seal_mismatch")
+        audit_epoch_seal_count += len(found_seals)
+        expected_identity = identity_recovery.evidence(reference, tenant)
+        found_identity = identity_recovery.evidence(candidate, tenant)
+        if expected_identity.device_erasures.keys() - found_identity.device_erasures.keys():
+            raise RecoveryBlocked(identity_recovery.ERASURE_MISSING)
+        if expected_identity.device_erasures != found_identity.device_erasures:
+            raise RecoveryBlocked(identity_recovery.ERASURE_MISMATCH)
+        device_erasure_count += len(found_identity.device_erasures)
+        if expected_identity.approvals.keys() - found_identity.approvals.keys():
+            raise RecoveryBlocked(identity_recovery.MISSING)
+        if expected_identity.approvals != found_identity.approvals:
+            raise RecoveryBlocked(identity_recovery.MISMATCH)
+        identity_approval_count += len(found_identity.approvals)
         expected_configuration = configuration_recovery.evidence(reference, tenant)
         found_configuration = configuration_recovery.evidence(candidate, tenant)
         if expected_configuration.erasures.keys() - found_configuration.erasures.keys():
@@ -887,6 +914,9 @@ def check_coverage(reference: Session, candidate: Session) -> RecoveryCoverage:
         positive_progress_count,
         configuration_approval_count,
         configuration_erasure_count,
+        identity_approval_count,
+        device_erasure_count,
+        audit_epoch_seal_count,
     )
 
 
@@ -910,6 +940,12 @@ def _binding_digest[Key: (UUID, tuple[UUID, UUID])](
     return sha256(encoded).hexdigest()
 
 
+def _seal_digest(seals: dict[UUID, str]) -> str:
+    return _binding_digest(
+        {identifier: (identifier, digest) for identifier, digest in seals.items()}
+    )
+
+
 def capture_record(reference: Session) -> RecoveryRecord:
     tenants = _tenant_ids(reference)
     if not tenants:
@@ -918,7 +954,9 @@ def capture_record(reference: Session) -> RecoveryRecord:
     records: list[TenantRecord] = []
     for tenant in tenants:
         head = _head(reference, tenant)
+        seals = epoch_receipts.seal_evidence(reference, tenant, head)
         configuration = configuration_recovery.evidence(reference, tenant)
+        identity = identity_recovery.evidence(reference, tenant)
         positive_removal = positive_erasure_recovery.erasure_evidence(reference, tenant)
         positive_expiry = expiry_evidence(
             reference, tenant, verified_retained_digests=positive_removal.retained_expiry_digests
@@ -973,8 +1011,32 @@ def capture_record(reference: Session) -> RecoveryRecord:
                 configuration_approval_sha256=_binding_digest(configuration.approvals),
                 configuration_erasure_count=len(configuration.erasures),
                 configuration_erasure_sha256=_binding_digest(configuration.erasures),
+                identity_approval_count=len(identity.approvals),
+                identity_approval_sha256=_binding_digest(identity.approvals),
+                device_erasure_count=len(identity.device_erasures),
+                device_erasure_sha256=_binding_digest(identity.device_erasures),
+                audit_epoch_seal_count=len(seals),
+                audit_epoch_seal_sha256=_seal_digest(seals),
             )
         )
+    if any(entry.audit_epoch_seal_count for entry in records):
+        return RecoveryRecord(version=16, tenants=tuple(records))
+    records = [
+        entry.model_copy(update={"audit_epoch_seal_count": None, "audit_epoch_seal_sha256": None})
+        for entry in records
+    ]
+    if any(entry.device_erasure_count for entry in records):
+        return RecoveryRecord(version=15, tenants=tuple(records))
+    records = [
+        entry.model_copy(update={"device_erasure_count": None, "device_erasure_sha256": None})
+        for entry in records
+    ]
+    if any(entry.identity_approval_count for entry in records):
+        return RecoveryRecord(version=14, tenants=tuple(records))
+    records = [
+        entry.model_copy(update={"identity_approval_count": None, "identity_approval_sha256": None})
+        for entry in records
+    ]
     if any(entry.configuration_erasure_count for entry in records):
         return RecoveryRecord(version=13, tenants=tuple(records))
     records = [
@@ -1024,7 +1086,14 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
     positive_expiry_count = positive_erasure_count = positive_progress_count = 0
     configuration_approval_count = 0
     configuration_erasure_count = 0
+    identity_approval_count = 0
+    device_erasure_count = 0
+    audit_epoch_seal_count = 0
     for entry in record.tenants:
+        if entry.audit_epoch_seal_count is None:
+            epoch_receipts.require_unsealed(candidate, entry.tenant_id)
+        if entry.identity_approval_count is None:
+            identity_recovery.require_covered(candidate, entry.tenant_id)
         if entry.configuration_approval_count is None:
             configuration_recovery.require_covered(candidate, entry.tenant_id)
         head = _head(candidate, entry.tenant_id)
@@ -1034,6 +1103,41 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         expected_hash = entry.audit_hashes[end - AUDIT_HASH_LENGTH : end] if end else ZERO_HASH
         if expected_hash != head.last_hash:
             raise RecoveryBlocked("audit_lineage_mismatch")
+        if entry.audit_epoch_seal_count is not None:
+            seals = epoch_receipts.seal_evidence(candidate, entry.tenant_id, head)
+            if len(seals) < entry.audit_epoch_seal_count:
+                raise RecoveryBlocked("missing_audit_epoch_seal")
+            if (
+                len(seals) != entry.audit_epoch_seal_count
+                or _seal_digest(seals) != entry.audit_epoch_seal_sha256
+            ):
+                raise RecoveryBlocked("audit_epoch_seal_mismatch")
+            audit_epoch_seal_count += len(seals)
+        if entry.identity_approval_count is not None:
+            identity = identity_recovery.evidence(
+                candidate,
+                entry.tenant_id,
+                cover_device_erasure=entry.device_erasure_count is not None,
+            )
+            if entry.device_erasure_count is not None:
+                erased = len(identity.device_erasures)
+                if erased < entry.device_erasure_count:
+                    raise RecoveryBlocked(identity_recovery.ERASURE_MISSING)
+                if (
+                    erased != entry.device_erasure_count
+                    or _binding_digest(identity.device_erasures) != entry.device_erasure_sha256
+                ):
+                    raise RecoveryBlocked(identity_recovery.ERASURE_MISMATCH)
+                device_erasure_count += erased
+            approved = len(identity.approvals)
+            if approved < entry.identity_approval_count:
+                raise RecoveryBlocked(identity_recovery.MISSING)
+            if (
+                approved != entry.identity_approval_count
+                or _binding_digest(identity.approvals) != entry.identity_approval_sha256
+            ):
+                raise RecoveryBlocked(identity_recovery.MISMATCH)
+            identity_approval_count += approved
         if entry.configuration_approval_count is not None:
             configuration = configuration_recovery.evidence(
                 candidate,
@@ -1198,6 +1302,9 @@ def check_record(record: RecoveryRecord, candidate: Session) -> RecoveryCoverage
         positive_progress_count,
         configuration_approval_count,
         configuration_erasure_count,
+        identity_approval_count,
+        device_erasure_count,
+        audit_epoch_seal_count,
     )
 
 

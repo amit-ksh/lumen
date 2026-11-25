@@ -1,6 +1,9 @@
 import { openSignIn, expect, test, actorFor, type Page } from "./fixture";
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
+import type { components } from "../../apps/web/src/lib/api/generated/schema.d.ts";
+
+type IntactDevice = components["schemas"]["DeviceView"];
 
 const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
@@ -674,4 +677,108 @@ test("mapped policy scope stays visible outside the loaded segment chooser page"
   await expect(
     page.getByRole("heading", { name: "Approved peers · 2" }),
   ).toBeVisible();
+});
+
+test("retained device reads keep historical scope and clear labels from the selected inventory", async ({
+  page,
+}) => {
+  await signIn(page, "admin");
+  const result = await page.request.get("/api/v1/devices?limit=100");
+  expect(result.status()).toBe(200);
+  const items = (await result.json()).items as IntactDevice[];
+  const original = items.find((item) => item.asset_tag === "DEV-PM-01");
+  expect(original).toBeDefined();
+  const device = original!;
+  const retained = {
+    id: device.id,
+    tenant_id: device.tenant_id,
+    version: device.version,
+    created_at: device.created_at,
+    updated_at: device.updated_at,
+    archived_at: device.updated_at,
+    state: "erased",
+    erasure_id: crypto.randomUUID(),
+  };
+  await page.route(`**/api/v1/devices/${device.id}`, async (route) => {
+    const response = await route.fetch();
+    expect(response.status()).toBe(200);
+    await route.fulfill({ status: response.status(), json: retained });
+  });
+  await page.route("**/api/v1/devices?*", async (route) => {
+    const response = await route.fetch();
+    const query = new URL(route.request().url()).searchParams;
+    if (query.get("limit") === "10") return route.fulfill({ response });
+    const body = await response.json();
+    expect(response.status()).toBe(200);
+    await route.fulfill({
+      status: response.status(),
+      json: {
+        ...body,
+        items: body.items.flatMap((item: IntactDevice) =>
+          item.id !== device.id
+            ? [item]
+            : query.get("include_archived") === "true"
+              ? [retained]
+              : [],
+        ),
+      },
+    });
+  });
+  await page.getByLabel("Include archived").check();
+  const trigger = page.getByRole("button", {
+    name: `Review retained device ${device.id}`,
+    exact: true,
+  });
+  await expect(trigger).toBeVisible();
+  await expect(page.getByText(device.name, { exact: true })).toHaveCount(0);
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("heading", { name: "Retained device identity" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Cleared inventory content" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Static identity configuration" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Approved baseline" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Edit inventory" }),
+  ).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Archive record" }),
+  ).toHaveCount(0);
+  await expect(page.getByText(device.name, { exact: true })).toHaveCount(0);
+
+  await page
+    .getByRole("navigation", { name: "Main navigation" })
+    .getByRole("button", { name: "Baselines", exact: true })
+    .click();
+  const chooser = page.getByRole("combobox", {
+    name: "Device for baseline review",
+    exact: true,
+  });
+  for (let count = 0; count < 12; count++) {
+    await expect(chooser).toBeVisible();
+    if (await chooser.locator(`option[value="${device.id}"]`).count()) break;
+    await page
+      .getByRole("button", { name: "Next page of baseline inventory" })
+      .click();
+  }
+  const selected = chooser.locator(`option[value="${device.id}"]`);
+  await expect(selected).toContainText(device.asset_tag);
+  await chooser.selectOption(device.id);
+  await expect(selected).toHaveText(`Retained device · ${device.id}`);
+  await expect(selected).not.toContainText(device.name);
+  await expect(
+    page.getByRole("combobox", { name: "Capture segment", exact: true }),
+  ).toBeEnabled();
+
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(page.viewportSize()!.width);
 });

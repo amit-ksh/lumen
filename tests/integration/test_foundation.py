@@ -114,6 +114,9 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
             "signal_incident_alerts",
             "retention_configuration_approvals",
             "retention_configuration_erasures",
+            "retention_identity_approvals",
+            "retention_device_erasures",
+            "audit_epoch_seals",
             "retention_policy_revisions",
             "retention_runs",
             "session_retention_runs",
@@ -295,6 +298,7 @@ def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
     now = datetime.now(UTC)
     with (
         legacy_columns(raw_pg_engine, "mapping_revisions", "erasure_id"),
+        legacy_columns(raw_pg_engine, "devices", "erasure_id"),
         transaction(raw_pg_engine) as session,
     ):
         provision_user(

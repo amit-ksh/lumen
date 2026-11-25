@@ -1,5 +1,11 @@
 # 06 — Data Contracts
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) adds the exact preview execution capability and uses the existing seal and independent receipt contracts in Audit history.
+
+[Checkpoint215](215-audit-epoch-seal.md) adds exact audit epoch plan and receipt contracts, schema 0044 and portable format 16 binding.
+
+[Checkpoint214](214-audit-epoch-preview.md) adds a bounded administrator audit epoch preview with a locked head, canonical sequence and hash, the UTC age cutoff, and explicit linked-history counts. Invalid and incomplete results carry verification evidence without a proposed prefix.
+
 [Checkpoint97](97-private-saved-filter-api.md) adds the private saved-filter contract under ADR-0038: closed typed resource predicates, current tenant/owner authority, bounded versioned CRUD and minimized transactional audit. Generated contracts now classify 76 total/67 browser operations. Final domain/foundation106 and native application200 pass; saved-filter UI acceptance remains next.
 
 These are conceptual contracts to implement as Pydantic schemas, SQL constraints, OpenAPI schemas and frontend types. Keep field names/enums synchronized; do not expose ORM objects directly.

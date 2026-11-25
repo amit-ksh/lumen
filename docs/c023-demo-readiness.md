@@ -20,7 +20,7 @@ Local lab only, synthetic data only. Goal: make the local instance ready to reco
 
 ## Environment
 
-Ignored `.env` gained `MFA_KEY_REF`, `AUDIT_ANCHOR_ENDPOINT` and the three `AUDIT_ANCHOR_*_REF` entries, all `file:` references to generated values under `data/generated/secrets/` (ignored). MinIO lab started as project `mgclaude-worm` on 127.0.0.1:19000 from `infra/compose/lab-worm.yaml` with generated credentials. API (8010), worker and web (3010) were restarted on the latest code; `doctor.py --services` reports ready at migration head `0051_audit_anchors`.
+Ignored `.env` gained `MFA_KEY_REF`, `AUDIT_ANCHOR_ENDPOINT` and the three `AUDIT_ANCHOR_*_REF` entries, all `file:` references to generated values under `data/generated/secrets/` (ignored). MinIO lab started as project `mgclaude-worm` on 127.0.0.1:19000 from `infra/compose/lab-worm.yaml` with generated credentials. API (8010), worker and web (3010) were restarted on the latest code; `doctor.py --services` reports ready at migration head `0054_audit_anchors`.
 
 ## Verification (actually run)
 

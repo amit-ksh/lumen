@@ -17,7 +17,7 @@ Capture segments were create-and-read only. A mistyped name or an outdated decla
 6. **What stays readable.** Detail, revisions, mapping and event reads on an archived segment, and `GET /capture-segments?include_archived=true`. The default list hides archived segments so pickers offer only usable scopes.
 7. **Audit.** `segment.updated` (with changed field names), `segment.archived` and `segment.restored`, each in the tenant audit chain with the request id. Rationale text is stored in the revision, not the audit metadata.
 8. **API.** `PATCH /capture-segments/{id}`, `POST /capture-segments/{id}/archive`, `POST /capture-segments/{id}/restore`, `GET /capture-segments/{id}/revisions` (keyset by version). All mutations are administrator-only, CSRF- and Origin-checked and under the administrator mutation budget; every lookup is tenant scoped, so a foreign id is 404.
-9. **Migration `0052_capture_segment_lifecycle`.** Adds the columns, constraints and revision table. Downgrade refuses while any revision row, archived segment or version above 1 exists.
+9. **Migration `0055_capture_segment_lifecycle`.** Adds the columns, constraints and revision table. Downgrade refuses while any revision row, archived segment or version above 1 exists.
 
 ## Consequences and limits
 

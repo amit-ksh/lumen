@@ -7,8 +7,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0044_signal_alerts"
-down_revision = "0043_dns_observations"
+revision = "0047_signal_alerts"
+down_revision = "0046_dns_observations"
 branch_labels = None
 depends_on = None
 

@@ -572,6 +572,24 @@ In **Settings**, open **Identity retention periods**. Approve the archived-devic
 
 With an enabled identity period and a recorded age basis, the device or source dependency disclosure displays its **Review fingerprint** beside the current timing. Changing the reviewed policy or retained facts requires a fresh review. [Checkpoint206](206-identity-retention-review-binding.md)
 
+Run the owned desktop and mobile approval journey with a configured dedicated test database.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.app_e2e --identity-approval-scenarios identity-approval.spec.ts
+```
+
+The lab prepares a separately aged archived device and a verified completed synthetic source for each viewport. In the dependency review, choose **Review identity retention approval**, compare the fingerprint and operation ID, confirm the scope, and select **Record identity retention approval**. Compare the resulting receipt and reopen the same review after a reload. For the lost-response test, the real write commits before delivery is interrupted. Confirm that the browser recovers the same operation without another approval. Check that active devices and viewers cannot approve. [Checkpoint209](209-identity-retention-approval-dashboard.md)
+
+Open **Review identity removal preview** under the current receipt. Check the plan fingerprint and named device fields. The source view retains the replay identity. The same owned desktop and mobile lab verifies both previews without an additional write. [Checkpoint210](210-identity-erasure-preview.md)
+
+Use a fresh owned lab for the separate device removal workflow. Its aged archived-device fixtures are shared with the identity approval spec, so run the two specs in separate lab invocations.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.app_e2e --identity-approval-scenarios device-erasure.spec.ts
+```
+
+Under the approved device preview, open **Review device removal**, verify the plan fingerprint and operation ID, and confirm the five reviewed fields. The result displays a verified receipt and a retained header. Reopening the retained device after load recovers the same receipt. The mobile case drops the original response after the real write and simulates one receipt 404. Reviewing the current device recovers the exact original receipt with one removal write in total. The viewer case verifies the masked retained header and receipt denial. [Checkpoint213](213-device-removal-dashboard.md)
+
 ## Troubleshooting
 
 | Symptom | Check and expected recovery |
@@ -626,3 +644,18 @@ The gate checks the original 500-byte limit, two matches, maximum exact counters
 ### Protected connection-volume upgrade
 
 [Checkpoint172](172-volume-upgrade-rehearsal.md) restores a read-only schema 0030 developer snapshot into a newly owned test database and verifies the combined upgrade to 0032. Original data, indexes, catalog and schema survive; early rollback matches the prior state. After approving a limit and explicitly disabling it on the clone, downgrade must refuse the immutable approval history and roll back every intermediate change. A second encrypted restore must preserve exact data, direct/portable checks, the rollback guard, indexes and role restrictions. This is an isolated rehearsal; shared promotion requires a fresh protected cutover.
+
+### Audit epoch preview
+
+Sign in as an administrator, open **Audit history**, then open **Preview an audit epoch**. Enter a whole number from 1 to 3650 days and select **Run read-only epoch preview**. Verify the UTC cutoff, check time and observed head. If an eligible prefix is shown, confirm that it ends before the displayed first too-recent sequence and review the linked history counts. A current synthetic lab can legitimately return an empty prefix. The read creates no audit event or policy change. Test verified, empty, incomplete and invalid results in the existing `audit.spec.ts`. [Checkpoint 214](214-audit-epoch-preview.md)
+
+### Confirm and verify an audit epoch seal
+
+Use a fresh isolated lab for each viewport because the tenant has one audit seal. The opt-in clock makes the existing synthetic audit entries eligible without altering their timestamps.
+
+```powershell
+.venv/Scripts/python.exe -m scripts.app_e2e --audit-epoch-scenarios audit-epoch-seal.spec.ts --project desktop
+.venv/Scripts/python.exe -m scripts.app_e2e --audit-epoch-scenarios audit-epoch-seal.spec.ts --project mobile
+```
+
+In Audit history as administrator, preview an age of one day. Select **Review audit epoch seal**, compare the displayed operation ID, original head and fingerprints, and confirm the exact prefix. Verify the receipt after reloading Audit history. The mobile flow tests loss of the committed response and the first receipt read, followed by manual read-only recovery. A viewer cannot access the receipt. [Checkpoint 216](216-audit-epoch-seal-dashboard.md)

@@ -470,13 +470,13 @@ def test_anchor_rows_are_append_only_and_migration_roundtrips(lab) -> None:
                 session.execute(text(statement))
     with pytest.raises(RuntimeError, match="anchors exist"):
         with env.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0050_sensor_certificates")
+            command.downgrade(migration_config(connection), "0053_sensor_certificates")
     with env.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
         connection.exec_driver_sql("ALTER TABLE audit_anchors DISABLE TRIGGER USER")
         connection.exec_driver_sql("DELETE FROM audit_anchors")
         connection.exec_driver_sql("ALTER TABLE audit_anchors ENABLE TRIGGER USER")
-        command.downgrade(migration_config(connection), "0050_sensor_certificates")
+        command.downgrade(migration_config(connection), "0053_sensor_certificates")
         assert connection.scalar(text("SELECT to_regclass('audit_anchors')")) is None
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))

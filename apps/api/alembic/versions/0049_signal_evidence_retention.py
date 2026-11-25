@@ -3,8 +3,8 @@
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0046_signal_evidence_retention"
-down_revision = "0045_passive_identity"
+revision = "0049_signal_evidence_retention"
+down_revision = "0048_passive_identity"
 branch_labels = None
 depends_on = None
 

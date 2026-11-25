@@ -146,17 +146,34 @@ class Device(Base):
         CheckConstraint("length(description) <= 500", name="description_length"),
         CheckConstraint("version >= 1", name="version_positive"),
         CheckConstraint(
-            "(archived_at IS NULL AND archive_reason IS NULL) OR "
+            "(erasure_id IS NULL AND asset_tag IS NOT NULL AND name IS NOT NULL "
+            "AND profile IS NOT NULL AND description IS NOT NULL AND "
+            "((archived_at IS NULL AND archive_reason IS NULL) OR "
             "(archived_at IS NOT NULL AND archive_reason IS NOT NULL "
-            "AND length(trim(archive_reason)) BETWEEN 10 AND 500)",
-            name="archive_reason_required",
+            "AND length(trim(archive_reason)) BETWEEN 10 AND 500))) OR "
+            "(erasure_id IS NOT NULL AND archived_at IS NOT NULL AND asset_tag IS NULL "
+            "AND name IS NULL AND profile IS NULL AND description IS NULL "
+            "AND archive_reason IS NULL)",
+            name="erasure_shape",
+        ),
+        UniqueConstraint("tenant_id", "id", "erasure_id", name="uq_device_erasure_marker"),
+        ForeignKeyConstraint(
+            ["tenant_id", "erasure_id", "id"],
+            [
+                "retention_device_erasures.tenant_id",
+                "retention_device_erasures.id",
+                "retention_device_erasures.device_id",
+            ],
+            name="fk_devices_erasure_receipt",
+            use_alter=True,
+            ondelete="RESTRICT",
         ),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
-    asset_tag: Mapped[str] = mapped_column(String(64))
-    name: Mapped[str] = mapped_column(String(100))
-    profile: Mapped[DeviceProfile] = mapped_column(
+    asset_tag: Mapped[str | None] = mapped_column(String(64))
+    name: Mapped[str | None] = mapped_column(String(100))
+    profile: Mapped[DeviceProfile | None] = mapped_column(
         Enum(
             DeviceProfile,
             native_enum=False,
@@ -165,12 +182,15 @@ class Device(Base):
             name="device_profile",
         )
     )
-    description: Mapped[str] = mapped_column(String(500), default="", server_default=text("''"))
+    description: Mapped[str | None] = mapped_column(
+        String(500), default="", server_default=text("''")
+    )
     version: Mapped[int] = mapped_column(Integer, default=1, server_default=text("1"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     archived_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     archive_reason: Mapped[str | None] = mapped_column(String(500))
+    erasure_id: Mapped[UUID | None]
 
 
 class DeviceMapping(Base):

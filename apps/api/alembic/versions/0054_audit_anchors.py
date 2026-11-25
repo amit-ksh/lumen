@@ -8,8 +8,8 @@ cannot quietly erase the record of what was anchored. Downgrade refuses while an
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0051_audit_anchors"
-down_revision = "0050_sensor_certificates"
+revision = "0054_audit_anchors"
+down_revision = "0053_sensor_certificates"
 branch_labels = None
 depends_on = None
 

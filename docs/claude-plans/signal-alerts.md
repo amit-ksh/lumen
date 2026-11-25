@@ -5,7 +5,7 @@ This puts every non-NET, non-SYS rule (DNS-001 now, ID-001/ID-002 in F2, later r
 ## Approach
 SYS-001 keeps its own tables but joins the workflow through `investigation_handles(tenant_id, kind, id)` (ADR-0029). F1b adds exactly one more kind, `signal`, backed by generic tables. NET/SYS tables and the `SPECS` digests stay untouched, so byte-identical NET/SYS behavior is provable.
 
-## Schema (migration 0044_signal_alerts)
+## Schema (migration 0047_signal_alerts)
 
 **`signal_alerts`**
 - Columns: (tenant_id,id) unique; family (`dns`, later `identity`); rule_id, rule_version, spec_sha256 (FK to rule_definitions); subject_kind; bucket_at; severity; evidence_confidence; identity_confidence; title, description; match_count; first/last seen; created/updated; evidence_expiry_id; expired_incident_id.

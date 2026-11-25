@@ -5,6 +5,9 @@ from uuid import uuid4
 import pytest
 
 from tests.integration.auth_support import mutation_headers, signin
+from tests.integration.test_identity_retention_binding import digest
+from tests.integration.test_identity_retention_policy import SOURCE, patch_policy
+from tests.integration.test_identity_retention_review import PATH
 from tests.integration.test_investigation_reads import fetch
 from tests.integration.test_investigation_recovery import (
     retired_failure_window as retired_failure_window,
@@ -75,6 +78,30 @@ def test_erasures_require_exact_admin_consent_and_expose_durable_progress(
     assert waiting["operation_id"] == receipt["id"] and waiting["step"] == 0
     assert waiting["plan_sha256"] == payload["plan_sha256"]
 
+    policy = fetch(env.client, "/api/v1/retention-policy")
+    changed = patch_policy(env, headers, policy["version"], **{SOURCE: 1})
+    assert changed.status_code == 200
+    identity_path = f"{PATH}/source/{source['id']}"
+    identity_operation = str(uuid4())
+
+    def approve_identity():
+        reviewed = fetch(env.client, identity_path)
+        assert reviewed["timing"]["status"] == "age_reached"
+        return env.client.post(
+            f"{identity_path}/approval",
+            headers=headers,
+            json={
+                "operation_id": identity_operation,
+                "confirm_approval": True,
+                "policy_version": changed.json()["version"],
+                "review_sha256": digest(reviewed),
+            },
+        )
+
+    before_removal = approve_identity()
+    assert before_removal.status_code == 409
+    assert before_removal.json()["error"]["code"] == "identity_not_eligible"
+
     first = run_batch(env.engine, env.clock, max_jobs=1, queue_offset=POSITIVE_ERASURE_QUEUE)
     assert first.actions == 1
     running = fetch(env.client, target)
@@ -89,6 +116,16 @@ def test_erasures_require_exact_admin_consent_and_expose_durable_progress(
     assert completed["status"] == "completed" and completed["completed_phases"] == 12
     assert completed["operation_id"] == receipt["id"]
     assert int(completed["removed_rows"]) == sum(int(phase["rows"]) for phase in review["phases"])
+    approved_identity = approve_identity()
+    assert approved_identity.status_code == 200, approved_identity.text
+    assert approved_identity.json()["id"] == identity_operation
+    plan = fetch(env.client, f"/api/v1/retention-identity-approvals/{identity_operation}/erasure")
+    assert plan["approval_id"] == identity_operation and plan["identity_id"] == source["id"]
+    assert plan["kind"] == "source" and plan["clear_fields"] == []
+    assert plan["execution_available"] is False
+    assert {"fixture_id", "content_sha256", "manifest_sha256"} <= set(plan["preserved_fields"])
+    assert fetch(env.client, target) == completed
+    assert fetch(env.client, identity_path)["state"] == "replay_fenced"
     same = env.client.post(target, headers=mutation_headers(signin(env)), json=payload)
     assert same.status_code == 200 and same.json() == receipt
     competing = env.client.post(

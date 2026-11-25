@@ -1,4 +1,6 @@
 import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client.ts";
+import type { components } from "../lib/api/generated/schema.d.ts";
+import type { DeviceRead } from "./device-read.ts";
 import type { SessionController } from "../lib/session.ts";
 import * as validators from "../lib/api/generated/validators.cjs";
 import {
@@ -13,7 +15,7 @@ export type Mapping =
   Outputs["mapping_detail_api_v1_device_mappings__mapping_id__get"];
 export type MappingRevision =
   Outputs["publish_mapping_api_v1_device_mappings__mapping_id__revisions_post"];
-export type Device = Outputs["device_detail_api_v1_devices__device_id__get"];
+export type Device = components["schemas"]["DeviceView"];
 export type Segment =
   Outputs["segment_detail_api_v1_capture_segments__segment_id__get"];
 export type MappingDraft = {
@@ -50,12 +52,13 @@ export function mappingDraft(source?: MappingRevision): MappingDraft {
 }
 
 export function buildMappingIntent(
-  device: Device,
+  device: DeviceRead,
   segment: Segment,
   draft: MappingDraft,
   parent?: Mapping,
 ): MappingIntent {
   if (
+    "state" in device ||
     device.archived_at !== null ||
     device.tenant_id !== segment.tenant_id ||
     (parent &&

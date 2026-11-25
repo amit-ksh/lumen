@@ -7,7 +7,8 @@ const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
-type Device = Outputs["device_detail_api_v1_devices__device_id__get"];
+type DeviceRead = Outputs["device_detail_api_v1_devices__device_id__get"];
+type Device = Outputs["create_device_api_v1_devices_post"];
 async function signIn(page: Page, role: string) {
   const actor = await actorFor(page, role);
   await openSignIn(page);
@@ -405,7 +406,8 @@ test("scheduled editing copies latest publication while original alert evidence 
 }, info) => {
   await signIn(page, "admin");
   const device = (await read(page, "/api/v1/devices?limit=100")).items.find(
-    (item: Device) => item.asset_tag === "DEV-PM-01",
+    (item: DeviceRead): item is Device =>
+      !("state" in item) && item.asset_tag === "DEV-PM-01",
   ) as Device;
   const alerts = await read(
     page,
@@ -575,7 +577,10 @@ test("a corrupted initial acknowledgement cannot redirect approval history to an
   const segment = await scope(page, device);
   const otherDevice = (
     await read(page, "/api/v1/devices?limit=100")
-  ).items.find((item: Device) => item.asset_tag === "DEV-PM-01") as Device;
+  ).items.find(
+    (item: DeviceRead): item is Device =>
+      !("state" in item) && item.asset_tag === "DEV-PM-01",
+  ) as Device;
   const otherPolicy = await read(page, policyPath(otherDevice.id, segment));
   await openDraft(page);
   await review(page);
@@ -624,7 +629,8 @@ test("viewer and analyst review policy but cannot publish", async ({
   for (const role of ["viewer", "analyst"]) {
     await signIn(page, role);
     const device = (await read(page, "/api/v1/devices?limit=100")).items.find(
-      (item: Device) => item.asset_tag === "DEV-PM-01",
+      (item: DeviceRead): item is Device =>
+        !("state" in item) && item.asset_tag === "DEV-PM-01",
     ) as Device;
     const segment = await scope(page, device);
     await expect(
@@ -666,7 +672,8 @@ test("failed latest reads cannot create an empty replacement and sign-out clears
 }) => {
   await signIn(page, "admin");
   const device = (await read(page, "/api/v1/devices?limit=100")).items.find(
-    (item: Device) => item.asset_tag === "DEV-PM-01",
+    (item: DeviceRead): item is Device =>
+      !("state" in item) && item.asset_tag === "DEV-PM-01",
   ) as Device;
   const segment = await scope(page, device);
   const scopeUrl = `**/api/v1/capture-segments/${segment}`;

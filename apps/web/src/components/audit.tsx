@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock01Icon, ShieldKeyIcon } from "@hugeicons/core-free-icons";
 import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client.ts";
+import { AuditEpochPreview } from "./audit-epoch-preview";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, PageHeading, Time } from "./ui";
 import {
@@ -140,6 +141,7 @@ function AuditWorkspace() {
           </details>
         </section>
       </div>
+      <AuditEpochPreview />
       <section className="panel" aria-label="Audit events">
         <h2>Recorded actions</h2>
         {list.isPending || list.isFetching ? (
@@ -604,6 +606,19 @@ function AuditDetail({ id, back }: { id: string; back: () => void }) {
                     <Reference
                       key="retirement"
                       value={row.metadata.investigation_retirement_sha256}
+                    />,
+                  ],
+                ]}
+              />
+            )}
+            {"audit_epoch_seal_sha256" in row.metadata && (
+              <Facts
+                values={[
+                  [
+                    "Audit epoch seal fingerprint",
+                    <Reference
+                      key="epoch-seal"
+                      value={row.metadata.audit_epoch_seal_sha256}
                     />,
                   ],
                 ]}

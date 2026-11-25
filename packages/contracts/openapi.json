@@ -1090,6 +1090,462 @@
         "title": "Attach",
         "type": "object"
       },
+      "AuditEpochDependencies": {
+        "additionalProperties": false,
+        "properties": {
+          "configuration_erasures": {
+            "minimum": 0.0,
+            "title": "Configuration Erasures",
+            "type": "integer"
+          },
+          "configuration_retention_approvals": {
+            "minimum": 0.0,
+            "title": "Configuration Retention Approvals",
+            "type": "integer"
+          },
+          "credential_retention_events": {
+            "minimum": 0.0,
+            "title": "Credential Retention Events",
+            "type": "integer"
+          },
+          "device_erasures": {
+            "minimum": 0.0,
+            "title": "Device Erasures",
+            "type": "integer"
+          },
+          "heartbeat_retention_events": {
+            "minimum": 0.0,
+            "title": "Heartbeat Retention Events",
+            "type": "integer"
+          },
+          "identity_retention_approvals": {
+            "minimum": 0.0,
+            "title": "Identity Retention Approvals",
+            "type": "integer"
+          },
+          "investigation_history": {
+            "minimum": 0.0,
+            "title": "Investigation History",
+            "type": "integer"
+          },
+          "investigation_hold_events": {
+            "minimum": 0.0,
+            "title": "Investigation Hold Events",
+            "type": "integer"
+          },
+          "investigation_retirement_events": {
+            "minimum": 0.0,
+            "title": "Investigation Retirement Events",
+            "type": "integer"
+          },
+          "positive_erasure_chunks": {
+            "minimum": 0.0,
+            "title": "Positive Erasure Chunks",
+            "type": "integer"
+          },
+          "positive_evidence_erasure_runs": {
+            "minimum": 0.0,
+            "title": "Positive Evidence Erasure Runs",
+            "type": "integer"
+          },
+          "positive_evidence_expiries": {
+            "minimum": 0.0,
+            "title": "Positive Evidence Expiries",
+            "type": "integer"
+          },
+          "saved_filter_retention_events": {
+            "minimum": 0.0,
+            "title": "Saved Filter Retention Events",
+            "type": "integer"
+          },
+          "session_retention_events": {
+            "minimum": 0.0,
+            "title": "Session Retention Events",
+            "type": "integer"
+          },
+          "source_retention_events": {
+            "minimum": 0.0,
+            "title": "Source Retention Events",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "investigation_history",
+          "identity_retention_approvals",
+          "device_erasures",
+          "configuration_retention_approvals",
+          "configuration_erasures",
+          "positive_evidence_expiries",
+          "positive_evidence_erasure_runs",
+          "positive_erasure_chunks",
+          "source_retention_events",
+          "session_retention_events",
+          "credential_retention_events",
+          "heartbeat_retention_events",
+          "saved_filter_retention_events",
+          "investigation_hold_events",
+          "investigation_retirement_events"
+        ],
+        "title": "AuditEpochDependencies",
+        "type": "object"
+      },
+      "AuditEpochPrefix": {
+        "additionalProperties": false,
+        "properties": {
+          "dependencies": {
+            "$ref": "#/components/schemas/AuditEpochDependencies"
+          },
+          "dependency_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Dependency Sha256",
+            "type": "string"
+          },
+          "latest_occurred_at": {
+            "format": "date-time",
+            "title": "Latest Occurred At",
+            "type": "string"
+          },
+          "through_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Through Hash",
+            "type": "string"
+          },
+          "through_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Through Sequence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "through_sequence",
+          "through_hash",
+          "latest_occurred_at",
+          "dependency_sha256",
+          "dependencies"
+        ],
+        "title": "AuditEpochPrefix",
+        "type": "object"
+      },
+      "AuditEpochPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "cutoff": {
+            "format": "date-time",
+            "title": "Cutoff",
+            "type": "string"
+          },
+          "first_ineligible_sequence": {
+            "anyOf": [
+              {
+                "maxLength": 19,
+                "minLength": 1,
+                "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Ineligible Sequence"
+          },
+          "prefix": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AuditEpochPrefix"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "seal_execution_available": {
+            "title": "Seal Execution Available",
+            "type": "boolean"
+          },
+          "seal_plan_sha256": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 64,
+                "pattern": "^[a-f0-9]{64}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seal Plan Sha256"
+          },
+          "verification": {
+            "discriminator": {
+              "mapping": {
+                "incomplete": "#/components/schemas/IncompleteAudit",
+                "invalid": "#/components/schemas/InvalidAudit",
+                "verified": "#/components/schemas/VerifiedAudit"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/VerifiedAudit"
+              },
+              {
+                "$ref": "#/components/schemas/InvalidAudit"
+              },
+              {
+                "$ref": "#/components/schemas/IncompleteAudit"
+              }
+            ],
+            "title": "Verification"
+          }
+        },
+        "required": [
+          "retention_days",
+          "cutoff",
+          "verification",
+          "prefix",
+          "first_ineligible_sequence",
+          "seal_plan_sha256",
+          "seal_execution_available"
+        ],
+        "title": "AuditEpochPreview",
+        "type": "object"
+      },
+      "AuditEpochSealAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "audit_epoch_seal_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Audit Epoch Seal Sha256",
+            "type": "string"
+          },
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request",
+              "mfa_failed",
+              "invalid_challenge",
+              "oidc_denied"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "audit_epoch_seal_sha256"
+        ],
+        "title": "AuditEpochSealAuditMetadataView",
+        "type": "object"
+      },
+      "AuditEpochSealReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "audit_id": {
+            "format": "uuid",
+            "title": "Audit Id",
+            "type": "string"
+          },
+          "checked_at": {
+            "format": "date-time",
+            "title": "Checked At",
+            "type": "string"
+          },
+          "cutoff": {
+            "format": "date-time",
+            "title": "Cutoff",
+            "type": "string"
+          },
+          "dependency_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Dependency Sha256",
+            "type": "string"
+          },
+          "format_version": {
+            "const": 1,
+            "title": "Format Version",
+            "type": "integer"
+          },
+          "head_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Head Hash",
+            "type": "string"
+          },
+          "head_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Head Sequence",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "latest_occurred_at": {
+            "format": "date-time",
+            "title": "Latest Occurred At",
+            "type": "string"
+          },
+          "max_entries": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "plan_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "through_hash": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Through Hash",
+            "type": "string"
+          },
+          "through_sequence": {
+            "maxLength": 19,
+            "minLength": 1,
+            "pattern": "^(?:0|[1-9][0-9]{0,18})$",
+            "title": "Through Sequence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "format_version",
+          "id",
+          "tenant_id",
+          "actor_id",
+          "audit_id",
+          "retention_days",
+          "max_entries",
+          "checked_at",
+          "cutoff",
+          "latest_occurred_at",
+          "through_sequence",
+          "through_hash",
+          "head_sequence",
+          "head_hash",
+          "dependency_sha256",
+          "plan_sha256"
+        ],
+        "title": "AuditEpochSealReceipt",
+        "type": "object"
+      },
+      "AuditEpochSealRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_seal": {
+            "const": true,
+            "title": "Confirm Seal",
+            "type": "boolean"
+          },
+          "max_entries": {
+            "default": 10000,
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Max Entries",
+            "type": "integer"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "maxLength": 64,
+            "minLength": 64,
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "operation_id",
+          "retention_days",
+          "plan_sha256",
+          "confirm_seal"
+        ],
+        "title": "AuditEpochSealRequest",
+        "type": "object"
+      },
       "AuditEventView": {
         "additionalProperties": false,
         "properties": {
@@ -1183,7 +1639,10 @@
               "retention.positive_evidence_erasure_authorized",
               "retention.positive_erasure_chunk",
               "retention.configuration_revision_approved",
-              "retention.configuration_revision_erased"
+              "retention.configuration_revision_erased",
+              "retention.identity_approved",
+              "retention.device_content_erased",
+              "retention.audit_epoch_sealed"
             ],
             "title": "Action",
             "type": "string"
@@ -1247,6 +1706,15 @@
               },
               {
                 "$ref": "#/components/schemas/ConfigurationErasureAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/IdentityApprovalAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/DeviceErasureAuditMetadataView"
+              },
+              {
+                "$ref": "#/components/schemas/AuditEpochSealAuditMetadataView"
               }
             ],
             "title": "Metadata"
@@ -1317,6 +1785,9 @@
               "positive_erasure_chunk",
               "configuration_retention_approval",
               "configuration_revision_erasure",
+              "identity_retention_approval",
+              "device_identity_erasure",
+              "audit_epoch_seal",
               "retention_policy",
               "retention_run",
               "session_retention_run",
@@ -3700,9 +4171,164 @@
         "title": "DeviceCreate",
         "type": "object"
       },
+      "DeviceErasureAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "device_erasure_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Device Erasure Sha256",
+            "type": "string"
+          },
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request",
+              "mfa_failed",
+              "invalid_challenge",
+              "oidc_denied"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "device_erasure_sha256"
+        ],
+        "title": "DeviceErasureAuditMetadataView",
+        "type": "object"
+      },
+      "DeviceErasureReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "actor_id": {
+            "format": "uuid",
+            "title": "Actor Id",
+            "type": "string"
+          },
+          "approval_id": {
+            "format": "uuid",
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "archived_at": {
+            "format": "date-time",
+            "title": "Archived At",
+            "type": "string"
+          },
+          "device_id": {
+            "format": "uuid",
+            "title": "Device Id",
+            "type": "string"
+          },
+          "device_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Device Version",
+            "type": "integer"
+          },
+          "erased_at": {
+            "format": "date-time",
+            "title": "Erased At",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "approval_id",
+          "device_id",
+          "device_version",
+          "archived_at",
+          "actor_id",
+          "erased_at",
+          "plan_sha256"
+        ],
+        "title": "DeviceErasureReceipt",
+        "type": "object"
+      },
+      "DeviceErasureRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_erasure": {
+            "const": true,
+            "title": "Confirm Erasure",
+            "type": "boolean"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm_erasure",
+          "operation_id",
+          "plan_sha256"
+        ],
+        "title": "DeviceErasureRequest",
+        "type": "object"
+      },
       "DeviceIdentityReview": {
         "additionalProperties": false,
         "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/IdentityApprovalDiscovery"
+          },
           "binding": {
             "$ref": "#/components/schemas/IdentityReviewBinding"
           },
@@ -3733,14 +4359,15 @@
               ],
               "type": "string"
             },
-            "maxItems": 9,
+            "maxItems": 10,
             "title": "Retained Dependencies",
             "type": "array"
           },
           "state": {
             "enum": [
               "active",
-              "archived"
+              "archived",
+              "erased"
             ],
             "title": "State",
             "type": "string"
@@ -3755,6 +4382,7 @@
           }
         },
         "required": [
+          "approval",
           "tenant_id",
           "identity_id",
           "kind",
@@ -3770,7 +4398,14 @@
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/DeviceView"
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DeviceView"
+                },
+                {
+                  "$ref": "#/components/schemas/ErasedDeviceView"
+                }
+              ]
             },
             "title": "Items",
             "type": "array"
@@ -3857,6 +4492,7 @@
         "type": "string"
       },
       "DeviceView": {
+        "additionalProperties": false,
         "properties": {
           "archive_reason": {
             "anyOf": [
@@ -5328,6 +5964,70 @@
           "approved_by_user_id"
         ],
         "title": "ErasedBaselineRevision",
+        "type": "object"
+      },
+      "ErasedDeviceView": {
+        "additionalProperties": false,
+        "properties": {
+          "archived_at": {
+            "format": "date-time",
+            "title": "Archived At",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "erasure_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Erasure Id"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "state": {
+            "const": "erased",
+            "default": "erased",
+            "title": "State",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "state",
+          "id",
+          "tenant_id",
+          "version",
+          "created_at",
+          "updated_at",
+          "archived_at",
+          "erasure_id"
+        ],
+        "title": "ErasedDeviceView",
         "type": "object"
       },
       "ErasedMappingRevision": {
@@ -7978,6 +8678,227 @@
         "title": "HistoryView",
         "type": "object"
       },
+      "IdentityApprovalAuditMetadataView": {
+        "additionalProperties": false,
+        "properties": {
+          "fields_changed": {
+            "default": [],
+            "items": {
+              "maxLength": 48,
+              "minLength": 1,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "maxItems": 16,
+            "title": "Fields Changed",
+            "type": "array"
+          },
+          "identity_approval_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Identity Approval Sha256",
+            "type": "string"
+          },
+          "outcome": {
+            "default": "success",
+            "enum": [
+              "success",
+              "denied"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "reason_code": {
+            "default": "user_requested",
+            "enum": [
+              "user_requested",
+              "session_expired",
+              "credential_revoked",
+              "baseline_approved",
+              "demo_seed",
+              "synthetic_test",
+              "invalid_credentials",
+              "access_changed",
+              "deterministic_rule",
+              "retention_approved",
+              "tenant_suspended",
+              "operator_request",
+              "mfa_failed",
+              "invalid_challenge",
+              "oidc_denied"
+            ],
+            "title": "Reason Code",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "fields_changed",
+          "reason_code",
+          "identity_approval_sha256"
+        ],
+        "title": "IdentityApprovalAuditMetadataView",
+        "type": "object"
+      },
+      "IdentityApprovalDiscovery": {
+        "additionalProperties": false,
+        "properties": {
+          "latest_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latest Id"
+          },
+          "matching_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Matching Id"
+          },
+          "status": {
+            "default": "ineligible",
+            "enum": [
+              "ineligible",
+              "ready",
+              "approved"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "latest_id",
+          "matching_id"
+        ],
+        "title": "IdentityApprovalDiscovery",
+        "type": "object"
+      },
+      "IdentityApprovalReceipt": {
+        "additionalProperties": false,
+        "properties": {
+          "age_basis_at": {
+            "format": "date-time",
+            "title": "Age Basis At",
+            "type": "string"
+          },
+          "approved_at": {
+            "format": "date-time",
+            "title": "Approved At",
+            "type": "string"
+          },
+          "approved_by": {
+            "format": "uuid",
+            "title": "Approved By",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "identity_id": {
+            "format": "uuid",
+            "title": "Identity Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "device",
+              "source"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "retention_days": {
+            "maximum": 3650.0,
+            "minimum": 1.0,
+            "title": "Retention Days",
+            "type": "integer"
+          },
+          "review_after": {
+            "format": "date-time",
+            "title": "Review After",
+            "type": "string"
+          },
+          "review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Sha256",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "tenant_id",
+          "kind",
+          "identity_id",
+          "policy_version",
+          "retention_days",
+          "approved_by",
+          "review_sha256",
+          "age_basis_at",
+          "review_after",
+          "approved_at"
+        ],
+        "title": "IdentityApprovalReceipt",
+        "type": "object"
+      },
+      "IdentityApprovalRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm_approval": {
+            "const": true,
+            "title": "Confirm Approval",
+            "type": "boolean"
+          },
+          "operation_id": {
+            "format": "uuid",
+            "title": "Operation Id",
+            "type": "string"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Sha256",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm_approval",
+          "operation_id",
+          "policy_version",
+          "review_sha256"
+        ],
+        "title": "IdentityApprovalRequest",
+        "type": "object"
+      },
       "IdentityBatchReceipt": {
         "additionalProperties": false,
         "properties": {
@@ -8110,6 +9031,112 @@
           "subject"
         ],
         "title": "IdentityCreate",
+        "type": "object"
+      },
+      "IdentityErasurePlan": {
+        "additionalProperties": false,
+        "properties": {
+          "approval_id": {
+            "format": "uuid",
+            "title": "Approval Id",
+            "type": "string"
+          },
+          "clear_fields": {
+            "items": {
+              "enum": [
+                "asset_tag",
+                "name",
+                "profile",
+                "description",
+                "archive_reason"
+              ],
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Clear Fields",
+            "type": "array"
+          },
+          "execution_available": {
+            "title": "Execution Available",
+            "type": "boolean"
+          },
+          "identity_id": {
+            "format": "uuid",
+            "title": "Identity Id",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "device",
+              "source"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "plan_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Plan Sha256",
+            "type": "string"
+          },
+          "policy_version": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Policy Version",
+            "type": "integer"
+          },
+          "preserved_fields": {
+            "items": {
+              "enum": [
+                "id",
+                "tenant_id",
+                "version",
+                "created_at",
+                "updated_at",
+                "archived_at",
+                "sensor_id",
+                "capture_segment_id",
+                "created_credential_id",
+                "fixture_id",
+                "simulation_run_id",
+                "source_type",
+                "provenance",
+                "manifest_sha256",
+                "content_sha256",
+                "record_count",
+                "synthetic_start_at",
+                "synthetic_end_at"
+              ],
+              "type": "string"
+            },
+            "maxItems": 15,
+            "minItems": 6,
+            "title": "Preserved Fields",
+            "type": "array"
+          },
+          "review_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "title": "Review Sha256",
+            "type": "string"
+          },
+          "tenant_id": {
+            "format": "uuid",
+            "title": "Tenant Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_id",
+          "tenant_id",
+          "kind",
+          "identity_id",
+          "policy_version",
+          "review_sha256",
+          "plan_sha256",
+          "clear_fields",
+          "preserved_fields",
+          "execution_available"
+        ],
+        "title": "IdentityErasurePlan",
         "type": "object"
       },
       "IdentityEvidence": {
@@ -8711,7 +9738,8 @@
             "enum": [
               "awaiting_timing",
               "scope_too_large",
-              "bound"
+              "bound",
+              "erased"
             ],
             "title": "Status",
             "type": "string"
@@ -17204,6 +18232,9 @@
       "SourceIdentityReview": {
         "additionalProperties": false,
         "properties": {
+          "approval": {
+            "$ref": "#/components/schemas/IdentityApprovalDiscovery"
+          },
           "binding": {
             "$ref": "#/components/schemas/IdentityReviewBinding"
           },
@@ -17255,6 +18286,7 @@
           }
         },
         "required": [
+          "approval",
           "tenant_id",
           "identity_id",
           "kind",
@@ -19467,7 +20499,10 @@
                     "retention.positive_evidence_erasure_authorized",
                     "retention.positive_erasure_chunk",
                     "retention.configuration_revision_approved",
-                    "retention.configuration_revision_erased"
+                    "retention.configuration_revision_erased",
+                    "retention.identity_approved",
+                    "retention.device_content_erased",
+                    "retention.audit_epoch_sealed"
                   ],
                   "type": "string"
                 },
@@ -19528,6 +20563,9 @@
                     "positive_erasure_chunk",
                     "configuration_retention_approval",
                     "configuration_revision_erasure",
+                    "identity_retention_approval",
+                    "device_identity_erasure",
+                    "audit_epoch_seal",
                     "retention_policy",
                     "retention_run",
                     "session_retention_run",
@@ -19957,6 +20995,431 @@
           }
         },
         "summary": "Audit Anchors",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/epoch-preview": {
+      "get": {
+        "operationId": "audit_epoch_preview_api_v1_audit_epoch_preview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "max_entries",
+            "required": false,
+            "schema": {
+              "default": 10000,
+              "maximum": 10000,
+              "minimum": 1,
+              "title": "Max Entries",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "retention_days",
+            "required": true,
+            "schema": {
+              "maximum": 3650,
+              "minimum": 1,
+              "title": "Retention Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEpochPreview"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Epoch Preview",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/epoch-seals": {
+      "post": {
+        "operationId": "approve_audit_epoch_api_v1_audit_epoch_seals_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuditEpochSealRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEpochSealReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Approve Audit Epoch",
+        "tags": [
+          "audit"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/audit/epoch-seals/{operation_id}": {
+      "get": {
+        "operationId": "audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEpochSealReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Audit Epoch Seal Receipt",
         "tags": [
           "audit"
         ],
@@ -26129,7 +27592,15 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DeviceView"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/DeviceView"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ErasedDeviceView"
+                    }
+                  ],
+                  "title": "Response Device Detail Api V1 Devices  Device Id  Get"
                 }
               }
             },
@@ -37593,6 +39064,144 @@
         }
       }
     },
+    "/api/v1/retention-device-erasures/{operation_id}": {
+      "get": {
+        "operationId": "retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceErasureReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Retained Device Erasure Receipt",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
     "/api/v1/retention-dns-observation-runs": {
       "post": {
         "operationId": "start_dns_retention_run_api_v1_retention_dns_observation_runs_post",
@@ -38548,6 +40157,589 @@
         "x-mediguard-client": {
           "browser": true,
           "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-identities/{kind}/{identity_id}/approval": {
+      "post": {
+        "operationId": "approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "device",
+                "source"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "identity_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Identity Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IdentityApprovalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityApprovalReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Approve Identity Retention",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-identity-approvals/{operation_id}": {
+      "get": {
+        "operationId": "identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityApprovalReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Retention Receipt",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      }
+    },
+    "/api/v1/retention-identity-approvals/{operation_id}/erasure": {
+      "get": {
+        "operationId": "identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IdentityErasurePlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Identity Retention Erasure Plan",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": false,
+          "session": "none"
+        }
+      },
+      "post": {
+        "operationId": "erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "operation_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Operation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceErasureRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeviceErasureReceipt"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Content Too Large"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Erase Retained Device",
+        "tags": [
+          "source retention"
+        ],
+        "x-mediguard-client": {
+          "browser": true,
+          "csrf": true,
           "session": "none"
         }
       }

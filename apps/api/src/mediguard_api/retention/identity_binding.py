@@ -72,10 +72,23 @@ from mediguard_api.sources.models import SourceCompletion, SourceSession
 
 MAX_IDENTITY_REVIEW_ROWS = 50_000
 IdentityKind = Literal["device", "source"]
+DEVICE_REVIEW_V1_FIELDS = (
+    "id",
+    "tenant_id",
+    "asset_tag",
+    "name",
+    "profile",
+    "description",
+    "version",
+    "created_at",
+    "updated_at",
+    "archived_at",
+    "archive_reason",
+)
 
 
 class IdentityReviewBinding(RetentionView):
-    status: Literal["awaiting_timing", "scope_too_large", "bound"]
+    status: Literal["awaiting_timing", "scope_too_large", "bound", "erased"]
     review_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
 
 
@@ -88,10 +101,22 @@ def _sha256(value: ColumnElement[str]) -> ColumnElement[str]:
     return func.encode(func.sha256(func.convert_to(value, "UTF8")), "hex", type_=String)
 
 
-def _rows(table: FromClause, tenant: UUID, condition: ColumnElement[bool]) -> Select[str]:
+def _rows(
+    table: FromClause,
+    tenant: UUID,
+    condition: ColumnElement[bool],
+    *,
+    fields: tuple[str, ...] | None = None,
+) -> Select[str]:
     assert isinstance(table, Table)
-    # Work lease tokens are ephemeral and never form part of an identity review.
-    payload = func.to_jsonb(table.table_valued()).op("-")("lease_token").cast(Text)
+    if fields is None:
+        # Work lease tokens never form part of a review.
+        payload = func.to_jsonb(table.table_valued()).op("-")("lease_token").cast(Text)
+    else:
+        # The original device digest binds exactly the v1 columns.
+        payload = func.jsonb_build_object(
+            *(part for field in fields for part in (field, table.c[field])), type_=JSONB
+        ).cast(Text)
     token = literal(table.name + ":") + _sha256(payload)
     return (
         select(token.label("token"))
@@ -126,6 +151,48 @@ def _commitment(tenant: UUID, *scopes: Select[str]) -> ColumnElement[dict[str, o
         )
         .select_from(bounded)
         .scalar_subquery()
+    )
+
+
+def device_evidence(tenant: UUID, identity: UUID) -> Select[UUID]:
+    mappings = select(DeviceMapping.id).where(
+        DeviceMapping.tenant_id == tenant, DeviceMapping.device_id == identity
+    )
+    recorded = select(EventIdentityCandidate.event_id).where(
+        EventIdentityCandidate.tenant_id == tenant,
+        EventIdentityCandidate.mapping_id.in_(mappings),
+    )
+    # A truncated ambiguity can omit this mapping. Keep the original declared
+    # interval because a later publication can shorten the current interval.
+    truncated = (
+        select(MappingRevision.id)
+        .join(
+            DeviceMapping,
+            (DeviceMapping.tenant_id == MappingRevision.tenant_id)
+            & (DeviceMapping.id == MappingRevision.mapping_id),
+        )
+        .where(
+            MappingRevision.tenant_id == tenant,
+            DeviceMapping.device_id == identity,
+            DeviceMapping.capture_segment_id == NetworkEvent.capture_segment_id,
+            MappingRevision.state == "active",
+            MappingRevision.address == NetworkEvent.origin_ip,
+            MappingRevision.effective_from <= NetworkEvent.observed_at,
+            or_(
+                MappingRevision.effective_until.is_(None),
+                MappingRevision.effective_until > NetworkEvent.observed_at,
+            ),
+        )
+        .correlate(NetworkEvent)
+        .exists()
+    )
+    return select(NetworkEvent.id).where(
+        NetworkEvent.tenant_id == tenant,
+        or_(
+            NetworkEvent.device_id == identity,
+            NetworkEvent.id.in_(recorded),
+            NetworkEvent.candidates_truncated.is_(True) & truncated,
+        ),
     )
 
 
@@ -170,19 +237,12 @@ def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]
         SourceSession.tenant_id == tenant,
         SourceSession.capture_segment_id.in_(segments),
     )
-    ambiguous = select(EventIdentityCandidate.event_id).where(
-        EventIdentityCandidate.tenant_id == tenant,
-        EventIdentityCandidate.mapping_id.in_(mappings),
-    )
-    events = select(NetworkEvent.id).where(
-        NetworkEvent.tenant_id == tenant,
-        or_(NetworkEvent.device_id == identity, NetworkEvent.id.in_(ambiguous)),
-    )
+    events = device_evidence(tenant, identity)
     approval = ConfigurationRetentionApproval
     erasure = ConfigurationErasure
     return _commitment(
         tenant,
-        _rows(Device.__table__, tenant, Device.id == identity),
+        _rows(Device.__table__, tenant, Device.id == identity, fields=DEVICE_REVIEW_V1_FIELDS),
         _rows(DeviceMapping.__table__, tenant, DeviceMapping.id.in_(mappings)),
         _rows(MappingRevision.__table__, tenant, MappingRevision.id.in_(mapping_versions)),
         _rows(Baseline.__table__, tenant, Baseline.id.in_(baselines)),

@@ -630,14 +630,14 @@ def test_database_constraints_hold_the_shapes(sensor_env):
 def test_migration_roundtrip_and_downgrade_refuses_import_data(sensor_env):
     env = sensor_env
     with env.auth.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0046_signal_evidence_retention")
+        command.downgrade(migration_config(connection), "0049_signal_evidence_retention")
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
     device_with_tag(env)
     assert upload(env, "cmms_assets", cmms(("ID-1", "Model Q", "Lab bay 3"))).status_code == 200
     with pytest.raises(RuntimeError, match="Imported data"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0046_signal_evidence_retention")
+            command.downgrade(migration_config(connection), "0049_signal_evidence_retention")
     with env.auth.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
     with transaction(env.auth.engine) as session:

@@ -1,5 +1,13 @@
 # ADR-0045: Source retention state and disabled rollout
 
+[Checkpoint212](../212-device-erasure-and-recovery.md) binds the separate device removal transaction to the current approval and preview, exact retained header and audit digest. Portable format 15 binds the erased result for recovery. Execution remains confined to the test runtime pending release qualification.
+
+[Checkpoint211](../211-retained-device-storage.md) adds reciprocal device and receipt constraints, a typed audit entry, and the original device v1 projection. An erased retained header keeps the historical identities and clocks. Format 14 refuses erased device history until it can verify a newer proof.
+
+[Checkpoint210](../210-identity-erasure-preview.md) binds the removal preview to a current verified approval. Device profile content can be separated from the stable identity and original archive clock. Existing source completion and replay proofs retain the complete source row.
+
+[Checkpoint207](../207-identity-retention-consent.md) adds receipt storage and a tenant-locked consent transaction. Device approval keeps direct and ambiguous evidence, including possible candidates omitted by truncation, protected. Source approval keeps the completion clock and replay fence and requires verified terminal cleanup. [Checkpoint208](../208-identity-approval-recovery.md) binds exact typed receipts, audit, original timing policy and the retained graph into recovery coverage. The stable identity roots remain referenced.
+
 - Status: Accepted local source retention implementation. Tenant policy defaults to disabled.
 - Date: 2026-11-18
 - Issues: MG-066; NFR-011; FR-006/007/014/018/019; NFR-003/004/006/012

@@ -1,6 +1,46 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint206 - Exact inventory and source identity review binding
+## Current checkpoint217 - Protected schema 0044 rehearsal
+
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) qualifies the combined schema 0030-to-0044 upgrade, exact empty rollback, protected history guards and format 16 recovery on owned encrypted clones. Continue a named local WAL target for the current seal proof under MG-067/103. Shared promotion requires exact candidate authorization.
+
+## Prior checkpoint216 - Audit seal confirmation and verified receipt
+
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) connects the test-profile audit seal to explicit dashboard confirmation, exact recovery from a lost response and reload. Continue protected schema 0044 upgrade rehearsal and managed recovery. Shared promotion requires authorization for the exact candidate.
+
+## Prior checkpoint215 - Exact audit epoch seal and recovery
+
+[Checkpoint215](215-audit-epoch-seal.md) adds the test-profile administrator seal, schema 0044 and exact direct and portable recovery. Continue connected Audit confirmation and protected qualification under MG-056/066/067. Shared promotion requires exact authorization.
+
+## Prior checkpoint214 - Verified audit epoch preview
+
+[Checkpoint214](214-audit-epoch-preview.md) adds the read-only, age-eligible prefix and linked-history count under MG-056/066 on schema 0043. Continue exact administrator epoch sealing and direct and portable recovery. Rehearse the protected candidate independently of shared promotion.
+
+## Prior checkpoint213 - Dashboard device removal and verified receipt
+
+[Checkpoint213](213-device-removal-dashboard.md) adds explicit exact device removal confirmation, safe recovery after a lost response, verified retained header rediscovery and scoped inventory refresh in Devices. Continue the bounded audit epoch preview under MG-066 and protected candidate qualification. Shared promotion requires separate authorization.
+
+## Prior checkpoint212 - Exact device removal and recoverable receipt
+
+[Checkpoint212](212-device-erasure-and-recovery.md) adds the test-mode exact device removal transaction, verified receipt and format 15 recovery under MG-066/067. Continue administrator removal confirmation and reconciliation in the dashboard. Protected shared promotion requires separate authorization.
+
+## Prior checkpoint211 - Typed retained device storage and reads
+
+[Checkpoint211](211-retained-device-storage.md) adds schema 0043 retained headers, immutable device erasure receipt relationships, stable v1 approval fingerprints and release-compatible dashboard reads under MG-066. Continue the exact execution and recovery proof. Shared promotion requires separate authorization.
+
+## Prior checkpoint210 - Approval-keyed identity removal preview
+
+[Checkpoint210](210-identity-erasure-preview.md) adds the exact, read-only administrator preview under MG-066. Continue the typed device retained header, backward-compatible review projection and verified execution and recovery. Shared promotion of the candidate requires separate authorization.
+
+## Prior checkpoint209 - Administrator identity retention approval
+
+[Checkpoint209](209-identity-retention-approval-dashboard.md) connects Devices and Settings to exact administrator consent and verified receipt discovery under MG-066. Continue the approved-scope removal preview and stable identity preservation. Shared demo promotion of the current candidate requires separate authorization.
+
+## Prior checkpoints 207 and 208 - Exact identity consent and encrypted recovery
+
+[Checkpoint207](207-identity-retention-consent.md) records tenant-locked, audited consent for the exact identity review and a verified receipt under MG-066. [Checkpoint208](208-identity-approval-recovery.md) verifies direct and portable format 14 coverage and two encrypted restores under MG-066/067. Continue the dashboard and bounded identity lifecycle. The shared synthetic demo stays on schema 0030.
+
+## Prior checkpoint206 - Exact inventory and source identity review binding
 
 [Checkpoint206](206-identity-retention-review-binding.md) verifies a bounded fingerprint for the exact owned identity, policy, replay and retained dependency rows. Continue MG-066 with tenant-locked consent and recoverable typed identity receipts.
 

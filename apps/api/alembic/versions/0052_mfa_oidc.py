@@ -10,8 +10,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0049_mfa_oidc"
-down_revision = "0048_tenant_lifecycle"
+revision = "0052_mfa_oidc"
+down_revision = "0051_tenant_lifecycle"
 branch_labels = None
 depends_on = None
 

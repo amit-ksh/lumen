@@ -8,8 +8,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0045_passive_identity"
-down_revision = "0044_signal_alerts"
+revision = "0048_passive_identity"
+down_revision = "0047_signal_alerts"
 branch_labels = None
 depends_on = None
 

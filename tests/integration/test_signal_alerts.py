@@ -489,7 +489,7 @@ def test_upgrade_moves_dns_alerts_with_their_ids_and_downgrade_round_trips(senso
         )
         chain = verify_chain(session, env.auth.scope)
     with env.auth.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0043_dns_observations")
+        command.downgrade(migration_config(connection), "0046_dns_observations")
     with env.auth.engine.begin() as connection:
         restored = connection.execute(text("SELECT id, match_count FROM dns_alerts")).all()
         assert [(row[0], row[1]) for row in restored] == [(alert_id, 3)]
@@ -565,7 +565,7 @@ def test_downgrade_refuses_when_signal_activity_exists(sensor_env):
     assert response.status_code == 200, response.text
     with pytest.raises(RuntimeError, match="Signal alert activity"):
         with env.auth.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0043_dns_observations")
+            command.downgrade(migration_config(connection), "0046_dns_observations")
     with env.auth.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD
     with transaction(env.auth.engine) as session:

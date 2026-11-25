@@ -3,8 +3,8 @@
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0042_pcap_sources"
-down_revision = "0041_identity_retention"
+revision = "0045_pcap_sources"
+down_revision = "0044_audit_epoch_seal"
 branch_labels = None
 depends_on = None
 

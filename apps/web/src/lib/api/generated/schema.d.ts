@@ -136,6 +136,57 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/audit/epoch-preview": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Epoch Preview */
+    get: operations["audit_epoch_preview_api_v1_audit_epoch_preview_get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/audit/epoch-seals": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Audit Epoch */
+    post: operations["approve_audit_epoch_api_v1_audit_epoch_seals_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/audit/epoch-seals/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Audit Epoch Seal Receipt */
+    get: operations["audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/audit/verify": {
     parameters: {
       query?: never;
@@ -1705,6 +1756,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  "/api/v1/retention-device-erasures/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Retained Device Erasure Receipt */
+    get: operations["retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   "/api/v1/retention-dns-observation-runs": {
     parameters: {
       query?: never;
@@ -1818,6 +1886,58 @@ export interface paths {
     get: operations["identity_retention_review_api_v1_retention_identities__kind___identity_id__get"];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/retention-identities/{kind}/{identity_id}/approval": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Approve Identity Retention */
+    post: operations["approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post"];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/retention-identity-approvals/{operation_id}": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Retention Receipt */
+    get: operations["identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get"];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  "/api/v1/retention-identity-approvals/{operation_id}/erasure": {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Identity Retention Erasure Plan */
+    get: operations["identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get"];
+    put?: never;
+    /** Erase Retained Device */
+    post: operations["erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post"];
     delete?: never;
     options?: never;
     head?: never;
@@ -2956,6 +3076,194 @@ export interface components {
       /** Rationale */
       rationale: string;
     };
+    /** AuditEpochDependencies */
+    AuditEpochDependencies: {
+      /** Configuration Erasures */
+      configuration_erasures: number;
+      /** Configuration Retention Approvals */
+      configuration_retention_approvals: number;
+      /** Credential Retention Events */
+      credential_retention_events: number;
+      /** Device Erasures */
+      device_erasures: number;
+      /** Heartbeat Retention Events */
+      heartbeat_retention_events: number;
+      /** Identity Retention Approvals */
+      identity_retention_approvals: number;
+      /** Investigation History */
+      investigation_history: number;
+      /** Investigation Hold Events */
+      investigation_hold_events: number;
+      /** Investigation Retirement Events */
+      investigation_retirement_events: number;
+      /** Positive Erasure Chunks */
+      positive_erasure_chunks: number;
+      /** Positive Evidence Erasure Runs */
+      positive_evidence_erasure_runs: number;
+      /** Positive Evidence Expiries */
+      positive_evidence_expiries: number;
+      /** Saved Filter Retention Events */
+      saved_filter_retention_events: number;
+      /** Session Retention Events */
+      session_retention_events: number;
+      /** Source Retention Events */
+      source_retention_events: number;
+    };
+    /** AuditEpochPrefix */
+    AuditEpochPrefix: {
+      dependencies: components["schemas"]["AuditEpochDependencies"];
+      /** Dependency Sha256 */
+      dependency_sha256: string;
+      /**
+       * Latest Occurred At
+       * Format: date-time
+       */
+      latest_occurred_at: string;
+      /** Through Hash */
+      through_hash: string;
+      /** Through Sequence */
+      through_sequence: string;
+    };
+    /** AuditEpochPreview */
+    AuditEpochPreview: {
+      /**
+       * Cutoff
+       * Format: date-time
+       */
+      cutoff: string;
+      /** First Ineligible Sequence */
+      first_ineligible_sequence: string | null;
+      prefix: components["schemas"]["AuditEpochPrefix"] | null;
+      /** Retention Days */
+      retention_days: number;
+      /** Seal Execution Available */
+      seal_execution_available: boolean;
+      /** Seal Plan Sha256 */
+      seal_plan_sha256: string | null;
+      /** Verification */
+      verification:
+        | components["schemas"]["VerifiedAudit"]
+        | components["schemas"]["InvalidAudit"]
+        | components["schemas"]["IncompleteAudit"];
+    };
+    /** AuditEpochSealAuditMetadataView */
+    AuditEpochSealAuditMetadataView: {
+      /** Audit Epoch Seal Sha256 */
+      audit_epoch_seal_sha256: string;
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request"
+        | "mfa_failed"
+        | "invalid_challenge"
+        | "oidc_denied";
+    };
+    /** AuditEpochSealReceipt */
+    AuditEpochSealReceipt: {
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Audit Id
+       * Format: uuid
+       */
+      audit_id: string;
+      /**
+       * Checked At
+       * Format: date-time
+       */
+      checked_at: string;
+      /**
+       * Cutoff
+       * Format: date-time
+       */
+      cutoff: string;
+      /** Dependency Sha256 */
+      dependency_sha256: string;
+      /**
+       * Format Version
+       * @constant
+       */
+      format_version: 1;
+      /** Head Hash */
+      head_hash: string;
+      /** Head Sequence */
+      head_sequence: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Latest Occurred At
+       * Format: date-time
+       */
+      latest_occurred_at: string;
+      /** Max Entries */
+      max_entries: number;
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /** Retention Days */
+      retention_days: number;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /** Through Hash */
+      through_hash: string;
+      /** Through Sequence */
+      through_sequence: string;
+    };
+    /** AuditEpochSealRequest */
+    AuditEpochSealRequest: {
+      /**
+       * Confirm Seal
+       * @constant
+       */
+      confirm_seal: true;
+      /**
+       * Max Entries
+       * @default 10000
+       */
+      max_entries?: number;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /** Retention Days */
+      retention_days: number;
+    };
     /** AuditEventView */
     AuditEventView: {
       /**
@@ -3051,7 +3359,10 @@ export interface components {
         | "retention.positive_evidence_erasure_authorized"
         | "retention.positive_erasure_chunk"
         | "retention.configuration_revision_approved"
-        | "retention.configuration_revision_erased";
+        | "retention.configuration_revision_erased"
+        | "retention.identity_approved"
+        | "retention.device_content_erased"
+        | "retention.audit_epoch_sealed";
       /** Actor Id */
       actor_id: string | null;
       /**
@@ -3079,7 +3390,10 @@ export interface components {
         | components["schemas"]["PositiveEvidenceApprovalAuditMetadataView"]
         | components["schemas"]["PositiveEvidenceErasureAuditMetadataView"]
         | components["schemas"]["ConfigurationApprovalAuditMetadataView"]
-        | components["schemas"]["ConfigurationErasureAuditMetadataView"];
+        | components["schemas"]["ConfigurationErasureAuditMetadataView"]
+        | components["schemas"]["IdentityApprovalAuditMetadataView"]
+        | components["schemas"]["DeviceErasureAuditMetadataView"]
+        | components["schemas"]["AuditEpochSealAuditMetadataView"];
       /**
        * Occurred At
        * Format: date-time
@@ -3144,6 +3458,9 @@ export interface components {
         | "positive_erasure_chunk"
         | "configuration_retention_approval"
         | "configuration_revision_erasure"
+        | "identity_retention_approval"
+        | "device_identity_erasure"
+        | "audit_epoch_seal"
         | "retention_policy"
         | "retention_run"
         | "session_retention_run"
@@ -4242,8 +4559,103 @@ export interface components {
       name: string;
       profile: components["schemas"]["DeviceProfile"];
     };
+    /** DeviceErasureAuditMetadataView */
+    DeviceErasureAuditMetadataView: {
+      /** Device Erasure Sha256 */
+      device_erasure_sha256: string;
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request"
+        | "mfa_failed"
+        | "invalid_challenge"
+        | "oidc_denied";
+    };
+    /** DeviceErasureReceipt */
+    DeviceErasureReceipt: {
+      /**
+       * Actor Id
+       * Format: uuid
+       */
+      actor_id: string;
+      /**
+       * Approval Id
+       * Format: uuid
+       */
+      approval_id: string;
+      /**
+       * Archived At
+       * Format: date-time
+       */
+      archived_at: string;
+      /**
+       * Device Id
+       * Format: uuid
+       */
+      device_id: string;
+      /** Device Version */
+      device_version: number;
+      /**
+       * Erased At
+       * Format: date-time
+       */
+      erased_at: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** DeviceErasureRequest */
+    DeviceErasureRequest: {
+      /**
+       * Confirm Erasure
+       * @constant
+       */
+      confirm_erasure: true;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Plan Sha256 */
+      plan_sha256: string;
+    };
     /** DeviceIdentityReview */
     DeviceIdentityReview: {
+      approval: components["schemas"]["IdentityApprovalDiscovery"];
       binding: components["schemas"]["IdentityReviewBinding"];
       /**
        * Identity Id
@@ -4273,7 +4685,7 @@ export interface components {
        * State
        * @enum {string}
        */
-      state: "active" | "archived";
+      state: "active" | "archived" | "erased";
       /**
        * Tenant Id
        * Format: uuid
@@ -4284,7 +4696,10 @@ export interface components {
     /** DevicePage */
     DevicePage: {
       /** Items */
-      items: components["schemas"]["DeviceView"][];
+      items: (
+        | components["schemas"]["DeviceView"]
+        | components["schemas"]["ErasedDeviceView"]
+      )[];
       /** Next Cursor */
       next_cursor: string | null;
     };
@@ -5003,6 +5418,44 @@ export interface components {
        * Format: uuid
        */
       tenant_id: string;
+      /** Version */
+      version: number;
+    };
+    /** ErasedDeviceView */
+    ErasedDeviceView: {
+      /**
+       * Archived At
+       * Format: date-time
+       */
+      archived_at: string;
+      /**
+       * Created At
+       * Format: date-time
+       */
+      created_at: string;
+      /** Erasure Id */
+      erasure_id: string | null;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * State
+       * @default erased
+       * @constant
+       */
+      state: "erased";
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+      /**
+       * Updated At
+       * Format: date-time
+       */
+      updated_at: string;
       /** Version */
       version: number;
     };
@@ -6146,6 +6599,122 @@ export interface components {
       /** Version */
       version: number;
     };
+    /** IdentityApprovalAuditMetadataView */
+    IdentityApprovalAuditMetadataView: {
+      /**
+       * Fields Changed
+       * @default []
+       */
+      fields_changed: string[];
+      /** Identity Approval Sha256 */
+      identity_approval_sha256: string;
+      /**
+       * Outcome
+       * @default success
+       * @enum {string}
+       */
+      outcome: "success" | "denied";
+      /**
+       * Reason Code
+       * @default user_requested
+       * @enum {string}
+       */
+      reason_code:
+        | "user_requested"
+        | "session_expired"
+        | "credential_revoked"
+        | "baseline_approved"
+        | "demo_seed"
+        | "synthetic_test"
+        | "invalid_credentials"
+        | "access_changed"
+        | "deterministic_rule"
+        | "retention_approved"
+        | "tenant_suspended"
+        | "operator_request"
+        | "mfa_failed"
+        | "invalid_challenge"
+        | "oidc_denied";
+    };
+    /** IdentityApprovalDiscovery */
+    IdentityApprovalDiscovery: {
+      /** Latest Id */
+      latest_id: string | null;
+      /** Matching Id */
+      matching_id: string | null;
+      /**
+       * Status
+       * @default ineligible
+       * @enum {string}
+       */
+      status: "ineligible" | "ready" | "approved";
+    };
+    /** IdentityApprovalReceipt */
+    IdentityApprovalReceipt: {
+      /**
+       * Age Basis At
+       * Format: date-time
+       */
+      age_basis_at: string;
+      /**
+       * Approved At
+       * Format: date-time
+       */
+      approved_at: string;
+      /**
+       * Approved By
+       * Format: uuid
+       */
+      approved_by: string;
+      /**
+       * Id
+       * Format: uuid
+       */
+      id: string;
+      /**
+       * Identity Id
+       * Format: uuid
+       */
+      identity_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "device" | "source";
+      /** Policy Version */
+      policy_version: number;
+      /** Retention Days */
+      retention_days: number;
+      /**
+       * Review After
+       * Format: date-time
+       */
+      review_after: string;
+      /** Review Sha256 */
+      review_sha256: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
+    };
+    /** IdentityApprovalRequest */
+    IdentityApprovalRequest: {
+      /**
+       * Confirm Approval
+       * @constant
+       */
+      confirm_approval: true;
+      /**
+       * Operation Id
+       * Format: uuid
+       */
+      operation_id: string;
+      /** Policy Version */
+      policy_version: number;
+      /** Review Sha256 */
+      review_sha256: string;
+    };
     /** IdentityBatchReceipt */
     IdentityBatchReceipt: {
       /** Accepted Count */
@@ -6200,6 +6769,62 @@ export interface components {
        * Format: uuid
        */
       user_id: string;
+    };
+    /** IdentityErasurePlan */
+    IdentityErasurePlan: {
+      /**
+       * Approval Id
+       * Format: uuid
+       */
+      approval_id: string;
+      /** Clear Fields */
+      clear_fields: (
+        "asset_tag" | "name" | "profile" | "description" | "archive_reason"
+      )[];
+      /** Execution Available */
+      execution_available: boolean;
+      /**
+       * Identity Id
+       * Format: uuid
+       */
+      identity_id: string;
+      /**
+       * Kind
+       * @enum {string}
+       */
+      kind: "device" | "source";
+      /** Plan Sha256 */
+      plan_sha256: string;
+      /** Policy Version */
+      policy_version: number;
+      /** Preserved Fields */
+      preserved_fields: (
+        | "id"
+        | "tenant_id"
+        | "version"
+        | "created_at"
+        | "updated_at"
+        | "archived_at"
+        | "sensor_id"
+        | "capture_segment_id"
+        | "created_credential_id"
+        | "fixture_id"
+        | "simulation_run_id"
+        | "source_type"
+        | "provenance"
+        | "manifest_sha256"
+        | "content_sha256"
+        | "record_count"
+        | "synthetic_start_at"
+        | "synthetic_end_at"
+      )[];
+      /** Review Sha256 */
+      review_sha256: string;
+      /**
+       * Tenant Id
+       * Format: uuid
+       */
+      tenant_id: string;
     };
     /**
      * IdentityEvidence
@@ -6467,7 +7092,7 @@ export interface components {
        * Status
        * @enum {string}
        */
-      status: "awaiting_timing" | "scope_too_large" | "bound";
+      status: "awaiting_timing" | "scope_too_large" | "bound" | "erased";
     };
     /** IdentityRowOutcome */
     IdentityRowOutcome: {
@@ -10098,6 +10723,7 @@ export interface components {
     };
     /** SourceIdentityReview */
     SourceIdentityReview: {
+      approval: components["schemas"]["IdentityApprovalDiscovery"];
       binding: components["schemas"]["IdentityReviewBinding"];
       /**
        * Identity Id
@@ -11272,6 +11898,9 @@ export interface operations {
               | "retention.positive_erasure_chunk"
               | "retention.configuration_revision_approved"
               | "retention.configuration_revision_erased"
+              | "retention.identity_approved"
+              | "retention.device_content_erased"
+              | "retention.audit_epoch_sealed"
             )
           | null;
         resource_type?:
@@ -11318,6 +11947,9 @@ export interface operations {
               | "positive_erasure_chunk"
               | "configuration_retention_approval"
               | "configuration_revision_erasure"
+              | "identity_retention_approval"
+              | "device_identity_erasure"
+              | "audit_epoch_seal"
               | "retention_policy"
               | "retention_run"
               | "session_retention_run"
@@ -11565,6 +12197,345 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["AnchorList"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_epoch_preview_api_v1_audit_epoch_preview_get: {
+    parameters: {
+      query: {
+        max_entries?: number;
+        retention_days: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEpochPreview"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  approve_audit_epoch_api_v1_audit_epoch_seals_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["AuditEpochSealRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEpochSealReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["AuditEpochSealReceipt"];
         };
       };
       /** @description Bad Request */
@@ -16456,7 +17427,9 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["DeviceView"];
+          "application/json":
+            | components["schemas"]["DeviceView"]
+            | components["schemas"]["ErasedDeviceView"];
         };
       };
       /** @description Bad Request */
@@ -24757,6 +25730,118 @@ export interface operations {
       };
     };
   };
+  retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeviceErasureReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
   start_dns_retention_run_api_v1_retention_dns_observation_runs_post: {
     parameters: {
       query?: never;
@@ -25450,6 +26535,463 @@ export interface operations {
           "application/json":
             | components["schemas"]["DeviceIdentityReview"]
             | components["schemas"]["SourceIdentityReview"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        kind: "device" | "source";
+        identity_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["IdentityApprovalRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityApprovalReceipt"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["IdentityErasurePlan"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        operation_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["DeviceErasureRequest"];
+      };
+    };
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["DeviceErasureReceipt"];
         };
       };
       /** @description Bad Request */

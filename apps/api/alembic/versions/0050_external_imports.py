@@ -8,8 +8,8 @@ import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
 
-revision = "0047_external_imports"
-down_revision = "0046_signal_evidence_retention"
+revision = "0050_external_imports"
+down_revision = "0049_signal_evidence_retention"
 branch_labels = None
 depends_on = None
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "./session-provider";
-import { ErrorPanel, Loading, Time, useResource } from "./ui";
+import { ErrorPanel, Loading, Time, useDeviceRead, useResource } from "./ui";
 import { RecordPager, usePages } from "./investigation-common";
 import {
   ConfigurationConsent,
@@ -52,12 +52,7 @@ function MappingLoader(props: Props) {
   const [chosen, setChosen] = useState("");
   const pages = usePages();
   // Fresh editor validation must not refetch/unmount its owning device screen.
-  const device = useResource(
-    "device_detail_api_v1_devices__device_id__get",
-    { path: { device_id: props.deviceId } },
-    true,
-    "configuration-review",
-  );
+  const device = useDeviceRead(props.deviceId, "configuration-review");
   const parent = useResource(
     "mapping_detail_api_v1_device_mappings__mapping_id__get",
     { path: { mapping_id: props.mapping?.id ?? "" } },
@@ -115,7 +110,7 @@ function MappingLoader(props: Props) {
     device.data.tenant_id !== state.user?.tenant_id
   )
     return unavailable("This inventory scope could not be confirmed.");
-  if (device.data.archived_at)
+  if ("state" in device.data || device.data.archived_at)
     return unavailable(
       "This inventory record is archived. New mapping approvals are unavailable.",
     );

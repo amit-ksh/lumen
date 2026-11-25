@@ -473,7 +473,7 @@ def test_mg_wrapper_exposes_the_three_commands_and_requires_a_slug():
 def test_migration_roundtrip_and_downgrade_refuses_lifecycle_history(auth_env):
     env = auth_env
     with env.engine.begin() as connection:
-        command.downgrade(migration_config(connection), "0047_external_imports")
+        command.downgrade(migration_config(connection), "0050_external_imports")
         command.upgrade(migration_config(connection), "head")
         command.check(migration_config(connection))
     with env.engine.begin() as connection:
@@ -486,6 +486,6 @@ def test_migration_roundtrip_and_downgrade_refuses_lifecycle_history(auth_env):
     resume(env)
     with pytest.raises(RuntimeError, match="lifecycle history"):
         with env.engine.begin() as connection:
-            command.downgrade(migration_config(connection), "0047_external_imports")
+            command.downgrade(migration_config(connection), "0050_external_imports")
     with env.engine.begin() as connection:
         assert connection.scalar(text("SELECT version_num FROM alembic_version")) == MIGRATION_HEAD

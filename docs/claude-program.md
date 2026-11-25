@@ -50,6 +50,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | T2 | Fix pass for test findings | DONE (a6e09c3..d4c294a; c022, `docs/claude-test-findings/t2-results.md`; T3 fixed the 8 remaining legacy-upgrade failures; open: full integration pass on final SHA, B10 decision) |
 | D | Demo readiness: `mg.py seed-demo-scenario`, demo environment, `docs/demo-video-script.md`, screenshots in `artifacts/demo/` | DONE (0e1bff9; c023) |
 | AI-E | AI evaluation harness | DONE (2e7a314; c025; real-provider run gated on user key + MG-075 record) |
+| M | Merge codex/mg098-volume (identity consent, device erasure, audit epoch seals; ours renumbered 0045-0055) | MERGED (4ff5356); static gates green; full pytest not completed (memory kill, shared test DB); see claude-test-findings/merge-mg098.md |
 
 ## Resume procedure
 
@@ -60,6 +61,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Log
 
+- 2026-11-26 M merge codex/mg098-volume (4ff5356): Codex 0042-0044 kept, ours renumbered 0042-0052 -> 0045-0055, single head 0055; identity review keeps erased state + our dependencies (which also block device erasure); api check, lint/mypy, format, client 391/391, build green; foundation 17/17. Full pytest incomplete (memory kill, a concurrent runner on the same test DB); test DB moved to 56441 (55441 now in a Windows excluded port range). Open: segment updated_at rollback round-trip (from S). See merge-mg098.md.
 - 2026-11-25 T4 (see t2-results.md): volume and positive-expiry lab failures fixed (page-in opacity fade sampled by axe, lab policy/state assumptions skipped explicitly, requestfinished race), app_e2e prints a redacted setup error; labs rerun green, test_ai_configuration flake did not reproduce 3/3.
 - 2026-11-25 T3 (see t2-results.md): the 8 pinned-5e5a88e integration failures were legacy-schema test setup (sensor auth path reads tenants.lifecycle_state, absent at the old revision; the API 503 hid it and register() then lacked `source`). Fixed in test helpers only; no product migration change.
 - 2026-11-25 D demo readiness (c023): `mg.py seed-demo-scenario` (idempotent, lab-only guard, real ingestion and worker paths, DNS-001/ID-001/ID-002, import suggestion, investigation, second tenant isolation check, audit anchor), env refs for MFA and the MinIO anchor lab, services restarted at head, `docs/demo-video-script.md` and screenshots. NET-004 volume alert not producible (API forbids back-dated limits); QA leftovers remain in the dev DB.

@@ -1,6 +1,25 @@
 # Traceability Matrix
 
 [MG-104 documents](c001-mg104-intended-use-draft.md) map MG-104, OD-005 and OD-008 to a draft intended use, an [open impact questionnaire](c002-mg104-impact-assessment-questionnaire.md) and [conditional device-side gates](c003-mg104-conditional-device-side-gates.md) under [ADR-0059](adr/ADR-0059-regulatory-documentation-boundary.md). Not assessed. External gate open. No conformity, certification or classification claim.
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) maps MG-066/067/098/103 and NFR-009/011/012 to protected upgrade, bounded rollback refusal, and exact combined archive recovery.
+
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) maps MG-056/066/067, FR-018/019 and NFR-007/009/011/012 to explicit scope confirmation and independent receipt and audit readback.
+
+[Checkpoint215](215-audit-epoch-seal.md) maps MG-056/066/067, FR-018/019 and NFR-009/011/012 to exact seal intent, tenant isolation, atomic audit binding and portable recovery.
+
+[Checkpoint214](214-audit-epoch-preview.md) maps MG-056/066, FR-018/019 and NFR-007/011/012 to a bounded, accessible tenant audit prefix preview with clock-order, tamper, bounds and dependency tests.
+
+[Checkpoint213](213-device-removal-dashboard.md) maps MG-066/067, FR-008/009/014/019 and NFR-009/011 to exact confirmation, durable receipt rediscovery and scoped history preservation in the dashboard.
+
+[Checkpoint212](212-device-erasure-and-recovery.md) maps MG-066/067, FR-008/009/014/019 and NFR-009/011 to exact device content removal, retained audit and replay lineage, and verified receipt recovery.
+
+[Checkpoint211](211-retained-device-storage.md) maps MG-066, FR-008/009/014/019 and NFR-011 to typed retained device storage, historical reads and compatible review and recovery inputs.
+
+[Checkpoint210](210-identity-erasure-preview.md) maps MG-066, FR-008/009/014/019 and NFR-011 to an exact administrator removal preview and preserved historical and replay references.
+
+[Checkpoint209](209-identity-retention-approval-dashboard.md) maps MG-066, FR-008/009/014/019 and NFR-011 to verified administrator identity consent, original receipt discovery and policy-scoped approval.
+
+[Checkpoint207](207-identity-retention-consent.md) maps MG-066, FR-008/009/014/019 and NFR-011 to exact consent, verified cleanup prerequisites, original audit provenance and safe retry. [Checkpoint208](208-identity-approval-recovery.md) adds MG-067/NFR-009 coverage for exact direct and portable format 14 verification and two encrypted restores.
 
 [Checkpoint206](206-identity-retention-review-binding.md) maps MG-066, FR-008/009/014/019 and NFR-011 to precise owned identity review commitments and withholding a fingerprint when the review exceeds its scope bound.
 

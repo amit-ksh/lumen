@@ -7,8 +7,8 @@ active. Downgrade refuses while any lifecycle event exists or any tenant is susp
 import sqlalchemy as sa
 from alembic import op
 
-revision = "0048_tenant_lifecycle"
-down_revision = "0047_external_imports"
+revision = "0051_tenant_lifecycle"
+down_revision = "0050_external_imports"
 branch_labels = None
 depends_on = None
 

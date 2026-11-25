@@ -1,5 +1,7 @@
 # 17 — Deployment and Release Strategy
 
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) qualifies the protected schema 0030-to-0044 upgrade and rollback on an owned encrypted clone, including the combined format 16 restore. Shared cutover requires authorization for the exact candidate.
+
 [Checkpoint94](94-reviewed-runtime-input-sbom.md) produces the reviewed runtime/input CycloneDX 1.7
 artifact with exact image/input bindings and preserved findings, verified by the
 official schema plus malformed/tampered controls. It remains incomplete; all

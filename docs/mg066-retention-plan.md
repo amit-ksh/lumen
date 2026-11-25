@@ -1,5 +1,23 @@
 # MG-066-D1: Retention, replay expiry and evidence lifecycle
 
+[Checkpoint216](216-audit-epoch-seal-dashboard.md) connects explicit administrator seal confirmation and verified receipt recovery. Continue protected release qualification and independently qualified audit lifecycle changes.
+
+[Checkpoint215](215-audit-epoch-seal.md) adds the test-profile seal and format 16 proof. Connect administrator confirmation and receipt readback and qualify physical retention and deployment separately.
+
+[Checkpoint214](214-audit-epoch-preview.md) adds the contiguous cutoff and original-chain verification in Audit history. The result shows direct recovery dependencies and conservative legacy events. Next is an exact, additive seal and its recovery evidence.
+
+[Checkpoint213](213-device-removal-dashboard.md) verifies the test-mode device removal approval, confirmation and receipt workflow. The audit lifecycle starts with a contiguous audited prefix, explicit dependency pins and original receipt compatibility. Epoch seals and compaction require separate exact recovery proof.
+
+[Checkpoint212](212-device-erasure-and-recovery.md) adds current-scope test-mode device removal and recoverable receipts. The dashboard confirmation follows. Completed source projections and existing replay proofs stay intact.
+
+[Checkpoint211](211-retained-device-storage.md) adds durable erased-device storage and closed retained-header reads. Freeze the intact device v1 projection and preserve the archive clock for replay and historical joins. Exact removal and receipt recovery remain required.
+
+[Checkpoint210](210-identity-erasure-preview.md) defines the bounded preview for five archived-device fields and for preservation of the complete finalized source row. Implement typed erased headers, exact execution authority and verified recovery as the next steps.
+
+[Checkpoint209](209-identity-retention-approval-dashboard.md) connects exact device and source identity consent and receipt discovery. Continue with the bounded removal preview. Change a stored identity only under separate verified authority, with the historical UUID, replay fence and existing positive-evidence proof preserved.
+
+[Checkpoint207](207-identity-retention-consent.md) adds exact administrator consent for an archived device or a replay-fenced source with verified completed cleanup. [Checkpoint208](208-identity-approval-recovery.md) verifies both consent types through direct and portable format 14 recovery and two encrypted PostgreSQL archives. The dashboard and a separate bounded removal operation remain to be verified.
+
 Status: completed-source retention is available in the local developer app.
 Policy is unconfigured. Older-backup reconciliation and later classes remain open.
 Date: 2026-11-18. Source baseline bc6c094. Priority P1.
