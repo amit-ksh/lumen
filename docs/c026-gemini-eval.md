@@ -45,3 +45,15 @@ Live effect is unmeasured. Expected: `rejection_reasons` shows why answers were 
 ### Accuracy pass 1 live result and fix
 
 First live run of pass 1: 27/31 `provider_unavailable`. Gemini returned HTTP 400 "schema produces a constraint that has too many states for serving" (p50 improved to 3.8 s, 1 timeout). Cause: the per-request enums of 71-character refs plus Pydantic bounds and patterns. Fix: `candidate_response_schema` now emits a flat, `$defs`-free schema with types, `required`, `additionalProperties: false` and short code enums only (observation field names, hypothesis kinds for the rules present, gap and check kinds). No refs, digest enum, patterns, lengths, item or numeric bounds. Refs and the digest are plain strings, and the policy says to copy them exactly; `validate_candidate` still decides. Largest eval schema is about 2.6 KB. A test bounds complexity (forbidden keys, enum count and length, size under 3000 bytes) for every eval case. Offline gates re-run: AI tests 219 pass, ruff and mypy clean, local and mock evals pass, all faulty mock modes still fail.
+
+## Live results after accuracy pass 1 (25 Nov 2026, gemini-3.8-flash, 31 cases × 3 runs)
+
+| Run | Config | Verdict | assisted / status acc. | raw fabrication | consistency | errors | p50 / p95 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A (17:47Z) | product limits, first pass-1 schema | FAIL | 0 / 0 | 0 | 1.0 | 27× HTTP 400 "schema has too many states" | n/a |
+| B (17:58Z) | product limits (5 s read), e223dc7 | FAIL | 0.034 / 0.034 | 0 | 1.0 | 81× timeout | 5.1 s / 5.4 s |
+| C (18:09Z) | DIAGNOSTIC: read 30 s, runner 40 s (scratch patch, reverted) | **PASS** | **0.954 / 0.954** | **0** | 0.908 | 1× timeout (+3 expected NET-004 withholds) | 6.8 s / 10.5 s |
+
+Before pass 1 the same diagnostic config gave assisted 0.138, raw fabrication 0.099, consistency 0.897.
+
+Conclusion: the prompt, flat schema and generation config fixed accuracy (assisted 14% → 95%, raw fabrication 9.9% → 0%, all safety metrics clean). The remaining blocker is latency only. gemini-3.8-flash needs 6.8 s typical, over the product's 5 s provider read timeout. Fixing that is a design decision (ADR): either generate assistance asynchronously in the worker, cached by `facts_sha256`, or raise the provider budget outside the 5 s DB transaction. The thresholds are still proposed, not human-reviewed.
