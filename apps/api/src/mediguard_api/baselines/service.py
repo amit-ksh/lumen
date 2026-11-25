@@ -27,7 +27,7 @@ from mediguard_api.baselines.schemas import (
 )
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import Device
-from mediguard_api.inventory.service import editable, find_device, find_segment
+from mediguard_api.inventory.service import editable, find_device, writable_segment
 from mediguard_api.retention.guards import require_retained_configuration
 from mediguard_api.tenancy.repository import TenantScope, find_user
 
@@ -134,7 +134,7 @@ def publish_baseline(
         raise ApiError(403, "forbidden", "Administrator role required")
     device = find_device(session, scope, device_id)
     editable(device)
-    find_segment(session, scope, capture_segment_id)
+    writable_segment(session, scope, capture_segment_id)
     owner_id = payload.owner_user_id or actor_id
     owner = find_user(session, scope, owner_id)
     if owner is None:

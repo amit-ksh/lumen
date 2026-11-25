@@ -42,6 +42,11 @@ const segment: Segment = {
   name: "Fictional lab",
   capture_scope: "Synthetic lab metadata only",
   created_at: recorded,
+  description: "",
+  version: 1,
+  updated_at: recorded,
+  archived_at: null,
+  archive_reason: null,
 };
 const mapping: Mapping = {
   id: crypto.randomUUID(),

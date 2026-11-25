@@ -24,6 +24,11 @@ const segment: Segment = {
   name: "Fictional lab",
   capture_scope: "Synthetic metadata scope; coverage unverified.",
   created_at: "2026-11-07T00:00:00Z",
+  description: "",
+  version: 1,
+  updated_at: "2026-11-07T00:00:00Z",
+  archived_at: null,
+  archive_reason: null,
 };
 const sensor: Sensor = {
   id,

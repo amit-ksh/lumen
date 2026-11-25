@@ -7,7 +7,13 @@ from mediguard_api.auth.dependencies import Administrator, Authenticated, admin_
 from mediguard_api.auth.models import Role
 from mediguard_api.auth.router import ERROR_RESPONSES, request_id
 from mediguard_api.inventory import service
-from mediguard_api.inventory.models import CaptureSegment, Device, DeviceMapping, MappingRevision
+from mediguard_api.inventory.models import (
+    CaptureSegment,
+    CaptureSegmentRevision,
+    Device,
+    DeviceMapping,
+    MappingRevision,
+)
 from mediguard_api.inventory.schemas import (
     DeviceArchive,
     DeviceCreate,
@@ -21,8 +27,13 @@ from mediguard_api.inventory.schemas import (
     MappingView,
     RevisionPage,
     RevisionView,
+    SegmentArchive,
     SegmentCreate,
     SegmentPage,
+    SegmentPatch,
+    SegmentRestore,
+    SegmentRevisionPage,
+    SegmentRevisionView,
     SegmentView,
 )
 
@@ -31,11 +42,16 @@ router = APIRouter(prefix="/api/v1", tags=["inventory"], responses=ERROR_RESPONS
 
 @router.get("/capture-segments", response_model=SegmentPage)
 def segments(
-    context: Authenticated, limit: int = Query(default=50, ge=1, le=100), after: UUID | None = None
+    context: Authenticated,
+    limit: int = Query(default=50, ge=1, le=100),
+    after: UUID | None = None,
+    include_archived: bool = False,
 ) -> SegmentPage:
     query = select(CaptureSegment).where(
         CaptureSegment.tenant_id == context.identity.scope.tenant_id
     )
+    if not include_archived:
+        query = query.where(CaptureSegment.archived_at.is_(None))
     if after is not None:
         query = query.where(CaptureSegment.id > after)
     rows = list(context.session.scalars(query.order_by(CaptureSegment.id).limit(limit + 1)))
@@ -64,6 +80,86 @@ def create_segment(payload: SegmentCreate, context: Administrator, request: Requ
             context.runtime.clock(),
             request_id(request),
         )
+    )
+
+
+@router.patch("/capture-segments/{segment_id}", response_model=SegmentView)
+def update_segment(
+    segment_id: UUID, payload: SegmentPatch, context: Administrator, request: Request
+) -> SegmentView:
+    admin_mutation_budget(request, context)
+    return SegmentView.model_validate(
+        service.update_segment(
+            context.session,
+            context.identity.scope,
+            context.identity.user.id,
+            segment_id,
+            payload,
+            context.runtime.clock(),
+            request_id(request),
+        )
+    )
+
+
+@router.post("/capture-segments/{segment_id}/archive", response_model=SegmentView)
+def archive_segment(
+    segment_id: UUID, payload: SegmentArchive, context: Administrator, request: Request
+) -> SegmentView:
+    admin_mutation_budget(request, context)
+    return SegmentView.model_validate(
+        service.archive_segment(
+            context.session,
+            context.identity.scope,
+            context.identity.user.id,
+            segment_id,
+            payload,
+            context.runtime.clock(),
+            request_id(request),
+        )
+    )
+
+
+@router.post("/capture-segments/{segment_id}/restore", response_model=SegmentView)
+def restore_segment(
+    segment_id: UUID, payload: SegmentRestore, context: Administrator, request: Request
+) -> SegmentView:
+    admin_mutation_budget(request, context)
+    return SegmentView.model_validate(
+        service.restore_segment(
+            context.session,
+            context.identity.scope,
+            context.identity.user.id,
+            segment_id,
+            payload,
+            context.runtime.clock(),
+            request_id(request),
+        )
+    )
+
+
+@router.get("/capture-segments/{segment_id}/revisions", response_model=SegmentRevisionPage)
+def segment_history(
+    segment_id: UUID,
+    context: Authenticated,
+    limit: int = Query(default=50, ge=1, le=100),
+    after_version: int = Query(default=0, ge=0, le=2**31 - 1),
+) -> SegmentRevisionPage:
+    service.find_segment(context.session, context.identity.scope, segment_id)
+    rows = list(
+        context.session.scalars(
+            select(CaptureSegmentRevision)
+            .where(
+                CaptureSegmentRevision.tenant_id == context.identity.scope.tenant_id,
+                CaptureSegmentRevision.segment_id == segment_id,
+                CaptureSegmentRevision.version > after_version,
+            )
+            .order_by(CaptureSegmentRevision.version)
+            .limit(limit + 1)
+        )
+    )
+    return SegmentRevisionPage(
+        items=[SegmentRevisionView.model_validate(row) for row in rows[:limit]],
+        next_version=rows[limit - 1].version if len(rows) > limit else None,
     )
 
 

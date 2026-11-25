@@ -54,8 +54,8 @@ function SegmentForm({ saved }: { saved: (segment: Segment) => void }) {
   return (
     <>
       <p>
-        This creates immutable lab scope documentation. It does not start packet
-        capture or verify traffic visibility.
+        This creates lab scope documentation. It does not start packet capture
+        or verify traffic visibility.
       </p>
       {flow.validation && (
         <p className="form-notice" role="alert">
@@ -82,8 +82,8 @@ function SegmentForm({ saved }: { saved: (segment: Segment) => void }) {
             </div>
           </dl>
           <p>
-            The name, slug and scope are immutable in the current application.
-            Review their accuracy before creating this record.
+            The slug is permanent. The name, description and scope can be edited
+            later by an administrator; every edit is kept in revision history.
           </p>
           <ConfigurationConsent
             pending={flow.pending}

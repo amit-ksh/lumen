@@ -227,6 +227,34 @@ export const browserOperations = {
     session: "none",
     status: 200,
   },
+  update_segment_api_v1_capture_segments__segment_id__patch: {
+    path: "/api/v1/capture-segments/{segment_id}",
+    method: "PATCH",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  archive_segment_api_v1_capture_segments__segment_id__archive_post: {
+    path: "/api/v1/capture-segments/{segment_id}/archive",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  restore_segment_api_v1_capture_segments__segment_id__restore_post: {
+    path: "/api/v1/capture-segments/{segment_id}/restore",
+    method: "POST",
+    csrf: true,
+    session: "none",
+    status: 200,
+  },
+  segment_history_api_v1_capture_segments__segment_id__revisions_get: {
+    path: "/api/v1/capture-segments/{segment_id}/revisions",
+    method: "GET",
+    csrf: false,
+    session: "none",
+    status: 200,
+  },
   monitoring_summary_api_v1_dashboard_summary_get: {
     path: "/api/v1/dashboard/summary",
     method: "GET",
@@ -1351,6 +1379,38 @@ export interface Inputs {
       operations["segment_detail_api_v1_capture_segments__segment_id__get"]["parameters"]["path"]
     >;
   };
+  update_segment_api_v1_capture_segments__segment_id__patch: {
+    path: NonNullable<
+      operations["update_segment_api_v1_capture_segments__segment_id__patch"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["update_segment_api_v1_capture_segments__segment_id__patch"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  archive_segment_api_v1_capture_segments__segment_id__archive_post: {
+    path: NonNullable<
+      operations["archive_segment_api_v1_capture_segments__segment_id__archive_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["archive_segment_api_v1_capture_segments__segment_id__archive_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  restore_segment_api_v1_capture_segments__segment_id__restore_post: {
+    path: NonNullable<
+      operations["restore_segment_api_v1_capture_segments__segment_id__restore_post"]["parameters"]["path"]
+    >;
+    body: NonNullable<
+      operations["restore_segment_api_v1_capture_segments__segment_id__restore_post"]["requestBody"]
+    >["content"]["application/json"];
+  };
+  segment_history_api_v1_capture_segments__segment_id__revisions_get: {
+    path: NonNullable<
+      operations["segment_history_api_v1_capture_segments__segment_id__revisions_get"]["parameters"]["path"]
+    >;
+    query?: NonNullable<
+      operations["segment_history_api_v1_capture_segments__segment_id__revisions_get"]["parameters"]["query"]
+    >;
+  };
   monitoring_summary_api_v1_dashboard_summary_get: Record<string, never>;
   device_bindings_api_v1_device_bindings_get: {
     query?: NonNullable<
@@ -2183,6 +2243,10 @@ export interface Outputs {
   segments_api_v1_capture_segments_get: operations["segments_api_v1_capture_segments_get"]["responses"][200]["content"]["application/json"];
   create_segment_api_v1_capture_segments_post: operations["create_segment_api_v1_capture_segments_post"]["responses"][201]["content"]["application/json"];
   segment_detail_api_v1_capture_segments__segment_id__get: operations["segment_detail_api_v1_capture_segments__segment_id__get"]["responses"][200]["content"]["application/json"];
+  update_segment_api_v1_capture_segments__segment_id__patch: operations["update_segment_api_v1_capture_segments__segment_id__patch"]["responses"][200]["content"]["application/json"];
+  archive_segment_api_v1_capture_segments__segment_id__archive_post: operations["archive_segment_api_v1_capture_segments__segment_id__archive_post"]["responses"][200]["content"]["application/json"];
+  restore_segment_api_v1_capture_segments__segment_id__restore_post: operations["restore_segment_api_v1_capture_segments__segment_id__restore_post"]["responses"][200]["content"]["application/json"];
+  segment_history_api_v1_capture_segments__segment_id__revisions_get: operations["segment_history_api_v1_capture_segments__segment_id__revisions_get"]["responses"][200]["content"]["application/json"];
   monitoring_summary_api_v1_dashboard_summary_get: operations["monitoring_summary_api_v1_dashboard_summary_get"]["responses"][200]["content"]["application/json"];
   device_bindings_api_v1_device_bindings_get: operations["device_bindings_api_v1_device_bindings_get"]["responses"][200]["content"]["application/json"];
   create_device_binding_api_v1_device_bindings_post: operations["create_device_binding_api_v1_device_bindings_post"]["responses"][201]["content"]["application/json"];

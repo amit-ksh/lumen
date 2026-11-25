@@ -29,6 +29,30 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+def legacy_segment_reads(patch: Any) -> None:
+    """Segments gained lifecycle columns at 0052 (ADR-0062).
+
+    A database stopped at an older revision cannot answer the current ORM's full segment SELECT,
+    so a producer reproduced for that revision only proves the segment exists (tenant scoped).
+    """
+    from mediguard_api.errors import ApiError
+    from mediguard_api.inventory.models import CaptureSegment
+    from sqlalchemy import select
+
+    def exists(session, scope, segment_id):
+        found = session.scalar(
+            select(CaptureSegment.id).where(
+                CaptureSegment.tenant_id == scope.tenant_id, CaptureSegment.id == segment_id
+            )
+        )
+        if found is None:
+            raise ApiError(404, "not_found", "Resource not found")
+        return found
+
+    for module in ("inventory", "sensors", "identity", "baselines"):
+        patch.setattr(f"mediguard_api.{module}.service.writable_segment", exists)
+
+
 def migration_config(connection: Connection) -> Config:
     config = Config(str(ROOT / "apps/api/alembic.ini"))
     config.attributes["connection"] = connection
@@ -190,6 +214,7 @@ def original_demo_producer(monkeypatch, request):
     legacy = legacy_columns(Engine, "mapping_revisions", "erasure_id")
     legacy.__enter__()
     request.addfinalizer(lambda: legacy.__exit__(None, None, None))
+    legacy_segment_reads(monkeypatch)
     monkeypatch.setattr("mediguard_api.demo.service.create_tenant", original_tenant)
     monkeypatch.setattr("mediguard_api.sensors.service.issue_credential", original_credential)
     monkeypatch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)

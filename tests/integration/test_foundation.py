@@ -37,7 +37,7 @@ from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from tests.conftest import legacy_columns, migration_config
+from tests.conftest import legacy_columns, legacy_segment_reads, migration_config
 
 pytestmark = pytest.mark.postgres
 
@@ -89,6 +89,7 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
         assert set(inspect(connection).get_table_names()) == {
             "baseline_domains",
             "audit_anchors",
+            "capture_segment_revisions",
             "binding_suggestions",
             "dns_retention_runs",
             "external_asset_attributes",
@@ -284,7 +285,9 @@ def test_MG015_inventory_upgrade_preserves_users_sessions_and_audit(
 def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
     raw_pg_engine: Engine,
     encoded_credential: str,
+    monkeypatch,
 ) -> None:
+    legacy_segment_reads(monkeypatch)
     with raw_pg_engine.begin() as connection:
         command.upgrade(migration_config(connection), "0004_inventory")
     scope = legacy_tenant(raw_pg_engine)
@@ -383,6 +386,7 @@ def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
     nonce = HeartbeatRequest(heartbeat_id=uuid4())
     # Reproduce the old producer; SYS schedules did not exist at revision 0005.
     with monkeypatch.context() as patch:
+        legacy_segment_reads(patch)
         patch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
         patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
         # Tenant lifecycle (suspension) did not exist at revision 0005.

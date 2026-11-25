@@ -16,7 +16,12 @@ from pydantic import (
 )
 
 from mediguard_api.auth.schemas import RequestContract
-from mediguard_api.inventory.models import DeviceProfile, IdentityConfidence, MappingState
+from mediguard_api.inventory.models import (
+    DeviceProfile,
+    IdentityConfidence,
+    MappingState,
+    SegmentChange,
+)
 
 
 def readable(value: str) -> str:
@@ -75,6 +80,31 @@ class SegmentCreate(RequestContract):
     slug: str = Field(min_length=2, max_length=63, pattern=r"^[a-z][a-z0-9-]*$")
     name: Name
     capture_scope: Rationale
+    description: Description = ""
+
+
+class SegmentPatch(RequestContract):
+    version: Version
+    name: Name | None = None
+    description: Description | None = None
+    capture_scope: Rationale | None = None
+
+    @model_validator(mode="after")
+    def changed_fields(self) -> "SegmentPatch":
+        fields = self.model_fields_set - {"version"}
+        if not fields or any(getattr(self, field) is None for field in fields):
+            raise ValueError("Supply at least one non-null segment change")
+        return self
+
+
+class SegmentArchive(RequestContract):
+    version: Version
+    rationale: Rationale
+
+
+class SegmentRestore(RequestContract):
+    version: Version
+    rationale: Rationale
 
 
 class DeviceCreate(RequestContract):
@@ -141,7 +171,33 @@ class SegmentView(View):
     slug: str
     name: str
     capture_scope: str
+    description: str
+    version: int
     created_at: datetime
+    updated_at: datetime
+    archived_at: datetime | None
+    archive_reason: str | None
+
+
+class SegmentRevisionView(View):
+    id: UUID
+    tenant_id: UUID
+    segment_id: UUID
+    version: int
+    change: SegmentChange
+    name: str
+    description: str
+    capture_scope: str
+    archived: bool
+    rationale: str | None
+    actor_user_id: UUID | None
+    effective_from: datetime
+    recorded_at: datetime
+
+
+class SegmentRevisionPage(BaseModel):
+    items: list[SegmentRevisionView]
+    next_version: int | None
 
 
 class DeviceView(View):
