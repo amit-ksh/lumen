@@ -214,6 +214,7 @@ def snapshot(connection, *, historical=False):
         "positive_erasure_chunks",
         "retention_configuration_approvals",
         "audit_anchors",
+        "ai_assistance_jobs",
         "baseline_domains",
         "binding_suggestions",
         "device_hardware_binding_revisions",
