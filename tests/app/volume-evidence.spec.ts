@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { test, expect, actorFor, openSignIn, type Page } from "./fixture";
+import {
+  test,
+  expect,
+  actorFor,
+  openSignIn,
+  settleAnimations,
+  type Page,
+} from "./fixture";
 
 const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
@@ -70,6 +77,7 @@ async function open(page: Page) {
   ).toBeVisible();
 }
 async function accessible(page: Page) {
+  await settleAnimations(page);
   expect(
     (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id),
   ).toEqual([]);
@@ -251,6 +259,8 @@ for (const changed of [
           }),
         ).toHaveCount(0);
       }
+      // requestfinished is delivered after the response is rendered, so wait for the first, then require exactly one.
+      await expect.poll(() => completedReads).toBeGreaterThan(0);
       expect(completedReads).toBe(1);
       await page.unroute(pattern);
       await page
@@ -275,6 +285,7 @@ for (const changed of [
           hasText: "The service returned an unexpected response.",
         }),
       ).toHaveCount(0);
+      await expect.poll(() => completedReads).toBeGreaterThan(1);
       expect(completedReads).toBe(2);
     },
   );

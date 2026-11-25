@@ -73,3 +73,26 @@ Results (sequential, this worktree, `--require-postgres`, port 55441):
 - `test_sensor_gaps` + `test_foundation` + `test_netsys_golden`: 59 passed (migration round-trips are in `test_foundation` and the migration tests above).
 
 Not run: a full single-pass integration suite; still open.
+
+## T4
+
+Scope: the consistent browser-lab failures in `pinned-4ecbee3.md`, plus the harness error and flaky items. Each was reproduced first.
+
+Root causes and fixes (no assertion weakened):
+- **Volume `color-contrast` (admin, analyst, viewer; real UI cause, not a token problem).** Axe reported `.mini-stat` label and note text (stat strip) at 2.7 to 3.4:1 on `#fcfcfc`. The colors are the tokens blended with transparent: `.main-content > *` ran `page-in` fading opacity from 0, so axe sampled mid-fade after the evidence panel re-rendered (the c009 gotcha, which only covered the staggered entrance). Fix: `page-in` in `apps/web/src/app/globals.css` now animates `translate` only. The volume and retention specs also call the existing `settleAnimations` fixture helper before axe, which covers dialog transitions. At rest nothing failed.
+- **Positive-expiry `recovers` axe diff (desktop, flaky).** Same family: the editor dialog was sampled mid-transition (`.hold-approval dt`). Fixed by `settleAnimations` in the retention `accessible()` helper.
+- **Positive-expiry `reviews retained dependencies` and `approves and disables` (consistent).** Test-state mismatch, not a product defect. `prepare_positive_expiry` (`scripts/app_scenarios.py`) deliberately PATCHes `positive_evidence_days: 1` for that lab, but these two tests require the default disabled (null) period ("Positive evidence retention is disabled", `before.positive_evidence_days` is null). They pass in the plain and `--retention-scenarios` runs. They now `test.skip` under `--positive-expiry-scenarios` with that reason. F1c's defaults are unchanged (null).
+- **Positive-expiry `recovers` on mobile.** Shared lab state: the test consumes the lab's retired cases, so the second project (mobile) found none ("Retention period elapsed" absent). Not a layout change. `app_e2e` now records `positive_expiry_project` in the credentials file (the `--project=` argument, default desktop) and the test skips other projects with that reason. Mobile passes alone on a fresh lab (`--project=mobile`: 1 passed).
+- **b5 setup error hidden.** `scripts/app_e2e.py` now prints `app_e2e detail: <exception chain> at <file:line>` to stderr, credential userinfo in URLs redacted, bounded to 4 causes of 400 characters each. The b5 failure itself did not recur and stays undiagnosed.
+- **New race found while rerunning volume.** `inconsistent volume ... requires an explicit fresh read` counted `requestfinished` events immediately after the alert rendered (received 0 or 1 at random across cases). The test now polls until the count reaches 1 (then requires exactly 1) and likewise 2.
+
+Results (sequential, this worktree, port 3100 free before each run):
+- `--volume-scenarios tests/app/volume-evidence.spec.ts`: 22 passed (final run). One earlier full run had a single unexplained failure (`inconsistent volume missing`, mobile, 9.2 s); it passed 3 of 3 alone and in the next full run. Treat as a residual flake.
+- `--positive-expiry-scenarios tests/app/retention.spec.ts`: 9 passed, 19 skipped, 0 failed.
+- `--configuration-retention-scenarios tests/app/inventory.spec.ts`: 16 passed.
+- `tests/app/retention.spec.ts` plain: 12 passed, 16 skipped, 0 failed.
+- `tests/app/baselines.spec.ts` plain: 20 passed (the mobile timeout did not recur).
+- `apps/api/tests/test_ai_configuration.py` 3 times: 28 passed each (61 to 64 s). The timeout flake did not reproduce, so the 30 s child timeout was left unchanged.
+- Prettier on the changed TS and CSS, `ruff check` and `ruff format` on `scripts/app_e2e.py`: clean.
+
+Not run: the full `tests/app` suite again, `pnpm build`, `pnpm test:client`.

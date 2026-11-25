@@ -671,9 +671,10 @@ input::placeholder {
 .main-content > * {
   animation: page-in var(--dur-fast) var(--ease-out);
 }
+/* translate only: an opacity fade makes axe measure mid-fade text contrast (c009) */
 @keyframes page-in {
   from {
-    opacity: 0;
+    translate: 0 6px;
   }
 }
 .page-heading {

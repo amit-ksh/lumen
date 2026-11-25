@@ -97,6 +97,26 @@ def redact_browser_line(line: str) -> str:
     return PRIVATE_HEADER.sub(r"\1 [redacted]", line)
 
 
+CREDENTIAL_IN_URL = re.compile(r"(://)[^/\s@]*@")
+
+
+def describe_setup_error(error: BaseException) -> str:
+    """Return a bounded, credential-free description of the setup failure."""
+    chain: list[str] = []
+    current: BaseException | None = error
+    while current is not None and len(chain) < 4:
+        text = CREDENTIAL_IN_URL.sub("://[redacted]@", str(current))[:400]
+        chain.append(f"{type(current).__name__}: {text}")
+        current = current.__cause__ or current.__context__
+    frame = error.__traceback__
+    where = ""
+    while frame is not None and frame.tb_next is not None:
+        frame = frame.tb_next
+    if frame is not None:
+        where = f" at {Path(frame.tb_frame.f_code.co_filename).name}:{frame.tb_lineno}"
+    return "app_e2e detail: " + " <- ".join(chain) + where
+
+
 def run() -> int:
     retention = "--retention-scenarios" in sys.argv[1:]
     volume = "--volume-scenarios" in sys.argv[1:]
@@ -213,6 +233,14 @@ def run() -> int:
                     "workspace": TENANT_SLUG,
                     "retention_cases": retention_cases,
                     "positive_expiry_scenarios": positive_expiry,
+                    "positive_expiry_project": next(
+                        (
+                            arg.split("=", 1)[1]
+                            for arg in browser_args
+                            if arg.startswith("--project=")
+                        ),
+                        "desktop",
+                    ),
                     "configuration_retention_scenarios": configuration_retention,
                     "volume_scenarios": volume,
                     "passwords": {
@@ -321,6 +349,7 @@ def run() -> int:
 if __name__ == "__main__":
     try:
         raise SystemExit(run())
-    except Exception:
+    except Exception as error:
         print("error: app_e2e_failed; inspect sanitized test output and test DB readiness")
+        print(describe_setup_error(error), file=sys.stderr, flush=True)
         raise SystemExit(1) from None

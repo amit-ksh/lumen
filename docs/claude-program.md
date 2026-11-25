@@ -58,6 +58,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Log
 
+- 2026-11-25 T4 (see t2-results.md): volume and positive-expiry lab failures fixed (page-in opacity fade sampled by axe, lab policy/state assumptions skipped explicitly, requestfinished race), app_e2e prints a redacted setup error; labs rerun green, test_ai_configuration flake did not reproduce 3/3.
 - 2026-11-25 T3 (see t2-results.md): the 8 pinned-5e5a88e integration failures were legacy-schema test setup (sensor auth path reads tenants.lifecycle_state, absent at the old revision; the API 503 hid it and register() then lacked `source`). Fixed in test helpers only; no product migration change.
 - 2026-11-25 D demo readiness (c023): `mg.py seed-demo-scenario` (idempotent, lab-only guard, real ingestion and worker paths, DNS-001/ID-001/ID-002, import suggestion, investigation, second tenant isolation check, audit anchor), env refs for MFA and the MinIO anchor lab, services restarted at head, `docs/demo-video-script.md` and screenshots. NET-004 volume alert not producible (API forbids back-dated limits); QA leftovers remain in the dev DB.
 - 2026-11-25 T2 fix pass (a6e09c3..d4c294a): contract and upgrade-test pins re-baselined, wire samples for 34 new browser operations, in-place session re-verify on focus (B8), Settings columns (B11), MinIO lab re-pinned to a 17-day-old build, app harness fixes; B9 is dev-only StrictMode, B10 needs a decision. Gates in t2-results.md; the full integration suite was re-run per affected file, not end to end. See c022.

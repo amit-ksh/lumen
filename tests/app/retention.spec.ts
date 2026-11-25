@@ -1,6 +1,13 @@
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { actorFor, openSignIn, test, expect, type Page } from "./fixture";
+import {
+  actorFor,
+  openSignIn,
+  settleAnimations,
+  test,
+  expect,
+  type Page,
+} from "./fixture";
 
 type Scenario = { eligible: string; failed: string; run: string };
 const accounts = JSON.parse(
@@ -9,6 +16,7 @@ const accounts = JSON.parse(
   workspace: string;
   retention_cases: Record<string, Scenario>;
   positive_expiry_scenarios?: boolean;
+  positive_expiry_project?: string;
 };
 
 const policyPath = "/api/v1/retention-policy";
@@ -35,6 +43,7 @@ async function settings(page: Page) {
   ).toBeVisible();
 }
 async function accessible(page: Page) {
+  await settleAnimations(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   expect(
     await page.evaluate(
@@ -138,6 +147,10 @@ test("retention policy review binds approval and handles a competing change", as
 test("administrator reviews retained positive evidence dependencies", async ({
   page,
 }) => {
+  test.skip(
+    accounts.positive_expiry_scenarios,
+    "The --positive-expiry-scenarios lab seeds a one-day positive period; this test needs the default disabled period.",
+  );
   let duplicateKeys = 0;
   page.on("console", (message) => {
     if (message.text().includes("Encountered two children with the same key"))
@@ -254,10 +267,15 @@ test("administrator reviews retained positive evidence dependencies", async ({
 
 test("administrator recovers the exact positive evidence expiry receipt", async ({
   page,
-}) => {
+}, info) => {
   test.skip(
     !accounts.positive_expiry_scenarios,
     "Use the owned --positive-expiry-scenarios lab for one browser project.",
+  );
+  // The lab seeds one set of retired cases and this test consumes them, so only the first selected project can run it.
+  test.skip(
+    info.project.name !== accounts.positive_expiry_project,
+    "The positive-expiry lab's retired cases are consumed by the first selected project; select one project (--project=mobile) on a fresh lab.",
   );
   test.setTimeout(60_000);
   await signIn(page);
@@ -414,6 +432,10 @@ test("administrator recovers the exact positive evidence expiry receipt", async 
 test("administrator approves and disables the positive evidence period separately", async ({
   page,
 }) => {
+  test.skip(
+    accounts.positive_expiry_scenarios,
+    "The --positive-expiry-scenarios lab seeds a one-day positive period; this test needs the default disabled period.",
+  );
   await signIn(page);
   await settings(page);
   const panel = page.getByRole("region", {
