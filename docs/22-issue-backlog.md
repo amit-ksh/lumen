@@ -1,5 +1,7 @@
 # 22 — Implementation Issue Backlog
 
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) verifies the combined protected developer upgrade under MG-066/067/098 on isolated clones. Continue the current-format WAL recovery drill under MG-067/103.
+
 [Checkpoint216](216-audit-epoch-seal-dashboard.md) connects Audit confirmation and receipt recovery under MG-056/066/067. Continue protected schema 0044 qualification and managed recovery.
 
 [Checkpoint215](215-audit-epoch-seal.md) adds a test-profile seal and original-anchor recovery under MG-056/066/067. Connect dashboard confirmation and qualify the protected candidate and managed recovery.

@@ -1,5 +1,7 @@
 # Implementation roadmap and retained feature ledger
 
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) qualifies schema 0030-to-0044 upgrade, guarded rollback and combined encrypted format 16 recovery on owned clones. Continue protected promotion and managed recovery as separate work.
+
 [Checkpoint216](216-audit-epoch-seal-dashboard.md) connects the exact administrator seal and recoverable audit receipt. Candidate qualification, compaction and independent anchoring remain required.
 
 [Checkpoint215](215-audit-epoch-seal.md) adds exact audit epoch approval and recoverable lineage. Dashboard confirmation, candidate qualification, compaction and independent anchoring remain required.

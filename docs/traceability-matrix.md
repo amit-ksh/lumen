@@ -1,5 +1,7 @@
 # Traceability Matrix
 
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) maps MG-066/067/098/103 and NFR-009/011/012 to protected upgrade, bounded rollback refusal, and exact combined archive recovery.
+
 [Checkpoint216](216-audit-epoch-seal-dashboard.md) maps MG-056/066/067, FR-018/019 and NFR-007/009/011/012 to explicit scope confirmation and independent receipt and audit readback.
 
 [Checkpoint215](215-audit-epoch-seal.md) maps MG-056/066/067, FR-018/019 and NFR-009/011/012 to exact seal intent, tenant isolation, atomic audit binding and portable recovery.

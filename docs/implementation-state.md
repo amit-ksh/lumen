@@ -1,6 +1,10 @@
 # Implementation state and continuation handoff
 
-## Current checkpoint216 - Audit seal confirmation and verified receipt
+## Current checkpoint217 - Protected schema 0044 rehearsal
+
+[Checkpoint217](217-schema0044-upgrade-rehearsal.md) qualifies the combined schema 0030-to-0044 upgrade, exact empty rollback, protected history guards and format 16 recovery on owned encrypted clones. Continue a named local WAL target for the current seal proof under MG-067/103. Shared promotion requires exact candidate authorization.
+
+## Prior checkpoint216 - Audit seal confirmation and verified receipt
 
 [Checkpoint216](216-audit-epoch-seal-dashboard.md) connects the test-profile audit seal to explicit dashboard confirmation, exact recovery from a lost response and reload. Continue protected schema 0044 upgrade rehearsal and managed recovery. Shared promotion requires authorization for the exact candidate.
 
