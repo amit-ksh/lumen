@@ -44,6 +44,18 @@ def operations(env: InventoryEnvironment) -> list[tuple[str, str, dict | None]]:
             publication(env, effective_from=(env.auth.clock() + timedelta(seconds=1)).isoformat()),
         ),
         ("POST", device + "/archive", {"version": 1, "rationale": "Synthetic inventory archive"}),
+        ("GET", f"/api/v1/capture-segments/{env.segment['id']}/revisions", None),
+        ("PATCH", f"/api/v1/capture-segments/{env.segment['id']}", {"version": 1, "name": "Edit"}),
+        (
+            "POST",
+            f"/api/v1/capture-segments/{env.segment['id']}/archive",
+            {"version": 1, "rationale": "Synthetic segment archive"},
+        ),
+        (
+            "POST",
+            f"/api/v1/capture-segments/{env.segment['id']}/restore",
+            {"version": 1, "rationale": "Synthetic segment restore"},
+        ),
     ]
 
 

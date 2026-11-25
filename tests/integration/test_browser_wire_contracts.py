@@ -172,6 +172,47 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     )
     call("GET", "/api/v1/capture-segments", query={"limit": 1})
     call("GET", "/api/v1/capture-segments/{segment_id}", path={"segment_id": segment["id"]})
+    call(
+        "GET",
+        "/api/v1/capture-segments",
+        query={"limit": 1, "include_archived": True},
+    )
+    spare = call(
+        "POST",
+        "/api/v1/capture-segments",
+        body={
+            "slug": "wire-spare",
+            "name": "Fictional spare segment",
+            "capture_scope": "Synthetic metadata only",
+            "description": "Fictional description",
+        },
+    )
+    spare_path = {"segment_id": spare["id"]}
+    spare = call(
+        "PATCH",
+        "/api/v1/capture-segments/{segment_id}",
+        path=spare_path,
+        body={"version": spare["version"], "name": "Fictional spare label"},
+    )
+    spare = call(
+        "POST",
+        "/api/v1/capture-segments/{segment_id}/archive",
+        path=spare_path,
+        body={"version": spare["version"], "rationale": "Fictional wire segment archive"},
+    )
+    spare = call(
+        "POST",
+        "/api/v1/capture-segments/{segment_id}/restore",
+        path=spare_path,
+        body={"version": spare["version"], "rationale": "Fictional wire segment restore"},
+    )
+    call(
+        "GET",
+        "/api/v1/capture-segments/{segment_id}/revisions",
+        path=spare_path,
+        query={"limit": 2},
+    )
+    env.auth.clock.now += timedelta(minutes=10)  # a fresh administrator rate-limit window
     device = call(
         "POST",
         "/api/v1/devices",

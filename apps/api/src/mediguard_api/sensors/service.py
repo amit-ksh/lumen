@@ -15,7 +15,7 @@ from mediguard_api.auth.session_service import lock_tenant
 from mediguard_api.detection.gap_queue import schedule_enrollment, schedule_heartbeat
 from mediguard_api.errors import ApiError
 from mediguard_api.inventory.models import CaptureSegment
-from mediguard_api.inventory.service import current_version, find_segment
+from mediguard_api.inventory.service import current_version, writable_segment
 from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
 from mediguard_api.sensors.proofs import SensorLocator, SensorProofs
 from mediguard_api.sensors.schemas import (
@@ -256,7 +256,7 @@ def create_sensor(
     prepared_token: SecretStr | None = None,
 ) -> IssuedSensor:
     lock_tenant(session, scope, write=True)
-    find_segment(session, scope, payload.capture_segment_id)
+    writable_segment(session, scope, payload.capture_segment_id)
     sensor = Sensor(
         id=sensor_id or uuid4(), tenant_id=scope.tenant_id, **payload.model_dump(), created_at=now
     )

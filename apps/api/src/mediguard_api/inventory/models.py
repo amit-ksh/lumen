@@ -42,12 +42,22 @@ class MappingState(StrEnum):
 
 class CaptureSegment(Base):
     __tablename__ = "capture_segments"
+    # No RETURNING of the lifecycle columns: an INSERT must also work on a pre-0052 schema.
+    __mapper_args__ = {"eager_defaults": False}
     __table_args__ = (
         UniqueConstraint("tenant_id", "id", name="uq_capture_segments_tenant_id_id"),
         UniqueConstraint("tenant_id", "slug", name="uq_capture_segments_tenant_slug"),
         CheckConstraint("slug ~ '^[a-z][a-z0-9-]{1,62}$'", name="slug_format"),
         CheckConstraint("length(trim(name)) BETWEEN 1 AND 100", name="name_length"),
         CheckConstraint("length(trim(capture_scope)) BETWEEN 1 AND 500", name="scope_length"),
+        CheckConstraint("length(description) <= 500", name="description_length"),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint(
+            "(archived_at IS NULL AND archive_reason IS NULL) OR "
+            "(archived_at IS NOT NULL AND archive_reason IS NOT NULL "
+            "AND length(trim(archive_reason)) BETWEEN 10 AND 500)",
+            name="archive_reason_required",
+        ),
     )
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
     tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
@@ -55,6 +65,75 @@ class CaptureSegment(Base):
     name: Mapped[str] = mapped_column(String(100))
     capture_scope: Mapped[str] = mapped_column(String(500))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Lifecycle columns are server-defaulted so an INSERT from an older ORM shape stays valid.
+    description: Mapped[str] = mapped_column(String(500), server_default=text("''"))
+    version: Mapped[int] = mapped_column(Integer, server_default=text("1"))
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    archived_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), server_default=text("NULL")
+    )
+    archive_reason: Mapped[str | None] = mapped_column(String(500), server_default=text("NULL"))
+
+
+class SegmentChange(StrEnum):
+    CREATED = "created"
+    UPDATED = "updated"
+    ARCHIVED = "archived"
+    RESTORED = "restored"
+
+
+class CaptureSegmentRevision(Base):
+    """Append-only, effective-dated record of a segment's declared fields and lifecycle."""
+
+    __tablename__ = "capture_segment_revisions"
+    __table_args__ = (
+        UniqueConstraint(
+            "tenant_id", "segment_id", "version", name="uq_capture_segment_revisions_version"
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "segment_id"],
+            ["capture_segments.tenant_id", "capture_segments.id"],
+            name="fk_capture_segment_revisions_tenant_segment",
+            ondelete="RESTRICT",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "actor_user_id"],
+            ["users.tenant_id", "users.id"],
+            name="fk_capture_segment_revisions_tenant_actor",
+            ondelete="RESTRICT",
+        ),
+        CheckConstraint("version >= 1", name="version_positive"),
+        CheckConstraint("length(trim(name)) BETWEEN 1 AND 100", name="name_length"),
+        CheckConstraint("length(trim(capture_scope)) BETWEEN 1 AND 500", name="scope_length"),
+        CheckConstraint("length(description) <= 500", name="description_length"),
+        CheckConstraint(
+            "rationale IS NULL OR length(trim(rationale)) BETWEEN 10 AND 500",
+            name="rationale_length",
+        ),
+        Index("ix_capture_segment_revisions_tenant_segment", "tenant_id", "segment_id", "version"),
+    )
+    id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    tenant_id: Mapped[UUID] = mapped_column(ForeignKey("tenants.id", ondelete="RESTRICT"))
+    segment_id: Mapped[UUID]
+    version: Mapped[int] = mapped_column(Integer)
+    change: Mapped[SegmentChange] = mapped_column(
+        Enum(
+            SegmentChange,
+            native_enum=False,
+            create_constraint=True,
+            values_callable=lambda cls: [item.value for item in cls],
+            name="segment_change",
+        )
+    )
+    name: Mapped[str] = mapped_column(String(100))
+    description: Mapped[str] = mapped_column(String(500))
+    capture_scope: Mapped[str] = mapped_column(String(500))
+    archived: Mapped[bool]
+    rationale: Mapped[str | None] = mapped_column(String(500))
+    # Null for the creation snapshot written before lifecycle history existed.
+    actor_user_id: Mapped[UUID | None]
+    effective_from: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    recorded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Device(Base):

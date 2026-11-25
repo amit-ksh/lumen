@@ -8,7 +8,7 @@ from mediguard_api.sources.models import SourceSession
 from sqlalchemy import false, inspect, true
 from sqlalchemy.orm import registry
 
-from tests.conftest import migration_config
+from tests.conftest import legacy_segment_reads, migration_config
 
 
 @contextmanager
@@ -56,6 +56,7 @@ def legacy_input(env, monkeypatch):
         exclude_properties=["pcap_sha256", "zeek_runtime_digest"],
     )
     with monkeypatch.context() as patch:
+        legacy_segment_reads(patch)
         for module in ("sources.service", "sources.completion", "ingestion.service"):
             patch.setattr(f"mediguard_api.{module}.SourceSession", OriginalSourceSession)
         patch.setattr("mediguard_api.baselines.service.BaselineRevision", OriginalRevision)
@@ -72,7 +73,7 @@ def legacy_input(env, monkeypatch):
         )
         # The tenant lifecycle column was added after this schema revision.
         patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
-        patch.setattr(worker, "source_is_active",lambda *_: true())
+        patch.setattr(worker, "source_is_active", lambda *_: true())
         patch.setattr(worker, "volume_configured", lambda: false())
         cached_statements = (
             worker._available_statement,

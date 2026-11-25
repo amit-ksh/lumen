@@ -177,6 +177,30 @@ export function request_segment_detail_api_v1_capture_segments__segment_id__get(
 export function response_segment_detail_api_v1_capture_segments__segment_id__get(
   value: unknown,
 ): boolean;
+export function request_update_segment_api_v1_capture_segments__segment_id__patch(
+  value: unknown,
+): boolean;
+export function response_update_segment_api_v1_capture_segments__segment_id__patch(
+  value: unknown,
+): boolean;
+export function request_archive_segment_api_v1_capture_segments__segment_id__archive_post(
+  value: unknown,
+): boolean;
+export function response_archive_segment_api_v1_capture_segments__segment_id__archive_post(
+  value: unknown,
+): boolean;
+export function request_restore_segment_api_v1_capture_segments__segment_id__restore_post(
+  value: unknown,
+): boolean;
+export function response_restore_segment_api_v1_capture_segments__segment_id__restore_post(
+  value: unknown,
+): boolean;
+export function request_segment_history_api_v1_capture_segments__segment_id__revisions_get(
+  value: unknown,
+): boolean;
+export function response_segment_history_api_v1_capture_segments__segment_id__revisions_get(
+  value: unknown,
+): boolean;
 export function request_monitoring_summary_api_v1_dashboard_summary_get(
   value: unknown,
 ): boolean;

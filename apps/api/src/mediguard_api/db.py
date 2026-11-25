@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0051_audit_anchors"
+MIGRATION_HEAD = "0052_capture_segment_lifecycle"
 
 
 class Base(DeclarativeBase):

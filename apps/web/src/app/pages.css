@@ -226,3 +226,31 @@
     justify-content: flex-start;
   }
 }
+
+/* Capture segment lifecycle (ADR-0062): actions and revision history inside a segment card */
+.segment-card > div {
+  flex: 1;
+  min-width: 0;
+}
+.segment-actions {
+  margin-top: 12px;
+}
+.segment-history {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.segment-history h4 {
+  margin: 0 0 8px;
+}
+.segment-history ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+.segment-history p {
+  margin: 2px 0 0;
+  overflow-wrap: anywhere;
+}

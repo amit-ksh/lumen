@@ -76,6 +76,7 @@ from mediguard_api.inventory.service import (
     find_device,
     find_segment,
     record_change,
+    writable_segment,
 )
 from mediguard_api.sensors.models import CaptureMode, Sensor
 from mediguard_api.sensors.service import SensorIdentity, find_sensor
@@ -711,7 +712,7 @@ def create_binding(
     device = find_device(session, scope, payload.device_id)
     if device.archived_at is not None:
         raise ApiError(409, "device_archived", "Archived devices cannot be changed")
-    find_segment(session, scope, payload.capture_segment_id)
+    writable_segment(session, scope, payload.capture_segment_id)
     if now < device.created_at:
         raise ApiError(503, "clock_not_ready", "Server clock is not ready")
     # The device must already be placed on this segment by a static mapping (same tenant).
