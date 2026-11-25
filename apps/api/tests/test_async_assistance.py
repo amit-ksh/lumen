@@ -265,3 +265,31 @@ def test_post_bounded_honours_the_read_timeout_parameter(monkeypatch):
         except ProviderError:
             pass  # only the configured timeout is under test
         assert seen[-1].read == expected and seen[-1].connect == 3
+
+
+def test_backup_dump_excludes_job_rows_and_counts_record_them_as_empty(monkeypatch):
+    from types import SimpleNamespace
+
+    from mediguard_api.backup import pg, service
+    from sqlalchemy.engine import make_url
+
+    seen: dict[str, Any] = {}
+
+    def fake_exec(container, url, args, **kwargs):
+        seen["args"] = args
+        return SimpleNamespace(returncode=0, stdout=b"dump")
+
+    monkeypatch.setattr(pg, "_exec", fake_exec)
+    url = make_url("postgresql+psycopg://u:p@127.0.0.1/db")
+    assert pg.dump_database("c", url, "00000003-00000001-1") == b"dump"
+    assert "--exclude-table-data=ai_assistance_jobs" in seen["args"]
+
+    class Session:
+        def scalars(self, statement):
+            return ["ai_assistance_jobs", "users"]
+
+        def scalar(self, statement):
+            assert "ai_assistance_jobs" not in str(statement)
+            return 7
+
+    assert service.table_counts(Session()) == {"ai_assistance_jobs": 0, "users": 7}

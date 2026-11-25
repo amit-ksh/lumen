@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session
 from sqlalchemy.sql.elements import ColumnElement
 
+from mediguard_api.ai.jobs import purge_tenant as purge_assistance
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import (
     INVESTIGATION_ERASURE_ACTION,
@@ -523,6 +524,8 @@ def _advance(
             )
         except (RecoveryBlocked, ValidationError):
             raise _unavailable() from None
+    # Cached assistance may carry minimized facts about the erased cases (ADR-0063).
+    purge_assistance(session, tenant_scope)
     table, predicate = targets[journal.phase]
     planned = receipt.phase_manifest[journal.phase]
     amount, prefix = _remove_verified_prefix(session, tenant, table, predicate, planned, journal)

@@ -7,6 +7,7 @@ from uuid import UUID
 from pydantic import ValidationError, field_validator
 from sqlalchemy import text, update
 
+from mediguard_api.ai.jobs import purge_tenant as purge_assistance
 from mediguard_api.audit.service import (
     DEVICE_ERASURE_ACTION,
     DEVICE_ERASURE_RESOURCE,
@@ -138,6 +139,8 @@ def erase(
     )
     session.add(row)
     session.flush()
+    # Cached assistance may carry minimized facts about this identity (ADR-0063).
+    purge_assistance(session, scope)
     fields = dict.fromkeys(DEVICE_CLEAR_FIELDS)
     changed = session.scalar(
         update(Device)

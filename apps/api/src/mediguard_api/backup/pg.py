@@ -111,11 +111,24 @@ def _connection_args(url: URL) -> list[str]:
     return ["-h", "127.0.0.1", "-p", "5432", "-U", str(url.username), "-d", str(url.database)]
 
 
+# Derived, short-lived data that must never be backed up (ADR-0063): the minimized facts of
+# queued AI assistance jobs. The table structure is dumped; its rows are not.
+EXCLUDED_DATA_TABLES = ("ai_assistance_jobs",)
+
+
 def dump_database(container: str, url: URL, snapshot_id: str) -> bytes:
     if not re.fullmatch(r"[0-9A-F]{8}-[0-9A-F]{8}-[0-9]", snapshot_id):
         raise BackupError("snapshot_invalid")
     done = _exec(
-        container, url, ["pg_dump", "-Fc", f"--snapshot={snapshot_id}", *_connection_args(url)]
+        container,
+        url,
+        [
+            "pg_dump",
+            "-Fc",
+            f"--snapshot={snapshot_id}",
+            *(f"--exclude-table-data={name}" for name in EXCLUDED_DATA_TABLES),
+            *_connection_args(url),
+        ],
     )
     if done.returncode or not done.stdout:
         raise BackupError("dump_failed")

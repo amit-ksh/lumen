@@ -13,6 +13,7 @@ from uuid import UUID
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.engine import Engine
 
+from mediguard_api.ai.jobs import purge_expired as purge_expired_assistance
 from mediguard_api.auth.rate_limits import prune_expired_buckets
 from mediguard_api.db import MIGRATION_HEAD, database_engine, transaction
 from mediguard_api.detection.gap_models import HeartbeatGapJob, SensorGapTimer
@@ -69,7 +70,11 @@ def run_batch(
         if after is not None:
             statement = statement.where(Tenant.id > after)
         tenants = list(session.scalars(statement))
-        expired_rate_buckets = prune_expired_buckets(session.connection(), clock())
+        now = clock()
+        expired_rate_buckets = prune_expired_buckets(session.connection(), now)
+        for tenant in tenants:
+            # Cached AI assistance is derived data that expires in 24 h (ADR-0063).
+            purge_expired_assistance(session, TenantScope(tenant), now)
     truncated = len(tenants) > max_tenants
     tenants = tenants[:max_tenants]
     actions = 0
