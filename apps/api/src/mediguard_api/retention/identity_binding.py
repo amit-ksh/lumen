@@ -5,7 +5,7 @@ from uuid import UUID
 
 from mediguard_contracts.fixture_catalog import approved_fixtures
 from pydantic import Field
-from sqlalchemy import String, Table, Text, func, literal, or_, select, union_all
+from sqlalchemy import String, Table, Text, case, func, literal, or_, select, union_all
 from sqlalchemy.dialects.postgresql import JSONB, aggregate_order_by
 from sqlalchemy.sql import Select
 from sqlalchemy.sql.elements import ColumnElement
@@ -87,6 +87,31 @@ DEVICE_REVIEW_V1_FIELDS = (
 )
 
 
+# Review v1 pins these columns (the schema when approvals arrived, 0042/0043) for tables that
+# later revisions widened. A later column still at its default adds nothing to the commitment, so
+# an approval issued before the upgrade keeps matching. A later column holding a non-default
+# value is appended under "later", so the commitment changes and a fresh review is required.
+POLICY_REVIEW_V1_FIELDS = (
+    "tenant_id",
+    "version",
+    "completed_source_days",
+    "expired_session_days",
+    "revoked_credential_days",
+    "heartbeat_diagnostics_days",
+    "closed_investigation_days",
+    "positive_evidence_days",
+    "configuration_revision_days",
+    "archived_device_days",
+    "completed_source_identity_days",
+    "rationale",
+    "approved_by",
+    "approved_at",
+)
+POLICY_LATER_FIELDS = ("dns_observation_days", "passive_identity_days", "external_import_days")
+SEGMENT_REVIEW_V1_FIELDS = ("id", "tenant_id", "slug", "name", "capture_scope", "created_at")
+SEGMENT_LATER_FIELDS = ("description", "version", "updated_at", "archived_at", "archive_reason")
+
+
 class IdentityReviewBinding(RetentionView):
     status: Literal["awaiting_timing", "scope_too_large", "bound", "erased"]
     review_sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")] | None = None
@@ -107,9 +132,26 @@ def _rows(
     condition: ColumnElement[bool],
     *,
     fields: tuple[str, ...] | None = None,
+    later: tuple[str, ...] = (),
+    later_changed: ColumnElement[bool] | None = None,
 ) -> Select[str]:
     assert isinstance(table, Table)
-    if fields is None:
+    if fields is not None and later:
+        assert later_changed is not None
+        pinned = func.jsonb_build_object(
+            *(part for field in fields for part in (field, table.c[field])), type_=JSONB
+        )
+        widened = pinned.op("||")(
+            func.jsonb_build_object(
+                "later",
+                func.jsonb_build_object(
+                    *(part for field in later for part in (field, table.c[field]))
+                ),
+                type_=JSONB,
+            )
+        )
+        payload = case((later_changed, widened), else_=pinned).cast(Text)
+    elif fields is None:
         # Work lease tokens never form part of a review.
         payload = func.to_jsonb(table.table_valued()).op("-")("lease_token").cast(Text)
     else:
@@ -134,7 +176,15 @@ def _commitment(tenant: UUID, *scopes: Select[str]) -> ColumnElement[dict[str, o
         .correlate(None)
         .scalar_subquery()
     )
-    rows = union_all(*scopes, _rows(policy.__table__, tenant, policy.version == latest)).subquery()
+    policy_row = _rows(
+        policy.__table__,
+        tenant,
+        policy.version == latest,
+        fields=POLICY_REVIEW_V1_FIELDS,
+        later=POLICY_LATER_FIELDS,
+        later_changed=or_(*(policy.__table__.c[name].is_not(None) for name in POLICY_LATER_FIELDS)),
+    )
+    rows = union_all(*scopes, policy_row).subquery()
     bounded = select(rows.c.token).limit(MAX_IDENTITY_REVIEW_ROWS + 1).subquery()
     encoded = func.string_agg(
         bounded.c.token, aggregate_order_by(literal("\n"), bounded.c.token.collate("C"))
@@ -278,7 +328,20 @@ def device_rows(tenant: UUID, identity: UUID) -> ColumnElement[dict[str, object]
                 erasure.baseline_revision_id.in_(baseline_versions),
             ),
         ),
-        _rows(CaptureSegment.__table__, tenant, CaptureSegment.id.in_(segments)),
+        _rows(
+            CaptureSegment.__table__,
+            tenant,
+            CaptureSegment.id.in_(segments),
+            fields=SEGMENT_REVIEW_V1_FIELDS,
+            later=SEGMENT_LATER_FIELDS,
+            later_changed=or_(
+                CaptureSegment.description != "",
+                CaptureSegment.version != 1,
+                CaptureSegment.updated_at != CaptureSegment.created_at,
+                CaptureSegment.archived_at.is_not(None),
+                CaptureSegment.archive_reason.is_not(None),
+            ),
+        ),
         _rows(SourceSession.__table__, tenant, SourceSession.id.in_(sources)),
         _rows(RetentionRun.__table__, tenant, RetentionRun.source_session_id.in_(sources)),
         _rows(

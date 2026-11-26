@@ -47,7 +47,7 @@ Files, revision ids, down_revisions, `MIGRATION_HEAD`, the tests that downgrade 
 | `apps/api/tests/test_openapi_contract.py` + `test_worker_cli.py` | 19 pass (after the count fix) |
 | `tests/integration/test_foundation.py` (upgrade-from-empty, legacy upgrades) | 17 pass |
 | `test_foundation` + `test_pcap_sources` + `test_retention_storage` | 63 pass, 2 fail before the helper fixes. MG015 then passed; see the open item for the other one |
-| Full sequential pytest (b082c52, test DB on 56441, no other runner) | 1742 passed, 15 failed, 12 errors; all but one fixed (below) |
+| Full sequential pytest (b082c52, test DB on 56441, no other runner) | 1742 passed, 15 failed, 12 errors; all fixed (below) |
 
 ### Full sequential run at b082c52 and fixes
 
@@ -63,9 +63,11 @@ The test DB port 55441 is inside a Windows excluded range (55249-55648), so `.en
 | test_offhost_backup (3 failed, 12 errors) | Environment plus a hard-coded port: the test asserted port 55441, and `backup/pg.py` only allowed 55441-55449. Not MinIO: those tests use `FakeLockedBucket`. `test_real_minio_roundtrip` is skipped because `MEDIGUARD_TEST_MINIO_*` is not set, so the MinIO lab (19000) was not needed and was not started. | `SOURCE_PORTS`/`DRILL_PORTS` also allow 56441-56449 (main-checkout ports, 5432 and 55440 stay refused). The test checks the configured port against `pg.SOURCE_PORTS`. 31 pass, 1 skipped. |
 | test_device_erasure_storage::round_trip_keeps_legacy_approval (1) | See open item below. | Test shim fixed for tables that did not exist at 0043; the assertion still fails. |
 
-### Open item needing a product decision
+### Decision: pin the reviewed fields (owner, resolved)
 
-`test_device_erasure_round_trip_keeps_legacy_approval` still fails at `original_v1 == receipt["review_sha256"]`. The identity review commitment hashes each bound row with `to_jsonb(row)` (only `devices` is pinned to `DEVICE_REVIEW_V1_FIELDS`). Our revisions add columns to `retention_policy_revisions` (0046, 0048, 0050) and `capture_segments` (0055), so a review hash taken at head differs from the hash of the same data at the legacy schema. Consequence: an identity retention approval issued on a Codex-only schema (0042-0044) would stop verifying after our migrations and need a fresh review. It fails closed, but it breaks the "legacy approval survives" intent. Options: (a) pin v1 field lists for these tables, or strip later-added columns, in `identity_binding._rows` (later columns then no longer bound by the review); (b) accept re-review and change the test to state it. Not decided here.
+`identity_binding._rows` now hashes pinned v1 column lists for the two tables our revisions widened, `retention_policy_revisions` (`POLICY_REVIEW_V1_FIELDS`) and `capture_segments` (`SEGMENT_REVIEW_V1_FIELDS`), matching the existing `DEVICE_REVIEW_V1_FIELDS` pattern. The v1 digest is unchanged for rows whose later columns are still at their defaults, so approvals issued on 0042-0044 still match. Fail closed: if any later column (policy: `dns_observation_days`, `passive_identity_days`, `external_import_days` not null; segment: `description` not empty, `version` not 1, `updated_at` different from `created_at`, `archived_at` or `archive_reason` set) holds a non-default value, those values are appended under a `later` key, so the digest changes and a fresh review is required. New approvals use the same pinned list (no separate version tag exists in the code; the pinned constants are the version). Other tables widened by our revisions (for example `source_sessions` pcap columns) are not pinned yet; the device fixture does not touch them.
+
+Tests: the existing `test_device_erasure_round_trip_keeps_legacy_approval` is unchanged and now passes (case a: a legacy approval survives with defaults). New `test_device_binding_fails_closed_when_a_later_column_leaves_its_default` (both tables) covers case b. Run sequentially: device_erasure_storage, identity_retention_approval, identity_approval_recovery, identity_approval_ambiguous, identity_erasure_plan, identity_retention_binding, identity_retention_review, identity_retention_policy: 34 passed. There is no separate unit-test file for identity binding.
 
 Memory note: runs were sequential, one pytest process at a time.
 
@@ -73,4 +75,4 @@ Memory note: runs were sequential, one pytest process at a time.
 
 - The ten upgrade/downgrade-heavy files run together sequentially: 236 passed, 3 failed. Two failures (baseline and source prior-seed) were my `create_segment` change reaching the demo seed producer; fixed with `legacy_columns` and re-run (2 pass).
 - Because `create_segment` changed, every other test file that downgrades or uses the legacy helpers (40 files) was run sequentially: 683 passed, 1 skipped (a lab-MinIO test). `test_offhost_backup`: 31 passed, 1 skipped. `test_browser_wire_contracts`: 1 passed.
-- Remaining: `test_device_erasure_round_trip_keeps_legacy_approval` (open item above). ruff check and format, and mypy on the touched source files, are clean.
+- `test_device_erasure_round_trip_keeps_legacy_approval` now passes after the pinning decision above. ruff check and format, and mypy on the touched source files, are clean.

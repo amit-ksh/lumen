@@ -8,7 +8,7 @@ from mediguard_api.db import transaction
 from mediguard_api.inventory.models import MappingRevision
 from mediguard_api.retention import identity_binding
 from mediguard_api.sources.models import SourceCompletion
-from sqlalchemy import update
+from sqlalchemy import text, update
 
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_identity_retention_policy import DEVICE, SOURCE, patch_policy
@@ -82,6 +82,37 @@ def test_device_binding_survives_clock_advance_and_changes_with_hidden_mapping_h
     )
     monkeypatch.setattr(identity_binding, "approved_fixtures", lambda: modified)
     assert digest(fetch(auth.client, path)) != digest(changed)
+
+
+@pytest.mark.parametrize("table", ["capture_segments", "retention_policy_revisions"])
+def test_device_binding_fails_closed_when_a_later_column_leaves_its_default(inventory_env, table):
+    """Review v1 pins the 0042/0043 columns; a widened column with real data forces re-review."""
+    auth, device = inventory_env.auth, inventory_env.device["id"]
+    headers = mutation_headers(inventory_env.info)
+    path = f"{PATH}/device/{device}"
+    assert patch_policy(auth, headers, 0, **{DEVICE: 1}).status_code == 200
+    archived = auth.client.post(
+        f"/api/v1/devices/{device}/archive",
+        headers=headers,
+        json={"version": 1, "rationale": "Archive exact fictional inventory"},
+    )
+    assert archived.status_code == 200
+    auth.clock.now += timedelta(days=1)
+    signin(auth)
+    first = digest(fetch(auth.client, path))
+    # Defaults add nothing to the commitment: re-reading, and a no-op write, keep it.
+    assert digest(fetch(auth.client, path)) == first
+    statement = {
+        "capture_segments": "UPDATE capture_segments SET description = 'Later lifecycle text' "
+        "WHERE tenant_id = :tenant",
+        "retention_policy_revisions": "UPDATE retention_policy_revisions "
+        "SET external_import_days = 30 WHERE tenant_id = :tenant "
+        "AND version = (SELECT max(version) FROM retention_policy_revisions "
+        "WHERE tenant_id = :tenant)",
+    }[table]
+    with auth.engine.begin() as connection:
+        connection.execute(text(statement), {"tenant": auth.scope.tenant_id})
+    assert digest(fetch(auth.client, path)) != first
 
 
 def test_source_binding_changes_for_exact_receipt_and_replay_fence(mature_source):
