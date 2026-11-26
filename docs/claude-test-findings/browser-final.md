@@ -86,3 +86,25 @@ A first run was started with `nohup ... &`. Its wrapper exited, so Claude Code d
 - `audit-epoch-seal`, `device-erasure`, and `identity-approval` lab cases (`--audit-epoch-scenarios`, `--identity-approval-scenarios`) were not run. The 12 cases in B8 are all skipped.
 - The three skipped and lab-gated cases in B2-B7 are as listed; none were run without their labs.
 - Segments desktop failure: root cause not investigated (no source or test edits, per scope).
+
+## Follow-up run (after fe6f474)
+
+### segments.spec.ts:75 contrast failure: diagnosed and fixed
+
+- Not reproducible alone at fe6f474 (3 consecutive desktop passes). Flaky, and the flagged nodes (`.eyebrow`, `.muted`, `.small.muted`) sit inside the `.editor-dialog` form.
+- Root cause: `.editor-dialog` fades in with an `opacity` transition (`apps/web/src/app/pages.css`), so axe sampled the text mid-fade and measured a blended colour. The repo already documents this pattern for `page-in` (c009).
+- Tokens are not the cause. Computed ratios: `--green` (#1d734b) is 5.82 on white, 5.44 on #f7f7f7, 4.97 on #e9eeee, 4.98 on #e5f0e7. `--secondary` (#53665d) is 6.13, 5.72, 5.23, 5.24 on the same backgrounds. All meet AA 4.5:1. The feature card overrides `.muted` with its own token. There is no dark theme for these tokens in the app.
+- Fix: `.editor-dialog` transitions translate and scale only (no opacity). No axe rule or test change.
+- Reruns with the fix: `segments.spec.ts` alone, desktop and mobile, 6 passed. `pnpm test:client` 398 passed, 0 failed. `pnpm build` ok. `scripts/mg.py lint` exit 0.
+- Combined `baselines + dialogs + inventory + segments` run in one lab schema: 45 passed, 2 failed, 3 skipped. The failures are `segments.spec.ts:75` on both projects (`getByText('Loading')` count 18, not contrast). The same failure occurs with the CSS fix reverted (baselines + dialogs + segments: 28 passed, 3 failed, 1 skipped), so it is a pre-existing cross-spec data interaction when these specs share a schema, not caused by the fix. The batch layout B1-B8 does not combine them.
+
+### B8 lab-gated suites (real results)
+
+| Lab | Spec | Passed | Failed | Skipped |
+|---|---|---|---|---|
+| `--audit-epoch-scenarios`, desktop (fresh lab) | audit-epoch-seal | 2 | 0 | 0 |
+| `--audit-epoch-scenarios`, mobile (fresh lab) | audit-epoch-seal | 1 | 0 | 1 (desktop-only race, by design) |
+| `--identity-approval-scenarios` | identity-approval | 6 | 0 | 0 |
+| `--identity-approval-scenarios` | device-erasure | 2 | 0 | 0 |
+
+Lab notes: the audit seal test needs a fresh lab per project (a single lab with both projects fails mobile with `seal_execution_available: false` because desktop consumed the epoch). device-erasure and identity-approval share fixtures, so run in one lab with device-erasure first, 4 identity-approval cases failed on missing `IDENTITY-ARCHIVE-*` rows. Run identity-approval alone: 6 of 6 passed. Total across the 12 previously skipped cases: 11 passed, 1 skipped by design, 0 failed.
