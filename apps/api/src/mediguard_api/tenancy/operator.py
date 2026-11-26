@@ -39,8 +39,9 @@ from mediguard_api.tenancy.models import Tenant
 from mediguard_api.tenancy.repository import TenantScope, create_tenant
 from mediguard_api.tenancy.service import record_event, resume_tenant, suspend_tenant
 
-# Same developer ports as the demo seed: 5432 and the per-worktree 55440-55449 range.
-DEVELOPER_PORTS: Final = frozenset({5432, *range(55440, 55450)})
+# Same developer ports as the demo seed: 5432 and the per-worktree ranges
+# 55440-55449 and 56440-56449.
+DEVELOPER_PORTS: Final = frozenset({5432, *range(55440, 55450), *range(56440, 56450)})
 SLUG_PATTERN: Final = re.compile(r"^[a-z][a-z0-9-]{1,62}$")
 USERNAME_PATTERN: Final = re.compile(r"^[a-z0-9][a-z0-9_.@+-]{0,253}$")
 ONBOARD_LOCK_KEY: Final = 7215839104502

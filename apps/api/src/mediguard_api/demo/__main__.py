@@ -13,9 +13,10 @@ from mediguard_api.demo.service import SeedError, seed_with_delivery
 from mediguard_api.sensors.proofs import SensorProofs
 from mediguard_api.settings import Settings
 
-# 5432 is the default developer database; 55440-55449 are isolated per-worktree databases.
+# 5432 is the default developer database; 55440-55449 are isolated per-worktree databases,
+# and 56440-56449 serve worktrees whose 5544x port falls in a Windows reserved range.
 # The routing digest below stays port-independent so bundles remain portable.
-DEVELOPER_PORTS = frozenset({5432, *range(55440, 55450)})
+DEVELOPER_PORTS = frozenset({5432, *range(55440, 55450), *range(56440, 56450)})
 
 
 def validate_target(settings: Settings) -> str:
