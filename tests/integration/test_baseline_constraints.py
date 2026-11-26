@@ -20,7 +20,7 @@ from mediguard_api.tenancy.repository import TenantScope
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 
-from tests.conftest import migration_config
+from tests.conftest import legacy_columns, legacy_segment_reads, migration_config
 from tests.integration.baseline_support import body, publish
 
 pytestmark = pytest.mark.postgres
@@ -182,15 +182,23 @@ def test_revisions_and_annotations_cannot_be_cascade_deleted(inventory_env):
             )
 
 
-def test_baseline_upgrade_preserves_prior_seed_and_audit(raw_pg_engine, original_demo_producer):
+def test_baseline_upgrade_preserves_prior_seed_and_audit(
+    raw_pg_engine, original_demo_producer, monkeypatch
+):
     engine = raw_pg_engine
+    legacy_segment_reads(monkeypatch)
     with engine.begin() as connection:
         command.upgrade(migration_config(connection), "0006_demo_seed")
     proofs, target = SensorProofs(secrets.token_hex(32)), secrets.token_hex(32)
     bundle = generate_bundle(proofs, target)
     now = datetime(2026, 11, 5, tzinfo=UTC)
     scope = TenantScope(TENANT_ID)
-    with transaction(engine) as session:
+    with (
+        legacy_columns(engine, "mapping_revisions", "erasure_id"),
+        legacy_columns(engine, "devices", "erasure_id"),
+        legacy_columns(engine, "capture_segments", "updated_at"),
+        transaction(engine) as session,
+    ):
         original_demo_producer(session, bundle, proofs, Passwords(), target, now)
         before = verify_chain(session, scope)
         expected = session.scalar(

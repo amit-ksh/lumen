@@ -11,7 +11,7 @@ import re
 import shutil
 import subprocess
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 
 from sqlalchemy import create_engine, text
@@ -22,13 +22,14 @@ from sqlalchemy.pool import NullPool
 from mediguard_api.backup.crypto import BackupError
 
 # The dev database (55440) and every main-checkout port are refused as source and target.
-SOURCE_PORTS = range(55441, 55450)
-DRILL_PORTS = range(55441, 55450)
+# 56441-56449 serve worktrees whose 55441 falls in a Windows reserved port range.
+SOURCE_PORTS = (*range(55441, 55450), *range(56441, 56450))
+DRILL_PORTS = SOURCE_PORTS
 OWNED_NAME = re.compile(r"mgdrill_[a-f0-9]{32}")
 SUBPROCESS_TIMEOUT = 600
 
 
-def _loopback_url(raw: str, ports: range, code: str) -> URL:
+def _loopback_url(raw: str, ports: Sequence[int], code: str) -> URL:
     try:
         url = make_url(raw)
     except Exception:

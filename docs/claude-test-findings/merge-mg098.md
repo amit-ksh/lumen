@@ -47,15 +47,30 @@ Files, revision ids, down_revisions, `MIGRATION_HEAD`, the tests that downgrade 
 | `apps/api/tests/test_openapi_contract.py` + `test_worker_cli.py` | 19 pass (after the count fix) |
 | `tests/integration/test_foundation.py` (upgrade-from-empty, legacy upgrades) | 17 pass |
 | `test_foundation` + `test_pcap_sources` + `test_retention_storage` | 63 pass, 2 fail before the helper fixes. MG015 then passed; see the open item for the other one |
-| Full chunked pytest | NOT COMPLETED, see below |
+| Full sequential pytest (b082c52, test DB on 56441, no other runner) | 1742 passed, 15 failed, 12 errors; all but one fixed (below) |
 
-### Full pytest run: not valid
+### Full sequential run at b082c52 and fixes
 
-- The test DB port 55441 now falls inside a Windows excluded port range (55349-55448), so I could not bind it. I moved the test DB to 56441 in the ignored `.env.test` (backup in the session scratchpad). `docs/claude-program.md` still says 55441.
-- The chunked run reached about 89 % of integration chunk 1 (41 files, `test_app_scenarios` ... `test_forwarder_storage`). It had about 20 `F` marks when Claude Code killed it for low memory (1.6 GB free). No failure summary was printed.
-- During the run, a second pytest runner was active in the same worktree against the same test DB, writing to the same scratchpad `status.txt`. That runner was not started by this merge agent. Downgrade/upgrade tests from two processes on one database interfere, so these failures cannot be attributed to the merge. The concurrent runner's own lines (packages 137 pass, forwarder 56 pass, toplevel 284 pass/1 skip, api 1066 pass/1 skip) were not verified by this agent.
-- Still needed: one exclusive chunked run (no other runner on 56441), including the alembic downgrade tests in `test_retention_storage`, `test_pcap_sources` and the other storage suites.
+The test DB port 55441 is inside a Windows excluded range (55249-55648), so `.env.test` points at 56441. A single exclusive sequential run gave 1742 passed, 15 failed, 12 errors. Causes and fixes (no assertion weakened):
 
-### Open item found
+| Failure | Root cause | Fix |
+|---|---|---|
+| test_audit_epoch_seal_storage (4) | Tests expected the head to be Codex's 0044; our 0045-0055 sit above it. The ORM column list also includes columns our revisions add to `retention_policy_revisions`. | Downgrade to 0044 first through our revisions, then run Codex's 0044 -> 0043 round trip. The before/after row comparison selects the columns that exist at 0044. |
+| test_baseline_constraints / test_source_constraints prior-seed (2) | The 0006/0007 seed helper INSERTs `devices.erasure_id` and reads segments with the current ORM. | Same `legacy_columns` and `legacy_segment_reads` treatment as MG015. |
+| test_failure_windows / test_detection_worker legacy (2) | `legacy_input` (window_support) writes `devices` with the current ORM. | `legacy_columns` for `devices.erasure_id` and `capture_segments.updated_at` in `legacy_input`. |
+| test_retention_storage and test_retention_eligibility round trips (2) | Real bug in our 0055 flow, not the migration: `create_segment` set `created_at` from the request clock and left `updated_at` to the server `now()`, while the 0055 upgrade backfills `updated_at = created_at`. | `create_segment` sets `updated_at=now`. Legacy-schema producers (foundation MG015 and 0005 test, `legacy_input`) strip `capture_segments.updated_at` through `legacy_columns`. |
+| test_browser_wire_contracts (1) | Codex asserted one `positive_evidence_expiries` dependency; our scenario also expires evidence for each closed signal incident (the same table). | Expect `1 + len(signal_cases)`. |
+| test_offhost_backup (3 failed, 12 errors) | Environment plus a hard-coded port: the test asserted port 55441, and `backup/pg.py` only allowed 55441-55449. Not MinIO: those tests use `FakeLockedBucket`. `test_real_minio_roundtrip` is skipped because `MEDIGUARD_TEST_MINIO_*` is not set, so the MinIO lab (19000) was not needed and was not started. | `SOURCE_PORTS`/`DRILL_PORTS` also allow 56441-56449 (main-checkout ports, 5432 and 55440 stay refused). The test checks the configured port against `pg.SOURCE_PORTS`. 31 pass, 1 skipped. |
+| test_device_erasure_storage::round_trip_keeps_legacy_approval (1) | See open item below. | Test shim fixed for tables that did not exist at 0043; the assertion still fails. |
 
-- `test_retention_storage.py::test_empty_rollback_and_prior_upgrade_preserve_old_rows_without_enabling_retention` still fails on `capture_segments.updated_at`. Introduced by S (0052, now 0055), not by this merge, after pinned 4ecbee3. `create_segment` sets `created_at` from the request clock and leaves `updated_at` to the server `now()`. The upgrade backfills `updated_at = created_at`, so a rollback plus re-upgrade does not round-trip. Fix candidates: set `updated_at=now` in `create_segment` with legacy-INSERT handling, or accept the backfill and record the decision. Not fixed here.
+### Open item needing a product decision
+
+`test_device_erasure_round_trip_keeps_legacy_approval` still fails at `original_v1 == receipt["review_sha256"]`. The identity review commitment hashes each bound row with `to_jsonb(row)` (only `devices` is pinned to `DEVICE_REVIEW_V1_FIELDS`). Our revisions add columns to `retention_policy_revisions` (0046, 0048, 0050) and `capture_segments` (0055), so a review hash taken at head differs from the hash of the same data at the legacy schema. Consequence: an identity retention approval issued on a Codex-only schema (0042-0044) would stop verifying after our migrations and need a fresh review. It fails closed, but it breaks the "legacy approval survives" intent. Options: (a) pin v1 field lists for these tables, or strip later-added columns, in `identity_binding._rows` (later columns then no longer bound by the review); (b) accept re-review and change the test to state it. Not decided here.
+
+Memory note: runs were sequential, one pytest process at a time.
+
+### Verification after the fixes
+
+- The ten upgrade/downgrade-heavy files run together sequentially: 236 passed, 3 failed. Two failures (baseline and source prior-seed) were my `create_segment` change reaching the demo seed producer; fixed with `legacy_columns` and re-run (2 pass).
+- Because `create_segment` changed, every other test file that downgrades or uses the legacy helpers (40 files) was run sequentially: 683 passed, 1 skipped (a lab-MinIO test). `test_offhost_backup`: 31 passed, 1 skipped. `test_browser_wire_contracts`: 1 passed.
+- Remaining: `test_device_erasure_round_trip_keeps_legacy_approval` (open item above). ruff check and format, and mypy on the touched source files, are clean.

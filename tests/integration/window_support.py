@@ -8,7 +8,7 @@ from mediguard_api.sources.models import SourceSession
 from sqlalchemy import false, inspect, true
 from sqlalchemy.orm import registry
 
-from tests.conftest import legacy_segment_reads, migration_config
+from tests.conftest import legacy_columns, legacy_segment_reads, migration_config
 
 
 @contextmanager
@@ -83,7 +83,12 @@ def legacy_input(env, monkeypatch):
         for statement in cached_statements:
             statement.cache_clear()
         try:
-            yield
+            # Devices gained erasure_id at 0043, after this schema revision.
+            with (
+                legacy_columns(env.auth.engine, "devices", "erasure_id"),
+                legacy_columns(env.auth.engine, "capture_segments", "updated_at"),
+            ):
+                yield
         finally:
             for statement in cached_statements:
                 statement.cache_clear()

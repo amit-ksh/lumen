@@ -19,7 +19,7 @@ Codex works independently on release gates elsewhere. Do not touch the main chec
 
 ## Isolation
 
-The worktree uses its own Compose project `mgclaude`. Ports: Postgres dev 55440, test 55441, API 8010, web 3010. See the Environment section once it is set up.
+The worktree uses its own Compose project `mgclaude`. Ports: Postgres dev 55440 (needs a move, see Environment), test 56441, API 8010, web 3010. See the Environment section once it is set up.
 
 ## Workstreams and status
 
@@ -90,7 +90,9 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Environment
 
-Compose projects `mgclaude` (dev DB) and `mgclaude-test` (test DB). Ports: dev Postgres 55440, test Postgres 55441, API 8010, web 3010. All bound to 127.0.0.1. `AI_ENABLED=false`.
+Compose projects `mgclaude` (dev DB) and `mgclaude-test` (test DB). Ports: dev Postgres 55440, test Postgres 56441, API 8010, web 3010. All bound to 127.0.0.1. `AI_ENABLED=false`.
+
+Windows reserves 55249-55648 on this machine, so 55441 cannot be bound: the test DB moved to 56441 (set in the ignored `.env.test`; the backup tooling allows 56441-56449 as lab ports). The dev DB port 55440 is inside the same reserved range, so it needs a move before the next `infra-up` (not changed here; `.env` untouched). The seed CLI and tenant operator treat 55440-55449 as the per-worktree dev range, so check their port lists before choosing the new port.
 Ports and project names are configuration (defaults unchanged): `DB_HOST_PORT`, `TEST_DB_HOST_PORT`, `MEDIGUARD_API_PORT`, `COMPOSE_PROJECT_NAME` in the ignored `.env`/`.env.test`; `scripts/bootstrap_env.py` generates them from `MEDIGUARD_DB_PORT`, `MEDIGUARD_TEST_DB_PORT`, `MEDIGUARD_API_PORT`, `MEDIGUARD_WEB_PORT`, `MEDIGUARD_COMPOSE_PROJECT`. The seed CLI also accepts dev DB ports 55440-55449.
 
 Files (never commit): `.env`, `.env.test`. Generated demo credentials: `data/generated/local-demo/credentials.json` (ignored). Logs: `.tools/logs/`. Local uv: `.tools/uv/bin/uv.exe` (picked up by `mg.py`).
@@ -101,7 +103,7 @@ Run from the worktree root in Git Bash. `mg.py web` and `doctor.py --services` i
 PY=.venv/Scripts/python.exe
 # one-time setup
 pnpm install --frozen-lockfile; .tools/uv/bin/uv.exe sync --locked --all-packages
-MEDIGUARD_DB_PORT=55440 MEDIGUARD_TEST_DB_PORT=55441 MEDIGUARD_API_PORT=8010 MEDIGUARD_WEB_PORT=3010 MEDIGUARD_COMPOSE_PROJECT=mgclaude   sh -c 'python scripts/bootstrap_env.py && python scripts/bootstrap_env.py --test'
+MEDIGUARD_DB_PORT=55440 MEDIGUARD_TEST_DB_PORT=56441 MEDIGUARD_API_PORT=8010 MEDIGUARD_WEB_PORT=3010 MEDIGUARD_COMPOSE_PROJECT=mgclaude   sh -c 'python scripts/bootstrap_env.py && python scripts/bootstrap_env.py --test'
 # start
 python scripts/mg.py infra-up; python scripts/mg.py infra-test-up
 python scripts/mg.py db-migrate; python scripts/mg.py seed-demo    # first time only
@@ -113,12 +115,12 @@ $PY scripts/doctor.py --services
 # stop (this worktree only; volumes preserved)
 python scripts/mg.py infra-down; python scripts/mg.py infra-test-down
 # then end the uvicorn, detection worker and next dev processes started from this worktree
-# test (reads TEST_DATABASE_URL from .env.test -> 127.0.0.1:55441)
+# test (reads TEST_DATABASE_URL from .env.test -> 127.0.0.1:56441)
 python scripts/mg.py test-db        # PostgreSQL gate
 python scripts/mg.py test           # non-DB
 ```
 
-`mg.py test-db` picks its database from `TEST_DATABASE_URL` (process env first, then `.env.test`), see `tests/conftest.py`; this worktree's file points to 55441.
+`mg.py test-db` picks its database from `TEST_DATABASE_URL` (process env first, then `.env.test`), see `tests/conftest.py`; this worktree's file points to 56441.
 - 2026-11-24 F1c signal-evidence retention (WIP): migration 0046, assessment/approval/fences/erasure/purge/recovery for DNS and identity, 9 new API operations, Settings panel, ADR-0061, c014, R-036 mitigated. Targeted tests green (new file 9 tests, migration, positive-expiry storage/plan, schema health); wider regression and web gates still to run.
 - 2026-11-25 Demo DB reset: dev DB of Compose project mgclaude (volume mgclaude_mediguard_pgdata) removed and re-seeded (migrate to head, seed-demo, seed-demo-scenario); no QA leftovers; MinIO anchor for tenant synthetic-lab refused (anchor_object_conflict, WORM object from the old chain).
 - 2026-11-25 Demo refresh after capture-segment merge: dev DB migrated to 0052, API/worker/web restarted on 8010/3010, doctor ready; audit anchor moved to fresh WORM bucket (AUDIT_ANCHOR_BUCKET in ignored .env, old bucket and MinIO untouched) and both tenants anchor; demo_screenshots.mjs gained DEMO_OUT_DIR, segment edit and revision-history shot, no empty-form validation tooltip; fixed two stray U+FFFD separators in audit.tsx and visibility.tsx; reset checklist and script updated; 23 screenshots in artifacts/demo/final/.

@@ -8,13 +8,13 @@ import pytest
 from alembic import command
 from mediguard_api.audit.models import AuditEvent
 from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
-from mediguard_api.db import MIGRATION_HEAD, transaction
+from mediguard_api.db import MIGRATION_HEAD, Base, transaction
 from mediguard_api.inventory.models import Device
 from mediguard_api.inventory.resolver import resolve_static_identity
 from mediguard_api.retention import identity_binding, recovery
 from mediguard_api.retention.configuration import configuration_fingerprint
 from mediguard_api.retention.recovery_record import RecoveryBlocked
-from sqlalchemy import inspect, select, text, update
+from sqlalchemy import false, inspect, literal, select, text, update
 from sqlalchemy.exc import IntegrityError
 
 from tests.conftest import migration_config
@@ -84,7 +84,16 @@ def test_device_erasure_round_trip_keeps_legacy_approval(approved_inventory, mon
         }
         row_commitment = identity_binding._rows
 
+        absent = {
+            name
+            for name in (table.name for table in Base.metadata.sorted_tables)
+            if not inspect(connection).has_table(name)
+        }
+
         def legacy_full_row(table, tenant, condition, **kwargs):
+            if table.name in absent:
+                # Tables created by later revisions held no rows at the legacy revision.
+                return select(literal("").label("token")).where(false())
             return row_commitment(table, tenant, condition)
 
         with monkeypatch.context() as legacy:

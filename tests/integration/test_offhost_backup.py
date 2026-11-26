@@ -1,6 +1,6 @@
 """Off-host backup lab and restore drill (F10; ADR-0056). Synthetic data, local lab only.
 
-Every database here is a uniquely named owned database on the isolated test server (port 55441);
+Every database here is a uniquely named owned database on the isolated test server (55441 or 56441);
 the dev database and any main-checkout database are never opened. The bucket is modeled by
 `FakeLockedBucket` except in `test_real_minio_roundtrip`, which needs MEDIGUARD_TEST_MINIO_*.
 """
@@ -53,7 +53,7 @@ def server_url() -> URL:
     if not raw:
         pytest.fail("TEST_DATABASE_URL is required", pytrace=False)
     url = make_url(raw)
-    assert url.port == 55441 and url.host in {"127.0.0.1", "localhost"}
+    assert url.port in pg.SOURCE_PORTS and url.host in {"127.0.0.1", "localhost"}
     return url
 
 
@@ -389,7 +389,7 @@ def test_backup_source_refuses_main_checkout_ports(port: int) -> None:
 
 
 def test_test_server_ports_are_the_only_permitted_targets() -> None:
-    for port in (55441, 55449):
+    for port in (55441, 55449, 56441, 56449):
         assert pg.require_source(f"postgresql+psycopg://u:p@127.0.0.1:{port}/x").port == port
         assert pg.require_drill_server(f"postgresql+psycopg://u:p@127.0.0.1:{port}/x").port == port
 

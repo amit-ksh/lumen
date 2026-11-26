@@ -299,6 +299,7 @@ def test_MG015_sensor_upgrade_preserves_existing_mapping_snapshot_and_audit(
     with (
         legacy_columns(raw_pg_engine, "mapping_revisions", "erasure_id"),
         legacy_columns(raw_pg_engine, "devices", "erasure_id"),
+        legacy_columns(raw_pg_engine, "capture_segments", "updated_at"),
         transaction(raw_pg_engine) as session,
     ):
         provision_user(
@@ -397,6 +398,7 @@ def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
         patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
         with (
             legacy_columns(raw_pg_engine, "sensor_credentials", "proof_erasure_run_id"),
+            legacy_columns(raw_pg_engine, "capture_segments", "updated_at"),
             transaction(raw_pg_engine) as session,
         ):
             provision_user(

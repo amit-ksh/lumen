@@ -41,18 +41,29 @@ def test_audit_epoch_seal_empty_rollback_preserves_legacy_rows(auth_env):
     )
     assert policy.status_code == 200 and policy.json()["version"] == 1
     with auth_env.engine.begin() as connection:
+        command.check(migration_config(connection))
+        command.downgrade(migration_config(connection), REVISION)
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == REVISION
+        assert inspect(connection).has_table(TABLE)
+        # Later revisions add columns to these tables; compare the columns that exist at
+        # this revision so the rollback is checked against what 0044 itself wrote.
+        present = {
+            table.name: [c for c in table.c if c.name in _columns(connection, table.name)]
+            for table in (
+                AuditEvent.__table__,
+                AuditHead.__table__,
+                RetentionPolicyRevision.__table__,
+            )
+        }
         queries = (
-            select(AuditEvent.__table__).order_by(AuditEvent.tenant_id, AuditEvent.sequence),
-            select(AuditHead.__table__).order_by(AuditHead.tenant_id),
-            select(RetentionPolicyRevision.__table__).order_by(
+            select(*present["audit_events"]).order_by(AuditEvent.tenant_id, AuditEvent.sequence),
+            select(*present["audit_heads"]).order_by(AuditHead.tenant_id),
+            select(*present["retention_policy_revisions"]).order_by(
                 RetentionPolicyRevision.tenant_id, RetentionPolicyRevision.version
             ),
         )
         original = [connection.execute(query).all() for query in queries]
 
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == REVISION
-        assert inspect(connection).has_table(TABLE)
-        command.check(migration_config(connection))
         command.downgrade(migration_config(connection), PREVIOUS)
         assert not inspect(connection).has_table(TABLE)
         assert [connection.execute(query).all() for query in queries] == original
@@ -60,6 +71,10 @@ def test_audit_epoch_seal_empty_rollback_preserves_legacy_rows(auth_env):
         command.upgrade(migration_config(connection), MIGRATION_HEAD)
         assert inspect(connection).has_table(TABLE)
         assert [connection.execute(query).all() for query in queries] == original
+
+
+def _columns(connection, table):
+    return {column["name"] for column in inspect(connection).get_columns(table)}
 
 
 def _append_seal_audit(session, env):
@@ -162,6 +177,8 @@ def test_audit_epoch_seal_downgrade_refuses_durable_history(auth_env, marker):
         else:
             audit.action = "user.updated"
 
+    with auth_env.engine.begin() as connection:
+        command.downgrade(migration_config(connection), REVISION)
     with pytest.raises(RuntimeError, match="Audit epoch seal history requires a recovery decision"):
         with auth_env.engine.begin() as connection:
             command.downgrade(migration_config(connection), PREVIOUS)

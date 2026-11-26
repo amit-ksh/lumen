@@ -14,7 +14,7 @@ from mediguard_api.tenancy.repository import TenantScope
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 
-from tests.conftest import migration_config
+from tests.conftest import legacy_columns, legacy_segment_reads, migration_config
 from tests.integration.test_source_sessions import another_sensor, register
 
 pytestmark = pytest.mark.postgres
@@ -107,18 +107,24 @@ def test_source_retains_creation_credential_and_refuses_its_deletion(sensor_env)
 
 
 def test_prior_schema_seed_and_audit_survive_upgrade_with_no_drift(
-    raw_pg_engine, original_demo_producer
+    raw_pg_engine, original_demo_producer, monkeypatch
 ):
     import secrets
 
     engine = raw_pg_engine
+    legacy_segment_reads(monkeypatch)
     with engine.begin() as connection:
         command.upgrade(migration_config(connection), "0007_baselines")
     proofs = SensorProofs(secrets.token_hex(32))
     target = secrets.token_hex(32)
     bundle = generate_bundle(proofs, target)
     scope = TenantScope(TENANT_ID)
-    with transaction(engine) as session:
+    with (
+        legacy_columns(engine, "mapping_revisions", "erasure_id"),
+        legacy_columns(engine, "devices", "erasure_id"),
+        legacy_columns(engine, "capture_segments", "updated_at"),
+        transaction(engine) as session,
+    ):
         original_demo_producer(
             session, bundle, proofs, Passwords(), target, datetime(2026, 11, 5, tzinfo=UTC)
         )

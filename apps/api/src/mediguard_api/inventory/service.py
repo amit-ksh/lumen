@@ -131,7 +131,12 @@ def create_segment(
         # The column default supplies '', so an INSERT stays valid on a pre-0052 schema.
         del values["description"]
     row = CaptureSegment(
-        id=segment_id or uuid4(), tenant_id=scope.tenant_id, **values, created_at=now
+        id=segment_id or uuid4(),
+        tenant_id=scope.tenant_id,
+        **values,
+        created_at=now,
+        # Same instant as created_at, so the 0055 backfill (updated_at = created_at) round-trips.
+        updated_at=now,
     )
     session.add(row)
     session.flush()
