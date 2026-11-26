@@ -72,10 +72,18 @@ def table_counts(session: Any) -> dict[str, int]:
     )
     if not names or len(names) > MAX_TABLES:
         raise BackupError("table_inventory_invalid")
+    # Excluded tables are never dumped, so the backup records them as empty (ADR-0063).
     return {
-        name: int(session.scalar(text(f"SELECT count(*) FROM public.{_ident(name)}")) or 0)
+        name: 0
+        if name in pg.EXCLUDED_DATA_TABLES
+        else int(session.scalar(text(f"SELECT count(*) FROM public.{_ident(name)}")) or 0)
         for name in names
     }
+
+
+def session_count(engine: Engine, table: str) -> int:
+    with transaction(engine) as session:
+        return int(session.scalar(text(f"SELECT count(*) FROM public.{_ident(table)}")) or 0)
 
 
 def index_list(session: Any) -> list[list[str]]:
@@ -345,6 +353,9 @@ def _restore_and_verify(
             counts = table_counts(session)
             indexes = index_list(session)
             revision = session.scalar(text("SELECT version_num FROM alembic_version"))
+        for excluded in pg.EXCLUDED_DATA_TABLES:
+            if session_count(engine, excluded):
+                result.findings.append(f"excluded_table_not_empty:{excluded}")
         result.table_count = len(counts)
         result.row_total = sum(counts.values())
         if counts != {k: int(v) for k, v in counts_expected.items()}:

@@ -89,6 +89,7 @@ def test_MG011_empty_migration_and_model_drift(pg_engine: Engine) -> None:
         assert set(inspect(connection).get_table_names()) == {
             "baseline_domains",
             "audit_anchors",
+            "ai_assistance_jobs",
             "capture_segment_revisions",
             "binding_suggestions",
             "dns_retention_runs",

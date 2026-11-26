@@ -1245,7 +1245,11 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /**
+     * Investigation Assistance State
+     * @description Poll only: re-prepares under the caller's authority and never enqueues.
+     */
+    get: operations["investigation_assistance_state_api_v1_incidents__incident_id__assistance_get"];
     put?: never;
     /** Investigation Assistance */
     post: operations["investigation_assistance_api_v1_incidents__incident_id__assistance_post"];
@@ -3048,9 +3052,10 @@ export interface components {
     Assistance: {
       analysis: components["schemas"]["Analysis"];
       bundle: components["schemas"]["EvidenceBundle"];
+      generation: components["schemas"]["Generation"];
       /**
        * Schema Version
-       * @default 1
+       * @default 2
        */
       schema_version: number;
     };
@@ -6422,6 +6427,42 @@ export interface components {
       window_seconds: 60;
       /** Witnesses */
       witnesses: components["schemas"]["EvidenceFact"][];
+    };
+    /**
+     * Generation
+     * @description Asynchronous AI summary state (ADR-0063). The AI text is offered, never swapped in.
+     */
+    Generation: {
+      ai_analysis: components["schemas"]["Analysis"] | null;
+      /** Reason */
+      reason:
+        | (
+            | "invalid_configuration"
+            | "timeout"
+            | "rate_limited"
+            | "unavailable"
+            | "invalid_output"
+            | "blocked"
+            | "too_large"
+            | "unsupported_claim"
+            | "stale_evidence"
+            | "superseded"
+            | "expired"
+            | "lease_lost"
+          )
+        | null;
+      /**
+       * State
+       * @enum {string}
+       */
+      state:
+        | "disabled"
+        | "not_requested"
+        | "pending"
+        | "running"
+        | "succeeded"
+        | "rejected"
+        | "failed";
     };
     /** Health */
     Health: {
@@ -21252,6 +21293,120 @@ export interface operations {
         };
         content: {
           "application/json": components["schemas"]["ReceiptView"];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unauthorized */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Forbidden */
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Conflict */
+      409: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Content Too Large */
+      413: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unsupported Media Type */
+      415: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Unprocessable Content */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Too Many Requests */
+      429: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+      /** @description Service Unavailable */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["ErrorEnvelope"];
+        };
+      };
+    };
+  };
+  investigation_assistance_state_api_v1_incidents__incident_id__assistance_get: {
+    parameters: {
+      query: {
+        kind: "network" | "sensor" | "manual" | "signal";
+      };
+      header?: never;
+      path: {
+        incident_id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          "application/json": components["schemas"]["Assistance"];
         };
       };
       /** @description Bad Request */

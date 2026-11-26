@@ -5,10 +5,13 @@ import { NoteEditIcon } from "@hugeicons/core-free-icons";
 import { ApiFailure } from "../lib/api/client.ts";
 import { AlertRecord } from "./alert-record";
 import {
+  pollAssistance,
   prepareAssistance,
   type Assistance,
   type AssistanceTarget,
+  type Generation,
 } from "./assistance-draft.ts";
+import { failureText, isWorking, pollDelay } from "./assistance-poll.ts";
 import { Reference, type AlertRef } from "./investigation-common";
 import { useSession } from "./session-provider";
 import { ErrorPanel, Icon, Loading, Time } from "./ui";
@@ -87,6 +90,13 @@ export function AssistancePanel({
 }) {
   const { session } = useSession();
   const [result, setResult] = useState<Assistance>();
+  // The AI summary is offered, never swapped in: text changes only when the analyst asks.
+  const [generation, setGeneration] = useState<Generation>();
+  const [showAi, setShowAi] = useState(false);
+  const targetRef = useRef(target);
+  useEffect(() => {
+    targetRef.current = target;
+  }, [target]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>();
   const [source, setSource] = useState<AlertRef>();
@@ -109,18 +119,71 @@ export function AssistancePanel({
   useEffect(() => {
     if (source) sourceHeading.current?.focus();
   }, [source]);
+  const working = !!generation && isWorking(generation.state);
+  useEffect(() => {
+    if (!result || !working) return;
+    const stop = new AbortController();
+    let timer: number | undefined;
+    let attempt = 0;
+    const onVisible = () => void poll();
+    function schedule() {
+      const delay = pollDelay(attempt);
+      if (delay === null) return;
+      timer = window.setTimeout(() => void poll(), delay);
+    }
+    async function poll() {
+      if (stop.signal.aborted) return;
+      if (document.hidden) {
+        document.addEventListener("visibilitychange", onVisible, {
+          once: true,
+        });
+        return;
+      }
+      attempt++;
+      try {
+        const next = await pollAssistance(
+          session,
+          targetRef.current,
+          stop.signal,
+        );
+        if (stop.signal.aborted || !result) return;
+        // Changed evidence is a different summary; leave what the analyst reads alone.
+        if (next.bundle.facts_sha256 !== result.bundle.facts_sha256) return;
+        setGeneration(next.generation);
+        if (isWorking(next.generation.state)) schedule();
+      } catch {
+        if (!stop.signal.aborted)
+          setGeneration({
+            state: "failed",
+            reason: "unavailable",
+            ai_analysis: null,
+          });
+      }
+    }
+    schedule();
+    return () => {
+      stop.abort();
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [result, working, session]);
 
   async function prepare() {
     if (pending.current) return;
     const request = new AbortController();
     pending.current = request;
     setResult(undefined);
+    setGeneration(undefined);
+    setShowAi(false);
     setSource(undefined);
     setError(undefined);
     setBusy(true);
     try {
       const value = await prepareAssistance(session, target, request.signal);
-      if (pending.current === request) setResult(value);
+      if (pending.current === request) {
+        setResult(value);
+        setGeneration(value.generation);
+      }
     } catch (problem) {
       if (pending.current === request && !request.signal.aborted)
         setError(problem);
@@ -137,6 +200,8 @@ export function AssistancePanel({
     request?.abort();
     setBusy(false);
     setResult(undefined);
+    setGeneration(undefined);
+    setShowAi(false);
     setSource(undefined);
     setError(undefined);
     requestAnimationFrame(() => prepareButton.current?.focus());
@@ -144,18 +209,20 @@ export function AssistancePanel({
   const local = new Map(
     result?.bundle.local_references.map((source) => [source.ref, source]),
   );
-  const groups = result
+  const shown =
+    result && showAi && generation?.ai_analysis
+      ? generation.ai_analysis
+      : result?.analysis;
+  const groups = shown
     ? ([
-        ["Observed facts", result.analysis.observed_facts],
-        ["Original rule explanations", result.analysis.explanations],
-        ["Unverified hypotheses", result.analysis.hypotheses],
-        ["Missing evidence and limitations", result.analysis.missing_evidence],
-        ["Read-only investigative checks", result.analysis.recommended_checks],
+        ["Observed facts", shown.observed_facts],
+        ["Original rule explanations", shown.explanations],
+        ["Unverified hypotheses", shown.hypotheses],
+        ["Missing evidence and limitations", shown.missing_evidence],
+        ["Read-only investigative checks", shown.recommended_checks],
       ] as const)
     : [];
-  const noteLength = result
-    ? [...normalizeWorkflowText(result.analysis.draft)].length
-    : 0;
+  const noteLength = shown ? [...normalizeWorkflowText(shown.draft)].length : 0;
   return (
     <section className="panel assistance-panel" aria-labelledby={heading}>
       <div className="panel-heading">
@@ -208,16 +275,42 @@ export function AssistancePanel({
         ) : (
           <ErrorPanel error={error} retry={() => void prepare()} />
         ))}
-      {result && (
+      {result && shown && (
         <div className="assistance-result">
           <h3 ref={resultHeading} tabIndex={-1}>
             Prepared investigation explanation
           </h3>
           <p role="status">
-            {result.analysis.mode === "deterministic"
+            {shown.mode === "deterministic"
               ? "Local deterministic explanation"
               : "AI-assisted investigative draft"}
           </p>
+          {generation && generation.state !== "disabled" && (
+            <div className="assistance-generation">
+              <p role="status" aria-live="polite" className="small">
+                {isWorking(generation.state)
+                  ? "AI summary generating…"
+                  : generation.state === "succeeded"
+                    ? showAi
+                      ? "Showing the AI-assisted summary. It is checked against the evidence but is not a finding."
+                      : "AI-assisted summary available"
+                    : generation.state === "not_requested"
+                      ? ""
+                      : failureText(generation.reason)}
+              </p>
+              {generation.state === "succeeded" && (
+                <button
+                  type="button"
+                  className="button secondary"
+                  onClick={() => setShowAi(!showAi)}
+                >
+                  {showAi
+                    ? "Show deterministic explanation"
+                    : "Show AI summary"}
+                </button>
+              )}
+            </div>
+          )}
           {result.analysis.reason === "disabled" && (
             <p className="small">
               External AI is disabled. This explanation was prepared locally.
@@ -233,7 +326,7 @@ export function AssistancePanel({
             aria-label="Prepared explanation text"
             tabIndex={0}
           >
-            {result.analysis.summary}
+            {shown.summary}
           </div>
           <details className="assistance-structure">
             <summary>Cited facts and investigative checks</summary>
@@ -298,7 +391,7 @@ export function AssistancePanel({
               className="button"
               onClick={() =>
                 reviewDraft(
-                  result.analysis.draft,
+                  shown.draft,
                   result.bundle.minimized_evidence.case.version,
                 )
               }

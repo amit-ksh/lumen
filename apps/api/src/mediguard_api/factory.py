@@ -16,6 +16,7 @@ from sqlalchemy.orm import sessionmaker
 from starlette.exceptions import HTTPException
 
 from mediguard_api.ai.enablement import build_provider
+from mediguard_api.ai.jobs import Identity
 from mediguard_api.ai.router import router as evidence_bundle_router
 from mediguard_api.audit.router import router as audit_router
 from mediguard_api.auth.dependencies import AuthRuntime
@@ -128,6 +129,11 @@ def create_app(settings: Settings, *, engine: Engine | None = None) -> FastAPI:
     api.state.engine = engine
     api.state.owns_engine = engine is None
     api.state.assist_provider = build_provider(configuration)
+    api.state.assist_identity = (
+        Identity(configuration.ai_provider, configuration.ai_model or "unspecified")
+        if api.state.assist_provider is not None
+        else None
+    )
     api.state.sensor_proofs = (
         SensorProofs(
             configuration.sensor_token_pepper.get_secret_value(),

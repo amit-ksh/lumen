@@ -4,6 +4,7 @@ import { BrowserApi, ApiFailure } from "../../apps/web/src/lib/api/client.ts";
 import { SessionController } from "../../apps/web/src/lib/session.ts";
 import {
   assistanceDraft,
+  assistanceWithAiSummary,
   deferred,
   fakeFetch,
   id,
@@ -258,4 +259,113 @@ test("an already cancelled preparation never dispatches", async () => {
       error.outcome === "not_sent",
   );
   assert.equal(fake.calls.length, 1);
+});
+
+test("poll the AI summary state with a read-only request that carries no body", async () => {
+  const { pollAssistance } =
+    await import("../../apps/web/src/components/assistance-draft.ts");
+  const response = assistanceDraft();
+  response.generation = { state: "pending", reason: null, ai_analysis: null };
+  const { controller, fake } = create(response);
+  await controller.refresh();
+  const result = await pollAssistance(controller, target);
+  assert.equal(result.generation.state, "pending");
+  assert.equal(fake.calls[1].init.method ?? "GET", "GET");
+  assert.equal(fake.calls[1].init.body, undefined);
+  assert.ok(
+    fake.calls[1].url.endsWith(`/incidents/${id}/assistance?kind=manual`),
+  );
+});
+
+test("an offered AI summary is validated and never replaces the deterministic text", async () => {
+  const { prepareAssistance } =
+    await import("../../apps/web/src/components/assistance-draft.ts");
+  const response = assistanceWithAiSummary();
+  const { controller } = create(response);
+  await controller.refresh();
+  const result = await prepareAssistance(controller, target);
+  assert.equal(result.analysis.mode, "deterministic");
+  assert.equal(result.generation.ai_analysis?.mode, "ai_assisted");
+  assert.equal(result.analysis.draft, response.analysis.draft);
+});
+
+const invalidGenerations: {
+  name: string;
+  change: (value: ReturnType<typeof assistanceDraft>) => void;
+}[] = [
+  {
+    name: "succeeded without a summary",
+    change: (value) => {
+      value.generation = {
+        state: "succeeded",
+        reason: null,
+        ai_analysis: null,
+      };
+    },
+  },
+  {
+    name: "summary for other facts",
+    change: (value) => {
+      Object.assign(value, assistanceWithAiSummary());
+      value.generation.ai_analysis!.facts_sha256 = "1".repeat(64);
+    },
+  },
+  {
+    name: "summary with a dangling citation",
+    change: (value) => {
+      Object.assign(value, assistanceWithAiSummary());
+      value.generation.ai_analysis!.missing_evidence = [
+        { text: "Unsupported", references: ["case:" + "b".repeat(64)] },
+      ];
+    },
+  },
+  {
+    name: "summary labelled deterministic",
+    change: (value) => {
+      Object.assign(value, assistanceWithAiSummary());
+      value.generation.ai_analysis!.mode = "deterministic";
+    },
+  },
+];
+for (const sample of invalidGenerations) {
+  test(`reject unusable AI summary: ${sample.name}`, async () => {
+    const { prepareAssistance } =
+      await import("../../apps/web/src/components/assistance-draft.ts");
+    const response = assistanceDraft();
+    sample.change(response);
+    const { controller } = create(response);
+    await controller.refresh();
+    await assert.rejects(
+      prepareAssistance(controller, target),
+      (error: unknown) =>
+        error instanceof ApiFailure && error.code === "invalid_response",
+    );
+  });
+}
+
+test("polling backs off 2/3/5/8/10 seconds and stops after sixty seconds of waiting", async () => {
+  const { pollDelay, POLL_LIMIT_MS, isWorking, failureText } =
+    await import("../../apps/web/src/components/assistance-poll.ts");
+  const delays: number[] = [];
+  for (let attempt = 0; ; attempt++) {
+    const delay = pollDelay(attempt);
+    if (delay === null) break;
+    delays.push(delay);
+    assert.ok(attempt < 100);
+  }
+  assert.deepEqual(delays.slice(0, 6), [2000, 3000, 5000, 8000, 10000, 10000]);
+  assert.ok(delays.reduce((a, b) => a + b, 0) < POLL_LIMIT_MS + 10_000);
+  assert.ok(isWorking("pending") && isWorking("running"));
+  for (const state of [
+    "disabled",
+    "not_requested",
+    "succeeded",
+    "rejected",
+    "failed",
+  ] as const)
+    assert.equal(isWorking(state), false);
+  // Closed text only: an unknown reason never leaks provider detail.
+  assert.match(failureText("timeout"), /took too long/);
+  assert.match(failureText("lease_lost"), /could not be prepared/);
+  assert.match(failureText(null), /could not be prepared/);
 });

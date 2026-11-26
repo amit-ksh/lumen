@@ -7,7 +7,7 @@ from fastapi import APIRouter
 from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 
-from mediguard_api.ai.workflow import prepare_assistance
+from mediguard_api.ai.workflow import prepare_assistance, prepare_poll
 from mediguard_api.auth.dependencies import authenticated
 
 # Pre-session routes the browser client may call (ADR-0052): no cookie, Origin-checked.
@@ -41,7 +41,8 @@ def mark_client_operations(router: APIRouter) -> None:
         if not isinstance(route, APIRoute) or not route.include_in_schema:
             continue
         cookie = any(
-            call in (authenticated, prepare_assistance) for call in dependencies(route.dependant)
+            call in (authenticated, prepare_assistance, prepare_poll)
+            for call in dependencies(route.dependant)
         )
         methods = route.methods or {"GET"}
         public = any(

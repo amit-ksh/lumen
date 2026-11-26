@@ -3,7 +3,7 @@
 import hashlib
 import json
 import math
-from typing import Annotated, Literal, cast
+from typing import Annotated, Any, Literal, cast
 
 from pydantic import Field, ValidationError
 
@@ -28,6 +28,24 @@ from mediguard_api.ai.schemas import (
 
 MAX_CANDIDATE_BYTES = 32_768
 ClaimCode = Literal["invalid_evidence", "invalid_output", "unsupported_claim", "stale_evidence"]
+RejectDetail = Literal[
+    "json_decode",
+    "schema",
+    "digest_mismatch",
+    "observation_duplicate",
+    "observation_unknown_ref",
+    "observation_unknown_field",
+    "observation_value_mismatch",
+    "explanation_unsupported_ref",
+    "explanation_duplicate_alert",
+    "explanation_missing_alert",
+    "hypothesis_duplicate",
+    "hypothesis_rule_mismatch",
+    "gap_duplicate",
+    "gap_not_available",
+    "check_duplicate",
+    "check_not_available",
+]
 HypothesisKind = Literal["peer_context", "port_context", "connection_path", "sensor_contact_path"]
 GapKind = Literal[
     "no_alerts",
@@ -52,8 +70,9 @@ Scalar = Annotated[str, Field(max_length=256)] | int | bool | None
 
 
 class ClaimError(ValueError):
-    def __init__(self, code: ClaimCode):
+    def __init__(self, code: ClaimCode, detail: RejectDetail | None = None):
         self.code = code
+        self.detail = detail  # closed enum only; never model text or evidence values
         super().__init__(code)
 
 
@@ -235,38 +254,45 @@ def explained_alerts(ref: str, facts: BundleFacts, index: dict[str, View]) -> se
             for alert in facts.alerts
             if isinstance(alert, SensorAlertFact) and alert.episode_ref == item.ref
         }
-    raise ClaimError("unsupported_claim")
+    raise ClaimError("unsupported_claim", "explanation_unsupported_ref")
 
 
 def validate_candidate(data: bytes, evidence: BundleFacts) -> Candidate:
     facts = checked_facts(evidence)
-    decode_json(data, MAX_CANDIDATE_BYTES)
+    try:
+        decode_json(data, MAX_CANDIDATE_BYTES)
+    except ClaimError:
+        raise ClaimError("invalid_output", "json_decode") from None
     try:
         candidate = Candidate.model_validate_json(data, strict=True)
     except ValidationError:
-        raise ClaimError("invalid_output") from None
+        raise ClaimError("invalid_output", "schema") from None
     if candidate.facts_sha256 != hashlib.sha256(canonical_facts(facts)).hexdigest():
-        raise ClaimError("stale_evidence")
+        raise ClaimError("stale_evidence", "digest_mismatch")
     index = fact_index(facts)
     keys = [(item.ref, item.field) for item in candidate.observed_facts]
     if len(keys) != len(set(keys)):
-        raise ClaimError("unsupported_claim")
+        raise ClaimError("unsupported_claim", "observation_duplicate")
     for item in candidate.observed_facts:
         fact = index.get(item.ref)
-        values = fact.model_dump(mode="json") if fact is not None else {}
+        if fact is None:
+            raise ClaimError("unsupported_claim", "observation_unknown_ref")
+        values = fact.model_dump(mode="json")
         if item.field not in values:
-            raise ClaimError("unsupported_claim")
+            raise ClaimError("unsupported_claim", "observation_unknown_field")
         actual = values[item.field]
         if type(actual) is not type(item.value) or actual != item.value:
-            raise ClaimError("unsupported_claim")
+            raise ClaimError("unsupported_claim", "observation_value_mismatch")
     covered: set[str] = set()
     for ref in candidate.explanations:
         described = explained_alerts(ref, facts, index)
-        if not described or covered & described:
-            raise ClaimError("unsupported_claim")
+        if covered & described:
+            raise ClaimError("unsupported_claim", "explanation_duplicate_alert")
+        if not described:
+            raise ClaimError("unsupported_claim", "explanation_unsupported_ref")
         covered.update(described)
     if covered != {alert.ref for alert in facts.alerts}:
-        raise ClaimError("unsupported_claim")
+        raise ClaimError("unsupported_claim", "explanation_missing_alert")
     rules: dict[HypothesisKind, str] = {
         "peer_context": "NET-001",
         "port_context": "NET-002",
@@ -275,23 +301,112 @@ def validate_candidate(data: bytes, evidence: BundleFacts) -> Candidate:
     }
     pairs = [(item.kind, item.alert_ref) for item in candidate.hypotheses]
     if len(pairs) != len(set(pairs)):
-        raise ClaimError("unsupported_claim")
+        raise ClaimError("unsupported_claim", "hypothesis_duplicate")
     for hypothesis in candidate.hypotheses:
         alert = index.get(hypothesis.alert_ref)
         if not isinstance(alert, (NetworkAlertFact, SensorAlertFact, SignalAlertFact)) or (
             alert.rule_id != rules[hypothesis.kind]
         ):
-            raise ClaimError("unsupported_claim")
-    for requested, permitted in (
-        (candidate.missing_evidence, available_gaps(facts)),
-        (candidate.recommended_checks, available_checks(facts)),
+            raise ClaimError("unsupported_claim", "hypothesis_rule_mismatch")
+    gap_codes: tuple[RejectDetail, RejectDetail] = ("gap_duplicate", "gap_not_available")
+    check_codes: tuple[RejectDetail, RejectDetail] = ("check_duplicate", "check_not_available")
+    for requested, permitted, names in (
+        (candidate.missing_evidence, available_gaps(facts), gap_codes),
+        (candidate.recommended_checks, available_checks(facts), check_codes),
     ):
         selections = [(item.kind, item.ref) for item in requested]
-        if len(selections) != len(set(selections)) or not set(selections) <= {
-            (item.kind, item.ref) for item in permitted
-        }:
-            raise ClaimError("unsupported_claim")
+        if len(selections) != len(set(selections)):
+            raise ClaimError("unsupported_claim", names[0])
+        if not set(selections) <= {(item.kind, item.ref) for item in permitted}:
+            raise ClaimError("unsupported_claim", names[1])
     return candidate
+
+
+def candidate_response_schema(evidence: BundleFacts) -> dict[str, Any]:
+    """Flat, small JSON schema for constrained decoding; short code enums only.
+
+    Providers reject large or bounded schemas ("too many states"), so there are no refs,
+    patterns, lengths, item bounds or numeric bounds here: refs and the digest stay plain
+    strings (the policy says to copy them) and ``validate_candidate`` alone decides.
+    """
+    facts = checked_facts(evidence)
+    index = fact_index(facts)
+    text: dict[str, Any] = {"type": "string"}
+    rules = {item.rule_id for item in facts.alerts}
+    kinds = [
+        kind
+        for kind, rule in (
+            ("peer_context", "NET-001"),
+            ("port_context", "NET-002"),
+            ("connection_path", "NET-003"),
+            ("sensor_contact_path", "SYS-001"),
+        )
+        if rule in rules
+    ] or ["peer_context"]
+    fields = sorted({name for fact in index.values() for name in fact.model_dump(mode="json")})
+
+    def obj(**props: dict[str, Any]) -> dict[str, Any]:
+        return {
+            "type": "object",
+            "properties": props,
+            "required": list(props),
+            "additionalProperties": False,
+        }
+
+    def array(item: dict[str, Any]) -> dict[str, Any]:
+        return {"type": "array", "items": item}
+
+    return {
+        "type": "object",
+        "additionalProperties": False,
+        "properties": {
+            "schema_version": {"type": "integer"},
+            "facts_sha256": text,
+            "observed_facts": array(
+                obj(
+                    ref=text,
+                    field={"type": "string", "enum": fields},
+                    value={
+                        "anyOf": [
+                            {"type": "string"},
+                            {"type": "integer"},
+                            {"type": "boolean"},
+                            {"type": "null"},
+                        ]
+                    },
+                )
+            ),
+            "explanations": array(text),
+            "hypotheses": array(obj(kind={"type": "string", "enum": kinds}, alert_ref=text)),
+            "missing_evidence": array(
+                obj(
+                    kind={
+                        "type": "string",
+                        "enum": sorted({g.kind for g in available_gaps(facts)}),
+                    },
+                    ref=text,
+                )
+            ),
+            "recommended_checks": array(
+                obj(
+                    kind={
+                        "type": "string",
+                        "enum": sorted({c.kind for c in available_checks(facts)}),
+                    },
+                    ref=text,
+                )
+            ),
+        },
+        "required": [
+            "schema_version",
+            "facts_sha256",
+            "observed_facts",
+            "explanations",
+            "hypotheses",
+            "missing_evidence",
+            "recommended_checks",
+        ],
+    }
 
 
 def fallback_candidate(facts: BundleFacts) -> Candidate:

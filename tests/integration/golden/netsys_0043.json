@@ -1218,7 +1218,12 @@
      "prepared_at": "<opaque>",
      "schema_version": 1
     },
-    "schema_version": 1
+    "generation": {
+     "ai_analysis": null,
+     "reason": null,
+     "state": "disabled"
+    },
+    "schema_version": 2
    }
   ],
   "assistance:network:Network observations": [
@@ -1659,7 +1664,12 @@
      "prepared_at": "<opaque>",
      "schema_version": 1
     },
-    "schema_version": 1
+    "generation": {
+     "ai_analysis": null,
+     "reason": null,
+     "state": "disabled"
+    },
+    "schema_version": 2
    }
   ],
   "assistance:sensor:Sensor visibility investigation": [
@@ -1827,7 +1837,12 @@
      "prepared_at": "<opaque>",
      "schema_version": 1
     },
-    "schema_version": 1
+    "generation": {
+     "ai_analysis": null,
+     "reason": null,
+     "state": "disabled"
+    },
+    "schema_version": 2
    }
   ],
   "csv": "\ufeff\"data_scope\",\"kind\",\"id\",\"title\",\"summary\",\"status\",\"version\",\"assigned_user_id\",\"resolved_at\",\"resolution_reason\",\"created_at\",\"updated_at\",\"first_seen_at\",\"last_seen_at\",\"time_basis\",\"severity_max\",\"alert_count\"\r\n\r\n\"'synthetic_lab\",\"'manual\",\"'incident-manual-Synthetic ma\",\"'Synthetic manual investigation\",\"'Human investigation of reviewed synthetic metadata.\",\"'open\",\"'3\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"\",\"\",\"'human_record_time\",\"'medium\",\"'2\"\r\n\"'synthetic_lab\",\"'network\",\"'incident-network-Network obse\",\"'Network observations\",\"'Deterministic network predicates matched metadata. Human investigation is required.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T06:30:20.000000Z\",\"'2026-11-05T06:30:25.000000Z\",\"'source_event_time\",\"'medium\",\"'1\"\r\n\"'synthetic_lab\",\"'sensor\",\"'incident-sensor-Sensor visib\",\"'Sensor visibility investigation\",\"'Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:00.000001Z\",\"'2026-11-05T12:03:01.000000Z\",\"'server_time\",\"'low\",\"'1\"",
@@ -3804,7 +3819,12 @@
      "prepared_at": "<opaque>",
      "schema_version": 1
     },
-    "schema_version": 1
+    "generation": {
+     "ai_analysis": null,
+     "reason": null,
+     "state": "disabled"
+    },
+    "schema_version": 2
    }
   ],
   "assistance:network:Network observations": [
@@ -4055,7 +4075,12 @@
      "prepared_at": "<opaque>",
      "schema_version": 1
     },
-    "schema_version": 1
+    "generation": {
+     "ai_analysis": null,
+     "reason": null,
+     "state": "disabled"
+    },
+    "schema_version": 2
    }
   ],
   "assistance:sensor:Sensor visibility investigation": [
@@ -4223,7 +4248,12 @@
      "prepared_at": "<opaque>",
      "schema_version": 1
     },
-    "schema_version": 1
+    "generation": {
+     "ai_analysis": null,
+     "reason": null,
+     "state": "disabled"
+    },
+    "schema_version": 2
    }
   ],
   "csv": "\ufeff\"data_scope\",\"kind\",\"id\",\"title\",\"summary\",\"status\",\"version\",\"assigned_user_id\",\"resolved_at\",\"resolution_reason\",\"created_at\",\"updated_at\",\"first_seen_at\",\"last_seen_at\",\"time_basis\",\"severity_max\",\"alert_count\"\r\n\r\n\"'synthetic_lab\",\"'manual\",\"'incident-manual-Synthetic ma\",\"'Synthetic manual investigation\",\"'Human investigation of reviewed synthetic metadata.\",\"'open\",\"'4\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"\",\"\",\"'human_record_time\",\"'medium\",\"'3\"\r\n\"'synthetic_lab\",\"'network\",\"'incident-network-Network obse\",\"'Network observations\",\"'Deterministic network predicates matched metadata. Human investigation is required.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T12:00:00.000000Z\",\"'2026-11-05T06:30:00.123456Z\",\"'2026-11-05T06:30:00.123456Z\",\"'source_event_time\",\"'medium\",\"'2\"\r\n\"'synthetic_lab\",\"'sensor\",\"'incident-sensor-Sensor visib\",\"'Sensor visibility investigation\",\"'Enrollment and heartbeat timing indicate a sensor visibility gap requiring human review.\",\"'open\",\"'1\",\"\",\"\",\"\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:01.000000Z\",\"'2026-11-05T12:03:00.000001Z\",\"'2026-11-05T12:03:01.000000Z\",\"'server_time\",\"'low\",\"'1\"",

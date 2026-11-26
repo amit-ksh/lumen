@@ -323,3 +323,90 @@ def test_volume_match_does_not_support_a_different_rule_hypothesis(kind):
         validate_candidate(
             candidate(facts, hypotheses=[{"kind": kind, "alert_ref": facts.alerts[0].ref}]), facts
         )
+
+
+def _detail(facts, data):
+    from mediguard_api.ai.claims import ClaimError, validate_candidate
+
+    with pytest.raises(ClaimError) as raised:
+        validate_candidate(data, facts)
+    return raised.value.detail
+
+
+def test_every_rejection_carries_a_closed_detail_code_without_text():
+    facts = evidence()
+    case_ref, ref = facts.case.ref, facts.matches[0].ref
+    one = {"ref": case_ref, "field": "human_status", "value": "open"}
+    cases = {
+        "json_decode": b"not json",
+        "schema": candidate(facts, schema_version=2),
+        "digest_mismatch": candidate(facts, facts_sha256="0" * 64),
+        "observation_duplicate": candidate(facts, observed_facts=[one, one]),
+        "observation_unknown_ref": candidate(
+            facts, observed_facts=[one | {"ref": "event:" + "0" * 64}]
+        ),
+        "observation_unknown_field": candidate(facts, observed_facts=[one | {"field": "nope"}]),
+        "observation_value_mismatch": candidate(facts, observed_facts=[one | {"value": "x"}]),
+        "explanation_unsupported_ref": candidate(facts, explanations=[case_ref]),
+        "explanation_duplicate_alert": candidate(facts, explanations=[ref, ref]),
+        "explanation_missing_alert": candidate(facts, explanations=[]),
+        "hypothesis_duplicate": candidate(
+            facts,
+            hypotheses=[{"kind": "peer_context", "alert_ref": facts.alerts[0].ref}] * 2,
+        ),
+        "hypothesis_rule_mismatch": candidate(
+            facts, hypotheses=[{"kind": "port_context", "alert_ref": facts.alerts[0].ref}]
+        ),
+        "gap_duplicate": candidate(
+            facts, missing_evidence=[{"kind": "cause_not_established", "ref": case_ref}] * 2
+        ),
+        "gap_not_available": candidate(
+            facts, missing_evidence=[{"kind": "no_alerts", "ref": case_ref}]
+        ),
+        "check_duplicate": candidate(
+            facts, recommended_checks=[{"kind": "review_case_context", "ref": case_ref}] * 2
+        ),
+        "check_not_available": candidate(
+            facts, recommended_checks=[{"kind": "review_sensor_contact", "ref": case_ref}]
+        ),
+    }
+    from typing import get_args
+
+    from mediguard_api.ai.claims import RejectDetail
+
+    assert set(cases) == set(get_args(RejectDetail))
+    for expected, data in cases.items():
+        assert _detail(facts, data) == expected
+
+
+def test_assist_reports_only_the_closed_label_never_raw_output():
+    import asyncio
+
+    from mediguard_api.ai.assistant import assist
+    from mediguard_api.ai.provider import Reply
+
+    facts = evidence()
+    secret = "SECRET-RAW-MODEL-TEXT"
+
+    class Bad:
+        async def generate(self, evidence):
+            return Reply("m", candidate(facts, explanations=[]).replace(b"open", secret.encode()))
+
+    labels: list[str] = []
+    result = asyncio.run(assist(facts, provider=Bad(), on_reject=labels.append))
+    assert labels == ["observation_value_mismatch"]
+    assert result.mode == "deterministic" and result.reason == "unsupported_claim"
+    assert secret not in "".join(labels)
+
+
+def test_policy_names_every_closed_code_and_forbids_actions():
+    from typing import get_args
+
+    from mediguard_api.ai.claims import CheckKind, GapKind, HypothesisKind
+    from mediguard_api.ai.provider import POLICY
+
+    for kind in (*get_args(CheckKind), *get_args(GapKind), *get_args(HypothesisKind)):
+        assert kind in POLICY
+    for phrase in ("not confirmed compromise", "telemetry gap", "never advise disconnecting"):
+        assert phrase in POLICY.replace("Never advise", "never advise")
+    assert POLICY.count('"facts_sha256":"<copy>"') == 1

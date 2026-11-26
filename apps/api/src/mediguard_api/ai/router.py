@@ -1,3 +1,4 @@
+from functools import partial
 from typing import Annotated, cast
 from uuid import UUID
 
@@ -6,8 +7,15 @@ from sqlalchemy.engine import Engine
 from starlette.concurrency import run_in_threadpool
 
 from mediguard_api.ai import assistant, service
+from mediguard_api.ai.assistant import Analysis
 from mediguard_api.ai.schemas import EvidenceBundle
-from mediguard_api.ai.workflow import Assistance, Prepared, finish_assistance, prepare_assistance
+from mediguard_api.ai.workflow import (
+    Assistance,
+    Prepared,
+    finish_assistance,
+    prepare_assistance,
+    prepare_poll,
+)
 from mediguard_api.auth.dependencies import Authenticated
 from mediguard_api.auth.rate_limits import consume_budgets
 from mediguard_api.auth.router import ERROR_RESPONSES
@@ -48,6 +56,11 @@ def evidence_bundle(
     return service.prepare(context, query.kind, incident_id)
 
 
+async def _deterministic(prepared: Prepared) -> Analysis:
+    # The request path never calls a provider (ADR-0063); AI summaries come from the worker.
+    return await assistant.assist(prepared.bundle.minimized_evidence)
+
+
 @router.post(
     "/incidents/{incident_id}/assistance",
     response_model=Assistance,
@@ -58,14 +71,26 @@ async def investigation_assistance(
     prepared: Annotated[Prepared, Depends(prepare_assistance)],
 ) -> Assistance:
     try:
-        state = getattr(getattr(request, "app", None), "state", None)
-        provider = getattr(state, "assist_provider", None)
-        evidence = prepared.bundle.minimized_evidence
-        analysis = await (
-            assistant.assist(evidence)
-            if provider is None
-            else assistant.assist(evidence, provider=provider)
-        )
+        analysis = await _deterministic(prepared)
         return await run_in_threadpool(finish_assistance, request, prepared, analysis)
+    except ValueError:
+        raise ApiError(503, "unavailable", "Investigation assistance is unavailable") from None
+
+
+@router.get(
+    "/incidents/{incident_id}/assistance",
+    response_model=Assistance,
+    dependencies=[Depends(query_only)],
+)
+async def investigation_assistance_state(
+    request: Request,
+    prepared: Annotated[Prepared, Depends(prepare_poll)],
+) -> Assistance:
+    """Poll only: re-prepares under the caller's authority and never enqueues."""
+    try:
+        analysis = await _deterministic(prepared)
+        return await run_in_threadpool(
+            partial(finish_assistance, enqueue_job=False), request, prepared, analysis
+        )
     except ValueError:
         raise ApiError(503, "unavailable", "Investigation assistance is unavailable") from None

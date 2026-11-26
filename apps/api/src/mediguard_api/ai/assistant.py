@@ -1,5 +1,7 @@
 """Render verified selections; assistance has no domain writes or action tools."""
 
+from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import Field
@@ -281,18 +283,64 @@ def _render(
     return result
 
 
-async def assist(evidence: BundleFacts, *, provider: AssistProvider | None = None) -> Analysis:
+def rejection_label(error: ProviderError | ClaimError) -> str:
+    """Closed, text-free label for a rejected provider attempt (diagnostics only)."""
+    if isinstance(error, ProviderError):
+        return "provider_" + error.code
+    return error.detail or error.code
+
+
+@dataclass(frozen=True)
+class Generated:
+    """A validated Candidate (never raw output) or a closed reason it was not produced."""
+
+    candidate: Candidate | None
+    model_version: str | None
+    reason: Reason | None
+    rejected: bool = False
+
+
+async def generate(
+    evidence: BundleFacts,
+    provider: AssistProvider,
+    *,
+    on_reject: Callable[[str], None] | None = None,
+) -> Generated:
+    """One provider attempt, validated mechanically; `rejected` marks an unusable answer."""
+    facts = checked_facts(evidence)
+    try:
+        reply = await provider.generate(facts)
+        candidate = validate_candidate(reply.content, facts)
+        return Generated(candidate, reply.model_version, None)
+    except ProviderError as error:
+        if on_reject is not None:
+            on_reject(rejection_label(error))
+        return Generated(None, None, error.code, error.code in {"invalid_output", "blocked"})
+    except ClaimError as error:
+        if error.code == "invalid_evidence":
+            raise
+        if on_reject is not None:
+            on_reject(rejection_label(error))
+        return Generated(None, None, error.code, True)
+
+
+def render_candidate(facts: BundleFacts, candidate: Candidate, model_version: str) -> Analysis:
+    """The AI-assisted view of an already validated Candidate."""
+    return _render(checked_facts(facts), candidate, reason=None, model=model_version)
+
+
+async def assist(
+    evidence: BundleFacts,
+    *,
+    provider: AssistProvider | None = None,
+    on_reject: Callable[[str], None] | None = None,
+) -> Analysis:
     facts = checked_facts(evidence)
     reason: Reason = "disabled"
     if provider is not None:
-        try:
-            reply = await provider.generate(facts)
-            candidate = validate_candidate(reply.content, facts)
-            return _render(facts, candidate, reason=None, model=reply.model_version)
-        except ProviderError as error:
-            reason = error.code
-        except ClaimError as error:
-            if error.code == "invalid_evidence":
-                raise
-            reason = error.code
+        outcome = await generate(facts, provider, on_reject=on_reject)
+        if outcome.candidate is not None and outcome.model_version is not None:
+            return _render(facts, outcome.candidate, reason=None, model=outcome.model_version)
+        assert outcome.reason is not None
+        reason = outcome.reason
     return _render(facts, fallback_candidate(facts), reason=reason, model=None)

@@ -27,23 +27,25 @@ def test_assistance_post_has_reviewed_cookie_csrf_policy_without_submitted_evide
 
 
 def test_assistance_envelope_rejects_a_candidate_from_other_facts():
-    from mediguard_api.ai.workflow import Assistance
+    from mediguard_api.ai.workflow import Assistance, Generation
 
     bundle = assemble(case(), (), aliases(), AT)
     analysis = asyncio.run(assist(bundle.minimized_evidence))
-    view = Assistance(bundle=bundle, analysis=analysis)
-    assert view.analysis.mode == "deterministic"
+    off = Generation(state="disabled", reason=None, ai_analysis=None)
+    view = Assistance(bundle=bundle, analysis=analysis, generation=off)
+    assert view.analysis.mode == "deterministic" and view.schema_version == 2
     foreign = analysis.model_copy(update={"facts_sha256": "f" * 64})
     with pytest.raises(ValidationError):
-        Assistance(bundle=bundle, analysis=foreign)
+        Assistance(bundle=bundle, analysis=foreign, generation=off)
 
 
 def test_assistance_envelope_rejects_dangling_citations_and_misleading_mode():
     from mediguard_api.ai.assistant import CitedText
-    from mediguard_api.ai.workflow import Assistance
+    from mediguard_api.ai.workflow import Assistance, Generation
 
     bundle = assemble(case(), (), aliases(), AT)
     analysis = asyncio.run(assist(bundle.minimized_evidence))
+    off = Generation(state="disabled", reason=None, ai_analysis=None)
     for change in (
         {"reason": None},
         {"model_version": "not-a-reviewed-provider"},
@@ -56,7 +58,7 @@ def test_assistance_envelope_rejects_dangling_citations_and_misleading_mode():
         {"summary": "\U0001f600" * 65536, "draft": "\U0001f600" * 65536},
     ):
         with pytest.raises(ValidationError):
-            Assistance(bundle=bundle, analysis=analysis.model_copy(update=change))
+            Assistance(bundle=bundle, analysis=analysis.model_copy(update=change), generation=off)
 
 
 @pytest.fixture
@@ -160,6 +162,8 @@ def test_http_preparation_closes_before_assistance_and_finishes_under_fresh_phas
     assert data["analysis"]["mode"] == "deterministic"
     assert data["analysis"]["reason"] == "disabled"
     assert data["bundle"]["facts_sha256"] == data["analysis"]["facts_sha256"]
+    assert data["schema_version"] == 2
+    assert data["generation"] == {"state": "disabled", "reason": None, "ai_analysis": None}
     assert len(calls) == 1 and env.state["opened"] == env.state["closed"] == 2
     assert not env.state["active"]
     assert env.state["budgets"] == [
