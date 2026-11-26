@@ -118,6 +118,18 @@ def read_publication(
     raise ApiError(503, "configuration_review_unavailable", "Configuration history is unavailable")
 
 
+def _pinned_publication(view: BaselineRevisionView | MappingRevisionView) -> dict[str, object]:
+    """Bind the review-v1 publication fields; later fields count only once they hold data.
+
+    `approved_domains` arrived after review v1 (ADR-0047). Empty, it is left out so a digest
+    issued before the upgrade still matches; populated, it is bound, so a fresh review is needed.
+    """
+    publication = view.model_dump(mode="python")
+    if not publication.get("approved_domains", True):
+        del publication["approved_domains"]
+    return publication
+
+
 def review(
     context: AuthContext, kind: ConfigurationKind, revision_id: UUID, *, now: datetime | None = None
 ) -> ConfigurationReview:
@@ -305,9 +317,9 @@ def review(
         binding = {
             "encoding": "configuration-retention-review-v1",
             "scope": (tenant, kind, row.parent_id, row.device_id, row.capture_segment_id),
-            "publication": read_publication(
-                session, context.identity.scope, kind, row.parent_id, revision_id
-            ).model_dump(mode="python"),
+            "publication": _pinned_publication(
+                read_publication(session, context.identity.scope, kind, row.parent_id, revision_id)
+            ),
             "history": (row.published_version, row.archived_at),
             "successor": (
                 row.successor_id,

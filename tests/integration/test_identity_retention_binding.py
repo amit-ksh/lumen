@@ -4,12 +4,14 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
+from alembic import command
 from mediguard_api.db import transaction
 from mediguard_api.inventory.models import MappingRevision
 from mediguard_api.retention import identity_binding
 from mediguard_api.sources.models import SourceCompletion
-from sqlalchemy import text, update
+from sqlalchemy import inspect, text, update
 
+from tests.conftest import migration_config
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_identity_retention_policy import DEVICE, SOURCE, patch_policy
 from tests.integration.test_identity_retention_review import PATH
@@ -82,6 +84,41 @@ def test_device_binding_survives_clock_advance_and_changes_with_hidden_mapping_h
     )
     monkeypatch.setattr(identity_binding, "approved_fixtures", lambda: modified)
     assert digest(fetch(auth.client, path)) != digest(changed)
+
+
+def test_every_hashed_column_is_pinned_or_a_default_checked_later_column(
+    raw_pg_engine, monkeypatch
+):
+    """A migration widening a hashed table must be pinned here, or it silently changes digests."""
+    seen: dict[str, tuple[tuple[str, ...] | None, dict | None]] = {}
+    original = identity_binding._rows
+
+    def record(table, tenant, condition, *, fields=None, later=None):
+        seen[table.name] = (fields, later)
+        return original(table, tenant, condition, fields=fields, later=later)
+
+    monkeypatch.setattr(identity_binding, "_rows", record)
+    identity_binding.device_rows(uuid4(), uuid4())
+    identity_binding.source_rows(uuid4(), uuid4())
+    with raw_pg_engine.begin() as connection:
+        command.upgrade(migration_config(connection), "head")
+        inspector = inspect(connection)
+        assert len(seen) > 40
+        for name, (fields, later) in sorted(seen.items()):
+            columns = {column["name"] for column in inspector.get_columns(name)} - {"lease_token"}
+            if name == "devices":
+                # Pinned by DEVICE_REVIEW_V1_FIELDS; erasure_id (0043) is the only later column.
+                assert fields is not None
+                assert columns == set(fields) | {"erasure_id"}, name
+                continue
+            assert fields is not None, f"{name} is not pinned"
+            later = later or {}
+            assert not set(fields) & set(later), name
+            assert columns == set(fields) | set(later), (
+                f"{name}: head columns differ from the pinned and later lists; "
+                f"unpinned {sorted(columns - set(fields) - set(later))}, "
+                f"gone {sorted((set(fields) | set(later)) - columns)}"
+            )
 
 
 @pytest.mark.parametrize("table", ["capture_segments", "retention_policy_revisions"])
@@ -159,3 +196,18 @@ def test_incomplete_binding_at_the_row_limit_keeps_the_observed_review(mature_so
     assert limited["binding"] == {"status": "scope_too_large", "review_sha256": None}
     assert limited["timing"] == complete["timing"]
     assert limited["retained_dependencies"] == complete["retained_dependencies"]
+
+
+def test_configuration_publication_binding_ignores_empty_later_fields_only():
+    from mediguard_api.retention.configuration import _pinned_publication
+    from pydantic import BaseModel
+
+    class View(BaseModel):
+        id: int
+        approved_domains: list[str] = []
+
+    assert _pinned_publication(View(id=1)) == {"id": 1}
+    assert _pinned_publication(View(id=1, approved_domains=["a.example"])) == {
+        "id": 1,
+        "approved_domains": ["a.example"],
+    }
