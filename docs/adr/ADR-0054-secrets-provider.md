@@ -15,7 +15,7 @@ Secrets may be supplied through explicit references (`*_REF`) in addition to the
 | `file` | `file:/abs/path` | Absolute path, no `..` segment, regular non-symlink file, at most 64 KiB, UTF-8, one trailing newline stripped. On POSIX any "other" permission bit refuses the file. |
 | `lab-kv` | `lab-kv:path#field` | OpenBao/Vault-compatible KV v2 over HTTP. Lab only (`APP_ENV` development or test), loopback address only, no redirects, 3 s timeout, 64 KiB response cap. Its token is itself an `env:` or `file:` ref and never a `lab-kv:` ref. |
 
-Covered secrets: `DATABASE_URL`, `SESSION_SECRET`, `SENSOR_TOKEN_PEPPER` and their previous keys (`*_PREVIOUS`, `*_PREVIOUS_REF`).
+Covered secrets: `DATABASE_URL`, `SESSION_SECRET`, `SENSOR_TOKEN_PEPPER` and their previous keys (`*_PREVIOUS`, `*_PREVIOUS_REF`). <!-- pragma: allowlist secret -->
 
 ### Key rings
 

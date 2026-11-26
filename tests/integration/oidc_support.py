@@ -24,8 +24,8 @@ from tests.integration.auth_support import ORIGIN, mutation_headers, signin
 
 ISSUER = "http://127.0.0.1:9100/lab-idp"
 CLIENT_ID = "mediguard-lab-client"
-SECRET_ENV = "MEDIGUARD_LAB_OIDC_SECRET"
-SECRET = "synthetic-oidc-client-secret-0123456789abcdef"
+SECRET_ENV = "MEDIGUARD_LAB_OIDC_SECRET"  # pragma: allowlist secret
+SECRET = "synthetic-oidc-client-secret-0123456789abcdef"  # pragma: allowlist secret
 
 
 @dataclass

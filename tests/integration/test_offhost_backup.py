@@ -41,8 +41,10 @@ from tests.integration.anchor_support import FakeLockedBucket
 
 pytestmark = pytest.mark.postgres
 
-KEY_SECRET = "lab-backup-key-" + "k" * 24  # synthetic, never a real credential
-WRONG_SECRET = "lab-backup-wrong-" + "w" * 24
+KEY_SECRET = (
+    "lab-backup-key-" + "k" * 24
+)  # synthetic, never a real credential  # pragma: allowlist secret
+WRONG_SECRET = "lab-backup-wrong-" + "w" * 24  # pragma: allowlist secret
 ANCHOR_DAYS = 1
 
 
@@ -405,7 +407,7 @@ def test_command_output_never_contains_secrets(
     secrets_used = {
         "MEDIGUARD_BACKUP_KEY": KEY_SECRET,
         "MEDIGUARD_BACKUP_ACCESS": "AKIA-lab-access-" + "a" * 12,
-        "MEDIGUARD_BACKUP_SECRET": "lab-secret-material-" + "s" * 16,
+        "MEDIGUARD_BACKUP_SECRET": "lab-secret-material-" + "s" * 16,  # pragma: allowlist secret
     }
     for name, value in secrets_used.items():
         monkeypatch.setenv(name, value)

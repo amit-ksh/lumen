@@ -32,3 +32,51 @@ def is_review_identity(filename: str, line: str) -> bool:
         return False
     field, width = fields[target.name]
     return bool(re.fullmatch(r'\s*"' + field + r'": "[a-f0-9]{' + str(width) + r'}",?\s*', line))
+
+
+_CATALOG_FIELDS = r"(?:sha256|digest|profile_sha256|pcap_sha256)"
+
+
+def is_pinned_digest(filename: str, line: str) -> bool:
+    """Public sha256 pins in the reviewed synthetic fixture catalogs and golden spec hashes."""
+    root = Path(__file__).resolve().parents[1]
+    target = Path(filename).resolve()
+    catalogs = root / "packages/contracts/src/mediguard_contracts/fixtures"
+    golden = root / "tests/integration/golden/netsys_0043.json"
+    if (
+        target.name == "catalog.json"
+        and target.parent.parent == catalogs
+        and target.parent.name in {"dns-v1", "identity-v1", "pcap-v1"}
+    ):
+        key = _CATALOG_FIELDS
+    elif target == golden:
+        key = r"(?:spec_sha256|[A-Z][A-Za-z]+)"
+    else:
+        return False
+    return bool(re.fullmatch(r'\s*"' + key + r'": "[a-f0-9]{64}",?\s*', line))
+
+
+def is_generated_validator_property(filename: str, line: str) -> bool:
+    """Generated schema check on a `*_secret_ref` property name; it holds no value."""
+    target = Path(filename).resolve()
+    expected = Path(__file__).resolve().parents[1] / "apps/web/src/lib/api/generated/validators.cjs"
+    return target == expected and bool(
+        # pragma: allowlist nextline secret
+        re.fullmatch(r'\s*if \(typeof data\.client_secret_ref !== "string"\) \{\s*', line)
+    )
+
+
+_SPEC_DIGEST_TESTS = {
+    "apps/api/tests/test_signal_catalog.py",
+    "apps/api/tests/test_dns_rule.py",
+    "packages/contracts/tests/test_dns.py",
+}
+
+
+def is_pinned_spec_digest(filename: str, line: str) -> bool:
+    """Pinned detection-rule SPEC sha256 values in the three reviewed regression tests."""
+    root = Path(__file__).resolve().parents[1]
+    target = Path(filename).resolve()
+    if target not in {root / name for name in _SPEC_DIGEST_TESTS}:
+        return False
+    return bool(re.fullmatch(r'\s*(?:"[A-Z]+-[0-9]{3}": |[A-Z_]+ = )?"[a-f0-9]{64}",?\s*', line))

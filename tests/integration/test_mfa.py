@@ -175,6 +175,7 @@ def test_wrong_password_never_reveals_whether_a_factor_exists(auth_env):
     bad = env.client.post(
         "/api/v1/auth/login",
         headers=JSON_ORIGIN,
+        # pragma: allowlist nextline secret
         json={"tenant_slug": "lab-a", "username": "admin", "password": "wrong-password-value"},
     )
     assert bad.status_code == 401 and bad.json()["error"]["code"] == "invalid_credentials"
@@ -336,7 +337,9 @@ def test_removing_a_factor_requires_the_password_and_a_current_code(auth_env):
     code = totp.code_for(secret, step_now(env) + 1)
     assert (
         env.client.post(
-            path, headers=headers, json={"password": "wrong-password-value", "code": code}
+            path,
+            headers=headers,
+            json={"password": "wrong-password-value", "code": code},  # pragma: allowlist secret
         ).status_code
         == 403
     )

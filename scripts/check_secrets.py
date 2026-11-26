@@ -57,6 +57,12 @@ def main() -> int:
         "scripts.secret_filters.is_fixture_checksum",
         "--filter",
         "scripts.secret_filters.is_review_identity",
+        "--filter",
+        "scripts.secret_filters.is_pinned_digest",
+        "--filter",
+        "scripts.secret_filters.is_pinned_spec_digest",
+        "--filter",
+        "scripts.secret_filters.is_generated_validator_property",
         "--",
     ]
     findings: dict[str, list[dict[str, str | int]]] = {}

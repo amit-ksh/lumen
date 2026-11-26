@@ -96,12 +96,12 @@ def test_provider_crud_is_admin_only_and_never_returns_a_secret(auth_env):
         {"issuer": "https://idp.example.com"},
         {"issuer": "http://10.0.0.5/idp"},
         {"issuer": "http://127.0.0.1:9100/idp/"},
-        {"issuer": "http://user:pw@127.0.0.1/idp"},
+        {"issuer": "http://user:pw@127.0.0.1/idp"},  # pragma: allowlist secret
         {"issuer": "http://127.0.0.1/idp?x=1"},
         {"role_mapping": {"ops": "admin"}},
         {"role_mapping": {"ops": "owner"}},
-        {"client_secret_ref": "plain-secret-value"},
-        {"client_secret_ref": "file:relative/path"},
+        {"client_secret_ref": "plain-secret-value"},  # pragma: allowlist secret
+        {"client_secret_ref": "file:relative/path"},  # pragma: allowlist secret
         {"allowed_domains": []},
         {"allowed_domains": ["Not A Domain"]},
         {"allowed_domains": ["lab.example", "lab.example"]},
@@ -351,7 +351,9 @@ def test_a_token_signed_with_another_secret_is_refused(auth_env):
     provider = create_provider(env)
     link(env, provider["id"], "analyst", "subject-x")
     env.client.cookies.clear()
-    issuer.signing_secret = "another-secret-held-by-an-impostor-0123456789"
+    issuer.signing_secret = (
+        "another-secret-held-by-an-impostor-0123456789"  # pragma: allowlist secret
+    )
     started = begin(env, provider["id"])
     code, state = issuer.authorize(started.json()["authorization_url"], "subject-x")
     response = env.client.get(
@@ -409,7 +411,7 @@ def test_a_rejected_token_exchange_fails_closed(auth_env):
     provider = create_provider(env)
     link(env, provider["id"], "analyst", "subject-x")
     env.client.cookies.clear()
-    issuer.secret = "rotated-secret-at-the-issuer-0123456789ab"
+    issuer.secret = "rotated-secret-at-the-issuer-0123456789ab"  # pragma: allowlist secret
     refused(env, issuer, provider["id"], "unavailable")
 
 

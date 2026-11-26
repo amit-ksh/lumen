@@ -386,7 +386,7 @@ def test_assist_reports_only_the_closed_label_never_raw_output():
     from mediguard_api.ai.provider import Reply
 
     facts = evidence()
-    secret = "SECRET-RAW-MODEL-TEXT"
+    secret = "SECRET-RAW-MODEL-TEXT"  # pragma: allowlist secret
 
     class Bad:
         async def generate(self, evidence):

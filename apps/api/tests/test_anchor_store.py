@@ -11,7 +11,7 @@ from mediguard_api.anchoring.store import (
     StoreError,
 )
 
-SECRET = "synthetic-secret-key-not-real"
+SECRET = "synthetic-secret-key-not-real"  # pragma: allowlist secret
 NOW = datetime(2026, 11, 5, 12, 0, tzinfo=UTC)
 
 
@@ -96,7 +96,7 @@ def test_listing_parses_versions_and_delete_markers() -> None:
     [
         "http://example.com:9000",
         "http://10.0.0.5:9000",
-        "http://user:pw@127.0.0.1:9000",
+        "http://user:pw@127.0.0.1:9000",  # pragma: allowlist secret
         "http://127.0.0.1:9000/path",
         "ftp://127.0.0.1",
     ],

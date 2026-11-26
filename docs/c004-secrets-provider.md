@@ -5,7 +5,7 @@ Decision: [ADR-0054](adr/ADR-0054-secrets-provider.md). Plan: `docs/claude-plans
 ## Scope delivered
 
 - `mediguard_api.secretstore`: `parse_ref`, `SecretResolver` (env, file, lab-kv), `KeyRing`.
-- Settings: `*_ref` for `DATABASE_URL`, `SESSION_SECRET`, `SENSOR_TOKEN_PEPPER`; `*_PREVIOUS[_REF]` and `*_PREVIOUS_UNTIL` for the two rotating keys; `LAB_KV_ADDR`, `LAB_KV_TOKEN_REF`, `LAB_KV_MOUNT`. Existing names unchanged.
+- Settings: `*_ref` for `DATABASE_URL`, `SESSION_SECRET`, `SENSOR_TOKEN_PEPPER`; `*_PREVIOUS[_REF]` and `*_PREVIOUS_UNTIL` for the two rotating keys; `LAB_KV_ADDR`, `LAB_KV_TOKEN_REF`, `LAB_KV_MOUNT`. Existing names unchanged. <!-- pragma: allowlist secret -->
 - `SensorProofs` and `SessionProofs` take an optional previous key and deadline; the factory wires them from settings. `authenticate_sensor`, `project_sensor` and session resolve/revoke use ring-aware helpers.
 - `scripts/secrets_rotate.py` and `mg.py secrets-rotate --dry-run|--apply`.
 - `infra/compose/lab-secrets.yaml` (profile `lab-secrets`, never default) with OpenBao 2.4.0 pinned by tag and digest.

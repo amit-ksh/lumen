@@ -34,7 +34,7 @@ from mediguard_api.investigations.schemas import (
 AT = datetime(2026, 11, 5, tzinfo=UTC)
 CASE_ID = UUID(int=500)
 TENANT_ID = UUID(int=900)
-PROOF_SECRET = "fictional-ai-eval-purpose-fixture-" * 2
+PROOF_SECRET = "fictional-ai-eval-purpose-fixture-" * 2  # pragma: allowlist secret
 REASONS = {
     "NET-001": "peer_not_approved",
     "NET-002": "port_transport_not_approved",

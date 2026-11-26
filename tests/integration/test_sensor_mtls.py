@@ -38,7 +38,7 @@ from tests.integration.sensor_support import (
 
 pytestmark = pytest.mark.postgres
 
-PROXY_KEY = b"synthetic-proxy-signing-key-0123456789abcdef"
+PROXY_KEY = b"synthetic-proxy-signing-key-0123456789abcdef"  # pragma: allowlist secret
 BEAT = "/api/v1/sensor/heartbeat"
 
 

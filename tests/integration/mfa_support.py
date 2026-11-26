@@ -8,7 +8,7 @@ from mediguard_api.mfa.vault import MfaVault
 
 from tests.integration.auth_support import ORIGIN, mutation_headers, signin
 
-VAULT_KEY = "synthetic-lab-mfa-key-0123456789abcdef"
+VAULT_KEY = "synthetic-lab-mfa-key-0123456789abcdef"  # pragma: allowlist secret
 JSON_ORIGIN = {"Origin": ORIGIN}
 
 

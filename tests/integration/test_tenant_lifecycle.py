@@ -182,6 +182,7 @@ def test_suspended_tenant_refuses_login_sessions_and_sensor_tokens_and_resume_re
     bad = client.post(
         "/api/v1/auth/login",
         headers={"Origin": ORIGIN},
+        # pragma: allowlist nextline secret
         json={**body, "password": "wrong-password-value"},
     )
     assert bad.status_code == 401 and bad.json()["error"]["code"] == "invalid_credentials"
@@ -406,6 +407,7 @@ def test_failed_commit_keeps_the_bundle_for_a_safe_retry(auth_env, tmp_path):
 # ------------------------------------------------------------------ operator plane refusal
 
 
+# pragma: allowlist nextline secret
 LAB = "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/mediguard_dev"
 
 
@@ -415,11 +417,17 @@ LAB = "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/mediguard_dev"
         {"app_env": "production", "web_origin": "https://lab.example"},
         {"app_env": "demo", "web_origin": "https://lab.example"},
         {"app_env": "test"},
+        # pragma: allowlist nextline secret
         {"database_url": "postgresql+psycopg://mediguard:pw@db.example.org:5432/mediguard_dev"},
+        # pragma: allowlist nextline secret
         {"database_url": "postgresql+psycopg://mediguard:pw@10.0.0.5:55441/mediguard_dev"},
+        # pragma: allowlist nextline secret
         {"database_url": "postgresql+psycopg://mediguard:pw@127.0.0.1:6000/mediguard_dev"},
+        # pragma: allowlist nextline secret
         {"database_url": "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/customer_prod"},
+        # pragma: allowlist nextline secret
         {"database_url": "postgresql+psycopg://admin:pw@127.0.0.1:55441/mediguard_dev"},
+        # pragma: allowlist nextline secret
         {"database_url": "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/mediguard_dev?host=x"},
         {"database_url": None},
     ],

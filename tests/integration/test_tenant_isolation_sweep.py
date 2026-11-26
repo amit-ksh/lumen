@@ -90,7 +90,7 @@ def seed_oidc(env, headers) -> None:
             "name": "Sweep lab IdP",
             "issuer": "http://127.0.0.1:9/lab-idp",
             "client_id": "sweep-client",
-            "client_secret_ref": "env:MEDIGUARD_SWEEP_UNSET",
+            "client_secret_ref": "env:MEDIGUARD_SWEEP_UNSET",  # pragma: allowlist secret
             "allowed_domains": ["lab.example"],
             "role_mapping": {"lab-viewers": "viewer"},
         },

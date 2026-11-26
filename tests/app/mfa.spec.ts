@@ -8,7 +8,7 @@ const accounts = JSON.parse(
   readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 
-const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; // pragma: allowlist secret -- synthetic test value
 function totp(secret: string, step: number) {
   let bits = "";
   for (const character of secret.replace(/\s/g, "").toUpperCase())

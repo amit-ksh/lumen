@@ -10,6 +10,7 @@ from mediguard_api.secretstore import LabKvConfig, SecretError, SecretResolver, 
 from mediguard_api.settings import Settings
 from pydantic import ValidationError
 
+# pragma: allowlist nextline secret
 SECRET = "fictional-secret-value-" + "x" * 24
 
 
@@ -169,6 +170,7 @@ def test_lab_kv_reads_kv2_with_token_from_ref() -> None:
         "http://10.0.0.5:8200",
         "https://vault.example.test",
         "http://127.0.0.1.evil.test",
+        # pragma: allowlist nextline secret
         "http://user:pw@127.0.0.1:8200",
         "http://127.0.0.1:8200/v1",
         "ftp://127.0.0.1",
@@ -219,6 +221,7 @@ def test_secrets_never_appear_in_repr_logs_or_errors(
         _env_file=None,
         app_env="test",
         database_url=None,
+        # pragma: allowlist nextline secret
         session_secret_ref="env:SESSION_VAR",
         sensor_token_pepper_ref=f"file:{path}",
     )
@@ -229,6 +232,7 @@ def test_secrets_never_appear_in_repr_logs_or_errors(
     assert repr(SecretResolver()) == "SecretResolver(<redacted>)"
     assert "fictional-lab-token" not in repr(LabKvConfig("http://127.0.0.1:8200", "env:X"))
     with pytest.raises(ValidationError) as caught:
+        # pragma: allowlist nextline secret
         Settings(_env_file=None, session_secret_ref="env:ABSENT_SECRET_VAR")
     assert SECRET not in str(caught.value)
 
@@ -250,6 +254,7 @@ def test_settings_lab_kv_only_in_lab_environments(monkeypatch: pytest.MonkeyPatc
     monkeypatch.setenv("LAB_TOKEN", "t")
     common = dict(
         _env_file=None,
+        # pragma: allowlist nextline secret
         session_secret_ref="lab-kv:a#s",
         lab_kv_addr="http://127.0.0.1:8200",
         lab_kv_token_ref="env:LAB_TOKEN",

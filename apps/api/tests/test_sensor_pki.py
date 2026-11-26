@@ -192,7 +192,7 @@ def test_header_is_trusted_only_from_the_configured_proxy_with_a_valid_signature
 def test_mfa_seal_writes_aes_gcm_v2_and_reads_the_legacy_v1_format() -> None:
     vault = MfaVault("k" * 40)
     tenant, user = uuid4(), uuid4()
-    secret = b"0123456789abcdef0123"
+    secret = b"0123456789abcdef0123"  # pragma: allowlist secret
     new = vault.seal(secret, tenant, user)
     old = vault.seal_v1_for_tests(secret, tenant, user)
     assert new.startswith("v2.") and old.startswith("v1.")

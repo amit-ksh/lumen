@@ -415,7 +415,7 @@ def test_gated_path_works_end_to_end_with_a_review_record_and_no_network(tmp_pat
         "reviewed_on": "2026-11-25",
     }
     (tmp_path / "MG-075-EVALTEST.json").write_text(json.dumps(review), encoding="utf-8")
-    secret = "fictional-secret-for-report-scan-" + "q" * 20
+    secret = "fictional-secret-for-report-scan-" + "q" * 20  # pragma: allowlist secret
 
     class Resolver:
         def resolve(self, ref):

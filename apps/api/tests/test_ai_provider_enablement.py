@@ -181,8 +181,11 @@ def test_only_the_explicit_ref_is_read_and_other_provider_variables_are_ignored(
     environment = Recording(
         {
             "MG_AI_KEY": KEY,
+            # pragma: allowlist nextline secret
             "OPENAI_API_KEY": "must-never-be-read-" + "x" * 32,
+            # pragma: allowlist nextline secret
             "GEMINI_API_KEY": "must-never-be-read-" + "y" * 32,
+            # pragma: allowlist nextline secret
             "GOOGLE_API_KEY": "must-never-be-read-" + "w" * 32,
         }
     )
