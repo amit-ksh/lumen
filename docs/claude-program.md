@@ -50,7 +50,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | T2 | Fix pass for test findings | DONE (a6e09c3..d4c294a; c022, `docs/claude-test-findings/t2-results.md`; T3 fixed the 8 remaining legacy-upgrade failures; open: full integration pass on final SHA, B10 decision) |
 | D | Demo readiness: `mg.py seed-demo-scenario`, demo environment, `docs/demo-video-script.md`, screenshots in `artifacts/demo/` | DONE (0e1bff9; c023) |
 | AI-E | AI evaluation harness | DONE (2e7a314; c025; real-provider run gated on user key + MG-075 record) |
-| AI-A | AI-A async assistance — DONE (SHA_PLACEHOLDER; c027, ADR-0063, migration 0056) |
+| AI-A | AI-A async assistance — DONE (88d4283; c027, ADR-0063, migration 0056) |
 | M | Merge codex/mg098-volume (identity consent, device erasure, audit epoch seals; ours renumbered 0045-0055) | MERGED (4ff5356); static gates green; full pytest not completed (memory kill, shared test DB); see claude-test-findings/merge-mg098.md |
 
 ## Resume procedure
