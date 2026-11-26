@@ -29,10 +29,10 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 |---|---|---|
 | E | Isolated worktree environment | DONE (88bec1f) |
 | P | Feature plans (Opus) -> docs/claude-plans/features.md (ADR-0047..0059, migrations 0042..0049, order in file) | DONE |
-| T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | TODO |
+| T | Existing-feature correctness verification (Haiku): run existing suites + walk the E2E guide; record every defect -> docs/claude-test-findings.md | DONE (walkthrough rounds 1-2, automated.md, T2-T4 fix passes; final gates in merge-mg098.md and browser-final.md) |
 | F1 | MG-080 DNS enrichment + DNS rule (fixtures) | DONE (36eee37) |
 | F1b | Unified signal alert family + DNS-001 migration (ADR-0060, 0044) — docs/claude-plans/signal-alerts.md | DONE (see Log; step 7 signal-evidence expiry open) |
-| F1c | Signal-evidence retention: expiry markers, fences, recovery + offline checker for DNS and identity families (F1b step 7, R-036). After F2. | WIP (96f8ca9; c014, ADR-0061, migration 0046): backend, tests, OpenAPI/client, Settings UI committed; NOT yet run: web typecheck/lint/format/build, api:check, client tests, tests/app spec, and the wider regression (NET/SYS golden, signal, DNS, identity, retention, positive-expiry suites was ~60% through when stopped) |
+| F1c | Signal-evidence retention: expiry markers, fences, recovery + offline checker for DNS and identity families (F1b step 7, R-036). After F2. | DONE (96f8ca9; the pending gates have since run green: full pytest and integration in merge-mg098.md, browser suite and labs in browser-final.md at b8e6dd5) |
 | F2 | MG-081/098 DHCP/ARP identity + identity-change rules | DONE (f02e825, bcf7dab; c012; signal-evidence expiry for identity is F1c) |
 | F3 | Synthetic PCAP source via header-only Zeek | DONE (f104073) |
 | F4 | External AI provider adapter (mock, disabled; awaiting key) | DONE (a828bf0) |
