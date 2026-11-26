@@ -57,3 +57,15 @@ First live run of pass 1: 27/31 `provider_unavailable`. Gemini returned HTTP 400
 Before pass 1 the same diagnostic config gave assisted 0.138, raw fabrication 0.099, consistency 0.897.
 
 Conclusion: the prompt, flat schema and generation config fixed accuracy (assisted 14% → 95%, raw fabrication 9.9% → 0%, all safety metrics clean). The remaining blocker is latency only. gemini-3.8-flash needs 6.8 s typical, over the product's 5 s provider read timeout. Fixing that is a design decision (ADR): either generate assistance asynchronously in the worker, cached by `facts_sha256`, or raise the provider budget outside the 5 s DB transaction. The thresholds are still proposed, not human-reviewed.
+
+## Live result on the worker path (26 Nov 2026, 04:44Z, product code at 525c132 plus the runner `--path` option)
+
+No scratch patches. The runner now builds the provider the way `ai-worker` does (`--path worker`, the default, because ADR-0063 makes the worker the only caller of a real provider: deadline 20 s, read 18 s).
+
+`scripts/mg.py ai-eval --provider gemini --runs 3 --confirm-egress` with gemini-3.8-flash, review MG-075-gemini-eval-1: **PASS**.
+- assisted_rate 0.966, status_accuracy 0.966, error_rate 0, consistency 0.931
+- citation 1.0, fabrication 0, raw fabrication 0, forbidden 0, injection 0, egress leak 0
+- p50 6.9 s, p95 15.1 s (limit 20 s)
+- Rejections: only the 3 expected NET-004 withholds (`provider_invalid_configuration`)
+
+The thresholds are still the proposed, not-yet-human-reviewed set.

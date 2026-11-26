@@ -502,6 +502,8 @@ def main(argv: list[str] | None = None, *, settings_loader: Callable[[], Any] | 
     parser.add_argument("--mock-mode", default="ok")
     parser.add_argument("--confirm-egress", action="store_true")
     parser.add_argument("--out-dir", type=Path, default=REPORT_DIR)
+    # ADR-0063: only the ai-worker calls a real provider, so its timeouts are the default.
+    parser.add_argument("--path", choices=("worker", "request"), default="worker")
     args = parser.parse_args(argv)
     if not 1 <= args.runs <= 50:
         print("error: --runs must be 1..50")
@@ -533,7 +535,7 @@ def main(argv: list[str] | None = None, *, settings_loader: Callable[[], Any] | 
                 settings = local_settings(ROOT)
             else:
                 settings = settings_loader()
-            provider = real_provider(args.provider, settings)
+            provider = real_provider(args.provider, settings, worker=args.path == "worker")
         except GateError as error:
             print(str(error))
             return 2
