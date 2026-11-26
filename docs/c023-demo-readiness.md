@@ -39,3 +39,11 @@ After a DB reset (volume of this worktree's own compose project only):
 3. Use a fresh audit anchor bucket: set `AUDIT_ANCHOR_BUCKET` in the ignored `.env`, create it with `audit-anchor --init-bucket`, restart the API. The old WORM bucket holds a locked anchor from the wiped chain (`anchor_object_conflict`); do not delete the MinIO container, volume or bucket. The off-host backup bucket (`MEDIGUARD_BACKUP_BUCKET`) is separate and was not touched.
 4. Anchor right before recording; each sign-in makes the anchor go "behind".
 5. `DEMO_OUT_DIR` overrides the screenshot folder of `scripts/demo_screenshots.mjs`. The script also edits the first capture segment once (description) and captures its revision history (`17b`).
+
+## Clean reset done (26 Nov 2026)
+
+- Dev DB moved to 127.0.0.1:56440 (Windows reserves 55249-55648); `.env` updated, and 6212eaf widened the seed and operator dev-port allowlists.
+- The `mgclaude` dev volume was wiped (`docker compose ... down -v`). The forwarder checkpoints moved to `data/generated/forwarder.pre-reset-202611261141`. A fresh anchor bucket was created with `audit-anchor --init-bucket`.
+- `db-migrate` reached head 0056. `seed-demo` gave `created`; `audit-anchor` gave `anchored`. API 8010, worker-follow and web 3010 are on b8e6dd5+, and `doctor.py --services` reports ready.
+- `seed-demo-scenario`: the first run created every step but ended `incomplete: no alert yet for SYS-001`, because a clean DB has no sensor-gap alert. After the real 180 s silence that followed, the second run with `--keepalive` sent a heartbeat and ended `complete: every expected alert family is present`. Keepalive is now running. The demo therefore shows one genuine SYS-001 that opened and then recovered; the three old QA rows are gone.
+- AI stays disabled in the demo (`AI_ENABLED=false`); the assistance panel shows the deterministic explanation.

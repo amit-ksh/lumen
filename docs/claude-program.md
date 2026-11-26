@@ -19,7 +19,7 @@ Codex works independently on release gates elsewhere. Do not touch the main chec
 
 ## Isolation
 
-The worktree uses its own Compose project `mgclaude`. Ports: Postgres dev 55440 (needs a move, see Environment), test 56441, API 8010, web 3010. See the Environment section once it is set up.
+The worktree uses its own Compose project `mgclaude`. Ports: Postgres dev 56440, test 56441, API 8010, web 3010. See the Environment section once it is set up.
 
 ## Workstreams and status
 
@@ -91,10 +91,10 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 
 ## Environment
 
-Compose projects `mgclaude` (dev DB) and `mgclaude-test` (test DB). Ports: dev Postgres 55440, test Postgres 56441, API 8010, web 3010. All bound to 127.0.0.1. `AI_ENABLED=false`.
+Compose projects `mgclaude` (dev DB) and `mgclaude-test` (test DB). Ports: dev Postgres 56440, test Postgres 56441, API 8010, web 3010. All bound to 127.0.0.1. `AI_ENABLED=false`.
 
-Windows reserves 55249-55648 on this machine, so 55441 cannot be bound: the test DB moved to 56441 (set in the ignored `.env.test`; the backup tooling allows 56441-56449 as lab ports). The dev DB port 55440 is inside the same reserved range, so it needs a move before the next `infra-up` (not changed here; `.env` untouched). The seed CLI and tenant operator treat 55440-55449 as the per-worktree dev range, so check their port lists before choosing the new port.
-Ports and project names are configuration (defaults unchanged): `DB_HOST_PORT`, `TEST_DB_HOST_PORT`, `MEDIGUARD_API_PORT`, `COMPOSE_PROJECT_NAME` in the ignored `.env`/`.env.test`; `scripts/bootstrap_env.py` generates them from `MEDIGUARD_DB_PORT`, `MEDIGUARD_TEST_DB_PORT`, `MEDIGUARD_API_PORT`, `MEDIGUARD_WEB_PORT`, `MEDIGUARD_COMPOSE_PROJECT`. The seed CLI also accepts dev DB ports 55440-55449.
+Windows reserves 55249-55648 on this machine, so 55441 cannot be bound: the test DB moved to 56441 (set in the ignored `.env.test`; the backup tooling allows 56441-56449 as lab ports). The dev DB moved to 56440 on 26 Nov (ignored `.env`; 6212eaf widened the seed/operator dev-port allowlists). The backup tooling still refuses dev DBs as source.
+Ports and project names are configuration (defaults unchanged): `DB_HOST_PORT`, `TEST_DB_HOST_PORT`, `MEDIGUARD_API_PORT`, `COMPOSE_PROJECT_NAME` in the ignored `.env`/`.env.test`; `scripts/bootstrap_env.py` generates them from `MEDIGUARD_DB_PORT`, `MEDIGUARD_TEST_DB_PORT`, `MEDIGUARD_API_PORT`, `MEDIGUARD_WEB_PORT`, `MEDIGUARD_COMPOSE_PROJECT`. The seed CLI and tenant operator accept dev DB ports 55440-55449 and 56440-56449 (6212eaf).
 
 Files (never commit): `.env`, `.env.test`. Generated demo credentials: `data/generated/local-demo/credentials.json` (ignored). Logs: `.tools/logs/`. Local uv: `.tools/uv/bin/uv.exe` (picked up by `mg.py`).
 
@@ -104,7 +104,7 @@ Run from the worktree root in Git Bash. `mg.py web` and `doctor.py --services` i
 PY=.venv/Scripts/python.exe
 # one-time setup
 pnpm install --frozen-lockfile; .tools/uv/bin/uv.exe sync --locked --all-packages
-MEDIGUARD_DB_PORT=55440 MEDIGUARD_TEST_DB_PORT=56441 MEDIGUARD_API_PORT=8010 MEDIGUARD_WEB_PORT=3010 MEDIGUARD_COMPOSE_PROJECT=mgclaude   sh -c 'python scripts/bootstrap_env.py && python scripts/bootstrap_env.py --test'
+MEDIGUARD_DB_PORT=56440 MEDIGUARD_TEST_DB_PORT=56441 MEDIGUARD_API_PORT=8010 MEDIGUARD_WEB_PORT=3010 MEDIGUARD_COMPOSE_PROJECT=mgclaude   sh -c 'python scripts/bootstrap_env.py && python scripts/bootstrap_env.py --test'
 # start
 python scripts/mg.py infra-up; python scripts/mg.py infra-test-up
 python scripts/mg.py db-migrate; python scripts/mg.py seed-demo    # first time only
