@@ -648,6 +648,13 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
     assert assistance["analysis"]["mode"] == "deterministic"
     assert assistance["analysis"]["reason"] == "disabled"
     assert assistance["bundle"]["facts_sha256"] == assistance["analysis"]["facts_sha256"]
+    polled = call(
+        "GET",
+        "/api/v1/incidents/{incident_id}/assistance",
+        path=incident_path,
+        query={"kind": "network"},
+    )
+    assert polled["analysis"]["mode"] == "deterministic"
     manual = call(
         "POST",
         "/api/v1/incidents",

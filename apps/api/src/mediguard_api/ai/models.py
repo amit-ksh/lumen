@@ -95,8 +95,8 @@ class AiAssistanceJob(Base):
     lease_token: Mapped[UUID | None]
     lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
-    request_facts: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
-    candidate: Mapped[dict[str, Any] | None] = mapped_column(JSONB)
+    request_facts: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
+    candidate: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     model_version: Mapped[str | None] = mapped_column(String(96))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
