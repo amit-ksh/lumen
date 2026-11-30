@@ -120,6 +120,41 @@ def test_digest_matches_output() -> None:
     assert result.manifest["sha256"] == hashlib.sha256(result.capture).hexdigest()
 
 
+def test_measured_clock_offset_preserves_fraction_and_records_provenance(tmp_path: Path) -> None:
+    raw = tmp_path / "window.pcap"
+    raw.write_bytes(capture(record(udp_frame()), record(udp_frame(), at=1_700_000_002)))
+    opened, closed = "2023-11-14T21:43:19Z", "2023-11-14T21:43:23Z"
+    measured = sanitize.measure_clock_offset(raw, opened, closed, 4096)
+    assert measured["clock_offset_seconds"] == -1800
+    assert opened in measured["clock_offset_measurement"]
+    assert raw.exists()
+
+    pcap, manifest_path = sanitize.sanitize_file(raw, tmp_path / "out", **measured)
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["clock_offset_measurement"] == measured["clock_offset_measurement"]
+    assert manifest["clock_offset_seconds"] == -1800
+    assert manifest["raw_first_packet_time"] == "2023-11-14T22:13:20.000005Z"
+    assert manifest["raw_last_packet_time"] == "2023-11-14T22:13:22.000005Z"
+    assert manifest["first_packet_time"] == "2023-11-14T21:43:20.000005Z"
+    assert manifest["last_packet_time"] == "2023-11-14T21:43:22.000005Z"
+    assert struct.unpack_from("<II", pcap.read_bytes(), 24) == (1_699_998_200, 5)
+    assert sanitize.count_payload(pcap.read_bytes()) == 0
+    assert not raw.exists()
+
+
+def test_clock_offset_needs_measurement_and_valid_timestamp(tmp_path: Path) -> None:
+    raw = tmp_path / "window.pcap"
+    raw.write_bytes(capture(record(udp_frame(), at=1)))
+    out = tmp_path / "out"
+    with pytest.raises(sanitize.Refusal, match="clock_offset_measurement_required"):
+        sanitize.sanitize_file(raw, out, clock_offset_seconds=-2)
+    with pytest.raises(sanitize.Refusal, match="clock_offset_out_of_range"):
+        sanitize.sanitize_file(
+            raw, out, clock_offset_seconds=-2, clock_offset_measurement="local lab probe"
+        )
+    assert raw.exists() and not out.exists()
+
+
 def test_header_and_framing_refusals() -> None:
     good = record(udp_frame())
     assert refusal(b"") == "bad_pcap_header"

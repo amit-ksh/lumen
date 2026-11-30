@@ -147,7 +147,9 @@ def _iso(microseconds: int) -> str:
     return stamp.strftime("%Y-%m-%dT%H:%M:%S") + f".{micro:06d}Z"
 
 
-def sanitize_bytes(raw: bytes, *, max_bytes: int = MAX_INPUT_BYTES) -> Result:
+def sanitize_bytes(
+    raw: bytes, *, max_bytes: int = MAX_INPUT_BYTES, clock_offset_seconds: int = 0
+) -> Result:
     """Return the payload-free capture and manifest, or raise Refusal and produce nothing."""
     if len(raw) > max_bytes:
         raise Refusal("input_too_large")
@@ -188,7 +190,10 @@ def sanitize_bytes(raw: bytes, *, max_bytes: int = MAX_INPUT_BYTES) -> Result:
         stamp = seconds * 1_000_000 + micro
         stats.first_us = stamp if stats.first_us is None else min(stats.first_us, stamp)
         stats.last_us = stamp if stats.last_us is None else max(stats.last_us, stamp)
-        out += struct.pack(order + "IIII", seconds, fraction, end, orig)
+        corrected = seconds + clock_offset_seconds
+        if not 0 <= corrected <= 0xFFFFFFFF:
+            raise Refusal("clock_offset_out_of_range")
+        out += struct.pack(order + "IIII", corrected, fraction, end, orig)
         out += frame[:end]
         stats.packets += 1
         stats.protocols[label] = stats.protocols.get(label, 0) + 1
@@ -207,13 +212,17 @@ def sanitize_bytes(raw: bytes, *, max_bytes: int = MAX_INPUT_BYTES) -> Result:
         "sha256": hashlib.sha256(capture).hexdigest(),
         "packet_count": stats.packets,
         "payload_bytes": stats.payload_bytes,
-        "first_packet_time": _iso(stats.first_us),
-        "last_packet_time": _iso(stats.last_us),
+        "first_packet_time": _iso(stats.first_us + clock_offset_seconds * 1_000_000),
+        "last_packet_time": _iso(stats.last_us + clock_offset_seconds * 1_000_000),
         "protocols": dict(sorted(stats.protocols.items())),
         "arp_frames_dropped": stats.arp_dropped,
         "output_bytes": len(capture),
         "sanitized_at": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    if clock_offset_seconds:
+        manifest.update(
+            raw_first_packet_time=_iso(stats.first_us), raw_last_packet_time=_iso(stats.last_us)
+        )
     return Result(capture, manifest)
 
 
@@ -238,14 +247,7 @@ def _require_regular(path: Path) -> None:
         raise Refusal("input_not_regular_file")
 
 
-def sanitize_file(
-    raw_path: Path,
-    out_dir: Path,
-    *,
-    keep_raw: bool = False,
-    max_bytes: int = MAX_INPUT_BYTES,
-) -> tuple[Path, Path]:
-    """Sanitize one dump; write ``<stem>.sanitized.pcap`` and ``.manifest.json``; delete the raw."""
+def _read_raw(raw_path: Path, max_bytes: int) -> bytes:
     try:
         _require_regular(raw_path)
     except OSError:
@@ -253,14 +255,74 @@ def sanitize_file(
     if raw_path.stat().st_size > max_bytes:
         raise Refusal("input_too_large")
     with raw_path.open("rb") as handle:
-        raw = handle.read(max_bytes + 1)
-    result = sanitize_bytes(raw, max_bytes=max_bytes)
+        return handle.read(max_bytes + 1)
+
+
+def measure_clock_offset(
+    raw_path: Path, opened: str, closed: str, max_bytes: int
+) -> dict[str, Any]:
+    """Estimate the signed correction from host UTC before open and after close."""
+    try:
+        start, end = (datetime.fromisoformat(ts) for ts in (opened, closed))
+        if any(ts.tzinfo is None for ts in (start, end)):
+            raise ValueError
+        if not 0 < (end - start).total_seconds() <= 65:
+            raise ValueError
+    except ValueError:
+        raise Refusal("invalid_clock_window") from None
+    raw = _read_raw(raw_path, max_bytes)
+    manifest = sanitize_bytes(raw, max_bytes=max_bytes).manifest
+    first, last = (
+        datetime.fromisoformat(manifest[key]) for key in ("first_packet_time", "last_packet_time")
+    )
+    lower = (start - first).total_seconds()
+    upper = (end - last).total_seconds()
+    if lower > upper:
+        raise Refusal("packet_span_exceeds_clock_window")
+    return {
+        "clock_offset_seconds": round((lower + upper) / 2),
+        "clock_offset_measurement": (
+            f"Host UTC bracket {opened} to {closed}; raw PCAP {manifest['first_packet_time']} "
+            f"to {manifest['last_packet_time']}; offset bounds {lower:.3f} to {upper:.3f} s "
+            "before rounding"
+        ),
+    }
+
+
+def sanitize_file(
+    raw_path: Path,
+    out_dir: Path,
+    *,
+    keep_raw: bool = False,
+    max_bytes: int = MAX_INPUT_BYTES,
+    clock_offset_seconds: int | None = None,
+    clock_offset_measurement: str | None = None,
+) -> tuple[Path, Path]:
+    """Sanitize one dump; write ``<stem>.sanitized.pcap`` and ``.manifest.json``; delete the raw."""
+    if (clock_offset_seconds is None) != (clock_offset_measurement is None) or (
+        clock_offset_measurement is not None
+        and (
+            not clock_offset_measurement.strip()
+            or not clock_offset_measurement.isprintable()
+            or len(clock_offset_measurement) > 500
+        )
+    ):
+        raise Refusal("clock_offset_measurement_required")
+    raw = _read_raw(raw_path, max_bytes)
+    result = sanitize_bytes(
+        raw, max_bytes=max_bytes, clock_offset_seconds=clock_offset_seconds or 0
+    )
     out_dir.mkdir(parents=True, exist_ok=True)
     capture_path = out_dir / (raw_path.stem + ".sanitized.pcap")
     manifest_path = out_dir / (raw_path.stem + ".sanitized.manifest.json")
     if capture_path.resolve() == raw_path.resolve():
         raise Refusal("output_equals_input")
     manifest = dict(result.manifest, input_sha256=hashlib.sha256(raw).hexdigest())
+    if clock_offset_seconds is not None:
+        manifest.update(
+            clock_offset_seconds=clock_offset_seconds,
+            clock_offset_measurement=clock_offset_measurement,
+        )
     temp_capture = capture_path.with_suffix(".pcap.tmp")
     temp_manifest = manifest_path.with_suffix(".json.tmp")
     try:
@@ -282,11 +344,29 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-dir", type=Path, default=None, help="default: ../sanitized")
     parser.add_argument("--keep-raw", action="store_true", help="debugging only; default deletes")
     parser.add_argument("--max-bytes", type=int, default=MAX_INPUT_BYTES)
+    correction = parser.add_mutually_exclusive_group()
+    correction.add_argument("--clock-offset-seconds", type=int, help="signed seconds to add")
+    correction.add_argument(
+        "--measure-clock-offset",
+        nargs=2,
+        metavar=("HOST_OPEN_UTC", "HOST_CLOSE_UTC"),
+        help="estimate the offset from a short host UTC bracket without writing a capture",
+    )
+    parser.add_argument("--clock-offset-measurement", help="how the signed offset was measured")
     args = parser.parse_args(argv)
     out_dir = args.out_dir or (args.raw.resolve().parent.parent / "sanitized")
     try:
+        if args.measure_clock_offset:
+            opened, closed = args.measure_clock_offset
+            print(json.dumps(measure_clock_offset(args.raw, opened, closed, args.max_bytes)))
+            return 0
         capture, manifest = sanitize_file(
-            args.raw, out_dir, keep_raw=args.keep_raw, max_bytes=args.max_bytes
+            args.raw,
+            out_dir,
+            keep_raw=args.keep_raw,
+            max_bytes=args.max_bytes,
+            clock_offset_seconds=args.clock_offset_seconds,
+            clock_offset_measurement=args.clock_offset_measurement,
         )
     except Refusal as refusal:
         print(f"refused: {refusal.code}; nothing was written", file=sys.stderr)

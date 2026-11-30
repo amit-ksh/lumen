@@ -49,6 +49,9 @@ def test_manifest_guards(tmp_path: Path) -> None:
     assert refusal(make_pair(tmp_path / "3", sha256="0" * 64)) == (
         "manifest_does_not_match_lab_tap_capture"
     )
+    assert refusal(make_pair(tmp_path / "4", clock_offset_seconds=-1800)) == (
+        "invalid_clock_offset_evidence"
+    )
 
 
 def test_missing_manifest_and_wrong_name_and_unsanitized_bytes(tmp_path: Path) -> None:

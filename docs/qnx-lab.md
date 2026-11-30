@@ -85,7 +85,7 @@ Known caveats: Zeek's byte counters (`orig_bytes`, `orig_ip_bytes`) come from IP
 
 ## Limits
 
-Synthetic and lab only; single-shot demo quality (no config file, no auth on the control path, fixed 10 Hz sampling); `new-peer` varies the port on the same host because slirp has no second lab address; the aarch64 binary is built but never run; the QEMU filter-dump timestamps drifted ahead of the host clock by 28-36 minutes in the recorded runs, so imported events are `skew_suspected` (see evidence).
+Synthetic and lab only; single-shot demo quality (no config file, no auth on the control path, fixed 10 Hz sampling); `new-peer` varies the port on the same host because slirp has no second lab address; the aarch64 binary is built but never run.
 
 ## Lumen pipeline (tap to events and alerts)
 
@@ -98,3 +98,7 @@ python scripts/mg.py qnx-demo --mode burst --window 30      # modes: normal new-
 ```
 
 It sets the mode over ssh, opens a fresh tap window, waits, closes it, sanitizes, runs the Zeek import, runs `lumen_forwarder --qnx-tap <id>`, drains the worker and prints events and alerts read through the authenticated API. The ssh channel is kept outside the window, so tcp/22 never enters the evidence. Details: ADR-0065 implementation note.
+
+QEMU 10.2.1 timestamps each rotated dump using virtual uptime added to the RTC-derived time at filter creation. `qnx-demo` brackets each window with host UTC and compares the bounds with the first and last retained packet times. It adds the midpoint of the resulting offset interval, rounded to the nearest second, to each packet timestamp. The sanitizer records the signed offset, the calculation and the original packet times in the manifest, and the importer carries them into `import.json`. This estimates source time within the measured window. Lumen still stores source and receive time separately and applies the same skew threshold. [Measured burst run](qnx-lab-evidence.md#update-2026-11-30-rotated-tap-clock)
+
+For a manually rotated dump, record host UTC just before opening and just after closing the window. `python -m scripts.qnx_tap_sanitize <raw> --measure-clock-offset <host-open-utc> <host-close-utc>` reports the estimated offset and measurement without writing a capture. Pass both values to `--clock-offset-seconds` and `--clock-offset-measurement` when sanitizing. Measure each dump independently.

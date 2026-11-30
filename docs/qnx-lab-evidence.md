@@ -253,3 +253,35 @@ Database after the three imports: 12 events, 3 `qnx_lab_tap` source sessions (`t
 Observed clock offset: pcap timestamps were 28 to 36 minutes ahead of the host clock (for example first packet 07:36:40Z for a dump opened at 07:06:31Z). Cause not investigated; Lumen keeps source and receive time separately and flags the events `skew_suspected`.
 
 Not proven: a real second lab peer, NET-003 and DNS-001 from tap data, the symlink-refusal unit test on this Windows host (skipped, no symlink privilege).
+
+## Update 2026-11-30: rotated tap clock
+
+QEMU reports `10.2.1 (Debian 1:10.2.1+ds-1ubuntu3.3)`. In a separate temporary `filter-dump` limited to the 14-byte Ethernet header on the lab netdev, a two-second probe measured the following. The bracket uses WSL UTC.
+
+```text
+Windows UTC: 2026-11-30T11:31:24.762796+00:00
+WSL UTC: 2026-11-30T11:31:24Z
+QNX UTC: Mon Nov 30 11:31:21 GMT 2026
+QEMU command line: no explicit -rtc
+open bracket start: 2026-11-30T11:31:25.612378047Z
+open bracket end: 2026-11-30T11:31:25.637265202Z
+close bracket start: 2026-11-30T11:31:27.652005644Z
+close bracket end: 2026-11-30T11:31:27.670469443Z
+first pcap packet: 2026-11-30T16:26:28.014133+00:00 caplen: 14
+Windows UTC: 2026-11-30T11:31:27.794039+00:00
+```
+
+Windows and WSL agreed to the second. QNX was about four seconds behind, and the PCAP was about 4 hours 55 minutes ahead. QEMU initializes each filter's epoch from the RTC-derived time at creation and adds `QEMU_CLOCK_VIRTUAL` to it. For a rotated filter this adds elapsed VM time again. The clocks were already close, so a WSL resync or a guest RTC change would leave that addition in place. The lab runner estimates a signed correction from the host UTC bracket for each closed window. It passes that value explicitly to the sanitizer, which keeps the measurement and original first and last packet times in the import evidence. [QEMU 10.2.1 filter-dump source](https://raw.githubusercontent.com/qemu/qemu/v10.2.1/net/dump.c)
+
+`python scripts/mg.py qnx-demo --mode burst --window 30` against the isolated API on 8012 produced these lines. The bounds apply before whole-second rounding.
+
+```text
+== tap window open 20261130T112902.pcap for 30s
+== tap window closed 20261130T112902.pcap
+== tap clock offset: -17559 s; Host UTC bracket 2026-11-30T11:29:02.716304+00:00 to 2026-11-30T11:29:33.499022+00:00; raw PCAP 2026-11-30T16:21:42.350989Z to 2026-11-30T16:22:12.816271Z; offset bounds -17559.635 to -17559.317 s before rounding
+== sanitized: packets=2822 payload_bytes=0 protocols={'icmp': 1410, 'tcp': 2, 'udp': 1410}
+== zeek import c97401b4d1ea8156: connections=3 ports={'icmp/3': 1, 'tcp/7400': 1, 'udp/5683': 1}
+== API: 2 events attributed to 'DEV-QNX-SIM-01' in this import
+== API time_quality: {'normal': 3}
+   alert NET-004 severity=medium matches=1 :: Recorded connection volume exceeded approved limit
+```

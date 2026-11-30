@@ -154,7 +154,7 @@ Read these before judging anything above.
 - **QNX evidence is narrow.** A synthetic simulator under QEMU on one x86_64 guest. Lumen runs no code on the device and has not been tested on QNX hardware or real devices.
 - **DNS-001 cannot fire from tap data.** DNS query names are payload, the header-only Zeek profile has no DNS analyzer and the tap path imports `conn.log` only. DNS-001 is demonstrated from reviewed synthetic fixtures instead. NET-003 does not fire from the tap either (the 30 s heartbeat gives about two rejected connections, the rule needs five in 60 s).
 - **NET-001 needs a second lab address.** QEMU user-mode networking offers only one peer address, so `new-peer` varies the port on the same host. A genuinely new IP peer from the QNX guest is not demonstrated (NET-001 is demonstrated in the seeded scenario).
-- **QEMU dump clock skew.** `filter-dump` timestamps were 28 to 36 minutes ahead of the host clock in the recorded runs; cause not investigated. Events are flagged `skew_suspected`, and source time is kept separate from receive time.
+- **Tap timestamps.** `qnx-demo` measures a correction against host UTC for each rotated window and records it with the original packet times. The verified burst import reported `time_quality: normal` and raised NET-004. [QNX lab evidence](docs/qnx-lab-evidence.md#update-2026-11-30-rotated-tap-clock)
 - **The aarch64 build was never run.** It compiles warning-clean; there was no aarch64 guest.
 - **`resmgr=` status field is unreliable.** `pidin` is authoritative for priorities (documented in the evidence).
 - **External AI is disabled.** No OpenAI or other external call is made, no key is required, and AI cannot detect, change severity or close anything.

@@ -23,6 +23,8 @@ import shlex
 import subprocess
 import sys
 import time
+from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -129,13 +131,13 @@ def run(command: list[str]) -> subprocess.CompletedProcess[str]:
     return subprocess.run(command, cwd=ROOT, capture_output=True, text=True, check=False)
 
 
-def summary(api: Api, source_id: str) -> tuple[int, list[dict[str, Any]]]:
+def summary(api: Api, source_id: str) -> tuple[int, Counter[str], list[dict[str, Any]]]:
     devices = api.get("/api/v1/devices")["items"]
     device = next(d for d in devices if d["asset_tag"] == DEVICE_TAG)
     events = api.get("/api/v1/events", source_session_id=source_id, limit=100)
     resolved = [e for e in events["items"] if e["device_id"] == device["id"]]
     alerts = api.get("/api/v1/alerts", device_id=device["id"], limit=100)["items"]
-    return len(resolved), list(alerts)
+    return len(resolved), Counter(e["time_quality"] for e in events["items"]), list(alerts)
 
 
 def main() -> int:
@@ -154,17 +156,31 @@ def main() -> int:
         guest(f"echo {args.mode} > /dev/lumen-sim")
         say(guest("cat /dev/lumen-sim").strip()[:160])
         time.sleep(3)  # let the ssh flow finish before the window opens
+        opened_at = datetime.now(UTC).isoformat()
         stale, window = rotate()
         wsl(f"rm -f {shlex.quote(stale)}")  # holds the control channel; never sanitized
         say(f"== tap window open {window.rsplit('/', 1)[-1]} for {args.window}s")
         time.sleep(args.window)
         closed, _ = rotate()
+        closed_at = datetime.now(UTC).isoformat()
         say(f"== tap window closed {closed.rsplit('/', 1)[-1]}")
         guest("echo normal > /dev/lumen-sim")
         root = wsl(f"wslpath -u {shlex.quote(str(ROOT))}").strip()
+        sanitize = (
+            f"cd {shlex.quote(root)} && python3 -m scripts.qnx_tap_sanitize {shlex.quote(closed)}"
+        )
+        measurement = json.loads(
+            wsl(
+                f"{sanitize} --measure-clock-offset {shlex.quote(opened_at)} "
+                f"{shlex.quote(closed_at)}"
+            )
+        )
+        offset = int(measurement["clock_offset_seconds"])
+        method = shlex.quote(measurement["clock_offset_measurement"])
+        say(f"== tap clock offset: {offset:+d} s; {measurement['clock_offset_measurement']}")
         out = wsl(
-            f"cd {shlex.quote(root)} && python3 -m scripts.qnx_tap_sanitize "
-            f"{shlex.quote(closed)} --out-dir artifacts/qnx-tap/sanitized"
+            f"{sanitize} --clock-offset-seconds {offset} --clock-offset-measurement {method} "
+            "--out-dir artifacts/qnx-tap/sanitized"
         )
         sanitized = re.search(r"^sanitized: (\S+)$", out, re.M)
         if not sanitized:
@@ -223,8 +239,9 @@ def main() -> int:
             say("== detection worker pass complete")
         api = Api(args.api_port)
         api.login()
-        events, alerts = summary(api, source_id)
+        events, quality, alerts = summary(api, source_id)
         say(f"== API: {events} events attributed to '{DEVICE_TAG}' in this import")
+        say(f"== API time_quality: {dict(quality)}")
         for alert in alerts:
             say(
                 f"   alert {alert['rule_id']} severity={alert['severity']} "

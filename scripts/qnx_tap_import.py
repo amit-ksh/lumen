@@ -55,6 +55,16 @@ def load_manifest(pcap: Path) -> dict[str, object]:
         or manifest.get("sha256") != zeek_verify.digest(capture)
     ):
         raise Refusal("manifest_does_not_match_lab_tap_capture")
+    offset = manifest.get("clock_offset_seconds")
+    measurement = manifest.get("clock_offset_measurement")
+    if ("clock_offset_seconds" in manifest or "clock_offset_measurement" in manifest) and (
+        type(offset) is not int
+        or not isinstance(measurement, str)
+        or not measurement.strip()
+        or not measurement.isprintable()
+        or len(measurement) > 500
+    ):
+        raise Refusal("invalid_clock_offset_evidence")
     try:
         if len(capture) < 24 or qnx_tap_sanitize.count_payload(capture) != 0:
             raise Refusal("payload_bytes_present")
@@ -152,6 +162,16 @@ def import_capture(pcap: Path) -> Path:
                 "pcap_sha256": digest,
                 "packet_count": manifest.get("packet_count"),
                 "payload_bytes": 0,
+                **{
+                    key: manifest[key]
+                    for key in (
+                        "clock_offset_seconds",
+                        "clock_offset_measurement",
+                        "raw_first_packet_time",
+                        "raw_last_packet_time",
+                    )
+                    if key in manifest
+                },
                 **summary,
             },
             indent=2,
