@@ -41,6 +41,7 @@ import { LumenLogo } from "./lumen-logo";
 import { ThemeToggle } from "./theme-toggle";
 import { Overview } from "./overview";
 import { Topology } from "./topology";
+import { AlertToast, useAlertWatch } from "./alert-watch";
 import { Investigations } from "./investigations";
 import { RelatedCases } from "./related-cases";
 import { Events } from "./events";
@@ -301,6 +302,7 @@ function Workspace() {
   const [navigation, setNavigation] = useState(0);
   const view = route.view;
   const content = useRef<HTMLElement>(null);
+  const watch = useAlertWatch(route.view === "alerts");
   const mayReadEvents =
     state.user?.role === "admin" || state.user?.role === "analyst";
   useEffect(() => {
@@ -394,6 +396,12 @@ function Workspace() {
                   >
                     <Icon icon={item.icon} size={24} strokeWidth={2} />
                     {item.label}
+                    {item.id === "alerts" && watch.unseen > 0 && (
+                      <span className="nav-badge">
+                        {watch.unseen > 99 ? "99+" : watch.unseen}
+                        <span className="sr-only"> new</span>
+                      </span>
+                    )}
                   </button>
                 ))}
               </div>
@@ -461,6 +469,11 @@ function Workspace() {
             </button>
           </div>
         </header>
+        <AlertToast
+          count={watch.toast}
+          open={() => go({ view: "alerts" })}
+          dismiss={watch.dismiss}
+        />
         <main
           ref={content}
           id="main-content"

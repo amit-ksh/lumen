@@ -26,6 +26,7 @@ import {
   Time,
   useResource,
 } from "./ui";
+import { liveRefresh, useLiveRefresh } from "./live-refresh";
 import {
   RefreshButton,
   Severity,
@@ -515,7 +516,8 @@ export function Overview({
   openAlert,
 }: Props) {
   // Live refresh: one read of each source per minute while visible, pausable.
-  const [live, setLive] = useState(true);
+  const { live } = useLiveRefresh();
+  const setLive = liveRefresh.setLive;
   const every = live ? LIVE_INTERVAL : false;
   const summary = useResource(
     "monitoring_summary_api_v1_dashboard_summary_get",
@@ -599,6 +601,7 @@ export function Overview({
                 void summary.refetch();
                 void alerts.refetch();
                 void cases.refetch();
+                liveRefresh.requestRead();
               }}
             />
             <button type="button" className="button" onClick={openAlerts}>
@@ -640,7 +643,7 @@ export function Overview({
               type="button"
               className="live-toggle"
               aria-pressed={!live}
-              onClick={() => setLive((current) => !current)}
+              onClick={() => setLive(!live)}
             >
               <span className="swap" aria-hidden="true">
                 <span className="swap-a">
