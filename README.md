@@ -1,203 +1,187 @@
 # Lumen
 
-Agentless network monitoring and human investigation, using synthetic network metadata.
+**Agentless visibility for medical-device networks: passive network metadata, deterministic rules, evidence for a human to review. Nothing is installed on the device.**
 
-The local application includes a light Hugeicons dashboard, role-based login,
-inventory and static mappings, sensor administration, historical baselines,
-deterministic detections, original alert evidence, human investigations and
-audited administration. Full release acceptance and retained P1/P2 work remain
-open. See the [sprint status](docs/21-sprint-plan.md) and
-[implementation evidence](docs/implementation-state.md).
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
 
-Current local acceptance:1182 backend,174 desktop/mobile browser,21 isolated
-resource and246 client cases pass after a baseline loading correction. See
-[checkpoint79](docs/79-current-acceptance-refresh.md) for actual evidence and
-remaining release/retained-feature gates.
+Built for the QNX Global Hackathon 2026 (category: Robotics & Medical). Lumen was formerly named MediGuard (see [ADR-0064](docs/adr/ADR-0064-product-rename-lumen.md)).
 
-## Start here
+![Lumen landing page, light theme](docs/images/landing-light.png)
 
-Use the [end-to-end testing guide](docs/e2e-testing-guide.md) to walk through
-the running demo and test state-changing features in a disposable lab.
+> **Synthetic lab data only.** Lumen is not a medical device, is not certified, makes no clinical claims and takes no control actions. Alerts are investigative signals for a person to review, not confirmed compromise. See [Boundaries and limitations](#boundaries-and-limitations).
 
-The supported local route is Windows/PowerShell with Docker Desktop's Linux
-engine. Pins: Node 24.22.2, pnpm 10.33.4, Python 3.13.18 and uv 0.13.7. PostgreSQL 18.6
-is digest-pinned in Compose. Frozen installs supply the application and test
-dependencies; no medical hardware, cloud account or OpenAI key is required.
+## Why
 
-For this existing workstation, first run the doctor and open the WEB_ORIGIN
-configured in .env, currently http://127.0.0.1:3001. Do not launch duplicate
-services or stop another project's listener. For a fresh checkout,
-install Git, Docker Desktop, the pinned Node/pnpm and a Python bootstrap
-interpreter, then run:
+Medical-device networks have blind spots. Many devices cannot take a monitoring agent: they are regulated, closed and validated as shipped, so changing the image is not an option. Security teams are left with asset lists that go stale and no evidence of what a device actually talks to.
 
-```powershell
-Set-Location D:\personal\apps\mediguard
-python -m pip install --target .tools/uv uv==0.13.7
+Lumen takes the other route. It watches connection **metadata** from a mirror or tap, compares it with what each registered device is approved to do, and gives an analyst the original evidence behind every signal. It never looks inside the device and never inspects packet payloads.
+
+## What it does
+
+- Receives connection metadata (Zeek `conn.log` style records) from an authenticated sensor, idempotently: retries and replays never create duplicates.
+- Maps addresses to registered devices with static, segment-scoped identity, and keeps **severity, evidence confidence and identity confidence** as three separate fields.
+- Applies versioned, deterministic, explainable rules (new peer, new port or transport, volume over an approved limit, failures, DNS outside the approved suffix, identity conflicts) against per-device baselines.
+- Shows the original evidence, with source event time and server receive time kept apart.
+- Lets people investigate: notes, assignment, status, a timeline and a printable report, all in an append-only history.
+- Treats silence as a **telemetry gap**, never as proof that anything is fine or wrong.
+
+## How Lumen uses QNX 8.0
+
+The QNX work is a lab in which a synthetic QNX 8.0 bedside device is the *monitored subject*, so Lumen has something realistic to observe without an agent on any device. Everything below is recorded from real runs in [docs/qnx-lab-evidence.md](docs/qnx-lab-evidence.md) (guest `QNX lumen-qnx 8.0.0 ... x86pc x86_64`, QEMU/KVM in WSL2). Design record: [ADR-0065](docs/adr/ADR-0065-qnx-synthetic-device-lab.md). Operator guide: [docs/qnx-lab.md](docs/qnx-lab.md).
+
+**1. A synthetic bedside device written in C for QNX Neutrino** ([`qnx/bedside-sim/bedside_sim.c`](qnx/bedside-sim/bedside_sim.c)). It is labelled synthetic in its output, sends only lab traffic, and uses native QNX facilities on purpose:
+
+| QNX feature | Use in the simulator |
+|---|---|
+| Resource manager (`dispatch`, `iofunc`, `resmgr_attach`) | `/dev/lumen-sim`: `cat` reads the status, `echo burst > /dev/lumen-sim` switches the scenario mode, an unknown mode is rejected (`echo` exits 1). Verified on a root-enabled guest. |
+| Timer pulses on a channel (`ChannelCreate`, `timer_create` with `SIGEV_PULSE`, `MsgReceivePulse`) | The 10 Hz sampler runs from pulses, not signals. 900 samples in 90 s were counted. |
+| `SCHED_RR` thread priorities | sampler 30, sender 20, control/resmgr 15, housekeeping 10, confirmed by `pidin` (`30r`, `20r`, `15r`, `10r`). |
+
+One finding from the lab: with `SIGEV_PULSE_PRIO_INHERIT` the sampler thread adopted the pulse's priority and ran at 10, so the committed source gives the pulse an explicit priority. The simulator builds warning-clean with `qcc` (GCC 12.2.0) for both x86_64 and aarch64 (`-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64le`). Only the x86_64 build has been run.
+
+**2. A passive tap outside the guest.** QEMU `filter-dump` copies the guest's packets at the hypervisor, the equivalent of a SPAN port on a virtual switch. A header-only sanitizer ([`scripts/qnx_tap_sanitize.py`](scripts/qnx_tap_sanitize.py)) cuts every frame at the end of its transport header and refuses the file unless **0 payload bytes** remain (all three recorded dumps: `payload_bytes` 0; a search for the simulator's marker string found 0 matches). A pinned Zeek container then produces connection records, and the forwarder sends them to Lumen. No byte of this runs on the device.
+
+**3. Real alerts from that traffic**, recorded end to end (tap to API to UI):
+
+| Mode set with `echo <mode> > /dev/lumen-sim` | What the tap saw | Lumen alert |
+|---|---|---|
+| `new-port` | 124 packets, 0 payload bytes; extra flow to udp/5999 | **NET-002** (port or transport outside approved baseline), medium, evidence confidence high, identity confidence high, responder `10.0.2.2:5999/udp` |
+| `burst` | 2850 packets, 0 payload bytes; one udp/5683 flow | **NET-004** (recorded connection volume above the approved limit), medium, `orig_bytes` 69064 against the 32768 limit |
+
+![Alerts page with the NET-002 and NET-004 alerts raised from QNX lab traffic](docs/images/qnx-alerts.png)
+
+Honest limits of this evidence are listed under [Boundaries and limitations](#boundaries-and-limitations). Lumen does not claim to run on, or support, real QNX medical devices.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph lab["Lab host (QEMU)"]
+    dev["Synthetic QNX 8.0 device<br/>bedside-sim (C)<br/>/dev/lumen-sim, SCHED_RR"]
+    tap["Hypervisor tap<br/>QEMU filter-dump"]
+    dev -. "guest packets" .-> tap
+  end
+  tap --> san["Header-only sanitizer<br/>0 payload bytes or refuse"]
+  san --> zeek["Pinned Zeek<br/>strict-metadata profile"]
+  zeek --> fwd["Forwarder<br/>authenticated, idempotent"]
+  fwd --> api["Lumen API (FastAPI)<br/>validate, store, tenant-scoped"]
+  api --> db[("PostgreSQL")]
+  db --> worker["Detection worker<br/>deterministic rules"]
+  worker --> db
+  api --> web["Lumen web (Next.js)<br/>evidence, investigations"]
+```
+
+The API is a modular monolith. Sensor identity and tenant come from the authenticated credential, never from the event body. See [docs/04-architecture.md](docs/04-architecture.md).
+
+## Quick start (Docker, one command)
+
+Needs Docker with Compose, about 4 GB of free memory, and free ports 3020 and 8020 on 127.0.0.1. Full guide: [docs/run-with-docker.md](docs/run-with-docker.md).
+
+```
+docker compose -f infra/compose/demo.yaml up --build
+```
+
+Open **http://127.0.0.1:3020**, choose **Sign in**, workspace `synthetic-lab`, user `analyst`. Lab-only passwords are generated at first start and never printed to the logs; show them with:
+
+```
+docker compose -f infra/compose/demo.yaml exec api python -m lumen_api.demo.credentials
+```
+
+Reset with `docker compose -f infra/compose/demo.yaml down -v`. The Docker demo does not include the QNX lab, Zeek replay or the audit-anchor store.
+
+## QNX lab
+
+Needs QNX SDP 8.0 (see [Acknowledgements](#acknowledgements)) and a QNX 8.0 QEMU image. The lab steps are in [docs/qnx-lab.md](docs/qnx-lab.md); the short version, on the Windows host with WSL driving the VM:
+
+```
+qnx\bedside-sim\build.bat                                   # qcc for x86_64 and aarch64
+TAP=1 ~/qnx-vm/start-qnx.sh start                           # in WSL: boot the guest with the tap
+python scripts/mg.py seed-qnx-lab                           # device, baseline and tap sensor in Lumen
+qnx/scripts/deploy-and-run.sh --duration 600                # run the simulator on the guest (root-enabled lab image for /dev/lumen-sim)
+python scripts/mg.py qnx-demo --mode burst --window 30      # modes: normal new-peer new-port burst unapproved-name
+```
+
+`qnx-demo` sets the mode over ssh, opens a fresh tap window, sanitizes, runs the Zeek import, forwards to Lumen, drains the worker and prints the events and alerts read back through the authenticated API. The lab credentials in the evidence are for a QEMU user-mode guest reachable only on `127.0.0.1`.
+
+## Developer setup
+
+The supported route is Windows/PowerShell with Docker Desktop (Linux engine); Linux and macOS are not part of the verified matrix. Pins: Node 24.22.2, pnpm 10.33.4, Python 3.13, uv 0.13.7, PostgreSQL 18 (digest-pinned). Details: [docs/05-environment-setup.md](docs/05-environment-setup.md).
+
+```
 pnpm install --frozen-lockfile
+python -m pip install --target .tools/uv uv==0.13.7
 .tools/uv/bin/uv.exe sync --locked --all-packages
-.venv/Scripts/python.exe scripts/bootstrap_env.py
-.venv/Scripts/python.exe scripts/mg.py infra-up
-.venv/Scripts/python.exe scripts/mg.py db-migrate
-.venv/Scripts/python.exe scripts/mg.py seed-demo
+python scripts/bootstrap_env.py          # writes the ignored .env with generated lab secrets
+python scripts/mg.py infra-up            # PostgreSQL in Docker
+python scripts/mg.py db-migrate
+python scripts/mg.py seed-demo
+python scripts/mg.py seed-demo-scenario  # alerts, DNS and identity examples, an investigation
+python scripts/mg.py api                 # separate terminals: api, worker-follow, web
+python scripts/mg.py worker-follow
+python scripts/mg.py web
 ```
 
-Skip the uv installation if it already exists. On an existing running checkout,
-stop API/worker before explicit migration and restart them afterwards. Bootstrap
-preserves existing configuration; seed is idempotent and preserves operator
-changes. Read the generated admin/analyst/viewer passwords privately in
-data/generated/local-demo/credentials.json. Tenant: synthetic-lab. Keep that file
-and .env out of Git and shared logs. Keep AI_ENABLED=false; never use credentials
-from another repository or global credential stores.
+Generated lab credentials live in `data/generated/local-demo/credentials.json` (ignored by Git). Keep `AI_ENABLED=false`. Checks: `pnpm typecheck`, `pnpm lint`, `pnpm build`, `python scripts/mg.py test` (backend), `python scripts/mg.py test-app` (browser, includes axe checks in light and dark). The [end-to-end testing guide](docs/e2e-testing-guide.md) walks through the running demo.
 
-Start each service in a separate terminal at the repository root:
+## Features
 
-```powershell
-.venv/Scripts/python.exe scripts/mg.py api
-.venv/Scripts/python.exe scripts/mg.py worker-follow
-.venv/Scripts/python.exe scripts/mg.py web
+| Feature | Where to look |
+|---|---|
+| Overview with sensor contact, visibility gaps and live refresh | ![Overview, dark theme](docs/images/overview-dark.png) |
+| Topology map of sensors, capture segments and devices, with a keyboard list view and an explicit "telemetry gap" node style | ![Topology](docs/images/topology.png) |
+| Alerts with original evidence: rule id and version, specification digest, source time versus receive time, three separate confidence fields | ![Alert evidence](docs/images/alert-evidence.png) |
+| Incident timeline and print-ready incident report (notes and status changes are append-only) | ![Incident report](docs/images/incident-report.png) |
+
+Also in the app:
+
+- **Baselines**: immutable, scoped, versioned approved peers, ports and volume limits ([ADR-0016](docs/adr/ADR-0016-immutable-scoped-baseline-publication.md), [ADR-0046](docs/adr/ADR-0046-approved-connection-volume.md)).
+- **Audit chain**: hash-chained local audit log with a bounded verify; signed anchors to a local write-once lab bucket ([ADR-0034](docs/adr/ADR-0034-bounded-local-audit-verification.md), [ADR-0055](docs/adr/ADR-0055-worm-audit-anchoring-lab.md)). The lab bucket is not independent custody.
+- **MFA and OIDC lab**: TOTP second factor and a local OIDC provider lab ([ADR-0052](docs/adr/ADR-0052-local-mfa-and-oidc-lab.md)).
+- **Retention**: approved, audited, bounded purge of source evidence with recovery records (see `docs/115-*` onward and the roadmap).
+- **Inventory and imports**: devices, capture segments, sensors, and synthetic CMMS/NAC/LLDP import previews that only ever create suggestions ([ADR-0057](docs/adr/ADR-0057-synthetic-external-imports.md)).
+- **Optional external AI drafts**: present but **disabled**; see below.
+- **Light and dark themes**, keyboard navigation, reduced-motion support, and axe-core accessibility checks in both themes in the browser suite.
+
+## Boundaries and limitations
+
+Read these before judging anything above.
+
+- **Synthetic lab data only.** No real patient traffic, PHI or customer captures. All devices, addresses and names are fictional.
+- **Not a medical device, not certified.** No clinical interpretation, regulatory or compliance claim, and no advice to disconnect, disable or replace any device. Lumen has no control actions at all: no blocking, isolation or reboot.
+- **No payloads.** Packet payloads are never inspected, stored or forwarded. Network metadata can still be sensitive in real settings.
+- **No device internals.** Lumen sees connection metadata only: no process names, PIDs, files, syscalls or firmware.
+- **Alerts are investigative signals, not confirmed compromise.** A silent sensor is a telemetry gap, not proof of either.
+- **QNX evidence is narrow.** A synthetic simulator under QEMU on one x86_64 guest. Lumen runs no code on the device and has not been tested on QNX hardware or real devices.
+- **DNS-001 cannot fire from tap data.** DNS query names are payload, the header-only Zeek profile has no DNS analyzer and the tap path imports `conn.log` only. DNS-001 is demonstrated from reviewed synthetic fixtures instead. NET-003 does not fire from the tap either (the 30 s heartbeat gives about two rejected connections, the rule needs five in 60 s).
+- **NET-001 needs a second lab address.** QEMU user-mode networking offers only one peer address, so `new-peer` varies the port on the same host. A genuinely new IP peer from the QNX guest is not demonstrated (NET-001 is demonstrated in the seeded scenario).
+- **QEMU dump clock skew.** `filter-dump` timestamps were 28 to 36 minutes ahead of the host clock in the recorded runs; cause not investigated. Events are flagged `skew_suspected`, and source time is kept separate from receive time.
+- **The aarch64 build was never run.** It compiles warning-clean; there was no aarch64 guest.
+- **`resmgr=` status field is unreliable.** `pidin` is authoritative for priorities (documented in the evidence).
+- **External AI is disabled.** No OpenAI or other external call is made, no key is required, and AI cannot detect, change severity or close anything.
+- **Not production software.** Local lab only; no SLA, no commercial multi-tenant claim, no independent audit custody.
+
+## Repository layout
+
+```
+apps/api/        FastAPI service, detection worker, demo seed
+apps/forwarder/  authenticated, idempotent metadata forwarder (and QNX tap mode)
+apps/web/        Next.js web app (landing, workspace, report)
+packages/        shared typed contracts and runtime helpers
+qnx/             bedside-sim (C, QNX 8.0) and lab scripts
+scripts/         mg.py task runner, tap sanitizer/importer, PCAP and Zeek tooling
+infra/           Docker demo (compose), pinned Zeek, appliance and SIEM labs
+docs/            product docs, ADRs (docs/adr), evidence; start at docs/README.md
+tests/           pytest, browser (Playwright + axe) and client tests
 ```
 
-The web task uses WEB_ORIGIN (fresh default http://127.0.0.1:3000); choose a free
-HTTP loopback port before startup. It fails on a port conflict instead of moving
-to another origin. API: http://127.0.0.1:8000. The continuous worker
-processes queued detections and sensor timers. Verify readiness, then send the
-reviewed synthetic metadata fixtures while the services run:
+Product intent: [PRODUCT.md](PRODUCT.md). Interface system: [DESIGN.md](DESIGN.md). Boundaries and engineering rules: [AGENTS.md](AGENTS.md).
 
-```powershell
-.venv/Scripts/python.exe scripts/doctor.py --services
-.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-normal
-.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-new-peer
-.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-failures
-```
+## Licence
 
-These inputs are hand-authored metadata, not device traffic. Normal baseline
-configuration determines the investigative signals. Replaying preserves original
-identities. The [maintained environment guide](docs/29-environment-verification.md)
-has dependency audits, troubleshooting, exact capacity instructions and limits.
+Apache License 2.0, see [LICENSE](LICENSE).
 
-## Run checks locally
+## Acknowledgements
 
-```powershell
-.venv/Scripts/python.exe scripts/mg.py infra-test-up
-pnpm exec playwright install chromium
-.venv/Scripts/python.exe scripts/mg.py test-db
-pnpm test:client
-pnpm test:ui
-pnpm test:app
-.venv/Scripts/python.exe scripts/mg.py lint
-pnpm format:check
-pnpm api:check
-pnpm build
-```
-
-test-db requires the separate lumen_test database on loopback port 55432 and
-owns random schemas. It preserves the developer database on port 5432. test:ui checks the
-reference/transport UI; test:app runs real authenticated API/PostgreSQL/browser
-journeys with Axe accessibility checks and separate services. The complete
-functional gate takes tens of minutes; it excludes the separately required
-[pinned Linux resource gate](docs/65-synthetic-pipeline-capacity.md), which keeps
-the original throughput/latency checks and adds real disk-full CLI recovery on
-a bounded private tmpfs. Ordinary
-test can skip unavailable PostgreSQL, so use test-db for acceptance.
-
-Next work includes remaining native/resilience/release acceptance, Zeek image
-security remediation and the full retained feature ledger. Zeek capture/payload,
-external AI and production enablement keep their existing gates. A healthy local
-demo is not production or regulatory acceptance.
-
-## Project records
-
-Current execution record: [repository audit](docs/27-repository-audit-and-plan.md), [dependency roadmap and full feature ledger](docs/28-implementation-roadmap.md), and [implementation state](docs/implementation-state.md). The supplied pack started without application code; completion claims require recorded runtime evidence. The active Lumen mockup will be separate from the preserved Mediq reference.
-
-Current evidence: [authentication/users](docs/33-authentication-and-access.md), [inventory/source-time identity](docs/34-inventory-and-static-identity.md), [sensor credentials/heartbeat](docs/35-sensor-credentials-and-heartbeat.md), [synthetic seed](docs/36-demo-seed.md), [baseline approvals/history](docs/37-baseline-publication.md), [generated transport](docs/38-browser-contract-and-client.md), [live login/inventory UI](docs/39-live-inventory-workspace.md), [reviewed metadata ingestion](docs/42-durable-metadata-ingestion.md), [deterministic evaluation](docs/45-durable-network-evaluation.md), [human workflows](docs/51-human-investigation-workflow.md) and the [analyst workspace](docs/53-analyst-workspace.md). Administration workspaces have local evidence in the implementation state. Complete combined native/scenario/release acceptance and all retained P1/P2 commitments remain required. After migration, explicit `python scripts/mg.py seed-demo` privately delivers local credentials and three fictional profiles/policies; it never resets operator changes.
-
-Verification uses `python scripts/mg.py test-db` for the complete functional backend and the separate [pinned capacity profile](docs/65-synthetic-pipeline-capacity.md) for the original throughput/latency gates. Both are required alongside browser/build/security checks; a functional-only result does not establish performance or release readiness.
-
-1. Read `AGENTS.md`.
-2. Read `docs/00-product-charter.md`, `docs/01-product-scope.md` and `docs/04-architecture.md`.
-3. Set up the developer machine and repository using `docs/05-environment-setup.md`; follow the CI baseline in `docs/26-ci-cd-and-quality-gates.md`.
-4. Review `docs/02-requirements-and-acceptance.md`, `docs/06-data-contracts.md` and `docs/19-api-surface.md` before implementing APIs.
-5. Follow `docs/21-sprint-plan.md` in order. Sprints are delivery phases, not calendar commitments.
-6. Keep `docs/22-issue-backlog.md`, ADRs, traceability and risk records current.
-
-## Decisions already made
-
-- **Agentless MVP:** no QNX-side agent or changes to device images.
-- **Network metadata only:** Zeek is the primary sensor engine. Do not write a packet parser or retain packet payloads.
-- **No process visibility:** passive network monitoring cannot identify which process created a connection. Do not claim PID/process/filesystem telemetry.
-- **Synthetic lab data:** demo and automated tests use fictional device profiles and benign synthetic traffic only. No production hospital captures or real patient traffic.
-- **Deterministic first:** severity and detection facts come from versioned rules. An LLM, if enabled, can explain evidence and propose safe read-only checks, but cannot set severity or take actions.
-- **No control plane:** no remote device configuration, blocking, isolation, reboot or clinical recommendations.
-- **Non-clinical prototype:** cybersecurity monitoring/analytics only; not a diagnosis, treatment, clinical alarm or clinical decision system. This is product intent, not a legal classification opinion.
-
-## Recommended stack
-
-- Web: Next.js App Router, React, TypeScript, pnpm, TanStack Query and an accessible component system.
-- API: Python, FastAPI, Pydantic, SQLAlchemy, Alembic.
-- Database: PostgreSQL.
-- Sensor: Zeek `conn.log` JSON; DNS logging disabled until privacy review.
-- Forwarder: small Python process that tails Zeek JSONL and sends idempotent batches.
-- Simulator: Python scenario runner for isolated lab traffic and deterministic fixtures.
-- Runtime: Docker Compose for local dependencies; Linux host/VM for live capture; PCAP replay for portable demos and CI.
-- Tests: pytest, Node client tests, Playwright/Axe, API integration and detection scenarios.
-
-If a repository already exists, Codex must inspect it before changing stack choices. Preserve working conventions unless an ADR approves a change.
-
-## Proposed repository map
-
-```text
-lumen/
-├── AGENTS.md
-├── README.md
-├── apps/{web,api,forwarder,simulator}/
-├── packages/{contracts,runtime,detection-rules}/
-├── infra/{compose,zeek}/
-├── data/fixtures/           # synthetic PCAP/Zeek JSON only
-├── data/generated/          # ignored runtime output
-├── docs/                    # product, architecture, security, compliance
-├── tests/                   # cross-service integration/scenario tests
-└── scripts/                 # setup, lint, test, demo commands
-```
-
-## Source of truth
-
-`python scripts/mg.py forwarder` now runs the [reviewed fixture forwarder](docs/44-reviewed-forwarder.md)
-against the local API using the existing protected synthetic sensor bundle. It
-persists pending identities/checkpoints and hash-only quarantine, recovers retries
-and completes the finite reviewed source. Its separate wheel does not depend on
-the API/database stack. It accepts no arbitrary capture/file argument; native/live
-source and release gates remain open. Install all workspace packages with
-`uv sync --locked --all-packages` after checkout updates.
-
-After migration, `python scripts/mg.py worker` runs the finite
-[durable network worker](docs/45-durable-network-evaluation.md). NET-001/002/003
-use stored historical policy and atomically persist real results/evidence.
-[NET-003 windows](docs/46-net003-event-time-windows.md) add admission-time lateness,
-late-anchor promotion, positive snapshots and final fixture watermarks.
-[SYS-001 visibility](docs/47-durable-sensor-visibility.md) adds durable sensor gap/
-recovery episodes and independent human investigation records. Use
-`python scripts/mg.py worker-follow` to continuously process bounded tenant pages,
-due timers and receipt jobs with fair queue rotation and outage backoff. The finite
-`worker` command reports outstanding/failed work and scheduled future timers.
-Full workflow/scenario/capacity/release and the retained feature ledger remain open.
-
-[Normalized event metadata](docs/48-normalized-event-read-api.md) now has
-analyst/admin-only list/detail with exact counters/timestamps, historical identity
-and bounded scoped pagination. Viewer cannot read raw metadata. Alert/incident
-evidence and the manual human workflow are integrated in the analyst workspace;
-complete combined lifecycle/release acceptance remains required.
-
-`python scripts/mg.py zeek-verify` runs the [header-only Zeek exercise](docs/41-zeek-header-verification.md), with an exact image/profile, generated inputs and native metadata fixtures. `zeek-replay` is its alias; it does not ingest events or accept an external PCAP/interface. Payload-probe authorization and the failed image vulnerability scan remain gates; live/PCAP source registration stays disabled. These checks do not establish runtime release readiness.
-
-The generated browser API contract and transport are recorded in [MG-106 evidence](docs/38-browser-contract-and-client.md). After reviewed API changes run `pnpm api:generate`; `pnpm api:check` verifies drift without changing files and gates the production web build. `pnpm test:client` runs runtime, intent and negative type checks. The [analyst workspace](docs/53-analyst-workspace.md) connects overview, inventory/peers, events, original alert evidence and human investigations to the actual API. `pnpm test:app` owns an isolated synthetic PostgreSQL/API/browser lab with real reviewed scenarios and per-journey identities under unchanged production limits. Remaining implementation and release work stay tracked in [state](docs/implementation-state.md).
-
-- Scope and MVP: `docs/01-product-scope.md`, `docs/23-mvp-deliverables.md`
-- Requirements: `docs/02-requirements-and-acceptance.md`
-- Architecture and environment: `docs/04-architecture.md`, `docs/05-environment-setup.md`
-- Data/detection: `docs/06-data-contracts.md`, `docs/07-detection-and-correlation.md`, `docs/08-sensor-zeek.md`
-- Security/privacy/risk: `docs/10-security-threat-model.md`, `docs/11-privacy-data-classification.md`, `docs/12-risk-register.md`, `docs/13-ai-safety.md`
-- Compliance: `docs/14-compliance-and-standards.md`
-- Delivery: `docs/21-sprint-plan.md`, `docs/22-issue-backlog.md`, `docs/26-ci-cd-and-quality-gates.md`
-- ADRs: `docs/adr/`
-
-Any change to scope, trust boundaries, data collected, persistence, detection semantics, external egress or deployment topology requires an ADR/update. A passive sensor sees only traffic reaching its capture point; missing traffic is not proof of safety, compromise or device health.
+- **QNX Software Development Platform 8.0**, used under the QNX Everywhere non-commercial licence, to build and run the synthetic device. QNX and Neutrino are trademarks of BlackBerry Limited; this project is not affiliated with or endorsed by QNX.
+- **[Zeek](https://zeek.org/)** for passive connection metadata (pinned container image, header-only profile).
+- PostgreSQL, FastAPI, Next.js, Playwright and axe-core, Hugeicons (free set).
