@@ -41,10 +41,10 @@ function Contact({ sensor }: { sensor: Sensor }) {
     </span>
   );
 }
-export function Sensors() {
+export function Sensors({ initialId }: { initialId?: string } = {}) {
   const { state, session } = useSession();
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<string | undefined>(initialId);
   const [registering, setRegistering] = useState(false);
   const query = useResource(
     "sensors_api_v1_sensors_get",

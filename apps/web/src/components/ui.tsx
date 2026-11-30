@@ -137,6 +137,39 @@ export function ErrorPanel({
     </div>
   );
 }
+/** Icon, one plain sentence and the next useful step. Never implies safety. */
+export function EmptyState({
+  icon,
+  title,
+  children,
+  action,
+}: {
+  icon: NonNullable<HugeiconsProps["icon"]>;
+  title: string;
+  children: React.ReactNode;
+  action?: { label: string; run: () => void };
+}) {
+  return (
+    <div className="empty-state">
+      <span className="empty-icon" aria-hidden="true">
+        <Icon icon={icon} size={28} />
+      </span>
+      <div>
+        <strong>{title}</strong>
+        <p>{children}</p>
+        {action && (
+          <button
+            type="button"
+            className="button secondary"
+            onClick={action.run}
+          >
+            {action.label}
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
 export function ActionError({ error }: { error: unknown }) {
   if (!error) return null;
   const uncertain = error instanceof ApiFailure && error.outcome === "unknown";

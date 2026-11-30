@@ -14,7 +14,12 @@ const nextConfig: NextConfig = {
     NEXT_PUBLIC_LUMEN_VERSION: version,
     NEXT_PUBLIC_LUMEN_BUILD: process.env.NEXT_PUBLIC_LUMEN_BUILD ?? "",
   },
-  distDir: process.env.LUMEN_E2E === "true" ? ".next/e2e" : ".next",
+  distDir:
+    process.env.LUMEN_E2E === "true"
+      ? ".next/e2e"
+      : /^\.next-[a-z0-9]{1,16}$/.test(process.env.LUMEN_DIST_DIR ?? "")
+        ? process.env.LUMEN_DIST_DIR
+        : ".next",
   async rewrites() {
     return [
       {

@@ -43,12 +43,15 @@ type DeviceActions = {
   openAlert?: (target: AlertRef) => void;
   openAlerts?: (deviceId: string) => void;
 };
-export function Devices(actions: DeviceActions = {}) {
+export function Devices({
+  initialId,
+  ...actions
+}: DeviceActions & { initialId?: string } = {}) {
   const { state } = useSession();
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   const [archived, setArchived] = useState(false);
   const [filter, setFilter] = useState("");
-  const [selected, setSelected] = useState<string>();
+  const [selected, setSelected] = useState<string | undefined>(initialId);
   const [creating, setCreating] = useState(false);
   const query = useDevicePage({
     limit: 20,

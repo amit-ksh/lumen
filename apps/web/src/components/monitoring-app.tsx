@@ -28,6 +28,7 @@ import {
   DocumentValidationIcon,
   Activity01Icon,
   UserGroupIcon,
+  NetworkIcon,
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
@@ -39,6 +40,7 @@ import { Icon, Loading, useModalFocusTrap } from "./ui";
 import { LumenLogo } from "./lumen-logo";
 import { ThemeToggle } from "./theme-toggle";
 import { Overview } from "./overview";
+import { Topology } from "./topology";
 import { Investigations } from "./investigations";
 import { RelatedCases } from "./related-cases";
 import { Events } from "./events";
@@ -54,15 +56,16 @@ type Destination =
   | {
       view:
         | "overview"
-        | "devices"
-        | "sensors"
         | "segments"
+        | "topology"
         | "baselines"
         | "users"
         | "audit"
         | "settings"
         | "security";
     }
+  | { view: "devices"; deviceId?: string }
+  | { view: "sensors"; sensorId?: string }
   | { view: "alerts"; alert?: AlertRef; deviceId?: string }
   | { view: "incidents"; deviceId?: string }
   | { view: "events"; filters?: EventFilters };
@@ -322,6 +325,7 @@ function Workspace() {
       label: "Capture segments",
       icon: HierarchySquare01Icon,
     },
+    { id: "topology" as const, label: "Topology", icon: NetworkIcon },
     { id: "alerts" as const, label: "Alerts", icon: AlertCircleIcon },
     { id: "incidents" as const, label: "Incidents", icon: Briefcase01Icon },
     {
@@ -475,6 +479,7 @@ function Workspace() {
               />
             ) : route.view === "devices" ? (
               <Devices
+                initialId={route.deviceId}
                 openAlert={openAlert}
                 openAlerts={(deviceId) => go({ view: "alerts", deviceId })}
                 openEvents={(filters) => go({ view: "events", filters })}
@@ -494,6 +499,18 @@ function Workspace() {
                     : undefined
                 }
               />
+            ) : route.view === "topology" ? (
+              <Topology
+                open={(kind, id) =>
+                  go(
+                    kind === "device"
+                      ? { view: "devices", deviceId: id }
+                      : kind === "sensor"
+                        ? { view: "sensors", sensorId: id }
+                        : { view: "segments" },
+                  )
+                }
+              />
             ) : route.view === "baselines" ? (
               <Baselines />
             ) : route.view === "users" ? (
@@ -507,7 +524,13 @@ function Workspace() {
             ) : route.view === "events" ? (
               <Events initialFilters={route.filters} />
             ) : (
-              <Visibility key={view} segments={view === "segments"} />
+              <Visibility
+                key={view}
+                segments={view === "segments"}
+                initialSensorId={
+                  route.view === "sensors" ? route.sensorId : undefined
+                }
+              />
             )}
           </Fragment>
         </main>

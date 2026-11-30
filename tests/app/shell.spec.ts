@@ -50,6 +50,7 @@ test("shell keeps navigation names and is accessible for admin", async ({
     "Devices",
     "Sensors",
     "Capture segments",
+    "Topology",
     "Alerts",
     "Incidents",
     "Baselines",

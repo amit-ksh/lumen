@@ -25,12 +25,18 @@ import {
   useResource,
 } from "./ui";
 
-export function Visibility({ segments = false }: { segments?: boolean }) {
+export function Visibility({
+  segments = false,
+  initialSensorId,
+}: {
+  segments?: boolean;
+  initialSensorId?: string;
+}) {
   const [cursors, setCursors] = useState<(string | undefined)[]>([undefined]);
   return segments ? (
     <Segments cursors={cursors} setCursors={setCursors} />
   ) : (
-    <Sensors />
+    <Sensors initialId={initialSensorId} />
   );
 }
 type CursorProps = {

@@ -13,6 +13,7 @@
 .mypy_cache/
 node_modules/
 .next/
+.next-*/
 out/
 dist/
 coverage/
