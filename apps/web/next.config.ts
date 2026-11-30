@@ -1,10 +1,19 @@
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+
+const { version } = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8"),
+) as { version: string };
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
   devIndicators: false,
+  env: {
+    NEXT_PUBLIC_LUMEN_VERSION: version,
+    NEXT_PUBLIC_LUMEN_BUILD: process.env.NEXT_PUBLIC_LUMEN_BUILD ?? "",
+  },
   distDir: process.env.LUMEN_E2E === "true" ? ".next/e2e" : ".next",
   async rewrites() {
     return [

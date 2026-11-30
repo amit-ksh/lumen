@@ -24,10 +24,10 @@
   gap: 8px;
   min-height: 44px;
   padding: 6px 14px;
-  border: 1px solid color-mix(in oklab, var(--green-900) 55%, white);
+  border: 1px solid var(--color-accent-border);
   border-radius: var(--radius-pill);
   background: var(--color-bg-surface);
-  color: var(--green-900);
+  color: var(--color-accent-text);
   font-size: 13px;
   font-weight: 600;
   transition-property: scale, background-color;
@@ -171,15 +171,15 @@
 }
 .overview-stat.hero {
   background: var(--color-hero);
-  color: #fff;
-  box-shadow: 0 8px 20px -10px oklch(0.35 0.08 160 / 0.55);
+  color: var(--color-text-on-accent);
+  box-shadow: 0 8px 20px -10px var(--color-shadow);
 }
 .overview-stat.hero h2,
 .overview-stat.hero .stat-title {
-  color: #fff;
+  color: var(--color-text-on-accent);
 }
 .overview-stat.hero .stat-foot p {
-  color: #fff;
+  color: var(--color-text-on-accent);
 }
 .chip-on-dark {
   display: inline-flex;
@@ -187,8 +187,8 @@
   min-height: 24px;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
-  background: oklch(0 0 0 / 0.24);
-  color: #fff;
+  background: oklch(0 0 0 / 0.28);
+  color: var(--color-text-on-accent);
   font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
@@ -203,7 +203,7 @@
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--green-900);
+  color: var(--color-accent-text);
   transition-property: scale;
   transition-duration: var(--dur-fast);
   transition-timing-function: var(--ease-out);
@@ -214,8 +214,8 @@
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  border: 1.5px solid var(--green-900);
-  background: #fff;
+  border: 1.5px solid var(--color-accent-text);
+  background: var(--color-bg-surface);
   transition-property: background-color;
   transition-duration: var(--dur-instant);
   transition-timing-function: var(--ease-out);
@@ -264,7 +264,7 @@
 }
 @media (hover: hover) {
   .row:hover {
-    background: #f6f8f6;
+    background: var(--color-bg-subtle);
   }
 }
 .row-main {
@@ -401,7 +401,7 @@
 }
 .bar-unknown .bar-fill,
 .bar-slot.is-empty .bar-fill {
-  background: var(--pattern-gap), #f1f4f2;
+  background: var(--pattern-gap), var(--color-pattern-bg);
 }
 .bar-chip {
   position: absolute;
@@ -410,7 +410,7 @@
   translate: -50% 0;
   padding: 2px 10px;
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--color-bg-surface);
   box-shadow: var(--shadow-border);
   font-size: 12px;
   font-weight: 600;
@@ -426,8 +426,8 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 0 1.5px var(--green-900);
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 1.5px var(--color-accent-text);
 }
 .bar-label {
   font-size: 13px;
@@ -533,7 +533,7 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: var(--neutral-500);
+  background: var(--color-pattern-line);
 }
 .swatch-recent {
   background: var(--color-chart-1);
@@ -541,19 +541,19 @@
 .swatch-stale {
   background: repeating-linear-gradient(
     135deg,
-    #805000 0 1.5px,
-    #fff0d2 1.5px 4px
+    var(--color-pattern-warn-line) 0 1.5px,
+    var(--color-pattern-warn-bg) 1.5px 4px
   );
 }
 .swatch-unknown {
-  background: var(--pattern-gap), #e6ebe8;
+  background: var(--pattern-gap), var(--color-pattern-bg);
 }
 
 /* dark feature card */
 .feature {
   position: relative;
   height: 100%;
-  color: #fff;
+  color: var(--color-text-on-accent);
   border: 0;
   background:
     repeating-radial-gradient(
@@ -564,10 +564,10 @@
     var(--color-feature-bg);
 }
 .feature h2 {
-  color: #fff;
+  color: var(--color-text-on-accent);
 }
 .feature p {
-  color: #fff;
+  color: var(--color-text-on-accent);
 }
 .feature .feature-caption {
   margin-top: 2px;
@@ -595,7 +595,7 @@
   margin: 12px 0;
   padding: 10px 12px;
   border-radius: var(--radius-row);
-  background: oklch(1 0 0 / 0.12);
+  background: var(--color-on-dark-soft);
   font-size: 12px;
   font-weight: 600;
 }
@@ -607,10 +607,10 @@
   margin-top: auto;
   align-self: flex-start;
   padding: 8px 16px;
-  border: 1px solid oklch(1 0 0 / 0.45);
+  border: 1px solid var(--color-on-dark-border);
   border-radius: var(--radius-pill);
-  background: oklch(1 0 0 / 0.12);
-  color: #fff;
+  background: var(--color-on-dark-soft);
+  color: var(--color-text-on-accent);
   font-size: 13px;
   font-weight: 600;
   transition-property: scale, background-color;
@@ -622,7 +622,7 @@
 }
 @media (hover: hover) {
   .feature-toggle:hover {
-    background: oklch(1 0 0 / 0.2);
+    background: var(--color-on-dark-strong);
   }
 }
 .swap {
@@ -656,7 +656,7 @@
 .skeleton {
   position: relative;
   overflow: hidden;
-  background: #eef1ef;
+  background: var(--color-pattern-bg);
   box-shadow: none;
 }
 
@@ -853,7 +853,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      oklch(1 0 0 / 0.65),
+      var(--color-sheen),
       transparent
     );
     animation: shimmer 1500ms linear infinite;

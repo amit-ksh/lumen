@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Shield01Icon } from "@hugeicons/core-free-icons";
+import { InformationCircleIcon } from "@hugeicons/core-free-icons";
 import { useSession } from "./session-provider";
 import {
   ErrorPanel,
@@ -129,7 +129,7 @@ function UserWorkspace() {
         </section>
         <aside className="users-side" aria-label="Workspace permissions">
           <div className="visibility-note">
-            <Icon icon={Shield01Icon} size={40} />
+            <Icon icon={InformationCircleIcon} size={40} />
             <div>
               <strong>Workspace permissions</strong>
               <p>

@@ -1,0 +1,54 @@
+/* Not-found and error pages: same identity, no stack traces. */
+.status-page {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(
+      50% 40% at 85% 0%,
+      color-mix(in oklab, var(--color-glow) 14%, transparent),
+      transparent 70%
+    ),
+    var(--color-bg-canvas);
+}
+.status-card {
+  width: min(520px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 40px;
+  border-radius: var(--radius-panel);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-border);
+}
+.status-card .eyebrow {
+  margin-top: 28px;
+}
+.status-card h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.status-card p {
+  margin: 0 0 20px;
+}
+@media (max-width: 600px) {
+  .status-card {
+    padding: 28px 24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .status-card {
+    animation: status-in var(--dur-base) var(--ease-emphasis) both;
+  }
+  @keyframes status-in {
+    from {
+      opacity: 0;
+      translate: 0 12px;
+    }
+  }
+}

@@ -31,13 +31,17 @@ export function LandingCollage() {
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <rect width="5" height="5" fill="#eef1ef" />
+                <rect
+                  width="5"
+                  height="5"
+                  style={{ fill: "var(--color-pattern-bg)" }}
+                />
                 <line
                   x1="0"
                   y1="0"
                   x2="0"
                   y2="5"
-                  stroke="#67736d"
+                  style={{ stroke: "var(--color-pattern-line)" }}
                   strokeWidth="1.4"
                 />
               </pattern>

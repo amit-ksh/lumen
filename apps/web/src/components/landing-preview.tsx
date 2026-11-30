@@ -95,13 +95,17 @@ export function LandingPreview() {
                 patternUnits="userSpaceOnUse"
                 patternTransform="rotate(45)"
               >
-                <rect width="6" height="6" fill="#eef1ef" />
+                <rect
+                  width="6"
+                  height="6"
+                  style={{ fill: "var(--color-pattern-bg)" }}
+                />
                 <line
                   x1="0"
                   y1="0"
                   x2="0"
                   y2="6"
-                  stroke="#67736d"
+                  style={{ stroke: "var(--color-pattern-line)" }}
                   strokeWidth="1.6"
                 />
               </pattern>

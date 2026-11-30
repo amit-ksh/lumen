@@ -50,25 +50,25 @@
   font-size: 12px;
 }
 .severity-medium {
-  background: #fff0d2;
-  color: #805000;
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
 }
 .severity-low,
 .severity-unknown {
-  background: #f0f3ef;
-  color: #4d6155;
+  background: var(--color-bg-chip);
+  color: var(--color-text-on-chip);
 }
 .status-open {
-  background: #f0f3ef;
-  color: #4d6155;
+  background: var(--color-bg-chip);
+  color: var(--color-text-on-chip);
 }
 .status-under_review {
-  background: #fff0d2;
-  color: #805000;
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
 }
 .status-resolved {
   background: var(--soft);
-  color: #245438;
+  color: var(--color-accent-text);
 }
 .cell-subtitle {
   display: block;
@@ -127,7 +127,7 @@
   overflow-wrap: anywhere;
 }
 .history-anchor {
-  background: #f8faf7;
+  background: var(--color-bg-subtle);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 8px 16px;
@@ -206,7 +206,7 @@
   accent-color: var(--green);
 }
 .field-invalid {
-  color: #9d3333;
+  color: var(--color-danger-text);
 }
 .filter-grid {
   display: grid;
@@ -276,7 +276,7 @@
 }
 .linked-case-list > li {
   padding: 18px 0;
-  border-bottom: 1px solid var(--line, #dce4de);
+  border-bottom: 1px solid var(--line);
 }
 .linked-case-list > li:last-child {
   border-bottom: 0;
@@ -469,7 +469,7 @@
 }
 
 .retention-heading > svg {
-  color: var(--green);
+  color: var(--color-accent-text);
 }
 
 .retention-sources {

@@ -7,7 +7,7 @@ import {
   DocumentValidationIcon,
   Radar01Icon,
   Settings01Icon,
-  Shield01Icon,
+  InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "./ui";
 import { LandingPreview } from "./landing-preview";
@@ -61,7 +61,7 @@ const limits = [
     text: "No blocking, isolation, reboot or remote command. Observation only.",
   },
   {
-    icon: Shield01Icon,
+    icon: InformationCircleIcon,
     title: "No clinical use",
     text: "No clinical interpretation, compliance or certification claim is made.",
   },
@@ -75,6 +75,8 @@ const limits = [
 export function LandingSections() {
   return (
     <>
+      {/* QNX PLACEHOLDER: a QNX section is planned here once lab evidence exists.
+          Do not claim QNX support beyond "running alongside QNX 8.0 lab devices". */}
       <section className="landing-section" aria-labelledby="preview-heading">
         <h2 id="preview-heading" className="section-title">
           See the shape of a workspace
@@ -132,7 +134,7 @@ export function LandingSections() {
         </ul>
       </section>
       <section className="demo-notice" aria-label="Synthetic demo notice">
-        <Icon icon={Shield01Icon} size={32} strokeWidth={2} />
+        <Icon icon={InformationCircleIcon} size={32} strokeWidth={2} />
         <p>
           <strong>Synthetic lab data only.</strong> Do not enter patient data,
           PHI or production captures.

@@ -36,8 +36,8 @@
   border-radius: var(--radius-row);
   background: repeating-linear-gradient(
     135deg,
-    #eef1ef 0 6px,
-    #f7f9f8 6px 12px
+    var(--color-pattern-bg) 0 6px,
+    var(--color-bg-subtle) 6px 12px
   );
   color: var(--color-text-secondary);
   text-align: center;
@@ -58,13 +58,13 @@
   min-height: 32px;
   padding: 4px 14px;
   border-radius: var(--radius-pill);
-  background: var(--neutral-100);
+  background: var(--color-bg-chip);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
 .panel summary:focus-visible {
-  outline: 3px solid var(--color-focus);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 @media (hover: hover) {
@@ -79,7 +79,7 @@
     transition: background-color var(--dur-instant) var(--ease-out);
   }
   tbody tr:hover {
-    background: oklch(0 0 0 / 0.025);
+    background: var(--color-hover-overlay);
   }
 }
 .pill {

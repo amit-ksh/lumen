@@ -12,7 +12,6 @@ import {
   type ReactNode,
 } from "react";
 import {
-  Shield01Icon,
   ComputerIcon,
   Radar01Icon,
   Logout01Icon,
@@ -37,6 +36,8 @@ import { Visibility } from "./visibility";
 import { AccountSecurity, MfaChallenge, RecoveryCodesBanner } from "./mfa";
 import { SsoSignIn } from "./oidc";
 import { Icon, Loading, useModalFocusTrap } from "./ui";
+import { LumenLogo } from "./lumen-logo";
+import { ThemeToggle } from "./theme-toggle";
 import { Overview } from "./overview";
 import { Investigations } from "./investigations";
 import { RelatedCases } from "./related-cases";
@@ -66,6 +67,9 @@ type Destination =
   | { view: "incidents"; deviceId?: string }
   | { view: "events"; filters?: EventFilters };
 
+const LUMEN_VERSION = process.env.NEXT_PUBLIC_LUMEN_VERSION ?? "0.0.0";
+const LUMEN_BUILD = process.env.NEXT_PUBLIC_LUMEN_BUILD || "dev";
+
 export default function MonitoringApp({ landing }: { landing?: ReactNode }) {
   return (
     <SessionProvider>
@@ -75,20 +79,20 @@ export default function MonitoringApp({ landing }: { landing?: ReactNode }) {
 }
 function SessionGate({ landing }: { landing?: ReactNode }) {
   const { session, state } = useSession();
+  useEffect(() => {
+    if (state.status !== "ready")
+      document.title = "Lumen · Agentless visibility";
+  }, [state.status]);
   if (state.status === "ready") return <Workspace key={state.epoch} />;
   return (
     <div className="landing">
       <div className="landing-shell">
         <header className="landing-header">
-          <div className="brand-lockup">
-            <span className="brand-mark">
-              <Icon icon={Shield01Icon} size={30} />
-            </span>
-            <strong>Lumen</strong>
-          </div>
+          <LumenLogo size={34} />
           <nav aria-label="Landing sections">
             <a href="#how">How it works</a>
             <a href="#boundaries">Boundaries</a>
+            <ThemeToggle />
             <a className="button secondary" href="#sign-in">
               Go to sign in
             </a>
@@ -101,10 +105,10 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
                 className="eyebrow hero-in"
                 style={{ "--g": 1 } as CSSProperties}
               >
-                Agentless network monitoring · Synthetic lab
+                Light on blind spots · Synthetic lab
               </p>
               <h1>
-                {"A clear view. A considered response."
+                {"Agentless visibility for medical-device networks"
                   .split(" ")
                   .map((word, index) => (
                     <span
@@ -117,8 +121,9 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
                   ))}
               </h1>
               <p className="hero-in" style={{ "--g": 2 } as CSSProperties}>
-                Review approved inventory and network configuration. Keep
-                evidence, visibility and human decisions in focus.
+                Running alongside QNX 8.0 lab devices. Lumen reads network
+                metadata, keeps evidence and visibility gaps in focus, and
+                leaves every decision to a person.
               </p>
               <a
                 className="button hero-in"
@@ -342,6 +347,13 @@ function Workspace() {
       ]
     : [];
   const choices = [...menu, ...general];
+  const pageLabel =
+    view === "security"
+      ? "Account security"
+      : choices.find((item) => item.id === view)?.label;
+  useEffect(() => {
+    document.title = `Lumen · ${pageLabel ?? "Workspace"}`;
+  }, [pageLabel]);
   const initials = (state.user?.display_name ?? "")
     .split(/\s+/)
     .filter(Boolean)
@@ -354,12 +366,7 @@ function Workspace() {
         <a className="skip-link" href="#main-content">
           Skip to main content
         </a>
-        <div className="brand-lockup">
-          <span className="brand-mark">
-            <Icon icon={Shield01Icon} size={30} />
-          </span>
-          <strong>Lumen</strong>
-        </div>
+        <LumenLogo size={34} className="sidebar-logo" />
         <div className="workspace-label">
           <span className="status-dot" />
           Synthetic lab
@@ -390,11 +397,16 @@ function Workspace() {
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-caveat">
-            <Icon icon={Shield01Icon} size={30} />
+            <Icon icon={Search01Icon} size={26} />
             <strong>Evidence for human review</strong>
             <p>Capture coverage and device availability are unverified.</p>
           </div>
           <Link href="/prototype.html">Design preview ↗</Link>
+          <p className="build-info">
+            <span>Lumen v{LUMEN_VERSION}</span>
+            <span>Build {LUMEN_BUILD}</span>
+            <span>Synthetic lab data</span>
+          </p>
         </div>
       </aside>
       <div className="workspace-body">
@@ -412,6 +424,7 @@ function Workspace() {
           </div>
           <GoToPage choices={choices} go={(id) => go({ view: id })} />
           <div className="account-controls">
+            <ThemeToggle />
             <button
               className="icon-button"
               aria-label="Verify session again"
@@ -499,8 +512,8 @@ function Workspace() {
           </Fragment>
         </main>
         <footer className="workspace-footer">
-          Lumen · Synthetic metadata only{" "}
-          <span>Agentless · No clinical interpretation</span>
+          Lumen v{LUMEN_VERSION} · Build {LUMEN_BUILD} · Synthetic lab data{" "}
+          <span>Agentless · Metadata only · Investigative signals</span>
         </footer>
       </div>
     </div>

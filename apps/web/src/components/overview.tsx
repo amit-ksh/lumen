@@ -16,7 +16,7 @@ import {
   PauseIcon,
   PlayIcon,
   Radar01Icon,
-  Shield01Icon,
+  InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
 import {
   ErrorPanel,
@@ -282,13 +282,17 @@ function Gauge({ sensors }: { sensors: Summary["sensors"] }) {
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(45)"
             >
-              <rect width="6" height="6" fill="#eef1ef" />
+              <rect
+                width="6"
+                height="6"
+                style={{ fill: "var(--color-pattern-bg)" }}
+              />
               <line
                 x1="0"
                 y1="0"
                 x2="0"
                 y2="6"
-                stroke="#67736d"
+                style={{ stroke: "var(--color-pattern-line)" }}
                 strokeWidth="1.6"
               />
             </pattern>
@@ -299,13 +303,17 @@ function Gauge({ sensors }: { sensors: Summary["sensors"] }) {
               patternUnits="userSpaceOnUse"
               patternTransform="rotate(45)"
             >
-              <rect width="6" height="6" fill="#fff0d2" />
+              <rect
+                width="6"
+                height="6"
+                style={{ fill: "var(--color-pattern-warn-bg)" }}
+              />
               <line
                 x1="0"
                 y1="0"
                 x2="0"
                 y2="6"
-                stroke="#805000"
+                style={{ stroke: "var(--color-pattern-warn-line)" }}
                 strokeWidth="2.4"
               />
             </pattern>
@@ -314,7 +322,7 @@ function Gauge({ sensors }: { sensors: Summary["sensors"] }) {
             d={ARC}
             pathLength={100}
             fill="none"
-            stroke="#eef1ef"
+            style={{ stroke: "var(--color-pattern-bg)" }}
             strokeWidth={24}
             strokeLinecap="round"
           />
@@ -603,7 +611,7 @@ export function Overview({
         human investigation.
       </PageHeading>
       <div className="visibility-note">
-        <Icon icon={Shield01Icon} size={40} />
+        <Icon icon={InformationCircleIcon} size={40} />
         <div>
           <strong>Synthetic lab · Capture coverage unverified</strong>
           <p>

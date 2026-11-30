@@ -39,12 +39,12 @@
 }
 .mini-stat.hero {
   background: var(--color-hero);
-  box-shadow: 0 8px 20px -10px oklch(0.35 0.08 160 / 0.55);
-  color: #fff;
+  box-shadow: 0 8px 20px -10px var(--color-shadow);
+  color: var(--color-text-on-accent);
 }
 .mini-stat.hero .mini-stat-label,
 .mini-stat.hero .mini-stat-note {
-  color: #fff;
+  color: var(--color-text-on-accent);
 }
 @media (max-width: 1099px) {
   .stat-strip {
@@ -278,7 +278,7 @@
   gap: 14px;
   padding: 18px 22px;
   background: var(--color-feature-bg);
-  color: #fff;
+  color: var(--color-text-on-accent);
 }
 .chain-head svg {
   flex-shrink: 0;
