@@ -844,7 +844,13 @@ PINS: dict[str, Pin] = {
             "synthetic_end_at",
             "created_at",
         ),
-        {"pcap_sha256": None, "zeek_runtime_digest": None},
+        {
+            "pcap_sha256": None,
+            "zeek_runtime_digest": None,
+            # 0057_qnx_lab_tap: NULL for every non-tap session.
+            "tap_packet_count": None,
+            "tap_payload_bytes": None,
+        },
     ),
     "source_window_clocks": Pin(
         (
