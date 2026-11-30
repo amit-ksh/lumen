@@ -136,11 +136,11 @@ function useTopologyData() {
 const items = <T,>(section: Section<T>): T[] =>
   section.status === "ok" ? section.items : [];
 
-const NODE_W = 250;
+const NODE_W = 216;
 const NODE_H = 58;
 const GAP = 14;
 const PAD = 8;
-const COLS = [PAD, 372, 736];
+const COLS = [PAD, 276, 544];
 const WIDTH = COLS[2]! + NODE_W + PAD;
 
 function place(topology: TopologyModel) {
@@ -317,10 +317,10 @@ function MapView({
                 />
               )}
               <text className="topo-label" x="16" y="24">
-                {clip(node.label, 26)}
+                {clip(node.label, 23)}
               </text>
               <text className="topo-sub" x="16" y="43">
-                {clip(node.stateLabel + " · " + node.detail, 34)}
+                {clip(node.stateLabel + " · " + node.detail, 30)}
               </text>
               {node.alerts > 0 && (
                 <g

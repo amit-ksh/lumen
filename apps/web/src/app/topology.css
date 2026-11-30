@@ -76,7 +76,8 @@
 .topo-svg {
   display: block;
   width: 100%;
-  min-width: 760px;
+  min-width: 0;
+  max-width: 100%;
   height: auto;
   font-family: inherit;
 }
