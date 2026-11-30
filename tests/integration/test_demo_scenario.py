@@ -2,7 +2,7 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.db import transaction
+from lumen_api.db import transaction
 from sqlalchemy import text
 
 from scripts import demo_scenario

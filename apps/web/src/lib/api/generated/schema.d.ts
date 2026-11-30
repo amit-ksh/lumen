@@ -3566,7 +3566,7 @@ export interface components {
         | "expired"
         | "inventory_archived";
       selected:
-        | components["schemas"]["mediguard_api__baselines__schemas__RevisionView"]
+        | components["schemas"]["lumen_api__baselines__schemas__RevisionView"]
         | null;
       /**
        * Status
@@ -6316,7 +6316,7 @@ export interface components {
        * Filename
        * @enum {string}
        */
-      filename: "mediguard-events.csv" | "mediguard-incidents.csv";
+      filename: "lumen-events.csv" | "lumen-incidents.csv";
       /**
        * Media Type
        * @default text/csv;charset=utf-8
@@ -7446,10 +7446,10 @@ export interface components {
       csv_content: string;
       /**
        * Filename
-       * @default mediguard-import.csv
+       * @default lumen-import.csv
        * @constant
        */
-      filename: "mediguard-import.csv";
+      filename: "lumen-import.csv";
       /**
        * Media Type
        * @default text/csv;charset=utf-8
@@ -11113,7 +11113,7 @@ export interface components {
       version: number;
     };
     /** RevisionPage */
-    mediguard_api__baselines__schemas__RevisionPage: {
+    lumen_api__baselines__schemas__RevisionPage: {
       /** Items */
       items: (
         | components["schemas"]["RevisionHeader"]
@@ -11123,7 +11123,7 @@ export interface components {
       next_version: number | null;
     };
     /** RevisionView */
-    mediguard_api__baselines__schemas__RevisionView: {
+    lumen_api__baselines__schemas__RevisionView: {
       /**
        * Approved By User Id
        * Format: uuid
@@ -11183,17 +11183,17 @@ export interface components {
       version: number;
     };
     /** RevisionPage */
-    mediguard_api__inventory__schemas__RevisionPage: {
+    lumen_api__inventory__schemas__RevisionPage: {
       /** Items */
       items: (
-        | components["schemas"]["mediguard_api__inventory__schemas__RevisionView"]
+        | components["schemas"]["lumen_api__inventory__schemas__RevisionView"]
         | components["schemas"]["ErasedMappingRevision"]
       )[];
       /** Next Version */
       next_version: number | null;
     };
     /** RevisionView */
-    mediguard_api__inventory__schemas__RevisionView: {
+    lumen_api__inventory__schemas__RevisionView: {
       /**
        * Actor User Id
        * Format: uuid
@@ -14717,7 +14717,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["mediguard_api__baselines__schemas__RevisionView"];
+          "application/json": components["schemas"]["lumen_api__baselines__schemas__RevisionView"];
         };
       };
       /** @description Bad Request */
@@ -17012,7 +17012,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["mediguard_api__inventory__schemas__RevisionPage"];
+          "application/json": components["schemas"]["lumen_api__inventory__schemas__RevisionPage"];
         };
       };
       /** @description Bad Request */
@@ -17128,7 +17128,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["mediguard_api__inventory__schemas__RevisionView"];
+          "application/json": components["schemas"]["lumen_api__inventory__schemas__RevisionView"];
         };
       };
       /** @description Bad Request */
@@ -17941,7 +17941,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["mediguard_api__baselines__schemas__RevisionPage"];
+          "application/json": components["schemas"]["lumen_api__baselines__schemas__RevisionPage"];
         };
       };
       /** @description Bad Request */
@@ -18059,7 +18059,7 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          "application/json": components["schemas"]["mediguard_api__baselines__schemas__RevisionView"];
+          "application/json": components["schemas"]["lumen_api__baselines__schemas__RevisionView"];
         };
       };
       /** @description Bad Request */

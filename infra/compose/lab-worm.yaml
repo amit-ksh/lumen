@@ -8,7 +8,7 @@
 # the Chainguard build of the same source (AGPLv3). Object lock COMPLIANCE is applied to the bucket
 # by `mg.py audit-anchor --init-bucket`.
 # Data is held in tmpfs and disappears when the container is removed: synthetic lab data only.
-name: mediguard-lab-worm
+name: lumen-lab-worm
 services:
   lab-worm:
     profiles: ["lab-worm"]

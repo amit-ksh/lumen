@@ -10,18 +10,18 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import POSITIVE_CHUNK_ACTION
-from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.detection.__main__ import POSITIVE_ERASURE_QUEUE, run_batch
-from mediguard_api.detection.models import AlertMatch
-from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import IngestBatch, IngestResult, NetworkEvent
-from mediguard_api.retention import positive_erasure, positive_expiry, recovery
-from mediguard_api.retention import positive_erasure_progress as worker
-from mediguard_api.retention.models import PositiveErasureChunk, PositiveEvidenceErasure
-from mediguard_api.retention.recovery_record import RecoveryBlocked
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import POSITIVE_CHUNK_ACTION
+from lumen_api.auth.session_service import lock_tenant
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.detection.__main__ import POSITIVE_ERASURE_QUEUE, run_batch
+from lumen_api.detection.models import AlertMatch
+from lumen_api.errors import ApiError
+from lumen_api.ingestion.models import IngestBatch, IngestResult, NetworkEvent
+from lumen_api.retention import positive_erasure, positive_expiry, recovery
+from lumen_api.retention import positive_erasure_progress as worker
+from lumen_api.retention.models import PositiveErasureChunk, PositiveEvidenceErasure
+from lumen_api.retention.recovery_record import RecoveryBlocked
 from sqlalchemy import func, insert, select, text, update
 
 from scripts.app_e2e import browser_environment
@@ -356,7 +356,7 @@ def test_worker_dispatches_only_authorized_positive_evidence_and_resumes(
     worker_env = browser_environment()
     worker_env.update(APP_ENV="test", DATABASE_URL=database.render_as_string(hide_password=False))
     first = subprocess.run(
-        [sys.executable, "-m", "mediguard_api.detection", "--max-jobs", "1"],
+        [sys.executable, "-m", "lumen_api.detection", "--max-jobs", "1"],
         cwd=tmp_path,
         env=worker_env,
         timeout=30,

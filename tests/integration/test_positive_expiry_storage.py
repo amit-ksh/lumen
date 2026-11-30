@@ -5,26 +5,26 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import (
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import (
     POSITIVE_EXPIRY_ACTION,
     POSITIVE_EXPIRY_RESOURCE,
     hash_entry,
     verify_chain,
 )
-from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.investigations.models import InvestigationRetirement
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import (
+from lumen_api.auth.session_service import lock_tenant
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.investigations.models import InvestigationRetirement
+from lumen_api.retention import recovery
+from lumen_api.retention.models import (
     PositiveEvidenceExpiry,
     PositiveEvidenceExpiryCase,
     PositiveEvidenceExpirySource,
     RetentionPolicyRevision,
 )
-from mediguard_api.retention.recovery_record import RecoveryBlocked
-from mediguard_api.sources.models import SourceCompletion
-from mediguard_contracts.fixture_catalog import reviewed_input
+from lumen_api.retention.recovery_record import RecoveryBlocked
+from lumen_api.sources.models import SourceCompletion
+from lumen_contracts.fixture_catalog import reviewed_input
 from sqlalchemy import delete, inspect, select, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 

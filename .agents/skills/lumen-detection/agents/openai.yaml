@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Detection"
+  short_description: "Implement or change Lumen deterministic rule predicates,"
+  default_prompt: "Use $lumen-detection for the selected Lumen task."

@@ -6,7 +6,7 @@ import type { Sensor } from "../../apps/web/src/components/sensor-intent.ts";
 import type { components } from "../../apps/web/src/lib/api/generated/schema.d.ts";
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
 async function read(page: Page, path: string) {

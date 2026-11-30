@@ -7,14 +7,14 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import POSITIVE_ERASURE_ACTION
-from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.errors import ApiError
-from mediguard_api.retention import positive_erasure, recovery
-from mediguard_api.retention.models import PositiveEvidenceErasure
-from mediguard_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import POSITIVE_ERASURE_ACTION
+from lumen_api.auth.session_service import lock_tenant
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.errors import ApiError
+from lumen_api.retention import positive_erasure, recovery
+from lumen_api.retention.models import PositiveEvidenceErasure
+from lumen_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
 from pydantic import ValidationError
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError, OperationalError

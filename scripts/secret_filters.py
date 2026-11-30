@@ -41,7 +41,7 @@ def is_pinned_digest(filename: str, line: str) -> bool:
     """Public sha256 pins in the reviewed synthetic fixture catalogs and golden spec hashes."""
     root = Path(__file__).resolve().parents[1]
     target = Path(filename).resolve()
-    catalogs = root / "packages/contracts/src/mediguard_contracts/fixtures"
+    catalogs = root / "packages/contracts/src/lumen_contracts/fixtures"
     golden = root / "tests/integration/golden/netsys_0043.json"
     if (
         target.name == "catalog.json"

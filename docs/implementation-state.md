@@ -507,7 +507,7 @@ lifecycle policies. MG-075/084/099/107/109/111 and full release gates remain ope
 ## Prior checkpoint124 - Source retention deployment rehearsal
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit 49b6ebd1d5970007af5d5047eed126baf54089d2.
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, checkpoint commit 49b6ebd1d5970007af5d5047eed126baf54089d2.
 Read [checkpoint124](124-source-retention-deployment-rehearsal.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md).
@@ -528,7 +528,7 @@ gates remain open.
 ## Prior checkpoint123 - Source retention Settings
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit f98851cfd555291fad9ee9970fb70027e20b0d67.
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, checkpoint commit f98851cfd555291fad9ee9970fb70027e20b0d67.
 Read [checkpoint123](123-retention-settings.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). The light Hugeicons workflow supports
@@ -550,7 +550,7 @@ and full release gates remain open.
 ## Prior checkpoint122 - Source retention administrator API and scheduling
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit 223aabfaa139e7297ff8974e40bff426927d1868.
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, checkpoint commit 223aabfaa139e7297ff8974e40bff426927d1868.
 Read [checkpoint122](122-retention-admin-api-and-scheduling.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). Seven tenant administrator routes cover
@@ -574,7 +574,7 @@ MG-075/084 enablement, MG-099/107/109/111 and full release gates remain open.
 ## Prior checkpoint121 - Bounded source retention purge
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit a5f3dcc896521bdab6c8bc316bd6a4e2716d97e1.
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, checkpoint commit a5f3dcc896521bdab6c8bc316bd6a4e2716d97e1.
 Read [checkpoint121](121-bounded-retention-purge.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). Approved runs now have an internal
@@ -599,7 +599,7 @@ external enablement, and full browser, capacity and release gates remain open.
 ## Prior checkpoint120 - Transactional retention approval
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit d5f1d3bd3e1c46eea6447dac76f1ea52e8473e7f.
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, checkpoint commit d5f1d3bd3e1c46eea6447dac76f1ea52e8473e7f.
 Read [checkpoint120](120-transactional-retention-approval.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). The internal approval service adds
@@ -624,7 +624,7 @@ full release gates remain required.
 ## Prior checkpoint119 - Source expiry across reads and workers
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit cb6b8021ce3f1025e0e2d2130fd09f9ceb351bea.
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, checkpoint commit cb6b8021ce3f1025e0e2d2130fd09f9ceb351bea.
 Read [checkpoint119](119-source-expiry-read-and-worker-guards.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). A persisted run filters event reads,
@@ -650,7 +650,7 @@ full release gates remain required.
 ## Prior checkpoint118 - Completed source retention eligibility
 
 Continue on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, checkpoint commit f2af5fd2e23e200924724367667dbd504f31d5d0.
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, checkpoint commit f2af5fd2e23e200924724367667dbd504f31d5d0.
 Read [checkpoint118](118-source-retention-eligibility.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). The internal eligibility read verifies
@@ -680,7 +680,7 @@ external enablement and broader release gates remain required.
 ## Prior checkpoint117: Docker verified, machine expiry guards
 
 Implementation stays on codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, qualified at 7f9165f86473cb5a95441ae2696399577f790fa0 (base e43d04f).
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, qualified at 7f9165f86473cb5a95441ae2696399577f790fa0 (base e43d04f).
 Read [checkpoint117](117-source-expiry-machine-guards.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
 [MG-066-D1](mg066-retention-plan.md). Five source-bound machine operations now
@@ -718,7 +718,7 @@ initial nested Node22 warning is preserved; exact pinned build passes6.51s.
 Offline API/Forwarder wheels and archives build and source bytes match.
 Inventory753/links602/protected8/patches3 verify. Complete746-file secret scan
 has zero findings; final25-file changed scan/staged-byte proof precedes commit.
-No copied private config; tests own random isolated mediguard_test schemas.
+No copied private config; tests own random isolated lumen_test schemas.
 
 Next MG-066: actual finalized/terminal/evidence-pin eligibility and server
 clocks, all event/monitoring/export/investigation/worker fences, bounded durable
@@ -731,7 +731,7 @@ migrate the developer app before the coherent slice is qualified.
 
 Qualified storage commit e43d04f (base3c9a7b3); continue implementation branch
 codex/mg066-retention at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard. This managed checkout
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen. This managed checkout
 has its own locked venv and no copied .env, .env.test or developer credentials.
 Read [checkpoint116](116-retention-storage-foundation.md),
 [ADR-0045](adr/ADR-0045-source-retention-state.md) and
@@ -759,7 +759,7 @@ IDs/mounts remain healthy and all13 main checks pass2.40s, source stillhead20.
 No retained test instance remains; filtered Docker inventory confirms all3 absent.
 
 INDEPENDENT LIVE original full functional gate: exec92270, sourcebc6c094, cwd
-D:/personal/apps/mediguard, owned mediguard_test schemas. Same handle still live
+D:/personal/apps/mediguard, owned lumen_test schemas. Same handle still live
 at last actual poll; use write_stdin92270 and inspect actual terminal results.
 Known matching native process snapshot: launcher4068 (parent14488), child22260,
 created2026-11-18T07:42:07.745717+05:30 and07:42:07.759694+05:30 respectively.
@@ -838,7 +838,7 @@ No candidate image built, no live module/library/pin changed. This rejects a
 simple swap, not proof of actual Elastic breakage. MG-111/R-033 and28 advisories
 remain. Coherent supported source/module/consumer compatibility work is required.
 
-Observed old containers stopped17:14-17:15Z17Nov. Only original three MediGuard
+Observed old containers stopped17:14-17:15Z17Nov. Only original three Lumen
 containers restart, same IDs/volumes, healthy81.99s; no reset/reseed/restore.
 Cable Mongo stays stopped. Old native PIDs/listeners absent and doctor API/web
 fails; normal hidden API/worker-follow/web commands restart with pinned runtimes.
@@ -862,7 +862,7 @@ Primary sequentially owns112/MG-111 after observing the side chat inactive.
 approved Elastic/ECS fixture endpoint, fixed index, limited private key, TLS and
 Compose setup. Identify its exact local commit in Git after025fa7b; do not repeat
 provisioning. Current receiver ID8f4cbb11c71156b9eb8aa3447a3b887f5358ae0fc760e6b89feaddfc37a505e1,
-project mediguard-siem-demo, host127.0.0.1:9200 only, HTTP/transport TLS, immutable
+project lumen-siem-demo, host127.0.0.1:9200 only, HTTP/transport TLS, immutable
 Wolfi9.5.6,1GiB/one CPU, dropped capabilities/no-new-privileges and read-only
 Linux0400 secrets. Actual credential-free verified-TLS/auth probe is Docker-
 healthy97.04s after the last data-preserving Compose recreation. Both external
@@ -873,7 +873,7 @@ one document, indexed clocks/counters, limited effective privileges, bad-key/
 unauthenticated401, untrusted-CA failure and overwrite/delete/other-index-create/
 cluster-monitor403. Two durable private receipt pairs verified. Previous Compose
 recreation105.53s preserves key/data/image/limits and a third exact replay/pair.
-Client directoryD:/personal/mediguard-siem-private-112 is outside Git, owner ACLs;
+Client directoryD:/personal/lumen-siem-private-112 is outside Git, owner ACLs;
 key7-day/cert30-day expiry requires deliberate rotation. No key value is displayed.
 
 Final vulnerability/SBOM scans both exit0/OOM-false,978.69s, exact same fresh DB
@@ -898,7 +898,7 @@ both DB hashes for next candidate, with no claimed performance result yet.
 
 All five owned terminal scanner/helper containers have archived logs/state and
 are removed, as is the public temp volume. No scan/controller remains running.
-Verified public Linux input volume mediguard-siem-scan-112-input is retained;
+Verified public Linux input volume lumen-siem-scan-112-input is retained;
 source report/cache/archive directory is checkpoint112-siem-scan-28563c7273994fe9b59a06f30f7f2ed1.
 App/private/source/stash/protected inputs stay unchanged.13 core readiness checks
 pass during scan; final refresh recorded. Worker6284/child22956 live; log failed0,
@@ -1163,8 +1163,8 @@ other release gates. All retained P1/P2 features and independent/customer/captur
 approvals stay. No pilot/production/compliance claim follows from local demo.
 
 Both restored automation records are verified ACTIVE, daily05:00 Asia/Calcutta:
-resume-mediguard-implementation targets primary01a1a7ed-895a-7510-be12-8d5a24a66616;
-resume-mediguard-adapters targets side01a1e598-827b-72e3-9cf5-0c9c0d1bc2ac and now
+resume-lumen-implementation targets primary01a1a7ed-895a-7510-be12-8d5a24a66616;
+resume-lumen-adapters targets side01a1e598-827b-72e3-9cf5-0c9c0d1bc2ac and now
 reflects MG-084. Idle/unfinished only, no duplicate active run, respect later stop.
 Schedules do not reset usage limits or guarantee execution. Earlier packaging was
 rejected before execution by automatic usage review; normal approval succeeded
@@ -1272,8 +1272,8 @@ all retained scope and external gates.
 
 The user explicitly requests one independent Sol High chat and simultaneous05:00
 resumption for both chats. Created user-owned thread01a1e598-827b-72e3-9cf5-
-0c9c0d1bc2ac, title MediGuard MG-083 OCSF/ECS adapters, gpt-6.1-sol/high. The
-prepared checkout C:\Users\<user>\.codex\worktrees\mediguard-ocsf-ecs\mediguard
+0c9c0d1bc2ac, title Lumen MG-083 OCSF/ECS adapters, gpt-6.1-sol/high. The
+prepared checkout C:\Users\<user>\.codex\worktrees\lumen-ocsf-ecs\lumen
 is attached to this primary chat, so the second chat's initial attach was rejected.
 Its initial manual git worktree attempt also could not write shared D:.git refs.
 Those setup failures are historical. The latest actual commands use its separate
@@ -1302,7 +1302,7 @@ active runs, respect newer cancellation and stop changes when accepted. This
 cannot reset account limits or force execution while Codex is unavailable.
 Receipt: artifacts/parallel-session-mg083.json. No raw scheduler directives are
 part of the application. The primary chat MUST explicitly use D:\personal\apps\
-mediguard for every repository command even if its worktree attachment changes
+lumen for every repository command even if its worktree attachment changes
 ambient context. Never edit/archive the side chat's active checkout here.
 
 ## Completed checkpoint103: selected positive-evidence integrity
@@ -1414,7 +1414,7 @@ threshold change, source optimization or falsely rewritten failed receipt.
 Actual developer maintenance passes33.40s. Before service restart, all52 tables/
 520 rows, sequences,188 indexes, extensions, schema0020, database OID, cluster
 role digest and collation2.41 compare exactly with the original rehearsal and
-post-interruption receipts. Original named volume mediguard_mediguard_pgdata is
+post-interruption receipts. Original named volume lumen_lumen_pgdata is
 preserved; new container0f16b1ae... runs180007. Reindex/supported pg_amcheck,
 model drift and audit validation pass. Three private files and user stash
 b028c7e... are unchanged. Actual configured API/worker/web3001 restart and all13
@@ -2023,7 +2023,7 @@ checkout representation for the fixture manifest, whose canonical LF bytes equal
 Git. Original historical/fixture bytes remain. New hashes record both observed
 and canonical-LF representations to avoid that portability ambiguity.
 
-The existing same-chat automation resume-mediguard-implementation is ACTIVE every
+The existing same-chat automation resume-lumen-implementation is ACTIVE every
 four hours from 13 November 2026 23:56:23 IST, without the old one-time count limit.
 It attempts authorized goal continuation without another user message when the
 app/limits permit, respecting later pause/cancellation; it cannot reset/detect
@@ -2056,7 +2056,7 @@ pinned by digest; active runtime/profile/CI/fixture/app dependency pins remain.
 
 Final build is terminal 0: image 2754ac76, tag
 mediguard-zeek:checkpoint90-locked-minimal. Ten fresh qualification checks and
-eight source-matching binary/library hashes pass. Package 2.41.3-3ubuntu2.2+mediguard2
+eight source-matching binary/library hashes pass. Package 2.41.3-3ubuntu2.2+lumen2
 changes only nsenter/unshare, preserving all other original payload bytes/modes,
 with three added provenance documents. Real verification caught excluded docs/
 man pages; retaining this package's original documentation yields empty dpkg
@@ -2526,7 +2526,7 @@ missing namespace selection and unrealistic atexit execution. Final red exits139
 with missing-CLOEXEC assertion; green/final feature-preserving11462 exit0. This
 is whitebox native evidence, not privileged/full namespace acceptance.
 
-Normal2.41.3-3ubuntu2.2+mediguard1 changes only nsenter/unshare among original
+Normal2.41.3-3ubuntu2.2+lumen1 changes only nsenter/unshare among original
 payload entries, preserving modes/other bytes and adding three provenance docs.
 Fresh inspection catches initial7ca7f725 losing those docs under exclusions.
 Narrow includes/normal reinstall produce finalfb2d9a55; all three byte hashes
@@ -2691,7 +2691,7 @@ launcher23256 serves3001; API8000/worker28664 and original developer/test DBs
 are preserved without reset/recreate/migrate/seed. PID identities are historical
 records to verify before any later stop, not permission to kill reused PIDs.
 
-One-time heartbeat resume-mediguard-implementation fires03:49 IST on13 November;
+One-time heartbeat resume-lumen-implementation fires03:49 IST on13 November;
 its continuation observes the original backend completion and carries the next
 gates forward. The fulfilled one-time automation is deleted through the app.
 The full application goal stays active. The separately qualified checkpoint80 c-ares artifacts are now published; MG-107/064/065 source/component/recipe,
@@ -2783,7 +2783,7 @@ Both service doctors pass ten foundation checks but fail API live/ready/web.
 Developer DB retains its original identity, schema0018 and 51 tables; original
 test DB is stopped and untouched. The safe launcher guard finds an existing
 port3000 listener and exits before any process starts. Redacted process-chain
-and direct HTTP checks do not identify that page as MediGuard; API connection
+and direct HTTP checks do not identify that page as Lumen; API connection
 is unavailable. No other process is stopped and no duplicate service is started.
 Next MG-002/099 must restore verified local API/worker/web on non-conflicting
 origins, then normally start the disposable DB when integration work needs it.
@@ -3071,7 +3071,7 @@ findings; 246 client cases passed before the environment gap. README quickstart,
 11 PowerShell blocks and handoff relative links are verified.
 
 Resume inspection finds existing databases/native services stopped, Docker live.
-Verify names/labels/pins and start only existing MediGuard containers, then verify
+Verify names/labels/pins and start only existing Lumen containers, then verify
 developer schema 0018/51 tables and restore hidden API 24972/worker 21296/web 13212.
 All three endpoints return 200; checkpoint71-services-4a4aa8b42dc24070b384b80eb468891d.json.
 No manual reset/recreation/migration/seed/credential change. Disposable test tmpfs
@@ -3686,8 +3686,8 @@ preparation files, also zero findings. Checkpoint inventory 515 retains prior503
 The associated API checkpoint commit contains 35 reviewed files; UI preparation
 is explicitly excluded. Staged whitespace/inventory/content checks pass.
 
-Native identity precondition first rejected an assumed `mediguard` DB name
-before schema writes; corrected command targets the verified `mediguard_dev`
+Native identity precondition first rejected an assumed `lumen` DB name
+before schema writes; corrected command targets the verified `lumen_dev`
 loopback5432. Upgrade retains all 50 prior tables, preserves 509 non-revision rows
 by counts and exact
 digests of 45 non-secret fact tables, the private bundle and valid audit chain.
@@ -3915,7 +3915,7 @@ is not a claim of a production auth fix. A separate E2E discard-focus reproducti
 failed2/2; focusing the result heading on token removal fixes it and final104
 verifies it. No schema, production limits, retries or authority assertion weakened.
 
-On 9 November, existing MediGuard DB containers and owned normal API/worker/web
+On 9 November, existing Lumen DB containers and owned normal API/worker/web
 were restored without reset/reseed. After the review-service interruption the
 old normal process IDs were absent; restored only the stopped services. Current
 launchers: API30500, worker1248, web24700
@@ -4336,7 +4336,7 @@ they do not claim new investigation screens, which remain required next.
 One process inspection was not executed because automatic approval review hit
 its usage limit. After the reset time normal approval succeeded; no bypass.
 Preservation connection timed out before reading/migrating; both existing
-MediGuard DB containers were observed stopped and restarted without resetting
+Lumen DB containers were observed stopped and restarted without resetting
 the developer volume. Native 0014→0015 migration preserves **426 rows/43 tables**
 and the private bundle exactly. API restored as launcher **16036**, web **2184**,
 continuous worker remains **21176**. Initial web check hit cold startup; all
@@ -4776,7 +4776,7 @@ Header checkpoint final source checks: **288 text files scanned, zero findings**
 
 Final source checkpoint: **277 scanned text files, zero findings**; **283 inventory entries**; **53 distinct local Markdown targets exist**; `git diff --check` passed. This is local evidence only. Complete CP6 ingestion/recovery and all subsequent feature/release gates remain open.
 
-Thread heartbeat “Continue MediGuard implementation” runs every 310 minutes. ID: `continue-mediguard-implementation`. It resumes this chat; it does not forcibly restart the app, erase context or bypass approvals. Scheduler execution depends on app/machine availability. The user requests routine autonomous decisions and commits after every completed checkpoint. Commit only the completed increment, preserve user work, update this ledger, and do not rewrite history. No remote push is requested.
+Thread heartbeat “Continue Lumen implementation” runs every 310 minutes. ID: `continue-lumen-implementation`. It resumes this chat; it does not forcibly restart the app, erase context or bypass approvals. Scheduler execution depends on app/machine availability. The user requests routine autonomous decisions and commits after every completed checkpoint. Commit only the completed increment, preserve user work, update this ledger, and do not rewrite history. No remote push is requested.
 
 ## Actual initial checks
 

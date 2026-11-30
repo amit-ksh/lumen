@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mediguard Detection"
-  short_description: "Implement or change MediGuard deterministic rule predicates,"
-  default_prompt: "Use $mediguard-detection for the selected MediGuard task."

@@ -6,7 +6,7 @@ import { loginArgs, session } from "../client/fixtures.mts";
 
 declare global {
   interface Window {
-    MediGuardContract: typeof import("../../apps/web/src/lib/api/client.ts");
+    LumenContract: typeof import("../../apps/web/src/lib/api/client.ts");
   }
 }
 
@@ -15,7 +15,7 @@ const bundled = build({
   bundle: true,
   write: false,
   format: "iife",
-  globalName: "MediGuardContract",
+  globalName: "LumenContract",
   platform: "browser",
   target: "es2022",
   minify: true,
@@ -52,7 +52,7 @@ async function harness(page: Page) {
   await page.goto("/contract-harness");
   await expect
     .poll(() =>
-      page.evaluate(() => typeof window.MediGuardContract?.BrowserApi),
+      page.evaluate(() => typeof window.LumenContract?.BrowserApi),
     )
     .toBe("function");
 }
@@ -96,7 +96,7 @@ test("native browser cookie, Origin, CSRF and compressed response under strict C
     let body: string | Buffer;
     if (path === "/api/v1/auth/login") {
       headers["Set-Cookie"] =
-        "mediguard_session=fixture-only-no-authority; Path=/; HttpOnly; SameSite=Lax";
+        "lumen_session=fixture-only-no-authority; Path=/; HttpOnly; SameSite=Lax";
       body = JSON.stringify(active);
     } else if (path === "/api/v1/devices") {
       body = gzipSync(JSON.stringify({ items: [], next_cursor: null }));
@@ -106,7 +106,7 @@ test("native browser cookie, Origin, CSRF and compressed response under strict C
       body = JSON.stringify(active);
     } else if (path === "/api/v1/auth/logout") {
       headers["Set-Cookie"] =
-        "mediguard_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
+        "lumen_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0";
       body = JSON.stringify({ status: "ok" });
     } else {
       response.writeHead(404);
@@ -125,9 +125,9 @@ test("native browser cookie, Origin, CSRF and compressed response under strict C
   await page.goto(origin + "/contract-harness");
   const observed = await page.evaluate(
     async ({ args }) => {
-      const api = new window.MediGuardContract.BrowserApi();
+      const api = new window.LumenContract.BrowserApi();
       await api.request("login_route_api_v1_auth_login_post", args);
-      const hiddenCookie = !document.cookie.includes("mediguard_session");
+      const hiddenCookie = !document.cookie.includes("lumen_session");
       const result = await api.request("devices_api_v1_devices_get", {});
       await api.request("rotate_route_api_v1_auth_rotate_session_post", {});
       await api.request("logout_route_api_v1_auth_logout_post", {});
@@ -156,7 +156,7 @@ test("native browser cookie, Origin, CSRF and compressed response under strict C
     if (request.path !== "/api/v1/auth/login") {
       expect(request.headers["x-csrf-token"]).toBe(active.csrf_token);
       expect(request.headers.cookie).toContain(
-        "mediguard_session=fixture-only-no-authority",
+        "lumen_session=fixture-only-no-authority",
       );
     }
   }
@@ -178,19 +178,19 @@ test("malformed browser response cannot establish session or expose raw error te
   );
   await harness(page);
   const observed = await page.evaluate(async () => {
-    const api = new window.MediGuardContract.BrowserApi();
+    const api = new window.LumenContract.BrowserApi();
     let first = "",
       second = "";
     try {
       await api.request("me_api_v1_auth_me_get", {});
     } catch (error) {
-      if (error instanceof window.MediGuardContract.ApiFailure)
+      if (error instanceof window.LumenContract.ApiFailure)
         first = error.code + String(error);
     }
     try {
       await api.request("rotate_route_api_v1_auth_rotate_session_post", {});
     } catch (error) {
-      if (error instanceof window.MediGuardContract.ApiFailure)
+      if (error instanceof window.LumenContract.ApiFailure)
         second = error.code;
     }
     return { first, second, memory: JSON.stringify(api) };

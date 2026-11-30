@@ -85,7 +85,7 @@ browser checks use Playwright/Axe. Hugeicons remains the UI icon library.
 
 [scripts/bootstrap_env.py](../scripts/bootstrap_env.py) creates missing local
 configuration with random secrets and preserves existing .env/.env.test files.
-[.env.example](../.env.example) and [Settings](../apps/api/src/mediguard_api/settings.py)
+[.env.example](../.env.example) and [Settings](../apps/api/src/lumen_api/settings.py)
 contain actual supported names. Input limits and heartbeat/rule thresholds follow
 the typed contracts and accepted ADRs, rather than the obsolete planning variables.
 
@@ -114,14 +114,14 @@ OpenAI credentials.
 
 ## Database and recovery safety
 
-Developer PostgreSQL uses the persistent mediguard_dev database on loopback5432.
-Tests require the separate mediguard_test database/user on loopback55432 and own
+Developer PostgreSQL uses the persistent lumen_dev database on loopback5432.
+Tests require the separate lumen_test database/user on loopback55432 and own
 random migrated schemas. The disposable test service uses tmpfs; stopping it can
 discard test data. Tests reject developer DB credentials. Never reset developer
 volumes or seed production to recover from a setup error.
 
 If Docker is stopped, start the same installed engine, inspect the existing
-MediGuard container identities/image pins/health, and start only stopped required
+Lumen container identities/image pins/health, and start only stopped required
 containers. Preserve developer volumes, credentials and schema. Inspect actual
 API/worker/web liveness before starting replacements. A missing engine or failed
 readiness is not permission to delete data, recreate the project or install a

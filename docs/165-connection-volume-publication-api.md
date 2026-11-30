@@ -8,7 +8,7 @@ The schema 0031 branch accepts `connection_byte_limit` in the existing administr
 
 For an active revision, an omitted field inherits the limit of the expected current revision. The tenant writer lock and existing expected-version check protect that inheritance from concurrent publications. A new baseline starts with null. A retired revision has null and rejects an explicit non-null limit. Each old revision retains its approved value after later edits or disabling.
 
-Current, history and detail reads return the limit as exact decimal text. Both the value above JavaScript's safe integer range and the signed 64-bit maximum round-trip through the normal API and PostgreSQL. Generated browser contracts describe the field. [Schemas](../apps/api/src/mediguard_api/baselines/schemas.py) · [Publication service](../apps/api/src/mediguard_api/baselines/service.py)
+Current, history and detail reads return the limit as exact decimal text. Both the value above JavaScript's safe integer range and the signed 64-bit maximum round-trip through the normal API and PostgreSQL. Generated browser contracts describe the field. [Schemas](../apps/api/src/lumen_api/baselines/schemas.py) · [Publication service](../apps/api/src/lumen_api/baselines/service.py)
 
 ## Test through the ordinary API
 

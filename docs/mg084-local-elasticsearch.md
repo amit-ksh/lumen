@@ -67,9 +67,9 @@ only the explicitly approved local fixture disclosure.
 - Receiver: HTTPS loopback only. Verify its dedicated CA and IP SAN; minimum TLS1.2.
   No insecure TLS mode, proxy environment or redirects. Connection timeout3s,
   operation timeout10s, response bound32KiB, one connection and no automatic retry.
-- Precreate index `mediguard-synthetic-ecs-v1` with
+- Precreate index `lumen-synthetic-ecs-v1` with
   [the mapping](../infra/siem/ecs-demo-index.json). ECS event clocks use `date_nanos`;
-  counters/duration use signed longs. The retained `MediGuard` object is stored
+  counters/duration use signed longs. The retained `Lumen` object is stored
   unchanged in `_source` and deliberately not indexed. It is sensitive metadata,
   not anonymized data. This supports the adapter's documented subset, not every
   possible ECS field.

@@ -8,7 +8,7 @@ The real PostgreSQL regression retired the three synthetic case types, captured 
 
 The investigator API and recovery now share the tenant-scoped match query and original positive fact checks. The query binds the event, evaluation and alert, including the responder tuple, rule version and digest, active source and NET-003 eligible admission. Recovery streams its results, validates each persisted reason, rule catalog and baseline, and verifies that each event falls within the original alert time range and grouping bucket. Every expected match must pass. A mismatch raises the fixed recovery code `investigation_retirement_detector_mismatch`.
 
-The baseline cache includes tenant and revision identity because the offline recovery Session can inspect several tenants. The existing API callers and window projections use the shared validation. The generated API and portable version 7 contracts match their checked definitions. [Investigator reads](../apps/api/src/mediguard_api/investigations/service.py) · [Retirement recovery](../apps/api/src/mediguard_api/retention/investigation_recovery.py)
+The baseline cache includes tenant and revision identity because the offline recovery Session can inspect several tenants. The existing API callers and window projections use the shared validation. The generated API and portable version 7 contracts match their checked definitions. [Investigator reads](../apps/api/src/lumen_api/investigations/service.py) · [Retirement recovery](../apps/api/src/lumen_api/retention/investigation_recovery.py)
 
 ## Verification
 

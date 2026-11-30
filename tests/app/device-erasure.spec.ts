@@ -20,7 +20,7 @@ type Receipt =
   Outputs["retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get"];
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as {
   workspace: string;
   identity_approval_cases?: Record<string, { device: string; tag: string }>;

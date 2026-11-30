@@ -4,11 +4,11 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.detection.models import IncidentAlert, NetworkAlert, NetworkIncident
-from mediguard_api.retention.investigation_recovery import retirement_evidence
-from mediguard_api.retention.models import PositiveEvidenceExpiry
-from mediguard_contracts.fixture_catalog import reviewed_input
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.detection.models import IncidentAlert, NetworkAlert, NetworkIncident
+from lumen_api.retention.investigation_recovery import retirement_evidence
+from lumen_api.retention.models import PositiveEvidenceExpiry
+from lumen_contracts.fixture_catalog import reviewed_input
 from sqlalchemy import insert, inspect, select, text, update
 from sqlalchemy.exc import IntegrityError
 

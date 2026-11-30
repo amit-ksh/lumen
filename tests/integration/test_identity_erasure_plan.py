@@ -5,9 +5,9 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import Device
-from mediguard_api.retention import purge
+from lumen_api.db import transaction
+from lumen_api.inventory.models import Device
+from lumen_api.retention import purge
 
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_identity_retention_approval import RECEIPTS

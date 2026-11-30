@@ -3,11 +3,11 @@ from ipaddress import ip_address
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.inventory.resolver import resolve_static_identity
-from mediguard_api.inventory.schemas import MappingCreate
-from mediguard_api.inventory.service import create_mapping
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.inventory.resolver import resolve_static_identity
+from lumen_api.inventory.schemas import MappingCreate
+from lumen_api.inventory.service import create_mapping
 
 from tests.integration.auth_support import mutation_headers
 from tests.integration.inventory_support import InventoryEnvironment, mapping_body, publication

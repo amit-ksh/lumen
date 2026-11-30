@@ -5,14 +5,14 @@ from ipaddress import ip_address
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.errors import ApiError
-from mediguard_api.inventory.models import DeviceMapping, MappingRevision
-from mediguard_api.inventory.resolver import resolve_static_identity
-from mediguard_api.inventory.schemas import MappingCreate, MappingPublish
-from mediguard_api.inventory.service import create_mapping, publish_mapping
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.errors import ApiError
+from lumen_api.inventory.models import DeviceMapping, MappingRevision
+from lumen_api.inventory.resolver import resolve_static_identity
+from lumen_api.inventory.schemas import MappingCreate, MappingPublish
+from lumen_api.inventory.service import create_mapping, publish_mapping
 from sqlalchemy import func, select
 
 from tests.integration.auth_support import mutation_headers

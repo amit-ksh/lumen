@@ -4,14 +4,14 @@ from datetime import datetime
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection.temporal_models import FailureWindowWitness
-from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_api.retention import positive_erasure, positive_expiry, recovery
-from mediguard_api.retention.positive_expiry_recovery import expiry_evidence
-from mediguard_api.retention.purge import CHUNK_LIMIT, remove_chunk
-from mediguard_api.retention.recovery_record import RecoveryBlocked
+from lumen_api.db import transaction
+from lumen_api.detection.temporal_models import FailureWindowWitness
+from lumen_api.errors import ApiError
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_api.retention import positive_erasure, positive_expiry, recovery
+from lumen_api.retention.positive_expiry_recovery import expiry_evidence
+from lumen_api.retention.purge import CHUNK_LIMIT, remove_chunk
+from lumen_api.retention.recovery_record import RecoveryBlocked
 from sqlalchemy import delete, func, inspect, select, text
 from sqlalchemy.exc import IntegrityError
 

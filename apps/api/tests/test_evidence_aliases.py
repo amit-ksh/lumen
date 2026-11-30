@@ -1,8 +1,8 @@
 from uuid import UUID
 
 import pytest
-from mediguard_api.ai.aliases import scoped_aliases
-from mediguard_api.auth.proofs import SessionProofs
+from lumen_api.ai.aliases import scoped_aliases
+from lumen_api.auth.proofs import SessionProofs
 
 KEY = "fictional-evidence-purpose-fixture-" * 2
 TENANT = UUID(int=1)

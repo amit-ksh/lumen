@@ -4,15 +4,15 @@ import struct
 from pathlib import Path
 
 import pytest
-from mediguard_contracts import pcap_catalog
-from mediguard_contracts.pcap_catalog import (
+from lumen_contracts import pcap_catalog
+from lumen_contracts.pcap_catalog import (
     PcapEntry,
     approved_pcaps,
     checked_pcap,
     parse_catalog,
     reviewed_pcap_input,
 )
-from mediguard_contracts.pcap_catalog import (
+from lumen_contracts.pcap_catalog import (
     pcap_catalog as load_catalog,
 )
 from pydantic import ValidationError
@@ -21,7 +21,7 @@ from scripts.pcap_catalog_build import build
 from scripts.synthetic_pcap_failures import assert_zero_payload, datasets, failure_capture
 
 ROOT = Path(__file__).resolve().parents[3]
-PACKAGED = Path(__file__).resolve().parents[1] / "src/mediguard_contracts/fixtures/pcap-v1"
+PACKAGED = Path(__file__).resolve().parents[1] / "src/lumen_contracts/fixtures/pcap-v1"
 NATIVE = ROOT / "data/fixtures/zeek-9.0.1"
 
 

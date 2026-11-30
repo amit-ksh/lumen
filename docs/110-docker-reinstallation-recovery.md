@@ -1,7 +1,7 @@
 # Checkpoint110: Docker reinstallation recovery
 
 The user explicitly requested recreation after reinstalling Docker. The new
-engine29.9.3 contains no MediGuard container or named volume. An unrelated MongoDB
+engine29.9.3 contains no Lumen container or named volume. An unrelated MongoDB
 container/volume is preserved. C has about89GB free at inspection. No old corrupt
 VHD repair, Docker reset, unrelated cleanup or competing daemon is performed.
 
@@ -10,7 +10,7 @@ VHD repair, Docker reset, unrelated cleanup or competing daemon is performed.
 The existing Compose files recreate only developer PostgreSQL5432 and isolated
 test PostgreSQL55432, both loopback-only, using the unchanged PostgreSQL18.7 image
 digest2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc.
-Developer uses the new mediguard_mediguard_pgdata named volume; tests use tmpfs.
+Developer uses the new lumen_lumen_pgdata named volume; tests use tmpfs.
 Both containers report healthy. Existing private configuration is unchanged.
 
 Instead of reseeding, restore the verified checkpoint102 same-user DPAPI archive

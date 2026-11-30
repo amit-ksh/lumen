@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
-from mediguard_api.workspace.schemas import (
+from lumen_api.workspace.schemas import (
     BoundaryFacts,
     ConfiguredWorkspace,
     InheritedWorkspace,

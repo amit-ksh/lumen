@@ -4,14 +4,14 @@ from hashlib import sha256
 from uuid import uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import AlertMatch, NetworkIncident
-from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import IngestBatch, IngestResult
-from mediguard_api.retention import positive_erasure, recovery
-from mediguard_api.retention import positive_erasure_progress as worker
-from mediguard_api.retention.models import PositiveErasureChunk
-from mediguard_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
+from lumen_api.db import transaction
+from lumen_api.detection.models import AlertMatch, NetworkIncident
+from lumen_api.errors import ApiError
+from lumen_api.ingestion.models import IngestBatch, IngestResult
+from lumen_api.retention import positive_erasure, recovery
+from lumen_api.retention import positive_erasure_progress as worker
+from lumen_api.retention.models import PositiveErasureChunk
+from lumen_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
 from sqlalchemy import delete, insert, select, text, update
 
 from tests.integration.test_investigation_recovery import (

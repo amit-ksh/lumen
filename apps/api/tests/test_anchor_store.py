@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import httpx
 import pytest
-from mediguard_api.anchoring.store import (
+from lumen_api.anchoring.store import (
     LockRefused,
     ObjectExists,
     S3AnchorStore,

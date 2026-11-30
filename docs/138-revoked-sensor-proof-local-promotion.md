@@ -6,7 +6,7 @@
 
 The cutover verified the identities of the existing loopback developer processes and stopped only their service trees. A quiesced snapshot produced a 299,288-byte archive. Same-user DPAPI protected it, altered ciphertext failed decryption, and an owned test database restored all 55 original tables, 549 rows and 201 indexes exactly. The probe database was removed. The schema0024 migration preserved historical sensor proof values and retention policy revisions, all historical indexes, sequences and extensions. The new period and erasure markers were null, the receipt table was empty, and Alembic found no drift. Version 3 verification passed against the migrated snapshot.
 
-The API, worker and dashboard restarted in 34.12 seconds including backup and migration. All 13 doctor checks passed. The worker reported `idle_supported`. The three verified MediGuard containers and mounts, three private files, and the Git stash were preserved.
+The API, worker and dashboard restarted in 34.12 seconds including backup and migration. All 13 doctor checks passed. The worker reported `idle_supported`. The three verified Lumen containers and mounts, three private files, and the Git stash were preserved.
 
 ## Live acceptance
 

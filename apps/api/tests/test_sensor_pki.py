@@ -12,9 +12,9 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, ed25519, rsa
 from cryptography.x509.oid import NameOID
-from mediguard_api.mfa.vault import MfaVault, VaultError
-from mediguard_api.sensors import pki
-from mediguard_api.sensors.mtls import SensorMtls, sign_client_headers
+from lumen_api.mfa.vault import MfaVault, VaultError
+from lumen_api.sensors import pki
+from lumen_api.sensors.mtls import SensorMtls, sign_client_headers
 
 from scripts.lab_ca import create
 
@@ -134,9 +134,9 @@ def request_for(peer: str, headers: dict[str, str], method="POST", path="/api/v1
 
 def signed(fingerprint: str, stamp: int, key: bytes = KEY, **kw) -> dict[str, str]:
     return {
-        "x-mediguard-client-fingerprint": fingerprint,
-        "x-mediguard-client-timestamp": str(stamp),
-        "x-mediguard-client-signature": sign_client_headers(
+        "x-lumen-client-fingerprint": fingerprint,
+        "x-lumen-client-timestamp": str(stamp),
+        "x-lumen-client-signature": sign_client_headers(
             key,
             fingerprint,
             stamp,
@@ -156,18 +156,18 @@ def test_header_is_trusted_only_from_the_configured_proxy_with_a_valid_signature
     assert mtls.verified_fingerprint(request_for("10.1.2.3", good), NOW) is None
     assert mtls.verified_fingerprint(request_for("::1", good), NOW) is None
     # Bad signature, wrong key, other method or path, malformed fields, stale or future stamps.
-    forged = {**good, "x-mediguard-client-signature": "0" * 64}
+    forged = {**good, "x-lumen-client-signature": "0" * 64}
     assert mtls.verified_fingerprint(request_for("127.0.0.1", forged), NOW) is None
     other_key = signed(fingerprint, stamp, b"j" * 40)
     assert mtls.verified_fingerprint(request_for("127.0.0.1", other_key), NOW) is None
     assert mtls.verified_fingerprint(request_for("127.0.0.1", good, method="GET"), NOW) is None
     assert mtls.verified_fingerprint(request_for("127.0.0.1", good, path="/api/v1/x"), NOW) is None
-    swapped = {**good, "x-mediguard-client-fingerprint": "cd" * 32}
+    swapped = {**good, "x-lumen-client-fingerprint": "cd" * 32}
     assert mtls.verified_fingerprint(request_for("127.0.0.1", swapped), NOW) is None
     for bad in ("", "abc", "AB" * 32, "ab" * 33):
         assert (
             mtls.verified_fingerprint(
-                request_for("127.0.0.1", {**good, "x-mediguard-client-fingerprint": bad}), NOW
+                request_for("127.0.0.1", {**good, "x-lumen-client-fingerprint": bad}), NOW
             )
             is None
         )
@@ -178,7 +178,7 @@ def test_header_is_trusted_only_from_the_configured_proxy_with_a_valid_signature
     for stamp_text in ("", "-1", "1e3", "9" * 20, "١٢٣"):
         assert (
             mtls.verified_fingerprint(
-                request_for("127.0.0.1", {**good, "x-mediguard-client-timestamp": stamp_text}), NOW
+                request_for("127.0.0.1", {**good, "x-lumen-client-timestamp": stamp_text}), NOW
             )
             is None
         )

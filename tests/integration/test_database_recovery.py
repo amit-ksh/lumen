@@ -44,7 +44,7 @@ def database_lab(request, monkeypatch):
         reservation.bind(("127.0.0.1", 0))
         port = reservation.getsockname()[1]
     assert 1 <= port <= 65535 and port not in {5432, 55432}
-    label = "org.mediguard.recovery=" + token
+    label = "org.lumen.recovery=" + token
     password = secrets.token_urlsafe(32)
     environment["POSTGRES_PASSWORD"] = password
     image = yaml.safe_load((ROOT / "infra/compose/test.yaml").read_text(encoding="utf-8"))[
@@ -74,7 +74,7 @@ def database_lab(request, monkeypatch):
         assert result.returncode == 0, "owned_database_inspection_failed"
         (info,) = json.loads(result.stdout)
         assert info["Id"] == container and info["Name"] == "/" + name
-        assert info["Config"]["Labels"].get("org.mediguard.recovery") == token
+        assert info["Config"]["Labels"].get("org.lumen.recovery") == token
         assert info["Config"]["Image"] == image
         (binding,) = info["HostConfig"]["PortBindings"]["5432/tcp"]
         assert binding == {"HostIp": "127.0.0.1", "HostPort": str(port)}
@@ -97,9 +97,9 @@ def database_lab(request, monkeypatch):
                 "-h",
                 "127.0.0.1",
                 "-U",
-                "mediguard_test",
+                "lumen_test",
                 "-d",
-                "mediguard_test",
+                "lumen_test",
             ).returncode
             == 0
         )
@@ -140,16 +140,16 @@ def database_lab(request, monkeypatch):
             "--env",
             "POSTGRES_PASSWORD",
             "--env",
-            "POSTGRES_USER=mediguard_test",
+            "POSTGRES_USER=lumen_test",
             "--env",
-            "POSTGRES_DB=mediguard_test",
+            "POSTGRES_DB=lumen_test",
             image,
         )
         if result.returncode != 0:
             inspection = docker("container", "inspect", name)
             if inspection.returncode == 0:
                 (info,) = json.loads(inspection.stdout)
-                assert info["Config"]["Labels"].get("org.mediguard.recovery") == token
+                assert info["Config"]["Labels"].get("org.lumen.recovery") == token
                 container = info["Id"]
             pytest.fail("owned_database_did_not_start", pytrace=False)
         container = result.stdout.strip()
@@ -161,11 +161,11 @@ def database_lab(request, monkeypatch):
         wait_until(ready, "owned_database_not_ready")
         target = URL.create(
             "postgresql+psycopg",
-            username="mediguard_test",
+            username="lumen_test",
             password=password,
             host="127.0.0.1",
             port=port,
-            database="mediguard_test",
+            database="lumen_test",
         )
         monkeypatch.setenv("TEST_DATABASE_URL", target.render_as_string(hide_password=False))
         yield port, crash, restart
@@ -177,7 +177,7 @@ def database_lab(request, monkeypatch):
         inspection = docker("volume", "inspect", volume)
         assert inspection.returncode == 0
         (info,) = json.loads(inspection.stdout)
-        assert info["Name"] == volume and info["Labels"].get("org.mediguard.recovery") == token
+        assert info["Name"] == volume and info["Labels"].get("org.lumen.recovery") == token
         assert docker("volume", "rm", volume).returncode == 0
 
 

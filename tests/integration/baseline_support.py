@@ -1,7 +1,7 @@
 from uuid import UUID
 
-from mediguard_api.baselines.service import effective_baseline
-from mediguard_api.db import transaction
+from lumen_api.baselines.service import effective_baseline
+from lumen_api.db import transaction
 
 from tests.integration.auth_support import mutation_headers
 from tests.integration.inventory_support import InventoryEnvironment

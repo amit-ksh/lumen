@@ -24,7 +24,7 @@ the pinned Zeek image findings and rejected payload probe remain open gates.
 ## Direct rehearsal
 
 1. Verify the existing source is the explicitly enabled synthetic developer lab,
-   loopback5432 `mediguard_dev`, the exact approved source revision recorded in
+   loopback5432 `lumen_dev`, the exact approved source revision recorded in
    [implementation state](implementation-state.md), and valid seed marker.
    State that expected revision explicitly in the rehearsal before any operation;
    historical checkpoint63 used schema0018. Verify
@@ -128,8 +128,8 @@ ledger. MG-067/103 managed recovery and all external gates remain open.
 The operator keeps API and worker access offline on the reference and restore
 candidate while checking a trusted current recovery point. Bring the candidate
 to the supported schema offline. Provide the two distinct loopback DSNs
-through the operator environment keys MEDIGUARD_RECOVERY_REFERENCE_URL and
-MEDIGUARD_RECOVERY_CANDIDATE_URL, then run the checker from the repository root.
+through the operator environment keys LUMEN_RECOVERY_REFERENCE_URL and
+LUMEN_RECOVERY_CANDIDATE_URL, then run the checker from the repository root.
 
 ```powershell
 .venv/Scripts/python.exe -m scripts.check_retention_recovery
@@ -145,7 +145,7 @@ checks still apply. [Checkpoint126](126-retention-recovery-coverage.md)
 ## Retention verification without a surviving reference database
 
 While the trusted reference is available and writers are stopped, set
-MEDIGUARD_RECOVERY_REFERENCE_URL and MEDIGUARD_RECOVERY_RECORD_PATH. The record
+LUMEN_RECOVERY_REFERENCE_URL and LUMEN_RECOVERY_RECORD_PATH. The record
 path is a new absolute path in a private directory. Use an ignored path if it
 is inside the repository. Capture the record with the existing recovery tool.
 
@@ -158,8 +158,8 @@ SHA-256 in a separate trusted handoff that identifies the current accepted
 capture. The record contains sensitive retention metadata and needs private
 custody. It has no database connection information.
 
-When checking an offline candidate, set MEDIGUARD_RECOVERY_CANDIDATE_URL,
-MEDIGUARD_RECOVERY_RECORD_PATH and MEDIGUARD_RECOVERY_RECORD_SHA256. Obtain the
+When checking an offline candidate, set LUMEN_RECOVERY_CANDIDATE_URL,
+LUMEN_RECOVERY_RECORD_PATH and LUMEN_RECOVERY_RECORD_SHA256. Obtain the
 fingerprint from that independently trusted handoff.
 
 ```powershell

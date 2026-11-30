@@ -5,20 +5,20 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import (
+from lumen_api.audit.service import (
     CONFIGURATION_ERASURE_ACTION,
     CONFIGURATION_ERASURE_RESOURCE,
     AuditActor,
     AuditMetadata,
     append_audit,
 )
-from mediguard_api.baselines.models import BaselinePeer, BaselineRevision
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.retention.models import ConfigurationErasure, RetentionPolicyRevision
-from mediguard_api.retention.recovery import capture_record, check_coverage, check_record, snapshot
-from mediguard_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
-from mediguard_api.sources.models import SourceSession
+from lumen_api.baselines.models import BaselinePeer, BaselineRevision
+from lumen_api.db import transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.retention.models import ConfigurationErasure, RetentionPolicyRevision
+from lumen_api.retention.recovery import capture_record, check_coverage, check_record, snapshot
+from lumen_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
+from lumen_api.sources.models import SourceSession
 from sqlalchemy import insert, update
 
 from tests.integration.auth_support import mutation_headers, signin
@@ -163,7 +163,7 @@ def test_erasure_recovery_rejects_a_restored_active_source_in_the_protected_wind
         boundary = fixture.model_copy(
             update={"synthetic_start_at": until, "synthetic_end_at": until}
         )
-        changed.setattr("mediguard_api.sources.service.approved_fixtures", lambda: (boundary,))
+        changed.setattr("lumen_api.sources.service.approved_fixtures", lambda: (boundary,))
         registered = register(sensor_env)
     assert registered.status_code == 200
     source_id = UUID(registered.json()["source"]["id"])

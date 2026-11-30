@@ -10,7 +10,7 @@ import {
 } from "./fixture";
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as {
   workspace: string;
   volume_scenarios: boolean;

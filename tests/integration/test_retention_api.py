@@ -3,9 +3,9 @@
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.retention.models import RetentionRun
+from lumen_api.db import transaction
+from lumen_api.detection.__main__ import run_batch
+from lumen_api.retention.models import RetentionRun
 
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.sensor_support import bearer

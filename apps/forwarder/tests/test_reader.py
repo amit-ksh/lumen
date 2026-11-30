@@ -1,6 +1,6 @@
 import pytest
-from mediguard_forwarder.errors import ForwarderError
-from mediguard_forwarder.reader import read_lines
+from lumen_forwarder.errors import ForwarderError
+from lumen_forwarder.reader import read_lines
 
 
 def test_partial_utf8_and_final_line_never_advance_until_lf(tmp_path):

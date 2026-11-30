@@ -3,14 +3,14 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import User
-from mediguard_api.baselines.models import Baseline
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapIncident
-from mediguard_api.detection.models import (
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import User
+from lumen_api.baselines.models import Baseline
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import transaction
+from lumen_api.detection.gap_models import SensorGapAlert, SensorGapIncident
+from lumen_api.detection.models import (
     AlertMatch,
     IncidentAlert,
     NetworkAlert,
@@ -18,8 +18,8 @@ from mediguard_api.detection.models import (
     RuleDefinition,
     RuleEvaluation,
 )
-from mediguard_api.detection.temporal_models import FailureWindowWitness
-from mediguard_api.ingestion.models import NetworkEvent
+from lumen_api.detection.temporal_models import FailureWindowWitness
+from lumen_api.ingestion.models import NetworkEvent
 from sqlalchemy import delete, event, inspect, select, text, update
 
 from tests.conftest import migration_config, revision_step
@@ -669,7 +669,7 @@ def test_original_snapshot_anchor_validates_persisted_reason_outside_match_page(
     "corruption", ["anchor_admission", "witness_admission", "missing_admission", "count_five"]
 )
 def test_original_snapshot_requires_eligible_admissions_and_five_anchor(sensor_env, corruption):
-    from mediguard_api.detection.temporal_models import FailureWindowSnapshot, WindowAdmission
+    from lumen_api.detection.temporal_models import FailureWindowSnapshot, WindowAdmission
 
     env = sensor_env
     source = window_prepare(env)
@@ -722,7 +722,7 @@ def test_original_snapshot_requires_eligible_admissions_and_five_anchor(sensor_e
 
 
 def test_selected_net003_match_requires_original_eligible_admission(sensor_env):
-    from mediguard_api.detection.temporal_models import WindowAdmission
+    from lumen_api.detection.temporal_models import WindowAdmission
 
     env = sensor_env
     source = window_prepare(env)

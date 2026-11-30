@@ -2,7 +2,7 @@
 "use strict";
 exports.request_alerts_api_v1_alerts_get = validate52;
 const schema19 = {
-  $id: "urn:mediguard:request:alerts_api_v1_alerts_get",
+  $id: "urn:lumen:request:alerts_api_v1_alerts_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -124,7 +124,7 @@ function validate52(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:alerts_api_v1_alerts_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:alerts_api_v1_alerts_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate52.evaluated;
@@ -1181,8 +1181,8 @@ validate52.evaluated = {
 
 exports.response_alerts_api_v1_alerts_get = validate53;
 const schema20 = {
-  $id: "urn:mediguard:response:alerts_api_v1_alerts_get",
-  $ref: "urn:mediguard:api#/$defs/AlertPage",
+  $id: "urn:lumen:response:alerts_api_v1_alerts_get",
+  $ref: "urn:lumen:api#/$defs/AlertPage",
 };
 const schema22 = {
   additionalProperties: false,
@@ -1190,9 +1190,9 @@ const schema22 = {
     items: {
       items: {
         oneOf: [
-          { $ref: "urn:mediguard:api#/$defs/NetworkAlertView" },
-          { $ref: "urn:mediguard:api#/$defs/SensorAlertView" },
-          { $ref: "urn:mediguard:api#/$defs/SignalAlertView" },
+          { $ref: "urn:lumen:api#/$defs/NetworkAlertView" },
+          { $ref: "urn:lumen:api#/$defs/SensorAlertView" },
+          { $ref: "urn:lumen:api#/$defs/SignalAlertView" },
         ],
       },
       maxItems: 100,
@@ -2452,7 +2452,7 @@ const schema24 = {
       title: "Description",
       type: "string",
     },
-    episode: { $ref: "urn:mediguard:api#/$defs/SensorEpisodeView" },
+    episode: { $ref: "urn:lumen:api#/$defs/SensorEpisodeView" },
     evidence_confidence: {
       const: "high",
       title: "Evidence Confidence",
@@ -5951,7 +5951,7 @@ function validate53(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:alerts_api_v1_alerts_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:alerts_api_v1_alerts_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate53.evaluated;
@@ -5985,7 +5985,7 @@ validate53.evaluated = {
 
 exports.request_alert_detail_api_v1_alerts__alert_id__get = validate65;
 const schema27 = {
-  $id: "urn:mediguard:request:alert_detail_api_v1_alerts__alert_id__get",
+  $id: "urn:lumen:request:alert_detail_api_v1_alerts__alert_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -6023,7 +6023,7 @@ function validate65(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:alert_detail_api_v1_alerts__alert_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:alert_detail_api_v1_alerts__alert_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate65.evaluated;
@@ -6268,11 +6268,11 @@ validate65.evaluated = {
 
 exports.response_alert_detail_api_v1_alerts__alert_id__get = validate66;
 const schema28 = {
-  $id: "urn:mediguard:response:alert_detail_api_v1_alerts__alert_id__get",
+  $id: "urn:lumen:response:alert_detail_api_v1_alerts__alert_id__get",
   oneOf: [
-    { $ref: "urn:mediguard:api#/$defs/NetworkAlertView" },
-    { $ref: "urn:mediguard:api#/$defs/SensorAlertView" },
-    { $ref: "urn:mediguard:api#/$defs/SignalAlertView" },
+    { $ref: "urn:lumen:api#/$defs/NetworkAlertView" },
+    { $ref: "urn:lumen:api#/$defs/SensorAlertView" },
+    { $ref: "urn:lumen:api#/$defs/SignalAlertView" },
   ],
   title: "Response Alert Detail Api V1 Alerts  Alert Id  Get",
 };
@@ -9321,7 +9321,7 @@ function validate66(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:alert_detail_api_v1_alerts__alert_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:alert_detail_api_v1_alerts__alert_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate66.evaluated;
@@ -9444,7 +9444,7 @@ validate66.evaluated = { dynamicProps: true, dynamicItems: false };
 exports.request_alert_evidence_api_v1_alerts__alert_id__evidence_get =
   validate74;
 const schema32 = {
-  $id: "urn:mediguard:request:alert_evidence_api_v1_alerts__alert_id__evidence_get",
+  $id: "urn:lumen:request:alert_evidence_api_v1_alerts__alert_id__evidence_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -9501,7 +9501,7 @@ function validate74(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:alert_evidence_api_v1_alerts__alert_id__evidence_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:alert_evidence_api_v1_alerts__alert_id__evidence_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate74.evaluated;
@@ -9937,8 +9937,8 @@ validate74.evaluated = {
 exports.response_alert_evidence_api_v1_alerts__alert_id__evidence_get =
   validate75;
 const schema33 = {
-  $id: "urn:mediguard:response:alert_evidence_api_v1_alerts__alert_id__evidence_get",
-  $ref: "urn:mediguard:api#/$defs/EvidencePage",
+  $id: "urn:lumen:response:alert_evidence_api_v1_alerts__alert_id__evidence_get",
+  $ref: "urn:lumen:api#/$defs/EvidencePage",
 };
 const schema34 = {
   additionalProperties: false,
@@ -9946,10 +9946,10 @@ const schema34 = {
     items: {
       items: {
         oneOf: [
-          { $ref: "urn:mediguard:api#/$defs/NetworkEvidence" },
-          { $ref: "urn:mediguard:api#/$defs/SensorEvidence" },
-          { $ref: "urn:mediguard:api#/$defs/DnsEvidence" },
-          { $ref: "urn:mediguard:api#/$defs/IdentityEvidence" },
+          { $ref: "urn:lumen:api#/$defs/NetworkEvidence" },
+          { $ref: "urn:lumen:api#/$defs/SensorEvidence" },
+          { $ref: "urn:lumen:api#/$defs/DnsEvidence" },
+          { $ref: "urn:lumen:api#/$defs/IdentityEvidence" },
         ],
       },
       maxItems: 100,
@@ -9983,7 +9983,7 @@ const schema35 = {
   additionalProperties: false,
   properties: {
     evaluation_id: { format: "uuid", title: "Evaluation Id", type: "string" },
-    event: { $ref: "urn:mediguard:api#/$defs/EvidenceFact" },
+    event: { $ref: "urn:lumen:api#/$defs/EvidenceFact" },
     kind: {
       const: "network",
       default: "network",
@@ -10002,7 +10002,7 @@ const schema35 = {
     },
     volume: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/ConnectionVolume" },
+        { $ref: "urn:lumen:api#/$defs/ConnectionVolume" },
         { type: "null" },
       ],
     },
@@ -12304,7 +12304,7 @@ validate77.evaluated = {
 const schema38 = {
   additionalProperties: false,
   properties: {
-    episode: { $ref: "urn:mediguard:api#/$defs/SensorEpisodeView" },
+    episode: { $ref: "urn:lumen:api#/$defs/SensorEpisodeView" },
     kind: { const: "sensor", default: "sensor", title: "Kind", type: "string" },
   },
   required: ["kind", "episode"],
@@ -14691,7 +14691,7 @@ const schema40 = {
       title: "Window Seconds",
     },
     witnesses: {
-      items: { $ref: "urn:mediguard:api#/$defs/IdentityWitness" },
+      items: { $ref: "urn:lumen:api#/$defs/IdentityWitness" },
       maxItems: 10,
       title: "Witnesses",
       type: "array",
@@ -17041,7 +17041,7 @@ function validate75(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:alert_evidence_api_v1_alerts__alert_id__evidence_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:alert_evidence_api_v1_alerts__alert_id__evidence_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate75.evaluated;
@@ -17076,7 +17076,7 @@ validate75.evaluated = {
 exports.request_failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get =
   validate93;
 const schema42 = {
-  $id: "urn:mediguard:request:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get",
+  $id: "urn:lumen:request:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -17133,7 +17133,7 @@ function validate93(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate93.evaluated;
@@ -17569,15 +17569,15 @@ validate93.evaluated = {
 exports.response_failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get =
   validate94;
 const schema43 = {
-  $id: "urn:mediguard:response:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get",
-  $ref: "urn:mediguard:api#/$defs/FailureSnapshotPage",
+  $id: "urn:lumen:response:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get",
+  $ref: "urn:lumen:api#/$defs/FailureSnapshotPage",
 };
 const schema44 = {
   additionalProperties: false,
   properties: {
     applicable: { title: "Applicable", type: "boolean" },
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/FailureSnapshotView" },
+      items: { $ref: "urn:lumen:api#/$defs/FailureSnapshotView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -17602,7 +17602,7 @@ const schema44 = {
 const schema45 = {
   additionalProperties: false,
   properties: {
-    anchor: { $ref: "urn:mediguard:api#/$defs/EvidenceFact" },
+    anchor: { $ref: "urn:lumen:api#/$defs/EvidenceFact" },
     device_id: { format: "uuid", title: "Device Id", type: "string" },
     evaluation_id: { format: "uuid", title: "Evaluation Id", type: "string" },
     id: { format: "uuid", title: "Id", type: "string" },
@@ -17626,7 +17626,7 @@ const schema45 = {
       type: "integer",
     },
     witnesses: {
-      items: { $ref: "urn:mediguard:api#/$defs/EvidenceFact" },
+      items: { $ref: "urn:lumen:api#/$defs/EvidenceFact" },
       maxItems: 5,
       minItems: 5,
       title: "Witnesses",
@@ -18436,7 +18436,7 @@ function validate94(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:failure_snapshots_api_v1_alerts__alert_id__failure_snapshots_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate94.evaluated;
@@ -18471,7 +18471,7 @@ validate94.evaluated = {
 exports.request_alert_incidents_api_v1_alerts__alert_id__incidents_get =
   validate101;
 const schema46 = {
-  $id: "urn:mediguard:request:alert_incidents_api_v1_alerts__alert_id__incidents_get",
+  $id: "urn:lumen:request:alert_incidents_api_v1_alerts__alert_id__incidents_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -18528,7 +18528,7 @@ function validate101(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:alert_incidents_api_v1_alerts__alert_id__incidents_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:alert_incidents_api_v1_alerts__alert_id__incidents_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate101.evaluated;
@@ -18964,8 +18964,8 @@ validate101.evaluated = {
 exports.response_alert_incidents_api_v1_alerts__alert_id__incidents_get =
   validate102;
 const schema47 = {
-  $id: "urn:mediguard:response:alert_incidents_api_v1_alerts__alert_id__incidents_get",
-  $ref: "urn:mediguard:api#/$defs/IncidentPage",
+  $id: "urn:lumen:response:alert_incidents_api_v1_alerts__alert_id__incidents_get",
+  $ref: "urn:lumen:api#/$defs/IncidentPage",
 };
 const schema48 = {
   additionalProperties: false,
@@ -18973,10 +18973,10 @@ const schema48 = {
     items: {
       items: {
         oneOf: [
-          { $ref: "urn:mediguard:api#/$defs/NetworkIncidentView" },
-          { $ref: "urn:mediguard:api#/$defs/SensorIncidentView" },
-          { $ref: "urn:mediguard:api#/$defs/ManualIncidentView" },
-          { $ref: "urn:mediguard:api#/$defs/SignalIncidentView" },
+          { $ref: "urn:lumen:api#/$defs/NetworkIncidentView" },
+          { $ref: "urn:lumen:api#/$defs/SensorIncidentView" },
+          { $ref: "urn:lumen:api#/$defs/ManualIncidentView" },
+          { $ref: "urn:lumen:api#/$defs/SignalIncidentView" },
         ],
       },
       maxItems: 100,
@@ -20450,7 +20450,7 @@ const schema50 = {
       title: "Assigned User Id",
     },
     created_at: { format: "date-time", title: "Created At", type: "string" },
-    episode: { $ref: "urn:mediguard:api#/$defs/SensorEpisodeView" },
+    episode: { $ref: "urn:lumen:api#/$defs/SensorEpisodeView" },
     first_seen_at: {
       format: "date-time",
       title: "First Seen At",
@@ -24535,7 +24535,7 @@ function validate102(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:alert_incidents_api_v1_alerts__alert_id__incidents_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:alert_incidents_api_v1_alerts__alert_id__incidents_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate102.evaluated;
@@ -24571,7 +24571,7 @@ validate102.evaluated = {
 
 exports.request_audit_events_api_v1_audit_events_get = validate114;
 const schema53 = {
-  $id: "urn:mediguard:request:audit_events_api_v1_audit_events_get",
+  $id: "urn:lumen:request:audit_events_api_v1_audit_events_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -24789,7 +24789,7 @@ function validate114(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:audit_events_api_v1_audit_events_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:audit_events_api_v1_audit_events_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate114.evaluated;
@@ -25580,14 +25580,14 @@ validate114.evaluated = {
 
 exports.response_audit_events_api_v1_audit_events_get = validate115;
 const schema54 = {
-  $id: "urn:mediguard:response:audit_events_api_v1_audit_events_get",
-  $ref: "urn:mediguard:api#/$defs/AuditPage",
+  $id: "urn:lumen:response:audit_events_api_v1_audit_events_get",
+  $ref: "urn:lumen:api#/$defs/AuditPage",
 };
 const schema55 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/AuditEventView" },
+      items: { $ref: "urn:lumen:api#/$defs/AuditEventView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -25730,26 +25730,20 @@ const schema56 = {
     id: { format: "uuid", title: "Id", type: "string" },
     metadata: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/AuditMetadataView" },
-        { $ref: "urn:mediguard:api#/$defs/ExportAuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/AuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/ExportAuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/InvestigationErasureAuditMetadataView" },
         {
-          $ref: "urn:mediguard:api#/$defs/InvestigationErasureAuditMetadataView",
+          $ref: "urn:lumen:api#/$defs/PositiveEvidenceApprovalAuditMetadataView",
         },
         {
-          $ref: "urn:mediguard:api#/$defs/PositiveEvidenceApprovalAuditMetadataView",
+          $ref: "urn:lumen:api#/$defs/PositiveEvidenceErasureAuditMetadataView",
         },
-        {
-          $ref: "urn:mediguard:api#/$defs/PositiveEvidenceErasureAuditMetadataView",
-        },
-        {
-          $ref: "urn:mediguard:api#/$defs/ConfigurationApprovalAuditMetadataView",
-        },
-        {
-          $ref: "urn:mediguard:api#/$defs/ConfigurationErasureAuditMetadataView",
-        },
-        { $ref: "urn:mediguard:api#/$defs/IdentityApprovalAuditMetadataView" },
-        { $ref: "urn:mediguard:api#/$defs/DeviceErasureAuditMetadataView" },
-        { $ref: "urn:mediguard:api#/$defs/AuditEpochSealAuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/ConfigurationApprovalAuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/ConfigurationErasureAuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/IdentityApprovalAuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/DeviceErasureAuditMetadataView" },
+        { $ref: "urn:lumen:api#/$defs/AuditEpochSealAuditMetadataView" },
       ],
       title: "Metadata",
     },
@@ -26162,7 +26156,7 @@ validate118.evaluated = {
 const schema58 = {
   additionalProperties: false,
   properties: {
-    export: { $ref: "urn:mediguard:api#/$defs/ExportAudit" },
+    export: { $ref: "urn:lumen:api#/$defs/ExportAudit" },
     fields_changed: {
       default: [],
       items: {
@@ -31122,7 +31116,7 @@ function validate115(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:audit_events_api_v1_audit_events_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:audit_events_api_v1_audit_events_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate115.evaluated;
@@ -31159,7 +31153,7 @@ validate115.evaluated = {
 exports.request_audit_event_detail_api_v1_audit_events__event_id__get =
   validate142;
 const schema68 = {
-  $id: "urn:mediguard:request:audit_event_detail_api_v1_audit_events__event_id__get",
+  $id: "urn:lumen:request:audit_event_detail_api_v1_audit_events__event_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -31185,7 +31179,7 @@ function validate142(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:audit_event_detail_api_v1_audit_events__event_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:audit_event_detail_api_v1_audit_events__event_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate142.evaluated;
@@ -31332,8 +31326,8 @@ validate142.evaluated = {
 exports.response_audit_event_detail_api_v1_audit_events__event_id__get =
   validate143;
 const schema69 = {
-  $id: "urn:mediguard:response:audit_event_detail_api_v1_audit_events__event_id__get",
-  $ref: "urn:mediguard:api#/$defs/AuditEventView",
+  $id: "urn:lumen:response:audit_event_detail_api_v1_audit_events__event_id__get",
+  $ref: "urn:lumen:api#/$defs/AuditEventView",
 };
 
 function validate144(
@@ -32460,7 +32454,7 @@ function validate143(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:audit_event_detail_api_v1_audit_events__event_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:audit_event_detail_api_v1_audit_events__event_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate143.evaluated;
@@ -32496,7 +32490,7 @@ validate143.evaluated = {
 
 exports.request_audit_anchors_api_v1_audit_anchors_get = validate156;
 const schema71 = {
-  $id: "urn:mediguard:request:audit_anchors_api_v1_audit_anchors_get",
+  $id: "urn:lumen:request:audit_anchors_api_v1_audit_anchors_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -32513,7 +32507,7 @@ function validate156(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:audit_anchors_api_v1_audit_anchors_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:audit_anchors_api_v1_audit_anchors_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate156.evaluated;
@@ -32560,19 +32554,19 @@ validate156.evaluated = {
 
 exports.response_audit_anchors_api_v1_audit_anchors_get = validate157;
 const schema72 = {
-  $id: "urn:mediguard:response:audit_anchors_api_v1_audit_anchors_get",
-  $ref: "urn:mediguard:api#/$defs/AnchorList",
+  $id: "urn:lumen:response:audit_anchors_api_v1_audit_anchors_get",
+  $ref: "urn:lumen:api#/$defs/AnchorList",
 };
 const schema73 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/AnchorView" },
+      items: { $ref: "urn:lumen:api#/$defs/AnchorView" },
       maxItems: 50,
       title: "Items",
       type: "array",
     },
-    status: { $ref: "urn:mediguard:api#/$defs/AnchorStatusView" },
+    status: { $ref: "urn:lumen:api#/$defs/AnchorStatusView" },
   },
   required: ["status", "items"],
   title: "AnchorList",
@@ -33921,7 +33915,7 @@ function validate157(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:audit_anchors_api_v1_audit_anchors_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:audit_anchors_api_v1_audit_anchors_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate157.evaluated;
@@ -33958,7 +33952,7 @@ validate157.evaluated = {
 exports.request_audit_epoch_preview_api_v1_audit_epoch_preview_get =
   validate164;
 const schema76 = {
-  $id: "urn:mediguard:request:audit_epoch_preview_api_v1_audit_epoch_preview_get",
+  $id: "urn:lumen:request:audit_epoch_preview_api_v1_audit_epoch_preview_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -33996,7 +33990,7 @@ function validate164(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:audit_epoch_preview_api_v1_audit_epoch_preview_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:audit_epoch_preview_api_v1_audit_epoch_preview_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate164.evaluated;
@@ -34228,8 +34222,8 @@ validate164.evaluated = {
 exports.response_audit_epoch_preview_api_v1_audit_epoch_preview_get =
   validate165;
 const schema77 = {
-  $id: "urn:mediguard:response:audit_epoch_preview_api_v1_audit_epoch_preview_get",
-  $ref: "urn:mediguard:api#/$defs/AuditEpochPreview",
+  $id: "urn:lumen:response:audit_epoch_preview_api_v1_audit_epoch_preview_get",
+  $ref: "urn:lumen:api#/$defs/AuditEpochPreview",
 };
 const schema78 = {
   additionalProperties: false,
@@ -34249,7 +34243,7 @@ const schema78 = {
     },
     prefix: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/AuditEpochPrefix" },
+        { $ref: "urn:lumen:api#/$defs/AuditEpochPrefix" },
         { type: "null" },
       ],
     },
@@ -34277,9 +34271,9 @@ const schema78 = {
     },
     verification: {
       oneOf: [
-        { $ref: "urn:mediguard:api#/$defs/VerifiedAudit" },
-        { $ref: "urn:mediguard:api#/$defs/InvalidAudit" },
-        { $ref: "urn:mediguard:api#/$defs/IncompleteAudit" },
+        { $ref: "urn:lumen:api#/$defs/VerifiedAudit" },
+        { $ref: "urn:lumen:api#/$defs/InvalidAudit" },
+        { $ref: "urn:lumen:api#/$defs/IncompleteAudit" },
       ],
       title: "Verification",
     },
@@ -34299,7 +34293,7 @@ const schema78 = {
 const schema79 = {
   additionalProperties: false,
   properties: {
-    dependencies: { $ref: "urn:mediguard:api#/$defs/AuditEpochDependencies" },
+    dependencies: { $ref: "urn:lumen:api#/$defs/AuditEpochDependencies" },
     dependency_sha256: {
       maxLength: 64,
       minLength: 64,
@@ -35585,7 +35579,7 @@ validate167.evaluated = {
 const schema81 = {
   additionalProperties: false,
   properties: {
-    anchor_status: { $ref: "urn:mediguard:api#/$defs/AnchorStatusView" },
+    anchor_status: { $ref: "urn:lumen:api#/$defs/AnchorStatusView" },
     assurance: {
       const: "local_chain_only",
       default: "local_chain_only",
@@ -36140,7 +36134,7 @@ validate171.evaluated = {
 const schema82 = {
   additionalProperties: false,
   properties: {
-    anchor_status: { $ref: "urn:mediguard:api#/$defs/AnchorStatusView" },
+    anchor_status: { $ref: "urn:lumen:api#/$defs/AnchorStatusView" },
     assurance: {
       const: "local_chain_only",
       default: "local_chain_only",
@@ -36718,7 +36712,7 @@ validate174.evaluated = {
 const schema83 = {
   additionalProperties: false,
   properties: {
-    anchor_status: { $ref: "urn:mediguard:api#/$defs/AnchorStatusView" },
+    anchor_status: { $ref: "urn:lumen:api#/$defs/AnchorStatusView" },
     assurance: {
       const: "local_chain_only",
       default: "local_chain_only",
@@ -37931,7 +37925,7 @@ function validate165(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:audit_epoch_preview_api_v1_audit_epoch_preview_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:audit_epoch_preview_api_v1_audit_epoch_preview_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate165.evaluated;
@@ -37967,12 +37961,10 @@ validate165.evaluated = {
 
 exports.request_approve_audit_epoch_api_v1_audit_epoch_seals_post = validate181;
 const schema84 = {
-  $id: "urn:mediguard:request:approve_audit_epoch_api_v1_audit_epoch_seals_post",
+  $id: "urn:lumen:request:approve_audit_epoch_api_v1_audit_epoch_seals_post",
   type: "object",
   additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/AuditEpochSealRequest" },
-  },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/AuditEpochSealRequest" } },
   required: ["body"],
 };
 const schema85 = {
@@ -38327,7 +38319,7 @@ function validate181(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:approve_audit_epoch_api_v1_audit_epoch_seals_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:approve_audit_epoch_api_v1_audit_epoch_seals_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate181.evaluated;
@@ -38410,8 +38402,8 @@ validate181.evaluated = {
 exports.response_approve_audit_epoch_api_v1_audit_epoch_seals_post =
   validate184;
 const schema86 = {
-  $id: "urn:mediguard:response:approve_audit_epoch_api_v1_audit_epoch_seals_post",
-  $ref: "urn:mediguard:api#/$defs/AuditEpochSealReceipt",
+  $id: "urn:lumen:response:approve_audit_epoch_api_v1_audit_epoch_seals_post",
+  $ref: "urn:lumen:api#/$defs/AuditEpochSealReceipt",
 };
 const schema87 = {
   additionalProperties: false,
@@ -39444,7 +39436,7 @@ function validate184(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:approve_audit_epoch_api_v1_audit_epoch_seals_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:approve_audit_epoch_api_v1_audit_epoch_seals_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate184.evaluated;
@@ -39481,7 +39473,7 @@ validate184.evaluated = {
 exports.request_audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get =
   validate187;
 const schema88 = {
-  $id: "urn:mediguard:request:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get",
+  $id: "urn:lumen:request:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -39507,7 +39499,7 @@ function validate187(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate187.evaluated;
@@ -39659,8 +39651,8 @@ validate187.evaluated = {
 exports.response_audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get =
   validate188;
 const schema89 = {
-  $id: "urn:mediguard:response:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/AuditEpochSealReceipt",
+  $id: "urn:lumen:response:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/AuditEpochSealReceipt",
 };
 
 function validate189(
@@ -40602,7 +40594,7 @@ function validate188(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:audit_epoch_seal_receipt_api_v1_audit_epoch_seals__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate188.evaluated;
@@ -40638,7 +40630,7 @@ validate188.evaluated = {
 
 exports.request_audit_verification_api_v1_audit_verify_get = validate191;
 const schema91 = {
-  $id: "urn:mediguard:request:audit_verification_api_v1_audit_verify_get",
+  $id: "urn:lumen:request:audit_verification_api_v1_audit_verify_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -40670,7 +40662,7 @@ function validate191(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:audit_verification_api_v1_audit_verify_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:audit_verification_api_v1_audit_verify_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate191.evaluated;
@@ -40807,11 +40799,11 @@ validate191.evaluated = {
 
 exports.response_audit_verification_api_v1_audit_verify_get = validate192;
 const schema92 = {
-  $id: "urn:mediguard:response:audit_verification_api_v1_audit_verify_get",
+  $id: "urn:lumen:response:audit_verification_api_v1_audit_verify_get",
   oneOf: [
-    { $ref: "urn:mediguard:api#/$defs/VerifiedAudit" },
-    { $ref: "urn:mediguard:api#/$defs/InvalidAudit" },
-    { $ref: "urn:mediguard:api#/$defs/IncompleteAudit" },
+    { $ref: "urn:lumen:api#/$defs/VerifiedAudit" },
+    { $ref: "urn:lumen:api#/$defs/InvalidAudit" },
+    { $ref: "urn:lumen:api#/$defs/IncompleteAudit" },
   ],
   title: "Response Audit Verification Api V1 Audit Verify Get",
 };
@@ -42336,7 +42328,7 @@ function validate192(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:audit_verification_api_v1_audit_verify_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:audit_verification_api_v1_audit_verify_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate192.evaluated;
@@ -42462,10 +42454,10 @@ validate192.evaluated = { dynamicProps: true, dynamicItems: false };
 
 exports.request_login_route_api_v1_auth_login_post = validate202;
 const schema96 = {
-  $id: "urn:mediguard:request:login_route_api_v1_auth_login_post",
+  $id: "urn:lumen:request:login_route_api_v1_auth_login_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/LoginRequest" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/LoginRequest" } },
   required: ["body"],
 };
 const schema97 = {
@@ -42750,7 +42742,7 @@ function validate202(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:login_route_api_v1_auth_login_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:login_route_api_v1_auth_login_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate202.evaluated;
@@ -42832,10 +42824,10 @@ validate202.evaluated = {
 
 exports.response_login_route_api_v1_auth_login_post = validate205;
 const schema98 = {
-  $id: "urn:mediguard:response:login_route_api_v1_auth_login_post",
+  $id: "urn:lumen:response:login_route_api_v1_auth_login_post",
   anyOf: [
-    { $ref: "urn:mediguard:api#/$defs/SessionView" },
-    { $ref: "urn:mediguard:api#/$defs/MfaChallengeView" },
+    { $ref: "urn:lumen:api#/$defs/SessionView" },
+    { $ref: "urn:lumen:api#/$defs/MfaChallengeView" },
   ],
   title: "Response Login Route Api V1 Auth Login Post",
 };
@@ -42849,7 +42841,7 @@ const schema99 = {
       type: "string",
     },
     expires_at: { format: "date-time", title: "Expires At", type: "string" },
-    user: { $ref: "urn:mediguard:api#/$defs/UserView" },
+    user: { $ref: "urn:lumen:api#/$defs/UserView" },
   },
   required: ["user", "csrf_token", "expires_at"],
   title: "SessionView",
@@ -42862,7 +42854,7 @@ const schema100 = {
     active: { title: "Active", type: "boolean" },
     display_name: { title: "Display Name", type: "string" },
     id: { format: "uuid", title: "Id", type: "string" },
-    role: { $ref: "urn:mediguard:api#/$defs/Role" },
+    role: { $ref: "urn:lumen:api#/$defs/Role" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
     username: { title: "Username", type: "string" },
     version: { title: "Version", type: "integer" },
@@ -43636,7 +43628,7 @@ function validate205(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:login_route_api_v1_auth_login_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:login_route_api_v1_auth_login_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate205.evaluated;
@@ -43725,7 +43717,7 @@ validate205.evaluated = { dynamicProps: true, dynamicItems: false };
 
 exports.request_logout_route_api_v1_auth_logout_post = validate214;
 const schema103 = {
-  $id: "urn:mediguard:request:logout_route_api_v1_auth_logout_post",
+  $id: "urn:lumen:request:logout_route_api_v1_auth_logout_post",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -43742,7 +43734,7 @@ function validate214(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:logout_route_api_v1_auth_logout_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:logout_route_api_v1_auth_logout_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate214.evaluated;
@@ -43789,8 +43781,8 @@ validate214.evaluated = {
 
 exports.response_logout_route_api_v1_auth_logout_post = validate215;
 const schema104 = {
-  $id: "urn:mediguard:response:logout_route_api_v1_auth_logout_post",
-  $ref: "urn:mediguard:api#/$defs/OperationResult",
+  $id: "urn:lumen:response:logout_route_api_v1_auth_logout_post",
+  $ref: "urn:lumen:api#/$defs/OperationResult",
 };
 const schema105 = {
   properties: {
@@ -43895,7 +43887,7 @@ function validate215(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:logout_route_api_v1_auth_logout_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:logout_route_api_v1_auth_logout_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate215.evaluated;
@@ -43931,7 +43923,7 @@ validate215.evaluated = {
 
 exports.request_me_api_v1_auth_me_get = validate218;
 const schema106 = {
-  $id: "urn:mediguard:request:me_api_v1_auth_me_get",
+  $id: "urn:lumen:request:me_api_v1_auth_me_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -43948,8 +43940,7 @@ function validate218(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:me_api_v1_auth_me_get" */ let vErrors =
-    null;
+  /*# sourceURL="urn:lumen:request:me_api_v1_auth_me_get" */ let vErrors = null;
   let errors = 0;
   const evaluated0 = validate218.evaluated;
   if (evaluated0.dynamicProps) {
@@ -43995,8 +43986,8 @@ validate218.evaluated = {
 
 exports.response_me_api_v1_auth_me_get = validate219;
 const schema107 = {
-  $id: "urn:mediguard:response:me_api_v1_auth_me_get",
-  $ref: "urn:mediguard:api#/$defs/SessionView",
+  $id: "urn:lumen:response:me_api_v1_auth_me_get",
+  $ref: "urn:lumen:api#/$defs/SessionView",
 };
 
 function validate220(
@@ -44204,7 +44195,7 @@ function validate219(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:me_api_v1_auth_me_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:me_api_v1_auth_me_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate219.evaluated;
@@ -44240,7 +44231,7 @@ validate219.evaluated = {
 
 exports.request_status_api_v1_auth_mfa_get = validate223;
 const schema109 = {
-  $id: "urn:mediguard:request:status_api_v1_auth_mfa_get",
+  $id: "urn:lumen:request:status_api_v1_auth_mfa_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -44257,7 +44248,7 @@ function validate223(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:status_api_v1_auth_mfa_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:status_api_v1_auth_mfa_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate223.evaluated;
@@ -44304,8 +44295,8 @@ validate223.evaluated = {
 
 exports.response_status_api_v1_auth_mfa_get = validate224;
 const schema110 = {
-  $id: "urn:mediguard:response:status_api_v1_auth_mfa_get",
-  $ref: "urn:mediguard:api#/$defs/MfaStatusView",
+  $id: "urn:lumen:response:status_api_v1_auth_mfa_get",
+  $ref: "urn:lumen:api#/$defs/MfaStatusView",
 };
 const schema111 = {
   properties: {
@@ -44559,7 +44550,7 @@ function validate224(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:status_api_v1_auth_mfa_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:status_api_v1_auth_mfa_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate224.evaluated;
@@ -44596,11 +44587,11 @@ validate224.evaluated = {
 exports.request_challenge_begin_api_v1_auth_mfa_challenge_enrollment_post =
   validate227;
 const schema112 = {
-  $id: "urn:mediguard:request:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post",
+  $id: "urn:lumen:request:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/ChallengeEnrollmentRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/ChallengeEnrollmentRequest" },
   },
   required: ["body"],
 };
@@ -44760,7 +44751,7 @@ function validate227(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate227.evaluated;
@@ -44843,8 +44834,8 @@ validate227.evaluated = {
 exports.response_challenge_begin_api_v1_auth_mfa_challenge_enrollment_post =
   validate230;
 const schema114 = {
-  $id: "urn:mediguard:response:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post",
-  $ref: "urn:mediguard:api#/$defs/EnrollmentView",
+  $id: "urn:lumen:response:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post",
+  $ref: "urn:lumen:api#/$defs/EnrollmentView",
 };
 const schema115 = {
   description:
@@ -45169,7 +45160,7 @@ function validate230(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:challenge_begin_api_v1_auth_mfa_challenge_enrollment_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate230.evaluated;
@@ -45206,11 +45197,11 @@ validate230.evaluated = {
 exports.request_challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post =
   validate233;
 const schema116 = {
-  $id: "urn:mediguard:request:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post",
+  $id: "urn:lumen:request:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/ChallengeEnrollmentConfirm" },
+    body: { $ref: "urn:lumen:api#/$defs/ChallengeEnrollmentConfirm" },
   },
   required: ["body"],
 };
@@ -45427,7 +45418,7 @@ function validate233(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate233.evaluated;
@@ -45510,8 +45501,8 @@ validate233.evaluated = {
 exports.response_challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post =
   validate236;
 const schema118 = {
-  $id: "urn:mediguard:response:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post",
-  $ref: "urn:mediguard:api#/$defs/EnrollmentSessionView",
+  $id: "urn:lumen:response:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post",
+  $ref: "urn:lumen:api#/$defs/EnrollmentSessionView",
 };
 const schema119 = {
   properties: {
@@ -45529,7 +45520,7 @@ const schema119 = {
       title: "Recovery Codes",
       type: "array",
     },
-    user: { $ref: "urn:mediguard:api#/$defs/UserView" },
+    user: { $ref: "urn:lumen:api#/$defs/UserView" },
   },
   required: ["user", "csrf_token", "expires_at", "recovery_codes"],
   title: "EnrollmentSessionView",
@@ -45801,7 +45792,7 @@ function validate236(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:challenge_confirm_api_v1_auth_mfa_challenge_enrollment_confirm_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate236.evaluated;
@@ -45837,7 +45828,7 @@ validate236.evaluated = {
 
 exports.request_enroll_api_v1_auth_mfa_enrollment_post = validate240;
 const schema120 = {
-  $id: "urn:mediguard:request:enroll_api_v1_auth_mfa_enrollment_post",
+  $id: "urn:lumen:request:enroll_api_v1_auth_mfa_enrollment_post",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -45854,7 +45845,7 @@ function validate240(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:enroll_api_v1_auth_mfa_enrollment_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:enroll_api_v1_auth_mfa_enrollment_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate240.evaluated;
@@ -45901,8 +45892,8 @@ validate240.evaluated = {
 
 exports.response_enroll_api_v1_auth_mfa_enrollment_post = validate241;
 const schema121 = {
-  $id: "urn:mediguard:response:enroll_api_v1_auth_mfa_enrollment_post",
-  $ref: "urn:mediguard:api#/$defs/EnrollmentView",
+  $id: "urn:lumen:response:enroll_api_v1_auth_mfa_enrollment_post",
+  $ref: "urn:lumen:api#/$defs/EnrollmentView",
 };
 
 function validate242(
@@ -46202,7 +46193,7 @@ function validate241(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:enroll_api_v1_auth_mfa_enrollment_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:enroll_api_v1_auth_mfa_enrollment_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate241.evaluated;
@@ -46239,10 +46230,10 @@ validate241.evaluated = {
 exports.request_enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post =
   validate244;
 const schema123 = {
-  $id: "urn:mediguard:request:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post",
+  $id: "urn:lumen:request:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/EnrollmentConfirm" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/EnrollmentConfirm" } },
   required: ["body"],
 };
 const schema124 = {
@@ -46384,7 +46375,7 @@ function validate244(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate244.evaluated;
@@ -46467,8 +46458,8 @@ validate244.evaluated = {
 exports.response_enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post =
   validate247;
 const schema125 = {
-  $id: "urn:mediguard:response:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post",
-  $ref: "urn:mediguard:api#/$defs/RecoveryCodesView",
+  $id: "urn:lumen:response:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post",
+  $ref: "urn:lumen:api#/$defs/RecoveryCodesView",
 };
 const schema126 = {
   properties: {
@@ -46617,7 +46608,7 @@ function validate247(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:enroll_confirm_api_v1_auth_mfa_enrollment_confirm_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate247.evaluated;
@@ -46653,7 +46644,7 @@ validate247.evaluated = {
 
 exports.request_read_policy_api_v1_auth_mfa_policy_get = validate250;
 const schema127 = {
-  $id: "urn:mediguard:request:read_policy_api_v1_auth_mfa_policy_get",
+  $id: "urn:lumen:request:read_policy_api_v1_auth_mfa_policy_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -46670,7 +46661,7 @@ function validate250(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:read_policy_api_v1_auth_mfa_policy_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:read_policy_api_v1_auth_mfa_policy_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate250.evaluated;
@@ -46717,8 +46708,8 @@ validate250.evaluated = {
 
 exports.response_read_policy_api_v1_auth_mfa_policy_get = validate251;
 const schema128 = {
-  $id: "urn:mediguard:response:read_policy_api_v1_auth_mfa_policy_get",
-  $ref: "urn:mediguard:api#/$defs/MfaPolicyView",
+  $id: "urn:lumen:response:read_policy_api_v1_auth_mfa_policy_get",
+  $ref: "urn:lumen:api#/$defs/MfaPolicyView",
 };
 const schema129 = {
   properties: { mfa_required: { title: "Mfa Required", type: "boolean" } },
@@ -46823,7 +46814,7 @@ function validate251(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:read_policy_api_v1_auth_mfa_policy_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:read_policy_api_v1_auth_mfa_policy_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate251.evaluated;
@@ -46859,10 +46850,10 @@ validate251.evaluated = {
 
 exports.request_write_policy_api_v1_auth_mfa_policy_put = validate254;
 const schema130 = {
-  $id: "urn:mediguard:request:write_policy_api_v1_auth_mfa_policy_put",
+  $id: "urn:lumen:request:write_policy_api_v1_auth_mfa_policy_put",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/MfaPolicyUpdate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/MfaPolicyUpdate" } },
   required: ["body"],
 };
 const schema131 = {
@@ -46968,7 +46959,7 @@ function validate254(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:write_policy_api_v1_auth_mfa_policy_put" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:write_policy_api_v1_auth_mfa_policy_put" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate254.evaluated;
@@ -47050,8 +47041,8 @@ validate254.evaluated = {
 
 exports.response_write_policy_api_v1_auth_mfa_policy_put = validate257;
 const schema132 = {
-  $id: "urn:mediguard:response:write_policy_api_v1_auth_mfa_policy_put",
-  $ref: "urn:mediguard:api#/$defs/MfaPolicyView",
+  $id: "urn:lumen:response:write_policy_api_v1_auth_mfa_policy_put",
+  $ref: "urn:lumen:api#/$defs/MfaPolicyView",
 };
 
 function validate258(
@@ -47149,7 +47140,7 @@ function validate257(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:write_policy_api_v1_auth_mfa_policy_put" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:write_policy_api_v1_auth_mfa_policy_put" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate257.evaluated;
@@ -47185,12 +47176,10 @@ validate257.evaluated = {
 
 exports.request_remove_api_v1_auth_mfa_remove_post = validate260;
 const schema134 = {
-  $id: "urn:mediguard:request:remove_api_v1_auth_mfa_remove_post",
+  $id: "urn:lumen:request:remove_api_v1_auth_mfa_remove_post",
   type: "object",
   additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/FactorRemoveRequest" },
-  },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/FactorRemoveRequest" } },
   required: ["body"],
 };
 const schema135 = {
@@ -47391,7 +47380,7 @@ function validate260(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:remove_api_v1_auth_mfa_remove_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:remove_api_v1_auth_mfa_remove_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate260.evaluated;
@@ -47473,8 +47462,8 @@ validate260.evaluated = {
 
 exports.response_remove_api_v1_auth_mfa_remove_post = validate263;
 const schema136 = {
-  $id: "urn:mediguard:response:remove_api_v1_auth_mfa_remove_post",
-  $ref: "urn:mediguard:api#/$defs/OperationResult",
+  $id: "urn:lumen:response:remove_api_v1_auth_mfa_remove_post",
+  $ref: "urn:lumen:api#/$defs/OperationResult",
 };
 
 function validate264(
@@ -47571,7 +47560,7 @@ function validate263(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:remove_api_v1_auth_mfa_remove_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:remove_api_v1_auth_mfa_remove_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate263.evaluated;
@@ -47607,10 +47596,10 @@ validate263.evaluated = {
 
 exports.request_verify_api_v1_auth_mfa_verify_post = validate266;
 const schema138 = {
-  $id: "urn:mediguard:request:verify_api_v1_auth_mfa_verify_post",
+  $id: "urn:lumen:request:verify_api_v1_auth_mfa_verify_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/MfaVerifyRequest" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/MfaVerifyRequest" } },
   required: ["body"],
 };
 const schema139 = {
@@ -47826,7 +47815,7 @@ function validate266(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:verify_api_v1_auth_mfa_verify_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:verify_api_v1_auth_mfa_verify_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate266.evaluated;
@@ -47908,8 +47897,8 @@ validate266.evaluated = {
 
 exports.response_verify_api_v1_auth_mfa_verify_post = validate269;
 const schema140 = {
-  $id: "urn:mediguard:response:verify_api_v1_auth_mfa_verify_post",
-  $ref: "urn:mediguard:api#/$defs/SessionView",
+  $id: "urn:lumen:response:verify_api_v1_auth_mfa_verify_post",
+  $ref: "urn:lumen:api#/$defs/SessionView",
 };
 
 function validate270(
@@ -48117,7 +48106,7 @@ function validate269(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:verify_api_v1_auth_mfa_verify_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:verify_api_v1_auth_mfa_verify_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate269.evaluated;
@@ -48153,7 +48142,7 @@ validate269.evaluated = {
 
 exports.request_public_providers_api_v1_auth_oidc_providers_get = validate273;
 const schema142 = {
-  $id: "urn:mediguard:request:public_providers_api_v1_auth_oidc_providers_get",
+  $id: "urn:lumen:request:public_providers_api_v1_auth_oidc_providers_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -48185,7 +48174,7 @@ function validate273(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:public_providers_api_v1_auth_oidc_providers_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:public_providers_api_v1_auth_oidc_providers_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate273.evaluated;
@@ -48361,13 +48350,13 @@ validate273.evaluated = {
 
 exports.response_public_providers_api_v1_auth_oidc_providers_get = validate274;
 const schema143 = {
-  $id: "urn:mediguard:response:public_providers_api_v1_auth_oidc_providers_get",
-  $ref: "urn:mediguard:api#/$defs/PublicProviders",
+  $id: "urn:lumen:response:public_providers_api_v1_auth_oidc_providers_get",
+  $ref: "urn:lumen:api#/$defs/PublicProviders",
 };
 const schema144 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/PublicProvider" },
+      items: { $ref: "urn:lumen:api#/$defs/PublicProvider" },
       title: "Items",
       type: "array",
     },
@@ -48640,7 +48629,7 @@ function validate274(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:public_providers_api_v1_auth_oidc_providers_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:public_providers_api_v1_auth_oidc_providers_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate274.evaluated;
@@ -48676,10 +48665,10 @@ validate274.evaluated = {
 
 exports.request_start_api_v1_auth_oidc_start_post = validate279;
 const schema146 = {
-  $id: "urn:mediguard:request:start_api_v1_auth_oidc_start_post",
+  $id: "urn:lumen:request:start_api_v1_auth_oidc_start_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/OidcStart" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/OidcStart" } },
   required: ["body"],
 };
 const schema147 = {
@@ -48876,7 +48865,7 @@ function validate279(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_api_v1_auth_oidc_start_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_api_v1_auth_oidc_start_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate279.evaluated;
@@ -48958,8 +48947,8 @@ validate279.evaluated = {
 
 exports.response_start_api_v1_auth_oidc_start_post = validate282;
 const schema148 = {
-  $id: "urn:mediguard:response:start_api_v1_auth_oidc_start_post",
-  $ref: "urn:mediguard:api#/$defs/OidcStartView",
+  $id: "urn:lumen:response:start_api_v1_auth_oidc_start_post",
+  $ref: "urn:lumen:api#/$defs/OidcStartView",
 };
 const schema149 = {
   properties: {
@@ -49089,7 +49078,7 @@ function validate282(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_api_v1_auth_oidc_start_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_api_v1_auth_oidc_start_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate282.evaluated;
@@ -49125,7 +49114,7 @@ validate282.evaluated = {
 
 exports.request_rotate_route_api_v1_auth_rotate_session_post = validate285;
 const schema150 = {
-  $id: "urn:mediguard:request:rotate_route_api_v1_auth_rotate_session_post",
+  $id: "urn:lumen:request:rotate_route_api_v1_auth_rotate_session_post",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -49142,7 +49131,7 @@ function validate285(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:rotate_route_api_v1_auth_rotate_session_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:rotate_route_api_v1_auth_rotate_session_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate285.evaluated;
@@ -49189,8 +49178,8 @@ validate285.evaluated = {
 
 exports.response_rotate_route_api_v1_auth_rotate_session_post = validate286;
 const schema151 = {
-  $id: "urn:mediguard:response:rotate_route_api_v1_auth_rotate_session_post",
-  $ref: "urn:mediguard:api#/$defs/SessionView",
+  $id: "urn:lumen:response:rotate_route_api_v1_auth_rotate_session_post",
+  $ref: "urn:lumen:api#/$defs/SessionView",
 };
 
 function validate287(
@@ -49398,7 +49387,7 @@ function validate286(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:rotate_route_api_v1_auth_rotate_session_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:rotate_route_api_v1_auth_rotate_session_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate286.evaluated;
@@ -49434,7 +49423,7 @@ validate286.evaluated = {
 
 exports.request_baselines_api_v1_baselines_get = validate290;
 const schema153 = {
-  $id: "urn:mediguard:request:baselines_api_v1_baselines_get",
+  $id: "urn:lumen:request:baselines_api_v1_baselines_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -49478,7 +49467,7 @@ function validate290(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:baselines_api_v1_baselines_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:baselines_api_v1_baselines_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate290.evaluated;
@@ -49904,13 +49893,13 @@ validate290.evaluated = {
 
 exports.response_baselines_api_v1_baselines_get = validate291;
 const schema154 = {
-  $id: "urn:mediguard:response:baselines_api_v1_baselines_get",
-  $ref: "urn:mediguard:api#/$defs/BaselinePage",
+  $id: "urn:lumen:response:baselines_api_v1_baselines_get",
+  $ref: "urn:lumen:api#/$defs/BaselinePage",
 };
 const schema155 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/BaselineView" },
+      items: { $ref: "urn:lumen:api#/$defs/BaselineView" },
       title: "Items",
       type: "array",
     },
@@ -50459,7 +50448,7 @@ function validate291(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:baselines_api_v1_baselines_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:baselines_api_v1_baselines_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate291.evaluated;
@@ -50496,7 +50485,7 @@ validate291.evaluated = {
 exports.request_detail_api_v1_baselines__baseline_id__revisions__revision_id__get =
   validate296;
 const schema157 = {
-  $id: "urn:mediguard:request:detail_api_v1_baselines__baseline_id__revisions__revision_id__get",
+  $id: "urn:lumen:request:detail_api_v1_baselines__baseline_id__revisions__revision_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -50523,7 +50512,7 @@ function validate296(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:detail_api_v1_baselines__baseline_id__revisions__revision_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:detail_api_v1_baselines__baseline_id__revisions__revision_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate296.evaluated;
@@ -50720,8 +50709,8 @@ validate296.evaluated = {
 exports.response_detail_api_v1_baselines__baseline_id__revisions__revision_id__get =
   validate297;
 const schema158 = {
-  $id: "urn:mediguard:response:detail_api_v1_baselines__baseline_id__revisions__revision_id__get",
-  $ref: "urn:mediguard:api#/$defs/mediguard_api__baselines__schemas__RevisionView",
+  $id: "urn:lumen:response:detail_api_v1_baselines__baseline_id__revisions__revision_id__get",
+  $ref: "urn:lumen:api#/$defs/lumen_api__baselines__schemas__RevisionView",
 };
 const schema159 = {
   properties: {
@@ -50732,7 +50721,7 @@ const schema159 = {
     },
     approved_domains: {
       default: [],
-      items: { $ref: "urn:mediguard:api#/$defs/DomainView" },
+      items: { $ref: "urn:lumen:api#/$defs/DomainView" },
       title: "Approved Domains",
       type: "array",
     },
@@ -50757,7 +50746,7 @@ const schema159 = {
     owner_user_id: { format: "uuid", title: "Owner User Id", type: "string" },
     peer_count: { title: "Peer Count", type: "integer" },
     peers: {
-      items: { $ref: "urn:mediguard:api#/$defs/PeerView" },
+      items: { $ref: "urn:lumen:api#/$defs/PeerView" },
       title: "Peers",
       type: "array",
     },
@@ -50765,11 +50754,11 @@ const schema159 = {
     recorded_at: { format: "date-time", title: "Recorded At", type: "string" },
     service_count: { title: "Service Count", type: "integer" },
     services: {
-      items: { $ref: "urn:mediguard:api#/$defs/ServiceView" },
+      items: { $ref: "urn:lumen:api#/$defs/ServiceView" },
       title: "Services",
       type: "array",
     },
-    state: { $ref: "urn:mediguard:api#/$defs/BaselineState" },
+    state: { $ref: "urn:lumen:api#/$defs/BaselineState" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
     version: { title: "Version", type: "integer" },
   },
@@ -51373,7 +51362,7 @@ const schema162 = {
       anyOf: [{ type: "string" }, { type: "null" }],
       title: "Service",
     },
-    transport: { $ref: "urn:mediguard:api#/$defs/PolicyTransport" },
+    transport: { $ref: "urn:lumen:api#/$defs/PolicyTransport" },
   },
   required: ["id", "peer_address", "transport", "port", "service"],
   title: "ServiceView",
@@ -52785,7 +52774,7 @@ function validate297(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:detail_api_v1_baselines__baseline_id__revisions__revision_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:detail_api_v1_baselines__baseline_id__revisions__revision_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate297.evaluated;
@@ -52822,7 +52811,7 @@ validate297.evaluated = {
 exports.request_binding_suggestions_api_v1_binding_suggestions_get =
   validate310;
 const schema165 = {
-  $id: "urn:mediguard:request:binding_suggestions_api_v1_binding_suggestions_get",
+  $id: "urn:lumen:request:binding_suggestions_api_v1_binding_suggestions_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -52865,7 +52854,7 @@ function validate310(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:binding_suggestions_api_v1_binding_suggestions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:binding_suggestions_api_v1_binding_suggestions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate310.evaluated;
@@ -53197,14 +53186,14 @@ validate310.evaluated = {
 exports.response_binding_suggestions_api_v1_binding_suggestions_get =
   validate311;
 const schema166 = {
-  $id: "urn:mediguard:response:binding_suggestions_api_v1_binding_suggestions_get",
-  $ref: "urn:mediguard:api#/$defs/SuggestionPage",
+  $id: "urn:lumen:response:binding_suggestions_api_v1_binding_suggestions_get",
+  $ref: "urn:lumen:api#/$defs/SuggestionPage",
 };
 const schema167 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/SuggestionView" },
+      items: { $ref: "urn:lumen:api#/$defs/SuggestionView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -54284,7 +54273,7 @@ function validate311(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:binding_suggestions_api_v1_binding_suggestions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:binding_suggestions_api_v1_binding_suggestions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate311.evaluated;
@@ -54321,7 +54310,7 @@ validate311.evaluated = {
 exports.request_approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post =
   validate316;
 const schema169 = {
-  $id: "urn:mediguard:request:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post",
+  $id: "urn:lumen:request:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -54337,7 +54326,7 @@ const schema169 = {
       },
       required: ["suggestion_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SuggestionDecision" },
+    body: { $ref: "urn:lumen:api#/$defs/SuggestionDecision" },
   },
   required: ["path", "body"],
 };
@@ -54479,7 +54468,7 @@ function validate316(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate316.evaluated;
@@ -54660,8 +54649,8 @@ validate316.evaluated = {
 exports.response_approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post =
   validate319;
 const schema171 = {
-  $id: "urn:mediguard:response:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post",
-  $ref: "urn:mediguard:api#/$defs/SuggestionView",
+  $id: "urn:lumen:response:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post",
+  $ref: "urn:lumen:api#/$defs/SuggestionView",
 };
 
 function validate320(
@@ -55453,7 +55442,7 @@ function validate319(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:approve_binding_suggestion_api_v1_binding_suggestions__suggestion_id__approve_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate319.evaluated;
@@ -55490,7 +55479,7 @@ validate319.evaluated = {
 exports.request_reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post =
   validate322;
 const schema173 = {
-  $id: "urn:mediguard:request:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post",
+  $id: "urn:lumen:request:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -55506,7 +55495,7 @@ const schema173 = {
       },
       required: ["suggestion_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SuggestionDecision" },
+    body: { $ref: "urn:lumen:api#/$defs/SuggestionDecision" },
   },
   required: ["path", "body"],
 };
@@ -55634,7 +55623,7 @@ function validate322(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate322.evaluated;
@@ -55815,8 +55804,8 @@ validate322.evaluated = {
 exports.response_reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post =
   validate325;
 const schema175 = {
-  $id: "urn:mediguard:response:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post",
-  $ref: "urn:mediguard:api#/$defs/SuggestionView",
+  $id: "urn:lumen:response:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post",
+  $ref: "urn:lumen:api#/$defs/SuggestionView",
 };
 
 function validate326(
@@ -56608,7 +56597,7 @@ function validate325(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:reject_binding_suggestion_api_v1_binding_suggestions__suggestion_id__reject_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate325.evaluated;
@@ -56644,7 +56633,7 @@ validate325.evaluated = {
 
 exports.request_segments_api_v1_capture_segments_get = validate328;
 const schema177 = {
-  $id: "urn:mediguard:request:segments_api_v1_capture_segments_get",
+  $id: "urn:lumen:request:segments_api_v1_capture_segments_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -56685,7 +56674,7 @@ function validate328(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:segments_api_v1_capture_segments_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:segments_api_v1_capture_segments_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate328.evaluated;
@@ -56941,13 +56930,13 @@ validate328.evaluated = {
 
 exports.response_segments_api_v1_capture_segments_get = validate329;
 const schema178 = {
-  $id: "urn:mediguard:response:segments_api_v1_capture_segments_get",
-  $ref: "urn:mediguard:api#/$defs/SegmentPage",
+  $id: "urn:lumen:response:segments_api_v1_capture_segments_get",
+  $ref: "urn:lumen:api#/$defs/SegmentPage",
 };
 const schema179 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/SegmentView" },
+      items: { $ref: "urn:lumen:api#/$defs/SegmentView" },
       title: "Items",
       type: "array",
     },
@@ -57710,7 +57699,7 @@ function validate329(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:segments_api_v1_capture_segments_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:segments_api_v1_capture_segments_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate329.evaluated;
@@ -57746,10 +57735,10 @@ validate329.evaluated = {
 
 exports.request_create_segment_api_v1_capture_segments_post = validate334;
 const schema181 = {
-  $id: "urn:mediguard:request:create_segment_api_v1_capture_segments_post",
+  $id: "urn:lumen:request:create_segment_api_v1_capture_segments_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/SegmentCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/SegmentCreate" } },
   required: ["body"],
 };
 const schema182 = {
@@ -58054,7 +58043,7 @@ function validate334(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_segment_api_v1_capture_segments_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_segment_api_v1_capture_segments_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate334.evaluated;
@@ -58136,8 +58125,8 @@ validate334.evaluated = {
 
 exports.response_create_segment_api_v1_capture_segments_post = validate337;
 const schema183 = {
-  $id: "urn:mediguard:response:create_segment_api_v1_capture_segments_post",
-  $ref: "urn:mediguard:api#/$defs/SegmentView",
+  $id: "urn:lumen:response:create_segment_api_v1_capture_segments_post",
+  $ref: "urn:lumen:api#/$defs/SegmentView",
 };
 
 function validate338(
@@ -58642,7 +58631,7 @@ function validate337(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_segment_api_v1_capture_segments_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_segment_api_v1_capture_segments_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate337.evaluated;
@@ -58679,7 +58668,7 @@ validate337.evaluated = {
 exports.request_segment_detail_api_v1_capture_segments__segment_id__get =
   validate340;
 const schema185 = {
-  $id: "urn:mediguard:request:segment_detail_api_v1_capture_segments__segment_id__get",
+  $id: "urn:lumen:request:segment_detail_api_v1_capture_segments__segment_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -58705,7 +58694,7 @@ function validate340(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:segment_detail_api_v1_capture_segments__segment_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:segment_detail_api_v1_capture_segments__segment_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate340.evaluated;
@@ -58856,8 +58845,8 @@ validate340.evaluated = {
 exports.response_segment_detail_api_v1_capture_segments__segment_id__get =
   validate341;
 const schema186 = {
-  $id: "urn:mediguard:response:segment_detail_api_v1_capture_segments__segment_id__get",
-  $ref: "urn:mediguard:api#/$defs/SegmentView",
+  $id: "urn:lumen:response:segment_detail_api_v1_capture_segments__segment_id__get",
+  $ref: "urn:lumen:api#/$defs/SegmentView",
 };
 
 function validate342(
@@ -59362,7 +59351,7 @@ function validate341(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:segment_detail_api_v1_capture_segments__segment_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:segment_detail_api_v1_capture_segments__segment_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate341.evaluated;
@@ -59399,7 +59388,7 @@ validate341.evaluated = {
 exports.request_update_segment_api_v1_capture_segments__segment_id__patch =
   validate344;
 const schema188 = {
-  $id: "urn:mediguard:request:update_segment_api_v1_capture_segments__segment_id__patch",
+  $id: "urn:lumen:request:update_segment_api_v1_capture_segments__segment_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -59411,7 +59400,7 @@ const schema188 = {
       },
       required: ["segment_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SegmentPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/SegmentPatch" },
   },
   required: ["path", "body"],
 };
@@ -59877,7 +59866,7 @@ function validate344(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_segment_api_v1_capture_segments__segment_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_segment_api_v1_capture_segments__segment_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate344.evaluated;
@@ -60057,8 +60046,8 @@ validate344.evaluated = {
 exports.response_update_segment_api_v1_capture_segments__segment_id__patch =
   validate347;
 const schema190 = {
-  $id: "urn:mediguard:response:update_segment_api_v1_capture_segments__segment_id__patch",
-  $ref: "urn:mediguard:api#/$defs/SegmentView",
+  $id: "urn:lumen:response:update_segment_api_v1_capture_segments__segment_id__patch",
+  $ref: "urn:lumen:api#/$defs/SegmentView",
 };
 
 function validate348(
@@ -60563,7 +60552,7 @@ function validate347(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_segment_api_v1_capture_segments__segment_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_segment_api_v1_capture_segments__segment_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate347.evaluated;
@@ -60600,7 +60589,7 @@ validate347.evaluated = {
 exports.request_archive_segment_api_v1_capture_segments__segment_id__archive_post =
   validate350;
 const schema192 = {
-  $id: "urn:mediguard:request:archive_segment_api_v1_capture_segments__segment_id__archive_post",
+  $id: "urn:lumen:request:archive_segment_api_v1_capture_segments__segment_id__archive_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -60612,7 +60601,7 @@ const schema192 = {
       },
       required: ["segment_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SegmentArchive" },
+    body: { $ref: "urn:lumen:api#/$defs/SegmentArchive" },
   },
   required: ["path", "body"],
 };
@@ -60818,7 +60807,7 @@ function validate350(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:archive_segment_api_v1_capture_segments__segment_id__archive_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:archive_segment_api_v1_capture_segments__segment_id__archive_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate350.evaluated;
@@ -60998,8 +60987,8 @@ validate350.evaluated = {
 exports.response_archive_segment_api_v1_capture_segments__segment_id__archive_post =
   validate353;
 const schema194 = {
-  $id: "urn:mediguard:response:archive_segment_api_v1_capture_segments__segment_id__archive_post",
-  $ref: "urn:mediguard:api#/$defs/SegmentView",
+  $id: "urn:lumen:response:archive_segment_api_v1_capture_segments__segment_id__archive_post",
+  $ref: "urn:lumen:api#/$defs/SegmentView",
 };
 
 function validate354(
@@ -61504,7 +61493,7 @@ function validate353(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:archive_segment_api_v1_capture_segments__segment_id__archive_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:archive_segment_api_v1_capture_segments__segment_id__archive_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate353.evaluated;
@@ -61541,7 +61530,7 @@ validate353.evaluated = {
 exports.request_restore_segment_api_v1_capture_segments__segment_id__restore_post =
   validate356;
 const schema196 = {
-  $id: "urn:mediguard:request:restore_segment_api_v1_capture_segments__segment_id__restore_post",
+  $id: "urn:lumen:request:restore_segment_api_v1_capture_segments__segment_id__restore_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -61553,7 +61542,7 @@ const schema196 = {
       },
       required: ["segment_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SegmentRestore" },
+    body: { $ref: "urn:lumen:api#/$defs/SegmentRestore" },
   },
   required: ["path", "body"],
 };
@@ -61759,7 +61748,7 @@ function validate356(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:restore_segment_api_v1_capture_segments__segment_id__restore_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:restore_segment_api_v1_capture_segments__segment_id__restore_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate356.evaluated;
@@ -61939,8 +61928,8 @@ validate356.evaluated = {
 exports.response_restore_segment_api_v1_capture_segments__segment_id__restore_post =
   validate359;
 const schema198 = {
-  $id: "urn:mediguard:response:restore_segment_api_v1_capture_segments__segment_id__restore_post",
-  $ref: "urn:mediguard:api#/$defs/SegmentView",
+  $id: "urn:lumen:response:restore_segment_api_v1_capture_segments__segment_id__restore_post",
+  $ref: "urn:lumen:api#/$defs/SegmentView",
 };
 
 function validate360(
@@ -62445,7 +62434,7 @@ function validate359(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:restore_segment_api_v1_capture_segments__segment_id__restore_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:restore_segment_api_v1_capture_segments__segment_id__restore_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate359.evaluated;
@@ -62482,7 +62471,7 @@ validate359.evaluated = {
 exports.request_segment_history_api_v1_capture_segments__segment_id__revisions_get =
   validate362;
 const schema200 = {
-  $id: "urn:mediguard:request:segment_history_api_v1_capture_segments__segment_id__revisions_get",
+  $id: "urn:lumen:request:segment_history_api_v1_capture_segments__segment_id__revisions_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -62529,7 +62518,7 @@ function validate362(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:segment_history_api_v1_capture_segments__segment_id__revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:segment_history_api_v1_capture_segments__segment_id__revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate362.evaluated;
@@ -62841,13 +62830,13 @@ validate362.evaluated = {
 exports.response_segment_history_api_v1_capture_segments__segment_id__revisions_get =
   validate363;
 const schema201 = {
-  $id: "urn:mediguard:response:segment_history_api_v1_capture_segments__segment_id__revisions_get",
-  $ref: "urn:mediguard:api#/$defs/SegmentRevisionPage",
+  $id: "urn:lumen:response:segment_history_api_v1_capture_segments__segment_id__revisions_get",
+  $ref: "urn:lumen:api#/$defs/SegmentRevisionPage",
 };
 const schema202 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/SegmentRevisionView" },
+      items: { $ref: "urn:lumen:api#/$defs/SegmentRevisionView" },
       title: "Items",
       type: "array",
     },
@@ -62869,7 +62858,7 @@ const schema203 = {
     },
     archived: { title: "Archived", type: "boolean" },
     capture_scope: { title: "Capture Scope", type: "string" },
-    change: { $ref: "urn:mediguard:api#/$defs/SegmentChange" },
+    change: { $ref: "urn:lumen:api#/$defs/SegmentChange" },
     description: { title: "Description", type: "string" },
     effective_from: {
       format: "date-time",
@@ -63733,7 +63722,7 @@ function validate363(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:segment_history_api_v1_capture_segments__segment_id__revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:segment_history_api_v1_capture_segments__segment_id__revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate363.evaluated;
@@ -63769,7 +63758,7 @@ validate363.evaluated = {
 
 exports.request_monitoring_summary_api_v1_dashboard_summary_get = validate370;
 const schema205 = {
-  $id: "urn:mediguard:request:monitoring_summary_api_v1_dashboard_summary_get",
+  $id: "urn:lumen:request:monitoring_summary_api_v1_dashboard_summary_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -63786,7 +63775,7 @@ function validate370(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:monitoring_summary_api_v1_dashboard_summary_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:monitoring_summary_api_v1_dashboard_summary_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate370.evaluated;
@@ -63833,13 +63822,13 @@ validate370.evaluated = {
 
 exports.response_monitoring_summary_api_v1_dashboard_summary_get = validate371;
 const schema206 = {
-  $id: "urn:mediguard:response:monitoring_summary_api_v1_dashboard_summary_get",
-  $ref: "urn:mediguard:api#/$defs/MonitoringSummary",
+  $id: "urn:lumen:response:monitoring_summary_api_v1_dashboard_summary_get",
+  $ref: "urn:lumen:api#/$defs/MonitoringSummary",
 };
 const schema207 = {
   additionalProperties: false,
   properties: {
-    alerts: { $ref: "urn:mediguard:api#/$defs/AlertTotals" },
+    alerts: { $ref: "urn:lumen:api#/$defs/AlertTotals" },
     as_of: { format: "date-time", title: "As Of", type: "string" },
     coverage_status: {
       const: "unverified",
@@ -63847,16 +63836,16 @@ const schema207 = {
       title: "Coverage Status",
       type: "string",
     },
-    events: { $ref: "urn:mediguard:api#/$defs/EventTotals" },
-    incidents: { $ref: "urn:mediguard:api#/$defs/IncidentTotals" },
-    inventory: { $ref: "urn:mediguard:api#/$defs/InventoryTotals" },
+    events: { $ref: "urn:lumen:api#/$defs/EventTotals" },
+    incidents: { $ref: "urn:lumen:api#/$defs/IncidentTotals" },
+    inventory: { $ref: "urn:lumen:api#/$defs/InventoryTotals" },
     scope: {
       const: "retained_synthetic_metadata",
       default: "retained_synthetic_metadata",
       title: "Scope",
       type: "string",
     },
-    sensors: { $ref: "urn:mediguard:api#/$defs/SensorTotals" },
+    sensors: { $ref: "urn:lumen:api#/$defs/SensorTotals" },
   },
   required: [
     "scope",
@@ -66664,7 +66653,7 @@ function validate371(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:monitoring_summary_api_v1_dashboard_summary_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:monitoring_summary_api_v1_dashboard_summary_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate371.evaluated;
@@ -66700,7 +66689,7 @@ validate371.evaluated = {
 
 exports.request_device_bindings_api_v1_device_bindings_get = validate384;
 const schema213 = {
-  $id: "urn:mediguard:request:device_bindings_api_v1_device_bindings_get",
+  $id: "urn:lumen:request:device_bindings_api_v1_device_bindings_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -66740,7 +66729,7 @@ function validate384(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:device_bindings_api_v1_device_bindings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:device_bindings_api_v1_device_bindings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate384.evaluated;
@@ -67068,14 +67057,14 @@ validate384.evaluated = {
 
 exports.response_device_bindings_api_v1_device_bindings_get = validate385;
 const schema214 = {
-  $id: "urn:mediguard:response:device_bindings_api_v1_device_bindings_get",
-  $ref: "urn:mediguard:api#/$defs/BindingPage",
+  $id: "urn:lumen:response:device_bindings_api_v1_device_bindings_get",
+  $ref: "urn:lumen:api#/$defs/BindingPage",
 };
 const schema215 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/BindingView" },
+      items: { $ref: "urn:lumen:api#/$defs/BindingView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -67674,7 +67663,7 @@ function validate385(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:device_bindings_api_v1_device_bindings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:device_bindings_api_v1_device_bindings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate385.evaluated;
@@ -67710,10 +67699,10 @@ validate385.evaluated = {
 
 exports.request_create_device_binding_api_v1_device_bindings_post = validate390;
 const schema217 = {
-  $id: "urn:mediguard:request:create_device_binding_api_v1_device_bindings_post",
+  $id: "urn:lumen:request:create_device_binding_api_v1_device_bindings_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/BindingCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/BindingCreate" } },
   required: ["body"],
 };
 const schema218 = {
@@ -68185,7 +68174,7 @@ function validate390(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_device_binding_api_v1_device_bindings_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_device_binding_api_v1_device_bindings_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate390.evaluated;
@@ -68268,8 +68257,8 @@ validate390.evaluated = {
 exports.response_create_device_binding_api_v1_device_bindings_post =
   validate393;
 const schema219 = {
-  $id: "urn:mediguard:response:create_device_binding_api_v1_device_bindings_post",
-  $ref: "urn:mediguard:api#/$defs/BindingView",
+  $id: "urn:lumen:response:create_device_binding_api_v1_device_bindings_post",
+  $ref: "urn:lumen:api#/$defs/BindingView",
 };
 
 function validate394(
@@ -68608,7 +68597,7 @@ function validate393(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_device_binding_api_v1_device_bindings_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_device_binding_api_v1_device_bindings_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate393.evaluated;
@@ -68645,7 +68634,7 @@ validate393.evaluated = {
 exports.request_device_binding_detail_api_v1_device_bindings__binding_id__get =
   validate396;
 const schema221 = {
-  $id: "urn:mediguard:request:device_binding_detail_api_v1_device_bindings__binding_id__get",
+  $id: "urn:lumen:request:device_binding_detail_api_v1_device_bindings__binding_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -68671,7 +68660,7 @@ function validate396(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:device_binding_detail_api_v1_device_bindings__binding_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:device_binding_detail_api_v1_device_bindings__binding_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate396.evaluated;
@@ -68822,8 +68811,8 @@ validate396.evaluated = {
 exports.response_device_binding_detail_api_v1_device_bindings__binding_id__get =
   validate397;
 const schema222 = {
-  $id: "urn:mediguard:response:device_binding_detail_api_v1_device_bindings__binding_id__get",
-  $ref: "urn:mediguard:api#/$defs/BindingView",
+  $id: "urn:lumen:response:device_binding_detail_api_v1_device_bindings__binding_id__get",
+  $ref: "urn:lumen:api#/$defs/BindingView",
 };
 
 function validate398(
@@ -69162,7 +69151,7 @@ function validate397(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:device_binding_detail_api_v1_device_bindings__binding_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:device_binding_detail_api_v1_device_bindings__binding_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate397.evaluated;
@@ -69199,7 +69188,7 @@ validate397.evaluated = {
 exports.request_device_binding_history_api_v1_device_bindings__binding_id__revisions_get =
   validate400;
 const schema224 = {
-  $id: "urn:mediguard:request:device_binding_history_api_v1_device_bindings__binding_id__revisions_get",
+  $id: "urn:lumen:request:device_binding_history_api_v1_device_bindings__binding_id__revisions_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -69246,7 +69235,7 @@ function validate400(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:device_binding_history_api_v1_device_bindings__binding_id__revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:device_binding_history_api_v1_device_bindings__binding_id__revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate400.evaluated;
@@ -69558,14 +69547,14 @@ validate400.evaluated = {
 exports.response_device_binding_history_api_v1_device_bindings__binding_id__revisions_get =
   validate401;
 const schema225 = {
-  $id: "urn:mediguard:response:device_binding_history_api_v1_device_bindings__binding_id__revisions_get",
-  $ref: "urn:mediguard:api#/$defs/BindingRevisionPage",
+  $id: "urn:lumen:response:device_binding_history_api_v1_device_bindings__binding_id__revisions_get",
+  $ref: "urn:lumen:api#/$defs/BindingRevisionPage",
 };
 const schema226 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/BindingRevisionView" },
+      items: { $ref: "urn:lumen:api#/$defs/BindingRevisionView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -70303,7 +70292,7 @@ function validate401(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:device_binding_history_api_v1_device_bindings__binding_id__revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:device_binding_history_api_v1_device_bindings__binding_id__revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate401.evaluated;
@@ -70340,7 +70329,7 @@ validate401.evaluated = {
 exports.request_publish_device_binding_api_v1_device_bindings__binding_id__revisions_post =
   validate406;
 const schema228 = {
-  $id: "urn:mediguard:request:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post",
+  $id: "urn:lumen:request:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -70352,7 +70341,7 @@ const schema228 = {
       },
       required: ["binding_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/BindingPublish" },
+    body: { $ref: "urn:lumen:api#/$defs/BindingPublish" },
   },
   required: ["path", "body"],
 };
@@ -70786,7 +70775,7 @@ function validate406(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate406.evaluated;
@@ -70966,8 +70955,8 @@ validate406.evaluated = {
 exports.response_publish_device_binding_api_v1_device_bindings__binding_id__revisions_post =
   validate409;
 const schema230 = {
-  $id: "urn:mediguard:response:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post",
-  $ref: "urn:mediguard:api#/$defs/BindingRevisionView",
+  $id: "urn:lumen:response:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post",
+  $ref: "urn:lumen:api#/$defs/BindingRevisionView",
 };
 
 function validate410(
@@ -71450,7 +71439,7 @@ function validate409(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:publish_device_binding_api_v1_device_bindings__binding_id__revisions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate409.evaluated;
@@ -71486,7 +71475,7 @@ validate409.evaluated = {
 
 exports.request_mappings_api_v1_device_mappings_get = validate412;
 const schema232 = {
-  $id: "urn:mediguard:request:mappings_api_v1_device_mappings_get",
+  $id: "urn:lumen:request:mappings_api_v1_device_mappings_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -71530,7 +71519,7 @@ function validate412(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:mappings_api_v1_device_mappings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:mappings_api_v1_device_mappings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate412.evaluated;
@@ -71956,13 +71945,13 @@ validate412.evaluated = {
 
 exports.response_mappings_api_v1_device_mappings_get = validate413;
 const schema233 = {
-  $id: "urn:mediguard:response:mappings_api_v1_device_mappings_get",
-  $ref: "urn:mediguard:api#/$defs/MappingPage",
+  $id: "urn:lumen:response:mappings_api_v1_device_mappings_get",
+  $ref: "urn:lumen:api#/$defs/MappingPage",
 };
 const schema234 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/MappingView" },
+      items: { $ref: "urn:lumen:api#/$defs/MappingView" },
       title: "Items",
       type: "array",
     },
@@ -72511,7 +72500,7 @@ function validate413(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:mappings_api_v1_device_mappings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:mappings_api_v1_device_mappings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate413.evaluated;
@@ -72547,10 +72536,10 @@ validate413.evaluated = {
 
 exports.request_create_mapping_api_v1_device_mappings_post = validate418;
 const schema236 = {
-  $id: "urn:mediguard:request:create_mapping_api_v1_device_mappings_post",
+  $id: "urn:lumen:request:create_mapping_api_v1_device_mappings_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/MappingCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/MappingCreate" } },
   required: ["body"],
 };
 const schema237 = {
@@ -72578,9 +72567,7 @@ const schema237 = {
       anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
       title: "Effective Until",
     },
-    identity_confidence: {
-      $ref: "urn:mediguard:api#/$defs/IdentityConfidence",
-    },
+    identity_confidence: { $ref: "urn:lumen:api#/$defs/IdentityConfidence" },
     rationale: {
       maxLength: 500,
       minLength: 10,
@@ -73190,7 +73177,7 @@ function validate418(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_mapping_api_v1_device_mappings_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_mapping_api_v1_device_mappings_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate418.evaluated;
@@ -73272,8 +73259,8 @@ validate418.evaluated = {
 
 exports.response_create_mapping_api_v1_device_mappings_post = validate423;
 const schema239 = {
-  $id: "urn:mediguard:response:create_mapping_api_v1_device_mappings_post",
-  $ref: "urn:mediguard:api#/$defs/MappingView",
+  $id: "urn:lumen:response:create_mapping_api_v1_device_mappings_post",
+  $ref: "urn:lumen:api#/$defs/MappingView",
 };
 
 function validate424(
@@ -73576,7 +73563,7 @@ function validate423(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_mapping_api_v1_device_mappings_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_mapping_api_v1_device_mappings_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate423.evaluated;
@@ -73613,7 +73600,7 @@ validate423.evaluated = {
 exports.request_mapping_detail_api_v1_device_mappings__mapping_id__get =
   validate426;
 const schema241 = {
-  $id: "urn:mediguard:request:mapping_detail_api_v1_device_mappings__mapping_id__get",
+  $id: "urn:lumen:request:mapping_detail_api_v1_device_mappings__mapping_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -73639,7 +73626,7 @@ function validate426(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:mapping_detail_api_v1_device_mappings__mapping_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:mapping_detail_api_v1_device_mappings__mapping_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate426.evaluated;
@@ -73790,8 +73777,8 @@ validate426.evaluated = {
 exports.response_mapping_detail_api_v1_device_mappings__mapping_id__get =
   validate427;
 const schema242 = {
-  $id: "urn:mediguard:response:mapping_detail_api_v1_device_mappings__mapping_id__get",
-  $ref: "urn:mediguard:api#/$defs/MappingView",
+  $id: "urn:lumen:response:mapping_detail_api_v1_device_mappings__mapping_id__get",
+  $ref: "urn:lumen:api#/$defs/MappingView",
 };
 
 function validate428(
@@ -74094,7 +74081,7 @@ function validate427(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:mapping_detail_api_v1_device_mappings__mapping_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:mapping_detail_api_v1_device_mappings__mapping_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate427.evaluated;
@@ -74131,7 +74118,7 @@ validate427.evaluated = {
 exports.request_mapping_history_api_v1_device_mappings__mapping_id__revisions_get =
   validate430;
 const schema244 = {
-  $id: "urn:mediguard:request:mapping_history_api_v1_device_mappings__mapping_id__revisions_get",
+  $id: "urn:lumen:request:mapping_history_api_v1_device_mappings__mapping_id__revisions_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -74178,7 +74165,7 @@ function validate430(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:mapping_history_api_v1_device_mappings__mapping_id__revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:mapping_history_api_v1_device_mappings__mapping_id__revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate430.evaluated;
@@ -74490,8 +74477,8 @@ validate430.evaluated = {
 exports.response_mapping_history_api_v1_device_mappings__mapping_id__revisions_get =
   validate431;
 const schema245 = {
-  $id: "urn:mediguard:response:mapping_history_api_v1_device_mappings__mapping_id__revisions_get",
-  $ref: "urn:mediguard:api#/$defs/mediguard_api__inventory__schemas__RevisionPage",
+  $id: "urn:lumen:response:mapping_history_api_v1_device_mappings__mapping_id__revisions_get",
+  $ref: "urn:lumen:api#/$defs/lumen_api__inventory__schemas__RevisionPage",
 };
 const schema246 = {
   properties: {
@@ -74499,9 +74486,9 @@ const schema246 = {
       items: {
         anyOf: [
           {
-            $ref: "urn:mediguard:api#/$defs/mediguard_api__inventory__schemas__RevisionView",
+            $ref: "urn:lumen:api#/$defs/lumen_api__inventory__schemas__RevisionView",
           },
-          { $ref: "urn:mediguard:api#/$defs/ErasedMappingRevision" },
+          { $ref: "urn:lumen:api#/$defs/ErasedMappingRevision" },
         ],
       },
       title: "Items",
@@ -74538,13 +74525,11 @@ const schema247 = {
       title: "Effective Until",
     },
     id: { format: "uuid", title: "Id", type: "string" },
-    identity_confidence: {
-      $ref: "urn:mediguard:api#/$defs/IdentityConfidence",
-    },
+    identity_confidence: { $ref: "urn:lumen:api#/$defs/IdentityConfidence" },
     mapping_id: { format: "uuid", title: "Mapping Id", type: "string" },
     rationale: { title: "Rationale", type: "string" },
     recorded_at: { format: "date-time", title: "Recorded At", type: "string" },
-    state: { $ref: "urn:mediguard:api#/$defs/MappingState" },
+    state: { $ref: "urn:lumen:api#/$defs/MappingState" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
     version: { title: "Version", type: "integer" },
   },
@@ -76070,7 +76055,7 @@ function validate431(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:mapping_history_api_v1_device_mappings__mapping_id__revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:mapping_history_api_v1_device_mappings__mapping_id__revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate431.evaluated;
@@ -76107,7 +76092,7 @@ validate431.evaluated = {
 exports.request_publish_mapping_api_v1_device_mappings__mapping_id__revisions_post =
   validate441;
 const schema250 = {
-  $id: "urn:mediguard:request:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post",
+  $id: "urn:lumen:request:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -76119,7 +76104,7 @@ const schema250 = {
       },
       required: ["mapping_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/MappingPublish" },
+    body: { $ref: "urn:lumen:api#/$defs/MappingPublish" },
   },
   required: ["path", "body"],
 };
@@ -76142,16 +76127,14 @@ const schema251 = {
       anyOf: [{ format: "date-time", type: "string" }, { type: "null" }],
       title: "Effective Until",
     },
-    identity_confidence: {
-      $ref: "urn:mediguard:api#/$defs/IdentityConfidence",
-    },
+    identity_confidence: { $ref: "urn:lumen:api#/$defs/IdentityConfidence" },
     rationale: {
       maxLength: 500,
       minLength: 10,
       title: "Rationale",
       type: "string",
     },
-    state: { $ref: "urn:mediguard:api#/$defs/MappingState" },
+    state: { $ref: "urn:lumen:api#/$defs/MappingState" },
     version: {
       maximum: 2147483646,
       minimum: 1,
@@ -76705,7 +76688,7 @@ function validate441(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate441.evaluated;
@@ -76885,8 +76868,8 @@ validate441.evaluated = {
 exports.response_publish_mapping_api_v1_device_mappings__mapping_id__revisions_post =
   validate446;
 const schema252 = {
-  $id: "urn:mediguard:response:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post",
-  $ref: "urn:mediguard:api#/$defs/mediguard_api__inventory__schemas__RevisionView",
+  $id: "urn:lumen:response:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post",
+  $ref: "urn:lumen:api#/$defs/lumen_api__inventory__schemas__RevisionView",
 };
 
 function validate447(
@@ -77509,7 +77492,7 @@ function validate446(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:publish_mapping_api_v1_device_mappings__mapping_id__revisions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate446.evaluated;
@@ -77545,7 +77528,7 @@ validate446.evaluated = {
 
 exports.request_devices_api_v1_devices_get = validate451;
 const schema254 = {
-  $id: "urn:mediguard:request:devices_api_v1_devices_get",
+  $id: "urn:lumen:request:devices_api_v1_devices_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -77586,7 +77569,7 @@ function validate451(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:devices_api_v1_devices_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:devices_api_v1_devices_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate451.evaluated;
@@ -77842,16 +77825,16 @@ validate451.evaluated = {
 
 exports.response_devices_api_v1_devices_get = validate452;
 const schema255 = {
-  $id: "urn:mediguard:response:devices_api_v1_devices_get",
-  $ref: "urn:mediguard:api#/$defs/DevicePage",
+  $id: "urn:lumen:response:devices_api_v1_devices_get",
+  $ref: "urn:lumen:api#/$defs/DevicePage",
 };
 const schema256 = {
   properties: {
     items: {
       items: {
         anyOf: [
-          { $ref: "urn:mediguard:api#/$defs/DeviceView" },
-          { $ref: "urn:mediguard:api#/$defs/ErasedDeviceView" },
+          { $ref: "urn:lumen:api#/$defs/DeviceView" },
+          { $ref: "urn:lumen:api#/$defs/ErasedDeviceView" },
         ],
       },
       title: "Items",
@@ -77883,7 +77866,7 @@ const schema257 = {
     description: { title: "Description", type: "string" },
     id: { format: "uuid", title: "Id", type: "string" },
     name: { title: "Name", type: "string" },
-    profile: { $ref: "urn:mediguard:api#/$defs/DeviceProfile" },
+    profile: { $ref: "urn:lumen:api#/$defs/DeviceProfile" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
     updated_at: { format: "date-time", title: "Updated At", type: "string" },
     version: { title: "Version", type: "integer" },
@@ -79181,7 +79164,7 @@ function validate452(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:devices_api_v1_devices_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:devices_api_v1_devices_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate452.evaluated;
@@ -79217,10 +79200,10 @@ validate452.evaluated = {
 
 exports.request_create_device_api_v1_devices_post = validate461;
 const schema260 = {
-  $id: "urn:mediguard:request:create_device_api_v1_devices_post",
+  $id: "urn:lumen:request:create_device_api_v1_devices_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/DeviceCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/DeviceCreate" } },
   required: ["body"],
 };
 const schema261 = {
@@ -79240,7 +79223,7 @@ const schema261 = {
       type: "string",
     },
     name: { maxLength: 100, minLength: 1, title: "Name", type: "string" },
-    profile: { $ref: "urn:mediguard:api#/$defs/DeviceProfile" },
+    profile: { $ref: "urn:lumen:api#/$defs/DeviceProfile" },
   },
   required: ["asset_tag", "name", "profile"],
   title: "DeviceCreate",
@@ -79498,7 +79481,7 @@ function validate461(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_device_api_v1_devices_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_device_api_v1_devices_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate461.evaluated;
@@ -79580,8 +79563,8 @@ validate461.evaluated = {
 
 exports.response_create_device_api_v1_devices_post = validate465;
 const schema262 = {
-  $id: "urn:mediguard:response:create_device_api_v1_devices_post",
-  $ref: "urn:mediguard:api#/$defs/DeviceView",
+  $id: "urn:lumen:response:create_device_api_v1_devices_post",
+  $ref: "urn:lumen:api#/$defs/DeviceView",
 };
 
 function validate466(
@@ -80090,7 +80073,7 @@ function validate465(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_device_api_v1_devices_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_device_api_v1_devices_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate465.evaluated;
@@ -80126,7 +80109,7 @@ validate465.evaluated = {
 
 exports.request_device_detail_api_v1_devices__device_id__get = validate469;
 const schema264 = {
-  $id: "urn:mediguard:request:device_detail_api_v1_devices__device_id__get",
+  $id: "urn:lumen:request:device_detail_api_v1_devices__device_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -80152,7 +80135,7 @@ function validate469(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:device_detail_api_v1_devices__device_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:device_detail_api_v1_devices__device_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate469.evaluated;
@@ -80299,10 +80282,10 @@ validate469.evaluated = {
 
 exports.response_device_detail_api_v1_devices__device_id__get = validate470;
 const schema265 = {
-  $id: "urn:mediguard:response:device_detail_api_v1_devices__device_id__get",
+  $id: "urn:lumen:response:device_detail_api_v1_devices__device_id__get",
   anyOf: [
-    { $ref: "urn:mediguard:api#/$defs/DeviceView" },
-    { $ref: "urn:mediguard:api#/$defs/ErasedDeviceView" },
+    { $ref: "urn:lumen:api#/$defs/DeviceView" },
+    { $ref: "urn:lumen:api#/$defs/ErasedDeviceView" },
   ],
   title: "Response Device Detail Api V1 Devices  Device Id  Get",
 };
@@ -81227,7 +81210,7 @@ function validate470(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:device_detail_api_v1_devices__device_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:device_detail_api_v1_devices__device_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate470.evaluated;
@@ -81316,7 +81299,7 @@ validate470.evaluated = { dynamicProps: true, dynamicItems: false };
 
 exports.request_update_device_api_v1_devices__device_id__patch = validate476;
 const schema268 = {
-  $id: "urn:mediguard:request:update_device_api_v1_devices__device_id__patch",
+  $id: "urn:lumen:request:update_device_api_v1_devices__device_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -81328,7 +81311,7 @@ const schema268 = {
       },
       required: ["device_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/DevicePatch" },
+    body: { $ref: "urn:lumen:api#/$defs/DevicePatch" },
   },
   required: ["path", "body"],
 };
@@ -81347,10 +81330,7 @@ const schema269 = {
       title: "Name",
     },
     profile: {
-      anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/DeviceProfile" },
-        { type: "null" },
-      ],
+      anyOf: [{ $ref: "urn:lumen:api#/$defs/DeviceProfile" }, { type: "null" }],
     },
     version: {
       maximum: 2147483646,
@@ -81761,7 +81741,7 @@ function validate476(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_device_api_v1_devices__device_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_device_api_v1_devices__device_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate476.evaluated;
@@ -81937,8 +81917,8 @@ validate476.evaluated = {
 
 exports.response_update_device_api_v1_devices__device_id__patch = validate480;
 const schema270 = {
-  $id: "urn:mediguard:response:update_device_api_v1_devices__device_id__patch",
-  $ref: "urn:mediguard:api#/$defs/DeviceView",
+  $id: "urn:lumen:response:update_device_api_v1_devices__device_id__patch",
+  $ref: "urn:lumen:api#/$defs/DeviceView",
 };
 
 function validate481(
@@ -82447,7 +82427,7 @@ function validate480(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_device_api_v1_devices__device_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_device_api_v1_devices__device_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate480.evaluated;
@@ -82484,7 +82464,7 @@ validate480.evaluated = {
 exports.request_archive_device_api_v1_devices__device_id__archive_post =
   validate484;
 const schema272 = {
-  $id: "urn:mediguard:request:archive_device_api_v1_devices__device_id__archive_post",
+  $id: "urn:lumen:request:archive_device_api_v1_devices__device_id__archive_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -82496,7 +82476,7 @@ const schema272 = {
       },
       required: ["device_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/DeviceArchive" },
+    body: { $ref: "urn:lumen:api#/$defs/DeviceArchive" },
   },
   required: ["path", "body"],
 };
@@ -82702,7 +82682,7 @@ function validate484(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:archive_device_api_v1_devices__device_id__archive_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:archive_device_api_v1_devices__device_id__archive_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate484.evaluated;
@@ -82879,8 +82859,8 @@ validate484.evaluated = {
 exports.response_archive_device_api_v1_devices__device_id__archive_post =
   validate487;
 const schema274 = {
-  $id: "urn:mediguard:response:archive_device_api_v1_devices__device_id__archive_post",
-  $ref: "urn:mediguard:api#/$defs/DeviceView",
+  $id: "urn:lumen:response:archive_device_api_v1_devices__device_id__archive_post",
+  $ref: "urn:lumen:api#/$defs/DeviceView",
 };
 
 function validate488(
@@ -83389,7 +83369,7 @@ function validate487(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:archive_device_api_v1_devices__device_id__archive_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:archive_device_api_v1_devices__device_id__archive_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate487.evaluated;
@@ -83425,7 +83405,7 @@ validate487.evaluated = {
 
 exports.request_current_api_v1_devices__device_id__baseline_get = validate491;
 const schema276 = {
-  $id: "urn:mediguard:request:current_api_v1_devices__device_id__baseline_get",
+  $id: "urn:lumen:request:current_api_v1_devices__device_id__baseline_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -83463,7 +83443,7 @@ function validate491(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:current_api_v1_devices__device_id__baseline_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:current_api_v1_devices__device_id__baseline_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate491.evaluated;
@@ -83713,8 +83693,8 @@ validate491.evaluated = {
 
 exports.response_current_api_v1_devices__device_id__baseline_get = validate492;
 const schema277 = {
-  $id: "urn:mediguard:response:current_api_v1_devices__device_id__baseline_get",
-  $ref: "urn:mediguard:api#/$defs/BaselineContext",
+  $id: "urn:lumen:response:current_api_v1_devices__device_id__baseline_get",
+  $ref: "urn:lumen:api#/$defs/BaselineContext",
 };
 const schema278 = {
   properties: {
@@ -83738,7 +83718,7 @@ const schema278 = {
     selected: {
       anyOf: [
         {
-          $ref: "urn:mediguard:api#/$defs/mediguard_api__baselines__schemas__RevisionView",
+          $ref: "urn:lumen:api#/$defs/lumen_api__baselines__schemas__RevisionView",
         },
         { type: "null" },
       ],
@@ -84941,7 +84921,7 @@ function validate492(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:current_api_v1_devices__device_id__baseline_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:current_api_v1_devices__device_id__baseline_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate492.evaluated;
@@ -84978,7 +84958,7 @@ validate492.evaluated = {
 exports.request_history_api_v1_devices__device_id__baseline_revisions_get =
   validate501;
 const schema280 = {
-  $id: "urn:mediguard:request:history_api_v1_devices__device_id__baseline_revisions_get",
+  $id: "urn:lumen:request:history_api_v1_devices__device_id__baseline_revisions_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -85030,7 +85010,7 @@ function validate501(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:history_api_v1_devices__device_id__baseline_revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:history_api_v1_devices__device_id__baseline_revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate501.evaluated;
@@ -85405,16 +85385,16 @@ validate501.evaluated = {
 exports.response_history_api_v1_devices__device_id__baseline_revisions_get =
   validate502;
 const schema281 = {
-  $id: "urn:mediguard:response:history_api_v1_devices__device_id__baseline_revisions_get",
-  $ref: "urn:mediguard:api#/$defs/mediguard_api__baselines__schemas__RevisionPage",
+  $id: "urn:lumen:response:history_api_v1_devices__device_id__baseline_revisions_get",
+  $ref: "urn:lumen:api#/$defs/lumen_api__baselines__schemas__RevisionPage",
 };
 const schema282 = {
   properties: {
     items: {
       items: {
         anyOf: [
-          { $ref: "urn:mediguard:api#/$defs/RevisionHeader" },
-          { $ref: "urn:mediguard:api#/$defs/ErasedBaselineRevision" },
+          { $ref: "urn:lumen:api#/$defs/RevisionHeader" },
+          { $ref: "urn:lumen:api#/$defs/ErasedBaselineRevision" },
         ],
       },
       title: "Items",
@@ -85460,7 +85440,7 @@ const schema283 = {
     rationale: { title: "Rationale", type: "string" },
     recorded_at: { format: "date-time", title: "Recorded At", type: "string" },
     service_count: { title: "Service Count", type: "integer" },
-    state: { $ref: "urn:mediguard:api#/$defs/BaselineState" },
+    state: { $ref: "urn:lumen:api#/$defs/BaselineState" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
     version: { title: "Version", type: "integer" },
   },
@@ -87042,7 +87022,7 @@ function validate502(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:history_api_v1_devices__device_id__baseline_revisions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:history_api_v1_devices__device_id__baseline_revisions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate502.evaluated;
@@ -87079,7 +87059,7 @@ validate502.evaluated = {
 exports.request_publish_api_v1_devices__device_id__baseline_revisions_post =
   validate510;
 const schema285 = {
-  $id: "urn:mediguard:request:publish_api_v1_devices__device_id__baseline_revisions_post",
+  $id: "urn:lumen:request:publish_api_v1_devices__device_id__baseline_revisions_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -87103,7 +87083,7 @@ const schema285 = {
       },
       required: ["capture_segment_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/BaselinePublish" },
+    body: { $ref: "urn:lumen:api#/$defs/BaselinePublish" },
   },
   required: ["path", "query", "body"],
 };
@@ -87147,7 +87127,7 @@ const schema286 = {
       title: "Owner User Id",
     },
     peers: {
-      items: { $ref: "urn:mediguard:api#/$defs/PeerPolicy" },
+      items: { $ref: "urn:lumen:api#/$defs/PeerPolicy" },
       maxItems: 100,
       title: "Peers",
       type: "array",
@@ -87159,15 +87139,12 @@ const schema286 = {
       type: "string",
     },
     services: {
-      items: { $ref: "urn:mediguard:api#/$defs/ServicePolicy" },
+      items: { $ref: "urn:lumen:api#/$defs/ServicePolicy" },
       maxItems: 100,
       title: "Services",
       type: "array",
     },
-    state: {
-      $ref: "urn:mediguard:api#/$defs/BaselineState",
-      default: "active",
-    },
+    state: { $ref: "urn:lumen:api#/$defs/BaselineState", default: "active" },
   },
   required: ["expected_version", "rationale", "peers", "services"],
   title: "BaselinePublish",
@@ -87621,7 +87598,7 @@ const schema288 = {
       ],
       title: "Service",
     },
-    transport: { $ref: "urn:mediguard:api#/$defs/PolicyTransport" },
+    transport: { $ref: "urn:lumen:api#/$defs/PolicyTransport" },
   },
   required: ["transport"],
   title: "ServicePolicy",
@@ -88983,7 +88960,7 @@ function validate510(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:publish_api_v1_devices__device_id__baseline_revisions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:publish_api_v1_devices__device_id__baseline_revisions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate510.evaluated;
@@ -89258,8 +89235,8 @@ validate510.evaluated = {
 exports.response_publish_api_v1_devices__device_id__baseline_revisions_post =
   validate519;
 const schema289 = {
-  $id: "urn:mediguard:response:publish_api_v1_devices__device_id__baseline_revisions_post",
-  $ref: "urn:mediguard:api#/$defs/mediguard_api__baselines__schemas__RevisionView",
+  $id: "urn:lumen:response:publish_api_v1_devices__device_id__baseline_revisions_post",
+  $ref: "urn:lumen:api#/$defs/lumen_api__baselines__schemas__RevisionView",
 };
 
 function validate520(
@@ -90101,7 +90078,7 @@ function validate519(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:publish_api_v1_devices__device_id__baseline_revisions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:publish_api_v1_devices__device_id__baseline_revisions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate519.evaluated;
@@ -90138,7 +90115,7 @@ validate519.evaluated = {
 exports.request_device_external_attributes_api_v1_devices__device_id__external_attributes_get =
   validate526;
 const schema291 = {
-  $id: "urn:mediguard:request:device_external_attributes_api_v1_devices__device_id__external_attributes_get",
+  $id: "urn:lumen:request:device_external_attributes_api_v1_devices__device_id__external_attributes_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -90164,7 +90141,7 @@ function validate526(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:device_external_attributes_api_v1_devices__device_id__external_attributes_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:device_external_attributes_api_v1_devices__device_id__external_attributes_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate526.evaluated;
@@ -90312,14 +90289,14 @@ validate526.evaluated = {
 exports.response_device_external_attributes_api_v1_devices__device_id__external_attributes_get =
   validate527;
 const schema292 = {
-  $id: "urn:mediguard:response:device_external_attributes_api_v1_devices__device_id__external_attributes_get",
-  $ref: "urn:mediguard:api#/$defs/AssetAttributePage",
+  $id: "urn:lumen:response:device_external_attributes_api_v1_devices__device_id__external_attributes_get",
+  $ref: "urn:lumen:api#/$defs/AssetAttributePage",
 };
 const schema293 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/AssetAttributeView" },
+      items: { $ref: "urn:lumen:api#/$defs/AssetAttributeView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -91060,7 +91037,7 @@ function validate527(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:device_external_attributes_api_v1_devices__device_id__external_attributes_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:device_external_attributes_api_v1_devices__device_id__external_attributes_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate527.evaluated;
@@ -91097,7 +91074,7 @@ validate527.evaluated = {
 exports.request_observed_peers_api_v1_devices__device_id__peers_get =
   validate532;
 const schema295 = {
-  $id: "urn:mediguard:request:observed_peers_api_v1_devices__device_id__peers_get",
+  $id: "urn:lumen:request:observed_peers_api_v1_devices__device_id__peers_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -91181,7 +91158,7 @@ function validate532(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:observed_peers_api_v1_devices__device_id__peers_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:observed_peers_api_v1_devices__device_id__peers_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate532.evaluated;
@@ -91967,15 +91944,15 @@ validate532.evaluated = {
 exports.response_observed_peers_api_v1_devices__device_id__peers_get =
   validate533;
 const schema296 = {
-  $id: "urn:mediguard:response:observed_peers_api_v1_devices__device_id__peers_get",
-  $ref: "urn:mediguard:api#/$defs/ObservedPeerPage",
+  $id: "urn:lumen:response:observed_peers_api_v1_devices__device_id__peers_get",
+  $ref: "urn:lumen:api#/$defs/ObservedPeerPage",
 };
 const schema297 = {
   additionalProperties: false,
   properties: {
     device_id: { format: "uuid", title: "Device Id", type: "string" },
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/ObservedPeer" },
+      items: { $ref: "urn:lumen:api#/$defs/ObservedPeer" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -92026,7 +92003,7 @@ const schema298 = {
       type: "string",
     },
     identity_confidence_counts: {
-      $ref: "urn:mediguard:api#/$defs/IdentityConfidenceCounts",
+      $ref: "urn:lumen:api#/$defs/IdentityConfidenceCounts",
     },
     last_observed_at: {
       format: "date-time",
@@ -93424,7 +93401,7 @@ function validate533(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:observed_peers_api_v1_devices__device_id__peers_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:observed_peers_api_v1_devices__device_id__peers_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate533.evaluated;
@@ -93461,7 +93438,7 @@ validate533.evaluated = {
 exports.request_update_dns_sensor_api_v1_dns_sensors__sensor_id__patch =
   validate540;
 const schema300 = {
-  $id: "urn:mediguard:request:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch",
+  $id: "urn:lumen:request:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -93473,7 +93450,7 @@ const schema300 = {
       },
       required: ["sensor_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/DnsSensorPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/DnsSensorPatch" },
   },
   required: ["path", "body"],
 };
@@ -93647,7 +93624,7 @@ function validate540(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate540.evaluated;
@@ -93824,8 +93801,8 @@ validate540.evaluated = {
 exports.response_update_dns_sensor_api_v1_dns_sensors__sensor_id__patch =
   validate543;
 const schema302 = {
-  $id: "urn:mediguard:response:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch",
-  $ref: "urn:mediguard:api#/$defs/DnsSettings",
+  $id: "urn:lumen:response:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch",
+  $ref: "urn:lumen:api#/$defs/DnsSettings",
 };
 const schema303 = {
   additionalProperties: false,
@@ -93840,7 +93817,7 @@ const schema303 = {
     },
     enabled: { title: "Enabled", type: "boolean" },
     sensors: {
-      items: { $ref: "urn:mediguard:api#/$defs/SensorDnsSetting" },
+      items: { $ref: "urn:lumen:api#/$defs/SensorDnsSetting" },
       maxItems: 100,
       title: "Sensors",
       type: "array",
@@ -94381,7 +94358,7 @@ function validate543(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_dns_sensor_api_v1_dns_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate543.evaluated;
@@ -94417,7 +94394,7 @@ validate543.evaluated = {
 
 exports.request_dns_settings_api_v1_dns_settings_get = validate548;
 const schema305 = {
-  $id: "urn:mediguard:request:dns_settings_api_v1_dns_settings_get",
+  $id: "urn:lumen:request:dns_settings_api_v1_dns_settings_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -94434,7 +94411,7 @@ function validate548(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:dns_settings_api_v1_dns_settings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:dns_settings_api_v1_dns_settings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate548.evaluated;
@@ -94481,8 +94458,8 @@ validate548.evaluated = {
 
 exports.response_dns_settings_api_v1_dns_settings_get = validate549;
 const schema306 = {
-  $id: "urn:mediguard:response:dns_settings_api_v1_dns_settings_get",
-  $ref: "urn:mediguard:api#/$defs/DnsSettings",
+  $id: "urn:lumen:response:dns_settings_api_v1_dns_settings_get",
+  $ref: "urn:lumen:api#/$defs/DnsSettings",
 };
 
 function validate550(
@@ -94745,7 +94722,7 @@ function validate549(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:dns_settings_api_v1_dns_settings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:dns_settings_api_v1_dns_settings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate549.evaluated;
@@ -94781,10 +94758,10 @@ validate549.evaluated = {
 
 exports.request_update_dns_settings_api_v1_dns_settings_patch = validate553;
 const schema308 = {
-  $id: "urn:mediguard:request:update_dns_settings_api_v1_dns_settings_patch",
+  $id: "urn:lumen:request:update_dns_settings_api_v1_dns_settings_patch",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/DnsSettingsPatch" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/DnsSettingsPatch" } },
   required: ["body"],
 };
 const schema309 = {
@@ -94958,7 +94935,7 @@ function validate553(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_dns_settings_api_v1_dns_settings_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_dns_settings_api_v1_dns_settings_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate553.evaluated;
@@ -95040,8 +95017,8 @@ validate553.evaluated = {
 
 exports.response_update_dns_settings_api_v1_dns_settings_patch = validate556;
 const schema310 = {
-  $id: "urn:mediguard:response:update_dns_settings_api_v1_dns_settings_patch",
-  $ref: "urn:mediguard:api#/$defs/DnsSettings",
+  $id: "urn:lumen:response:update_dns_settings_api_v1_dns_settings_patch",
+  $ref: "urn:lumen:api#/$defs/DnsSettings",
 };
 
 function validate557(
@@ -95304,7 +95281,7 @@ function validate556(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_dns_settings_api_v1_dns_settings_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_dns_settings_api_v1_dns_settings_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate556.evaluated;
@@ -95340,7 +95317,7 @@ validate556.evaluated = {
 
 exports.request_events_api_v1_events_get = validate560;
 const schema312 = {
-  $id: "urn:mediguard:request:events_api_v1_events_get",
+  $id: "urn:lumen:request:events_api_v1_events_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -95489,7 +95466,7 @@ function validate560(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:events_api_v1_events_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:events_api_v1_events_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate560.evaluated;
@@ -97431,13 +97408,13 @@ validate560.evaluated = {
 
 exports.response_events_api_v1_events_get = validate561;
 const schema313 = {
-  $id: "urn:mediguard:response:events_api_v1_events_get",
-  $ref: "urn:mediguard:api#/$defs/EventPage",
+  $id: "urn:lumen:response:events_api_v1_events_get",
+  $ref: "urn:lumen:api#/$defs/EventPage",
 };
 const schema314 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/EventSummary" },
+      items: { $ref: "urn:lumen:api#/$defs/EventSummary" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -99256,7 +99233,7 @@ function validate561(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:events_api_v1_events_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:events_api_v1_events_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate561.evaluated;
@@ -99292,7 +99269,7 @@ validate561.evaluated = {
 
 exports.request_dns_events_api_v1_events_dns_get = validate566;
 const schema316 = {
-  $id: "urn:mediguard:request:dns_events_api_v1_events_dns_get",
+  $id: "urn:lumen:request:dns_events_api_v1_events_dns_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -99402,7 +99379,7 @@ function validate566(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:dns_events_api_v1_events_dns_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:dns_events_api_v1_events_dns_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate566.evaluated;
@@ -100542,14 +100519,14 @@ validate566.evaluated = {
 
 exports.response_dns_events_api_v1_events_dns_get = validate567;
 const schema317 = {
-  $id: "urn:mediguard:response:dns_events_api_v1_events_dns_get",
-  $ref: "urn:mediguard:api#/$defs/DnsObservationPage",
+  $id: "urn:lumen:response:dns_events_api_v1_events_dns_get",
+  $ref: "urn:lumen:api#/$defs/DnsObservationPage",
 };
 const schema318 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/DnsObservationSummary" },
+      items: { $ref: "urn:lumen:api#/$defs/DnsObservationSummary" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -102339,7 +102316,7 @@ function validate567(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:dns_events_api_v1_events_dns_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:dns_events_api_v1_events_dns_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate567.evaluated;
@@ -102376,7 +102353,7 @@ validate567.evaluated = {
 exports.request_dns_event_detail_api_v1_events_dns__observation_id__get =
   validate572;
 const schema320 = {
-  $id: "urn:mediguard:request:dns_event_detail_api_v1_events_dns__observation_id__get",
+  $id: "urn:lumen:request:dns_event_detail_api_v1_events_dns__observation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -102406,7 +102383,7 @@ function validate572(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:dns_event_detail_api_v1_events_dns__observation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:dns_event_detail_api_v1_events_dns__observation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate572.evaluated;
@@ -102558,8 +102535,8 @@ validate572.evaluated = {
 exports.response_dns_event_detail_api_v1_events_dns__observation_id__get =
   validate573;
 const schema321 = {
-  $id: "urn:mediguard:response:dns_event_detail_api_v1_events_dns__observation_id__get",
-  $ref: "urn:mediguard:api#/$defs/DnsObservationDetail",
+  $id: "urn:lumen:response:dns_event_detail_api_v1_events_dns__observation_id__get",
+  $ref: "urn:lumen:api#/$defs/DnsObservationDetail",
 };
 const schema322 = {
   additionalProperties: false,
@@ -105216,7 +105193,7 @@ function validate573(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:dns_event_detail_api_v1_events_dns__observation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:dns_event_detail_api_v1_events_dns__observation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate573.evaluated;
@@ -105252,7 +105229,7 @@ validate573.evaluated = {
 
 exports.request_event_detail_api_v1_events__event_id__get = validate576;
 const schema323 = {
-  $id: "urn:mediguard:request:event_detail_api_v1_events__event_id__get",
+  $id: "urn:lumen:request:event_detail_api_v1_events__event_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -105278,7 +105255,7 @@ function validate576(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:event_detail_api_v1_events__event_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:event_detail_api_v1_events__event_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate576.evaluated;
@@ -105424,8 +105401,8 @@ validate576.evaluated = {
 
 exports.response_event_detail_api_v1_events__event_id__get = validate577;
 const schema324 = {
-  $id: "urn:mediguard:response:event_detail_api_v1_events__event_id__get",
-  $ref: "urn:mediguard:api#/$defs/EventDetail",
+  $id: "urn:lumen:response:event_detail_api_v1_events__event_id__get",
+  $ref: "urn:lumen:api#/$defs/EventDetail",
 };
 const schema325 = {
   additionalProperties: false,
@@ -105457,7 +105434,7 @@ const schema325 = {
       type: "integer",
     },
     candidates: {
-      items: { $ref: "urn:mediguard:api#/$defs/Candidate" },
+      items: { $ref: "urn:lumen:api#/$defs/Candidate" },
       maxItems: 100,
       title: "Candidates",
       type: "array",
@@ -105557,7 +105534,7 @@ const schema325 = {
     },
     observed_at: { format: "date-time", title: "Observed At", type: "string" },
     observed_names: {
-      items: { $ref: "urn:mediguard:api#/$defs/ObservedName" },
+      items: { $ref: "urn:lumen:api#/$defs/ObservedName" },
       maxItems: 10,
       title: "Observed Names",
       type: "array",
@@ -111460,7 +111437,7 @@ function validate577(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:event_detail_api_v1_events__event_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:event_detail_api_v1_events__event_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate577.evaluated;
@@ -111496,17 +111473,17 @@ validate577.evaluated = {
 
 exports.request_prepare_export_api_v1_exports_post = validate584;
 const schema328 = {
-  $id: "urn:mediguard:request:prepare_export_api_v1_exports_post",
+  $id: "urn:lumen:request:prepare_export_api_v1_exports_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/ExportSelection" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/ExportSelection" } },
   required: ["body"],
 };
 const schema329 = {
   additionalProperties: false,
   properties: {
     records: {
-      items: { $ref: "urn:mediguard:api#/$defs/ExportRecord" },
+      items: { $ref: "urn:lumen:api#/$defs/ExportRecord" },
       maxItems: 100,
       minItems: 1,
       title: "Records",
@@ -111896,7 +111873,7 @@ function validate584(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:prepare_export_api_v1_exports_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:prepare_export_api_v1_exports_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate584.evaluated;
@@ -111978,8 +111955,8 @@ validate584.evaluated = {
 
 exports.response_prepare_export_api_v1_exports_post = validate589;
 const schema331 = {
-  $id: "urn:mediguard:response:prepare_export_api_v1_exports_post",
-  $ref: "urn:mediguard:api#/$defs/ExportFile",
+  $id: "urn:lumen:response:prepare_export_api_v1_exports_post",
+  $ref: "urn:lumen:api#/$defs/ExportFile",
 };
 const schema332 = {
   additionalProperties: false,
@@ -112017,7 +111994,7 @@ const schema332 = {
     },
     export_id: { format: "uuid", title: "Export Id", type: "string" },
     filename: {
-      enum: ["mediguard-events.csv", "mediguard-incidents.csv"],
+      enum: ["lumen-events.csv", "lumen-incidents.csv"],
       title: "Filename",
       type: "string",
     },
@@ -112029,7 +112006,7 @@ const schema332 = {
     },
     prepared_at: { format: "date-time", title: "Prepared At", type: "string" },
     records: {
-      items: { $ref: "urn:mediguard:api#/$defs/ExportRecord" },
+      items: { $ref: "urn:lumen:api#/$defs/ExportRecord" },
       maxItems: 100,
       minItems: 1,
       title: "Records",
@@ -112397,8 +112374,8 @@ function validate590(
                           return false;
                         }
                         if (!(
-                          data6 === "mediguard-events.csv" ||
-                          data6 === "mediguard-incidents.csv"
+                          data6 === "lumen-events.csv" ||
+                          data6 === "lumen-incidents.csv"
                         )) {
                           validate590.errors = [
                             {
@@ -112733,7 +112710,7 @@ function validate589(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:prepare_export_api_v1_exports_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:prepare_export_api_v1_exports_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate589.evaluated;
@@ -112770,7 +112747,7 @@ validate589.evaluated = {
 exports.request_identity_observations_api_v1_identity_observations_get =
   validate593;
 const schema333 = {
-  $id: "urn:mediguard:request:identity_observations_api_v1_identity_observations_get",
+  $id: "urn:lumen:request:identity_observations_api_v1_identity_observations_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -112874,7 +112851,7 @@ function validate593(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_observations_api_v1_identity_observations_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_observations_api_v1_identity_observations_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate593.evaluated;
@@ -114010,14 +113987,14 @@ validate593.evaluated = {
 exports.response_identity_observations_api_v1_identity_observations_get =
   validate594;
 const schema334 = {
-  $id: "urn:mediguard:response:identity_observations_api_v1_identity_observations_get",
-  $ref: "urn:mediguard:api#/$defs/IdentityObservationPage",
+  $id: "urn:lumen:response:identity_observations_api_v1_identity_observations_get",
+  $ref: "urn:lumen:api#/$defs/IdentityObservationPage",
 };
 const schema335 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/IdentityObservationSummary" },
+      items: { $ref: "urn:lumen:api#/$defs/IdentityObservationSummary" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -115170,7 +115147,7 @@ function validate594(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_observations_api_v1_identity_observations_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_observations_api_v1_identity_observations_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate594.evaluated;
@@ -115207,7 +115184,7 @@ validate594.evaluated = {
 exports.request_identity_observation_detail_api_v1_identity_observations__observation_id__get =
   validate599;
 const schema337 = {
-  $id: "urn:mediguard:request:identity_observation_detail_api_v1_identity_observations__observation_id__get",
+  $id: "urn:lumen:request:identity_observation_detail_api_v1_identity_observations__observation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -115237,7 +115214,7 @@ function validate599(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_observation_detail_api_v1_identity_observations__observation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_observation_detail_api_v1_identity_observations__observation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate599.evaluated;
@@ -115389,8 +115366,8 @@ validate599.evaluated = {
 exports.response_identity_observation_detail_api_v1_identity_observations__observation_id__get =
   validate600;
 const schema338 = {
-  $id: "urn:mediguard:response:identity_observation_detail_api_v1_identity_observations__observation_id__get",
-  $ref: "urn:mediguard:api#/$defs/IdentityObservationDetail",
+  $id: "urn:lumen:response:identity_observation_detail_api_v1_identity_observations__observation_id__get",
+  $ref: "urn:lumen:api#/$defs/IdentityObservationDetail",
 };
 const schema339 = {
   additionalProperties: false,
@@ -115413,7 +115390,7 @@ const schema339 = {
       title: "Device Id",
     },
     evaluations: {
-      items: { $ref: "urn:mediguard:api#/$defs/EvaluationSummary" },
+      items: { $ref: "urn:lumen:api#/$defs/EvaluationSummary" },
       maxItems: 4,
       title: "Evaluations",
       type: "array",
@@ -117286,7 +117263,7 @@ function validate600(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_observation_detail_api_v1_identity_observations__observation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_observation_detail_api_v1_identity_observations__observation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate600.evaluated;
@@ -117323,7 +117300,7 @@ validate600.evaluated = {
 exports.request_identity_resolution_api_v1_identity_resolution_get =
   validate605;
 const schema341 = {
-  $id: "urn:mediguard:request:identity_resolution_api_v1_identity_resolution_get",
+  $id: "urn:lumen:request:identity_resolution_api_v1_identity_resolution_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -117370,7 +117347,7 @@ function validate605(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_resolution_api_v1_identity_resolution_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_resolution_api_v1_identity_resolution_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate605.evaluated;
@@ -117739,8 +117716,8 @@ validate605.evaluated = {
 exports.response_identity_resolution_api_v1_identity_resolution_get =
   validate606;
 const schema342 = {
-  $id: "urn:mediguard:response:identity_resolution_api_v1_identity_resolution_get",
-  $ref: "urn:mediguard:api#/$defs/ResolutionView",
+  $id: "urn:lumen:response:identity_resolution_api_v1_identity_resolution_get",
+  $ref: "urn:lumen:api#/$defs/ResolutionView",
 };
 const schema343 = {
   additionalProperties: false,
@@ -118136,7 +118113,7 @@ function validate606(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_resolution_api_v1_identity_resolution_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_resolution_api_v1_identity_resolution_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate606.evaluated;
@@ -118173,7 +118150,7 @@ validate606.evaluated = {
 exports.request_update_identity_sensor_api_v1_identity_sensors__sensor_id__patch =
   validate609;
 const schema344 = {
-  $id: "urn:mediguard:request:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch",
+  $id: "urn:lumen:request:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -118185,7 +118162,7 @@ const schema344 = {
       },
       required: ["sensor_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/IdentitySensorPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/IdentitySensorPatch" },
   },
   required: ["path", "body"],
 };
@@ -118359,7 +118336,7 @@ function validate609(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate609.evaluated;
@@ -118536,8 +118513,8 @@ validate609.evaluated = {
 exports.response_update_identity_sensor_api_v1_identity_sensors__sensor_id__patch =
   validate612;
 const schema346 = {
-  $id: "urn:mediguard:response:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch",
-  $ref: "urn:mediguard:api#/$defs/IdentitySettings",
+  $id: "urn:lumen:response:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch",
+  $ref: "urn:lumen:api#/$defs/IdentitySettings",
 };
 const schema347 = {
   additionalProperties: false,
@@ -118552,7 +118529,7 @@ const schema347 = {
     },
     enabled: { title: "Enabled", type: "boolean" },
     sensors: {
-      items: { $ref: "urn:mediguard:api#/$defs/SensorIdentitySetting" },
+      items: { $ref: "urn:lumen:api#/$defs/SensorIdentitySetting" },
       maxItems: 100,
       title: "Sensors",
       type: "array",
@@ -119093,7 +119070,7 @@ function validate612(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_identity_sensor_api_v1_identity_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate612.evaluated;
@@ -119129,7 +119106,7 @@ validate612.evaluated = {
 
 exports.request_identity_settings_api_v1_identity_settings_get = validate617;
 const schema349 = {
-  $id: "urn:mediguard:request:identity_settings_api_v1_identity_settings_get",
+  $id: "urn:lumen:request:identity_settings_api_v1_identity_settings_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -119146,7 +119123,7 @@ function validate617(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_settings_api_v1_identity_settings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_settings_api_v1_identity_settings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate617.evaluated;
@@ -119193,8 +119170,8 @@ validate617.evaluated = {
 
 exports.response_identity_settings_api_v1_identity_settings_get = validate618;
 const schema350 = {
-  $id: "urn:mediguard:response:identity_settings_api_v1_identity_settings_get",
-  $ref: "urn:mediguard:api#/$defs/IdentitySettings",
+  $id: "urn:lumen:response:identity_settings_api_v1_identity_settings_get",
+  $ref: "urn:lumen:api#/$defs/IdentitySettings",
 };
 
 function validate619(
@@ -119457,7 +119434,7 @@ function validate618(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_settings_api_v1_identity_settings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_settings_api_v1_identity_settings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate618.evaluated;
@@ -119494,12 +119471,10 @@ validate618.evaluated = {
 exports.request_update_identity_settings_api_v1_identity_settings_patch =
   validate622;
 const schema352 = {
-  $id: "urn:mediguard:request:update_identity_settings_api_v1_identity_settings_patch",
+  $id: "urn:lumen:request:update_identity_settings_api_v1_identity_settings_patch",
   type: "object",
   additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/IdentitySettingsPatch" },
-  },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/IdentitySettingsPatch" } },
   required: ["body"],
 };
 const schema353 = {
@@ -119673,7 +119648,7 @@ function validate622(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_identity_settings_api_v1_identity_settings_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_identity_settings_api_v1_identity_settings_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate622.evaluated;
@@ -119756,8 +119731,8 @@ validate622.evaluated = {
 exports.response_update_identity_settings_api_v1_identity_settings_patch =
   validate625;
 const schema354 = {
-  $id: "urn:mediguard:response:update_identity_settings_api_v1_identity_settings_patch",
-  $ref: "urn:mediguard:api#/$defs/IdentitySettings",
+  $id: "urn:lumen:response:update_identity_settings_api_v1_identity_settings_patch",
+  $ref: "urn:lumen:api#/$defs/IdentitySettings",
 };
 
 function validate626(
@@ -120020,7 +119995,7 @@ function validate625(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_identity_settings_api_v1_identity_settings_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_identity_settings_api_v1_identity_settings_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate625.evaluated;
@@ -120056,7 +120031,7 @@ validate625.evaluated = {
 
 exports.request_import_batches_api_v1_imports_get = validate629;
 const schema356 = {
-  $id: "urn:mediguard:request:import_batches_api_v1_imports_get",
+  $id: "urn:lumen:request:import_batches_api_v1_imports_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -120092,7 +120067,7 @@ function validate629(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:import_batches_api_v1_imports_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:import_batches_api_v1_imports_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate629.evaluated;
@@ -120323,14 +120298,14 @@ validate629.evaluated = {
 
 exports.response_import_batches_api_v1_imports_get = validate630;
 const schema357 = {
-  $id: "urn:mediguard:response:import_batches_api_v1_imports_get",
-  $ref: "urn:mediguard:api#/$defs/ImportBatchPage",
+  $id: "urn:lumen:response:import_batches_api_v1_imports_get",
+  $ref: "urn:lumen:api#/$defs/ImportBatchPage",
 };
 const schema358 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/ImportBatchSummary" },
+      items: { $ref: "urn:lumen:api#/$defs/ImportBatchSummary" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -120378,7 +120353,7 @@ const schema359 = {
       type: "string",
     },
     status: { enum: ["previewed", "applied"], title: "Status", type: "string" },
-    summary: { $ref: "urn:mediguard:api#/$defs/ImportSummary" },
+    summary: { $ref: "urn:lumen:api#/$defs/ImportSummary" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
   },
   required: [
@@ -121732,7 +121707,7 @@ function validate630(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:import_batches_api_v1_imports_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:import_batches_api_v1_imports_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate630.evaluated;
@@ -121768,10 +121743,10 @@ validate630.evaluated = {
 
 exports.request_preview_import_api_v1_imports_post = validate637;
 const schema361 = {
-  $id: "urn:mediguard:request:preview_import_api_v1_imports_post",
+  $id: "urn:lumen:request:preview_import_api_v1_imports_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/ImportCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/ImportCreate" } },
   required: ["body"],
 };
 const schema362 = {
@@ -121991,7 +121966,7 @@ function validate637(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:preview_import_api_v1_imports_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:preview_import_api_v1_imports_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate637.evaluated;
@@ -122073,8 +122048,8 @@ validate637.evaluated = {
 
 exports.response_preview_import_api_v1_imports_post = validate640;
 const schema363 = {
-  $id: "urn:mediguard:response:preview_import_api_v1_imports_post",
-  $ref: "urn:mediguard:api#/$defs/ImportPreview",
+  $id: "urn:lumen:response:preview_import_api_v1_imports_post",
+  $ref: "urn:lumen:api#/$defs/ImportPreview",
 };
 const schema364 = {
   additionalProperties: false,
@@ -122095,7 +122070,7 @@ const schema364 = {
     digest: { pattern: "^[a-f0-9]{64}$", title: "Digest", type: "string" },
     duplicate: { title: "Duplicate", type: "boolean" },
     entries: {
-      items: { $ref: "urn:mediguard:api#/$defs/ImportEntry" },
+      items: { $ref: "urn:lumen:api#/$defs/ImportEntry" },
       maxItems: 500,
       title: "Entries",
       type: "array",
@@ -122119,7 +122094,7 @@ const schema364 = {
       type: "string",
     },
     status: { enum: ["previewed", "applied"], title: "Status", type: "string" },
-    summary: { $ref: "urn:mediguard:api#/$defs/ImportSummary" },
+    summary: { $ref: "urn:lumen:api#/$defs/ImportSummary" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
   },
   required: [
@@ -122148,7 +122123,7 @@ const schema365 = {
     "One file row against current state. ``key`` is untrusted text: render it as text.",
   properties: {
     changes: {
-      items: { $ref: "urn:mediguard:api#/$defs/ImportChange" },
+      items: { $ref: "urn:lumen:api#/$defs/ImportChange" },
       maxItems: 2,
       title: "Changes",
       type: "array",
@@ -123561,7 +123536,7 @@ function validate640(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:preview_import_api_v1_imports_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:preview_import_api_v1_imports_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate640.evaluated;
@@ -123597,7 +123572,7 @@ validate640.evaluated = {
 
 exports.request_import_batch_detail_api_v1_imports__batch_id__get = validate648;
 const schema367 = {
-  $id: "urn:mediguard:request:import_batch_detail_api_v1_imports__batch_id__get",
+  $id: "urn:lumen:request:import_batch_detail_api_v1_imports__batch_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -123623,7 +123598,7 @@ function validate648(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:import_batch_detail_api_v1_imports__batch_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:import_batch_detail_api_v1_imports__batch_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate648.evaluated;
@@ -123770,8 +123745,8 @@ validate648.evaluated = {
 exports.response_import_batch_detail_api_v1_imports__batch_id__get =
   validate649;
 const schema368 = {
-  $id: "urn:mediguard:response:import_batch_detail_api_v1_imports__batch_id__get",
-  $ref: "urn:mediguard:api#/$defs/ImportBatchDetail",
+  $id: "urn:lumen:response:import_batch_detail_api_v1_imports__batch_id__get",
+  $ref: "urn:lumen:api#/$defs/ImportBatchDetail",
 };
 const schema369 = {
   additionalProperties: false,
@@ -123789,7 +123764,7 @@ const schema369 = {
     created_by: { format: "uuid", title: "Created By", type: "string" },
     digest: { pattern: "^[a-f0-9]{64}$", title: "Digest", type: "string" },
     entries: {
-      items: { $ref: "urn:mediguard:api#/$defs/ImportEntry" },
+      items: { $ref: "urn:lumen:api#/$defs/ImportEntry" },
       maxItems: 500,
       title: "Entries",
       type: "array",
@@ -123813,7 +123788,7 @@ const schema369 = {
       type: "string",
     },
     status: { enum: ["previewed", "applied"], title: "Status", type: "string" },
-    summary: { $ref: "urn:mediguard:api#/$defs/ImportSummary" },
+    summary: { $ref: "urn:lumen:api#/$defs/ImportSummary" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
   },
   required: [
@@ -124592,7 +124567,7 @@ function validate649(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:import_batch_detail_api_v1_imports__batch_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:import_batch_detail_api_v1_imports__batch_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate649.evaluated;
@@ -124628,7 +124603,7 @@ validate649.evaluated = {
 
 exports.request_apply_import_api_v1_imports__batch_id__apply_post = validate654;
 const schema370 = {
-  $id: "urn:mediguard:request:apply_import_api_v1_imports__batch_id__apply_post",
+  $id: "urn:lumen:request:apply_import_api_v1_imports__batch_id__apply_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -124654,7 +124629,7 @@ function validate654(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:apply_import_api_v1_imports__batch_id__apply_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:apply_import_api_v1_imports__batch_id__apply_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate654.evaluated;
@@ -124801,8 +124776,8 @@ validate654.evaluated = {
 exports.response_apply_import_api_v1_imports__batch_id__apply_post =
   validate655;
 const schema371 = {
-  $id: "urn:mediguard:response:apply_import_api_v1_imports__batch_id__apply_post",
-  $ref: "urn:mediguard:api#/$defs/ImportBatchDetail",
+  $id: "urn:lumen:response:apply_import_api_v1_imports__batch_id__apply_post",
+  $ref: "urn:lumen:api#/$defs/ImportBatchDetail",
 };
 
 function validate656(
@@ -125561,7 +125536,7 @@ function validate655(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:apply_import_api_v1_imports__batch_id__apply_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:apply_import_api_v1_imports__batch_id__apply_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate655.evaluated;
@@ -125598,7 +125573,7 @@ validate655.evaluated = {
 exports.request_export_import_api_v1_imports__batch_id__export_get =
   validate660;
 const schema373 = {
-  $id: "urn:mediguard:request:export_import_api_v1_imports__batch_id__export_get",
+  $id: "urn:lumen:request:export_import_api_v1_imports__batch_id__export_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -125624,7 +125599,7 @@ function validate660(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:export_import_api_v1_imports__batch_id__export_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:export_import_api_v1_imports__batch_id__export_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate660.evaluated;
@@ -125771,8 +125746,8 @@ validate660.evaluated = {
 exports.response_export_import_api_v1_imports__batch_id__export_get =
   validate661;
 const schema374 = {
-  $id: "urn:mediguard:response:export_import_api_v1_imports__batch_id__export_get",
-  $ref: "urn:mediguard:api#/$defs/ImportExportFile",
+  $id: "urn:lumen:response:export_import_api_v1_imports__batch_id__export_get",
+  $ref: "urn:lumen:api#/$defs/ImportExportFile",
 };
 const schema375 = {
   additionalProperties: false,
@@ -125790,8 +125765,8 @@ const schema375 = {
       type: "string",
     },
     filename: {
-      const: "mediguard-import.csv",
-      default: "mediguard-import.csv",
+      const: "lumen-import.csv",
+      default: "lumen-import.csv",
       title: "Filename",
       type: "string",
     },
@@ -126010,13 +125985,13 @@ function validate662(
                     ];
                     return false;
                   }
-                  if ("mediguard-import.csv" !== data3) {
+                  if ("lumen-import.csv" !== data3) {
                     validate662.errors = [
                       {
                         instancePath: instancePath + "/filename",
                         schemaPath: "#/properties/filename/const",
                         keyword: "const",
-                        params: { allowedValue: "mediguard-import.csv" },
+                        params: { allowedValue: "lumen-import.csv" },
                       },
                     ];
                     return false;
@@ -126144,7 +126119,7 @@ function validate661(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:export_import_api_v1_imports__batch_id__export_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:export_import_api_v1_imports__batch_id__export_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate661.evaluated;
@@ -126180,7 +126155,7 @@ validate661.evaluated = {
 
 exports.request_incidents_api_v1_incidents_get = validate664;
 const schema376 = {
-  $id: "urn:mediguard:request:incidents_api_v1_incidents_get",
+  $id: "urn:lumen:request:incidents_api_v1_incidents_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -126300,7 +126275,7 @@ function validate664(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:incidents_api_v1_incidents_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:incidents_api_v1_incidents_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate664.evaluated;
@@ -127458,8 +127433,8 @@ validate664.evaluated = {
 
 exports.response_incidents_api_v1_incidents_get = validate665;
 const schema377 = {
-  $id: "urn:mediguard:response:incidents_api_v1_incidents_get",
-  $ref: "urn:mediguard:api#/$defs/IncidentPage",
+  $id: "urn:lumen:response:incidents_api_v1_incidents_get",
+  $ref: "urn:lumen:api#/$defs/IncidentPage",
 };
 
 function validate666(
@@ -127848,7 +127823,7 @@ function validate665(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:incidents_api_v1_incidents_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:incidents_api_v1_incidents_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate665.evaluated;
@@ -127884,10 +127859,10 @@ validate665.evaluated = {
 
 exports.request_create_incident_api_v1_incidents_post = validate672;
 const schema379 = {
-  $id: "urn:mediguard:request:create_incident_api_v1_incidents_post",
+  $id: "urn:lumen:request:create_incident_api_v1_incidents_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/CreateManual" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/CreateManual" } },
   required: ["body"],
 };
 const schema380 = {
@@ -128123,7 +128098,7 @@ function validate672(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_incident_api_v1_incidents_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_incident_api_v1_incidents_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate672.evaluated;
@@ -128205,8 +128180,8 @@ validate672.evaluated = {
 
 exports.response_create_incident_api_v1_incidents_post = validate675;
 const schema381 = {
-  $id: "urn:mediguard:response:create_incident_api_v1_incidents_post",
-  $ref: "urn:mediguard:api#/$defs/ReceiptView",
+  $id: "urn:lumen:response:create_incident_api_v1_incidents_post",
+  $ref: "urn:lumen:api#/$defs/ReceiptView",
 };
 const schema382 = {
   additionalProperties: false,
@@ -128583,7 +128558,7 @@ function validate675(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_incident_api_v1_incidents_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_incident_api_v1_incidents_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate675.evaluated;
@@ -128620,7 +128595,7 @@ validate675.evaluated = {
 exports.request_incident_detail_api_v1_incidents__incident_id__get =
   validate678;
 const schema383 = {
-  $id: "urn:mediguard:request:incident_detail_api_v1_incidents__incident_id__get",
+  $id: "urn:lumen:request:incident_detail_api_v1_incidents__incident_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -128658,7 +128633,7 @@ function validate678(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:incident_detail_api_v1_incidents__incident_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:incident_detail_api_v1_incidents__incident_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate678.evaluated;
@@ -128910,12 +128885,12 @@ validate678.evaluated = {
 exports.response_incident_detail_api_v1_incidents__incident_id__get =
   validate679;
 const schema384 = {
-  $id: "urn:mediguard:response:incident_detail_api_v1_incidents__incident_id__get",
+  $id: "urn:lumen:response:incident_detail_api_v1_incidents__incident_id__get",
   oneOf: [
-    { $ref: "urn:mediguard:api#/$defs/NetworkIncidentView" },
-    { $ref: "urn:mediguard:api#/$defs/SensorIncidentView" },
-    { $ref: "urn:mediguard:api#/$defs/ManualIncidentView" },
-    { $ref: "urn:mediguard:api#/$defs/SignalIncidentView" },
+    { $ref: "urn:lumen:api#/$defs/NetworkIncidentView" },
+    { $ref: "urn:lumen:api#/$defs/SensorIncidentView" },
+    { $ref: "urn:lumen:api#/$defs/ManualIncidentView" },
+    { $ref: "urn:lumen:api#/$defs/SignalIncidentView" },
   ],
   title: "Response Incident Detail Api V1 Incidents  Incident Id  Get",
 };
@@ -133686,7 +133661,7 @@ function validate679(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:incident_detail_api_v1_incidents__incident_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:incident_detail_api_v1_incidents__incident_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate679.evaluated;
@@ -133842,7 +133817,7 @@ validate679.evaluated = { dynamicProps: true, dynamicItems: false };
 exports.request_incident_alerts_api_v1_incidents__incident_id__alerts_get =
   validate689;
 const schema389 = {
-  $id: "urn:mediguard:request:incident_alerts_api_v1_incidents__incident_id__alerts_get",
+  $id: "urn:lumen:request:incident_alerts_api_v1_incidents__incident_id__alerts_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -133899,7 +133874,7 @@ function validate689(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:incident_alerts_api_v1_incidents__incident_id__alerts_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:incident_alerts_api_v1_incidents__incident_id__alerts_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate689.evaluated;
@@ -134341,8 +134316,8 @@ validate689.evaluated = {
 exports.response_incident_alerts_api_v1_incidents__incident_id__alerts_get =
   validate690;
 const schema390 = {
-  $id: "urn:mediguard:response:incident_alerts_api_v1_incidents__incident_id__alerts_get",
-  $ref: "urn:mediguard:api#/$defs/AlertPage",
+  $id: "urn:lumen:response:incident_alerts_api_v1_incidents__incident_id__alerts_get",
+  $ref: "urn:lumen:api#/$defs/AlertPage",
 };
 
 function validate691(
@@ -134702,7 +134677,7 @@ function validate690(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:incident_alerts_api_v1_incidents__incident_id__alerts_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:incident_alerts_api_v1_incidents__incident_id__alerts_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate690.evaluated;
@@ -134739,7 +134714,7 @@ validate690.evaluated = {
 exports.request_attach_alert_api_v1_incidents__incident_id__alerts_post =
   validate696;
 const schema392 = {
-  $id: "urn:mediguard:request:attach_alert_api_v1_incidents__incident_id__alerts_post",
+  $id: "urn:lumen:request:attach_alert_api_v1_incidents__incident_id__alerts_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -134763,7 +134738,7 @@ const schema392 = {
       },
       required: ["kind"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/Attach" },
+    body: { $ref: "urn:lumen:api#/$defs/Attach" },
   },
   required: ["path", "query", "body"],
 };
@@ -135101,7 +135076,7 @@ function validate696(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:attach_alert_api_v1_incidents__incident_id__alerts_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:attach_alert_api_v1_incidents__incident_id__alerts_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate696.evaluated;
@@ -135377,8 +135352,8 @@ validate696.evaluated = {
 exports.response_attach_alert_api_v1_incidents__incident_id__alerts_post =
   validate699;
 const schema394 = {
-  $id: "urn:mediguard:response:attach_alert_api_v1_incidents__incident_id__alerts_post",
-  $ref: "urn:mediguard:api#/$defs/ReceiptView",
+  $id: "urn:lumen:response:attach_alert_api_v1_incidents__incident_id__alerts_post",
+  $ref: "urn:lumen:api#/$defs/ReceiptView",
 };
 
 function validate700(
@@ -135714,7 +135689,7 @@ function validate699(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:attach_alert_api_v1_incidents__incident_id__alerts_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:attach_alert_api_v1_incidents__incident_id__alerts_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate699.evaluated;
@@ -135751,7 +135726,7 @@ validate699.evaluated = {
 exports.request_incident_assignment_api_v1_incidents__incident_id__assignment_get =
   validate702;
 const schema396 = {
-  $id: "urn:mediguard:request:incident_assignment_api_v1_incidents__incident_id__assignment_get",
+  $id: "urn:lumen:request:incident_assignment_api_v1_incidents__incident_id__assignment_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -135789,7 +135764,7 @@ function validate702(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:incident_assignment_api_v1_incidents__incident_id__assignment_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:incident_assignment_api_v1_incidents__incident_id__assignment_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate702.evaluated;
@@ -136041,15 +136016,15 @@ validate702.evaluated = {
 exports.response_incident_assignment_api_v1_incidents__incident_id__assignment_get =
   validate703;
 const schema397 = {
-  $id: "urn:mediguard:response:incident_assignment_api_v1_incidents__incident_id__assignment_get",
-  $ref: "urn:mediguard:api#/$defs/AssignmentView",
+  $id: "urn:lumen:response:incident_assignment_api_v1_incidents__incident_id__assignment_get",
+  $ref: "urn:lumen:api#/$defs/AssignmentView",
 };
 const schema398 = {
   additionalProperties: false,
   properties: {
     assignee: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/AssignedUserView" },
+        { $ref: "urn:lumen:api#/$defs/AssignedUserView" },
         { type: "null" },
       ],
     },
@@ -136445,7 +136420,7 @@ function validate703(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:incident_assignment_api_v1_incidents__incident_id__assignment_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:incident_assignment_api_v1_incidents__incident_id__assignment_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate703.evaluated;
@@ -136482,7 +136457,7 @@ validate703.evaluated = {
 exports.request_assign_incident_api_v1_incidents__incident_id__assignment_patch =
   validate708;
 const schema400 = {
-  $id: "urn:mediguard:request:assign_incident_api_v1_incidents__incident_id__assignment_patch",
+  $id: "urn:lumen:request:assign_incident_api_v1_incidents__incident_id__assignment_patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -136506,7 +136481,7 @@ const schema400 = {
       },
       required: ["kind"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/Assign" },
+    body: { $ref: "urn:lumen:api#/$defs/Assign" },
   },
   required: ["path", "query", "body"],
 };
@@ -136856,7 +136831,7 @@ function validate708(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:assign_incident_api_v1_incidents__incident_id__assignment_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:assign_incident_api_v1_incidents__incident_id__assignment_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate708.evaluated;
@@ -137132,8 +137107,8 @@ validate708.evaluated = {
 exports.response_assign_incident_api_v1_incidents__incident_id__assignment_patch =
   validate711;
 const schema402 = {
-  $id: "urn:mediguard:response:assign_incident_api_v1_incidents__incident_id__assignment_patch",
-  $ref: "urn:mediguard:api#/$defs/ReceiptView",
+  $id: "urn:lumen:response:assign_incident_api_v1_incidents__incident_id__assignment_patch",
+  $ref: "urn:lumen:api#/$defs/ReceiptView",
 };
 
 function validate712(
@@ -137469,7 +137444,7 @@ function validate711(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:assign_incident_api_v1_incidents__incident_id__assignment_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:assign_incident_api_v1_incidents__incident_id__assignment_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate711.evaluated;
@@ -137506,7 +137481,7 @@ validate711.evaluated = {
 exports.request_investigation_assistance_state_api_v1_incidents__incident_id__assistance_get =
   validate714;
 const schema404 = {
-  $id: "urn:mediguard:request:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get",
+  $id: "urn:lumen:request:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -137544,7 +137519,7 @@ function validate714(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate714.evaluated;
@@ -137796,15 +137771,15 @@ validate714.evaluated = {
 exports.response_investigation_assistance_state_api_v1_incidents__incident_id__assistance_get =
   validate715;
 const schema405 = {
-  $id: "urn:mediguard:response:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get",
-  $ref: "urn:mediguard:api#/$defs/Assistance",
+  $id: "urn:lumen:response:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get",
+  $ref: "urn:lumen:api#/$defs/Assistance",
 };
 const schema406 = {
   additionalProperties: false,
   properties: {
-    analysis: { $ref: "urn:mediguard:api#/$defs/Analysis" },
-    bundle: { $ref: "urn:mediguard:api#/$defs/EvidenceBundle" },
-    generation: { $ref: "urn:mediguard:api#/$defs/Generation" },
+    analysis: { $ref: "urn:lumen:api#/$defs/Analysis" },
+    bundle: { $ref: "urn:lumen:api#/$defs/EvidenceBundle" },
+    generation: { $ref: "urn:lumen:api#/$defs/Generation" },
     schema_version: {
       default: 2,
       maximum: 2,
@@ -137822,7 +137797,7 @@ const schema407 = {
   properties: {
     draft: { maxLength: 65536, title: "Draft", type: "string" },
     explanations: {
-      items: { $ref: "urn:mediguard:api#/$defs/CitedText" },
+      items: { $ref: "urn:lumen:api#/$defs/CitedText" },
       maxItems: 5,
       title: "Explanations",
       type: "array",
@@ -137833,13 +137808,13 @@ const schema407 = {
       type: "string",
     },
     hypotheses: {
-      items: { $ref: "urn:mediguard:api#/$defs/CitedText" },
+      items: { $ref: "urn:lumen:api#/$defs/CitedText" },
       maxItems: 5,
       title: "Hypotheses",
       type: "array",
     },
     missing_evidence: {
-      items: { $ref: "urn:mediguard:api#/$defs/CitedText" },
+      items: { $ref: "urn:lumen:api#/$defs/CitedText" },
       maxItems: 20,
       title: "Missing Evidence",
       type: "array",
@@ -137854,7 +137829,7 @@ const schema407 = {
       title: "Model Version",
     },
     observed_facts: {
-      items: { $ref: "urn:mediguard:api#/$defs/CitedText" },
+      items: { $ref: "urn:lumen:api#/$defs/CitedText" },
       maxItems: 20,
       title: "Observed Facts",
       type: "array",
@@ -137881,7 +137856,7 @@ const schema407 = {
       title: "Reason",
     },
     recommended_checks: {
-      items: { $ref: "urn:mediguard:api#/$defs/CitedText" },
+      items: { $ref: "urn:lumen:api#/$defs/CitedText" },
       maxItems: 5,
       title: "Recommended Checks",
       type: "array",
@@ -138865,12 +138840,12 @@ const schema409 = {
       type: "string",
     },
     local_references: {
-      items: { $ref: "urn:mediguard:api#/$defs/LocalReference" },
+      items: { $ref: "urn:lumen:api#/$defs/LocalReference" },
       maxItems: 161,
       title: "Local References",
       type: "array",
     },
-    minimized_evidence: { $ref: "urn:mediguard:api#/$defs/BundleFacts" },
+    minimized_evidence: { $ref: "urn:lumen:api#/$defs/BundleFacts" },
     prepared_at: { format: "date-time", title: "Prepared At", type: "string" },
     schema_version: {
       default: 1,
@@ -139253,16 +139228,16 @@ const schema411 = {
     alerts: {
       items: {
         oneOf: [
-          { $ref: "urn:mediguard:api#/$defs/NetworkAlertFact" },
-          { $ref: "urn:mediguard:api#/$defs/SensorAlertFact" },
-          { $ref: "urn:mediguard:api#/$defs/SignalAlertFact" },
+          { $ref: "urn:lumen:api#/$defs/NetworkAlertFact" },
+          { $ref: "urn:lumen:api#/$defs/SensorAlertFact" },
+          { $ref: "urn:lumen:api#/$defs/SignalAlertFact" },
         ],
       },
       maxItems: 5,
       title: "Alerts",
       type: "array",
     },
-    case: { $ref: "urn:mediguard:api#/$defs/CaseFact" },
+    case: { $ref: "urn:lumen:api#/$defs/CaseFact" },
     data_class: {
       const: "synthetic_network_metadata",
       default: "synthetic_network_metadata",
@@ -139270,13 +139245,13 @@ const schema411 = {
       type: "string",
     },
     episodes: {
-      items: { $ref: "urn:mediguard:api#/$defs/EpisodeFact" },
+      items: { $ref: "urn:lumen:api#/$defs/EpisodeFact" },
       maxItems: 5,
       title: "Episodes",
       type: "array",
     },
     events: {
-      items: { $ref: "urn:mediguard:api#/$defs/EventFact" },
+      items: { $ref: "urn:lumen:api#/$defs/EventFact" },
       maxItems: 105,
       title: "Events",
       type: "array",
@@ -139288,13 +139263,13 @@ const schema411 = {
       type: "string",
     },
     matches: {
-      items: { $ref: "urn:mediguard:api#/$defs/MatchFact" },
+      items: { $ref: "urn:lumen:api#/$defs/MatchFact" },
       maxItems: 30,
       title: "Matches",
       type: "array",
     },
     windows: {
-      items: { $ref: "urn:mediguard:api#/$defs/WindowFact" },
+      items: { $ref: "urn:lumen:api#/$defs/WindowFact" },
       maxItems: 15,
       title: "Windows",
       type: "array",
@@ -147000,7 +146975,7 @@ const schema420 = {
     "Asynchronous AI summary state (ADR-0063). The AI text is offered, never swapped in.",
   properties: {
     ai_analysis: {
-      anyOf: [{ $ref: "urn:mediguard:api#/$defs/Analysis" }, { type: "null" }],
+      anyOf: [{ $ref: "urn:lumen:api#/$defs/Analysis" }, { type: "null" }],
     },
     reason: {
       anyOf: [
@@ -147544,7 +147519,7 @@ function validate715(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:investigation_assistance_state_api_v1_incidents__incident_id__assistance_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate715.evaluated;
@@ -147581,7 +147556,7 @@ validate715.evaluated = {
 exports.request_investigation_assistance_api_v1_incidents__incident_id__assistance_post =
   validate751;
 const schema421 = {
-  $id: "urn:mediguard:request:investigation_assistance_api_v1_incidents__incident_id__assistance_post",
+  $id: "urn:lumen:request:investigation_assistance_api_v1_incidents__incident_id__assistance_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -147619,7 +147594,7 @@ function validate751(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:investigation_assistance_api_v1_incidents__incident_id__assistance_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:investigation_assistance_api_v1_incidents__incident_id__assistance_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate751.evaluated;
@@ -147871,8 +147846,8 @@ validate751.evaluated = {
 exports.response_investigation_assistance_api_v1_incidents__incident_id__assistance_post =
   validate752;
 const schema422 = {
-  $id: "urn:mediguard:response:investigation_assistance_api_v1_incidents__incident_id__assistance_post",
-  $ref: "urn:mediguard:api#/$defs/Assistance",
+  $id: "urn:lumen:response:investigation_assistance_api_v1_incidents__incident_id__assistance_post",
+  $ref: "urn:lumen:api#/$defs/Assistance",
 };
 
 function validate753(
@@ -148086,7 +148061,7 @@ function validate752(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:investigation_assistance_api_v1_incidents__incident_id__assistance_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:investigation_assistance_api_v1_incidents__incident_id__assistance_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate752.evaluated;
@@ -148123,7 +148098,7 @@ validate752.evaluated = {
 exports.request_evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get =
   validate758;
 const schema424 = {
-  $id: "urn:mediguard:request:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get",
+  $id: "urn:lumen:request:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -148161,7 +148136,7 @@ function validate758(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate758.evaluated;
@@ -148413,8 +148388,8 @@ validate758.evaluated = {
 exports.response_evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get =
   validate759;
 const schema425 = {
-  $id: "urn:mediguard:response:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get",
-  $ref: "urn:mediguard:api#/$defs/EvidenceBundle",
+  $id: "urn:lumen:response:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get",
+  $ref: "urn:lumen:api#/$defs/EvidenceBundle",
 };
 
 function validate760(
@@ -148716,7 +148691,7 @@ function validate759(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:evidence_bundle_api_v1_incidents__incident_id__evidence_bundle_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate759.evaluated;
@@ -148753,7 +148728,7 @@ validate759.evaluated = {
 exports.request_incident_history_api_v1_incidents__incident_id__history_get =
   validate764;
 const schema427 = {
-  $id: "urn:mediguard:request:incident_history_api_v1_incidents__incident_id__history_get",
+  $id: "urn:lumen:request:incident_history_api_v1_incidents__incident_id__history_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -148810,7 +148785,7 @@ function validate764(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:incident_history_api_v1_incidents__incident_id__history_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:incident_history_api_v1_incidents__incident_id__history_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate764.evaluated;
@@ -149252,15 +149227,15 @@ validate764.evaluated = {
 exports.response_incident_history_api_v1_incidents__incident_id__history_get =
   validate765;
 const schema428 = {
-  $id: "urn:mediguard:response:incident_history_api_v1_incidents__incident_id__history_get",
-  $ref: "urn:mediguard:api#/$defs/HistoryPage",
+  $id: "urn:lumen:response:incident_history_api_v1_incidents__incident_id__history_get",
+  $ref: "urn:lumen:api#/$defs/HistoryPage",
 };
 const schema429 = {
   additionalProperties: false,
   properties: {
-    anchor: { $ref: "urn:mediguard:api#/$defs/HistoryAnchor" },
+    anchor: { $ref: "urn:lumen:api#/$defs/HistoryAnchor" },
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/HistoryView" },
+      items: { $ref: "urn:lumen:api#/$defs/HistoryView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -149288,7 +149263,7 @@ const schema430 = {
       title: "Registered At",
       type: "string",
     },
-    state: { $ref: "urn:mediguard:api#/$defs/Disposition" },
+    state: { $ref: "urn:lumen:api#/$defs/Disposition" },
   },
   required: ["provenance", "registered_at", "state"],
   title: "HistoryAnchor",
@@ -149981,18 +149956,15 @@ const schema432 = {
       title: "Actor Name",
       type: "string",
     },
-    after_state: { $ref: "urn:mediguard:api#/$defs/Disposition" },
+    after_state: { $ref: "urn:lumen:api#/$defs/Disposition" },
     alert_ref: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/AlertReference" },
+        { $ref: "urn:lumen:api#/$defs/AlertReference" },
         { type: "null" },
       ],
     },
     before_state: {
-      anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/Disposition" },
-        { type: "null" },
-      ],
+      anyOf: [{ $ref: "urn:lumen:api#/$defs/Disposition" }, { type: "null" }],
     },
     created_at: { format: "date-time", title: "Created At", type: "string" },
     id: { format: "uuid", title: "Id", type: "string" },
@@ -151140,7 +151112,7 @@ function validate765(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:incident_history_api_v1_incidents__incident_id__history_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:incident_history_api_v1_incidents__incident_id__history_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate765.evaluated;
@@ -151177,7 +151149,7 @@ validate765.evaluated = {
 exports.request_incident_notes_api_v1_incidents__incident_id__notes_get =
   validate778;
 const schema434 = {
-  $id: "urn:mediguard:request:incident_notes_api_v1_incidents__incident_id__notes_get",
+  $id: "urn:lumen:request:incident_notes_api_v1_incidents__incident_id__notes_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -151234,7 +151206,7 @@ function validate778(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:incident_notes_api_v1_incidents__incident_id__notes_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:incident_notes_api_v1_incidents__incident_id__notes_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate778.evaluated;
@@ -151676,14 +151648,14 @@ validate778.evaluated = {
 exports.response_incident_notes_api_v1_incidents__incident_id__notes_get =
   validate779;
 const schema435 = {
-  $id: "urn:mediguard:response:incident_notes_api_v1_incidents__incident_id__notes_get",
-  $ref: "urn:mediguard:api#/$defs/NotesPage",
+  $id: "urn:lumen:response:incident_notes_api_v1_incidents__incident_id__notes_get",
+  $ref: "urn:lumen:api#/$defs/NotesPage",
 };
 const schema436 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/NoteView" },
+      items: { $ref: "urn:lumen:api#/$defs/NoteView" },
       maxItems: 50,
       title: "Items",
       type: "array",
@@ -152381,7 +152353,7 @@ function validate779(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:incident_notes_api_v1_incidents__incident_id__notes_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:incident_notes_api_v1_incidents__incident_id__notes_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate779.evaluated;
@@ -152418,7 +152390,7 @@ validate779.evaluated = {
 exports.request_add_note_api_v1_incidents__incident_id__notes_post =
   validate784;
 const schema438 = {
-  $id: "urn:mediguard:request:add_note_api_v1_incidents__incident_id__notes_post",
+  $id: "urn:lumen:request:add_note_api_v1_incidents__incident_id__notes_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -152442,7 +152414,7 @@ const schema438 = {
       },
       required: ["kind"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/AddNote" },
+    body: { $ref: "urn:lumen:api#/$defs/AddNote" },
   },
   required: ["path", "query", "body"],
 };
@@ -152726,7 +152698,7 @@ function validate784(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:add_note_api_v1_incidents__incident_id__notes_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:add_note_api_v1_incidents__incident_id__notes_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate784.evaluated;
@@ -153002,8 +152974,8 @@ validate784.evaluated = {
 exports.response_add_note_api_v1_incidents__incident_id__notes_post =
   validate787;
 const schema440 = {
-  $id: "urn:mediguard:response:add_note_api_v1_incidents__incident_id__notes_post",
-  $ref: "urn:mediguard:api#/$defs/ReceiptView",
+  $id: "urn:lumen:response:add_note_api_v1_incidents__incident_id__notes_post",
+  $ref: "urn:lumen:api#/$defs/ReceiptView",
 };
 
 function validate788(
@@ -153339,7 +153311,7 @@ function validate787(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:add_note_api_v1_incidents__incident_id__notes_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:add_note_api_v1_incidents__incident_id__notes_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate787.evaluated;
@@ -153376,7 +153348,7 @@ validate787.evaluated = {
 exports.request_reopen_incident_api_v1_incidents__incident_id__reopen_post =
   validate790;
 const schema442 = {
-  $id: "urn:mediguard:request:reopen_incident_api_v1_incidents__incident_id__reopen_post",
+  $id: "urn:lumen:request:reopen_incident_api_v1_incidents__incident_id__reopen_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -153400,7 +153372,7 @@ const schema442 = {
       },
       required: ["kind"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/Reopen" },
+    body: { $ref: "urn:lumen:api#/$defs/Reopen" },
   },
   required: ["path", "query", "body"],
 };
@@ -153649,7 +153621,7 @@ function validate790(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:reopen_incident_api_v1_incidents__incident_id__reopen_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:reopen_incident_api_v1_incidents__incident_id__reopen_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate790.evaluated;
@@ -153925,8 +153897,8 @@ validate790.evaluated = {
 exports.response_reopen_incident_api_v1_incidents__incident_id__reopen_post =
   validate793;
 const schema444 = {
-  $id: "urn:mediguard:response:reopen_incident_api_v1_incidents__incident_id__reopen_post",
-  $ref: "urn:mediguard:api#/$defs/ReceiptView",
+  $id: "urn:lumen:response:reopen_incident_api_v1_incidents__incident_id__reopen_post",
+  $ref: "urn:lumen:api#/$defs/ReceiptView",
 };
 
 function validate794(
@@ -154262,7 +154234,7 @@ function validate793(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:reopen_incident_api_v1_incidents__incident_id__reopen_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:reopen_incident_api_v1_incidents__incident_id__reopen_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate793.evaluated;
@@ -154299,7 +154271,7 @@ validate793.evaluated = {
 exports.request_investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get =
   validate796;
 const schema446 = {
-  $id: "urn:mediguard:request:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get",
+  $id: "urn:lumen:request:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -154337,7 +154309,7 @@ function validate796(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate796.evaluated;
@@ -154589,8 +154561,8 @@ validate796.evaluated = {
 exports.response_investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get =
   validate797;
 const schema447 = {
-  $id: "urn:mediguard:response:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get",
-  $ref: "urn:mediguard:api#/$defs/InvestigationExpiryReview",
+  $id: "urn:lumen:response:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get",
+  $ref: "urn:lumen:api#/$defs/InvestigationExpiryReview",
 };
 const schema448 = {
   additionalProperties: false,
@@ -155471,7 +155443,7 @@ function validate797(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:investigation_expiry_review_api_v1_incidents__incident_id__retention_expiry_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate797.evaluated;
@@ -155508,7 +155480,7 @@ validate797.evaluated = {
 exports.request_retire_investigation_api_v1_incidents__incident_id__retention_expiry_post =
   validate800;
 const schema449 = {
-  $id: "urn:mediguard:request:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post",
+  $id: "urn:lumen:request:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -155532,7 +155504,7 @@ const schema449 = {
       },
       required: ["kind"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/RetirementRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/RetirementRequest" },
   },
   required: ["path", "query", "body"],
 };
@@ -155986,7 +155958,7 @@ function validate800(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate800.evaluated;
@@ -156262,8 +156234,8 @@ validate800.evaluated = {
 exports.response_retire_investigation_api_v1_incidents__incident_id__retention_expiry_post =
   validate803;
 const schema451 = {
-  $id: "urn:mediguard:response:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post",
-  $ref: "urn:mediguard:api#/$defs/RetirementReceipt",
+  $id: "urn:lumen:response:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post",
+  $ref: "urn:lumen:api#/$defs/RetirementReceipt",
 };
 const schema452 = {
   additionalProperties: false,
@@ -156907,7 +156879,7 @@ function validate803(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:retire_investigation_api_v1_incidents__incident_id__retention_expiry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate803.evaluated;
@@ -156944,7 +156916,7 @@ validate803.evaluated = {
 exports.request_investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get =
   validate806;
 const schema453 = {
-  $id: "urn:mediguard:request:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get",
+  $id: "urn:lumen:request:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -156983,7 +156955,7 @@ function validate806(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate806.evaluated;
@@ -157280,8 +157252,8 @@ validate806.evaluated = {
 exports.response_investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get =
   validate807;
 const schema454 = {
-  $id: "urn:mediguard:response:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/RetirementReceipt",
+  $id: "urn:lumen:response:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/RetirementReceipt",
 };
 
 function validate808(
@@ -157866,7 +157838,7 @@ function validate807(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:investigation_retirement_receipt_api_v1_incidents__incident_id__retention_expiry_operations__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate807.evaluated;
@@ -157903,7 +157875,7 @@ validate807.evaluated = {
 exports.request_investigation_hold_api_v1_incidents__incident_id__retention_hold_get =
   validate810;
 const schema456 = {
-  $id: "urn:mediguard:request:investigation_hold_api_v1_incidents__incident_id__retention_hold_get",
+  $id: "urn:lumen:request:investigation_hold_api_v1_incidents__incident_id__retention_hold_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -157941,7 +157913,7 @@ function validate810(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:investigation_hold_api_v1_incidents__incident_id__retention_hold_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:investigation_hold_api_v1_incidents__incident_id__retention_hold_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate810.evaluated;
@@ -158193,8 +158165,8 @@ validate810.evaluated = {
 exports.response_investigation_hold_api_v1_incidents__incident_id__retention_hold_get =
   validate811;
 const schema457 = {
-  $id: "urn:mediguard:response:investigation_hold_api_v1_incidents__incident_id__retention_hold_get",
-  $ref: "urn:mediguard:api#/$defs/InvestigationHoldView",
+  $id: "urn:lumen:response:investigation_hold_api_v1_incidents__incident_id__retention_hold_get",
+  $ref: "urn:lumen:api#/$defs/InvestigationHoldView",
 };
 const schema458 = {
   additionalProperties: false,
@@ -158224,7 +158196,7 @@ const schema458 = {
     },
     latest_change: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/InvestigationHoldReceipt" },
+        { $ref: "urn:lumen:api#/$defs/InvestigationHoldReceipt" },
         { type: "null" },
       ],
     },
@@ -159360,7 +159332,7 @@ function validate811(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:investigation_hold_api_v1_incidents__incident_id__retention_hold_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:investigation_hold_api_v1_incidents__incident_id__retention_hold_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate811.evaluated;
@@ -159397,7 +159369,7 @@ validate811.evaluated = {
 exports.request_change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch =
   validate816;
 const schema460 = {
-  $id: "urn:mediguard:request:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch",
+  $id: "urn:lumen:request:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -159421,7 +159393,7 @@ const schema460 = {
       },
       required: ["kind"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/InvestigationHoldRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/InvestigationHoldRequest" },
   },
   required: ["path", "query", "body"],
 };
@@ -159711,7 +159683,7 @@ function validate816(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate816.evaluated;
@@ -159987,8 +159959,8 @@ validate816.evaluated = {
 exports.response_change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch =
   validate819;
 const schema462 = {
-  $id: "urn:mediguard:response:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch",
-  $ref: "urn:mediguard:api#/$defs/InvestigationHoldReceipt",
+  $id: "urn:lumen:response:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch",
+  $ref: "urn:lumen:api#/$defs/InvestigationHoldReceipt",
 };
 
 function validate820(
@@ -160435,7 +160407,7 @@ function validate819(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:change_investigation_hold_api_v1_incidents__incident_id__retention_hold_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate819.evaluated;
@@ -160472,7 +160444,7 @@ validate819.evaluated = {
 exports.request_investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get =
   validate822;
 const schema464 = {
-  $id: "urn:mediguard:request:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get",
+  $id: "urn:lumen:request:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -160511,7 +160483,7 @@ function validate822(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate822.evaluated;
@@ -160808,8 +160780,8 @@ validate822.evaluated = {
 exports.response_investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get =
   validate823;
 const schema465 = {
-  $id: "urn:mediguard:response:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/InvestigationHoldReceipt",
+  $id: "urn:lumen:response:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/InvestigationHoldReceipt",
 };
 
 function validate824(
@@ -161256,7 +161228,7 @@ function validate823(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:investigation_hold_receipt_api_v1_incidents__incident_id__retention_hold_operations__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate823.evaluated;
@@ -161293,7 +161265,7 @@ validate823.evaluated = {
 exports.request_change_status_api_v1_incidents__incident_id__status_patch =
   validate826;
 const schema467 = {
-  $id: "urn:mediguard:request:change_status_api_v1_incidents__incident_id__status_patch",
+  $id: "urn:lumen:request:change_status_api_v1_incidents__incident_id__status_patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -161317,7 +161289,7 @@ const schema467 = {
       },
       required: ["kind"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SetStatus" },
+    body: { $ref: "urn:lumen:api#/$defs/SetStatus" },
   },
   required: ["path", "query", "body"],
 };
@@ -161610,7 +161582,7 @@ function validate826(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:change_status_api_v1_incidents__incident_id__status_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:change_status_api_v1_incidents__incident_id__status_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate826.evaluated;
@@ -161886,8 +161858,8 @@ validate826.evaluated = {
 exports.response_change_status_api_v1_incidents__incident_id__status_patch =
   validate829;
 const schema469 = {
-  $id: "urn:mediguard:response:change_status_api_v1_incidents__incident_id__status_patch",
-  $ref: "urn:mediguard:api#/$defs/ReceiptView",
+  $id: "urn:lumen:response:change_status_api_v1_incidents__incident_id__status_patch",
+  $ref: "urn:lumen:api#/$defs/ReceiptView",
 };
 
 function validate830(
@@ -162223,7 +162195,7 @@ function validate829(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:change_status_api_v1_incidents__incident_id__status_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:change_status_api_v1_incidents__incident_id__status_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate829.evaluated;
@@ -162260,7 +162232,7 @@ validate829.evaluated = {
 exports.request_investigation_assignees_api_v1_investigation_assignees_get =
   validate832;
 const schema471 = {
-  $id: "urn:mediguard:request:investigation_assignees_api_v1_investigation_assignees_get",
+  $id: "urn:lumen:request:investigation_assignees_api_v1_investigation_assignees_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -162304,7 +162276,7 @@ function validate832(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:investigation_assignees_api_v1_investigation_assignees_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:investigation_assignees_api_v1_investigation_assignees_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate832.evaluated;
@@ -162568,14 +162540,14 @@ validate832.evaluated = {
 exports.response_investigation_assignees_api_v1_investigation_assignees_get =
   validate833;
 const schema472 = {
-  $id: "urn:mediguard:response:investigation_assignees_api_v1_investigation_assignees_get",
-  $ref: "urn:mediguard:api#/$defs/AssigneesPage",
+  $id: "urn:lumen:response:investigation_assignees_api_v1_investigation_assignees_get",
+  $ref: "urn:lumen:api#/$defs/AssigneesPage",
 };
 const schema473 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/AssigneeView" },
+      items: { $ref: "urn:lumen:api#/$defs/AssigneeView" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -163022,7 +162994,7 @@ function validate833(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:investigation_assignees_api_v1_investigation_assignees_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:investigation_assignees_api_v1_investigation_assignees_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate833.evaluated;
@@ -163058,7 +163030,7 @@ validate833.evaluated = {
 
 exports.request_list_providers_api_v1_oidc_providers_get = validate838;
 const schema475 = {
-  $id: "urn:mediguard:request:list_providers_api_v1_oidc_providers_get",
+  $id: "urn:lumen:request:list_providers_api_v1_oidc_providers_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -163075,7 +163047,7 @@ function validate838(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:list_providers_api_v1_oidc_providers_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:list_providers_api_v1_oidc_providers_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate838.evaluated;
@@ -163122,13 +163094,13 @@ validate838.evaluated = {
 
 exports.response_list_providers_api_v1_oidc_providers_get = validate839;
 const schema476 = {
-  $id: "urn:mediguard:response:list_providers_api_v1_oidc_providers_get",
-  $ref: "urn:mediguard:api#/$defs/ProviderPage",
+  $id: "urn:lumen:response:list_providers_api_v1_oidc_providers_get",
+  $ref: "urn:lumen:api#/$defs/ProviderPage",
 };
 const schema477 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/ProviderView" },
+      items: { $ref: "urn:lumen:api#/$defs/ProviderView" },
       title: "Items",
       type: "array",
     },
@@ -163761,7 +163733,7 @@ function validate839(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:list_providers_api_v1_oidc_providers_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:list_providers_api_v1_oidc_providers_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate839.evaluated;
@@ -163797,10 +163769,10 @@ validate839.evaluated = {
 
 exports.request_create_provider_api_v1_oidc_providers_post = validate844;
 const schema479 = {
-  $id: "urn:mediguard:request:create_provider_api_v1_oidc_providers_post",
+  $id: "urn:lumen:request:create_provider_api_v1_oidc_providers_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/ProviderCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/ProviderCreate" } },
   required: ["body"],
 };
 const schema480 = {
@@ -164509,7 +164481,7 @@ function validate844(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_provider_api_v1_oidc_providers_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_provider_api_v1_oidc_providers_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate844.evaluated;
@@ -164591,8 +164563,8 @@ validate844.evaluated = {
 
 exports.response_create_provider_api_v1_oidc_providers_post = validate847;
 const schema481 = {
-  $id: "urn:mediguard:response:create_provider_api_v1_oidc_providers_post",
-  $ref: "urn:mediguard:api#/$defs/ProviderView",
+  $id: "urn:lumen:response:create_provider_api_v1_oidc_providers_post",
+  $ref: "urn:lumen:api#/$defs/ProviderView",
 };
 
 function validate848(
@@ -165062,7 +165034,7 @@ function validate847(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_provider_api_v1_oidc_providers_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_provider_api_v1_oidc_providers_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate847.evaluated;
@@ -165099,7 +165071,7 @@ validate847.evaluated = {
 exports.request_delete_provider_api_v1_oidc_providers__provider_id__delete =
   validate850;
 const schema483 = {
-  $id: "urn:mediguard:request:delete_provider_api_v1_oidc_providers__provider_id__delete",
+  $id: "urn:lumen:request:delete_provider_api_v1_oidc_providers__provider_id__delete",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -165125,7 +165097,7 @@ function validate850(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:delete_provider_api_v1_oidc_providers__provider_id__delete" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:delete_provider_api_v1_oidc_providers__provider_id__delete" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate850.evaluated;
@@ -165277,8 +165249,8 @@ validate850.evaluated = {
 exports.response_delete_provider_api_v1_oidc_providers__provider_id__delete =
   validate851;
 const schema484 = {
-  $id: "urn:mediguard:response:delete_provider_api_v1_oidc_providers__provider_id__delete",
-  $ref: "urn:mediguard:api#/$defs/OperationResult",
+  $id: "urn:lumen:response:delete_provider_api_v1_oidc_providers__provider_id__delete",
+  $ref: "urn:lumen:api#/$defs/OperationResult",
 };
 
 function validate852(
@@ -165375,7 +165347,7 @@ function validate851(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:delete_provider_api_v1_oidc_providers__provider_id__delete" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:delete_provider_api_v1_oidc_providers__provider_id__delete" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate851.evaluated;
@@ -165412,7 +165384,7 @@ validate851.evaluated = {
 exports.request_provider_detail_api_v1_oidc_providers__provider_id__get =
   validate854;
 const schema486 = {
-  $id: "urn:mediguard:request:provider_detail_api_v1_oidc_providers__provider_id__get",
+  $id: "urn:lumen:request:provider_detail_api_v1_oidc_providers__provider_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -165438,7 +165410,7 @@ function validate854(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:provider_detail_api_v1_oidc_providers__provider_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:provider_detail_api_v1_oidc_providers__provider_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate854.evaluated;
@@ -165590,8 +165562,8 @@ validate854.evaluated = {
 exports.response_provider_detail_api_v1_oidc_providers__provider_id__get =
   validate855;
 const schema487 = {
-  $id: "urn:mediguard:response:provider_detail_api_v1_oidc_providers__provider_id__get",
-  $ref: "urn:mediguard:api#/$defs/ProviderView",
+  $id: "urn:lumen:response:provider_detail_api_v1_oidc_providers__provider_id__get",
+  $ref: "urn:lumen:api#/$defs/ProviderView",
 };
 
 function validate856(
@@ -166061,7 +166033,7 @@ function validate855(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:provider_detail_api_v1_oidc_providers__provider_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:provider_detail_api_v1_oidc_providers__provider_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate855.evaluated;
@@ -166098,7 +166070,7 @@ validate855.evaluated = {
 exports.request_update_provider_api_v1_oidc_providers__provider_id__patch =
   validate858;
 const schema489 = {
-  $id: "urn:mediguard:request:update_provider_api_v1_oidc_providers__provider_id__patch",
+  $id: "urn:lumen:request:update_provider_api_v1_oidc_providers__provider_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -166110,7 +166082,7 @@ const schema489 = {
       },
       required: ["provider_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/ProviderPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/ProviderPatch" },
   },
   required: ["path", "body"],
 };
@@ -167255,7 +167227,7 @@ function validate858(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_provider_api_v1_oidc_providers__provider_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_provider_api_v1_oidc_providers__provider_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate858.evaluated;
@@ -167436,8 +167408,8 @@ validate858.evaluated = {
 exports.response_update_provider_api_v1_oidc_providers__provider_id__patch =
   validate861;
 const schema491 = {
-  $id: "urn:mediguard:response:update_provider_api_v1_oidc_providers__provider_id__patch",
-  $ref: "urn:mediguard:api#/$defs/ProviderView",
+  $id: "urn:lumen:response:update_provider_api_v1_oidc_providers__provider_id__patch",
+  $ref: "urn:lumen:api#/$defs/ProviderView",
 };
 
 function validate862(
@@ -167907,7 +167879,7 @@ function validate861(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_provider_api_v1_oidc_providers__provider_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_provider_api_v1_oidc_providers__provider_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate861.evaluated;
@@ -167944,7 +167916,7 @@ validate861.evaluated = {
 exports.request_list_identities_api_v1_oidc_providers__provider_id__identities_get =
   validate864;
 const schema493 = {
-  $id: "urn:mediguard:request:list_identities_api_v1_oidc_providers__provider_id__identities_get",
+  $id: "urn:lumen:request:list_identities_api_v1_oidc_providers__provider_id__identities_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -167970,7 +167942,7 @@ function validate864(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:list_identities_api_v1_oidc_providers__provider_id__identities_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:list_identities_api_v1_oidc_providers__provider_id__identities_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate864.evaluated;
@@ -168122,13 +168094,13 @@ validate864.evaluated = {
 exports.response_list_identities_api_v1_oidc_providers__provider_id__identities_get =
   validate865;
 const schema494 = {
-  $id: "urn:mediguard:response:list_identities_api_v1_oidc_providers__provider_id__identities_get",
-  $ref: "urn:mediguard:api#/$defs/IdentityPage",
+  $id: "urn:lumen:response:list_identities_api_v1_oidc_providers__provider_id__identities_get",
+  $ref: "urn:lumen:api#/$defs/IdentityPage",
 };
 const schema495 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/IdentityView" },
+      items: { $ref: "urn:lumen:api#/$defs/IdentityView" },
       title: "Items",
       type: "array",
     },
@@ -168624,7 +168596,7 @@ function validate865(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:list_identities_api_v1_oidc_providers__provider_id__identities_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:list_identities_api_v1_oidc_providers__provider_id__identities_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate865.evaluated;
@@ -168661,7 +168633,7 @@ validate865.evaluated = {
 exports.request_link_identity_api_v1_oidc_providers__provider_id__identities_post =
   validate870;
 const schema497 = {
-  $id: "urn:mediguard:request:link_identity_api_v1_oidc_providers__provider_id__identities_post",
+  $id: "urn:lumen:request:link_identity_api_v1_oidc_providers__provider_id__identities_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -168673,7 +168645,7 @@ const schema497 = {
       },
       required: ["provider_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/IdentityCreate" },
+    body: { $ref: "urn:lumen:api#/$defs/IdentityCreate" },
   },
   required: ["path", "body"],
 };
@@ -168871,7 +168843,7 @@ function validate870(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:link_identity_api_v1_oidc_providers__provider_id__identities_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:link_identity_api_v1_oidc_providers__provider_id__identities_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate870.evaluated;
@@ -169052,8 +169024,8 @@ validate870.evaluated = {
 exports.response_link_identity_api_v1_oidc_providers__provider_id__identities_post =
   validate873;
 const schema499 = {
-  $id: "urn:mediguard:response:link_identity_api_v1_oidc_providers__provider_id__identities_post",
-  $ref: "urn:mediguard:api#/$defs/IdentityView",
+  $id: "urn:lumen:response:link_identity_api_v1_oidc_providers__provider_id__identities_post",
+  $ref: "urn:lumen:api#/$defs/IdentityView",
 };
 
 function validate874(
@@ -169403,7 +169375,7 @@ function validate873(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:link_identity_api_v1_oidc_providers__provider_id__identities_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:link_identity_api_v1_oidc_providers__provider_id__identities_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate873.evaluated;
@@ -169440,7 +169412,7 @@ validate873.evaluated = {
 exports.request_unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete =
   validate876;
 const schema501 = {
-  $id: "urn:mediguard:request:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete",
+  $id: "urn:lumen:request:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -169471,7 +169443,7 @@ function validate876(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate876.evaluated;
@@ -169671,8 +169643,8 @@ validate876.evaluated = {
 exports.response_unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete =
   validate877;
 const schema502 = {
-  $id: "urn:mediguard:response:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete",
-  $ref: "urn:mediguard:api#/$defs/OperationResult",
+  $id: "urn:lumen:response:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete",
+  $ref: "urn:lumen:api#/$defs/OperationResult",
 };
 
 function validate878(
@@ -169769,7 +169741,7 @@ function validate877(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:unlink_identity_api_v1_oidc_providers__provider_id__identities__external_identity_id__delete" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate877.evaluated;
@@ -169806,7 +169778,7 @@ validate877.evaluated = {
 exports.request_retention_candidates_api_v1_retention_candidates_get =
   validate880;
 const schema504 = {
-  $id: "urn:mediguard:request:retention_candidates_api_v1_retention_candidates_get",
+  $id: "urn:lumen:request:retention_candidates_api_v1_retention_candidates_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -169842,7 +169814,7 @@ function validate880(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:retention_candidates_api_v1_retention_candidates_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:retention_candidates_api_v1_retention_candidates_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate880.evaluated;
@@ -170074,14 +170046,14 @@ validate880.evaluated = {
 exports.response_retention_candidates_api_v1_retention_candidates_get =
   validate881;
 const schema505 = {
-  $id: "urn:mediguard:response:retention_candidates_api_v1_retention_candidates_get",
-  $ref: "urn:mediguard:api#/$defs/RetentionCandidatePage",
+  $id: "urn:lumen:response:retention_candidates_api_v1_retention_candidates_get",
+  $ref: "urn:lumen:api#/$defs/RetentionCandidatePage",
 };
 const schema506 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/RetentionCandidate" },
+      items: { $ref: "urn:lumen:api#/$defs/RetentionCandidate" },
       maxItems: 100,
       title: "Items",
       type: "array",
@@ -170751,7 +170723,7 @@ function validate881(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retention_candidates_api_v1_retention_candidates_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:retention_candidates_api_v1_retention_candidates_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate881.evaluated;
@@ -170788,7 +170760,7 @@ validate881.evaluated = {
 exports.request_retention_eligibility_api_v1_retention_candidates__source_id__get =
   validate886;
 const schema508 = {
-  $id: "urn:mediguard:request:retention_eligibility_api_v1_retention_candidates__source_id__get",
+  $id: "urn:lumen:request:retention_eligibility_api_v1_retention_candidates__source_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -170814,7 +170786,7 @@ function validate886(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:retention_eligibility_api_v1_retention_candidates__source_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:retention_eligibility_api_v1_retention_candidates__source_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate886.evaluated;
@@ -170962,8 +170934,8 @@ validate886.evaluated = {
 exports.response_retention_eligibility_api_v1_retention_candidates__source_id__get =
   validate887;
 const schema509 = {
-  $id: "urn:mediguard:response:retention_eligibility_api_v1_retention_candidates__source_id__get",
-  $ref: "urn:mediguard:api#/$defs/RetentionEligibilityView",
+  $id: "urn:lumen:response:retention_eligibility_api_v1_retention_candidates__source_id__get",
+  $ref: "urn:lumen:api#/$defs/RetentionEligibilityView",
 };
 const schema510 = {
   additionalProperties: false,
@@ -171658,7 +171630,7 @@ function validate887(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retention_eligibility_api_v1_retention_candidates__source_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:retention_eligibility_api_v1_retention_candidates__source_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate887.evaluated;
@@ -171695,7 +171667,7 @@ validate887.evaluated = {
 exports.request_positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get =
   validate890;
 const schema511 = {
-  $id: "urn:mediguard:request:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get",
+  $id: "urn:lumen:request:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -171721,7 +171693,7 @@ function validate890(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate890.evaluated;
@@ -171869,8 +171841,8 @@ validate890.evaluated = {
 exports.response_positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get =
   validate891;
 const schema512 = {
-  $id: "urn:mediguard:response:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get",
-  $ref: "urn:mediguard:api#/$defs/PositiveEvidenceReview",
+  $id: "urn:lumen:response:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get",
+  $ref: "urn:lumen:api#/$defs/PositiveEvidenceReview",
 };
 const schema513 = {
   additionalProperties: false,
@@ -171917,7 +171889,7 @@ const schema513 = {
       type: "string",
     },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
-    timing: { $ref: "urn:mediguard:api#/$defs/PositiveEvidenceTiming" },
+    timing: { $ref: "urn:lumen:api#/$defs/PositiveEvidenceTiming" },
     unfinalized_source_count: {
       maximum: 10000,
       minimum: 0,
@@ -173215,7 +173187,7 @@ function validate891(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:positive_evidence_review_api_v1_retention_candidates__source_id__positive_evidence_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate891.evaluated;
@@ -173252,7 +173224,7 @@ validate891.evaluated = {
 exports.request_approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post =
   validate896;
 const schema515 = {
-  $id: "urn:mediguard:request:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post",
+  $id: "urn:lumen:request:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -173264,7 +173236,7 @@ const schema515 = {
       },
       required: ["source_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/PositiveEvidenceApproval" },
+    body: { $ref: "urn:lumen:api#/$defs/PositiveEvidenceApproval" },
   },
   required: ["path", "body"],
 };
@@ -173538,7 +173510,7 @@ function validate896(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate896.evaluated;
@@ -173715,8 +173687,8 @@ validate896.evaluated = {
 exports.response_approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post =
   validate899;
 const schema517 = {
-  $id: "urn:mediguard:response:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post",
-  $ref: "urn:mediguard:api#/$defs/PositiveEvidenceApprovalReceipt",
+  $id: "urn:lumen:response:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post",
+  $ref: "urn:lumen:api#/$defs/PositiveEvidenceApprovalReceipt",
 };
 const schema518 = {
   additionalProperties: false,
@@ -174484,7 +174456,7 @@ function validate899(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:approve_positive_evidence_expiry_api_v1_retention_candidates__source_id__positive_evidence_expiry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate899.evaluated;
@@ -174521,7 +174493,7 @@ validate899.evaluated = {
 exports.request_configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get =
   validate902;
 const schema519 = {
-  $id: "urn:mediguard:request:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get",
+  $id: "urn:lumen:request:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -174547,7 +174519,7 @@ function validate902(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate902.evaluated;
@@ -174699,8 +174671,8 @@ validate902.evaluated = {
 exports.response_configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get =
   validate903;
 const schema520 = {
-  $id: "urn:mediguard:response:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/ConfigurationApprovalReceipt",
+  $id: "urn:lumen:response:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/ConfigurationApprovalReceipt",
 };
 const schema521 = {
   additionalProperties: false,
@@ -175409,7 +175381,7 @@ function validate903(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:configuration_retention_receipt_api_v1_retention_configuration_approvals__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate903.evaluated;
@@ -175446,7 +175418,7 @@ validate903.evaluated = {
 exports.request_configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get =
   validate906;
 const schema522 = {
-  $id: "urn:mediguard:request:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get",
+  $id: "urn:lumen:request:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -175472,7 +175444,7 @@ function validate906(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate906.evaluated;
@@ -175624,8 +175596,8 @@ validate906.evaluated = {
 exports.response_configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get =
   validate907;
 const schema523 = {
-  $id: "urn:mediguard:response:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get",
-  $ref: "urn:mediguard:api#/$defs/ConfigurationErasurePlan",
+  $id: "urn:lumen:response:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get",
+  $ref: "urn:lumen:api#/$defs/ConfigurationErasurePlan",
 };
 const schema524 = {
   additionalProperties: false,
@@ -175660,7 +175632,7 @@ const schema524 = {
     },
     selection_window: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/SelectionWindow" },
+        { $ref: "urn:lumen:api#/$defs/SelectionWindow" },
         { type: "null" },
       ],
     },
@@ -176546,7 +176518,7 @@ function validate907(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:configuration_erasure_plan_api_v1_retention_configuration_approvals__operation_id__erasure_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate907.evaluated;
@@ -176583,7 +176555,7 @@ validate907.evaluated = {
 exports.request_erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post =
   validate912;
 const schema526 = {
-  $id: "urn:mediguard:request:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post",
+  $id: "urn:lumen:request:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -176595,7 +176567,7 @@ const schema526 = {
       },
       required: ["operation_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/ConfigurationErasureRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/ConfigurationErasureRequest" },
   },
   required: ["path", "body"],
 };
@@ -176805,7 +176777,7 @@ function validate912(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate912.evaluated;
@@ -176986,8 +176958,8 @@ validate912.evaluated = {
 exports.response_erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post =
   validate915;
 const schema528 = {
-  $id: "urn:mediguard:response:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post",
-  $ref: "urn:mediguard:api#/$defs/ConfigurationErasureReceipt",
+  $id: "urn:lumen:response:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post",
+  $ref: "urn:lumen:api#/$defs/ConfigurationErasureReceipt",
 };
 const schema529 = {
   additionalProperties: false,
@@ -177024,7 +176996,7 @@ const schema529 = {
     },
     selection_window: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/SelectionWindow" },
+        { $ref: "urn:lumen:api#/$defs/SelectionWindow" },
         { type: "null" },
       ],
     },
@@ -177736,7 +177708,7 @@ function validate915(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:erase_configuration_revision_api_v1_retention_configuration_approvals__operation_id__erasure_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate915.evaluated;
@@ -177773,7 +177745,7 @@ validate915.evaluated = {
 exports.request_configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get =
   validate919;
 const schema530 = {
-  $id: "urn:mediguard:request:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get",
+  $id: "urn:lumen:request:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -177799,7 +177771,7 @@ function validate919(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate919.evaluated;
@@ -177951,8 +177923,8 @@ validate919.evaluated = {
 exports.response_configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get =
   validate920;
 const schema531 = {
-  $id: "urn:mediguard:response:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/ConfigurationErasureReceipt",
+  $id: "urn:lumen:response:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/ConfigurationErasureReceipt",
 };
 
 function validate921(
@@ -178642,7 +178614,7 @@ function validate920(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:configuration_erasure_receipt_api_v1_retention_configuration_erasures__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate920.evaluated;
@@ -178679,7 +178651,7 @@ validate920.evaluated = {
 exports.request_configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get =
   validate924;
 const schema533 = {
-  $id: "urn:mediguard:request:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get",
+  $id: "urn:lumen:request:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -178706,7 +178678,7 @@ function validate924(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate924.evaluated;
@@ -178898,8 +178870,8 @@ validate924.evaluated = {
 exports.response_configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get =
   validate925;
 const schema534 = {
-  $id: "urn:mediguard:response:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get",
-  $ref: "urn:mediguard:api#/$defs/ConfigurationReview",
+  $id: "urn:lumen:response:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get",
+  $ref: "urn:lumen:api#/$defs/ConfigurationReview",
 };
 const schema535 = {
   additionalProperties: false,
@@ -178950,13 +178922,13 @@ const schema535 = {
     selected_now: { title: "Selected Now", type: "boolean" },
     selection_window: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/SelectionWindow" },
+        { $ref: "urn:lumen:api#/$defs/SelectionWindow" },
         { type: "null" },
       ],
     },
     state: { enum: ["active", "retired"], title: "State", type: "string" },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
-    timing: { $ref: "urn:mediguard:api#/$defs/ConfigurationTiming" },
+    timing: { $ref: "urn:lumen:api#/$defs/ConfigurationTiming" },
     version: {
       maximum: 2147483647,
       minimum: 1,
@@ -180652,7 +180624,7 @@ function validate925(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:configuration_retention_review_api_v1_retention_configuration_revisions__kind___revision_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate925.evaluated;
@@ -180689,7 +180661,7 @@ validate925.evaluated = {
 exports.request_approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post =
   validate931;
 const schema537 = {
-  $id: "urn:mediguard:request:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post",
+  $id: "urn:lumen:request:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -180702,7 +180674,7 @@ const schema537 = {
       },
       required: ["kind", "revision_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/ConfigurationApprovalRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/ConfigurationApprovalRequest" },
   },
   required: ["path", "body"],
 };
@@ -180981,7 +180953,7 @@ function validate931(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate931.evaluated;
@@ -181202,8 +181174,8 @@ validate931.evaluated = {
 exports.response_approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post =
   validate934;
 const schema539 = {
-  $id: "urn:mediguard:response:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post",
-  $ref: "urn:mediguard:api#/$defs/ConfigurationApprovalReceipt",
+  $id: "urn:lumen:response:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post",
+  $ref: "urn:lumen:api#/$defs/ConfigurationApprovalReceipt",
 };
 
 function validate935(
@@ -181850,7 +181822,7 @@ function validate934(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:approve_configuration_retention_api_v1_retention_configuration_revisions__kind___revision_id__approval_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate934.evaluated;
@@ -181887,11 +181859,11 @@ validate934.evaluated = {
 exports.request_start_credential_retention_run_api_v1_retention_credential_runs_post =
   validate937;
 const schema541 = {
-  $id: "urn:mediguard:request:start_credential_retention_run_api_v1_retention_credential_runs_post",
+  $id: "urn:lumen:request:start_credential_retention_run_api_v1_retention_credential_runs_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/SessionRetentionRequest" },
   },
   required: ["body"],
 };
@@ -182082,7 +182054,7 @@ function validate937(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_credential_retention_run_api_v1_retention_credential_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_credential_retention_run_api_v1_retention_credential_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate937.evaluated;
@@ -182165,8 +182137,8 @@ validate937.evaluated = {
 exports.response_start_credential_retention_run_api_v1_retention_credential_runs_post =
   validate940;
 const schema543 = {
-  $id: "urn:mediguard:response:start_credential_retention_run_api_v1_retention_credential_runs_post",
-  $ref: "urn:mediguard:api#/$defs/CredentialRetentionRunView",
+  $id: "urn:lumen:response:start_credential_retention_run_api_v1_retention_credential_runs_post",
+  $ref: "urn:lumen:api#/$defs/CredentialRetentionRunView",
 };
 const schema544 = {
   additionalProperties: false,
@@ -182651,7 +182623,7 @@ function validate940(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_credential_retention_run_api_v1_retention_credential_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_credential_retention_run_api_v1_retention_credential_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate940.evaluated;
@@ -182688,7 +182660,7 @@ validate940.evaluated = {
 exports.request_credential_retention_run_api_v1_retention_credential_runs__run_id__get =
   validate943;
 const schema545 = {
-  $id: "urn:mediguard:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
+  $id: "urn:lumen:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -182714,7 +182686,7 @@ function validate943(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate943.evaluated;
@@ -182861,8 +182833,8 @@ validate943.evaluated = {
 exports.response_credential_retention_run_api_v1_retention_credential_runs__run_id__get =
   validate944;
 const schema546 = {
-  $id: "urn:mediguard:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/CredentialRetentionRunView",
+  $id: "urn:lumen:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get",
+  $ref: "urn:lumen:api#/$defs/CredentialRetentionRunView",
 };
 
 function validate945(
@@ -183307,7 +183279,7 @@ function validate944(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:credential_retention_run_api_v1_retention_credential_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate944.evaluated;
@@ -183344,7 +183316,7 @@ validate944.evaluated = {
 exports.request_credential_retention_preview_api_v1_retention_credentials_get =
   validate947;
 const schema548 = {
-  $id: "urn:mediguard:request:credential_retention_preview_api_v1_retention_credentials_get",
+  $id: "urn:lumen:request:credential_retention_preview_api_v1_retention_credentials_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -183361,7 +183333,7 @@ function validate947(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate947.evaluated;
@@ -183409,8 +183381,8 @@ validate947.evaluated = {
 exports.response_credential_retention_preview_api_v1_retention_credentials_get =
   validate948;
 const schema549 = {
-  $id: "urn:mediguard:response:credential_retention_preview_api_v1_retention_credentials_get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+  $id: "urn:lumen:response:credential_retention_preview_api_v1_retention_credentials_get",
+  $ref: "urn:lumen:api#/$defs/SessionRetentionPreview",
 };
 const schema550 = {
   additionalProperties: false,
@@ -183789,7 +183761,7 @@ function validate948(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:credential_retention_preview_api_v1_retention_credentials_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate948.evaluated;
@@ -183826,7 +183798,7 @@ validate948.evaluated = {
 exports.request_retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get =
   validate951;
 const schema551 = {
-  $id: "urn:mediguard:request:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get",
+  $id: "urn:lumen:request:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -183852,7 +183824,7 @@ function validate951(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate951.evaluated;
@@ -184004,8 +183976,8 @@ validate951.evaluated = {
 exports.response_retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get =
   validate952;
 const schema552 = {
-  $id: "urn:mediguard:response:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/DeviceErasureReceipt",
+  $id: "urn:lumen:response:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/DeviceErasureReceipt",
 };
 const schema553 = {
   additionalProperties: false,
@@ -184476,7 +184448,7 @@ function validate952(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:retained_device_erasure_receipt_api_v1_retention_device_erasures__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate952.evaluated;
@@ -184513,11 +184485,11 @@ validate952.evaluated = {
 exports.request_start_dns_retention_run_api_v1_retention_dns_observation_runs_post =
   validate955;
 const schema554 = {
-  $id: "urn:mediguard:request:start_dns_retention_run_api_v1_retention_dns_observation_runs_post",
+  $id: "urn:lumen:request:start_dns_retention_run_api_v1_retention_dns_observation_runs_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/SessionRetentionRequest" },
   },
   required: ["body"],
 };
@@ -184693,7 +184665,7 @@ function validate955(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_dns_retention_run_api_v1_retention_dns_observation_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_dns_retention_run_api_v1_retention_dns_observation_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate955.evaluated;
@@ -184776,8 +184748,8 @@ validate955.evaluated = {
 exports.response_start_dns_retention_run_api_v1_retention_dns_observation_runs_post =
   validate958;
 const schema556 = {
-  $id: "urn:mediguard:response:start_dns_retention_run_api_v1_retention_dns_observation_runs_post",
-  $ref: "urn:mediguard:api#/$defs/ObservationRetentionRunView",
+  $id: "urn:lumen:response:start_dns_retention_run_api_v1_retention_dns_observation_runs_post",
+  $ref: "urn:lumen:api#/$defs/ObservationRetentionRunView",
 };
 const schema557 = {
   additionalProperties: false,
@@ -185269,7 +185241,7 @@ function validate958(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_dns_retention_run_api_v1_retention_dns_observation_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_dns_retention_run_api_v1_retention_dns_observation_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate958.evaluated;
@@ -185306,7 +185278,7 @@ validate958.evaluated = {
 exports.request_dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get =
   validate961;
 const schema558 = {
-  $id: "urn:mediguard:request:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get",
+  $id: "urn:lumen:request:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -185332,7 +185304,7 @@ function validate961(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate961.evaluated;
@@ -185479,8 +185451,8 @@ validate961.evaluated = {
 exports.response_dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get =
   validate962;
 const schema559 = {
-  $id: "urn:mediguard:response:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/ObservationRetentionRunView",
+  $id: "urn:lumen:response:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get",
+  $ref: "urn:lumen:api#/$defs/ObservationRetentionRunView",
 };
 
 function validate963(
@@ -185930,7 +185902,7 @@ function validate962(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:dns_retention_run_api_v1_retention_dns_observation_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate962.evaluated;
@@ -185967,7 +185939,7 @@ validate962.evaluated = {
 exports.request_dns_retention_preview_api_v1_retention_dns_observations_get =
   validate965;
 const schema561 = {
-  $id: "urn:mediguard:request:dns_retention_preview_api_v1_retention_dns_observations_get",
+  $id: "urn:lumen:request:dns_retention_preview_api_v1_retention_dns_observations_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -185984,7 +185956,7 @@ function validate965(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:dns_retention_preview_api_v1_retention_dns_observations_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:dns_retention_preview_api_v1_retention_dns_observations_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate965.evaluated;
@@ -186032,8 +186004,8 @@ validate965.evaluated = {
 exports.response_dns_retention_preview_api_v1_retention_dns_observations_get =
   validate966;
 const schema562 = {
-  $id: "urn:mediguard:response:dns_retention_preview_api_v1_retention_dns_observations_get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+  $id: "urn:lumen:response:dns_retention_preview_api_v1_retention_dns_observations_get",
+  $ref: "urn:lumen:api#/$defs/SessionRetentionPreview",
 };
 
 function validate967(
@@ -186380,7 +186352,7 @@ function validate966(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:dns_retention_preview_api_v1_retention_dns_observations_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:dns_retention_preview_api_v1_retention_dns_observations_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate966.evaluated;
@@ -186417,11 +186389,11 @@ validate966.evaluated = {
 exports.request_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post =
   validate969;
 const schema564 = {
-  $id: "urn:mediguard:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
+  $id: "urn:lumen:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/SessionRetentionRequest" },
   },
   required: ["body"],
 };
@@ -186597,7 +186569,7 @@ function validate969(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate969.evaluated;
@@ -186680,8 +186652,8 @@ validate969.evaluated = {
 exports.response_start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post =
   validate972;
 const schema566 = {
-  $id: "urn:mediguard:response:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
-  $ref: "urn:mediguard:api#/$defs/HeartbeatRetentionRunView",
+  $id: "urn:lumen:response:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post",
+  $ref: "urn:lumen:api#/$defs/HeartbeatRetentionRunView",
 };
 const schema567 = {
   additionalProperties: false,
@@ -187168,7 +187140,7 @@ function validate972(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_heartbeat_retention_run_api_v1_retention_heartbeat_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate972.evaluated;
@@ -187205,7 +187177,7 @@ validate972.evaluated = {
 exports.request_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get =
   validate975;
 const schema568 = {
-  $id: "urn:mediguard:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
+  $id: "urn:lumen:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -187231,7 +187203,7 @@ function validate975(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate975.evaluated;
@@ -187378,8 +187350,8 @@ validate975.evaluated = {
 exports.response_heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get =
   validate976;
 const schema569 = {
-  $id: "urn:mediguard:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/HeartbeatRetentionRunView",
+  $id: "urn:lumen:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get",
+  $ref: "urn:lumen:api#/$defs/HeartbeatRetentionRunView",
 };
 
 function validate977(
@@ -187826,7 +187798,7 @@ function validate976(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:heartbeat_retention_run_api_v1_retention_heartbeat_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate976.evaluated;
@@ -187863,7 +187835,7 @@ validate976.evaluated = {
 exports.request_heartbeat_retention_preview_api_v1_retention_heartbeats_get =
   validate979;
 const schema571 = {
-  $id: "urn:mediguard:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
+  $id: "urn:lumen:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -187880,7 +187852,7 @@ function validate979(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate979.evaluated;
@@ -187928,8 +187900,8 @@ validate979.evaluated = {
 exports.response_heartbeat_retention_preview_api_v1_retention_heartbeats_get =
   validate980;
 const schema572 = {
-  $id: "urn:mediguard:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+  $id: "urn:lumen:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get",
+  $ref: "urn:lumen:api#/$defs/SessionRetentionPreview",
 };
 
 function validate981(
@@ -188276,7 +188248,7 @@ function validate980(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:heartbeat_retention_preview_api_v1_retention_heartbeats_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate980.evaluated;
@@ -188313,7 +188285,7 @@ validate980.evaluated = {
 exports.request_identity_retention_review_api_v1_retention_identities__kind___identity_id__get =
   validate983;
 const schema574 = {
-  $id: "urn:mediguard:request:identity_retention_review_api_v1_retention_identities__kind___identity_id__get",
+  $id: "urn:lumen:request:identity_retention_review_api_v1_retention_identities__kind___identity_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -188340,7 +188312,7 @@ function validate983(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_retention_review_api_v1_retention_identities__kind___identity_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_retention_review_api_v1_retention_identities__kind___identity_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate983.evaluated;
@@ -188532,10 +188504,10 @@ validate983.evaluated = {
 exports.response_identity_retention_review_api_v1_retention_identities__kind___identity_id__get =
   validate984;
 const schema575 = {
-  $id: "urn:mediguard:response:identity_retention_review_api_v1_retention_identities__kind___identity_id__get",
+  $id: "urn:lumen:response:identity_retention_review_api_v1_retention_identities__kind___identity_id__get",
   anyOf: [
-    { $ref: "urn:mediguard:api#/$defs/DeviceIdentityReview" },
-    { $ref: "urn:mediguard:api#/$defs/SourceIdentityReview" },
+    { $ref: "urn:lumen:api#/$defs/DeviceIdentityReview" },
+    { $ref: "urn:lumen:api#/$defs/SourceIdentityReview" },
   ],
   title:
     "Response Identity Retention Review Api V1 Retention Identities  Kind   Identity Id  Get",
@@ -188543,8 +188515,8 @@ const schema575 = {
 const schema576 = {
   additionalProperties: false,
   properties: {
-    approval: { $ref: "urn:mediguard:api#/$defs/IdentityApprovalDiscovery" },
-    binding: { $ref: "urn:mediguard:api#/$defs/IdentityReviewBinding" },
+    approval: { $ref: "urn:lumen:api#/$defs/IdentityApprovalDiscovery" },
+    binding: { $ref: "urn:lumen:api#/$defs/IdentityReviewBinding" },
     identity_id: { format: "uuid", title: "Identity Id", type: "string" },
     kind: { const: "device", default: "device", title: "Kind", type: "string" },
     retained_dependencies: {
@@ -188573,7 +188545,7 @@ const schema576 = {
       type: "string",
     },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
-    timing: { $ref: "urn:mediguard:api#/$defs/IdentityTiming" },
+    timing: { $ref: "urn:lumen:api#/$defs/IdentityTiming" },
   },
   required: [
     "approval",
@@ -190019,8 +189991,8 @@ validate985.evaluated = {
 const schema580 = {
   additionalProperties: false,
   properties: {
-    approval: { $ref: "urn:mediguard:api#/$defs/IdentityApprovalDiscovery" },
-    binding: { $ref: "urn:mediguard:api#/$defs/IdentityReviewBinding" },
+    approval: { $ref: "urn:lumen:api#/$defs/IdentityApprovalDiscovery" },
+    binding: { $ref: "urn:lumen:api#/$defs/IdentityReviewBinding" },
     identity_id: { format: "uuid", title: "Identity Id", type: "string" },
     kind: { const: "source", default: "source", title: "Kind", type: "string" },
     retained_dependencies: {
@@ -190047,7 +190019,7 @@ const schema580 = {
       type: "string",
     },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
-    timing: { $ref: "urn:mediguard:api#/$defs/IdentityTiming" },
+    timing: { $ref: "urn:lumen:api#/$defs/IdentityTiming" },
   },
   required: [
     "approval",
@@ -190463,7 +190435,7 @@ function validate984(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_retention_review_api_v1_retention_identities__kind___identity_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_retention_review_api_v1_retention_identities__kind___identity_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate984.evaluated;
@@ -190553,7 +190525,7 @@ validate984.evaluated = { dynamicProps: true, dynamicItems: false };
 exports.request_approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post =
   validate998;
 const schema581 = {
-  $id: "urn:mediguard:request:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post",
+  $id: "urn:lumen:request:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -190566,7 +190538,7 @@ const schema581 = {
       },
       required: ["kind", "identity_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/IdentityApprovalRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/IdentityApprovalRequest" },
   },
   required: ["path", "body"],
 };
@@ -190845,7 +190817,7 @@ function validate998(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate998.evaluated;
@@ -191066,8 +191038,8 @@ validate998.evaluated = {
 exports.response_approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post =
   validate1001;
 const schema583 = {
-  $id: "urn:mediguard:response:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post",
-  $ref: "urn:mediguard:api#/$defs/IdentityApprovalReceipt",
+  $id: "urn:lumen:response:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post",
+  $ref: "urn:lumen:api#/$defs/IdentityApprovalReceipt",
 };
 const schema584 = {
   additionalProperties: false,
@@ -191661,7 +191633,7 @@ function validate1001(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:approve_identity_retention_api_v1_retention_identities__kind___identity_id__approval_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1001.evaluated;
@@ -191698,7 +191670,7 @@ validate1001.evaluated = {
 exports.request_identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get =
   validate1004;
 const schema585 = {
-  $id: "urn:mediguard:request:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get",
+  $id: "urn:lumen:request:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -191724,7 +191696,7 @@ function validate1004(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1004.evaluated;
@@ -191876,8 +191848,8 @@ validate1004.evaluated = {
 exports.response_identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get =
   validate1005;
 const schema586 = {
-  $id: "urn:mediguard:response:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/IdentityApprovalReceipt",
+  $id: "urn:lumen:response:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/IdentityApprovalReceipt",
 };
 
 function validate1006(
@@ -192418,7 +192390,7 @@ function validate1005(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_retention_receipt_api_v1_retention_identity_approvals__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1005.evaluated;
@@ -192455,7 +192427,7 @@ validate1005.evaluated = {
 exports.request_identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get =
   validate1008;
 const schema588 = {
-  $id: "urn:mediguard:request:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get",
+  $id: "urn:lumen:request:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -192481,7 +192453,7 @@ function validate1008(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1008.evaluated;
@@ -192633,8 +192605,8 @@ validate1008.evaluated = {
 exports.response_identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get =
   validate1009;
 const schema589 = {
-  $id: "urn:mediguard:response:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get",
-  $ref: "urn:mediguard:api#/$defs/IdentityErasurePlan",
+  $id: "urn:lumen:response:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get",
+  $ref: "urn:lumen:api#/$defs/IdentityErasurePlan",
 };
 const schema590 = {
   additionalProperties: false,
@@ -193295,7 +193267,7 @@ function validate1009(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_retention_erasure_plan_api_v1_retention_identity_approvals__operation_id__erasure_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1009.evaluated;
@@ -193332,7 +193304,7 @@ validate1009.evaluated = {
 exports.request_erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post =
   validate1012;
 const schema591 = {
-  $id: "urn:mediguard:request:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post",
+  $id: "urn:lumen:request:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -193344,7 +193316,7 @@ const schema591 = {
       },
       required: ["operation_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/DeviceErasureRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/DeviceErasureRequest" },
   },
   required: ["path", "body"],
 };
@@ -193554,7 +193526,7 @@ function validate1012(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1012.evaluated;
@@ -193735,8 +193707,8 @@ validate1012.evaluated = {
 exports.response_erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post =
   validate1015;
 const schema593 = {
-  $id: "urn:mediguard:response:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post",
-  $ref: "urn:mediguard:api#/$defs/DeviceErasureReceipt",
+  $id: "urn:lumen:response:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post",
+  $ref: "urn:lumen:api#/$defs/DeviceErasureReceipt",
 };
 
 function validate1016(
@@ -194171,7 +194143,7 @@ function validate1015(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:erase_retained_device_api_v1_retention_identity_approvals__operation_id__erasure_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1015.evaluated;
@@ -194208,11 +194180,11 @@ validate1015.evaluated = {
 exports.request_start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post =
   validate1018;
 const schema595 = {
-  $id: "urn:mediguard:request:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post",
+  $id: "urn:lumen:request:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/SessionRetentionRequest" },
   },
   required: ["body"],
 };
@@ -194388,7 +194360,7 @@ function validate1018(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1018.evaluated;
@@ -194471,8 +194443,8 @@ validate1018.evaluated = {
 exports.response_start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post =
   validate1021;
 const schema597 = {
-  $id: "urn:mediguard:response:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post",
-  $ref: "urn:mediguard:api#/$defs/ObservationRetentionRunView",
+  $id: "urn:lumen:response:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post",
+  $ref: "urn:lumen:api#/$defs/ObservationRetentionRunView",
 };
 
 function validate1022(
@@ -194922,7 +194894,7 @@ function validate1021(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_identity_observation_retention_run_api_v1_retention_identity_observation_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1021.evaluated;
@@ -194959,7 +194931,7 @@ validate1021.evaluated = {
 exports.request_identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get =
   validate1024;
 const schema599 = {
-  $id: "urn:mediguard:request:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get",
+  $id: "urn:lumen:request:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -194985,7 +194957,7 @@ function validate1024(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1024.evaluated;
@@ -195132,8 +195104,8 @@ validate1024.evaluated = {
 exports.response_identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get =
   validate1025;
 const schema600 = {
-  $id: "urn:mediguard:response:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/ObservationRetentionRunView",
+  $id: "urn:lumen:response:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get",
+  $ref: "urn:lumen:api#/$defs/ObservationRetentionRunView",
 };
 
 function validate1026(
@@ -195583,7 +195555,7 @@ function validate1025(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_observation_retention_run_api_v1_retention_identity_observation_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1025.evaluated;
@@ -195620,7 +195592,7 @@ validate1025.evaluated = {
 exports.request_identity_observation_retention_preview_api_v1_retention_identity_observations_get =
   validate1028;
 const schema602 = {
-  $id: "urn:mediguard:request:identity_observation_retention_preview_api_v1_retention_identity_observations_get",
+  $id: "urn:lumen:request:identity_observation_retention_preview_api_v1_retention_identity_observations_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -195637,7 +195609,7 @@ function validate1028(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:identity_observation_retention_preview_api_v1_retention_identity_observations_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:identity_observation_retention_preview_api_v1_retention_identity_observations_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1028.evaluated;
@@ -195685,8 +195657,8 @@ validate1028.evaluated = {
 exports.response_identity_observation_retention_preview_api_v1_retention_identity_observations_get =
   validate1029;
 const schema603 = {
-  $id: "urn:mediguard:response:identity_observation_retention_preview_api_v1_retention_identity_observations_get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+  $id: "urn:lumen:response:identity_observation_retention_preview_api_v1_retention_identity_observations_get",
+  $ref: "urn:lumen:api#/$defs/SessionRetentionPreview",
 };
 
 function validate1030(
@@ -196033,7 +196005,7 @@ function validate1029(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:identity_observation_retention_preview_api_v1_retention_identity_observations_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:identity_observation_retention_preview_api_v1_retention_identity_observations_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1029.evaluated;
@@ -196069,7 +196041,7 @@ validate1029.evaluated = {
 
 exports.request_retention_policy_api_v1_retention_policy_get = validate1032;
 const schema605 = {
-  $id: "urn:mediguard:request:retention_policy_api_v1_retention_policy_get",
+  $id: "urn:lumen:request:retention_policy_api_v1_retention_policy_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -196086,7 +196058,7 @@ function validate1032(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:retention_policy_api_v1_retention_policy_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:retention_policy_api_v1_retention_policy_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1032.evaluated;
@@ -196133,8 +196105,8 @@ validate1032.evaluated = {
 
 exports.response_retention_policy_api_v1_retention_policy_get = validate1033;
 const schema606 = {
-  $id: "urn:mediguard:response:retention_policy_api_v1_retention_policy_get",
-  $ref: "urn:mediguard:api#/$defs/RetentionPolicyView",
+  $id: "urn:lumen:response:retention_policy_api_v1_retention_policy_get",
+  $ref: "urn:lumen:api#/$defs/RetentionPolicyView",
 };
 const schema607 = {
   additionalProperties: false,
@@ -198206,7 +198178,7 @@ function validate1033(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retention_policy_api_v1_retention_policy_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:retention_policy_api_v1_retention_policy_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1033.evaluated;
@@ -198243,12 +198215,10 @@ validate1033.evaluated = {
 exports.request_update_retention_policy_api_v1_retention_policy_patch =
   validate1036;
 const schema608 = {
-  $id: "urn:mediguard:request:update_retention_policy_api_v1_retention_policy_patch",
+  $id: "urn:lumen:request:update_retention_policy_api_v1_retention_policy_patch",
   type: "object",
   additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/RetentionPolicyPatch" },
-  },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/RetentionPolicyPatch" } },
   required: ["body"],
 };
 const schema609 = {
@@ -199951,7 +199921,7 @@ function validate1036(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_retention_policy_api_v1_retention_policy_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_retention_policy_api_v1_retention_policy_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1036.evaluated;
@@ -200034,8 +200004,8 @@ validate1036.evaluated = {
 exports.response_update_retention_policy_api_v1_retention_policy_patch =
   validate1039;
 const schema610 = {
-  $id: "urn:mediguard:response:update_retention_policy_api_v1_retention_policy_patch",
-  $ref: "urn:mediguard:api#/$defs/RetentionPolicyView",
+  $id: "urn:lumen:response:update_retention_policy_api_v1_retention_policy_patch",
+  $ref: "urn:lumen:api#/$defs/RetentionPolicyView",
 };
 
 function validate1040(
@@ -202014,7 +201984,7 @@ function validate1039(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_retention_policy_api_v1_retention_policy_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_retention_policy_api_v1_retention_policy_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1039.evaluated;
@@ -202051,7 +202021,7 @@ validate1039.evaluated = {
 exports.request_positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get =
   validate1042;
 const schema612 = {
-  $id: "urn:mediguard:request:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get",
+  $id: "urn:lumen:request:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -202077,7 +202047,7 @@ function validate1042(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1042.evaluated;
@@ -202225,10 +202195,10 @@ validate1042.evaluated = {
 exports.response_positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get =
   validate1043;
 const schema613 = {
-  $id: "urn:mediguard:response:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get",
+  $id: "urn:lumen:response:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get",
   anyOf: [
-    { $ref: "urn:mediguard:api#/$defs/ErasureReviewView" },
-    { $ref: "urn:mediguard:api#/$defs/ErasureProgressView" },
+    { $ref: "urn:lumen:api#/$defs/ErasureReviewView" },
+    { $ref: "urn:lumen:api#/$defs/ErasureProgressView" },
   ],
   title:
     "Response Positive Evidence Erasure Review Api V1 Retention Positive Expiries  Expiry Id  Erasure Get",
@@ -202238,7 +202208,7 @@ const schema614 = {
   properties: {
     expiry_id: { format: "uuid", title: "Expiry Id", type: "string" },
     phases: {
-      items: { $ref: "urn:mediguard:api#/$defs/ErasurePhaseView" },
+      items: { $ref: "urn:lumen:api#/$defs/ErasurePhaseView" },
       maxItems: 12,
       minItems: 1,
       title: "Phases",
@@ -202733,7 +202703,7 @@ const schema616 = {
     expiry_id: { format: "uuid", title: "Expiry Id", type: "string" },
     operation_id: { format: "uuid", title: "Operation Id", type: "string" },
     phases: {
-      items: { $ref: "urn:mediguard:api#/$defs/ErasurePhaseView" },
+      items: { $ref: "urn:lumen:api#/$defs/ErasurePhaseView" },
       maxItems: 12,
       minItems: 1,
       title: "Phases",
@@ -203316,7 +203286,7 @@ function validate1043(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:positive_evidence_erasure_review_api_v1_retention_positive_expiries__expiry_id__erasure_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1043.evaluated;
@@ -203406,7 +203376,7 @@ validate1043.evaluated = { dynamicProps: true, dynamicItems: false };
 exports.request_authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post =
   validate1051;
 const schema617 = {
-  $id: "urn:mediguard:request:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post",
+  $id: "urn:lumen:request:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -203418,7 +203388,7 @@ const schema617 = {
       },
       required: ["expiry_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/ErasureAuthorization" },
+    body: { $ref: "urn:lumen:api#/$defs/ErasureAuthorization" },
   },
   required: ["path", "body"],
 };
@@ -203628,7 +203598,7 @@ function validate1051(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1051.evaluated;
@@ -203805,8 +203775,8 @@ validate1051.evaluated = {
 exports.response_authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post =
   validate1054;
 const schema619 = {
-  $id: "urn:mediguard:response:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post",
-  $ref: "urn:mediguard:api#/$defs/AuthorizationView",
+  $id: "urn:lumen:response:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post",
+  $ref: "urn:lumen:api#/$defs/AuthorizationView",
 };
 const schema620 = {
   additionalProperties: false,
@@ -204100,7 +204070,7 @@ function validate1054(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:authorize_positive_evidence_erasure_api_v1_retention_positive_expiries__expiry_id__erasure_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1054.evaluated;
@@ -204137,7 +204107,7 @@ validate1054.evaluated = {
 exports.request_positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get =
   validate1057;
 const schema621 = {
-  $id: "urn:mediguard:request:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get",
+  $id: "urn:lumen:request:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -204163,7 +204133,7 @@ function validate1057(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1057.evaluated;
@@ -204315,8 +204285,8 @@ validate1057.evaluated = {
 exports.response_positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get =
   validate1058;
 const schema622 = {
-  $id: "urn:mediguard:response:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/PositiveEvidenceApprovalReceipt",
+  $id: "urn:lumen:response:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/PositiveEvidenceApprovalReceipt",
 };
 
 function validate1059(
@@ -205012,7 +204982,7 @@ function validate1058(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:positive_evidence_expiry_receipt_api_v1_retention_positive_expiries__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1058.evaluated;
@@ -205048,12 +205018,10 @@ validate1058.evaluated = {
 
 exports.request_start_retention_run_api_v1_retention_runs_post = validate1061;
 const schema624 = {
-  $id: "urn:mediguard:request:start_retention_run_api_v1_retention_runs_post",
+  $id: "urn:lumen:request:start_retention_run_api_v1_retention_runs_post",
   type: "object",
   additionalProperties: false,
-  properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/RetentionRunRequest" },
-  },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/RetentionRunRequest" } },
   required: ["body"],
 };
 const schema625 = {
@@ -205290,7 +205258,7 @@ function validate1061(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_retention_run_api_v1_retention_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_retention_run_api_v1_retention_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1061.evaluated;
@@ -205372,8 +205340,8 @@ validate1061.evaluated = {
 
 exports.response_start_retention_run_api_v1_retention_runs_post = validate1064;
 const schema626 = {
-  $id: "urn:mediguard:response:start_retention_run_api_v1_retention_runs_post",
-  $ref: "urn:mediguard:api#/$defs/RetentionRunView",
+  $id: "urn:lumen:response:start_retention_run_api_v1_retention_runs_post",
+  $ref: "urn:lumen:api#/$defs/RetentionRunView",
 };
 const schema627 = {
   additionalProperties: false,
@@ -205386,7 +205354,7 @@ const schema627 = {
       type: "string",
     },
     completion_id: { format: "uuid", title: "Completion Id", type: "string" },
-    counts: { $ref: "urn:mediguard:api#/$defs/RetentionCounts" },
+    counts: { $ref: "urn:lumen:api#/$defs/RetentionCounts" },
     eligible_after: {
       format: "date-time",
       title: "Eligible After",
@@ -207101,7 +207069,7 @@ function validate1064(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_retention_run_api_v1_retention_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_retention_run_api_v1_retention_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1064.evaluated;
@@ -207137,7 +207105,7 @@ validate1064.evaluated = {
 
 exports.request_retention_run_api_v1_retention_runs__run_id__get = validate1069;
 const schema629 = {
-  $id: "urn:mediguard:request:retention_run_api_v1_retention_runs__run_id__get",
+  $id: "urn:lumen:request:retention_run_api_v1_retention_runs__run_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -207163,7 +207131,7 @@ function validate1069(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:retention_run_api_v1_retention_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:retention_run_api_v1_retention_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1069.evaluated;
@@ -207310,8 +207278,8 @@ validate1069.evaluated = {
 exports.response_retention_run_api_v1_retention_runs__run_id__get =
   validate1070;
 const schema630 = {
-  $id: "urn:mediguard:response:retention_run_api_v1_retention_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/RetentionRunView",
+  $id: "urn:lumen:response:retention_run_api_v1_retention_runs__run_id__get",
+  $ref: "urn:lumen:api#/$defs/RetentionRunView",
 };
 
 function validate1071(
@@ -208340,7 +208308,7 @@ function validate1070(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retention_run_api_v1_retention_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:retention_run_api_v1_retention_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1070.evaluated;
@@ -208377,7 +208345,7 @@ validate1070.evaluated = {
 exports.request_retry_retention_run_api_v1_retention_runs__run_id__retry_post =
   validate1074;
 const schema632 = {
-  $id: "urn:mediguard:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
+  $id: "urn:lumen:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -208389,7 +208357,7 @@ const schema632 = {
       },
       required: ["run_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/RetentionRetry" },
+    body: { $ref: "urn:lumen:api#/$defs/RetentionRetry" },
   },
   required: ["path", "body"],
 };
@@ -208534,7 +208502,7 @@ function validate1074(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1074.evaluated;
@@ -208710,8 +208678,8 @@ validate1074.evaluated = {
 exports.response_retry_retention_run_api_v1_retention_runs__run_id__retry_post =
   validate1077;
 const schema634 = {
-  $id: "urn:mediguard:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
-  $ref: "urn:mediguard:api#/$defs/RetentionRunView",
+  $id: "urn:lumen:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post",
+  $ref: "urn:lumen:api#/$defs/RetentionRunView",
 };
 
 function validate1078(
@@ -209740,7 +209708,7 @@ function validate1077(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:retry_retention_run_api_v1_retention_runs__run_id__retry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1077.evaluated;
@@ -209777,11 +209745,11 @@ validate1077.evaluated = {
 exports.request_start_session_retention_run_api_v1_retention_session_runs_post =
   validate1081;
 const schema636 = {
-  $id: "urn:mediguard:request:start_session_retention_run_api_v1_retention_session_runs_post",
+  $id: "urn:lumen:request:start_session_retention_run_api_v1_retention_session_runs_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/SessionRetentionRequest" },
   },
   required: ["body"],
 };
@@ -209957,7 +209925,7 @@ function validate1081(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_session_retention_run_api_v1_retention_session_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_session_retention_run_api_v1_retention_session_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1081.evaluated;
@@ -210040,8 +210008,8 @@ validate1081.evaluated = {
 exports.response_start_session_retention_run_api_v1_retention_session_runs_post =
   validate1084;
 const schema638 = {
-  $id: "urn:mediguard:response:start_session_retention_run_api_v1_retention_session_runs_post",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionRunView",
+  $id: "urn:lumen:response:start_session_retention_run_api_v1_retention_session_runs_post",
+  $ref: "urn:lumen:api#/$defs/SessionRetentionRunView",
 };
 const schema639 = {
   additionalProperties: false,
@@ -210527,7 +210495,7 @@ function validate1084(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_session_retention_run_api_v1_retention_session_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_session_retention_run_api_v1_retention_session_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1084.evaluated;
@@ -210564,7 +210532,7 @@ validate1084.evaluated = {
 exports.request_session_retention_run_api_v1_retention_session_runs__run_id__get =
   validate1087;
 const schema640 = {
-  $id: "urn:mediguard:request:session_retention_run_api_v1_retention_session_runs__run_id__get",
+  $id: "urn:lumen:request:session_retention_run_api_v1_retention_session_runs__run_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -210590,7 +210558,7 @@ function validate1087(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1087.evaluated;
@@ -210737,8 +210705,8 @@ validate1087.evaluated = {
 exports.response_session_retention_run_api_v1_retention_session_runs__run_id__get =
   validate1088;
 const schema641 = {
-  $id: "urn:mediguard:response:session_retention_run_api_v1_retention_session_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionRunView",
+  $id: "urn:lumen:response:session_retention_run_api_v1_retention_session_runs__run_id__get",
+  $ref: "urn:lumen:api#/$defs/SessionRetentionRunView",
 };
 
 function validate1089(
@@ -211184,7 +211152,7 @@ function validate1088(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:session_retention_run_api_v1_retention_session_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1088.evaluated;
@@ -211221,7 +211189,7 @@ validate1088.evaluated = {
 exports.request_session_retention_preview_api_v1_retention_sessions_get =
   validate1091;
 const schema643 = {
-  $id: "urn:mediguard:request:session_retention_preview_api_v1_retention_sessions_get",
+  $id: "urn:lumen:request:session_retention_preview_api_v1_retention_sessions_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -211238,7 +211206,7 @@ function validate1091(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1091.evaluated;
@@ -211286,8 +211254,8 @@ validate1091.evaluated = {
 exports.response_session_retention_preview_api_v1_retention_sessions_get =
   validate1092;
 const schema644 = {
-  $id: "urn:mediguard:response:session_retention_preview_api_v1_retention_sessions_get",
-  $ref: "urn:mediguard:api#/$defs/SessionRetentionPreview",
+  $id: "urn:lumen:response:session_retention_preview_api_v1_retention_sessions_get",
+  $ref: "urn:lumen:api#/$defs/SessionRetentionPreview",
 };
 
 function validate1093(
@@ -211634,7 +211602,7 @@ function validate1092(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:session_retention_preview_api_v1_retention_sessions_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1092.evaluated;
@@ -211671,7 +211639,7 @@ validate1092.evaluated = {
 exports.request_signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get =
   validate1095;
 const schema646 = {
-  $id: "urn:mediguard:request:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get",
+  $id: "urn:lumen:request:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -211697,7 +211665,7 @@ function validate1095(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1095.evaluated;
@@ -211849,8 +211817,8 @@ validate1095.evaluated = {
 exports.response_signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get =
   validate1096;
 const schema647 = {
-  $id: "urn:mediguard:response:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get",
-  $ref: "urn:mediguard:api#/$defs/SignalEvidenceApprovalReceipt",
+  $id: "urn:lumen:response:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get",
+  $ref: "urn:lumen:api#/$defs/SignalEvidenceApprovalReceipt",
 };
 const schema648 = {
   additionalProperties: false,
@@ -212668,7 +212636,7 @@ function validate1096(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:signal_evidence_expiry_receipt_api_v1_retention_signal_expiries__operation_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1096.evaluated;
@@ -212705,7 +212673,7 @@ validate1096.evaluated = {
 exports.request_signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get =
   validate1099;
 const schema649 = {
-  $id: "urn:mediguard:request:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get",
+  $id: "urn:lumen:request:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -212731,7 +212699,7 @@ function validate1099(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1099.evaluated;
@@ -212883,8 +212851,8 @@ validate1099.evaluated = {
 exports.response_signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get =
   validate1100;
 const schema650 = {
-  $id: "urn:mediguard:response:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get",
-  $ref: "urn:mediguard:api#/$defs/SignalEvidenceReview",
+  $id: "urn:lumen:response:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get",
+  $ref: "urn:lumen:api#/$defs/SignalEvidenceReview",
 };
 const schema651 = {
   additionalProperties: false,
@@ -212928,7 +212896,7 @@ const schema651 = {
       type: "string",
     },
     tenant_id: { format: "uuid", title: "Tenant Id", type: "string" },
-    timing: { $ref: "urn:mediguard:api#/$defs/PositiveEvidenceTiming" },
+    timing: { $ref: "urn:lumen:api#/$defs/PositiveEvidenceTiming" },
     unretired_count: {
       maximum: 10000,
       minimum: 0,
@@ -213520,7 +213488,7 @@ function validate1100(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:signal_evidence_review_api_v1_retention_signal_incidents__incident_id__evidence_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1100.evaluated;
@@ -213557,7 +213525,7 @@ validate1100.evaluated = {
 exports.request_approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post =
   validate1104;
 const schema652 = {
-  $id: "urn:mediguard:request:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post",
+  $id: "urn:lumen:request:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -213569,7 +213537,7 @@ const schema652 = {
       },
       required: ["incident_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/PositiveEvidenceApproval" },
+    body: { $ref: "urn:lumen:api#/$defs/PositiveEvidenceApproval" },
   },
   required: ["path", "body"],
 };
@@ -213817,7 +213785,7 @@ function validate1104(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1104.evaluated;
@@ -213998,8 +213966,8 @@ validate1104.evaluated = {
 exports.response_approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post =
   validate1107;
 const schema654 = {
-  $id: "urn:mediguard:response:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post",
-  $ref: "urn:mediguard:api#/$defs/SignalEvidenceApprovalReceipt",
+  $id: "urn:lumen:response:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post",
+  $ref: "urn:lumen:api#/$defs/SignalEvidenceApprovalReceipt",
 };
 
 function validate1108(
@@ -214739,7 +214707,7 @@ function validate1107(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:approve_signal_evidence_expiry_api_v1_retention_signal_incidents__incident_id__evidence_expiry_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1107.evaluated;
@@ -214775,7 +214743,7 @@ validate1107.evaluated = {
 
 exports.request_saved_filters_api_v1_saved_filters_get = validate1110;
 const schema656 = {
-  $id: "urn:mediguard:request:saved_filters_api_v1_saved_filters_get",
+  $id: "urn:lumen:request:saved_filters_api_v1_saved_filters_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -214805,7 +214773,7 @@ function validate1110(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:saved_filters_api_v1_saved_filters_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:saved_filters_api_v1_saved_filters_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1110.evaluated;
@@ -214953,14 +214921,14 @@ validate1110.evaluated = {
 
 exports.response_saved_filters_api_v1_saved_filters_get = validate1111;
 const schema657 = {
-  $id: "urn:mediguard:response:saved_filters_api_v1_saved_filters_get",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterList",
+  $id: "urn:lumen:response:saved_filters_api_v1_saved_filters_get",
+  $ref: "urn:lumen:api#/$defs/SavedFilterList",
 };
 const schema658 = {
   additionalProperties: false,
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/SavedFilterView" },
+      items: { $ref: "urn:lumen:api#/$defs/SavedFilterView" },
       maxItems: 50,
       title: "Items",
       type: "array",
@@ -214980,9 +214948,9 @@ const schema659 = {
     schema_version: { const: 1, title: "Schema Version", type: "integer" },
     selection: {
       oneOf: [
-        { $ref: "urn:mediguard:api#/$defs/EventSelection" },
-        { $ref: "urn:mediguard:api#/$defs/AlertSelection" },
-        { $ref: "urn:mediguard:api#/$defs/IncidentSelection" },
+        { $ref: "urn:lumen:api#/$defs/EventSelection" },
+        { $ref: "urn:lumen:api#/$defs/AlertSelection" },
+        { $ref: "urn:lumen:api#/$defs/IncidentSelection" },
       ],
       title: "Selection",
     },
@@ -215012,7 +214980,7 @@ const schema659 = {
 const schema660 = {
   additionalProperties: false,
   properties: {
-    filters: { $ref: "urn:mediguard:api#/$defs/EventFilters" },
+    filters: { $ref: "urn:lumen:api#/$defs/EventFilters" },
     resource: { const: "events", title: "Resource", type: "string" },
   },
   required: ["resource", "filters"],
@@ -216827,7 +216795,7 @@ validate1114.evaluated = {
 const schema662 = {
   additionalProperties: false,
   properties: {
-    filters: { $ref: "urn:mediguard:api#/$defs/AlertFilters" },
+    filters: { $ref: "urn:lumen:api#/$defs/AlertFilters" },
     resource: { const: "alerts", title: "Resource", type: "string" },
   },
   required: ["resource", "filters"],
@@ -217834,7 +217802,7 @@ validate1118.evaluated = {
 const schema664 = {
   additionalProperties: false,
   properties: {
-    filters: { $ref: "urn:mediguard:api#/$defs/IncidentFilters" },
+    filters: { $ref: "urn:lumen:api#/$defs/IncidentFilters" },
     resource: { const: "incidents", title: "Resource", type: "string" },
   },
   required: ["resource", "filters"],
@@ -219592,7 +219560,7 @@ function validate1111(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:saved_filters_api_v1_saved_filters_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:saved_filters_api_v1_saved_filters_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1111.evaluated;
@@ -219628,10 +219596,10 @@ validate1111.evaluated = {
 
 exports.request_create_saved_filter_api_v1_saved_filters_post = validate1128;
 const schema666 = {
-  $id: "urn:mediguard:request:create_saved_filter_api_v1_saved_filters_post",
+  $id: "urn:lumen:request:create_saved_filter_api_v1_saved_filters_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/SavedFilterCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/SavedFilterCreate" } },
   required: ["body"],
 };
 const schema667 = {
@@ -219640,9 +219608,9 @@ const schema667 = {
     name: { maxLength: 64, minLength: 1, title: "Name", type: "string" },
     selection: {
       oneOf: [
-        { $ref: "urn:mediguard:api#/$defs/EventSelection" },
-        { $ref: "urn:mediguard:api#/$defs/AlertSelection" },
-        { $ref: "urn:mediguard:api#/$defs/IncidentSelection" },
+        { $ref: "urn:lumen:api#/$defs/EventSelection" },
+        { $ref: "urn:lumen:api#/$defs/AlertSelection" },
+        { $ref: "urn:lumen:api#/$defs/IncidentSelection" },
       ],
       title: "Selection",
     },
@@ -219898,7 +219866,7 @@ function validate1128(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_saved_filter_api_v1_saved_filters_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_saved_filter_api_v1_saved_filters_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1128.evaluated;
@@ -219980,8 +219948,8 @@ validate1128.evaluated = {
 
 exports.response_create_saved_filter_api_v1_saved_filters_post = validate1134;
 const schema668 = {
-  $id: "urn:mediguard:response:create_saved_filter_api_v1_saved_filters_post",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterView",
+  $id: "urn:lumen:response:create_saved_filter_api_v1_saved_filters_post",
+  $ref: "urn:lumen:api#/$defs/SavedFilterView",
 };
 
 function validate1135(
@@ -220512,7 +220480,7 @@ function validate1134(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_saved_filter_api_v1_saved_filters_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_saved_filter_api_v1_saved_filters_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1134.evaluated;
@@ -220549,7 +220517,7 @@ validate1134.evaluated = {
 exports.request_saved_filter_retention_policy_api_v1_saved_filters_retention_get =
   validate1140;
 const schema670 = {
-  $id: "urn:mediguard:request:saved_filter_retention_policy_api_v1_saved_filters_retention_get",
+  $id: "urn:lumen:request:saved_filter_retention_policy_api_v1_saved_filters_retention_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -220566,7 +220534,7 @@ function validate1140(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:saved_filter_retention_policy_api_v1_saved_filters_retention_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:saved_filter_retention_policy_api_v1_saved_filters_retention_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1140.evaluated;
@@ -220614,8 +220582,8 @@ validate1140.evaluated = {
 exports.response_saved_filter_retention_policy_api_v1_saved_filters_retention_get =
   validate1141;
 const schema671 = {
-  $id: "urn:mediguard:response:saved_filter_retention_policy_api_v1_saved_filters_retention_get",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionPolicyView",
+  $id: "urn:lumen:response:saved_filter_retention_policy_api_v1_saved_filters_retention_get",
+  $ref: "urn:lumen:api#/$defs/SavedFilterRetentionPolicyView",
 };
 const schema672 = {
   additionalProperties: false,
@@ -221063,7 +221031,7 @@ function validate1141(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:saved_filter_retention_policy_api_v1_saved_filters_retention_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:saved_filter_retention_policy_api_v1_saved_filters_retention_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1141.evaluated;
@@ -221100,11 +221068,11 @@ validate1141.evaluated = {
 exports.request_update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch =
   validate1144;
 const schema673 = {
-  $id: "urn:mediguard:request:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch",
+  $id: "urn:lumen:request:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionPolicyPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/SavedFilterRetentionPolicyPatch" },
   },
   required: ["body"],
 };
@@ -221370,7 +221338,7 @@ function validate1144(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1144.evaluated;
@@ -221453,8 +221421,8 @@ validate1144.evaluated = {
 exports.response_update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch =
   validate1147;
 const schema675 = {
-  $id: "urn:mediguard:response:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionPolicyView",
+  $id: "urn:lumen:response:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch",
+  $ref: "urn:lumen:api#/$defs/SavedFilterRetentionPolicyView",
 };
 
 function validate1148(
@@ -221872,7 +221840,7 @@ function validate1147(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_saved_filter_retention_policy_api_v1_saved_filters_retention_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1147.evaluated;
@@ -221909,7 +221877,7 @@ validate1147.evaluated = {
 exports.request_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get =
   validate1150;
 const schema677 = {
-  $id: "urn:mediguard:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get",
+  $id: "urn:lumen:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -221926,7 +221894,7 @@ function validate1150(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1150.evaluated;
@@ -221974,8 +221942,8 @@ validate1150.evaluated = {
 exports.response_saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get =
   validate1151;
 const schema678 = {
-  $id: "urn:mediguard:response:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionPreview",
+  $id: "urn:lumen:response:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get",
+  $ref: "urn:lumen:api#/$defs/SavedFilterRetentionPreview",
 };
 const schema679 = {
   additionalProperties: false,
@@ -222395,7 +222363,7 @@ function validate1151(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:saved_filter_retention_preview_api_v1_saved_filters_retention_preview_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1151.evaluated;
@@ -222432,11 +222400,11 @@ validate1151.evaluated = {
 exports.request_start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post =
   validate1154;
 const schema680 = {
-  $id: "urn:mediguard:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post",
+  $id: "urn:lumen:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post",
   type: "object",
   additionalProperties: false,
   properties: {
-    body: { $ref: "urn:mediguard:api#/$defs/SessionRetentionRequest" },
+    body: { $ref: "urn:lumen:api#/$defs/SessionRetentionRequest" },
   },
   required: ["body"],
 };
@@ -222612,7 +222580,7 @@ function validate1154(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1154.evaluated;
@@ -222695,8 +222663,8 @@ validate1154.evaluated = {
 exports.response_start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post =
   validate1157;
 const schema682 = {
-  $id: "urn:mediguard:response:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionRunView",
+  $id: "urn:lumen:response:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post",
+  $ref: "urn:lumen:api#/$defs/SavedFilterRetentionRunView",
 };
 const schema683 = {
   additionalProperties: false,
@@ -223200,7 +223168,7 @@ function validate1157(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:start_saved_filter_retention_run_api_v1_saved_filters_retention_runs_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1157.evaluated;
@@ -223237,7 +223205,7 @@ validate1157.evaluated = {
 exports.request_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get =
   validate1160;
 const schema684 = {
-  $id: "urn:mediguard:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
+  $id: "urn:lumen:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -223263,7 +223231,7 @@ function validate1160(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1160.evaluated;
@@ -223410,8 +223378,8 @@ validate1160.evaluated = {
 exports.response_saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get =
   validate1161;
 const schema685 = {
-  $id: "urn:mediguard:response:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterRetentionRunView",
+  $id: "urn:lumen:response:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get",
+  $ref: "urn:lumen:api#/$defs/SavedFilterRetentionRunView",
 };
 
 function validate1162(
@@ -223873,7 +223841,7 @@ function validate1161(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:saved_filter_retention_run_api_v1_saved_filters_retention_runs__run_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1161.evaluated;
@@ -223910,7 +223878,7 @@ validate1161.evaluated = {
 exports.request_delete_saved_filter_api_v1_saved_filters__filter_id__delete =
   validate1164;
 const schema687 = {
-  $id: "urn:mediguard:request:delete_saved_filter_api_v1_saved_filters__filter_id__delete",
+  $id: "urn:lumen:request:delete_saved_filter_api_v1_saved_filters__filter_id__delete",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -223922,7 +223890,7 @@ const schema687 = {
       },
       required: ["filter_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SavedFilterDelete" },
+    body: { $ref: "urn:lumen:api#/$defs/SavedFilterDelete" },
   },
   required: ["path", "body"],
 };
@@ -224070,7 +224038,7 @@ function validate1164(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:delete_saved_filter_api_v1_saved_filters__filter_id__delete" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:delete_saved_filter_api_v1_saved_filters__filter_id__delete" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1164.evaluated;
@@ -224247,8 +224215,8 @@ validate1164.evaluated = {
 exports.response_delete_saved_filter_api_v1_saved_filters__filter_id__delete =
   validate1167;
 const schema689 = {
-  $id: "urn:mediguard:response:delete_saved_filter_api_v1_saved_filters__filter_id__delete",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterDeleted",
+  $id: "urn:lumen:response:delete_saved_filter_api_v1_saved_filters__filter_id__delete",
+  $ref: "urn:lumen:api#/$defs/SavedFilterDeleted",
 };
 const schema690 = {
   additionalProperties: false,
@@ -224562,7 +224530,7 @@ function validate1167(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:delete_saved_filter_api_v1_saved_filters__filter_id__delete" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:delete_saved_filter_api_v1_saved_filters__filter_id__delete" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1167.evaluated;
@@ -224599,7 +224567,7 @@ validate1167.evaluated = {
 exports.request_saved_filter_api_v1_saved_filters__filter_id__get =
   validate1170;
 const schema691 = {
-  $id: "urn:mediguard:request:saved_filter_api_v1_saved_filters__filter_id__get",
+  $id: "urn:lumen:request:saved_filter_api_v1_saved_filters__filter_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -224625,7 +224593,7 @@ function validate1170(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:saved_filter_api_v1_saved_filters__filter_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:saved_filter_api_v1_saved_filters__filter_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1170.evaluated;
@@ -224773,8 +224741,8 @@ validate1170.evaluated = {
 exports.response_saved_filter_api_v1_saved_filters__filter_id__get =
   validate1171;
 const schema692 = {
-  $id: "urn:mediguard:response:saved_filter_api_v1_saved_filters__filter_id__get",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterView",
+  $id: "urn:lumen:response:saved_filter_api_v1_saved_filters__filter_id__get",
+  $ref: "urn:lumen:api#/$defs/SavedFilterView",
 };
 
 function validate1172(
@@ -225305,7 +225273,7 @@ function validate1171(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:saved_filter_api_v1_saved_filters__filter_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:saved_filter_api_v1_saved_filters__filter_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1171.evaluated;
@@ -225342,7 +225310,7 @@ validate1171.evaluated = {
 exports.request_update_saved_filter_api_v1_saved_filters__filter_id__patch =
   validate1177;
 const schema694 = {
-  $id: "urn:mediguard:request:update_saved_filter_api_v1_saved_filters__filter_id__patch",
+  $id: "urn:lumen:request:update_saved_filter_api_v1_saved_filters__filter_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -225354,7 +225322,7 @@ const schema694 = {
       },
       required: ["filter_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SavedFilterPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/SavedFilterPatch" },
   },
   required: ["path", "body"],
 };
@@ -225364,9 +225332,9 @@ const schema695 = {
     name: { maxLength: 64, minLength: 1, title: "Name", type: "string" },
     selection: {
       oneOf: [
-        { $ref: "urn:mediguard:api#/$defs/EventSelection" },
-        { $ref: "urn:mediguard:api#/$defs/AlertSelection" },
-        { $ref: "urn:mediguard:api#/$defs/IncidentSelection" },
+        { $ref: "urn:lumen:api#/$defs/EventSelection" },
+        { $ref: "urn:lumen:api#/$defs/AlertSelection" },
+        { $ref: "urn:lumen:api#/$defs/IncidentSelection" },
       ],
       title: "Selection",
     },
@@ -225685,7 +225653,7 @@ function validate1177(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_saved_filter_api_v1_saved_filters__filter_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_saved_filter_api_v1_saved_filters__filter_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1177.evaluated;
@@ -225862,8 +225830,8 @@ validate1177.evaluated = {
 exports.response_update_saved_filter_api_v1_saved_filters__filter_id__patch =
   validate1183;
 const schema696 = {
-  $id: "urn:mediguard:response:update_saved_filter_api_v1_saved_filters__filter_id__patch",
-  $ref: "urn:mediguard:api#/$defs/SavedFilterView",
+  $id: "urn:lumen:response:update_saved_filter_api_v1_saved_filters__filter_id__patch",
+  $ref: "urn:lumen:api#/$defs/SavedFilterView",
 };
 
 function validate1184(
@@ -226394,7 +226362,7 @@ function validate1183(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_saved_filter_api_v1_saved_filters__filter_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_saved_filter_api_v1_saved_filters__filter_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1183.evaluated;
@@ -226430,7 +226398,7 @@ validate1183.evaluated = {
 
 exports.request_sensors_api_v1_sensors_get = validate1189;
 const schema698 = {
-  $id: "urn:mediguard:request:sensors_api_v1_sensors_get",
+  $id: "urn:lumen:request:sensors_api_v1_sensors_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -226466,7 +226434,7 @@ function validate1189(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:sensors_api_v1_sensors_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:sensors_api_v1_sensors_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1189.evaluated;
@@ -226697,13 +226665,13 @@ validate1189.evaluated = {
 
 exports.response_sensors_api_v1_sensors_get = validate1190;
 const schema699 = {
-  $id: "urn:mediguard:response:sensors_api_v1_sensors_get",
-  $ref: "urn:mediguard:api#/$defs/SensorPage",
+  $id: "urn:lumen:response:sensors_api_v1_sensors_get",
+  $ref: "urn:lumen:api#/$defs/SensorPage",
 };
 const schema700 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/SensorView" },
+      items: { $ref: "urn:lumen:api#/$defs/SensorView" },
       title: "Items",
       type: "array",
     },
@@ -226719,7 +226687,7 @@ const schema700 = {
 };
 const schema701 = {
   properties: {
-    capture_mode: { $ref: "urn:mediguard:api#/$defs/CaptureMode" },
+    capture_mode: { $ref: "urn:lumen:api#/$defs/CaptureMode" },
     capture_scope: { title: "Capture Scope", type: "string" },
     capture_segment_id: {
       format: "uuid",
@@ -226737,7 +226705,7 @@ const schema701 = {
       title: "Credential Status",
       type: "string",
     },
-    health: { $ref: "urn:mediguard:api#/$defs/ContactHealth" },
+    health: { $ref: "urn:lumen:api#/$defs/ContactHealth" },
     heartbeat_sequence: { title: "Heartbeat Sequence", type: "integer" },
     id: { format: "uuid", title: "Id", type: "string" },
     last_seen_at: {
@@ -226747,7 +226715,7 @@ const schema701 = {
     name: { title: "Name", type: "string" },
     reported_diagnostics: {
       anyOf: [
-        { $ref: "urn:mediguard:api#/$defs/HeartbeatDiagnostics" },
+        { $ref: "urn:lumen:api#/$defs/HeartbeatDiagnostics" },
         { type: "null" },
       ],
     },
@@ -227124,7 +227092,7 @@ const schema704 = {
       title: "Pending Records",
     },
     reported_capture_state: {
-      $ref: "urn:mediguard:api#/$defs/ReportedCaptureState",
+      $ref: "urn:lumen:api#/$defs/ReportedCaptureState",
       default: "unknown",
     },
     zeek_version: {
@@ -228779,7 +228747,7 @@ function validate1190(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:sensors_api_v1_sensors_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:sensors_api_v1_sensors_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1190.evaluated;
@@ -228815,17 +228783,17 @@ validate1190.evaluated = {
 
 exports.request_create_sensor_api_v1_sensors_post = validate1203;
 const schema706 = {
-  $id: "urn:mediguard:request:create_sensor_api_v1_sensors_post",
+  $id: "urn:lumen:request:create_sensor_api_v1_sensors_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/SensorCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/SensorCreate" } },
   required: ["body"],
 };
 const schema707 = {
   additionalProperties: false,
   properties: {
     capture_mode: {
-      $ref: "urn:mediguard:api#/$defs/CaptureMode",
+      $ref: "urn:lumen:api#/$defs/CaptureMode",
       default: "fixture",
     },
     capture_segment_id: {
@@ -229213,7 +229181,7 @@ function validate1203(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_sensor_api_v1_sensors_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_sensor_api_v1_sensors_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1203.evaluated;
@@ -229295,12 +229263,12 @@ validate1203.evaluated = {
 
 exports.response_create_sensor_api_v1_sensors_post = validate1207;
 const schema708 = {
-  $id: "urn:mediguard:response:create_sensor_api_v1_sensors_post",
-  $ref: "urn:mediguard:api#/$defs/IssuedCredentialView",
+  $id: "urn:lumen:response:create_sensor_api_v1_sensors_post",
+  $ref: "urn:lumen:api#/$defs/IssuedCredentialView",
 };
 const schema709 = {
   properties: {
-    sensor: { $ref: "urn:mediguard:api#/$defs/SensorView" },
+    sensor: { $ref: "urn:lumen:api#/$defs/SensorView" },
     token: { title: "Token", type: "string", writeOnly: false },
   },
   required: ["sensor", "token"],
@@ -229434,7 +229402,7 @@ function validate1207(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_sensor_api_v1_sensors_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_sensor_api_v1_sensors_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1207.evaluated;
@@ -229470,7 +229438,7 @@ validate1207.evaluated = {
 
 exports.request_sensor_detail_api_v1_sensors__sensor_id__get = validate1211;
 const schema710 = {
-  $id: "urn:mediguard:request:sensor_detail_api_v1_sensors__sensor_id__get",
+  $id: "urn:lumen:request:sensor_detail_api_v1_sensors__sensor_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -229496,7 +229464,7 @@ function validate1211(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:sensor_detail_api_v1_sensors__sensor_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:sensor_detail_api_v1_sensors__sensor_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1211.evaluated;
@@ -229643,8 +229611,8 @@ validate1211.evaluated = {
 
 exports.response_sensor_detail_api_v1_sensors__sensor_id__get = validate1212;
 const schema711 = {
-  $id: "urn:mediguard:response:sensor_detail_api_v1_sensors__sensor_id__get",
-  $ref: "urn:mediguard:api#/$defs/SensorView",
+  $id: "urn:lumen:response:sensor_detail_api_v1_sensors__sensor_id__get",
+  $ref: "urn:lumen:api#/$defs/SensorView",
 };
 
 function validate1213(
@@ -230472,7 +230440,7 @@ function validate1212(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:sensor_detail_api_v1_sensors__sensor_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:sensor_detail_api_v1_sensors__sensor_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1212.evaluated;
@@ -230508,7 +230476,7 @@ validate1212.evaluated = {
 
 exports.request_rename_sensor_api_v1_sensors__sensor_id__patch = validate1218;
 const schema713 = {
-  $id: "urn:mediguard:request:rename_sensor_api_v1_sensors__sensor_id__patch",
+  $id: "urn:lumen:request:rename_sensor_api_v1_sensors__sensor_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -230520,7 +230488,7 @@ const schema713 = {
       },
       required: ["sensor_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/SensorPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/SensorPatch" },
   },
   required: ["path", "body"],
 };
@@ -230721,7 +230689,7 @@ function validate1218(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:rename_sensor_api_v1_sensors__sensor_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:rename_sensor_api_v1_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1218.evaluated;
@@ -230897,8 +230865,8 @@ validate1218.evaluated = {
 
 exports.response_rename_sensor_api_v1_sensors__sensor_id__patch = validate1221;
 const schema715 = {
-  $id: "urn:mediguard:response:rename_sensor_api_v1_sensors__sensor_id__patch",
-  $ref: "urn:mediguard:api#/$defs/SensorView",
+  $id: "urn:lumen:response:rename_sensor_api_v1_sensors__sensor_id__patch",
+  $ref: "urn:lumen:api#/$defs/SensorView",
 };
 
 function validate1222(
@@ -231726,7 +231694,7 @@ function validate1221(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:rename_sensor_api_v1_sensors__sensor_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:rename_sensor_api_v1_sensors__sensor_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1221.evaluated;
@@ -231763,7 +231731,7 @@ validate1221.evaluated = {
 exports.request_list_certificates_api_v1_sensors__sensor_id__certificates_get =
   validate1227;
 const schema717 = {
-  $id: "urn:mediguard:request:list_certificates_api_v1_sensors__sensor_id__certificates_get",
+  $id: "urn:lumen:request:list_certificates_api_v1_sensors__sensor_id__certificates_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -231789,7 +231757,7 @@ function validate1227(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:list_certificates_api_v1_sensors__sensor_id__certificates_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:list_certificates_api_v1_sensors__sensor_id__certificates_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1227.evaluated;
@@ -231937,14 +231905,14 @@ validate1227.evaluated = {
 exports.response_list_certificates_api_v1_sensors__sensor_id__certificates_get =
   validate1228;
 const schema718 = {
-  $id: "urn:mediguard:response:list_certificates_api_v1_sensors__sensor_id__certificates_get",
-  $ref: "urn:mediguard:api#/$defs/CertificateList",
+  $id: "urn:lumen:response:list_certificates_api_v1_sensors__sensor_id__certificates_get",
+  $ref: "urn:lumen:api#/$defs/CertificateList",
 };
 const schema719 = {
   properties: {
     issuance_available: { title: "Issuance Available", type: "boolean" },
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/CertificateView" },
+      items: { $ref: "urn:lumen:api#/$defs/CertificateView" },
       title: "Items",
       type: "array",
     },
@@ -232783,7 +232751,7 @@ function validate1228(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:list_certificates_api_v1_sensors__sensor_id__certificates_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:list_certificates_api_v1_sensors__sensor_id__certificates_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1228.evaluated;
@@ -232820,7 +232788,7 @@ validate1228.evaluated = {
 exports.request_issue_certificate_api_v1_sensors__sensor_id__certificates_post =
   validate1233;
 const schema721 = {
-  $id: "urn:mediguard:request:issue_certificate_api_v1_sensors__sensor_id__certificates_post",
+  $id: "urn:lumen:request:issue_certificate_api_v1_sensors__sensor_id__certificates_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -232832,7 +232800,7 @@ const schema721 = {
       },
       required: ["sensor_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/CertificateIssue" },
+    body: { $ref: "urn:lumen:api#/$defs/CertificateIssue" },
   },
   required: ["path", "body"],
 };
@@ -233036,7 +233004,7 @@ function validate1233(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:issue_certificate_api_v1_sensors__sensor_id__certificates_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:issue_certificate_api_v1_sensors__sensor_id__certificates_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1233.evaluated;
@@ -233213,12 +233181,12 @@ validate1233.evaluated = {
 exports.response_issue_certificate_api_v1_sensors__sensor_id__certificates_post =
   validate1236;
 const schema723 = {
-  $id: "urn:mediguard:response:issue_certificate_api_v1_sensors__sensor_id__certificates_post",
-  $ref: "urn:mediguard:api#/$defs/IssuedCertificateView",
+  $id: "urn:lumen:response:issue_certificate_api_v1_sensors__sensor_id__certificates_post",
+  $ref: "urn:lumen:api#/$defs/IssuedCertificateView",
 };
 const schema724 = {
   properties: {
-    certificate: { $ref: "urn:mediguard:api#/$defs/CertificateView" },
+    certificate: { $ref: "urn:lumen:api#/$defs/CertificateView" },
     certificate_pem: { title: "Certificate Pem", type: "string" },
     chain_pem: { title: "Chain Pem", type: "string" },
   },
@@ -233378,7 +233346,7 @@ function validate1236(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:issue_certificate_api_v1_sensors__sensor_id__certificates_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:issue_certificate_api_v1_sensors__sensor_id__certificates_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1236.evaluated;
@@ -233415,7 +233383,7 @@ validate1236.evaluated = {
 exports.request_revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post =
   validate1240;
 const schema725 = {
-  $id: "urn:mediguard:request:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post",
+  $id: "urn:lumen:request:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -233432,7 +233400,7 @@ const schema725 = {
       },
       required: ["sensor_id", "certificate_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/CertificateRevoke" },
+    body: { $ref: "urn:lumen:api#/$defs/CertificateRevoke" },
   },
   required: ["path", "body"],
 };
@@ -233574,7 +233542,7 @@ function validate1240(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1240.evaluated;
@@ -233798,8 +233766,8 @@ validate1240.evaluated = {
 exports.response_revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post =
   validate1243;
 const schema727 = {
-  $id: "urn:mediguard:response:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post",
-  $ref: "urn:mediguard:api#/$defs/CertificateView",
+  $id: "urn:lumen:response:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post",
+  $ref: "urn:lumen:api#/$defs/CertificateView",
 };
 
 function validate1244(
@@ -234378,7 +234346,7 @@ function validate1243(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:revoke_certificate_api_v1_sensors__sensor_id__certificates__certificate_id__revoke_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1243.evaluated;
@@ -234415,7 +234383,7 @@ validate1243.evaluated = {
 exports.request_revoke_token_api_v1_sensors__sensor_id__revoke_token_post =
   validate1246;
 const schema729 = {
-  $id: "urn:mediguard:request:revoke_token_api_v1_sensors__sensor_id__revoke_token_post",
+  $id: "urn:lumen:request:revoke_token_api_v1_sensors__sensor_id__revoke_token_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -234427,7 +234395,7 @@ const schema729 = {
       },
       required: ["sensor_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/CredentialChange" },
+    body: { $ref: "urn:lumen:api#/$defs/CredentialChange" },
   },
   required: ["path", "body"],
 };
@@ -234633,7 +234601,7 @@ function validate1246(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:revoke_token_api_v1_sensors__sensor_id__revoke_token_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:revoke_token_api_v1_sensors__sensor_id__revoke_token_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1246.evaluated;
@@ -234810,8 +234778,8 @@ validate1246.evaluated = {
 exports.response_revoke_token_api_v1_sensors__sensor_id__revoke_token_post =
   validate1249;
 const schema731 = {
-  $id: "urn:mediguard:response:revoke_token_api_v1_sensors__sensor_id__revoke_token_post",
-  $ref: "urn:mediguard:api#/$defs/SensorView",
+  $id: "urn:lumen:response:revoke_token_api_v1_sensors__sensor_id__revoke_token_post",
+  $ref: "urn:lumen:api#/$defs/SensorView",
 };
 
 function validate1250(
@@ -235639,7 +235607,7 @@ function validate1249(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:revoke_token_api_v1_sensors__sensor_id__revoke_token_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:revoke_token_api_v1_sensors__sensor_id__revoke_token_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1249.evaluated;
@@ -235676,7 +235644,7 @@ validate1249.evaluated = {
 exports.request_rotate_token_api_v1_sensors__sensor_id__rotate_token_post =
   validate1255;
 const schema733 = {
-  $id: "urn:mediguard:request:rotate_token_api_v1_sensors__sensor_id__rotate_token_post",
+  $id: "urn:lumen:request:rotate_token_api_v1_sensors__sensor_id__rotate_token_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -235688,7 +235656,7 @@ const schema733 = {
       },
       required: ["sensor_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/CredentialChange" },
+    body: { $ref: "urn:lumen:api#/$defs/CredentialChange" },
   },
   required: ["path", "body"],
 };
@@ -235874,7 +235842,7 @@ function validate1255(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:rotate_token_api_v1_sensors__sensor_id__rotate_token_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:rotate_token_api_v1_sensors__sensor_id__rotate_token_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1255.evaluated;
@@ -236051,8 +236019,8 @@ validate1255.evaluated = {
 exports.response_rotate_token_api_v1_sensors__sensor_id__rotate_token_post =
   validate1258;
 const schema735 = {
-  $id: "urn:mediguard:response:rotate_token_api_v1_sensors__sensor_id__rotate_token_post",
-  $ref: "urn:mediguard:api#/$defs/IssuedCredentialView",
+  $id: "urn:lumen:response:rotate_token_api_v1_sensors__sensor_id__rotate_token_post",
+  $ref: "urn:lumen:api#/$defs/IssuedCredentialView",
 };
 
 function validate1259(
@@ -236180,7 +236148,7 @@ function validate1258(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:rotate_token_api_v1_sensors__sensor_id__rotate_token_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:rotate_token_api_v1_sensors__sensor_id__rotate_token_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1258.evaluated;
@@ -236216,7 +236184,7 @@ validate1258.evaluated = {
 
 exports.request_workspace_settings_api_v1_settings_get = validate1262;
 const schema737 = {
-  $id: "urn:mediguard:request:workspace_settings_api_v1_settings_get",
+  $id: "urn:lumen:request:workspace_settings_api_v1_settings_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -236233,7 +236201,7 @@ function validate1262(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:workspace_settings_api_v1_settings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:workspace_settings_api_v1_settings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1262.evaluated;
@@ -236280,17 +236248,17 @@ validate1262.evaluated = {
 
 exports.response_workspace_settings_api_v1_settings_get = validate1263;
 const schema738 = {
-  $id: "urn:mediguard:response:workspace_settings_api_v1_settings_get",
+  $id: "urn:lumen:response:workspace_settings_api_v1_settings_get",
   oneOf: [
-    { $ref: "urn:mediguard:api#/$defs/InheritedWorkspace" },
-    { $ref: "urn:mediguard:api#/$defs/ConfiguredWorkspace" },
+    { $ref: "urn:lumen:api#/$defs/InheritedWorkspace" },
+    { $ref: "urn:lumen:api#/$defs/ConfiguredWorkspace" },
   ],
   title: "Response Workspace Settings Api V1 Settings Get",
 };
 const schema739 = {
   additionalProperties: false,
   properties: {
-    boundaries: { $ref: "urn:mediguard:api#/$defs/BoundaryFacts" },
+    boundaries: { $ref: "urn:lumen:api#/$defs/BoundaryFacts" },
     display_label: {
       maxLength: 100,
       minLength: 1,
@@ -236949,7 +236917,7 @@ validate1264.evaluated = {
 const schema741 = {
   additionalProperties: false,
   properties: {
-    boundaries: { $ref: "urn:mediguard:api#/$defs/BoundaryFacts" },
+    boundaries: { $ref: "urn:lumen:api#/$defs/BoundaryFacts" },
     display_label: {
       maxLength: 100,
       minLength: 1,
@@ -237344,7 +237312,7 @@ function validate1263(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:workspace_settings_api_v1_settings_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:workspace_settings_api_v1_settings_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1263.evaluated;
@@ -237441,10 +237409,10 @@ validate1263.evaluated = { dynamicProps: true, dynamicItems: false };
 
 exports.request_update_workspace_settings_api_v1_settings_patch = validate1271;
 const schema742 = {
-  $id: "urn:mediguard:request:update_workspace_settings_api_v1_settings_patch",
+  $id: "urn:lumen:request:update_workspace_settings_api_v1_settings_patch",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/WorkspacePatch" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/WorkspacePatch" } },
   required: ["body"],
 };
 const schema743 = {
@@ -237649,7 +237617,7 @@ function validate1271(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_workspace_settings_api_v1_settings_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_workspace_settings_api_v1_settings_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1271.evaluated;
@@ -237731,10 +237699,10 @@ validate1271.evaluated = {
 
 exports.response_update_workspace_settings_api_v1_settings_patch = validate1274;
 const schema744 = {
-  $id: "urn:mediguard:response:update_workspace_settings_api_v1_settings_patch",
+  $id: "urn:lumen:response:update_workspace_settings_api_v1_settings_patch",
   oneOf: [
-    { $ref: "urn:mediguard:api#/$defs/InheritedWorkspace" },
-    { $ref: "urn:mediguard:api#/$defs/ConfiguredWorkspace" },
+    { $ref: "urn:lumen:api#/$defs/InheritedWorkspace" },
+    { $ref: "urn:lumen:api#/$defs/ConfiguredWorkspace" },
   ],
   title: "Response Update Workspace Settings Api V1 Settings Patch",
 };
@@ -238394,7 +238362,7 @@ function validate1274(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_workspace_settings_api_v1_settings_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_workspace_settings_api_v1_settings_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1274.evaluated;
@@ -238491,7 +238459,7 @@ validate1274.evaluated = { dynamicProps: true, dynamicItems: false };
 
 exports.request_tenant_profile_api_v1_tenant_get = validate1281;
 const schema747 = {
-  $id: "urn:mediguard:request:tenant_profile_api_v1_tenant_get",
+  $id: "urn:lumen:request:tenant_profile_api_v1_tenant_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -238508,7 +238476,7 @@ function validate1281(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:tenant_profile_api_v1_tenant_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:tenant_profile_api_v1_tenant_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1281.evaluated;
@@ -238555,8 +238523,8 @@ validate1281.evaluated = {
 
 exports.response_tenant_profile_api_v1_tenant_get = validate1282;
 const schema748 = {
-  $id: "urn:mediguard:response:tenant_profile_api_v1_tenant_get",
-  $ref: "urn:mediguard:api#/$defs/TenantProfile",
+  $id: "urn:lumen:response:tenant_profile_api_v1_tenant_get",
+  $ref: "urn:lumen:api#/$defs/TenantProfile",
 };
 const schema749 = {
   description:
@@ -238815,7 +238783,7 @@ function validate1282(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:tenant_profile_api_v1_tenant_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:tenant_profile_api_v1_tenant_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1282.evaluated;
@@ -238851,10 +238819,10 @@ validate1282.evaluated = {
 
 exports.request_update_tenant_api_v1_tenant_patch = validate1285;
 const schema750 = {
-  $id: "urn:mediguard:request:update_tenant_api_v1_tenant_patch",
+  $id: "urn:lumen:request:update_tenant_api_v1_tenant_patch",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/TenantPatch" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/TenantPatch" } },
   required: ["body"],
 };
 const schema751 = {
@@ -238995,7 +238963,7 @@ function validate1285(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_tenant_api_v1_tenant_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_tenant_api_v1_tenant_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1285.evaluated;
@@ -239077,8 +239045,8 @@ validate1285.evaluated = {
 
 exports.response_update_tenant_api_v1_tenant_patch = validate1288;
 const schema752 = {
-  $id: "urn:mediguard:response:update_tenant_api_v1_tenant_patch",
-  $ref: "urn:mediguard:api#/$defs/TenantProfile",
+  $id: "urn:lumen:response:update_tenant_api_v1_tenant_patch",
+  $ref: "urn:lumen:api#/$defs/TenantProfile",
 };
 
 function validate1289(
@@ -239318,7 +239286,7 @@ function validate1288(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_tenant_api_v1_tenant_patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_tenant_api_v1_tenant_patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1288.evaluated;
@@ -239354,7 +239322,7 @@ validate1288.evaluated = {
 
 exports.request_users_api_v1_users_get = validate1291;
 const schema754 = {
-  $id: "urn:mediguard:request:users_api_v1_users_get",
+  $id: "urn:lumen:request:users_api_v1_users_get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -239390,7 +239358,7 @@ function validate1291(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:users_api_v1_users_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:users_api_v1_users_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1291.evaluated;
@@ -239621,13 +239589,13 @@ validate1291.evaluated = {
 
 exports.response_users_api_v1_users_get = validate1292;
 const schema755 = {
-  $id: "urn:mediguard:response:users_api_v1_users_get",
-  $ref: "urn:mediguard:api#/$defs/UserPage",
+  $id: "urn:lumen:response:users_api_v1_users_get",
+  $ref: "urn:lumen:api#/$defs/UserPage",
 };
 const schema756 = {
   properties: {
     items: {
-      items: { $ref: "urn:mediguard:api#/$defs/UserView" },
+      items: { $ref: "urn:lumen:api#/$defs/UserView" },
       title: "Items",
       type: "array",
     },
@@ -239861,7 +239829,7 @@ function validate1292(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:users_api_v1_users_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:users_api_v1_users_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1292.evaluated;
@@ -239897,10 +239865,10 @@ validate1292.evaluated = {
 
 exports.request_create_user_api_v1_users_post = validate1296;
 const schema757 = {
-  $id: "urn:mediguard:request:create_user_api_v1_users_post",
+  $id: "urn:lumen:request:create_user_api_v1_users_post",
   type: "object",
   additionalProperties: false,
-  properties: { body: { $ref: "urn:mediguard:api#/$defs/UserCreate" } },
+  properties: { body: { $ref: "urn:lumen:api#/$defs/UserCreate" } },
   required: ["body"],
 };
 const schema758 = {
@@ -239919,7 +239887,7 @@ const schema758 = {
       type: "string",
       writeOnly: true,
     },
-    role: { $ref: "urn:mediguard:api#/$defs/Role" },
+    role: { $ref: "urn:lumen:api#/$defs/Role" },
     username: {
       maxLength: 254,
       minLength: 1,
@@ -240196,7 +240164,7 @@ function validate1296(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:create_user_api_v1_users_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:create_user_api_v1_users_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1296.evaluated;
@@ -240278,8 +240246,8 @@ validate1296.evaluated = {
 
 exports.response_create_user_api_v1_users_post = validate1300;
 const schema759 = {
-  $id: "urn:mediguard:response:create_user_api_v1_users_post",
-  $ref: "urn:mediguard:api#/$defs/UserView",
+  $id: "urn:lumen:response:create_user_api_v1_users_post",
+  $ref: "urn:lumen:api#/$defs/UserView",
 };
 
 function validate1301(
@@ -240555,7 +240523,7 @@ function validate1300(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:create_user_api_v1_users_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:create_user_api_v1_users_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1300.evaluated;
@@ -240591,7 +240559,7 @@ validate1300.evaluated = {
 
 exports.request_user_detail_api_v1_users__user_id__get = validate1304;
 const schema761 = {
-  $id: "urn:mediguard:request:user_detail_api_v1_users__user_id__get",
+  $id: "urn:lumen:request:user_detail_api_v1_users__user_id__get",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -240617,7 +240585,7 @@ function validate1304(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:user_detail_api_v1_users__user_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:user_detail_api_v1_users__user_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1304.evaluated;
@@ -240763,8 +240731,8 @@ validate1304.evaluated = {
 
 exports.response_user_detail_api_v1_users__user_id__get = validate1305;
 const schema762 = {
-  $id: "urn:mediguard:response:user_detail_api_v1_users__user_id__get",
-  $ref: "urn:mediguard:api#/$defs/UserView",
+  $id: "urn:lumen:response:user_detail_api_v1_users__user_id__get",
+  $ref: "urn:lumen:api#/$defs/UserView",
 };
 
 function validate1306(
@@ -241040,7 +241008,7 @@ function validate1305(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:user_detail_api_v1_users__user_id__get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:user_detail_api_v1_users__user_id__get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1305.evaluated;
@@ -241076,7 +241044,7 @@ validate1305.evaluated = {
 
 exports.request_update_user_api_v1_users__user_id__patch = validate1309;
 const schema764 = {
-  $id: "urn:mediguard:request:update_user_api_v1_users__user_id__patch",
+  $id: "urn:lumen:request:update_user_api_v1_users__user_id__patch",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -241088,7 +241056,7 @@ const schema764 = {
       },
       required: ["user_id"],
     },
-    body: { $ref: "urn:mediguard:api#/$defs/UserPatch" },
+    body: { $ref: "urn:lumen:api#/$defs/UserPatch" },
   },
   required: ["path", "body"],
 };
@@ -241096,9 +241064,7 @@ const schema765 = {
   additionalProperties: false,
   properties: {
     active: { anyOf: [{ type: "boolean" }, { type: "null" }], title: "Active" },
-    role: {
-      anyOf: [{ $ref: "urn:mediguard:api#/$defs/Role" }, { type: "null" }],
-    },
+    role: { anyOf: [{ $ref: "urn:lumen:api#/$defs/Role" }, { type: "null" }] },
     version: {
       maximum: 2147483647,
       minimum: 1,
@@ -241384,7 +241350,7 @@ function validate1309(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:update_user_api_v1_users__user_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:update_user_api_v1_users__user_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1309.evaluated;
@@ -241559,8 +241525,8 @@ validate1309.evaluated = {
 
 exports.response_update_user_api_v1_users__user_id__patch = validate1313;
 const schema766 = {
-  $id: "urn:mediguard:response:update_user_api_v1_users__user_id__patch",
-  $ref: "urn:mediguard:api#/$defs/UserView",
+  $id: "urn:lumen:response:update_user_api_v1_users__user_id__patch",
+  $ref: "urn:lumen:api#/$defs/UserView",
 };
 
 function validate1314(
@@ -241836,7 +241802,7 @@ function validate1313(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:update_user_api_v1_users__user_id__patch" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:update_user_api_v1_users__user_id__patch" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1313.evaluated;
@@ -241873,7 +241839,7 @@ validate1313.evaluated = {
 exports.request_revoke_sessions_api_v1_users__user_id__revoke_sessions_post =
   validate1317;
 const schema768 = {
-  $id: "urn:mediguard:request:revoke_sessions_api_v1_users__user_id__revoke_sessions_post",
+  $id: "urn:lumen:request:revoke_sessions_api_v1_users__user_id__revoke_sessions_post",
   type: "object",
   additionalProperties: false,
   properties: {
@@ -241899,7 +241865,7 @@ function validate1317(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:revoke_sessions_api_v1_users__user_id__revoke_sessions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:revoke_sessions_api_v1_users__user_id__revoke_sessions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1317.evaluated;
@@ -242046,8 +242012,8 @@ validate1317.evaluated = {
 exports.response_revoke_sessions_api_v1_users__user_id__revoke_sessions_post =
   validate1318;
 const schema769 = {
-  $id: "urn:mediguard:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post",
-  $ref: "urn:mediguard:api#/$defs/OperationResult",
+  $id: "urn:lumen:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post",
+  $ref: "urn:lumen:api#/$defs/OperationResult",
 };
 
 function validate1319(
@@ -242144,7 +242110,7 @@ function validate1318(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:revoke_sessions_api_v1_users__user_id__revoke_sessions_post" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1318.evaluated;
@@ -242180,7 +242146,7 @@ validate1318.evaluated = {
 
 exports.request_workspace_context_api_v1_workspace_context_get = validate1321;
 const schema771 = {
-  $id: "urn:mediguard:request:workspace_context_api_v1_workspace_context_get",
+  $id: "urn:lumen:request:workspace_context_api_v1_workspace_context_get",
   type: "object",
   additionalProperties: false,
   properties: {},
@@ -242197,7 +242163,7 @@ function validate1321(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:request:workspace_context_api_v1_workspace_context_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:request:workspace_context_api_v1_workspace_context_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1321.evaluated;
@@ -242244,13 +242210,13 @@ validate1321.evaluated = {
 
 exports.response_workspace_context_api_v1_workspace_context_get = validate1322;
 const schema772 = {
-  $id: "urn:mediguard:response:workspace_context_api_v1_workspace_context_get",
-  $ref: "urn:mediguard:api#/$defs/WorkspaceContext",
+  $id: "urn:lumen:response:workspace_context_api_v1_workspace_context_get",
+  $ref: "urn:lumen:api#/$defs/WorkspaceContext",
 };
 const schema773 = {
   additionalProperties: false,
   properties: {
-    boundaries: { $ref: "urn:mediguard:api#/$defs/BoundaryFacts" },
+    boundaries: { $ref: "urn:lumen:api#/$defs/BoundaryFacts" },
     display_label: {
       maxLength: 100,
       minLength: 1,
@@ -242457,7 +242423,7 @@ function validate1322(
     dynamicAnchors = {},
   } = {},
 ) {
-  /*# sourceURL="urn:mediguard:response:workspace_context_api_v1_workspace_context_get" */ let vErrors =
+  /*# sourceURL="urn:lumen:response:workspace_context_api_v1_workspace_context_get" */ let vErrors =
     null;
   let errors = 0;
   const evaluated0 = validate1322.evaluated;

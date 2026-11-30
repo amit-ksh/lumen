@@ -2,7 +2,7 @@
 
 Synthetic data only. The object-lock bucket is modeled by `FakeLockedBucket`; the same lock
 behavior is exercised against a real MinIO in `test_minio_object_lock`, which is skipped unless
-MEDIGUARD_TEST_MINIO_ENDPOINT, MEDIGUARD_TEST_MINIO_ACCESS_KEY and MEDIGUARD_TEST_MINIO_SECRET_KEY
+LUMEN_TEST_MINIO_ENDPOINT, LUMEN_TEST_MINIO_ACCESS_KEY and LUMEN_TEST_MINIO_SECRET_KEY
 are set (the recorded run is in docs/c019).
 """
 
@@ -14,9 +14,9 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from mediguard_api.anchoring.cli import report, run_anchor, run_verify
-from mediguard_api.anchoring.models import AuditAnchor
-from mediguard_api.anchoring.service import (
+from lumen_api.anchoring.cli import report, run_anchor, run_verify
+from lumen_api.anchoring.models import AuditAnchor
+from lumen_api.anchoring.service import (
     AnchorRefused,
     AnchorSigner,
     anchor_tenant,
@@ -26,9 +26,9 @@ from mediguard_api.anchoring.service import (
     verify_against_database,
     verify_bucket,
 )
-from mediguard_api.anchoring.store import LockRefused, ObjectExists, S3AnchorStore
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import (
+from lumen_api.anchoring.store import LockRefused, ObjectExists, S3AnchorStore
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import (
     ZERO_HASH,
     AuditActor,
     AuditMetadata,
@@ -36,7 +36,7 @@ from mediguard_api.audit.service import (
     hash_entry,
     verify_chain,
 )
-from mediguard_api.db import MIGRATION_HEAD, transaction
+from lumen_api.db import MIGRATION_HEAD, transaction
 from sqlalchemy import delete, select, text
 from sqlalchemy.exc import DBAPIError
 
@@ -257,7 +257,7 @@ def test_a_replaced_middle_anchor_breaks_the_anchor_chain(lab) -> None:
     # An attacker who holds the signing key re-signs a different second anchor.
     with transaction(env.engine) as session:
         rows = list(session.scalars(select(AuditAnchor).order_by(AuditAnchor.anchor_index)))
-    from mediguard_api.anchoring.service import build_envelope
+    from lumen_api.anchoring.service import build_envelope
 
     _, forged = build_envelope(
         key,
@@ -343,17 +343,17 @@ def test_fake_object_lock_refuses_overwrite_and_delete(lab) -> None:
 
 
 @pytest.mark.skipif(
-    not os.environ.get("MEDIGUARD_TEST_MINIO_ENDPOINT"),
+    not os.environ.get("LUMEN_TEST_MINIO_ENDPOINT"),
     reason="needs a running lab MinIO (docker compose profile lab-worm)",
 )
 def test_minio_object_lock() -> None:
     from datetime import UTC, datetime
 
     store = S3AnchorStore(
-        os.environ["MEDIGUARD_TEST_MINIO_ENDPOINT"],
+        os.environ["LUMEN_TEST_MINIO_ENDPOINT"],
         "mg-test-anchors",
-        os.environ["MEDIGUARD_TEST_MINIO_ACCESS_KEY"],
-        os.environ["MEDIGUARD_TEST_MINIO_SECRET_KEY"],
+        os.environ["LUMEN_TEST_MINIO_ACCESS_KEY"],
+        os.environ["LUMEN_TEST_MINIO_SECRET_KEY"],
     )
     store.ensure_bucket(1)
     exercise_lock(store, now=datetime.now(UTC))

@@ -1,7 +1,7 @@
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from mediguard_api.detection.clock import classify_time
+from lumen_api.detection.clock import classify_time
 
 AT = datetime(2026, 11, 5, 6, 30, tzinfo=UTC)
 

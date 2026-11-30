@@ -5,10 +5,10 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, Base, transaction
-from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
-from mediguard_api.sources.models import SourceCompletion, SourceSession
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, Base, transaction
+from lumen_api.retention.models import RetentionPolicyRevision, RetentionRun
+from lumen_api.sources.models import SourceCompletion, SourceSession
 from sqlalchemy import delete, func, inspect, select, text
 from sqlalchemy.exc import IntegrityError, OperationalError
 

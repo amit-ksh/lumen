@@ -5,11 +5,11 @@ from datetime import timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.auth.models import BrowserSession, User
-from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.db import transaction
-from mediguard_api.main import create_app
-from mediguard_api.settings import Settings
+from lumen_api.auth.models import BrowserSession, User
+from lumen_api.auth.session_service import lock_tenant
+from lumen_api.db import transaction
+from lumen_api.main import create_app
+from lumen_api.settings import Settings
 from sqlalchemy import event, func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -160,7 +160,7 @@ def test_deployed_secure_cookie_flags_and_http_rejection(auth_env: AuthEnvironme
         api_allowed_hosts=["testserver"],
         session_cookie_secure=True,
         demo_mode=False,
-        database_url="postgresql+psycopg://mediguard_test@127.0.0.1/mediguard_test",
+        database_url="postgresql+psycopg://lumen_test@127.0.0.1/lumen_test",
         session_secret=secrets.token_hex(32),
         sensor_token_pepper=secrets.token_hex(32),
     )
@@ -173,7 +173,7 @@ def test_deployed_secure_cookie_flags_and_http_rejection(auth_env: AuthEnvironme
         )
         assert response.status_code == 200
         cookie = response.headers["set-cookie"]
-        assert cookie.startswith("__Host-mediguard_session=")
+        assert cookie.startswith("__Host-lumen_session=")
         assert "HttpOnly" in cookie and "Secure" in cookie and "SameSite=lax" in cookie
         assert "Path=/" in cookie and "Domain=" not in cookie
         assert client.get("/api/v1/auth/me").status_code == 200

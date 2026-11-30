@@ -3,10 +3,10 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from mediguard_contracts.identity_catalog import identity_catalog, reviewed_identity_input
-from mediguard_forwarder.errors import ForwarderError
-from mediguard_forwarder.identity_mode import send_identity_fixture
-from mediguard_forwarder.transport import Transport
+from lumen_contracts.identity_catalog import identity_catalog, reviewed_identity_input
+from lumen_forwarder.errors import ForwarderError
+from lumen_forwarder.identity_mode import send_identity_fixture
+from lumen_forwarder.transport import Transport
 from pydantic import SecretStr
 
 

@@ -5,11 +5,11 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.investigations.models import InvestigationHandle
-from mediguard_api.signals.models import (
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.investigations.models import InvestigationHandle
+from lumen_api.signals.models import (
     SignalAlert,
     SignalAlertEvidence,
     SignalIncident,

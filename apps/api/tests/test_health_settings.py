@@ -2,8 +2,8 @@ from unittest.mock import MagicMock
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.main import create_app
-from mediguard_api.settings import Settings, get_settings
+from lumen_api.main import create_app
+from lumen_api.settings import Settings, get_settings
 from pydantic import ValidationError
 from sqlalchemy.exc import OperationalError
 
@@ -13,7 +13,7 @@ def isolated_settings(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("APP_ENV", "test")
     monkeypatch.delenv("DATABASE_URL", raising=False)
     get_settings.cache_clear()
-    monkeypatch.setattr("mediguard_api.main.get_settings", lambda: Settings(_env_file=None))
+    monkeypatch.setattr("lumen_api.main.get_settings", lambda: Settings(_env_file=None))
 
 
 def test_liveness_does_not_claim_domain_readiness() -> None:

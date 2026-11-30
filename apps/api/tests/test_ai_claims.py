@@ -4,8 +4,8 @@ import hashlib
 import json
 
 import pytest
-from mediguard_api.ai.assembly import assemble
-from mediguard_api.ai.schemas import canonical_facts
+from lumen_api.ai.assembly import assemble
+from lumen_api.ai.schemas import canonical_facts
 from test_evidence_assembly import AT, aliases, case, network, sensor
 
 
@@ -40,7 +40,7 @@ def candidate(facts, **changes):
 
 
 def test_unsupported_observation_is_rejected_against_actual_cited_fact():
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence()
     good = candidate(facts)
@@ -57,7 +57,7 @@ def test_unsupported_observation_is_rejected_against_actual_cited_fact():
     "rule", ["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001", "empty", "mixed"]
 )
 def test_each_original_rule_empty_and_mixed_case_have_complete_cited_coverage(rule):
-    from mediguard_api.ai.claims import validate_candidate
+    from lumen_api.ai.claims import validate_candidate
 
     facts = evidence(rule)
     before = canonical_facts(facts)
@@ -86,7 +86,7 @@ def test_each_original_rule_empty_and_mixed_case_have_complete_cited_coverage(ru
     ],
 )
 def test_fabrication_or_type_coercion_is_not_a_verified_observation(field, value):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence()
     body = candidate(
@@ -97,7 +97,7 @@ def test_fabrication_or_type_coercion_is_not_a_verified_observation(field, value
 
 
 def test_timestamp_is_the_exact_cited_source_value_not_model_time():
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence()
     event = facts.events[0]
@@ -117,8 +117,8 @@ def test_timestamp_is_the_exact_cited_source_value_not_model_time():
 
 
 def test_scalar_null_and_zero_preserve_types_and_do_not_become_unknown():
-    from mediguard_api.ai.claims import validate_candidate
-    from mediguard_api.ai.schemas import BundleFacts
+    from lumen_api.ai.claims import validate_candidate
+    from lumen_api.ai.schemas import BundleFacts
     from test_evidence_contract import network as window_data
 
     data = window_data()
@@ -143,7 +143,7 @@ def test_scalar_null_and_zero_preserve_types_and_do_not_become_unknown():
     ["stale", "foreign", "missing_explanation", "duplicate_explanation", "duplicate_observation"],
 )
 def test_stale_foreign_omitted_and_duplicated_claims_are_rejected(change):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence()
     body = json.loads(candidate(facts))
@@ -167,7 +167,7 @@ def test_stale_foreign_omitted_and_duplicated_claims_are_rejected(change):
     "rule,wrong_group", [("NET-003", "matches"), ("NET-001", "events"), ("SYS-001", "alerts")]
 )
 def test_explanation_requires_original_match_window_or_episode(rule, wrong_group):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence(rule)
     body = candidate(facts, explanations=[getattr(facts, wrong_group)[0].ref])
@@ -185,7 +185,7 @@ def test_explanation_requires_original_match_window_or_episode(rule, wrong_group
     ],
 )
 def test_hypothesis_is_a_supported_unverified_kind_with_the_original_rule(rule, kind):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence(rule)
     body = candidate(facts, hypotheses=[{"kind": kind, "alert_ref": facts.alerts[0].ref}])
@@ -198,7 +198,7 @@ def test_hypothesis_is_a_supported_unverified_kind_with_the_original_rule(rule, 
 
 
 def test_sampling_gap_and_read_only_check_must_exist_in_the_selected_evidence():
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence(count=7)
     gap = {"kind": "matches_sampled", "ref": facts.alerts[0].ref}
@@ -216,7 +216,7 @@ def test_sampling_gap_and_read_only_check_must_exist_in_the_selected_evidence():
     "payload", [b"{}", b"{", b"\xff", b'{"x":NaN}', b'{"x":1e9999}', b'{"x":1,"x":2}', b" " * 32769]
 )
 def test_malformed_duplicate_nonfinite_and_oversized_json_has_a_safe_error(payload):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     with pytest.raises(ClaimError, match="^invalid_output$"):
         validate_candidate(payload, evidence())
@@ -226,7 +226,7 @@ def test_malformed_duplicate_nonfinite_and_oversized_json_has_a_safe_error(paylo
     "mutate", ["root_extra", "case_extra", "event_extra", "untyped_group", "invalid_status", "dict"]
 )
 def test_copied_or_untyped_evidence_is_rejected_before_it_can_be_used(mutate):
-    from mediguard_api.ai.claims import ClaimError, checked_facts
+    from lumen_api.ai.claims import ClaimError, checked_facts
 
     facts = evidence()
     if mutate == "root_extra":
@@ -253,7 +253,7 @@ def test_copied_or_untyped_evidence_is_rejected_before_it_can_be_used(mutate):
 
 @pytest.mark.parametrize("location", ["root", "observation"])
 def test_duplicate_keys_are_rejected_in_otherwise_valid_candidate_json(location):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence()
     good = candidate(facts)
@@ -266,7 +266,7 @@ def test_duplicate_keys_are_rejected_in_otherwise_valid_candidate_json(location)
 
 @pytest.mark.parametrize("size,accepted", [(32768, True), (32769, False)])
 def test_candidate_byte_limit_applies_to_otherwise_valid_json(size, accepted):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence()
     body = candidate(facts)
@@ -280,7 +280,7 @@ def test_candidate_byte_limit_applies_to_otherwise_valid_json(size, accepted):
 
 @pytest.mark.parametrize("count,accepted", [(20, True), (21, False)])
 def test_observation_count_bound_uses_unique_truthful_claims(count, accepted):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence()
     observations = [
@@ -302,7 +302,7 @@ def test_observation_count_bound_uses_unique_truthful_claims(count, accepted):
     "field", ["origin_bytes", "response_bytes", "connection_byte_limit", "total_bytes"]
 )
 def test_volume_arithmetic_is_not_an_eligible_minimized_claim(field):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence("NET-004")
     body = candidate(
@@ -316,7 +316,7 @@ def test_volume_arithmetic_is_not_an_eligible_minimized_claim(field):
     "kind", ["peer_context", "port_context", "connection_path", "sensor_contact_path"]
 )
 def test_volume_match_does_not_support_a_different_rule_hypothesis(kind):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     facts = evidence("NET-004")
     with pytest.raises(ClaimError, match="^unsupported_claim$"):
@@ -326,7 +326,7 @@ def test_volume_match_does_not_support_a_different_rule_hypothesis(kind):
 
 
 def _detail(facts, data):
-    from mediguard_api.ai.claims import ClaimError, validate_candidate
+    from lumen_api.ai.claims import ClaimError, validate_candidate
 
     with pytest.raises(ClaimError) as raised:
         validate_candidate(data, facts)
@@ -372,7 +372,7 @@ def test_every_rejection_carries_a_closed_detail_code_without_text():
     }
     from typing import get_args
 
-    from mediguard_api.ai.claims import RejectDetail
+    from lumen_api.ai.claims import RejectDetail
 
     assert set(cases) == set(get_args(RejectDetail))
     for expected, data in cases.items():
@@ -382,8 +382,8 @@ def test_every_rejection_carries_a_closed_detail_code_without_text():
 def test_assist_reports_only_the_closed_label_never_raw_output():
     import asyncio
 
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.provider import Reply
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.provider import Reply
 
     facts = evidence()
     secret = "SECRET-RAW-MODEL-TEXT"  # pragma: allowlist secret
@@ -402,8 +402,8 @@ def test_assist_reports_only_the_closed_label_never_raw_output():
 def test_policy_names_every_closed_code_and_forbids_actions():
     from typing import get_args
 
-    from mediguard_api.ai.claims import CheckKind, GapKind, HypothesisKind
-    from mediguard_api.ai.provider import POLICY
+    from lumen_api.ai.claims import CheckKind, GapKind, HypothesisKind
+    from lumen_api.ai.provider import POLICY
 
     for kind in (*get_args(CheckKind), *get_args(GapKind), *get_args(HypothesisKind)):
         assert kind in POLICY

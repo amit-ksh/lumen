@@ -11,7 +11,7 @@ remain open; whole-app acceptance remains checkpoint79.
 The recipe pins both the Ubuntu base and qualified source image by digest.
 Eight actual archives total 6,122,150 bytes and match SHA256 values in the
 APT-authenticated package metadata. The OS set is exactly 89 packages, with
-util-linux version 2.41.3-3ubuntu2.2+mediguard2 after local repackaging. Generator
+util-linux version 2.41.3-3ubuntu2.2+lumen2 after local repackaging. Generator
 scripts reuse the existing archive renderer and its validation. No dependency,
 application schema or private configuration is added or changed.
 
@@ -49,7 +49,7 @@ A broad prefix copy initially retains BinPAC/bifcl generators, paraglob-test and
 a static archive. An actual presence probe catches this gap in the first native-
 toolchain-only absence check. The final recipe copies Zeek, zeek-cut, the needed
 shared library and script/share tree; build generators, test executable, static
-archive and Zeek headers are omitted. All retained MediGuard features remain.
+archive and Zeek headers are omitted. All retained Lumen features remain.
 
 ## Final image and observed acceptance
 

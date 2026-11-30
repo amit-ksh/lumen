@@ -4,20 +4,20 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from mediguard_api.demo.__main__ import validate_target
-from mediguard_api.demo.bundle import decode_bundle, generate_bundle
-from mediguard_api.demo.private_files import (
+from lumen_api.demo.__main__ import validate_target
+from lumen_api.demo.bundle import decode_bundle, generate_bundle
+from lumen_api.demo.private_files import (
     MAX_BUNDLE_BYTES,
     PrivateFileError,
     ensure_private_directory,
     read_private,
     write_private_once,
 )
-from mediguard_api.demo.service import SeedError
-from mediguard_api.inventory.schemas import DeviceCreate, SegmentCreate
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.sensors.schemas import SensorCreate
-from mediguard_api.settings import Settings
+from lumen_api.demo.service import SeedError
+from lumen_api.inventory.schemas import DeviceCreate, SegmentCreate
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.sensors.schemas import SensorCreate
+from lumen_api.settings import Settings
 from pydantic import SecretStr, ValidationError
 
 
@@ -99,7 +99,7 @@ def test_seed_cli_environment_gates(changes: dict) -> None:
         _env_file=None,
         app_env="development",
         demo_mode=True,
-        database_url=SecretStr("postgresql+psycopg://mediguard@127.0.0.1:5432/mediguard_dev"),
+        database_url=SecretStr("postgresql+psycopg://lumen@127.0.0.1:5432/lumen_dev"),
         session_secret=secrets.token_hex(32),
         sensor_token_pepper=secrets.token_hex(32),
     )
@@ -110,12 +110,12 @@ def test_seed_cli_environment_gates(changes: dict) -> None:
 @pytest.mark.parametrize(
     "target",
     [
-        "postgresql+psycopg://mediguard@remote.test:5432/mediguard_dev",
-        "postgresql+psycopg://mediguard@127.0.0.1:55432/mediguard_dev",
-        "postgresql+psycopg://mediguard@127.0.0.1:5432/customer",
-        "postgresql+psycopg://customer@127.0.0.1:5432/mediguard_dev",
-        "postgresql+psycopg://mediguard@127.0.0.1:5432/mediguard_dev?options=unexpected",
-        "sqlite:///mediguard_dev",
+        "postgresql+psycopg://lumen@remote.test:5432/lumen_dev",
+        "postgresql+psycopg://lumen@127.0.0.1:55432/lumen_dev",
+        "postgresql+psycopg://lumen@127.0.0.1:5432/customer",
+        "postgresql+psycopg://customer@127.0.0.1:5432/lumen_dev",
+        "postgresql+psycopg://lumen@127.0.0.1:5432/lumen_dev?options=unexpected",
+        "sqlite:///lumen_dev",
     ],
 )
 def test_seed_cli_rejects_wrong_database_targets(target: str) -> None:
@@ -133,7 +133,7 @@ def test_seed_cli_rejects_wrong_database_targets(target: str) -> None:
 def test_cli_error_does_not_echo_exception_or_secret(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    from mediguard_api.demo import __main__ as command
+    from lumen_api.demo import __main__ as command
 
     sentinel = secrets.token_urlsafe(32)
 

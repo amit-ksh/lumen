@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Ai"
+  short_description: "Implement Lumen optional evidence-grounded AI summaries"
+  default_prompt: "Use $lumen-ai for the selected Lumen task."

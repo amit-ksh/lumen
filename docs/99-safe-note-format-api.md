@@ -99,8 +99,8 @@ owned API/worker restart, native browser acceptance and final scan/docs/commit.
 ## Local migration and current browser acceptance
 
 After the full functional pass, the first read-only developer preflight caught an
-incorrect assumed username. Bootstrap/configuration confirm user mediguard and
-DB mediguard_dev; no services or data had changed before that guard was corrected.
+incorrect assumed username. Bootstrap/configuration confirm user lumen and
+DB lumen_dev; no services or data had changed before that guard was corrected.
 The verified loopback5432 development target was on0019 with no format column.
 Only exact executable/task/creation-identity-checked API/worker roots were stopped.
 Web3001, other app3000 and existing database containers were left running.

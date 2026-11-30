@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Ui"
+  short_description: "Build or review Lumen light monitoring screens using the"
+  default_prompt: "Use $lumen-ui for the selected Lumen task."

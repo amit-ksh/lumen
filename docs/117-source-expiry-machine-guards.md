@@ -98,7 +98,7 @@ Offline API and Forwarder wheel/source archives build successfully. All Python
 wheel members with matching checkout sources compare byte-for-byte, including
 source guard and Forwarder410 handling. Exact hashes are in ignored
 checkpoint117-static-packages.json; this is not installed-wheel runtime proof.
-Native tests use the already isolated loopback mediguard_test server, random
+Native tests use the already isolated loopback lumen_test server, random
 owned schemas and only this project's existing test credentials in child memory.
 No .env or developer credential is copied into the isolated checkout.
 

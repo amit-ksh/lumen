@@ -5,25 +5,25 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection.gap_models import SensorGapEpisode
-from mediguard_api.detection.models import IncidentAlert, RuleEvaluation
-from mediguard_api.detection.temporal_models import (
+from lumen_api.db import transaction
+from lumen_api.detection.gap_models import SensorGapEpisode
+from lumen_api.detection.models import IncidentAlert, RuleEvaluation
+from lumen_api.detection.temporal_models import (
     FailureWindowSnapshot,
     FailureWindowWitness,
     WindowAdmission,
 )
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_api.investigations.models import (
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_api.investigations.models import (
     InvestigationHistory,
     InvestigationNote,
     InvestigationRetirement,
     ManualIncident,
     ManualIncidentAlert,
 )
-from mediguard_api.retention import recovery
-from mediguard_api.retention.investigation_recovery import retirement_evidence
-from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord, read_record
+from lumen_api.retention import recovery
+from lumen_api.retention.investigation_recovery import retirement_evidence
+from lumen_api.retention.recovery_record import RecoveryRecord, TenantRecord, read_record
 from sqlalchemy import delete, select, text
 
 from tests.integration import test_failure_windows as windows

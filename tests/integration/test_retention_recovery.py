@@ -5,18 +5,18 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditHead
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import BrowserSession
-from mediguard_api.db import transaction
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import (
+from lumen_api.audit.models import AuditHead
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import BrowserSession
+from lumen_api.db import transaction
+from lumen_api.retention import recovery
+from lumen_api.retention.models import (
     RetentionPolicyRevision,
     RetentionRun,
     SessionRetentionRun,
 )
-from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord
-from mediguard_api.sources.models import SourceSession
+from lumen_api.retention.recovery_record import RecoveryRecord, TenantRecord
+from lumen_api.sources.models import SourceSession
 
 from tests.conftest import migration_config
 from tests.integration.auth_support import mutation_headers, signin

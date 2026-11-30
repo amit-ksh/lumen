@@ -1,0 +1,40 @@
+[Unit]
+Description=Lumen forwarder, reads Zeek JSON logs; no capture (local lab; HA/fleet gated)
+After=lumen-api.service
+PartOf=lumen.target
+
+[Service]
+Type=simple
+User=lumen
+Group=lumen
+EnvironmentFile=/etc/lumen/lumen.env
+EnvironmentFile=/etc/lumen/images.env
+ExecStartPre=/usr/bin/test "${LUMEN_CAPTURE_MODE}" != "live"
+ExecStart=/usr/bin/podman run --rm --name lumen-forwarder --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=64 --memory=256m --user 65532:65532 --env-file /etc/lumen/lumen.env --volume /etc/lumen/secrets:/etc/lumen/secrets:ro --volume /var/lib/lumen/zeek-out:/var/lib/lumen/zeek-out:ro --volume /var/lib/lumen/forwarder:/var/lib/lumen/forwarder:rw ${LUMEN_APP_IMAGE} python -m lumen_forwarder
+ExecStop=/usr/bin/podman stop --time 20 lumen-forwarder
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
+CapabilityBoundingSet=
+AmbientCapabilities=
+LimitCORE=0
+ReadWritePaths=/var/lib/lumen /run/user
+
+[Install]
+WantedBy=lumen.target

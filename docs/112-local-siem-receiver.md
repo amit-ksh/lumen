@@ -37,7 +37,7 @@ security evidence; a successful pull alone is not acceptance.
    explicit verified HTTP TLS/security, no enrollment/ML/GeoIP downloads, private
    bootstrap password file and dedicated persistent data. Never expose transport.
 4. Over verified TLS, create the exact closed mapping and a key with no cluster
-   privileges, only create_doc/read on mediguard-synthetic-ecs-v1. Preserve source
+   privileges, only create_doc/read on lumen-synthetic-ecs-v1. Preserve source
    fixture/time/digest semantics and original durable intent/result behavior.
 5. Execute actual unauthenticated/bad-key/untrusted-CA/least-privilege negatives;
    sender201+exact readback, replay409+exact readback, one document and exact clocks/
@@ -110,7 +110,7 @@ integer limit, without changing the1GiB setting.
 
 [Standard Compose](../infra/siem/compose.yml) now pins the exact image and matches
 all qualified explicit settings. An actual owned-container recreation preserves
-both external volumes and moves management to project mediguard-siem-demo.
+both external volumes and moves management to project lumen-siem-demo.
 Final native qualification105.53s: same immutable image, actual1GiB/one CPU,
 capabilities dropped/no-new-privileges, only127.0.0.1:9200 published, read-only
 private Linux secrets, trusted TLS401 and the existing private API key still
@@ -128,7 +128,7 @@ result or image acceptance is claimed until those jobs actually finish.
 ## Local operation
 
 This host is provisioned. The client credential/CA directory is
-D:/personal/mediguard-siem-private-112, outside Git, protected by house owner ACLs.
+D:/personal/lumen-siem-private-112, outside Git, protected by house owner ACLs.
 No credential value belongs in chat, source, commands or the application .env.
 The API key expires after seven days; the lab CA/server certificate after30 days.
 Rotation must preserve private receipts and revoke only the old owned key.
@@ -137,7 +137,7 @@ Rotation must preserve private receipts and revoke only the old owned key.
 docker compose -f infra/siem/compose.yml up --detach --pull never
 docker compose -f infra/siem/compose.yml ps
 uv run --locked --offline --all-packages python -m scripts.siem_demo `
-  --private-dir 'D:/personal/mediguard-siem-private-112' --authorize-local-synthetic
+  --private-dir 'D:/personal/lumen-siem-private-112' --authorize-local-synthetic
 ```
 
 The command explicitly sends only the packaged approved fixture and reconciles

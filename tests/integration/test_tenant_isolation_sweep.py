@@ -90,7 +90,7 @@ def seed_oidc(env, headers) -> None:
             "name": "Sweep lab IdP",
             "issuer": "http://127.0.0.1:9/lab-idp",
             "client_id": "sweep-client",
-            "client_secret_ref": "env:MEDIGUARD_SWEEP_UNSET",  # pragma: allowlist secret
+            "client_secret_ref": "env:LUMEN_SWEEP_UNSET",  # pragma: allowlist secret
             "allowed_domains": ["lab.example"],
             "role_mapping": {"lab-viewers": "viewer"},
         },
@@ -108,9 +108,9 @@ def seed_certificate(env) -> None:
     """One synthetic certificate row for tenant A, so certificate routes have a real id to probe."""
     from datetime import UTC, datetime
 
-    from mediguard_api.db import transaction
-    from mediguard_api.sensors.certificate_models import SensorCertificate
-    from mediguard_api.sensors.models import Sensor
+    from lumen_api.db import transaction
+    from lumen_api.sensors.certificate_models import SensorCertificate
+    from lumen_api.sensors.models import Sensor
     from sqlalchemy import select
 
     with transaction(env.auth.engine) as session:

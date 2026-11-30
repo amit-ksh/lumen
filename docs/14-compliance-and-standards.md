@@ -4,7 +4,7 @@
 
 ## 1. Product boundary
 
-The current MVP is a non-clinical cybersecurity monitoring/analytics prototype. It passively analyzes network metadata and supports analyst investigation. It does not diagnose, treat, monitor patient physiology, generate clinical alarms, make clinical decisions or control medical devices. Do not make a legally conclusive claim that MediGuard is/is not a medical device; determine classification based on actual intended use and claims with counsel in each market.
+The current MVP is a non-clinical cybersecurity monitoring/analytics prototype. It passively analyzes network metadata and supports analyst investigation. It does not diagnose, treat, monitor patient physiology, generate clinical alarms, make clinical decisions or control medical devices. Do not make a legally conclusive claim that Lumen is/is not a medical device; determine classification based on actual intended use and claims with counsel in each market.
 
 ## 2. Applicability matrix
 
@@ -29,7 +29,7 @@ The current MVP is a non-clinical cybersecurity monitoring/analytics prototype. 
 
 - FDA published **Cybersecurity in Medical Devices: Quality Management System Considerations and Content of Premarket Submissions** in February 2026; FDA states it supersedes the June 27, 2025 final guidance.
 - QMSR became effective **2 February 2026**, incorporating ISO 13485:2016 by reference into the amended 21 CFR Part 820 framework.
-- These facts do not by themselves make MediGuard subject to FDA requirements; applicability depends on actual regulated product/manufacturer role and intended use.
+- These facts do not by themselves make Lumen subject to FDA requirements; applicability depends on actual regulated product/manufacturer role and intended use.
 
 ## 4. India privacy and cyber incident considerations
 

@@ -22,7 +22,7 @@ from typing import Any, cast
 
 MAX_BODY = 1_048_576
 UPSTREAM_TIMEOUT = 15
-HEADER_PREFIX = "x-mediguard-client-"
+HEADER_PREFIX = "x-lumen-client-"
 HOP_BY_HOP = frozenset(
     {
         "connection",
@@ -63,7 +63,7 @@ def server_context(pki: Path) -> ssl.SSLContext:
 def make_handler(upstream: tuple[str, int], key: bytes) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.0"
-        server_version = "mediguard-lab-mtls"
+        server_version = "lumen-lab-mtls"
         sys_version = ""
 
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002

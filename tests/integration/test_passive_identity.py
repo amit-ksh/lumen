@@ -5,10 +5,10 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.detection.rules import ID_001_SPEC, ID_002_SPEC, spec_digest
-from mediguard_api.identity.models import IdentityObservation, IdentityRuleEvaluation
-from mediguard_api.signals.models import SignalAlert
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.detection.rules import ID_001_SPEC, ID_002_SPEC, spec_digest
+from lumen_api.identity.models import IdentityObservation, IdentityRuleEvaluation
+from lumen_api.signals.models import SignalAlert
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 

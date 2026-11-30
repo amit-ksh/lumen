@@ -14,7 +14,7 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import pytest
-from mediguard_api.db import Base
+from lumen_api.db import Base
 from sqlalchemy import event
 
 from tests.integration.auth_support import mutation_headers, signin
@@ -31,7 +31,7 @@ def deterministic_defaults():
 
     def assign(mapper, connection, target):
         if "id" in mapper.columns and getattr(target, "id", 1) is None:
-            target.id = uuid5(NAMESPACE_URL, f"mediguard-golden-{next(counter)}")
+            target.id = uuid5(NAMESPACE_URL, f"lumen-golden-{next(counter)}")
 
     event.listen(Base, "before_insert", assign, propagate=True)
     try:

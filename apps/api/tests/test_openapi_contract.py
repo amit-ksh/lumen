@@ -1,8 +1,8 @@
 import json
 
 from fastapi import APIRouter
-from mediguard_api.auth.dependencies import Authenticated
-from mediguard_api.openapi import (
+from lumen_api.auth.dependencies import Authenticated
+from lumen_api.openapi import (
     PUBLIC_BROWSER_ROUTES,
     PUBLIC_REDIRECT_PATHS,
     mark_client_operations,
@@ -16,25 +16,25 @@ def test_checked_schema_matches_current_factory_and_all_operations_classified() 
     assert export_openapi.TARGET.read_bytes() == export_openapi.schema_bytes()
     operations = [op for entry in schema["paths"].values() for op in entry.values()]
     assert len(operations) == 192
-    assert sum(op["x-mediguard-client"]["browser"] for op in operations) == 180
+    assert sum(op["x-lumen-client"]["browser"] for op in operations) == 180
     bundle = schema["paths"]["/api/v1/incidents/{incident_id}/evidence-bundle"]["get"]
-    assert bundle["x-mediguard-client"] == {"browser": True, "csrf": False, "session": "none"}
+    assert bundle["x-lumen-client"] == {"browser": True, "csrf": False, "session": "none"}
     assert "requestBody" not in bundle
     assistance = schema["paths"]["/api/v1/incidents/{incident_id}/assistance"]["post"]
-    assert assistance["x-mediguard-client"] == {
+    assert assistance["x-lumen-client"] == {
         "browser": True,
         "csrf": True,
         "session": "none",
     }
     assert "requestBody" not in assistance
     polled = schema["paths"]["/api/v1/incidents/{incident_id}/assistance"]["get"]
-    assert polled["x-mediguard-client"] == {"browser": True, "csrf": False, "session": "none"}
+    assert polled["x-lumen-client"] == {"browser": True, "csrf": False, "session": "none"}
     assert "requestBody" not in polled
     export = schema["paths"]["/api/v1/exports"]["post"]
-    assert export["x-mediguard-client"] == {"browser": True, "csrf": True, "session": "none"}
+    assert export["x-lumen-client"] == {"browser": True, "csrf": True, "session": "none"}
     for path, entries in schema["paths"].items():
         for method, operation in entries.items():
-            policy = operation["x-mediguard-client"]
+            policy = operation["x-lumen-client"]
             if (
                 path.startswith(("/health/", "/api/v1/sensor/", "/api/v1/ingest/"))
                 or path in PUBLIC_REDIRECT_PATHS
@@ -70,7 +70,7 @@ def test_export_ignores_hostile_environment_and_never_constructs_engine(monkeypa
     def forbidden(*args):
         raise AssertionError("Schema export must not construct a DB engine")
 
-    monkeypatch.setattr("mediguard_api.factory.database_engine", forbidden)
+    monkeypatch.setattr("lumen_api.factory.database_engine", forbidden)
     monkeypatch.setattr(
         "pydantic_settings.sources.providers.dotenv.DotEnvSettingsSource._read_env_file", forbidden
     )
@@ -104,8 +104,8 @@ def test_new_anonymous_or_sensor_routes_do_not_become_browser_authority():
         return {}
 
     mark_client_operations(router)
-    assert router.routes[0].openapi_extra["x-mediguard-client"]["browser"] is False
-    assert router.routes[1].openapi_extra["x-mediguard-client"]["browser"] is True
+    assert router.routes[0].openapi_extra["x-lumen-client"]["browser"] is False
+    assert router.routes[1].openapi_extra["x-lumen-client"]["browser"] is True
 
 
 def test_gone_contract_covers_exact_source_and_retained_configuration_operations():
@@ -136,11 +136,11 @@ def test_gone_contract_covers_exact_source_and_retained_configuration_operations
     }
     assert actual == expected | configuration_erasure
     assert all(
-        schema["paths"][path][method]["x-mediguard-client"]["browser"]
+        schema["paths"][path][method]["x-lumen-client"]["browser"]
         for path, method in configuration_erasure
     )
     assert not any(
-        schema["paths"][path][method]["x-mediguard-client"]["browser"] for path, method in expected
+        schema["paths"][path][method]["x-lumen-client"]["browser"] for path, method in expected
     )
     for path, method in expected | configuration_erasure:
         response = schema["paths"][path][method]["responses"]["410"]

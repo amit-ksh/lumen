@@ -5,9 +5,9 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.investigations.models import (
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.investigations.models import (
     InvestigationHistory,
     InvestigationNote,
     InvestigationReceipt,
@@ -314,7 +314,7 @@ def test_viewer_unauthenticated_bearer_csrf_and_foreign_parent_boundaries(sensor
 
 @pytest.mark.parametrize("assignee", ["viewer", "foreign", "missing", "inactive"])
 def test_invalid_assignees_cannot_change_version_or_history(sensor_env, assignee):
-    from mediguard_api.auth.models import User
+    from lumen_api.auth.models import User
 
     env = sensor_env
     identifier = create(env, env.info)["incident_id"]
@@ -598,8 +598,8 @@ def test_lost_success_response_replays_the_original_committed_note(sensor_env):
 
 
 def test_database_rejects_wrong_tenant_parent_actor_receipt_audit_and_version(sensor_env):
-    from mediguard_api.audit.models import AuditEvent
-    from mediguard_api.investigations.models import (
+    from lumen_api.audit.models import AuditEvent
+    from lumen_api.investigations.models import (
         InvestigationHandle,
         InvestigationHistory,
         InvestigationNote,
@@ -682,8 +682,8 @@ def test_database_rejects_wrong_tenant_parent_actor_receipt_audit_and_version(se
 def test_all_three_incident_namespaces_support_equal_uuid_without_crossed_notes(
     sensor_env, monkeypatch
 ):
-    from mediguard_api.detection.models import NetworkIncident
-    from mediguard_api.investigations import workflow
+    from lumen_api.detection.models import NetworkIncident
+    from lumen_api.investigations import workflow
 
     env = sensor_env
     prepare(env, collide=True)
@@ -813,7 +813,7 @@ def test_incomplete_or_inconsistent_history_is_unavailable_and_never_overwritten
 
 
 def test_selected_assignee_is_a_bounded_owned_projection_for_all_roles(sensor_env):
-    from mediguard_api.auth.models import User
+    from lumen_api.auth.models import User
 
     env = sensor_env
     identifier = create(env, env.info)["incident_id"]
@@ -867,7 +867,7 @@ def test_human_write_budget_bounds_retries_without_duplicate_effects(sensor_env)
 
 @pytest.mark.parametrize("child", ["note", "attachment"])
 def test_missing_history_children_are_unavailable_and_never_silently_replaced(sensor_env, child):
-    from mediguard_api.investigations.models import ManualIncidentAlert
+    from lumen_api.investigations.models import ManualIncidentAlert
     from sqlalchemy import delete
 
     env = sensor_env

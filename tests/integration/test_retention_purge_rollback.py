@@ -1,7 +1,7 @@
 """Prove deletion and audit share the transaction in every purge phase."""
 
 import pytest
-from mediguard_api.retention import purge
+from lumen_api.retention import purge
 from sqlalchemy import event
 from sqlalchemy.exc import SQLAlchemyError
 

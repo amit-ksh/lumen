@@ -3,7 +3,7 @@ from hashlib import sha256
 from uuid import UUID
 
 import pytest
-from mediguard_api.ai.projection import (
+from lumen_api.ai.projection import (
     project_case,
     project_episode,
     project_event,
@@ -12,7 +12,7 @@ from mediguard_api.ai.projection import (
     project_sensor_alert,
     project_window,
 )
-from mediguard_api.investigations.schemas import (
+from lumen_api.investigations.schemas import (
     EvidenceFact,
     FailureSnapshotView,
     ManualIncidentView,
@@ -175,8 +175,8 @@ def test_episode_projection_retains_exact_receipt_history_and_declaration(sequen
 
 
 def test_equal_network_sensor_alert_uuids_have_distinct_local_citation_aliases():
-    from mediguard_api.ai.aliases import scoped_aliases
-    from mediguard_api.auth.proofs import SessionProofs
+    from lumen_api.ai.aliases import scoped_aliases
+    from lumen_api.auth.proofs import SessionProofs
 
     alias = scoped_aliases(
         SessionProofs("fictional-evidence-purpose-fixture-" * 2), UUID(int=1), "manual", UUID(int=2)
@@ -276,8 +276,8 @@ def test_ipv6_projection_uses_the_canonical_address_value_only_for_opaque_aliase
 
 
 def test_approved_event_projection_uses_the_real_scoped_hmac_factory_without_exposing_source_text():
-    from mediguard_api.ai.aliases import scoped_aliases
-    from mediguard_api.auth.proofs import SessionProofs
+    from lumen_api.ai.aliases import scoped_aliases
+    from lumen_api.auth.proofs import SessionProofs
 
     source = source_event()
     aliases = scoped_aliases(

@@ -18,16 +18,16 @@ import uvicorn
 from alembic import command
 from alembic.config import Config
 from dotenv import dotenv_values
-from mediguard_api.auth.models import Role
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import TENANT_SLUG, decode_bundle
-from mediguard_api.demo.private_files import read_private, write_private_once
-from mediguard_api.demo.service import seed_with_delivery
-from mediguard_api.factory import create_app
-from mediguard_api.sensors.mtls import SensorMtls
-from mediguard_api.sensors.pki import IssuingCa
-from mediguard_api.sensors.proofs import SensorProofs
+from lumen_api.auth.models import Role
+from lumen_api.auth.passwords import Passwords
+from lumen_api.db import transaction
+from lumen_api.demo.bundle import TENANT_SLUG, decode_bundle
+from lumen_api.demo.private_files import read_private, write_private_once
+from lumen_api.demo.service import seed_with_delivery
+from lumen_api.factory import create_app
+from lumen_api.sensors.mtls import SensorMtls
+from lumen_api.sensors.pki import IssuingCa
+from lumen_api.sensors.proofs import SensorProofs
 from pydantic import SecretStr
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import make_url
@@ -145,8 +145,8 @@ def run() -> int:
     url = make_url(raw)
     if (
         url.drivername != "postgresql+psycopg"
-        or url.database != "mediguard_test"
-        or url.username != "mediguard_test"
+        or url.database != "lumen_test"
+        or url.username != "lumen_test"
         or url.host not in {"127.0.0.1", "localhost"}
         or url.query
     ):
@@ -307,9 +307,9 @@ def run() -> int:
             time.sleep(0.05)
         env = {
             **browser_environment(),
-            "MEDIGUARD_E2E": "true",
-            "MEDIGUARD_E2E_API_PORT": str(port),
-            "MEDIGUARD_E2E_CREDENTIALS": str(credentials),
+            "LUMEN_E2E": "true",
+            "LUMEN_E2E_API_PORT": str(port),
+            "LUMEN_E2E_CREDENTIALS": str(credentials),
         }
         executable = shutil.which("pnpm")
         if executable is None:

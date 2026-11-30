@@ -11,7 +11,7 @@ import {
 import type { Outputs } from "../../apps/web/src/lib/api/client.ts";
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
 type DeviceRead = Outputs["device_detail_api_v1_devices__device_id__get"];

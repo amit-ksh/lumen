@@ -7,17 +7,17 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import AuthRateBucket
-from mediguard_api.db import transaction
-from mediguard_api.investigations.erasure import (
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import AuthRateBucket
+from lumen_api.db import transaction
+from lumen_api.investigations.erasure import (
     RETIRED_ACTOR,
     RETIRED_INTENT,
     RETIRED_REASON,
     RETIRED_TITLE,
 )
-from mediguard_api.investigations.models import (
+from lumen_api.investigations.models import (
     InvestigationHandle,
     InvestigationHistory,
     InvestigationNote,
@@ -26,7 +26,7 @@ from mediguard_api.investigations.models import (
     ManualIncident,
     ManualIncidentAlert,
 )
-from mediguard_api.retention import recovery
+from lumen_api.retention import recovery
 from sqlalchemy import event, select
 
 from tests.conftest import migration_config

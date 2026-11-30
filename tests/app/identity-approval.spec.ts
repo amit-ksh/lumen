@@ -20,7 +20,7 @@ type ApprovalReceipt = {
 };
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as {
   workspace: string;
   identity_approval_cases?: Record<string, Scenario>;

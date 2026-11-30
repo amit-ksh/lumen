@@ -2,8 +2,8 @@ from datetime import UTC, datetime, timedelta, timezone
 from ipaddress import ip_address
 
 import pytest
-from mediguard_api.detection.rules import Observation, Service, evaluate
-from mediguard_api.detection.worker import bucket
+from lumen_api.detection.rules import Observation, Service, evaluate
+from lumen_api.detection.worker import bucket
 
 PEER = ip_address("198.51.100.20")
 OTHER = ip_address("198.51.100.21")

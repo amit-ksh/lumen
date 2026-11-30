@@ -35,8 +35,8 @@ def legacy_segment_reads(patch: Any) -> None:
     A database stopped at an older revision cannot answer the current ORM's full segment SELECT,
     so a producer reproduced for that revision only proves the segment exists (tenant scoped).
     """
-    from mediguard_api.errors import ApiError
-    from mediguard_api.inventory.models import CaptureSegment
+    from lumen_api.errors import ApiError
+    from lumen_api.inventory.models import CaptureSegment
     from sqlalchemy import select
 
     def exists(session, scope, segment_id):
@@ -50,10 +50,10 @@ def legacy_segment_reads(patch: Any) -> None:
         return found
 
     for module in ("inventory", "sensors", "identity", "baselines"):
-        patch.setattr(f"mediguard_api.{module}.service.writable_segment", exists)
+        patch.setattr(f"lumen_api.{module}.service.writable_segment", exists)
 
     # Devices gained erasure_id at 0043 (device erasure); an older database cannot answer it.
-    from mediguard_api.inventory.models import Device
+    from lumen_api.inventory.models import Device
     from sqlalchemy.orm import defer
 
     def device(session, scope, device_id):
@@ -67,7 +67,7 @@ def legacy_segment_reads(patch: Any) -> None:
         return found
 
     for module in ("inventory", "identity", "baselines"):
-        patch.setattr(f"mediguard_api.{module}.service.find_device", device)
+        patch.setattr(f"lumen_api.{module}.service.find_device", device)
 
 
 def migration_config(connection: Connection) -> Config:
@@ -80,7 +80,7 @@ def revision_step(
     connection: Connection, revision: str, action: Literal["upgrade", "downgrade"]
 ) -> None:
     """Exercise one historical index/guard without dropping newer workflow data."""
-    assert connection.engine.url.database == "mediguard_test"
+    assert connection.engine.url.database == "lumen_test"
     assert re.fullmatch(
         r"mg_test_[a-f0-9]{32}",
         connection.scalar(text("SELECT current_schema()")),
@@ -103,12 +103,12 @@ def raw_pg_engine(request: pytest.FixtureRequest) -> Iterator[Engine]:
     parsed = make_url(url)
     if (
         parsed.drivername != "postgresql+psycopg"
-        or parsed.database != "mediguard_test"
-        or parsed.username != "mediguard_test"
+        or parsed.database != "lumen_test"
+        or parsed.username != "lumen_test"
         or parsed.host not in {"127.0.0.1", "localhost"}
     ):
         pytest.fail(
-            "Integration tests require the isolated loopback mediguard_test DB/user", pytrace=False
+            "Integration tests require the isolated loopback lumen_test DB/user", pytrace=False
         )
     admin = create_engine(
         parsed, poolclass=NullPool, hide_parameters=True, connect_args={"connect_timeout": 3}
@@ -194,11 +194,11 @@ def legacy_columns(target: Any, table: str, *columns: str):
 @pytest.fixture
 def original_demo_producer(monkeypatch, request):
     """Reproduce the credential producer used by schema 0006 and 0007 seeds."""
-    from mediguard_api.audit.models import AuditHead
-    from mediguard_api.demo.service import provision_demo
-    from mediguard_api.sensors.models import SensorCredential
-    from mediguard_api.sensors.proofs import SensorLocator
-    from mediguard_api.sensors.service import IssuedSensor
+    from lumen_api.audit.models import AuditHead
+    from lumen_api.demo.service import provision_demo
+    from lumen_api.sensors.models import SensorCredential
+    from lumen_api.sensors.proofs import SensorLocator
+    from lumen_api.sensors.service import IssuedSensor
     from sqlalchemy import insert
 
     def original_credential(
@@ -238,7 +238,7 @@ def original_demo_producer(monkeypatch, request):
     legacy.__enter__()
     request.addfinalizer(lambda: legacy.__exit__(None, None, None))
     legacy_segment_reads(monkeypatch)
-    monkeypatch.setattr("mediguard_api.demo.service.create_tenant", original_tenant)
-    monkeypatch.setattr("mediguard_api.sensors.service.issue_credential", original_credential)
-    monkeypatch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
+    monkeypatch.setattr("lumen_api.demo.service.create_tenant", original_tenant)
+    monkeypatch.setattr("lumen_api.sensors.service.issue_credential", original_credential)
+    monkeypatch.setattr("lumen_api.sensors.service.schedule_enrollment", lambda *args: None)
     return provision_demo

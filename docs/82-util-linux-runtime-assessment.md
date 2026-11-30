@@ -115,7 +115,7 @@ image; it is not a fresh-machine installer or a real namespace operation.
 
 ## Normal packaging and a caught provenance defect
 
-Rebuild the verified original package as2.41.3-3ubuntu2.2+mediguard1. Only the
+Rebuild the verified original package as2.41.3-3ubuntu2.2+lumen1. Only the
 two helpers differ among original payload entries; modes stay0755, other bytes/
 symlinks are unchanged, and three provenance documents are added. Generate
 package checksums, preserve dependency checks and install with APT offline.

@@ -7,11 +7,11 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
-from mediguard_api.sensors.models import SensorCredential
-from mediguard_api.sources.models import SourceCompletion
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.ingestion.models import EvaluationJob, NetworkEvent
+from lumen_api.sensors.models import SensorCredential
+from lumen_api.sources.models import SourceCompletion
 from sqlalchemy import delete, event, func, select, text, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -161,7 +161,7 @@ def test_source_completion_retries_survive_catalog_withdrawal(sensor_env, monkey
     def unavailable(*args):
         raise ValueError("private-catalog-sentinel")
 
-    monkeypatch.setattr("mediguard_api.ingestion.service.reviewed_input", unavailable)
+    monkeypatch.setattr("lumen_api.ingestion.service.reviewed_input", unavailable)
     key = uuid4()
     first = complete(env, source, key)
     assert first.status_code == 200
@@ -227,9 +227,9 @@ def test_completion_audit_or_post_write_commit_failure_is_atomic(sensor_env, mon
             fail()
 
     if failure == "audit":
-        monkeypatch.setattr("mediguard_api.sources.completion.append_audit", fail)
+        monkeypatch.setattr("lumen_api.sources.completion.append_audit", fail)
     else:
-        from mediguard_api.sources import completion
+        from lumen_api.sources import completion
 
         original_audit = completion.append_audit
 

@@ -5,8 +5,8 @@ from types import SimpleNamespace
 from uuid import UUID
 
 import pytest
-from mediguard_api.ai.assembly import assemble
-from mediguard_api.ai.assistant import assist
+from lumen_api.ai.assembly import assemble
+from lumen_api.ai.assistant import assist
 from pydantic import ValidationError
 from test_evidence_assembly import AT, aliases, case
 
@@ -18,7 +18,7 @@ def test_assistance_post_has_reviewed_cookie_csrf_policy_without_submitted_evide
 
     schema = json.loads(schema_bytes())
     operation = schema["paths"]["/api/v1/incidents/{incident_id}/assistance"]["post"]
-    assert operation["x-mediguard-client"] == {
+    assert operation["x-lumen-client"] == {
         "browser": True,
         "csrf": True,
         "session": "none",
@@ -27,7 +27,7 @@ def test_assistance_post_has_reviewed_cookie_csrf_policy_without_submitted_evide
 
 
 def test_assistance_envelope_rejects_a_candidate_from_other_facts():
-    from mediguard_api.ai.workflow import Assistance, Generation
+    from lumen_api.ai.workflow import Assistance, Generation
 
     bundle = assemble(case(), (), aliases(), AT)
     analysis = asyncio.run(assist(bundle.minimized_evidence))
@@ -40,8 +40,8 @@ def test_assistance_envelope_rejects_a_candidate_from_other_facts():
 
 
 def test_assistance_envelope_rejects_dangling_citations_and_misleading_mode():
-    from mediguard_api.ai.assistant import CitedText
-    from mediguard_api.ai.workflow import Assistance, Generation
+    from lumen_api.ai.assistant import CitedText
+    from lumen_api.ai.workflow import Assistance, Generation
 
     bundle = assemble(case(), (), aliases(), AT)
     analysis = asyncio.run(assist(bundle.minimized_evidence))
@@ -67,14 +67,14 @@ def workflow_env(monkeypatch):
     import secrets
 
     from fastapi.testclient import TestClient
-    from mediguard_api.ai import workflow
-    from mediguard_api.auth.dependencies import AuthContext, AuthRuntime
-    from mediguard_api.auth.models import Role, User
-    from mediguard_api.auth.passwords import Passwords
-    from mediguard_api.auth.proofs import SessionProofs
-    from mediguard_api.auth.session_service import Identity
-    from mediguard_api.factory import create_app
-    from mediguard_api.tenancy.repository import TenantScope
+    from lumen_api.ai import workflow
+    from lumen_api.auth.dependencies import AuthContext, AuthRuntime
+    from lumen_api.auth.models import Role, User
+    from lumen_api.auth.passwords import Passwords
+    from lumen_api.auth.proofs import SessionProofs
+    from lumen_api.auth.session_service import Identity
+    from lumen_api.factory import create_app
+    from lumen_api.tenancy.repository import TenantScope
     from pydantic import SecretStr
     from sqlalchemy.orm import Session
 
@@ -137,7 +137,7 @@ def workflow_env(monkeypatch):
 def test_http_preparation_closes_before_assistance_and_finishes_under_fresh_phase(
     workflow_env, monkeypatch
 ):
-    from mediguard_api.ai import assistant
+    from lumen_api.ai import assistant
 
     env = workflow_env
     original = assistant.assist
@@ -178,9 +178,9 @@ def test_http_preparation_closes_before_assistance_and_finishes_under_fresh_phas
 def test_http_changed_evidence_or_authority_after_assistance_returns_no_candidate(
     workflow_env, monkeypatch, change
 ):
-    from mediguard_api.ai import assistant
-    from mediguard_api.auth.models import Role
-    from mediguard_api.errors import ApiError
+    from lumen_api.ai import assistant
+    from lumen_api.auth.models import Role
+    from lumen_api.errors import ApiError
 
     env = workflow_env
     original = assistant.assist
@@ -213,7 +213,7 @@ def test_http_changed_evidence_or_authority_after_assistance_returns_no_candidat
 
 
 def test_http_final_transaction_failure_cannot_publish_prepared_result(workflow_env, monkeypatch):
-    from mediguard_api.ai import assistant
+    from lumen_api.ai import assistant
     from sqlalchemy.exc import SQLAlchemyError
 
     env = workflow_env
@@ -261,8 +261,8 @@ def test_http_unsupported_body_type_is_rejected_at_the_existing_boundary(workflo
 def test_invalid_assistance_fails_closed_without_reauthorization_or_private_echo(
     workflow_env, monkeypatch
 ):
-    from mediguard_api.ai import assistant
-    from mediguard_api.ai.claims import ClaimError
+    from lumen_api.ai import assistant
+    from lumen_api.ai.claims import ClaimError
 
     env = workflow_env
 
@@ -277,8 +277,8 @@ def test_invalid_assistance_fails_closed_without_reauthorization_or_private_echo
 
 
 def test_caller_cancellation_never_finishes_or_returns_an_assistance_candidate(monkeypatch):
-    from mediguard_api.ai import assistant, router
-    from mediguard_api.ai.workflow import Prepared
+    from lumen_api.ai import assistant, router
+    from lumen_api.ai.workflow import Prepared
 
     prepared = Prepared(
         UUID(int=500), UUID(int=100), UUID(int=101), assemble(case(), (), aliases(), AT)

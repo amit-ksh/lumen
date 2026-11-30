@@ -15,15 +15,15 @@ from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from cryptography.x509.oid import NameOID
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.mfa.models import UserMfaFactor
-from mediguard_api.mfa.reseal import reseal_all
-from mediguard_api.mfa.vault import MfaVault
-from mediguard_api.sensors import pki
-from mediguard_api.sensors.certificate_models import SensorCertificate
-from mediguard_api.sensors.certificates import validity_of
-from mediguard_api.sensors.mtls import SensorMtls, sign_client_headers
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.mfa.models import UserMfaFactor
+from lumen_api.mfa.reseal import reseal_all
+from lumen_api.mfa.vault import MfaVault
+from lumen_api.sensors import pki
+from lumen_api.sensors.certificate_models import SensorCertificate
+from lumen_api.sensors.certificates import validity_of
+from lumen_api.sensors.mtls import SensorMtls, sign_client_headers
 from sqlalchemy import select, text
 
 from scripts.lab_ca import create
@@ -96,9 +96,9 @@ def issue(env: MtlsEnvironment, sensor_id: str, *, days: int = 30, key=None, cli
 def cert_headers(env: MtlsEnvironment, fingerprint: str, *, key: bytes = PROXY_KEY, path=BEAT):
     stamp = int(env.sensors.auth.clock().timestamp())
     return {
-        "x-mediguard-client-fingerprint": fingerprint,
-        "x-mediguard-client-timestamp": str(stamp),
-        "x-mediguard-client-signature": sign_client_headers(key, fingerprint, stamp, "POST", path),
+        "x-lumen-client-fingerprint": fingerprint,
+        "x-lumen-client-timestamp": str(stamp),
+        "x-lumen-client-signature": sign_client_headers(key, fingerprint, stamp, "POST", path),
     }
 
 
@@ -380,7 +380,7 @@ def test_forged_or_badly_signed_header_never_counts_as_a_certificate(mtls_env) -
     )
     for bad in (
         cert_headers(env, fingerprint, key=b"x" * 44),
-        {**good, "x-mediguard-client-signature": "0" * 64},
+        {**good, "x-lumen-client-signature": "0" * 64},
         cert_headers(env, fingerprint, path="/api/v1/other"),
     ):
         rejected = beat(env, token, bad)
@@ -389,7 +389,7 @@ def test_forged_or_badly_signed_header_never_counts_as_a_certificate(mtls_env) -
     # In off mode the same forged header is simply ignored and bearer authority is unchanged.
     env.sensors.auth.app.state.sensor_mtls = SensorMtls(mode="off", proxy_key=PROXY_KEY)
     assert beat(env, token, good, client=stranger).status_code == 200
-    assert beat(env, token, {**good, "x-mediguard-client-signature": "0" * 64}).status_code == 200
+    assert beat(env, token, {**good, "x-lumen-client-signature": "0" * 64}).status_code == 200
     # Off mode still refuses a verified certificate that belongs to another sensor.
     assert beat(env, token, cert_headers(env, other)).status_code == 401
 
@@ -415,7 +415,7 @@ def test_rotation_overlap_keeps_both_certificates_until_the_old_is_revoked(mtls_
 
 
 def test_mfa_factor_sealed_in_v1_is_read_and_resealed_as_v2_on_next_use(auth_env) -> None:
-    from mediguard_api.mfa import totp
+    from lumen_api.mfa import totp
 
     from tests.integration.mfa_support import challenge, step_now, verify
 

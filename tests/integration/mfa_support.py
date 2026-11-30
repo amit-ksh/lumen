@@ -3,8 +3,8 @@
 import base64
 from datetime import timedelta
 
-from mediguard_api.mfa import totp
-from mediguard_api.mfa.vault import MfaVault
+from lumen_api.mfa import totp
+from lumen_api.mfa.vault import MfaVault
 
 from tests.integration.auth_support import ORIGIN, mutation_headers, signin
 

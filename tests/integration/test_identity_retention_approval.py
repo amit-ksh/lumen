@@ -5,9 +5,9 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.retention.models import IdentityRetentionApproval
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.detection.__main__ import run_batch
+from lumen_api.retention.models import IdentityRetentionApproval
 
 from tests.conftest import migration_config
 from tests.integration.auth_support import mutation_headers, signin

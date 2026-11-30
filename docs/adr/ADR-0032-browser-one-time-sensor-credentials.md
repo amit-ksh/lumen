@@ -32,6 +32,6 @@ name/repeated current revoke may preserve the version under existing API semanti
 Fresh current role/tenant/session boundaries and server authorization still apply.
 
 All modes are declared metadata; registration starts no capture. Rotation/revoke
-affect MediGuard machine authentication only, preserve identity/contact/evidence
+affect Lumen machine authentication only, preserve identity/contact/evidence
 history, and give no medical-device control. Current privacy, provider/key,
 payload/live-image and deployed TLS/secret-management gates remain unchanged.

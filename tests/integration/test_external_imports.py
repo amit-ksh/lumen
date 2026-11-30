@@ -8,10 +8,10 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.identity.models import DeviceHardwareBinding, IdentityObservation
-from mediguard_api.imports.models import BindingSuggestion, ExternalAssetAttribute, ImportBatch
-from mediguard_api.inventory.resolver import bound_revision
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.identity.models import DeviceHardwareBinding, IdentityObservation
+from lumen_api.imports.models import BindingSuggestion, ExternalAssetAttribute, ImportBatch
+from lumen_api.inventory.resolver import bound_revision
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 

@@ -4,14 +4,14 @@
 
 ## Install
 
-1. Build or obtain the digest-pinned images ([Dockerfile.appliance](../infra/appliance/Dockerfile.appliance), the Zeek image of ADR-0020). Put their `name@sha256:<64 hex>` references in `/etc/mediguard/images.env`; tags are refused.
-2. Copy `infra/appliance/` to the host and review `mediguard.env.example`. It holds references only (`env:NAME` or `file:/abs/path`, ADR-0054). Create the secret files under `/etc/mediguard/secrets` (mode 0600) yourself; the installer never creates or prints secrets. Put the update public key (base64 raw Ed25519, one line) in `/etc/mediguard/update-public-key.txt`.
-3. Run `sudo sh infra/appliance/install.sh`. It refuses non-root, any capture mode but `fixture` or `pcap_replay`, secret values in the env file, undigested or placeholder images. It installs unit files and directories, creates a `mediguard` system user, and runs `daemon-reload`. It starts and enables nothing.
-4. Record the installed release (`Appliance.init_state`, or write `state.json` with `current_version` and `migration_head`), configure the F10 backup variables, then enable `mediguard.target` by hand when ready. `zeek-replay` runs only when `/var/lib/mediguard/replay/input.pcap` (a synthetic PCAP) exists.
+1. Build or obtain the digest-pinned images ([Dockerfile.appliance](../infra/appliance/Dockerfile.appliance), the Zeek image of ADR-0020). Put their `name@sha256:<64 hex>` references in `/etc/lumen/images.env`; tags are refused.
+2. Copy `infra/appliance/` to the host and review `lumen.env.example`. It holds references only (`env:NAME` or `file:/abs/path`, ADR-0054). Create the secret files under `/etc/lumen/secrets` (mode 0600) yourself; the installer never creates or prints secrets. Put the update public key (base64 raw Ed25519, one line) in `/etc/lumen/update-public-key.txt`.
+3. Run `sudo sh infra/appliance/install.sh`. It refuses non-root, any capture mode but `fixture` or `pcap_replay`, secret values in the env file, undigested or placeholder images. It installs unit files and directories, creates a `lumen` system user, and runs `daemon-reload`. It starts and enables nothing.
+4. Record the installed release (`Appliance.init_state`, or write `state.json` with `current_version` and `migration_head`), configure the F10 backup variables, then enable `lumen.target` by hand when ready. `zeek-replay` runs only when `/var/lib/lumen/replay/input.pcap` (a synthetic PCAP) exists.
 
 ## Sign (release tooling, key from an F8 reference)
 
-`MEDIGUARD_UPDATE_SIGNING_KEY_REF=file:/path python -m mediguard_api.appliance.cli sign --manifest m.json --bundle-dir B --version 1.2.0 --min-previous 1.0.0 --migration-head <head> --artifact api.oci.tar --artifact units.tar --release-notes RELEASE_NOTES.txt --image name@sha256:...`
+`LUMEN_UPDATE_SIGNING_KEY_REF=file:/path python -m lumen_api.appliance.cli sign --manifest m.json --bundle-dir B --version 1.2.0 --min-previous 1.0.0 --migration-head <head> --artifact api.oci.tar --artifact units.tar --release-notes RELEASE_NOTES.txt --image name@sha256:...`
 
 ## Update
 

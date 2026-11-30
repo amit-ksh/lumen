@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Environment"
+  short_description: "Prepare or diagnose the Lumen pinned Windows/WSL/Docker"
+  default_prompt: "Use $lumen-environment for the selected Lumen task."

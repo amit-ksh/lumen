@@ -6,9 +6,9 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
 from sqlalchemy import event, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -247,9 +247,9 @@ def test_failure_rolls_back_events_jobs_and_receipts(sensor_env, monkeypatch, fa
             fail()
 
     if failure == "audit":
-        monkeypatch.setattr("mediguard_api.ingestion.service.append_audit", fail)
+        monkeypatch.setattr("lumen_api.ingestion.service.append_audit", fail)
     else:
-        from mediguard_api.ingestion import service
+        from lumen_api.ingestion import service
 
         original_receipt = service.receipt
 
@@ -280,7 +280,7 @@ def test_catalog_withdrawal_preserves_retry_and_existing_event_dedup(sensor_env,
     def unavailable(*args):
         raise ValueError("private-catalog-sentinel")
 
-    monkeypatch.setattr("mediguard_api.ingestion.service.reviewed_input", unavailable)
+    monkeypatch.setattr("lumen_api.ingestion.service.reviewed_input", unavailable)
     assert send(env, payload).json() == first
     assert send(env, body(source)).json()["duplicate_count"] == 1
     response = send(env, body(source, records=[row(key="new-key")]))
@@ -366,7 +366,7 @@ def test_largest_batch_and_reordered_retry_remain_bounded_and_distinct(sensor_en
 
 
 def test_rotation_retains_original_event_credential_and_revocation_halts_batches(sensor_env):
-    from mediguard_api.sources.models import SourceSession
+    from lumen_api.sources.models import SourceSession
 
     env = sensor_env
     source = register(env).json()["source"]

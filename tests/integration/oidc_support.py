@@ -16,15 +16,15 @@ from urllib.parse import parse_qs, urlsplit
 import httpx
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import padding
-from mediguard_api.oidc.discovery import OidcRuntime
-from mediguard_api.oidc.jwt import sign_hs256
-from mediguard_api.secretstore import SecretResolver
+from lumen_api.oidc.discovery import OidcRuntime
+from lumen_api.oidc.jwt import sign_hs256
+from lumen_api.secretstore import SecretResolver
 
 from tests.integration.auth_support import ORIGIN, mutation_headers, signin
 
 ISSUER = "http://127.0.0.1:9100/lab-idp"
-CLIENT_ID = "mediguard-lab-client"
-SECRET_ENV = "MEDIGUARD_LAB_OIDC_SECRET"  # pragma: allowlist secret
+CLIENT_ID = "lumen-lab-client"
+SECRET_ENV = "LUMEN_LAB_OIDC_SECRET"  # pragma: allowlist secret
 SECRET = "synthetic-oidc-client-secret-0123456789abcdef"  # pragma: allowlist secret
 
 

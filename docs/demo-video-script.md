@@ -1,4 +1,4 @@
-# MediGuard demo video script (3 to 5 minutes)
+# Lumen demo video script (3 to 5 minutes)
 
 Local lab, synthetic data only. Every number, device, MAC, domain and alert in this video comes from reviewed fixtures. Nothing here is a capture of a real network, a real device or a patient. Screenshots of each scene are produced by `node scripts/demo_screenshots.mjs` into `artifacts/demo/` (ignored by git; set `DEMO_OUT_DIR` to write elsewhere, for example `artifacts/demo/final`).
 
@@ -12,7 +12,7 @@ Runtime: about 4 minutes 20 seconds at a calm pace. Sign in as **analyst** for s
 4. Audit anchor. Anchors go stale as soon as you sign in (each sign-in is an audit entry). Immediately before recording run `python scripts/mg.py audit-anchor --tenant-slug synthetic-lab`. If the MinIO lab is down the Audit page shows "none"; say so honestly (scene 8).
 5. Browser: Chrome or Edge, window exactly 1440x900, zoom 100 percent, a fresh profile or a private window, bookmarks bar hidden.
 6. Motion: **reduced-motion OFF** (Windows Settings, Accessibility, Visual effects, Animation effects ON). The count-up, bar growth and heartbeat pulse are part of the story.
-7. Hide the Next.js dev overlay: the small "N" badge at the lower left and any red error toast. Run the web app from a production build (`pnpm build`, then `pnpm --filter @mediguard/web start --port 3010`) for the cleanest recording, or press the badge's close option in dev. Close devtools.
+7. Hide the Next.js dev overlay: the small "N" badge at the lower left and any red error toast. Run the web app from a production build (`pnpm build`, then `pnpm --filter @lumen/web start --port 3010`) for the cleanest recording, or press the badge's close option in dev. Close devtools.
 8. Browser tabs: only the app. Notifications off. Turn off any screen-reader or extension overlays.
 9. Reset steps if you need a clean take. The unread items you change on camera are the new note, the assignee change on a network incident and the approval of the NAC suggestion. To get the suggestion back, delete the lab database volume of this worktree only (`docker compose -p mgclaude down -v`), then `db-migrate`, `seed-demo`, `seed-demo-scenario --keepalive`. After any DB reset also: (a) move or clear the forwarder checkpoints in `data/generated/forwarder/` (they remember batches the new DB has never seen, so the fixtures would be skipped); (b) use a fresh audit anchor bucket (set `AUDIT_ANCHOR_BUCKET` in the ignored `.env` to a new name and run `audit-anchor --init-bucket --tenant-slug synthetic-lab`), because the old WORM bucket still holds a locked anchor from the wiped chain and refuses the new one with `anchor_object_conflict`; never delete the MinIO container, volume or old bucket. Run `seed-demo-scenario --keepalive` during seeding and recording so the sensor does not open heartbeat-gap alerts. Do not do this in any other checkout. Do not reset a shared lab.
 10. Read budgets: each role gets 120 reads a minute. Do not rehearse and record in the same minute; if a page says "try again in N seconds", wait it out, do not work around it.
@@ -32,7 +32,7 @@ Never say or show:
 
 - "detects compromise", "detects attacks", "stops", "blocks", "protects patients" or "secure".
 - "clinical", "clinically validated", "patient safety", "FDA", "HIPAA compliant", "certified", "compliant" or "approved by" any regulator.
-- That MediGuard sees processes, files, firmware, or anything inside a device.
+- That Lumen sees processes, files, firmware, or anything inside a device.
 - That it works on QNX or on real hospital traffic. It has not been tested on either.
 - Anything that advises disconnecting, disabling, isolating or replacing a device. There is no such action in the product and none must be implied.
 - "AI" as a detector. The detection rules are deterministic and versioned. External AI is off.
@@ -46,7 +46,7 @@ Click path: open the root URL, pause on the hero, scroll slowly through "How it 
 
 Point out: the boundary statements and the synthetic demo notice.
 
-Voice-over: "This is MediGuard, a local-lab prototype for agentless monitoring of network metadata around medical-device networks. It does not install anything on a device, and it does not look inside one. It reads connection metadata, applies deterministic rules, and hands a human the evidence. Here are the limits, stated up front: synthetic data only, no clinical claims, and an alert is a signal to investigate, not a verdict."
+Voice-over: "This is Lumen, a local-lab prototype for agentless monitoring of network metadata around medical-device networks. It does not install anything on a device, and it does not look inside one. It reads connection metadata, applies deterministic rules, and hands a human the evidence. Here are the limits, stated up front: synthetic data only, no clinical claims, and an alert is a signal to investigate, not a verdict."
 
 ### Scene 2: Sign in (0:30 to 0:50)
 

@@ -5,12 +5,12 @@ from types import SimpleNamespace
 
 import httpx
 import pytest
-from mediguard_contracts.dns_catalog import reviewed_dns_input
+from lumen_contracts.dns_catalog import reviewed_dns_input
 
 from scripts import demo_scenario
 from scripts.demo_scenario import ScenarioError, refuse_non_lab
 
-LAB_URL = "postgresql+psycopg://mediguard:x@127.0.0.1:55440/mediguard_dev"
+LAB_URL = "postgresql+psycopg://lumen:x@127.0.0.1:55440/lumen_dev"
 
 
 class Secret:
@@ -47,7 +47,7 @@ def test_the_lab_configuration_is_accepted():
         {"demo_mode": False},
         {"database_url": None},
         {"database_url": Secret(LAB_URL.replace("127.0.0.1", "db.example.test"))},
-        {"database_url": Secret(LAB_URL.replace("mediguard_dev", "mediguard_prod"))},
+        {"database_url": Secret(LAB_URL.replace("lumen_dev", "lumen_prod"))},
         {"database_url": Secret(LAB_URL.replace("55440", "6543"))},
         {"web_origin": "https://app.example.test"},
     ],

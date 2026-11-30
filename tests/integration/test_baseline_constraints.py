@@ -5,18 +5,18 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.demo.bundle import TENANT_ID, generate_bundle
-from mediguard_api.demo.models import DemoSeedRun
-from mediguard_api.inventory.schemas import DeviceCreate, SegmentCreate
-from mediguard_api.inventory.service import create_device, create_segment
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.tenancy.repository import TenantScope
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.passwords import Passwords
+from lumen_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.demo.bundle import TENANT_ID, generate_bundle
+from lumen_api.demo.models import DemoSeedRun
+from lumen_api.inventory.schemas import DeviceCreate, SegmentCreate
+from lumen_api.inventory.service import create_device, create_segment
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.tenancy.repository import TenantScope
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 

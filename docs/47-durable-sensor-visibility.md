@@ -109,7 +109,7 @@ Markdown targets exist**. The prior Zeek image scan remains failed separately.
 The existing developer DB upgraded **0012 to 0013**. Before any worker ran,
 digests proved exact preservation of **353 domain/infrastructure rows across 37
 original tables** (excluding the expected Alembic revision change), including
-**five original heartbeat receipts**, and the private MediGuard bundle.
+**five original heartbeat receipts**, and the private Lumen bundle.
 The three original network rule definitions were preserved; model drift check
 reported no new operations. No credential bytes were printed or committed.
 
@@ -181,6 +181,6 @@ The previously rejected payload probe remains unexecuted; no retry/bypass was
 attempted. MG-107/R-029 image vulnerability findings remain an external release
 gate. No OpenAI key from cable, another repository, global environment/profile/
 credential store was accessed or used. External AI remains disabled until explicit
-MediGuard credentials and existing enablement/review gates. No real traffic,
+Lumen credentials and existing enablement/review gates. No real traffic,
 packet payload, device-side agent/control, remote push or deployment was used.
 The full application goal remains **active**.

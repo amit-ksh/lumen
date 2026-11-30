@@ -5,9 +5,9 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import transaction
-from mediguard_api.investigations.models import InvestigationRetirement
-from mediguard_api.retention import recovery
+from lumen_api.db import transaction
+from lumen_api.investigations.models import InvestigationRetirement
+from lumen_api.retention import recovery
 from sqlalchemy.exc import IntegrityError
 
 from tests.conftest import migration_config

@@ -1,5 +1,5 @@
 import pytest
-from mediguard_api.db import database_engine
+from lumen_api.db import database_engine
 
 
 @pytest.mark.parametrize("url", ["sqlite:///:memory:", "not-a-database-url"])

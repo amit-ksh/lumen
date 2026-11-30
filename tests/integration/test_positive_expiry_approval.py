@@ -6,24 +6,24 @@ from threading import Barrier
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import (
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import (
     POSITIVE_EXPIRY_ACTION,
     POSITIVE_EXPIRY_RESOURCE,
     verify_chain,
 )
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import NetworkAlert, NetworkIncident
-from mediguard_api.errors import ApiError
-from mediguard_api.retention import positive_expiry
-from mediguard_api.retention.investigation_recovery import retirement_evidence
-from mediguard_api.retention.models import (
+from lumen_api.db import transaction
+from lumen_api.detection.models import NetworkAlert, NetworkIncident
+from lumen_api.errors import ApiError
+from lumen_api.retention import positive_expiry
+from lumen_api.retention.investigation_recovery import retirement_evidence
+from lumen_api.retention.models import (
     PositiveEvidenceExpiry,
     PositiveEvidenceExpiryCase,
     PositiveEvidenceExpirySource,
 )
-from mediguard_api.retention.schemas import PositiveEvidenceApproval
-from mediguard_contracts.fixture_catalog import reviewed_input
+from lumen_api.retention.schemas import PositiveEvidenceApproval
+from lumen_contracts.fixture_catalog import reviewed_input
 from pydantic import ValidationError
 from sqlalchemy import event, select
 

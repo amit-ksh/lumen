@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 
 import pytest
 from alembic import command
-from mediguard_api.db import MIGRATION_HEAD
+from lumen_api.db import MIGRATION_HEAD
 from sqlalchemy import text
 
 from tests.conftest import migration_config

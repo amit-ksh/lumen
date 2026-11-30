@@ -309,8 +309,8 @@ function SensorForm({
                   : flow.intent.kind === "rename"
                     ? "Update registry display name"
                     : flow.intent.kind === "rotate"
-                      ? "Rotate MediGuard credential"
-                      : "Revoke MediGuard credential"}
+                      ? "Rotate Lumen credential"
+                      : "Revoke Lumen credential"}
               </dd>
             </div>
             <div>
@@ -360,7 +360,7 @@ function SensorForm({
           )}
           {(flow.intent.kind === "rotate" || flow.intent.kind === "revoke") && (
             <p>
-              The previous MediGuard credential becomes unusable for new
+              The previous Lumen credential becomes unusable for new
               submissions. This does not control a medical device, remove its
               evidence or change its stable sensor identity.
             </p>
@@ -550,7 +550,7 @@ function CredentialDelivery({
         {receipt.sensor.version}
       </p>
       <p>
-        Created <Time value={receipt.sensor.created_at} />. MediGuard credential
+        Created <Time value={receipt.sensor.created_at} />. Lumen credential
         status: {receipt.sensor.credential_status.replaceAll("_", " ")}.
       </p>
       {receipt.token ? (

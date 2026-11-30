@@ -73,7 +73,7 @@ def test_secret_scan_batches_preserve_all_quoted_paths():
 
 
 def test_only_named_digest_fields_in_reviewed_catalogs_and_golden_are_excluded():
-    base = "packages/contracts/src/mediguard_contracts/fixtures/"
+    base = "packages/contracts/src/lumen_contracts/fixtures/"
     digest = "a" * 64
     for catalog in ("dns-v1", "identity-v1", "pcap-v1"):
         path = base + catalog + "/catalog.json"

@@ -1,17 +1,17 @@
-name: mediguard-tests
+name: lumen-tests
 services:
   db-test:
     image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?Generate .env.test first}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Generate .env.test first}
-      POSTGRES_DB: mediguard_test
+      POSTGRES_DB: lumen_test
     ports:
       - "127.0.0.1:${TEST_DB_HOST_PORT:-55432}:5432"
     tmpfs:
       - /var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d mediguard_test"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d lumen_test"]
       interval: 2s
       timeout: 3s
       retries: 20

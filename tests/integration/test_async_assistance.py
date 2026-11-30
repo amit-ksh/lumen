@@ -9,12 +9,12 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.ai import jobs, worker
-from mediguard_api.ai.claims import fallback_candidate
-from mediguard_api.ai.jobs import Identity
-from mediguard_api.ai.models import AiAssistanceJob
-from mediguard_api.ai.provider import ProviderError, Reply
-from mediguard_api.db import transaction
+from lumen_api.ai import jobs, worker
+from lumen_api.ai.claims import fallback_candidate
+from lumen_api.ai.jobs import Identity
+from lumen_api.ai.models import AiAssistanceJob
+from lumen_api.ai.provider import ProviderError, Reply
+from lumen_api.db import transaction
 from sqlalchemy import func, select, text
 
 from tests.integration.auth_support import mutation_headers, signin

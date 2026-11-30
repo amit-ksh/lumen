@@ -7,7 +7,7 @@ Status: implementation and scoped acceptance after 0f3beef. MG-002/099, NFR-003/
 ## Reproduced problem and change
 
 The API/worker were stopped and port3000 served an existing page without a
-MediGuard title. Preserve that process. The local .env had no WEB_ORIGIN entry,
+Lumen title. Preserve that process. The local .env had no WEB_ORIGIN entry,
 so the API used its default3000. An initial exact-entry guard fails before any
 write; confirm the missing entry, then append WEB_ORIGIN=http://127.0.0.1:3001,
 preserving every original configuration byte, including credentials/Gemini.
@@ -51,7 +51,7 @@ all24 pass1.89s. Collection is1182 functional plus4 separately required resource
 cases, not a complete execution. Python lint/format passes226 files.
 Strict workspace typing, including shared process support, passes127 sources.
 
-The actual web task binds3001 and serves the MediGuard page. Existing API/worker
+The actual web task binds3001 and serves the Lumen page. Existing API/worker
 and the developer database remain running. Corrected doctor passes all13 checks.
 Real Chromium with the existing private synthetic admin account verifies sign-in,
 overview, actual inventory and sign-out through the web reverse proxy. Invalid

@@ -1,7 +1,7 @@
 from copy import deepcopy
 
 import pytest
-from mediguard_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.schemas import BaselinePublish
 from pydantic import ValidationError
 
 

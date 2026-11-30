@@ -4,8 +4,8 @@ from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import (
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import (
     ZERO_HASH,
     AuditAction,
     AuditActor,
@@ -13,9 +13,9 @@ from mediguard_api.audit.service import (
     append_audit,
     hash_entry,
 )
-from mediguard_api.db import transaction
-from mediguard_api.retention.models import RetentionPolicyRevision
-from mediguard_api.tenancy.repository import TenantScope
+from lumen_api.db import transaction
+from lumen_api.retention.models import RetentionPolicyRevision
+from lumen_api.tenancy.repository import TenantScope
 from sqlalchemy import delete, select
 
 from tests.integration.auth_support import AuthEnvironment, signin

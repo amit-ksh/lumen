@@ -7,10 +7,10 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.epoch_dependencies import dependency_proof
-from mediguard_api.audit.epoch_models import AuditEpochSeal
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import (
+from lumen_api.audit.epoch_dependencies import dependency_proof
+from lumen_api.audit.epoch_models import AuditEpochSeal
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import (
     AUDIT_EPOCH_SEAL_ACTION,
     AUDIT_EPOCH_SEAL_RESOURCE,
     AuditActor,
@@ -18,12 +18,12 @@ from mediguard_api.audit.service import (
     append_audit,
     hash_entry,
 )
-from mediguard_api.auth.models import Role
-from mediguard_api.auth.service import provision_user
-from mediguard_api.db import transaction
-from mediguard_api.investigations.models import InvestigationHistory
-from mediguard_api.retention import recovery
-from mediguard_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
+from lumen_api.auth.models import Role
+from lumen_api.auth.service import provision_user
+from lumen_api.db import transaction
+from lumen_api.investigations.models import InvestigationHistory
+from lumen_api.retention import recovery
+from lumen_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
 from sqlalchemy import select, text, update
 
 from tests.integration.auth_support import AuthEnvironment, mutation_headers, signin

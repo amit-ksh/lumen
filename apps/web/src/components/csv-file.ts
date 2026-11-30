@@ -47,7 +47,7 @@ export async function csvBytes(
   if (!validators.response_prepare_export_api_v1_exports_post(file)) reject();
   if (
     file.resource !== selection.resource ||
-    file.filename !== "mediguard-" + selection.resource + ".csv" ||
+    file.filename !== "lumen-" + selection.resource + ".csv" ||
     file.row_count !== selection.records.length ||
     file.records.length !== selection.records.length ||
     file.records.some(

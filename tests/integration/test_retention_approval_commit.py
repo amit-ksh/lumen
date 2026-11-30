@@ -3,9 +3,9 @@
 from uuid import uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.db import transaction
-from mediguard_api.retention import service
+from lumen_api.audit.models import AuditEvent
+from lumen_api.db import transaction
+from lumen_api.retention import service
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 

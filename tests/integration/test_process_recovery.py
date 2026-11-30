@@ -12,21 +12,21 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 from dotenv import dotenv_values
-from mediguard_api.audit.models import AuditHead
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import (
+from lumen_api.audit.models import AuditHead
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.detection.models import (
     AlertMatch,
     NetworkAlert,
     NetworkIncident,
     RuleEvaluation,
     RuleTask,
 )
-from mediguard_api.detection.temporal_models import SourceWindowClock
-from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
-from mediguard_api.sources.models import SourceCompletion
-from mediguard_forwarder.errors import Retryable
-from mediguard_forwarder.state import Store
+from lumen_api.detection.temporal_models import SourceWindowClock
+from lumen_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
+from lumen_api.sources.models import SourceCompletion
+from lumen_forwarder.errors import Retryable
+from lumen_forwarder.state import Store
 from sqlalchemy import func, inspect, select, text
 from sqlalchemy.engine import make_url
 
@@ -79,7 +79,7 @@ def verify_installed_recovery(
     target = env.auth.engine.url
     assert re.fullmatch(r"mg_test_[a-f0-9]{32}", schema)
     assert target.drivername == "postgresql+psycopg" and not target.query
-    assert target.database == target.username == "mediguard_test"
+    assert target.database == target.username == "lumen_test"
     assert target.host in {"127.0.0.1", "localhost"}
     assert target.port in {5432, 55432, configured_test_port()} or (
         database_outage is not None and target.port == database_port and 1 <= database_port <= 65535
@@ -140,7 +140,7 @@ def verify_installed_recovery(
             [
                 "-m",
                 "uvicorn",
-                "mediguard_api.main:app",
+                "lumen_api.main:app",
                 "--host",
                 "127.0.0.1",
                 "--port",
@@ -178,7 +178,7 @@ def verify_installed_recovery(
             "forwarder",
             [
                 "-m",
-                "mediguard_forwarder",
+                "lumen_forwarder",
                 "--fixture",
                 "metadata-v1-" + fixture,
                 "--api-port",
@@ -424,7 +424,7 @@ def verify_installed_recovery(
                 )
                 is not None
             )
-            crashed_worker, _ = launch("worker", ["-m", "mediguard_api.detection", "--follow"])
+            crashed_worker, _ = launch("worker", ["-m", "lumen_api.detection", "--follow"])
             lease = wait_until(
                 lambda: one(
                     EvaluationJob,
@@ -440,7 +440,7 @@ def verify_installed_recovery(
             assert retained.state == "leased" and retained.lease_token == lease.lease_token
             assert one(RuleTask) is None and one(RuleEvaluation) is None
 
-        worker, worker_log = launch("worker", ["-m", "mediguard_api.detection", "--follow"])
+        worker, worker_log = launch("worker", ["-m", "lumen_api.detection", "--follow"])
 
         def reported():
             assert worker.poll() is None, "replacement_worker_exited"
@@ -512,7 +512,7 @@ def verify_installed_recovery(
         stop_owned_process(worker, child_env)
         stop_owned_process(api, child_env)
         api, _ = start_api(port)
-        worker, worker_log = launch("worker", ["-m", "mediguard_api.detection", "--follow"])
+        worker, worker_log = launch("worker", ["-m", "lumen_api.detection", "--follow"])
         admin = browser(cookies)
         assert admin.get("/api/v1/auth/me").status_code == 200
         wait_until(

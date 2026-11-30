@@ -5,17 +5,17 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.epoch_models import AuditEpochSeal
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import (
+from lumen_api.audit.epoch_models import AuditEpochSeal
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import (
     AUDIT_EPOCH_SEAL_ACTION,
     AUDIT_EPOCH_SEAL_RESOURCE,
     AuditActor,
     AuditMetadata,
     append_audit,
 )
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.retention.models import RetentionPolicyRevision
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.retention.models import RetentionPolicyRevision
 from sqlalchemy import inspect, literal_column, select, text, update
 from sqlalchemy.exc import IntegrityError
 

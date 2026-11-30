@@ -3,10 +3,10 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
-from mediguard_api.db import transaction
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.baselines.models import Baseline, BaselinePeer, BaselineRevision, BaselineService
+from lumen_api.db import transaction
 from sqlalchemy import event, func, select
 
 from tests.integration.auth_support import ORIGIN, mutation_headers, signin

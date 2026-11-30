@@ -6,7 +6,7 @@ import type { WorkspaceSettings } from "../../apps/web/src/components/workspace-
 import * as validators from "../../apps/web/src/lib/api/generated/validators.cjs";
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const settingsUrl = "**/api/v1/settings";
 const contextUrl = "**/api/v1/workspace/context";

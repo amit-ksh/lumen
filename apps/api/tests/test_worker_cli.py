@@ -2,8 +2,8 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
-from mediguard_api.detection import __main__ as cli
-from mediguard_api.detection.__main__ import main
+from lumen_api.detection import __main__ as cli
+from lumen_api.detection.__main__ import main
 
 
 @pytest.mark.parametrize(
@@ -26,7 +26,7 @@ def test_invalid_worker_arguments_never_echo_values_or_connect(argv, capsys, mon
     def forbidden():
         raise AssertionError("invalid arguments must not read configuration")
 
-    monkeypatch.setattr("mediguard_api.detection.__main__.Settings", forbidden)
+    monkeypatch.setattr("lumen_api.detection.__main__.Settings", forbidden)
     with pytest.raises(SystemExit) as result:
         main(argv)
     assert result.value.code == 2

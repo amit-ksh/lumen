@@ -29,7 +29,7 @@ Metrics labels must be bounded. Do not use IPs, hostnames, device IDs or arbitra
 
 ## Operational alert separation
 
-Operations alerts concern MediGuard service health (API/DB/forwarder/audit). Security alerts concern observed network metadata. Keep them distinct in UI and reporting.
+Operations alerts concern Lumen service health (API/DB/forwarder/audit). Security alerts concern observed network metadata. Keep them distinct in UI and reporting.
 
 ## Backup and recovery
 
@@ -41,4 +41,4 @@ secret recovery, retention, owners and agreed RPO/RTO remain required.
 
 Document encrypted PostgreSQL backup and credential storage. Define RPO/RTO before pilot, not as invented MVP targets. Test restore. Document included/excluded DB entities and treat Zeek temporary logs/fixtures under separate retention rules.
 
-A healthy MediGuard API does not prove the sensor sees every relevant segment. Product health and network observation coverage are separate states.
+A healthy Lumen API does not prove the sensor sees every relevant segment. Product health and network observation coverage are separate states.

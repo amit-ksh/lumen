@@ -810,7 +810,7 @@ test("port filters accept both bounds and reject coercion before any transport",
   assert.equal(
     new URL(
       fake.calls[0].url,
-      "https://mediguard.example.test",
+      "https://lumen.example.test",
     ).searchParams.get("origin_port"),
     "0",
   );
@@ -901,7 +901,7 @@ test("audit reads retain exact sequence text, minimized metadata and scoped quer
   assert.equal(
     new URL(
       fake.calls[0].url,
-      "https://mediguard.example.test",
+      "https://lumen.example.test",
     ).searchParams.get("actor_id"),
     id,
   );

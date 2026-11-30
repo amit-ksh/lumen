@@ -176,7 +176,7 @@ results do not prove remote CI, clean-machine or full release acceptance.
 actual-loopback health regressions to the existing functional pytest gate. It preserves
 the required resource/Zeek gates. API/browser contracts, Python and web static checks,
 production build and scoped live desktop/mobile acceptance pass locally; no remote CI or
-complete application acceptance is inferred. Health requires configured MediGuard
+complete application acceptance is inferred. Health requires configured Lumen
 content rather than another HTTP200 page.
 
 [Checkpoint77](77-libpcap-source-remediation.md) adds a real fixed-library native

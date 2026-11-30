@@ -3,8 +3,8 @@
 from uuid import uuid4
 
 import pytest
-from mediguard_api.mfa import qr, totp
-from mediguard_api.mfa.vault import MfaVault, VaultError
+from lumen_api.mfa import qr, totp
+from lumen_api.mfa.vault import MfaVault, VaultError
 
 RFC_SECRET = b"12345678901234567890"
 
@@ -33,8 +33,8 @@ def test_window_replay_and_shape_rules():
 
 
 def test_provisioning_uri_is_encoded():
-    uri = totp.provisioning_uri(RFC_SECRET, "a b&c@lab", "MediGuard Lab")
-    assert uri.startswith("otpauth://totp/MediGuard%20Lab%3Aa%20b%26c%40lab?secret=")
+    uri = totp.provisioning_uri(RFC_SECRET, "a b&c@lab", "Lumen Lab")
+    assert uri.startswith("otpauth://totp/Lumen%20Lab%3Aa%20b%26c%40lab?secret=")
     assert "&digits=6&period=30" in uri and "algorithm=SHA1" in uri
 
 
@@ -85,7 +85,7 @@ def test_reed_solomon_matches_the_published_vector():
 
 
 def test_qr_structure_and_bounds():
-    rows = qr.encode(totp.provisioning_uri(RFC_SECRET, "admin", "MediGuard Lab"))
+    rows = qr.encode(totp.provisioning_uri(RFC_SECRET, "admin", "Lumen Lab"))
     size = len(rows)
     assert size in {21 + 4 * k for k in range(0, 15)} and all(len(r) == size for r in rows)
     finder = ["1111111", "1000001", "1011101", "1011101", "1011101", "1000001", "1111111"]

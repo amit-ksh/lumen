@@ -15,7 +15,7 @@ archive, capture/test corpus, provider credential or patient data is used.
 
 Build with the existing isolated compiler image. Preserve Linux packet/offline
 capture support and the ABI required by the qualified Zeek binaries. Optional
-D-Bus/USB/RDMA/remote capture backends do not implement any current MediGuard
+D-Bus/USB/RDMA/remote capture backends do not implement any current Lumen
 feature; assess their actual linked dependencies without breaking package
 integrity or changing live-capture authorization. Do not remove vulnerable
 package records or claim unsupported native/live behavior.
@@ -63,7 +63,7 @@ an actual syntax-only negative compile verifies that this guard cannot be
 disabled silently. Hashes bind the final executed source, not the older run.
 
 Runtime build 64031 exits 0. A normal local libpcap0.8t64 Debian package at
-1.10.7-0mediguard1 installs the fixed library, upstream license and complete
+1.10.7-0lumen1 installs the fixed library, upstream license and complete
 verified source manifest. Dpkg audit/ldconfig pass without force options.
 The old libpcap.so.1.10.6 file is absent. Apt removes four genuinely unused
 dependencies: libdbus-1-3, libibverbs1, libnl-route-3-200 and libnl-3-200.
@@ -109,7 +109,7 @@ docker run --rm --pull never --network none --read-only --cap-drop ALL `
   --security-opt no-new-privileges --user 65532:65532 --pids-limit 64 --memory 128m `
   --tmpfs /tmp:rw,exec,nosuid,nodev,size=16m,mode=1777 `
   --mount "type=bind,source=$pcapRegression,target=/check.c,readonly" `
-  --entrypoint /bin/sh mediguard-libpcap:checkpoint77-abi -c `
+  --entrypoint /bin/sh lumen-libpcap:checkpoint77-abi -c `
   'cc -std=gnu11 -Wall -Wextra -Werror -O2 -I/opt/pcap/include /check.c -L/opt/pcap/lib -Wl,-rpath,/opt/pcap/lib -lpcap -o /tmp/check && /tmp/check'
 ```
 
@@ -132,14 +132,14 @@ does not require it. It must be started normally for the next DB integration gat
 
 The existing safe service launcher is prepared, but its listener guard stops
 before any process starts because port3000 has an existing owner. A redacted
-five-parent process-chain check does not identify MediGuard in that owner.
+five-parent process-chain check does not identify Lumen in that owner.
 Do not terminate/reconfigure an unverified process or claim service recovery.
 No reset, recreation, migration, reseed or duplicate launch occurs. A separate
 MG-002/099 environment increment must resolve local service origins/port use and
-verify actual MediGuard readiness. No new user authorization is needed for
+verify actual Lumen readiness. No new user authorization is needed for
 routine non-destructive environment work; this is not an external feature gate.
 Direct final HTTP checks show an API connection error and HTTP200 at port3000
-with no MediGuard title. Do not count that page as application readiness.
+with no Lumen title. Do not count that page as application readiness.
 Final handoff verifies all 215 compiler-file hashes, final native-test/patch/
 package/parity/scanner provenance, 280 local document links, 566 inventory paths,
 eight unchanged active config/fixture/lock files and three prior Zeek patches.

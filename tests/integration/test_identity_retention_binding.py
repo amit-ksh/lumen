@@ -5,10 +5,10 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.retention import identity_binding
-from mediguard_api.sources.models import SourceCompletion
+from lumen_api.db import transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.retention import identity_binding
+from lumen_api.sources.models import SourceCompletion
 from sqlalchemy import inspect, text, update
 
 from tests.conftest import migration_config
@@ -199,7 +199,7 @@ def test_incomplete_binding_at_the_row_limit_keeps_the_observed_review(mature_so
 
 
 def test_configuration_publication_binding_ignores_empty_later_fields_only():
-    from mediguard_api.retention.configuration import _pinned_publication
+    from lumen_api.retention.configuration import _pinned_publication
     from pydantic import BaseModel
 
     class View(BaseModel):

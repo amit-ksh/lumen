@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Feature Plan"
+  short_description: "Plan a new or changed Lumen feature, including"
+  default_prompt: "Use $lumen-feature-plan for the selected Lumen task."

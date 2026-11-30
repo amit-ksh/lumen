@@ -43,10 +43,10 @@ def sections(text: str) -> dict[str, list[str]]:
 
 def test_the_four_expected_units_exist() -> None:
     assert [u.name for u in UNITS] == [
-        "mediguard-api.service",
-        "mediguard-forwarder.service",
-        "mediguard-worker.service",
-        "mediguard-zeek-replay.service",
+        "lumen-api.service",
+        "lumen-forwarder.service",
+        "lumen-worker.service",
+        "lumen-zeek-replay.service",
     ]
 
 
@@ -55,38 +55,38 @@ def test_units_are_hardened_unprivileged_and_not_live(unit: Path) -> None:
     text = unit.read_text(encoding="utf-8")
     service = set(sections(text)["Service"])
     assert REQUIRED <= service, sorted(REQUIRED - service)
-    assert "User=mediguard" in service
+    assert "User=lumen" in service
     exec_start = next(line for line in service if line.startswith("ExecStart="))
     assert "--cap-drop=ALL" in exec_start and "--security-opt=no-new-privileges" in exec_start
     assert "--read-only" in exec_start and "--user 65532:65532" in exec_start
     for flag in FORBIDDEN_RUN_FLAGS:
         assert flag not in exec_start
     # Images only through digest-pinned variables, never a literal tag.
-    assert re.search(r"\$\{MEDIGUARD_(APP|ZEEK)_IMAGE\}", exec_start)
+    assert re.search(r"\$\{LUMEN_(APP|ZEEK)_IMAGE\}", exec_start)
     assert "NET_RAW" not in text and "NET_ADMIN" not in text and "AF_PACKET" not in text
     assert "--publish" not in exec_start or "--publish 127.0.0.1:" in exec_start
 
 
 def test_zeek_replay_is_offline_only() -> None:
-    text = (APPLIANCE / "systemd" / "mediguard-zeek-replay.service").read_text(encoding="utf-8")
+    text = (APPLIANCE / "systemd" / "lumen-zeek-replay.service").read_text(encoding="utf-8")
     assert "--network=none" in text
     assert "-r /input.pcap" in text
     assert re.search(r"zeek -b -r ", text) and " -i " not in text
-    assert 'test "${MEDIGUARD_CAPTURE_MODE}" = "pcap_replay"' in text
-    assert "source=/var/lib/mediguard/replay/input.pcap,target=/input.pcap,readonly" in text
+    assert 'test "${LUMEN_CAPTURE_MODE}" = "pcap_replay"' in text
+    assert "source=/var/lib/lumen/replay/input.pcap,target=/input.pcap,readonly" in text
 
 
 def test_forwarder_refuses_live_capture_mode() -> None:
-    text = (APPLIANCE / "systemd" / "mediguard-forwarder.service").read_text(encoding="utf-8")
-    assert 'test "${MEDIGUARD_CAPTURE_MODE}" != "live"' in text
+    text = (APPLIANCE / "systemd" / "lumen-forwarder.service").read_text(encoding="utf-8")
+    assert 'test "${LUMEN_CAPTURE_MODE}" != "live"' in text
 
 
 def test_env_example_has_only_references_and_declared_capture() -> None:
-    env = (APPLIANCE / "mediguard.env.example").read_text(encoding="utf-8")
+    env = (APPLIANCE / "lumen.env.example").read_text(encoding="utf-8")
     values = dict(
         line.split("=", 1) for line in env.splitlines() if line and not line.startswith("#")
     )
-    assert values["MEDIGUARD_CAPTURE_MODE"] in {"fixture", "pcap_replay"}
+    assert values["LUMEN_CAPTURE_MODE"] in {"fixture", "pcap_replay"}
     for name, value in values.items():
         if re.search(r"(PASSWORD|SECRET|TOKEN|KEY)", name) and not name.endswith("_FILE"):
             assert name.endswith("_REF") and re.match(r"^(env|file):", value), name
@@ -96,7 +96,7 @@ def test_env_example_has_only_references_and_declared_capture() -> None:
 def test_images_are_pinned_by_digest() -> None:
     pin = re.compile(r"@sha256:[0-9a-f]{64}")
     for line in (APPLIANCE / "images.env.example").read_text().splitlines():
-        if line.startswith("MEDIGUARD_"):
+        if line.startswith("LUMEN_"):
             assert pin.search(line)
     froms = [
         line
@@ -105,7 +105,7 @@ def test_images_are_pinned_by_digest() -> None:
     ]
     assert froms and all(pin.search(line) for line in froms)
     dockerfile = (APPLIANCE / "Dockerfile.appliance").read_text()
-    assert "USER 65532:65532" in dockerfile and "MEDIGUARD_CAPTURE_MODE=pcap_replay" in dockerfile
+    assert "USER 65532:65532" in dockerfile and "LUMEN_CAPTURE_MODE=pcap_replay" in dockerfile
 
 
 def test_install_script_guards() -> None:

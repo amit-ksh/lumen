@@ -5,18 +5,18 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import (
+from lumen_api.audit.service import (
     DEVICE_ERASURE_ACTION,
     DEVICE_ERASURE_RESOURCE,
     AuditActor,
     AuditMetadata,
     append_audit,
 )
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import Device, MappingRevision
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import DeviceErasure
-from mediguard_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
+from lumen_api.db import transaction
+from lumen_api.inventory.models import Device, MappingRevision
+from lumen_api.retention import recovery
+from lumen_api.retention.models import DeviceErasure
+from lumen_api.retention.recovery_record import RecoveryBlocked, RecoveryRecord, read_record
 
 from tests.integration.test_identity_approval_recovery import (
     _approve,

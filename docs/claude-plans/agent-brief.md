@@ -3,9 +3,9 @@
 Read this before starting any workstream.
 
 - **Worktree:** `D:\personal\apps\mediguard\.claude\worktrees\program`. Branch `claude/program`. Run everything from here.
-- **Off limits:** the main checkout `D:\personal\apps\mediguard`, its containers (`mediguard-db-1`), the ports 3000/3001/8000/5432/55432/9200, and `C:\Users\<user>\.codex\**`. Codex is working there. Never stop other processes or containers.
+- **Off limits:** the main checkout `D:\personal\apps\mediguard`, its containers (`lumen-db-1`), the ports 3000/3001/8000/5432/55432/9200, and `C:\Users\<user>\.codex\**`. Codex is working there. Never stop other processes or containers.
 - **Environment:** see the "## Environment" section of `docs/claude-program.md`. Our ports are dev DB 55440, test DB 55441, API 8010 and web 3010. Use `.venv/Scripts/python.exe`, not system Python. The demo credentials file is `data/generated/local-demo/credentials.json`; never print its passwords into docs, commits or reports.
-- **Rules:** `AGENTS.md` is binding (product boundaries, tenant scoping, idempotency, no payload, no clinical advice, no fabricated results). Load the relevant `.agents/skills/mediguard-*` skill for your domain.
+- **Rules:** `AGENTS.md` is binding (product boundaries, tenant scoping, idempotency, no payload, no clinical advice, no fabricated results). Load the relevant `.agents/skills/lumen-*` skill for your domain.
 - **Plans:** features are in `docs/claude-plans/features.md`, the UI spec in `docs/claude-plans/ui-revamp.md`.
 - **Docs:** program checkpoint docs use `docs/cNNN-*.md`; take the next free number with `ls docs | grep ^c`. ADR numbers are reserved in features.md. Migrations follow the numbering in features.md. Before creating one, confirm the head with `alembic heads` and check that the `down_revision` matches.
 - **Contracts:** after any API change, run `pnpm api:generate`, then `pnpm api:check`. The generated client goes in the same commit.

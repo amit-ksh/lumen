@@ -4,12 +4,12 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import AuditActor, append_audit
-from mediguard_api.db import transaction
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import CredentialRetentionRun, RetentionPolicyRevision
-from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord
-from mediguard_api.sensors.models import SensorCredential
+from lumen_api.audit.service import AuditActor, append_audit
+from lumen_api.db import transaction
+from lumen_api.retention import recovery
+from lumen_api.retention.models import CredentialRetentionRun, RetentionPolicyRevision
+from lumen_api.retention.recovery_record import RecoveryRecord, TenantRecord
+from lumen_api.sensors.models import SensorCredential
 
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_credential_retention import add_revoked, approve

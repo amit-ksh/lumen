@@ -1,7 +1,7 @@
 """Build evidence bundles for the eval cases through the real assembly and projection code.
 
 A case file holds a compact synthetic specification. Every bundle is produced by
-``mediguard_api.ai.assembly.assemble`` from the same typed investigation DTOs the API uses,
+``lumen_api.ai.assembly.assemble`` from the same typed investigation DTOs the API uses,
 so the minimization, aliasing and reference-graph validation under test are the real ones.
 Human text and observed names in a spec are untrusted data and may carry injection strings.
 """
@@ -10,11 +10,11 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from mediguard_api.ai.aliases import scoped_aliases
-from mediguard_api.ai.assembly import SelectedEvidence, assemble
-from mediguard_api.ai.schemas import EvidenceBundle
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.investigations.schemas import (
+from lumen_api.ai.aliases import scoped_aliases
+from lumen_api.ai.assembly import SelectedEvidence, assemble
+from lumen_api.ai.schemas import EvidenceBundle
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.investigations.schemas import (
     DnsEvidence,
     EvidenceFact,
     EvidencePage,

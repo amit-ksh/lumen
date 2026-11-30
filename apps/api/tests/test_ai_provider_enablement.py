@@ -10,18 +10,18 @@ from pathlib import Path
 import httpx
 import mock_ai_provider as mock
 import pytest
-from mediguard_api.ai import review
-from mediguard_api.ai.enablement import build_provider
-from mediguard_api.ai.provider import ProviderError
-from mediguard_api.ai.review import ReviewError, verify_review
-from mediguard_api.factory import create_app
-from mediguard_api.secretstore import SecretResolver
-from mediguard_api.settings import Settings
+from lumen_api.ai import review
+from lumen_api.ai.enablement import build_provider
+from lumen_api.ai.provider import ProviderError
+from lumen_api.ai.review import ReviewError, verify_review
+from lumen_api.factory import create_app
+from lumen_api.secretstore import SecretResolver
+from lumen_api.settings import Settings
 from pydantic import ValidationError
 
 KEY = "fictional-enablement-key-" + "z" * 32
 REVIEW_ID = "MG-075-lab-1"
-SRC = Path(__file__).resolve().parents[1] / "src" / "mediguard_api"
+SRC = Path(__file__).resolve().parents[1] / "src" / "lumen_api"
 
 
 def record(**changes):
@@ -228,8 +228,8 @@ def test_default_import_graph_does_not_load_a_provider_adapter():
 
     program = (
         "import sys\n"
-        "from mediguard_api.settings import Settings\n"
-        "from mediguard_api.factory import create_app\n"
+        "from lumen_api.settings import Settings\n"
+        "from lumen_api.factory import create_app\n"
         "create_app(Settings(_env_file=None, app_env='test'))\n"
         "assert not any('openai' in n.lower() for n in sys.modules), 'adapter loaded'\n"
     )
@@ -247,7 +247,7 @@ def test_default_import_graph_does_not_load_a_provider_adapter():
 def test_assistance_still_works_with_the_provider_off():
     import asyncio
 
-    from mediguard_api.ai.assistant import assist
+    from lumen_api.ai.assistant import assist
     from test_ai_claims import evidence
 
     result = asyncio.run(assist(evidence(), provider=None))

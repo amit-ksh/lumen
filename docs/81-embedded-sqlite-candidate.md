@@ -134,7 +134,7 @@ To rerun the already-built local core probe from the repository root:
 
 ```powershell
 $sqliteProfile = (Resolve-Path -LiteralPath 'tests/sqlite_regression.zeek').Path
-docker run --rm --network none --read-only --user 65532:65532 --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 512m --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 --mount "type=bind,source=$sqliteProfile,target=/probe.zeek,readonly" --entrypoint /bin/sh sha256:adc1481d542138ad235d74ba28894ba6b96985aee46749595f3bd00a23a0f6cf -c ': > /tmp/mediguard-probe.sqlite; cd /tmp; exec /usr/local/zeek/bin/zeek -b /probe.zeek'
+docker run --rm --network none --read-only --user 65532:65532 --cap-drop ALL --security-opt no-new-privileges --pids-limit 128 --memory 512m --tmpfs /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777 --mount "type=bind,source=$sqliteProfile,target=/probe.zeek,readonly" --entrypoint /bin/sh sha256:adc1481d542138ad235d74ba28894ba6b96985aee46749595f3bd00a23a0f6cf -c ': > /tmp/lumen-probe.sqlite; cd /tmp; exec /usr/local/zeek/bin/zeek -b /probe.zeek'
 ```
 
 Require exit zero, one success line and only the exact normal termination

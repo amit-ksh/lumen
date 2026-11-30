@@ -17,7 +17,7 @@ source review and explicit ordinary human note save. No provider/stored key used
 fails configuration validation in every environment until the existing
 enablement review is satisfied; see [credential checkpoint](49-ai-credential-boundary.md)
 and [ADR-0008](adr/ADR-0008-ai-external-egress-disabled-by-default.md).
-Only use an OpenAI key explicitly supplied by the user for MediGuard. Never
+Only use an OpenAI key explicitly supplied by the user for Lumen. Never
 read/reuse keys from the cable repository, another repository, global
 environment, profiles or credential stores. Supplying a key does not replace
 the provider/data/region/retention review below.
@@ -26,7 +26,7 @@ The user also requests a Gemini credential slot. Local .env and new developer
 bootstrap configurations reserve GEMINI_API_KEY; the example leaves it blank.
 An existing local value is preserved without printing or using it. No Gemini
 runtime key field or credential loader is implemented: adding this entry does not enable AI or
-satisfy provider/data/region/retention review. Only explicitly supplied MediGuard
+satisfy provider/data/region/retention review. Only explicitly supplied Lumen
 credentials may be used by an enabled integration; tests use generated dummy values.
 
 The local adapter accepts explicit minimized BundleFacts and a manually supplied

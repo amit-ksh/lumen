@@ -84,7 +84,7 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
             <span className="brand-mark">
               <Icon icon={Shield01Icon} size={30} />
             </span>
-            <strong>MediGuard</strong>
+            <strong>Lumen</strong>
           </div>
           <nav aria-label="Landing sections">
             <a href="#how">How it works</a>
@@ -176,7 +176,7 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
           {landing}
         </main>
         <footer className="landing-footer">
-          <span>MediGuard · Synthetic metadata only</span>
+          <span>Lumen · Synthetic metadata only</span>
           <span>Agentless · No clinical interpretation</span>
         </footer>
       </div>
@@ -231,7 +231,7 @@ function Login() {
   }
   return (
     <form className="sign-in-form" onSubmit={submit}>
-      <p className="eyebrow">Welcome to MediGuard</p>
+      <p className="eyebrow">Welcome to Lumen</p>
       <h2>Sign in to your workspace</h2>
       <p>Use the account provided by your lab administrator.</p>
       {state.message && (
@@ -280,7 +280,7 @@ function Login() {
       </button>
       <SsoSignIn workspace={workspace} />
       <p className="small">
-        Synthetic lab data only. MediGuard supports investigation of network
+        Synthetic lab data only. Lumen supports investigation of network
         metadata and does not establish clinical condition.
       </p>
     </form>
@@ -358,7 +358,7 @@ function Workspace() {
           <span className="brand-mark">
             <Icon icon={Shield01Icon} size={30} />
           </span>
-          <strong>MediGuard</strong>
+          <strong>Lumen</strong>
         </div>
         <div className="workspace-label">
           <span className="status-dot" />
@@ -499,7 +499,7 @@ function Workspace() {
           </Fragment>
         </main>
         <footer className="workspace-footer">
-          MediGuard · Synthetic metadata only{" "}
+          Lumen · Synthetic metadata only{" "}
           <span>Agentless · No clinical interpretation</span>
         </footer>
       </div>

@@ -2,11 +2,11 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
-from mediguard_contracts.fixture_catalog import approved_fixtures
-from mediguard_contracts.machine import SourceView
-from mediguard_forwarder.state import Entry, State, Store
-from mediguard_runtime.durable import atomic_private, exclusive_state
-from mediguard_runtime.private_files import PrivateFileError, read_private, write_private_once
+from lumen_contracts.fixture_catalog import approved_fixtures
+from lumen_contracts.machine import SourceView
+from lumen_forwarder.state import Entry, State, Store
+from lumen_runtime.durable import atomic_private, exclusive_state
+from lumen_runtime.private_files import PrivateFileError, read_private, write_private_once
 
 
 def state():
@@ -54,9 +54,9 @@ def test_failed_durability_does_not_overwrite_old_checkpoint(tmp_path, monkeypat
 
     with monkeypatch.context() as scoped:
         scoped.setattr(
-            "mediguard_runtime.durable.os.fsync"
+            "lumen_runtime.durable.os.fsync"
             if phase == "flush"
-            else "mediguard_runtime.durable.replace_flushed",
+            else "lumen_runtime.durable.replace_flushed",
             fail,
         )
         with pytest.raises(OSError):
@@ -70,7 +70,7 @@ def test_temporary_collision_never_removes_an_existing_file(tmp_path, monkeypatc
     chosen = uuid4()
     collision = store.directory / (".pending-" + chosen.hex)
     write_private_once(collision, b"preserve-owned-test-file")
-    monkeypatch.setattr("mediguard_runtime.durable.uuid4", lambda: chosen)
+    monkeypatch.setattr("lumen_runtime.durable.uuid4", lambda: chosen)
     with pytest.raises(FileExistsError):
         atomic_private(store.path, b"{}")
     assert read_private(collision) == b"preserve-owned-test-file"
@@ -88,7 +88,7 @@ def test_quarantine_is_idempotent_bounded_and_contains_only_hash_metadata(tmp_pa
 
 
 def test_corrupt_or_duplicate_key_checkpoint_halts_without_reset(tmp_path):
-    from mediguard_forwarder.errors import ForwarderError
+    from lumen_forwarder.errors import ForwarderError
 
     store = Store(tmp_path / "private")
     write_private_once(store.path, b'{"schema_version":1,"schema_version":1}')
@@ -98,7 +98,7 @@ def test_corrupt_or_duplicate_key_checkpoint_halts_without_reset(tmp_path):
 
 
 def test_persisted_retry_deadline_survives_restart_and_rejects_origin_switch(tmp_path):
-    from mediguard_forwarder.errors import ForwarderError, Retryable
+    from lumen_forwarder.errors import ForwarderError, Retryable
 
     store = Store(tmp_path / "private")
     store.defer("http://127.0.0.1:8000", 600)
@@ -112,7 +112,7 @@ def test_persisted_retry_deadline_survives_restart_and_rejects_origin_switch(tmp
 
 
 def test_quarantine_quota_halts_without_changing_checkpoint(tmp_path):
-    from mediguard_forwarder.errors import ForwarderError
+    from lumen_forwarder.errors import ForwarderError
 
     store = Store(tmp_path / "private")
     original = state()

@@ -1,7 +1,7 @@
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.main import create_app
-from mediguard_api.settings import Settings
+from lumen_api.main import create_app
+from lumen_api.settings import Settings
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 

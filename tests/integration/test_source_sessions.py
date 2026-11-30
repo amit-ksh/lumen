@@ -4,11 +4,11 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.sources.models import SourceSession
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.sources.models import SourceSession
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import event, func, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -290,7 +290,7 @@ def test_clock_fault_and_unknown_fixture_are_safe_and_existing_ack_is_immutable(
 def test_committed_source_is_recoverable_after_catalog_upgrade(sensor_env, monkeypatch):
     env = sensor_env
     original = register(env).json()["source"]
-    monkeypatch.setattr("mediguard_api.sources.service.approved_fixtures", lambda: ())
+    monkeypatch.setattr("lumen_api.sources.service.approved_fixtures", lambda: ())
     assert register(env).json()["source"] == original
     assert register(env, simulation_run_id=str(uuid4())).status_code == 404
 
@@ -298,7 +298,7 @@ def test_committed_source_is_recoverable_after_catalog_upgrade(sensor_env, monke
 def test_audit_or_final_commit_failure_never_acknowledges_or_persists_source(
     sensor_env, monkeypatch, caplog
 ):
-    from mediguard_api.sources import service
+    from lumen_api.sources import service
 
     env = sensor_env
     before = counts(env)

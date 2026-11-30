@@ -62,7 +62,7 @@ Preferences remain sensitive metadata; deletion does not prove backup erasure.
 
 Migration0019 adds only saved_filters. Empty/prior upgrades and model parity are
 checked against real PostgreSQL. A nonempty downgrade refuses destructive loss.
-The developer upgrade stopped only verified MediGuard API/worker trees, compared
+The developer upgrade stopped only verified Lumen API/worker trees, compared
 all 50 old table counts/fingerprints within the migration transaction, verified
 an empty new table and model parity, then restarted with sanitized runtime inputs
 and external AI disabled. The existing web origin stays 127.0.0.1:3001.

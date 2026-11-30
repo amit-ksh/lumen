@@ -14,7 +14,7 @@ checkpoint55 committed 9783dd6 with full 960 backend/76 application acceptance.
 
 Outcome: administrators register documented sensors against an immutable capture
 segment/mode/interface, rename with current versions, explicitly rotate or revoke
-MediGuard credentials with rationale and review. All roles inspect bounded registry
+Lumen credentials with rationale and review. All roles inspect bounded registry
 and selected detail, declared scope, contact state/clock reason and explicitly
 reported diagnostics. A mode label or heartbeat does not establish capture coverage,
 device health or supported live capture. No new backend endpoint/schema is expected.
@@ -23,7 +23,7 @@ device health or supported live capture. No new backend endpoint/schema is expec
 one-time delivery: no query cache/storage/URL/log/token retry; require exact owned
 registry acknowledgement before display, mask initially, explicit reveal/copy,
 discard on close/hide/session transition and explain unrecoverable lost responses.
-Rotation invalidates the previous MediGuard credential, not sensor identity or
+Rotation invalidates the previous Lumen credential, not sensor identity or
 original evidence. A lost response needs current metadata review and an explicit
 new rotation, never automatic replay. Existing API no-op rename/revoke and current
 version conflicts remain. Fresh editor reads are isolated from parent queries.
@@ -151,7 +151,7 @@ Final production build after the discard-focus correction passed, including API
 schema/client drift and the existing prototype generator. The known global pnpm
 launcher Node22 notice remains documented; project Node24 selection and all
 13 doctor checks pass. The review interruption stopped normal services; actual
-process absence was confirmed before restoring only MediGuard's local services.
+process absence was confirmed before restoring only Lumen's local services.
 Last launchers are API30500/worker1248/web24700, with healthy existing database
 volumes and unchanged normal credentials. Consult actual liveness before reuse.
 The final accepted-source secret scan passed:477 text files, zero findings.

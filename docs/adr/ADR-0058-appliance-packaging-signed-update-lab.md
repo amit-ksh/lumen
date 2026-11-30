@@ -6,17 +6,17 @@
 
 ## Context
 
-MediGuard runs from a developer checkout. MG-101 asks for a packaged Linux appliance and an update path that cannot install something unsigned, older or altered. The product stays agentless; the appliance must not enable live capture or add any control action.
+Lumen runs from a developer checkout. MG-101 asks for a packaged Linux appliance and an update path that cannot install something unsigned, older or altered. The product stays agentless; the appliance must not enable live capture or add any control action.
 
 ## Decision
 
 1. **Bundle definition** in `infra/appliance/`: one pinned-by-digest application image definition (`Dockerfile.appliance`, used for api, worker and forwarder), the existing pinned Zeek image for an offline replay job, five systemd units (api, worker, forwarder, zeek-replay, target), an env file of references only, an `images.env` of digest-pinned images, and `install.sh`.
-2. **No live capture.** `MEDIGUARD_CAPTURE_MODE` must be `fixture` or `pcap_replay`; the installer refuses anything else, the forwarder unit refuses `live`, and the Zeek job runs `--network=none` reading a read-only synthetic PCAP. No unit holds `NET_RAW`, `NET_ADMIN` or host networking. The installer starts and enables nothing.
-3. **Signed manifest.** Ed25519 (`cryptography`) over canonical JSON of the payload: version, artifact file names with sha256 and size, digest-pinned image references, minimum previous version, migration head, release notes digest. The signing seed comes from an F8 reference (`MEDIGUARD_UPDATE_SIGNING_KEY_REF`); verification needs only a public key file. Signature is checked before any payload field is trusted.
+2. **No live capture.** `LUMEN_CAPTURE_MODE` must be `fixture` or `pcap_replay`; the installer refuses anything else, the forwarder unit refuses `live`, and the Zeek job runs `--network=none` reading a read-only synthetic PCAP. No unit holds `NET_RAW`, `NET_ADMIN` or host networking. The installer starts and enables nothing.
+3. **Signed manifest.** Ed25519 (`cryptography`) over canonical JSON of the payload: version, artifact file names with sha256 and size, digest-pinned image references, minimum previous version, migration head, release notes digest. The signing seed comes from an F8 reference (`LUMEN_UPDATE_SIGNING_KEY_REF`); verification needs only a public key file. Signature is checked before any payload field is trusted.
 4. **Verify** refuses: bad or malformed signature, key id mismatch (wrong key), downgrade, same version, a current version below the manifest's minimum previous version, an artifact or release-notes digest/size mismatch or missing file, unsafe artifact names, unpinned images, oversized manifests.
 5. **Apply order:** verify, F10 backup (must succeed and return an id, or nothing changes), stage and re-verify the copied files, migrate only if the head changed, switch the state record, health check with bounded retries.
 6. **Rollback:** on any failure after the backup the previous state record is restored and the staged release removed; if a migration ran, the pre-update backup is restored through an injected hook. `--rollback` does the same on operator request after a successful update, after re-verifying the retained previous release against its signed manifest.
-7. **Release layout and state** under `MEDIGUARD_APPLIANCE_ROOT`: `state.json`, `journal.jsonl` (event codes, versions, backup id; no secrets), `releases/<version>/`.
+7. **Release layout and state** under `LUMEN_APPLIANCE_ROOT`: `state.json`, `journal.jsonl` (event codes, versions, backup id; no secrets), `releases/<version>/`.
 8. **Output** is fixed codes and the label "local lab; HA/fleet gated". No key, token, URL or reference is printed, logged or stored in state or journal.
 
 ## Honest limits
@@ -33,4 +33,4 @@ HA and fleet orchestration, customer capture approval and any live capture, capa
 
 ## Boundaries kept
 
-Agentless, synthetic data, no payload, no device telemetry, no remote control, enforcement or clinical advice. An update changes MediGuard software only and says nothing about a medical device.
+Agentless, synthetic data, no payload, no device telemetry, no remote control, enforcement or clinical advice. An update changes Lumen software only and says nothing about a medical device.

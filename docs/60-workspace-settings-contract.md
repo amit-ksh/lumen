@@ -82,7 +82,7 @@ zero findings. Generated inventory contains515 entries and retains prior503.
 Full backend: **1103 passed in 1944.81s (32m24s)**, no skips,
 `artifacts/workspace-settings-full-backend.log`, driver37826 terminal0;
 673 PostgreSQL / 430 other cases, independently confirmed by collection.
-Native migration applies0018 only to the owned `mediguard_dev` loopback5432.
+Native migration applies0018 only to the owned `lumen_dev` loopback5432.
 Its identity check first rejected an assumed name before any schema write.
 Corrected upgrade preserves50 prior tables/509 rows, exact digests for45
 non-secret fact tables, private bundle and audit validity; adds only the empty

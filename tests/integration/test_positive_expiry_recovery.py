@@ -5,18 +5,18 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import NetworkAlert, RuleEvaluation
-from mediguard_api.detection.temporal_models import FailureWindowWitness
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import PositiveEvidenceExpirySource
-from mediguard_api.retention.recovery_record import (
+from lumen_api.db import transaction
+from lumen_api.detection.models import NetworkAlert, RuleEvaluation
+from lumen_api.detection.temporal_models import FailureWindowWitness
+from lumen_api.retention import recovery
+from lumen_api.retention.models import PositiveEvidenceExpirySource
+from lumen_api.retention.recovery_record import (
     RecoveryBlocked,
     RecoveryRecord,
     TenantRecord,
     read_record,
 )
-from mediguard_api.sources.models import SourceSession
+from lumen_api.sources.models import SourceSession
 from sqlalchemy import delete, select, update
 from sqlalchemy import text as sql
 

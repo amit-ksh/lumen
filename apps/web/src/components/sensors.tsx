@@ -303,7 +303,7 @@ function SensorDetail({ id, back }: { id: string; back: () => void }) {
                 <dd>{sensor.heartbeat_sequence}</dd>
               </div>
               <div>
-                <dt>MediGuard credential status</dt>
+                <dt>Lumen credential status</dt>
                 <dd>{sensor.credential_status.replaceAll("_", " ")}</dd>
               </div>
               <div>

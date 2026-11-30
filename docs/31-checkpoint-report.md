@@ -56,6 +56,6 @@ Next ready work: MG-010–015 and MG-020–026, with MG-062/MG-094 foundation de
 
 ## Scheduling and commits
 
-Thread heartbeat `continue-mediguard-implementation` is ACTIVE with a 310-minute interval, verified in its configuration. It resumes development in this chat automatically, subject to app/machine availability; it does not terminate/restart the app or erase context. It reads AGENTS and the continuation ledger, so routine decisions and checkpoint commits persist. No external publication or remote push was performed.
+Thread heartbeat `continue-lumen-implementation` is ACTIVE with a 310-minute interval, verified in its configuration. It resumes development in this chat automatically, subject to app/machine availability; it does not terminate/restart the app or erase context. It reads AGENTS and the continuation ledger, so routine decisions and checkpoint commits persist. No external publication or remote push was performed.
 
 Commits: baseline `da9548d`; reviewed plan `2fdf365`; skills `ed10ef0`; environment `8a5dd1b`; UI `f7f5627`. Final setup verification is a separate follow-up checkpoint. The local API, web and database are running on loopback for review; stop them using the documented commands while preserving volumes.

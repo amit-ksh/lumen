@@ -1,6 +1,6 @@
 import pytest
-from mediguard_api.sources.schemas import SourceRegister
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.sources.schemas import SourceRegister
+from lumen_contracts.fixture_catalog import approved_fixtures
 from pydantic import ValidationError
 
 

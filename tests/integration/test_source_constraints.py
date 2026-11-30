@@ -3,14 +3,14 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import TENANT_ID, generate_bundle
-from mediguard_api.sensors.models import SensorCredential
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.sources.models import SourceSession
-from mediguard_api.tenancy.repository import TenantScope
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.passwords import Passwords
+from lumen_api.db import transaction
+from lumen_api.demo.bundle import TENANT_ID, generate_bundle
+from lumen_api.sensors.models import SensorCredential
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.sources.models import SourceSession
+from lumen_api.tenancy.repository import TenantScope
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 

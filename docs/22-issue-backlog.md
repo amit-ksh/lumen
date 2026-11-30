@@ -499,7 +499,7 @@ AI prerequisite: [checkpoint 49](49-ai-credential-boundary.md) makes the current
 unsupported `AI_ENABLED=true` setting fail closed in every environment and
 adds isolated synthetic credential/configuration regression cases. MG-071/075
 remain open for the actual adapter and provider review. Only a key explicitly
-supplied for MediGuard may be considered; no cable/global/other-repo key is used.
+supplied for Lumen may be considered; no cable/global/other-repo key is used.
 Independent MG-053/054/094 evidence and human-workflow work remains next.
 
 Current event evidence prerequisite: [checkpoint 48](48-normalized-event-read-api.md)
@@ -702,7 +702,7 @@ Existing IDs/priorities remain unchanged. Status/evidence is maintained in [impl
 | MG-093 | P0 | Observable latency/visibility instrumentation | MG-033/037/045; commit-to-alert separated from source/log/receive delays; no false live claims |
 | MG-094 | P0 | Complete resource lifecycle/API role matrix | MG-020/021/062; users/settings/mappings/archive/incident lifecycle, tenant/CSRF/concurrency tests |
 | MG-095 | P0 | Convert prompts and add domain implementation skills | MG-001; discoverable validated project skills and maintained prompt pointers |
-| MG-096 | P0 | Adapt supplied UI reference to MediGuard | MG-001; light Hugeicons mockup, responsive/keyboard states, safe monitoring copy |
+| MG-096 | P0 | Adapt supplied UI reference to Lumen | MG-001; light Hugeicons mockup, responsive/keyboard states, safe monitoring copy |
 | MG-097 | P1 | Saved filters and richer incident notes | MG-054/082; bounded safe content, tenant-scoped persistence and accessibility |
 | MG-098 | P1 | Additional volume/identity deterministic rules | MG-047/081; versioned thresholds and positive/negative synthetic scenarios. Identity part: ID-001 v1 and ID-002 v1 done for synthetic fixtures (ADR-0048, c012) |
 | MG-099 | P1 | Extended load/resilience/observability | MG-093; measured replay, disk/DB restart/outage and capacity limits |

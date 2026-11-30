@@ -5,7 +5,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_contracts.network import (
+from lumen_contracts.network import (
     MAX_LINE_BYTES,
     MetadataDecodeError,
     SourceContext,

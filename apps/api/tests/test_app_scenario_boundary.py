@@ -4,9 +4,9 @@ from contextlib import contextmanager
 from secrets import token_hex
 
 import pytest
-from mediguard_api.demo.bundle import generate_bundle
-from mediguard_api.factory import create_app
-from mediguard_api.sensors.proofs import SensorProofs
+from lumen_api.demo.bundle import generate_bundle
+from lumen_api.factory import create_app
+from lumen_api.sensors.proofs import SensorProofs
 from sqlalchemy import create_engine
 
 from scripts.app_e2e import RUNTIME_ENVIRONMENT, browser_environment
@@ -18,9 +18,9 @@ from scripts.export_openapi import SchemaSettings
     "target",
     [
         "sqlite://",
-        "postgresql+psycopg://mediguard@127.0.0.1/mediguard_test",
-        "postgresql+psycopg://mediguard_test@127.0.0.1/mediguard_dev",
-        "postgresql+psycopg://mediguard_test@unreachable.invalid/mediguard_test",
+        "postgresql+psycopg://lumen@127.0.0.1/lumen_test",
+        "postgresql+psycopg://lumen_test@127.0.0.1/lumen_dev",
+        "postgresql+psycopg://lumen_test@unreachable.invalid/lumen_test",
     ],
 )
 def test_scenario_setup_refuses_every_non_test_target_before_connecting(monkeypatch, target):
@@ -68,7 +68,7 @@ def test_browser_child_reads_only_named_runtime_variables_and_never_provider_cre
 
 @pytest.mark.parametrize("schema", ["public", "mg_app_e2e_bad", "customer_" + "a" * 32])
 def test_scenario_setup_refuses_unowned_schemas_before_any_machine_route(monkeypatch, schema):
-    engine = create_engine("postgresql+psycopg://mediguard_test@127.0.0.1/mediguard_test")
+    engine = create_engine("postgresql+psycopg://lumen_test@127.0.0.1/lumen_test")
     app = create_app(SchemaSettings(app_env="test"), engine=engine)
     bundle = generate_bundle(SensorProofs(token_hex(32)), token_hex(32))
 

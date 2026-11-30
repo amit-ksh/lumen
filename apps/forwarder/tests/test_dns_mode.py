@@ -3,10 +3,10 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from mediguard_contracts.dns_catalog import dns_catalog, reviewed_dns_input
-from mediguard_forwarder.dns_mode import send_dns_fixture
-from mediguard_forwarder.errors import ForwarderError
-from mediguard_forwarder.transport import Transport
+from lumen_contracts.dns_catalog import dns_catalog, reviewed_dns_input
+from lumen_forwarder.dns_mode import send_dns_fixture
+from lumen_forwarder.errors import ForwarderError
+from lumen_forwarder.transport import Transport
 from pydantic import SecretStr
 
 

@@ -133,7 +133,7 @@ function UserWorkspace() {
             <div>
               <strong>Workspace permissions</strong>
               <p>
-                Roles control access to MediGuard records. They do not grant
+                Roles control access to Lumen records. They do not grant
                 medical-device control. Keep at least one active administrator.
               </p>
             </div>

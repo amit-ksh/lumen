@@ -3,19 +3,19 @@ import json
 from pathlib import Path
 
 import pytest
-from mediguard_contracts.fixture_catalog import (
+from lumen_contracts.fixture_catalog import (
     REVIEWED_MANIFESTS,
     approved_fixtures,
     checked_fixture,
     parse_manifest,
     reviewed_input,
 )
-from mediguard_contracts.network import MetadataDecodeError
+from lumen_contracts.network import MetadataDecodeError
 from pydantic import ValidationError
 
 ROOT = Path(__file__).resolve().parents[3]
 FIXTURE = ROOT / "data/fixtures/metadata-v1"
-PACKAGED = Path(__file__).resolve().parents[1] / "src/mediguard_contracts/fixtures/metadata-v1"
+PACKAGED = Path(__file__).resolve().parents[1] / "src/lumen_contracts/fixtures/metadata-v1"
 
 
 def test_every_reviewed_scenario_has_identical_packaged_bytes_and_verified_identity():

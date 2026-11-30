@@ -32,7 +32,7 @@ def write_private(path: Path, data: bytes) -> None:
 def name(common_name: str) -> x509.Name:
     return x509.Name(
         [
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "MediGuard Lab (synthetic)"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Lumen Lab (synthetic)"),
             x509.NameAttribute(NameOID.COMMON_NAME, common_name),
         ]
     )
@@ -111,16 +111,16 @@ def create(directory: Path, now: datetime) -> list[Path]:
     root_dir.mkdir(parents=True, exist_ok=True)
 
     root_key = ec.generate_private_key(ec.SECP384R1())
-    root_name = name("MediGuard Lab Root CA")
+    root_name = name("Lumen Lab Root CA")
     root_cert = ca_certificate(root_name, root_name, root_key, root_key, now, 3650, 1)
 
     issuing_key = ec.generate_private_key(ec.SECP384R1())
-    issuing_name = name("MediGuard Lab Sensor Issuing CA")
+    issuing_name = name("Lumen Lab Sensor Issuing CA")
     issuing_cert = ca_certificate(issuing_name, root_name, issuing_key, root_key, now, 1825, 0)
 
     proxy_key = ec.generate_private_key(ec.SECP256R1())
     proxy_cert = (
-        builder(name("mediguard-lab-mtls-proxy"), issuing_name, proxy_key, issuing_key, now, 365)
+        builder(name("lumen-lab-mtls-proxy"), issuing_name, proxy_key, issuing_key, now, 365)
         .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
         .add_extension(
             x509.KeyUsage(

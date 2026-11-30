@@ -5,10 +5,10 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.detection import sensor_gaps, worker
-from mediguard_api.detection.gap_models import (
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.detection import sensor_gaps, worker
+from lumen_api.detection.gap_models import (
     HeartbeatGapJob,
     SensorGapAlert,
     SensorGapEpisode,
@@ -16,7 +16,7 @@ from mediguard_api.detection.gap_models import (
     SensorGapTimer,
     SensorVisibilityClock,
 )
-from mediguard_api.sensors.models import Sensor, SensorHeartbeat
+from lumen_api.sensors.models import Sensor, SensorHeartbeat
 from sqlalchemy import delete, event, func, select, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
@@ -371,9 +371,9 @@ def test_migration_backfills_original_receipts_and_current_timer_without_changin
     with env.auth.engine.begin() as connection:
         command.downgrade(migration_config(connection), "0012_failure_windows")
     with monkeypatch.context() as patch:
-        patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.schedule_heartbeat", lambda *args: None)
         # The tenant lifecycle column was added after this schema revision.
-        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.require_active", lambda *args: None)
         env.auth.clock.now += timedelta(seconds=181)
         assert heartbeat(env).status_code == 200
         env.auth.clock.now += timedelta(seconds=181)
@@ -409,7 +409,7 @@ def test_migration_backfills_original_receipts_and_current_timer_without_changin
 
 
 def test_bounded_batch_continues_unvisited_tenants_and_future_timers_are_not_backlog(sensor_env):
-    from mediguard_api.detection.__main__ import run_batch
+    from lumen_api.detection.__main__ import run_batch
 
     from tests.integration.test_source_sessions import another_sensor
 
@@ -433,8 +433,8 @@ def test_bounded_batch_continues_unvisited_tenants_and_future_timers_are_not_bac
 
 
 def test_queue_rotation_processes_heartbeat_and_timer_despite_pending_network_rules(sensor_env):
-    from mediguard_api.detection.__main__ import run_batch
-    from mediguard_api.detection.models import RuleTask
+    from lumen_api.detection.__main__ import run_batch
+    from lumen_api.detection.models import RuleTask
 
     from tests.integration.test_detection_worker import prepare
 
@@ -481,7 +481,7 @@ def test_backward_worker_clock_does_not_ack_or_rewrite_high_water(sensor_env):
 
 @pytest.mark.parametrize("queue", ["sensor_heartbeat", "sensor_timer"])
 def test_exhausted_sensor_attempts_are_reported_and_do_not_erase_history(sensor_env, queue):
-    from mediguard_api.detection.__main__ import run_batch
+    from lumen_api.detection.__main__ import run_batch
 
     env = sensor_env
     env.auth.clock.now += timedelta(seconds=181)
@@ -541,9 +541,9 @@ def test_migration_rejects_inconsistent_first_receipt_before_changing_schema(
     with env.auth.engine.begin() as connection:
         command.downgrade(migration_config(connection), "0012_failure_windows")
     with monkeypatch.context() as patch:
-        patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.schedule_heartbeat", lambda *args: None)
         # The tenant lifecycle column was added after this schema revision.
-        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.require_active", lambda *args: None)
         assert heartbeat(env).status_code == 200
     with transaction(env.auth.engine) as session:
         session.execute(update(SensorHeartbeat).values(previous_received_at=env.auth.clock()))
@@ -566,7 +566,7 @@ def test_migration_rejects_inconsistent_first_receipt_before_changing_schema(
 
 
 def test_busy_batch_rechecks_idle_tenant_when_its_timer_becomes_due(sensor_env, monkeypatch):
-    from mediguard_api.detection import __main__ as runner
+    from lumen_api.detection import __main__ as runner
 
     from tests.integration.test_failure_windows import prepare, records
     from tests.integration.test_ingestion import body, send

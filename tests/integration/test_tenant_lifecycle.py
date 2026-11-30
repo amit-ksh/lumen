@@ -5,16 +5,16 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import BrowserSession, User
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.settings import Settings
-from mediguard_api.tenancy import operator
-from mediguard_api.tenancy.models import Tenant, TenantLifecycleEvent
-from mediguard_api.tenancy.operator import OperatorError, onboard_tenant, run, validate_lab
-from mediguard_api.tenancy.service import resume_tenant, suspend_tenant
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import BrowserSession, User
+from lumen_api.auth.passwords import Passwords
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.settings import Settings
+from lumen_api.tenancy import operator
+from lumen_api.tenancy.models import Tenant, TenantLifecycleEvent
+from lumen_api.tenancy.operator import OperatorError, onboard_tenant, run, validate_lab
+from lumen_api.tenancy.service import resume_tenant, suspend_tenant
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import DBAPIError
 
@@ -408,7 +408,7 @@ def test_failed_commit_keeps_the_bundle_for_a_safe_retry(auth_env, tmp_path):
 
 
 # pragma: allowlist nextline secret
-LAB = "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/mediguard_dev"
+LAB = "postgresql+psycopg://lumen:pw@127.0.0.1:55441/lumen_dev"
 
 
 @pytest.mark.parametrize(
@@ -418,17 +418,17 @@ LAB = "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/mediguard_dev"
         {"app_env": "demo", "web_origin": "https://lab.example"},
         {"app_env": "test"},
         # pragma: allowlist nextline secret
-        {"database_url": "postgresql+psycopg://mediguard:pw@db.example.org:5432/mediguard_dev"},
+        {"database_url": "postgresql+psycopg://lumen:pw@db.example.org:5432/lumen_dev"},
         # pragma: allowlist nextline secret
-        {"database_url": "postgresql+psycopg://mediguard:pw@10.0.0.5:55441/mediguard_dev"},
+        {"database_url": "postgresql+psycopg://lumen:pw@10.0.0.5:55441/lumen_dev"},
         # pragma: allowlist nextline secret
-        {"database_url": "postgresql+psycopg://mediguard:pw@127.0.0.1:6000/mediguard_dev"},
+        {"database_url": "postgresql+psycopg://lumen:pw@127.0.0.1:6000/lumen_dev"},
         # pragma: allowlist nextline secret
-        {"database_url": "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/customer_prod"},
+        {"database_url": "postgresql+psycopg://lumen:pw@127.0.0.1:55441/customer_prod"},
         # pragma: allowlist nextline secret
-        {"database_url": "postgresql+psycopg://admin:pw@127.0.0.1:55441/mediguard_dev"},
+        {"database_url": "postgresql+psycopg://admin:pw@127.0.0.1:55441/lumen_dev"},
         # pragma: allowlist nextline secret
-        {"database_url": "postgresql+psycopg://mediguard:pw@127.0.0.1:55441/mediguard_dev?host=x"},
+        {"database_url": "postgresql+psycopg://lumen:pw@127.0.0.1:55441/lumen_dev?host=x"},
         {"database_url": None},
     ],
 )

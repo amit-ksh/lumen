@@ -1,5 +1,5 @@
 import pytest
-from mediguard_api.detection.rules import DNS_SPEC, SPECS, evaluate_dns, spec_digest
+from lumen_api.detection.rules import DNS_SPEC, SPECS, evaluate_dns, spec_digest
 
 APPROVED = ("corp.example.test",)
 

@@ -46,7 +46,7 @@ The current service doctor passes before launch. The exact current command is:
 .venv/Scripts/python.exe -m pytest --require-postgres -m "not capacity" -q --junitxml=artifacts/checkpoint115-native.xml
 ```
 
-It runs on the existing isolated mediguard_test DB, owned random schemas with
+It runs on the existing isolated lumen_test DB, owned random schemas with
 empty-to-head migrations and fixture-owned cleanup. Developer DB/volumes are
 not reset, restored, reseeded or migrated. The environment whitelist forces AI
 disabled and reads no unrelated provider key. Full gate includes current real

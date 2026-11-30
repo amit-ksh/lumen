@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from mediguard_contracts.imports import (
+from lumen_contracts.imports import (
     MAX_IMPORT_CHARS,
     MAX_IMPORT_ROWS,
     ImportParseError,

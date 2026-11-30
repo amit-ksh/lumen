@@ -5,10 +5,10 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from mediguard_api.ai import assistant
-from mediguard_api.auth.models import BrowserSession, Role, User
-from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.db import transaction
+from lumen_api.ai import assistant
+from lumen_api.auth.models import BrowserSession, Role, User
+from lumen_api.auth.session_service import lock_tenant
+from lumen_api.db import transaction
 from sqlalchemy import text, update
 
 from tests.integration.auth_support import mutation_headers, signin
@@ -33,8 +33,8 @@ def target(env):
 
 @pytest.mark.parametrize("role", ["admin", "analyst"])
 def test_assistance_native_local_draft_leaves_case_and_audit_unchanged(auth_env, role):
-    from mediguard_api.ai.workflow import Assistance
-    from mediguard_api.audit.service import verify_chain
+    from lumen_api.ai.workflow import Assistance
+    from lumen_api.audit.service import verify_chain
 
     path, _ = target(auth_env)
     info = signin(auth_env, role)

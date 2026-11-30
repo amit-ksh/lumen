@@ -11,7 +11,7 @@ Static IP mappings (ADR-0013, ADR-0031) are the only identity source for NET-001
 
 ## Decision
 
-**Input.** `PassiveIdentityObservation` (`mediguard_contracts/identity.py`, `extra="forbid"`, `identity_fingerprint_version=1`) from hand-authored synthetic JSONL only.
+**Input.** `PassiveIdentityObservation` (`lumen_contracts/identity.py`, `extra="forbid"`, `identity_fingerprint_version=1`) from hand-authored synthetic JSONL only.
 
 | Field | Rule |
 |---|---|

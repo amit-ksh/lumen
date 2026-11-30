@@ -4,12 +4,12 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import AlertMatch, IncidentAlert, RuleEvaluation
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_contracts.fixture_catalog import reviewed_input
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import transaction
+from lumen_api.detection.models import AlertMatch, IncidentAlert, RuleEvaluation
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_contracts.fixture_catalog import reviewed_input
 from sqlalchemy import and_, delete, select
 
 from tests.integration.auth_support import mutation_headers, signin
@@ -262,7 +262,7 @@ def test_review_crosses_distinct_alerts_in_the_same_automatic_group(sensor_env):
 def test_review_rejects_component_larger_than_the_read_bound(sensor_env, monkeypatch):
     env, source, _ = completed_reviewed_source(sensor_env, "failures")
     signin(env.auth)
-    monkeypatch.setattr("mediguard_api.retention.positive_evidence.POSITIVE_REVIEW_LIMIT", 2)
+    monkeypatch.setattr("lumen_api.retention.positive_evidence.POSITIVE_REVIEW_LIMIT", 2)
     reply = env.auth.client.get(path(source))
     assert reply.status_code == 503, reply.text
     assert reply.json()["error"]["code"] == "retention_evidence_scope_limit"

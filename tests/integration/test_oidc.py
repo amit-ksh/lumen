@@ -4,13 +4,13 @@ import logging
 from uuid import uuid4
 
 import pytest
-from mediguard_api.auth.models import BrowserSession, User
-from mediguard_api.db import transaction
-from mediguard_api.mfa.models import LoginChallenge
-from mediguard_api.oidc.discovery import OidcRuntime
-from mediguard_api.oidc.models import TenantOidcProvider, UserExternalIdentity
-from mediguard_api.secretstore import SecretResolver
-from mediguard_api.tenancy.service import suspend_tenant
+from lumen_api.auth.models import BrowserSession, User
+from lumen_api.db import transaction
+from lumen_api.mfa.models import LoginChallenge
+from lumen_api.oidc.discovery import OidcRuntime
+from lumen_api.oidc.models import TenantOidcProvider, UserExternalIdentity
+from lumen_api.secretstore import SecretResolver
+from lumen_api.tenancy.service import suspend_tenant
 from sqlalchemy import func, select, text, update
 
 from tests.integration.auth_support import ORIGIN, mutation_headers, signin
@@ -231,7 +231,7 @@ def test_linked_user_signs_in_with_pkce_and_keeps_the_local_role(auth_env):
     assert started.status_code == 200
     url = started.json()["authorization_url"]
     assert url.startswith(ISSUER + "/authorize?") and "code_challenge_method=S256" in url
-    assert "mediguard_oidc" in started.headers["set-cookie"]
+    assert "lumen_oidc" in started.headers["set-cookie"]
     assert "HttpOnly" in started.headers["set-cookie"]
     code, state = issuer.authorize(url, "subject-analyst", groups=["lab-viewers"])
     done = env.client.get(
@@ -299,7 +299,7 @@ def refused(env, issuer, provider_id, code, sub="subject-x", **identity):
     before = count(env, BrowserSession)
     response = sign_in_with(env, issuer, provider_id, sub, **identity)
     assert error_of(response) == code, response.headers["location"]
-    assert "mediguard_session" not in response.headers.get("set-cookie", "")
+    assert "lumen_session" not in response.headers.get("set-cookie", "")
     no_session(env)
     assert count(env, BrowserSession) == before
     env.client.cookies.clear()
@@ -310,7 +310,7 @@ def refused(env, issuer, provider_id, code, sub="subject-x", **identity):
     [
         {"iss": "http://127.0.0.1:9100/other-idp"},
         {"aud": "another-client"},
-        {"aud": ["mediguard-lab-client", "another-client"]},
+        {"aud": ["lumen-lab-client", "another-client"]},
         {"nonce": "attacker-chosen-nonce"},
         {"exp": 1_700_000_000},
         {"nbf": 4_000_000_000},

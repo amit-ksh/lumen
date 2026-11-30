@@ -1,15 +1,15 @@
 import json
 
 import pytest
-from mediguard_contracts.identity import (
+from lumen_contracts.identity import (
     PassiveIdentityObservation,
     identity_fingerprint,
     identity_record_digest,
     normalize_mac,
     parse_identity_observation,
 )
-from mediguard_contracts.identity_catalog import identity_catalog, reviewed_identity_input
-from mediguard_contracts.network import MetadataDecodeError
+from lumen_contracts.identity_catalog import identity_catalog, reviewed_identity_input
+from lumen_contracts.network import MetadataDecodeError
 
 DHCP = {
     "ts": 1793860210,

@@ -12,7 +12,7 @@ Primary D:/personal/apps/mediguard remains on its accepted source/schema20 while
 its full PostgreSQL/API gate runs in exec session92270. Do not restart that run
 from silence or an observation timeout. Read actual terminal output when ready.
 This implementation is isolated at
-C:/Users/<user>/.codex/worktrees/mediguard-retention/mediguard, created through the
+C:/Users/<user>/.codex/worktrees/lumen-retention/lumen, created through the
 app's managed worktree tool and attached to this chat. It uses the existing Git
 repository, a codex branch, and its own Python environment. No unrelated worktree
 is modified. No private configuration or developer/test data is copied.
@@ -105,7 +105,7 @@ Commands actually run include:
 .venv/Scripts/python.exe -m ruff format --check apps/api apps/forwarder packages/contracts packages/runtime scripts tests
 .venv/Scripts/python.exe -m mypy apps/api/src apps/forwarder/src packages/contracts/src packages/runtime/src scripts
 .venv/Scripts/python.exe -m pytest apps/api/tests/test_openapi_contract.py -q
-D:/personal/apps/mediguard/.tools/uv/bin/uv.exe build --offline --package mediguard-api --out-dir artifacts/checkpoint116-dist-reviewed
+D:/personal/apps/mediguard/.tools/uv/bin/uv.exe build --offline --package lumen-api --out-dir artifacts/checkpoint116-dist-reviewed
 ```
 
 Final generated inventory has750 paths;624 checked document links resolve.

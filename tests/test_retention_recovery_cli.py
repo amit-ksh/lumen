@@ -28,7 +28,7 @@ def test_recovery_cli_rejects_invalid_targets_before_connecting(
     value = "fixture-password"
     for name, raw in (("REFERENCE", reference), ("CANDIDATE", candidate)):
         dsn = make_url(raw).set(password=value).render_as_string(hide_password=False) if raw else ""
-        monkeypatch.setenv("MEDIGUARD_RECOVERY_" + name + "_URL", dsn)
+        monkeypatch.setenv("LUMEN_RECOVERY_" + name + "_URL", dsn)
 
     def forbidden(*args):
         pytest.fail("Unsafe recovery config must never connect")
@@ -52,9 +52,9 @@ def test_record_cli_requires_an_independent_fingerprint_and_private_path(
     monkeypatch, capsys, mode, values, reason
 ):
     for name in ("RECORD_PATH", "RECORD_SHA256"):
-        monkeypatch.delenv("MEDIGUARD_RECOVERY_" + name, raising=False)
+        monkeypatch.delenv("LUMEN_RECOVERY_" + name, raising=False)
     for name, value in values.items():
-        monkeypatch.setenv("MEDIGUARD_RECOVERY_" + name, value)
+        monkeypatch.setenv("LUMEN_RECOVERY_" + name, value)
 
     def forbidden(*args):
         pytest.fail("Invalid record configuration must never access a database")

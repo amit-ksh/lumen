@@ -19,7 +19,7 @@ including development, demo and production. The default remains false. A flag
 and an ambient `OPENAI_API_KEY` confer no enablement authority; the current
 settings model has no provider-key field and no OpenAI SDK dependency.
 
-Use an OpenAI key only when the user explicitly supplies it for MediGuard. Do
+Use an OpenAI key only when the user explicitly supplies it for Lumen. Do
 not read/reuse keys from the cable repository, another repository, global
 environment, profiles or credential stores. A future provider adapter must
 establish an explicit repository-specific credential source and satisfy the

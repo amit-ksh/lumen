@@ -5,7 +5,7 @@ import { actorFor, openSignIn, test, expect, type Page } from "./fixture";
 
 // F6: local TOTP enrollment and an MFA sign-in, keyboard only. Lab scope; synthetic accounts.
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"; // pragma: allowlist secret -- synthetic test value

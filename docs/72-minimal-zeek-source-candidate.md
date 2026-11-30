@@ -70,7 +70,7 @@ on the original libbroker.so.4 returns SQLite 3.47.1. The verified new Zeek core
 amalgamation declares 3.51.3. SQLite documents a concat_ws memory-safety fix in
 [3.49.1](https://sqlite.org/releaselog/3_49_1.html), affecting code introduced in
 3.44.0. The reused library predates that fix. This is a component finding, not
-evidence of reachability or exploitation through MediGuard. Do not hide it behind
+evidence of reachability or exploitation through Lumen. Do not hide it behind
 an OS-package-only scan or accept the reused Broker binary as the final solution.
 
 Pinned Broker 7cc7a56b0953b57ec023b1a4f1d4b9c850f318c8 exposes the supported

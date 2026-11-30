@@ -271,7 +271,7 @@ and rejects an uncoordinated Guava replacement at its strict binary-API gate:
 pass. No candidate/image pin/library/module changes. Authenticity is not runtime
 compatibility and these reports do not prove an actual receiver failure. Full
 MG-111/R-033 remediation and all original findings remain open. Actual same-ID
-MediGuard containers/native services are restored after observed stop;13 readiness
+Lumen containers/native services are restored after observed stop;13 readiness
 checks pass. The independent disclosure work and actual CLI-leak fix are next.
 
 [Checkpoint112](112-local-siem-receiver.md) now verifies actual approved local

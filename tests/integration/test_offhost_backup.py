@@ -2,7 +2,7 @@
 
 Every database here is a uniquely named owned database on the isolated test server (55441 or 56441);
 the dev database and any main-checkout database are never opened. The bucket is modeled by
-`FakeLockedBucket` except in `test_real_minio_roundtrip`, which needs MEDIGUARD_TEST_MINIO_*.
+`FakeLockedBucket` except in `test_real_minio_roundtrip`, which needs LUMEN_TEST_MINIO_*.
 """
 
 import os
@@ -16,22 +16,22 @@ from alembic import command
 from argon2 import PasswordHasher
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from dotenv import dotenv_values
-from mediguard_api.anchoring.service import AnchorSigner, anchor_tenant, object_key
-from mediguard_api.anchoring.store import StoreError
-from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
-from mediguard_api.auth.models import Role
-from mediguard_api.auth.service import provision_user
-from mediguard_api.backup import cli, crypto, pg
-from mediguard_api.backup.crypto import BackupError
-from mediguard_api.backup.service import (
+from lumen_api.anchoring.service import AnchorSigner, anchor_tenant, object_key
+from lumen_api.anchoring.store import StoreError
+from lumen_api.audit.service import AuditActor, AuditMetadata, append_audit
+from lumen_api.auth.models import Role
+from lumen_api.auth.service import provision_user
+from lumen_api.backup import cli, crypto, pg
+from lumen_api.backup.crypto import BackupError
+from lumen_api.backup.service import (
     create_backup,
     latest_backup_id,
     percentile,
     run_drill,
 )
-from mediguard_api.backup.store import BackupStore
-from mediguard_api.db import database_engine, transaction
-from mediguard_api.tenancy.repository import TenantScope, create_tenant
+from lumen_api.backup.store import BackupStore
+from lumen_api.db import database_engine, transaction
+from lumen_api.tenancy.repository import TenantScope, create_tenant
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.pool import NullPool
@@ -344,7 +344,7 @@ def test_owned_database_is_dropped_on_an_unexpected_error(
     store = FakeLockedBucket()
     backup(source, store)
     monkeypatch.setattr(
-        "mediguard_api.backup.service.table_counts", lambda *_: (_ for _ in ()).throw(KeyError("x"))
+        "lumen_api.backup.service.table_counts", lambda *_: (_ for _ in ()).throw(KeyError("x"))
     )
     result = drill(source, store)
     assert not result.ok and result.failure == "drill_failed"
@@ -364,7 +364,7 @@ def test_owned_database_context_drops_on_exception() -> None:
 def test_drop_refuses_names_that_are_not_owned() -> None:
     admin = admin_engine()
     try:
-        for name in ("mediguard_dev", "mediguard_test", "postgres", 'mgdrill_x"; DROP'):
+        for name in ("lumen_dev", "lumen_test", "postgres", 'mgdrill_x"; DROP'):
             with pytest.raises(BackupError):
                 pg.drop_owned(admin, name)
     finally:
@@ -373,7 +373,7 @@ def test_drop_refuses_names_that_are_not_owned() -> None:
 
 @pytest.mark.parametrize("port", [5432, 55432, 55440, 3306, 55450])
 def test_drill_server_refuses_dev_and_main_checkout_ports(port: int) -> None:
-    url = f"postgresql+psycopg://u:p@127.0.0.1:{port}/mediguard_test"
+    url = f"postgresql+psycopg://u:p@127.0.0.1:{port}/lumen_test"
     with pytest.raises(BackupError):
         pg.require_drill_server(url)
     result = run_drill(url, FakeLockedBucket(), KEY_SECRET)
@@ -382,7 +382,7 @@ def test_drill_server_refuses_dev_and_main_checkout_ports(port: int) -> None:
 
 @pytest.mark.parametrize("port", [5432, 55432, 55439, 55440, 55450])
 def test_backup_source_refuses_main_checkout_ports(port: int) -> None:
-    url = f"postgresql+psycopg://u:p@127.0.0.1:{port}/mediguard_dev"
+    url = f"postgresql+psycopg://u:p@127.0.0.1:{port}/lumen_dev"
     with pytest.raises(BackupError) as refused:
         create_backup(url, FakeLockedBucket(), KEY_SECRET)
     assert refused.value.code == "backup_source_refused"
@@ -405,16 +405,16 @@ def test_command_output_never_contains_secrets(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     secrets_used = {
-        "MEDIGUARD_BACKUP_KEY": KEY_SECRET,
-        "MEDIGUARD_BACKUP_ACCESS": "AKIA-lab-access-" + "a" * 12,
-        "MEDIGUARD_BACKUP_SECRET": "lab-secret-material-" + "s" * 16,  # pragma: allowlist secret
+        "LUMEN_BACKUP_KEY": KEY_SECRET,
+        "LUMEN_BACKUP_ACCESS": "AKIA-lab-access-" + "a" * 12,
+        "LUMEN_BACKUP_SECRET": "lab-secret-material-" + "s" * 16,  # pragma: allowlist secret
     }
     for name, value in secrets_used.items():
         monkeypatch.setenv(name, value)
-    monkeypatch.setenv("MEDIGUARD_BACKUP_KEY_REF", "env:MEDIGUARD_BACKUP_KEY")
-    monkeypatch.setenv("MEDIGUARD_BACKUP_ACCESS_KEY_REF", "env:MEDIGUARD_BACKUP_ACCESS")
-    monkeypatch.setenv("MEDIGUARD_BACKUP_SECRET_KEY_REF", "env:MEDIGUARD_BACKUP_SECRET")
-    monkeypatch.setenv("MEDIGUARD_BACKUP_ENDPOINT", "http://127.0.0.1:1")
+    monkeypatch.setenv("LUMEN_BACKUP_KEY_REF", "env:LUMEN_BACKUP_KEY")
+    monkeypatch.setenv("LUMEN_BACKUP_ACCESS_KEY_REF", "env:LUMEN_BACKUP_ACCESS")
+    monkeypatch.setenv("LUMEN_BACKUP_SECRET_KEY_REF", "env:LUMEN_BACKUP_SECRET")
+    monkeypatch.setenv("LUMEN_BACKUP_ENDPOINT", "http://127.0.0.1:1")
     with caplog.at_level("DEBUG"):
         for command_name in ("backup", "drill"):
             assert cli.main([command_name]) == 1
@@ -431,7 +431,7 @@ def test_command_output_never_contains_secrets(
 def test_missing_configuration_fails_with_a_fixed_code(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    for name in ("MEDIGUARD_BACKUP_ENDPOINT", "MEDIGUARD_BACKUP_KEY_REF"):
+    for name in ("LUMEN_BACKUP_ENDPOINT", "LUMEN_BACKUP_KEY_REF"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(cli, "_env", lambda name, default=None: default)
     assert cli.main(["drill"]) == 1
@@ -496,9 +496,9 @@ def test_backup_store_refuses_non_loopback_endpoints() -> None:
 # ---- real MinIO -----------------------------------------------------------------------------
 
 MINIO = (
-    "MEDIGUARD_TEST_MINIO_ENDPOINT",
-    "MEDIGUARD_TEST_MINIO_ACCESS_KEY",
-    "MEDIGUARD_TEST_MINIO_SECRET_KEY",
+    "LUMEN_TEST_MINIO_ENDPOINT",
+    "LUMEN_TEST_MINIO_ACCESS_KEY",
+    "LUMEN_TEST_MINIO_SECRET_KEY",
 )
 
 
@@ -514,7 +514,7 @@ def test_real_minio_roundtrip(source: Source) -> None:
     assert result.row_total == made.row_total and result.cleanup == "dropped"
     # Object lock refuses deleting the locked archive version.
     versions = store.list_versions(f"backups/{made.backup_id}/archive.enc")
-    from mediguard_api.anchoring.store import LockRefused
+    from lumen_api.anchoring.store import LockRefused
 
     with pytest.raises(LockRefused):
         store.delete_version(versions[0].key, versions[0].version_id)

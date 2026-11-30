@@ -19,7 +19,7 @@ type AuditEvent =
   Outputs["audit_event_detail_api_v1_audit_events__event_id__get"];
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string; audit_epoch_scenarios?: boolean };
 const previewPath = "/api/v1/audit/epoch-preview";
 const sealPath = "/api/v1/audit/epoch-seals";

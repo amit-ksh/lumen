@@ -31,7 +31,7 @@ from uuid import NAMESPACE_URL, uuid4, uuid5
 import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
-NAMESPACE = uuid5(NAMESPACE_URL, "https://mediguard.invalid/demo-scenario/v1")
+NAMESPACE = uuid5(NAMESPACE_URL, "https://lumen.invalid/demo-scenario/v1")
 SCENARIO_NOTICE = "Synthetic lab data only. Alerts are investigative signals, not findings."
 
 TENANT = "synthetic-lab"
@@ -174,7 +174,7 @@ def _op(*parts: str) -> str:
 
 def refuse_non_lab(settings: Any, api_port: int) -> None:
     """Fail closed before any request: only the development lab on loopback is accepted."""
-    from mediguard_api.tenancy.operator import OperatorError, validate_lab
+    from lumen_api.tenancy.operator import OperatorError, validate_lab
 
     try:
         validate_lab(settings)
@@ -391,7 +391,7 @@ def step_dns(admin: Api, ctx: Context, lab: Lab) -> tuple[StepResult, int]:
 
 
 def send_dns(admin: Api, ctx: Context, base: int) -> StepResult:
-    from mediguard_contracts.dns_catalog import reviewed_dns_input
+    from lumen_contracts.dns_catalog import reviewed_dns_input
 
     accepted = duplicate = 0
     offset = 0
@@ -470,7 +470,7 @@ def step_identity(admin: Api, ctx: Context, lab: Lab) -> tuple[StepResult, int]:
 
 
 def send_identity(admin: Api, ctx: Context, base: int) -> StepResult:
-    from mediguard_contracts.identity_catalog import reviewed_identity_input
+    from lumen_contracts.identity_catalog import reviewed_identity_input
 
     _, rows = reviewed_identity_input("identity-v1-positive")
     records = [
@@ -699,7 +699,7 @@ def real_effects(api_port: int, anchor_endpoint: str | None) -> Effects:
             [
                 sys.executable,
                 "-m",
-                "mediguard_forwarder",
+                "lumen_forwarder",
                 "--fixture",
                 fixture,
                 "--api-port",
@@ -713,14 +713,14 @@ def real_effects(api_port: int, anchor_endpoint: str | None) -> Effects:
         )
 
     def drain_worker() -> None:
-        _run([sys.executable, "-m", "mediguard_api.detection"])
+        _run([sys.executable, "-m", "lumen_api.detection"])
 
     def onboard(slug: str, name: str) -> str:
         result = _run(
             [
                 sys.executable,
                 "-m",
-                "mediguard_api.tenancy",
+                "lumen_api.tenancy",
                 "onboard",
                 "--slug",
                 slug,
@@ -747,7 +747,7 @@ def real_effects(api_port: int, anchor_endpoint: str | None) -> Effects:
             [
                 sys.executable,
                 "-m",
-                "mediguard_api.anchoring.cli",
+                "lumen_api.anchoring.cli",
                 "anchor",
                 "--tenant-slug",
                 TENANT,
@@ -809,15 +809,15 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     try:
-        from mediguard_api.settings import Settings
+        from lumen_api.settings import Settings
 
         settings = Settings()
-        port = int(os.environ.get("MEDIGUARD_API_PORT", "8000"))
+        port = int(os.environ.get("LUMEN_API_PORT", "8000"))
         for line in (ROOT / ".env").read_text(encoding="utf-8").splitlines():
             key, _, raw = line.partition("=")
             if (
-                key.strip() == "MEDIGUARD_API_PORT"
-                and "MEDIGUARD_API_PORT" not in os.environ
+                key.strip() == "LUMEN_API_PORT"
+                and "LUMEN_API_PORT" not in os.environ
                 and raw.strip().isdigit()
             ):
                 port = int(raw.strip())

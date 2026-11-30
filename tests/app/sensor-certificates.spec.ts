@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { openSignIn, test, expect, actorFor, type Page } from "./fixture";
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
 // A synthetic P-256 certificate request; its key was discarded when it was generated.

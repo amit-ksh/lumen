@@ -13,12 +13,12 @@ import sys
 from pathlib import Path
 from uuid import uuid4
 
-from mediguard_contracts.pcap_catalog import (
+from lumen_contracts.pcap_catalog import (
     CATALOG_ID,
     PcapEntry,
     reviewed_pcap_input,
 )
-from mediguard_contracts.pcap_catalog import pcap_catalog as load_catalog
+from lumen_contracts.pcap_catalog import pcap_catalog as load_catalog
 
 from scripts import zeek_verify
 from scripts.synthetic_pcap_failures import assert_zero_payload, datasets
@@ -122,7 +122,7 @@ def hand_off(catalog_id: str, api_port: int) -> int:
     command = [
         sys.executable,
         "-m",
-        "mediguard_forwarder",
+        "lumen_forwarder",
         "--pcap-catalog",
         catalog_id,
         "--api-port",

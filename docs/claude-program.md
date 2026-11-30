@@ -1,7 +1,7 @@
 # Claude program handoff (branch `claude/program`)
 
 Worktree: `D:\personal\apps\mediguard\.claude\worktrees\program`, based on `codex/mg098-volume` at `79a88ce` (schema 0041).
-Codex works independently on release gates elsewhere. Do not touch the main checkout, its services (port 5432 `mediguard-db-1`, 3001, 8000) or Codex worktrees.
+Codex works independently on release gates elsewhere. Do not touch the main checkout, its services (port 5432 `lumen-db-1`, 3001, 8000) or Codex worktrees.
 
 ## User authorization (23 Nov 2026)
 
@@ -46,11 +46,11 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 | F12 | MG-101 Linux appliance packaging + signed update lab | DONE (aefa12b, b688084; c021, ADR-0058) |
 | F13 | MG-104 regulatory: documentation only (cannot be completed locally) | DONE |
 | S | Capture segment edit/archive/restore (ADR-0062, migration 0052, c024), user-requested 25 Nov | DONE (9a5ecbf, merged) |
-| U | Dashboard + new landing page UI/UX revamp, multiple passes until satisfied. VISUAL REFERENCE: references/dashboard-v2/reference-dashboard.webp (Donezo-style: light grey canvas, white rounded cards in a bento grid, deep-green primary with gradient hero stat card, pill buttons, rounded left sidebar with section labels and active green indicator, top search pill + icon buttons + profile, stat cards with arrow chip and delta line, pill/striped bar chart, semicircle gauge, list cards with status chips, dark-green promo/timer card). Map elements to MediGuard data truthfully (alerts, incidents, sensors, devices, baselines, visibility) — no fake project/team content, no clinical claims. Use the better-ui skill family at C:/Users/<user>/.agents/skills/better-* (exact motion/surface values). Purposeful animation: count-up stats, staggered entrance, chart bar grow, gauge sweep, live pulse on sensor heartbeat/new alerts, skeletons, press scale 0.96; all gated by prefers-reduced-motion; axe-clean; keep existing tests green. Landing page: public pre-login page with the same language (hero, how it works, boundaries/limitations stated honestly, synthetic-demo notice, sign-in CTA). | DONE (6886465; passes 1-7, see c009 and c013; every app spec run green, a few load-related 30 s timeouts passed on isolated rerun) |
+| U | Dashboard + new landing page UI/UX revamp, multiple passes until satisfied. VISUAL REFERENCE: references/dashboard-v2/reference-dashboard.webp (Donezo-style: light grey canvas, white rounded cards in a bento grid, deep-green primary with gradient hero stat card, pill buttons, rounded left sidebar with section labels and active green indicator, top search pill + icon buttons + profile, stat cards with arrow chip and delta line, pill/striped bar chart, semicircle gauge, list cards with status chips, dark-green promo/timer card). Map elements to Lumen data truthfully (alerts, incidents, sensors, devices, baselines, visibility) — no fake project/team content, no clinical claims. Use the better-ui skill family at C:/Users/<user>/.agents/skills/better-* (exact motion/surface values). Purposeful animation: count-up stats, staggered entrance, chart bar grow, gauge sweep, live pulse on sensor heartbeat/new alerts, skeletons, press scale 0.96; all gated by prefers-reduced-motion; axe-clean; keep existing tests green. Landing page: public pre-login page with the same language (hero, how it works, boundaries/limitations stated honestly, synthetic-demo notice, sign-in CTA). | DONE (6886465; passes 1-7, see c009 and c013; every app spec run green, a few load-related 30 s timeouts passed on isolated rerun) |
 | T2 | Fix pass for test findings | DONE (a6e09c3..d4c294a; c022, `docs/claude-test-findings/t2-results.md`; T3 fixed the 8 remaining legacy-upgrade failures; open: full integration pass on final SHA, B10 decision) |
 | D | Demo readiness: `mg.py seed-demo-scenario`, demo environment, `docs/demo-video-script.md`, screenshots in `artifacts/demo/` | DONE (0e1bff9; c023) |
 | AI-E | AI evaluation harness | DONE (2e7a314; c025; real-provider run gated on user key + MG-075 record) |
-| AI-A | AI-A async assistance � DONE (88d4283; c027, ADR-0063, migration 0056) |
+| AI-A | AI-A async assistance | DONE (88d4283; c027, ADR-0063, migration 0056) |
 | M | Merge codex/mg098-volume (identity consent, device erasure, audit epoch seals; ours renumbered 0045-0055) | MERGED (4ff5356); static gates green; full pytest not completed (memory kill, shared test DB); see claude-test-findings/merge-mg098.md |
 
 ## Resume procedure
@@ -94,7 +94,7 @@ Legend: TODO / WIP / DONE (commit) / BLOCKED (reason)
 Compose projects `mgclaude` (dev DB) and `mgclaude-test` (test DB). Ports: dev Postgres 56440, test Postgres 56441, API 8010, web 3010. All bound to 127.0.0.1. `AI_ENABLED=false`.
 
 Windows reserves 55249-55648 on this machine, so 55441 cannot be bound: the test DB moved to 56441 (set in the ignored `.env.test`; the backup tooling allows 56441-56449 as lab ports). The dev DB moved to 56440 on 26 Nov (ignored `.env`; 6212eaf widened the seed/operator dev-port allowlists). The backup tooling still refuses dev DBs as source.
-Ports and project names are configuration (defaults unchanged): `DB_HOST_PORT`, `TEST_DB_HOST_PORT`, `MEDIGUARD_API_PORT`, `COMPOSE_PROJECT_NAME` in the ignored `.env`/`.env.test`; `scripts/bootstrap_env.py` generates them from `MEDIGUARD_DB_PORT`, `MEDIGUARD_TEST_DB_PORT`, `MEDIGUARD_API_PORT`, `MEDIGUARD_WEB_PORT`, `MEDIGUARD_COMPOSE_PROJECT`. The seed CLI and tenant operator accept dev DB ports 55440-55449 and 56440-56449 (6212eaf).
+Ports and project names are configuration (defaults unchanged): `DB_HOST_PORT`, `TEST_DB_HOST_PORT`, `LUMEN_API_PORT`, `COMPOSE_PROJECT_NAME` in the ignored `.env`/`.env.test`; `scripts/bootstrap_env.py` generates them from `LUMEN_DB_PORT`, `LUMEN_TEST_DB_PORT`, `LUMEN_API_PORT`, `LUMEN_WEB_PORT`, `LUMEN_COMPOSE_PROJECT`. The seed CLI and tenant operator accept dev DB ports 55440-55449 and 56440-56449 (6212eaf).
 
 Files (never commit): `.env`, `.env.test`. Generated demo credentials: `data/generated/local-demo/credentials.json` (ignored). Logs: `.tools/logs/`. Local uv: `.tools/uv/bin/uv.exe` (picked up by `mg.py`).
 
@@ -104,7 +104,7 @@ Run from the worktree root in Git Bash. `mg.py web` and `doctor.py --services` i
 PY=.venv/Scripts/python.exe
 # one-time setup
 pnpm install --frozen-lockfile; .tools/uv/bin/uv.exe sync --locked --all-packages
-MEDIGUARD_DB_PORT=56440 MEDIGUARD_TEST_DB_PORT=56441 MEDIGUARD_API_PORT=8010 MEDIGUARD_WEB_PORT=3010 MEDIGUARD_COMPOSE_PROJECT=mgclaude   sh -c 'python scripts/bootstrap_env.py && python scripts/bootstrap_env.py --test'
+LUMEN_DB_PORT=56440 LUMEN_TEST_DB_PORT=56441 LUMEN_API_PORT=8010 LUMEN_WEB_PORT=3010 LUMEN_COMPOSE_PROJECT=mgclaude   sh -c 'python scripts/bootstrap_env.py && python scripts/bootstrap_env.py --test'
 # start
 python scripts/mg.py infra-up; python scripts/mg.py infra-test-up
 python scripts/mg.py db-migrate; python scripts/mg.py seed-demo    # first time only
@@ -123,7 +123,7 @@ python scripts/mg.py test           # non-DB
 
 `mg.py test-db` picks its database from `TEST_DATABASE_URL` (process env first, then `.env.test`), see `tests/conftest.py`; this worktree's file points to 56441.
 - 2026-11-24 F1c signal-evidence retention (WIP): migration 0046, assessment/approval/fences/erasure/purge/recovery for DNS and identity, 9 new API operations, Settings panel, ADR-0061, c014, R-036 mitigated. Targeted tests green (new file 9 tests, migration, positive-expiry storage/plan, schema health); wider regression and web gates still to run.
-- 2026-11-25 Demo DB reset: dev DB of Compose project mgclaude (volume mgclaude_mediguard_pgdata) removed and re-seeded (migrate to head, seed-demo, seed-demo-scenario); no QA leftovers; MinIO anchor for tenant synthetic-lab refused (anchor_object_conflict, WORM object from the old chain).
+- 2026-11-25 Demo DB reset: dev DB of Compose project mgclaude (volume mgclaude_lumen_pgdata) removed and re-seeded (migrate to head, seed-demo, seed-demo-scenario); no QA leftovers; MinIO anchor for tenant synthetic-lab refused (anchor_object_conflict, WORM object from the old chain).
 - 2026-11-25 Demo refresh after capture-segment merge: dev DB migrated to 0052, API/worker/web restarted on 8010/3010, doctor ready; audit anchor moved to fresh WORM bucket (AUDIT_ANCHOR_BUCKET in ignored .env, old bucket and MinIO untouched) and both tenants anchor; demo_screenshots.mjs gained DEMO_OUT_DIR, segment edit and revision-history shot, no empty-form validation tooltip; fixed two stray U+FFFD separators in audit.tsx and visibility.tsx; reset checklist and script updated; 23 screenshots in artifacts/demo/final/.
 - 2026-11-25 AI-E AI evaluation harness (c025): 31 synthetic cases built through the real assembler, scorer (citation, fabrication, coverage, forbidden content, injection, schema, consistency, latency, errors) with reviewed-proposal thresholds, `mg.py ai-eval --provider local|mock|openai|gemini`, reports in gitignored artifacts/ai-eval/. Local and mock `ok` pass; all faulty mock modes are caught. Real providers refused without F4 gates and `--confirm-egress`; no real-provider numbers exist.
 - 2026-11-26 AI-A async assistance (c027) verified on the merged tree: all scoped PostgreSQL suites and 1096 API unit tests pass; fixed JSONB none_as_null on ai_assistance_jobs and the wire-contract test for GET assistance; whole-repo secret scan still reports 72 heuristic findings on synthetic fixtures.

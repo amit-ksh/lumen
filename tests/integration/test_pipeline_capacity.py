@@ -11,20 +11,20 @@ from time import monotonic
 from uuid import UUID
 
 import pytest
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.detection.__main__ import follow, run_batch
-from mediguard_api.detection.models import (
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.detection.__main__ import follow, run_batch
+from lumen_api.detection.models import (
     AlertMatch,
     NetworkAlert,
     NetworkIncident,
     RuleEvaluation,
     RuleTask,
 )
-from mediguard_api.detection.temporal_models import SourceWindowClock
-from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
-from mediguard_api.sources.models import SourceCompletion
-from mediguard_contracts.fixture_catalog import reviewed_input
+from lumen_api.detection.temporal_models import SourceWindowClock
+from lumen_api.ingestion.models import EvaluationJob, NetworkEvent
+from lumen_api.sources.models import SourceCompletion
+from lumen_contracts.fixture_catalog import reviewed_input
 from sqlalchemy import create_engine, func, select, text
 
 from tests.integration.test_connection_volume import prepare as prepare_volume
@@ -41,7 +41,7 @@ ACTOR_ENGINE = None
 def start_actor(url, schema):
     global ACTOR_ENGINE
     assert re.fullmatch(r"mg_test_[a-f0-9]{32}", schema)
-    assert url.database == url.username == "mediguard_test"
+    assert url.database == url.username == "lumen_test"
     assert url.host in {"127.0.0.1", "localhost"}
     # Spawn owns new connections; no parent engine/session crosses processes.
     ACTOR_ENGINE = create_engine(

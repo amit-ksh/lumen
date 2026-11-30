@@ -46,10 +46,10 @@ def test_bundle_native_empty_mixed_windows_and_sensor_cases(sensor_env, role):
     from datetime import timedelta
     from uuid import UUID
 
-    from mediguard_api.ai.schemas import EvidenceBundle, canonical_facts
-    from mediguard_api.ai.workflow import Assistance
-    from mediguard_api.audit.service import verify_chain
-    from mediguard_api.db import transaction
+    from lumen_api.ai.schemas import EvidenceBundle, canonical_facts
+    from lumen_api.ai.workflow import Assistance
+    from lumen_api.audit.service import verify_chain
+    from lumen_api.db import transaction
 
     from tests.integration.test_failure_windows import accept, drain, prepare, records
     from tests.integration.test_investigation_reads import ALERTS, INCIDENTS, fetch
@@ -226,8 +226,8 @@ def test_bundle_rejects_actual_get_body(auth_env, chunked):
 
 @pytest.mark.parametrize("authority", ["anonymous", "revoked", "inactive", "foreign"])
 def test_bundle_uses_current_authority_and_tenant(auth_env, authority):
-    from mediguard_api.auth.models import BrowserSession, User
-    from mediguard_api.db import transaction
+    from lumen_api.auth.models import BrowserSession, User
+    from lumen_api.db import transaction
     from sqlalchemy import update
 
     path = empty_case(auth_env)
@@ -265,8 +265,8 @@ def test_bundle_uses_current_authority_and_tenant(auth_env, authority):
 def test_bundle_user_budget_is_dedicated_committed_and_recovers(auth_env):
     from datetime import timedelta
 
-    from mediguard_api.audit.service import verify_chain
-    from mediguard_api.db import transaction
+    from lumen_api.audit.service import verify_chain
+    from lumen_api.db import transaction
 
     path = empty_case(auth_env)
     with transaction(auth_env.engine) as session:
@@ -288,7 +288,7 @@ def test_bundle_user_budget_is_dedicated_committed_and_recovers(auth_env):
 def test_bundle_transaction_deadline_terminates_backend_and_pool_recovers(auth_env, monkeypatch):
     import time
 
-    from mediguard_api.investigations import service
+    from lumen_api.investigations import service
     from sqlalchemy import text
 
     path = empty_case(auth_env)
@@ -332,7 +332,7 @@ def test_bundle_orders_concurrent_writer_after_authorized_read(auth_env, monkeyp
     from threading import Event
 
     from fastapi.testclient import TestClient
-    from mediguard_api.investigations import service
+    from lumen_api.investigations import service
 
     path = empty_case(auth_env)
     incident_path = path.removesuffix("/evidence-bundle")
@@ -454,8 +454,8 @@ def test_bundle_foreign_kind_uuid_collision_stays_distinct_and_aliases_are_case_
 
 
 def test_bundle_tenant_budget_cannot_be_bypassed_by_another_user(auth_env):
-    from mediguard_api.auth.models import AuthRateBucket
-    from mediguard_api.db import transaction
+    from lumen_api.auth.models import AuthRateBucket
+    from lumen_api.db import transaction
     from sqlalchemy import update
 
     path = empty_case(auth_env)
@@ -478,8 +478,8 @@ def test_bundle_tenant_budget_cannot_be_bypassed_by_another_user(auth_env):
 def test_bundle_rejects_corrupt_selected_window_without_leaking_facts(sensor_env):
     from uuid import UUID
 
-    from mediguard_api.db import transaction
-    from mediguard_api.detection.temporal_models import WindowAdmission
+    from lumen_api.db import transaction
+    from lumen_api.detection.temporal_models import WindowAdmission
     from sqlalchemy import select, update
 
     from tests.integration.test_failure_windows import accept, drain, prepare, records
@@ -575,9 +575,9 @@ def test_bundle_samples_five_of_seven_real_sensor_alerts_with_truthful_total(sen
 def test_bundle_actual_serialized_byte_overflow_fails_closed_without_audit_change(
     auth_env, monkeypatch
 ):
-    from mediguard_api.ai import schemas
-    from mediguard_api.audit.service import verify_chain
-    from mediguard_api.db import transaction
+    from lumen_api.ai import schemas
+    from lumen_api.audit.service import verify_chain
+    from lumen_api.db import transaction
 
     path = empty_case(auth_env)
     with transaction(auth_env.engine) as session:
@@ -598,8 +598,8 @@ def test_bundle_and_selected_match_reject_contradictory_alert_times(sensor_env, 
     from datetime import timedelta
     from uuid import UUID
 
-    from mediguard_api.db import transaction
-    from mediguard_api.detection.models import NetworkAlert, NetworkIncident
+    from lumen_api.db import transaction
+    from lumen_api.detection.models import NetworkAlert, NetworkIncident
     from sqlalchemy import update
 
     from tests.integration.test_detection_worker import drain, prepare
@@ -659,11 +659,11 @@ def test_bundle_rejects_inconsistent_original_baseline_revision(sensor_env, targ
     from datetime import datetime, timedelta
     from uuid import UUID
 
-    from mediguard_api.baselines.models import Baseline, BaselineRevision
-    from mediguard_api.baselines.schemas import BaselinePublish
-    from mediguard_api.baselines.service import publish_baseline
-    from mediguard_api.db import transaction
-    from mediguard_api.ingestion.models import NetworkEvent
+    from lumen_api.baselines.models import Baseline, BaselineRevision
+    from lumen_api.baselines.schemas import BaselinePublish
+    from lumen_api.baselines.service import publish_baseline
+    from lumen_api.db import transaction
+    from lumen_api.ingestion.models import NetworkEvent
     from sqlalchemy import select, update
 
     from tests.integration.test_detection_worker import drain as network_drain

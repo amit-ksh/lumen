@@ -1,0 +1,6 @@
+[Unit]
+Description=Lumen appliance (local lab; HA/fleet gated; agentless, no live capture)
+Wants=lumen-api.service lumen-worker.service lumen-forwarder.service
+
+[Install]
+WantedBy=multi-user.target

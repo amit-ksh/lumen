@@ -4,7 +4,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import SimpleNamespace
 
 import pytest
-from mediguard_api.settings import Settings, local_settings
+from lumen_api.settings import Settings, local_settings
 
 from scripts import doctor, mg
 
@@ -40,7 +40,7 @@ def test_web_task_passes_the_configured_port_without_selecting_another(tmp_path,
     (tmp_path / ".env").write_text("APP_ENV=test\nWEB_ORIGIN=http://127.0.0.1:4310\n")
     monkeypatch.setattr(mg, "ROOT", tmp_path)
     monkeypatch.setattr(mg.sys, "argv", ["mg", "web"])
-    monkeypatch.delenv("MEDIGUARD_API_PORT", raising=False)
+    monkeypatch.delenv("LUMEN_API_PORT", raising=False)
     monkeypatch.setattr(mg.shutil, "which", lambda name: name)
     calls = []
     monkeypatch.setattr(
@@ -56,7 +56,7 @@ def test_web_task_passes_the_configured_port_without_selecting_another(tmp_path,
         "check": False,
     }
     # The child also receives the per-worktree API port for the web rewrite (88bec1f).
-    assert kwargs["env"]["MEDIGUARD_API_PORT"] == "8000"
+    assert kwargs["env"]["LUMEN_API_PORT"] == "8000"
 
 
 def test_invalid_web_configuration_never_starts_a_process(tmp_path, monkeypatch, capsys):
@@ -94,12 +94,12 @@ def health_server():
         "/web": (
             200,
             "text/html",
-            b"<html><head><title>MediGuard - Lab workspace</title></head></html>",
+            b"<html><head><title>Lumen - Lab workspace</title></head></html>",
         ),
         "/foreign": (200, "text/html", b"<html><title>Another application</title></html>"),
         "/redirect": (302, "text/html", b""),
-        "/fake-type": (200, "application/json", b"<title>MediGuard</title>"),
-        "/oversized": (200, "text/html", b"<title>MediGuard</title>" + b" " * 262145),
+        "/fake-type": (200, "application/json", b"<title>Lumen</title>"),
+        "/oversized": (200, "text/html", b"<title>Lumen</title>" + b" " * 262145),
         "/unready": (503, "application/json", b'{"status":"not_ready","stage":"schema"}'),
     }
 

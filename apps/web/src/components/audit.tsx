@@ -420,7 +420,7 @@ function Verification() {
                 {result.status === "verified"
                   ? "This result covers only the recorded head below, not subsequent actions or privileged consistent rewrites."
                   : result.status === "invalid"
-                    ? "The local history does not match its recorded chain. Preserve the evidence and investigate MediGuard audit storage and access; this does not establish a medical-device compromise."
+                    ? "The local history does not match its recorded chain. Preserve the evidence and investigate Lumen audit storage and access; this does not establish a medical-device compromise."
                     : "The recorded head exceeds the requested bound. No complete integrity result is available; the limit is not evidence of tampering."}
               </p>
               <Facts
@@ -455,9 +455,9 @@ const anchorText = {
   current: "The recorded head matches the latest anchor.",
   behind: "Newer entries exist since the latest anchor.",
   truncated:
-    "The recorded chain is shorter than the latest anchor. Preserve the evidence and investigate MediGuard audit storage and access; this does not establish a medical-device compromise.",
+    "The recorded chain is shorter than the latest anchor. Preserve the evidence and investigate Lumen audit storage and access; this does not establish a medical-device compromise.",
   mismatch:
-    "The entry at the anchored position differs from the anchor. Preserve the evidence and investigate MediGuard audit storage and access; this does not establish a medical-device compromise.",
+    "The entry at the anchored position differs from the anchor. Preserve the evidence and investigate Lumen audit storage and access; this does not establish a medical-device compromise.",
 } as const;
 function AnchorStatus({
   anchors,

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Implement"
+  short_description: "Implement a selected Lumen issue or sprint increment"
+  default_prompt: "Use $lumen-implement for the selected Lumen task."

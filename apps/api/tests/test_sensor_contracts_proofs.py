@@ -4,10 +4,10 @@ from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
-from mediguard_api.sensors.models import Sensor
-from mediguard_api.sensors.proofs import SensorLocator, SensorProofs
-from mediguard_api.sensors.schemas import CredentialChange, HeartbeatRequest, SensorCreate
-from mediguard_api.sensors.service import contact_health
+from lumen_api.sensors.models import Sensor
+from lumen_api.sensors.proofs import SensorLocator, SensorProofs
+from lumen_api.sensors.schemas import CredentialChange, HeartbeatRequest, SensorCreate
+from lumen_api.sensors.service import contact_health
 from pydantic import ValidationError
 
 

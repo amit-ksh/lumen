@@ -7,22 +7,22 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.detection import worker
-from mediguard_api.detection.models import NetworkAlert, NetworkIncident, RuleEvaluation, RuleTask
-from mediguard_api.detection.temporal_models import (
+from lumen_api.audit.service import verify_chain
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import transaction
+from lumen_api.detection import worker
+from lumen_api.detection.models import NetworkAlert, NetworkIncident, RuleEvaluation, RuleTask
+from lumen_api.detection.temporal_models import (
     FailureWindowAnchor,
     FailureWindowSnapshot,
     FailureWindowWitness,
     SourceWindowClock,
     WindowAdmission,
 )
-from mediguard_api.detection.worker import Lease
-from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.detection.worker import Lease
+from lumen_api.ingestion.models import EvaluationJob, NetworkEvent
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import delete, func, inspect, select, text, update
 from sqlalchemy import event as sql_event
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
@@ -784,7 +784,7 @@ def test_finalization_audit_failure_rolls_back_clock_and_retries_original_receip
         raise SQLAlchemyError("synthetic finalization audit failure")
 
     with monkeypatch.context() as patch:
-        patch.setattr("mediguard_api.detection.windows.append_audit", fail)
+        patch.setattr("lumen_api.detection.windows.append_audit", fail)
         with pytest.raises(SQLAlchemyError):
             worker.complete(env.auth.engine, lease, env.auth.clock)
     with transaction(env.auth.engine) as session:

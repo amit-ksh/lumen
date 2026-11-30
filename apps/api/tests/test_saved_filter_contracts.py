@@ -1,7 +1,7 @@
 import pytest
-from mediguard_api.events.schemas import EventFilters, EventQuery
-from mediguard_api.investigations.schemas import IncidentQuery, InvestigationQuery
-from mediguard_api.saved_filters.schemas import SavedFilterCreate
+from lumen_api.events.schemas import EventFilters, EventQuery
+from lumen_api.investigations.schemas import IncidentQuery, InvestigationQuery
+from lumen_api.saved_filters.schemas import SavedFilterCreate
 from pydantic import ValidationError
 
 

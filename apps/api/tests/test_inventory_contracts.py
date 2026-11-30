@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 
 import pytest
-from mediguard_api.inventory.schemas import (
+from lumen_api.inventory.schemas import (
     DeviceCreate,
     DevicePatch,
     MappingCreate,

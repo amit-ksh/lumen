@@ -1,4 +1,4 @@
-# MediGuard web workspace
+# Lumen web workspace
 
 Generated with create-next-app 16.4.5; adapted to the accepted Next.js/React/TypeScript stack.
 

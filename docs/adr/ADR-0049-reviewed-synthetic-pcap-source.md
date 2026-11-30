@@ -6,7 +6,7 @@
 
 ## Decision
 
-A sensor declared `pcap_replay` may register a source session with `{input_kind: "reviewed_pcap", catalog_id}`. The server resolves the catalog entry from a packaged catalog (`mediguard_contracts/fixtures/pcap-v1/catalog.json`) and derives every digest itself. The request carries no digest, tenant, sensor or source type, and unknown fields are rejected (422).
+A sensor declared `pcap_replay` may register a source session with `{input_kind: "reviewed_pcap", catalog_id}`. The server resolves the catalog entry from a packaged catalog (`lumen_contracts/fixtures/pcap-v1/catalog.json`) and derives every digest itself. The request carries no digest, tenant, sensor or source type, and unknown fields are rejected (422).
 
 Each catalog entry records the generator file digest, the PCAP digest, the pinned Zeek runtime digest, a declared `payload_bytes` of 0, the expected event count, stable record keys and the packaged Zeek `conn.log` with its digest. The generator-side assertion `assert_zero_payload` verifies that every packet is exactly Ethernet, IP and transport headers. The catalog loader refuses a log whose digest differs, one that claims a service or non-zero application bytes, and any entry without a native Zeek output (such an entry is listed in the catalog but never registrable).
 

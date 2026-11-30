@@ -5,13 +5,13 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import BrowserSession
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.mfa import totp
-from mediguard_api.mfa.models import LoginChallenge, MfaRecoveryCode, UserMfaFactor
-from mediguard_api.mfa.vault import MfaVault
-from mediguard_api.tenancy.service import suspend_tenant
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import BrowserSession
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.mfa import totp
+from lumen_api.mfa.models import LoginChallenge, MfaRecoveryCode, UserMfaFactor
+from lumen_api.mfa.vault import MfaVault
+from lumen_api.tenancy.service import suspend_tenant
 from sqlalchemy import func, select, text
 
 from tests.conftest import migration_config

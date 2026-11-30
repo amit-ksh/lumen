@@ -1,4 +1,4 @@
-# MediGuard interface system
+# Lumen interface system
 
 Derived from the supplied Mediq reference and the user's pinned light-dashboard direction. Mode: Operate. Primary workflow: find the signal, inspect evidence, record a human decision.
 

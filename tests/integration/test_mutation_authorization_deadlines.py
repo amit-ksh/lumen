@@ -5,11 +5,11 @@ from threading import Event
 from time import monotonic
 
 import pytest
-from mediguard_api.audit.models import AuditHead
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import BrowserSession, User
-from mediguard_api.db import transaction
-from mediguard_api.workspace.models import WorkspaceSettings
+from lumen_api.audit.models import AuditHead
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import BrowserSession, User
+from lumen_api.db import transaction
+from lumen_api.workspace.models import WorkspaceSettings
 from sqlalchemy import event, select
 
 from tests.integration.auth_support import AuthEnvironment, mutation_headers, signin

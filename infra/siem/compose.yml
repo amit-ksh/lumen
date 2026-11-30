@@ -1,10 +1,10 @@
-name: mediguard-siem-demo
+name: lumen-siem-demo
 
 services:
   elasticsearch:
     image: docker.elastic.co/elasticsearch/elasticsearch-wolfi:9.5.6@sha256:592bd996ac90ef6386646821ae38970c31fb82c670b31b5f181520f82d27dd9b
-    container_name: mediguard-siem-demo-112
-    hostname: mediguard-siem-demo-112
+    container_name: lumen-siem-demo-112
+    hostname: lumen-siem-demo-112
     restart: unless-stopped
     mem_limit: 1g
     cpus: 1
@@ -14,13 +14,13 @@ services:
     ports:
       - "127.0.0.1:9200:9200"
     labels:
-      com.mediguard.scope: synthetic-lab
-      com.mediguard.checkpoint: "112"
+      com.lumen.scope: synthetic-lab
+      com.lumen.checkpoint: "112"
     environment:
       ELASTIC_PASSWORD_FILE: /usr/share/elasticsearch/config/private-lab/bootstrap-password.txt
       discovery.type: single-node
-      cluster.name: mediguard-synthetic-lab
-      node.name: mediguard-siem-demo-112
+      cluster.name: lumen-synthetic-lab
+      node.name: lumen-siem-demo-112
       network.host: 127.0.0.1
       http.host: 0.0.0.0
       xpack.security.enabled: "true"
@@ -60,12 +60,12 @@ services:
 volumes:
   data:
     external: true
-    name: mediguard-siem-demo-112-data
+    name: lumen-siem-demo-112-data
   secrets:
     external: true
-    name: mediguard-siem-demo-112-secrets
+    name: lumen-siem-demo-112-secrets
 
 networks:
   receiver:
     external: true
-    name: mediguard-siem-demo-112-net
+    name: lumen-siem-demo-112-net

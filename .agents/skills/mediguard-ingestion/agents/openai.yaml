@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mediguard Ingestion"
-  short_description: "Build or debug MediGuard Zeek normalization, source"
-  default_prompt: "Use $mediguard-ingestion for the selected MediGuard task."

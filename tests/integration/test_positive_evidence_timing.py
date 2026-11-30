@@ -5,11 +5,11 @@ from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import RuleEvaluation
-from mediguard_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
-from mediguard_api.investigations.models import InvestigationRetirement
-from mediguard_contracts.fixture_catalog import reviewed_input
+from lumen_api.db import transaction
+from lumen_api.detection.models import RuleEvaluation
+from lumen_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
+from lumen_api.investigations.models import InvestigationRetirement
+from lumen_contracts.fixture_catalog import reviewed_input
 from sqlalchemy import delete, select, update
 
 from tests.integration.auth_support import mutation_headers, signin

@@ -4,8 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from mediguard_api.factory import create_app
-from mediguard_api.settings import Settings
+from lumen_api.factory import create_app
+from lumen_api.settings import Settings
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict
 
 ROOT = Path(__file__).resolve().parents[1]

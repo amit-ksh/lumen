@@ -4,19 +4,19 @@ import json
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.db import transaction
-from mediguard_api.identity.models import (
+from lumen_api.audit.models import AuditEvent
+from lumen_api.db import transaction
+from lumen_api.identity.models import (
     DeviceHardwareBinding,
     IdentityObservation,
     IdentityRuleEvaluation,
 )
-from mediguard_api.identity.schemas import BindingCreate
-from mediguard_api.identity.service import create_binding
-from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate
-from mediguard_api.inventory.service import create_device, create_mapping
-from mediguard_api.signals.models import SignalAlert, SignalAlertEvidence
-from mediguard_contracts.identity_catalog import reviewed_identity_input
+from lumen_api.identity.schemas import BindingCreate
+from lumen_api.identity.service import create_binding
+from lumen_api.inventory.schemas import DeviceCreate, MappingCreate
+from lumen_api.inventory.service import create_device, create_mapping
+from lumen_api.signals.models import SignalAlert, SignalAlertEvidence
+from lumen_contracts.identity_catalog import reviewed_identity_input
 from sqlalchemy import func, select
 
 from tests.integration.auth_support import mutation_headers

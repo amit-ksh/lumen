@@ -3,14 +3,13 @@ import sys
 from pathlib import Path
 
 import pytest
-from mediguard_contracts.pcap_catalog import reviewed_pcap_input
+from lumen_contracts.pcap_catalog import reviewed_pcap_input
 
 from scripts import pcap_source
 from scripts.pcap_source import Refusal, check_output, main, select_entry
 
 PACKAGED = (
-    Path(__file__).resolve().parents[1]
-    / "packages/contracts/src/mediguard_contracts/fixtures/pcap-v1"
+    Path(__file__).resolve().parents[1] / "packages/contracts/src/lumen_contracts/fixtures/pcap-v1"
 )
 
 

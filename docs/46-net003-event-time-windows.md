@@ -163,7 +163,7 @@ admission was created explicitly. Only the verified owned API tree was stopped;
 it restarted hidden as launcher **16216**. All **13 doctor/service checks pass**.
 The two previously pending normal-source temporal tasks complete with no alert.
 
-Actual `.venv/Scripts/python.exe -m mediguard_forwarder --fixture
+Actual `.venv/Scripts/python.exe -m lumen_forwarder --fixture
 metadata-v1-failures` reads only the reviewed packaged metadata and sends it to
 the actual loopback API/PostgreSQL with the existing protected synthetic sensor
 credential. The real worker performs **26 actions**. The new source produces six

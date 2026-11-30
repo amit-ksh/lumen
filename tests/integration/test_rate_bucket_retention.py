@@ -2,10 +2,10 @@ from datetime import timedelta
 from uuid import UUID
 
 import pytest
-from mediguard_api.auth.models import AuthRateBucket
-from mediguard_api.auth.rate_limits import consume_budgets
-from mediguard_api.db import transaction
-from mediguard_api.detection.__main__ import run_batch
+from lumen_api.auth.models import AuthRateBucket
+from lumen_api.auth.rate_limits import consume_budgets
+from lumen_api.db import transaction
+from lumen_api.detection.__main__ import run_batch
 from sqlalchemy import func, select
 
 from tests.integration.auth_support import AuthEnvironment, signin

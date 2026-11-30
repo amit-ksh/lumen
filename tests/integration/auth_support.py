@@ -7,17 +7,17 @@ import pytest
 from argon2 import PasswordHasher
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import AuditActor
-from mediguard_api.auth.models import Role
-from mediguard_api.auth.service import provision_user
-from mediguard_api.db import transaction
-from mediguard_api.main import create_app
-from mediguard_api.settings import Settings
-from mediguard_api.tenancy.repository import TenantScope, create_tenant
+from lumen_api.audit.service import AuditActor
+from lumen_api.auth.models import Role
+from lumen_api.auth.service import provision_user
+from lumen_api.db import transaction
+from lumen_api.main import create_app
+from lumen_api.settings import Settings
+from lumen_api.tenancy.repository import TenantScope, create_tenant
 from sqlalchemy.engine import Engine
 
 ORIGIN = "http://127.0.0.1:3000"
-COOKIE = "mediguard_session"
+COOKIE = "lumen_session"
 
 
 @dataclass

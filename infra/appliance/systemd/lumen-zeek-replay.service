@@ -1,0 +1,34 @@
+[Unit]
+Description=Lumen Zeek offline PCAP replay, synthetic lab PCAP only, no live capture (local lab; HA/fleet gated)
+ConditionPathExists=/var/lib/lumen/replay/input.pcap
+After=local-fs.target
+
+[Service]
+Type=oneshot
+User=lumen
+Group=lumen
+EnvironmentFile=/etc/lumen/lumen.env
+EnvironmentFile=/etc/lumen/images.env
+ExecStartPre=/usr/bin/test "${LUMEN_CAPTURE_MODE}" = "pcap_replay"
+ExecStart=/usr/bin/podman run --rm --name lumen-zeek-replay --network=none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=16m --cap-drop=ALL --security-opt=no-new-privileges --pids-limit=64 --memory=512m --cpus=1 --user 65532:65532 --workdir /output --mount type=bind,source=/var/lib/lumen/replay/input.pcap,target=/input.pcap,readonly --mount type=bind,source=/var/lib/lumen/zeek-out,target=/output --mount type=bind,source=/opt/lumen/policy,target=/policy,readonly ${LUMEN_ZEEK_IMAGE} zeek -b -r /input.pcap /policy/strict.zeek
+TimeoutStartSec=600
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+UMask=0077
+CapabilityBoundingSet=
+AmbientCapabilities=
+LimitCORE=0
+ReadWritePaths=/var/lib/lumen /run/user

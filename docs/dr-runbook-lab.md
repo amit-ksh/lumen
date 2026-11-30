@@ -1,6 +1,6 @@
 # Disaster recovery runbook, local lab (F10; ADR-0056)
 
-**Local lab only; not an agreed RPO/RTO.** This runbook covers MediGuard's own PostgreSQL data in the synthetic lab. Managed custody, named owners, a support and vulnerability policy and an agreed RPO/RTO are gated and not covered here. Nothing in this runbook concerns a medical device, and no step advises changing the state of one.
+**Local lab only; not an agreed RPO/RTO.** This runbook covers Lumen's own PostgreSQL data in the synthetic lab. Managed custody, named owners, a support and vulnerability policy and an agreed RPO/RTO are gated and not covered here. Nothing in this runbook concerns a medical device, and no step advises changing the state of one.
 
 ## What is protected
 
@@ -10,7 +10,7 @@ The application schema, records, credential hashes, sessions, evidence, workflow
 
 - Docker, with the PostgreSQL container publishing the source port (55441-55449) and the lab object-lock store (profile `lab-worm`, see [c019](c019-worm-audit-anchoring-lab.md)) on loopback.
 - Environment, each as an F8 reference (`env:NAME` or `file:/absolute/path`), never a literal:
-  `MEDIGUARD_BACKUP_ENDPOINT`, `MEDIGUARD_BACKUP_BUCKET` (default `mediguard-offhost-backups`; must differ from the audit anchor bucket), `MEDIGUARD_BACKUP_ACCESS_KEY_REF`, `MEDIGUARD_BACKUP_SECRET_KEY_REF`, `MEDIGUARD_BACKUP_KEY_REF` (at least 16 characters), `MEDIGUARD_BACKUP_SOURCE_URL_REF`, optional `MEDIGUARD_BACKUP_RETENTION_DAYS`. The drill server URL is `TEST_DATABASE_URL` from `.env.test` or `MEDIGUARD_DRILL_DATABASE_URL_REF`. For the anchor check, the existing `AUDIT_ANCHOR_*` settings.
+  `LUMEN_BACKUP_ENDPOINT`, `LUMEN_BACKUP_BUCKET` (default `lumen-offhost-backups`; must differ from the audit anchor bucket), `LUMEN_BACKUP_ACCESS_KEY_REF`, `LUMEN_BACKUP_SECRET_KEY_REF`, `LUMEN_BACKUP_KEY_REF` (at least 16 characters), `LUMEN_BACKUP_SOURCE_URL_REF`, optional `LUMEN_BACKUP_RETENTION_DAYS`. The drill server URL is `TEST_DATABASE_URL` from `.env.test` or `LUMEN_DRILL_DATABASE_URL_REF`. For the anchor check, the existing `AUDIT_ANCHOR_*` settings.
 - Start the store only for the run: `LAB_WORM_ROOT_USER=... LAB_WORM_ROOT_PASSWORD=... docker compose -f infra/compose/lab-worm.yaml --profile lab-worm up -d` (values from your private environment), and remove the container afterwards.
 
 ## Backup
@@ -42,7 +42,7 @@ The drill never replaces a live database. A real recovery is an operator decisio
 | `object_missing`, `no_backup_found` | Archive or manifest absent | investigate the bucket and its retention; use another backup id |
 | `backup_store_unavailable` | Store unreachable | start the lab store; no database was created |
 | `row_counts_differ`, `indexes_differ`, `schema_revision_differs` | Restore not exact | do not use this archive; take a new backup and re-drill |
-| `audit_or_anchor:*` | Chain or anchor failure on the restored data | preserve evidence and investigate MediGuard audit storage and access; this does not establish anything about a medical device |
+| `audit_or_anchor:*` | Chain or anchor failure on the restored data | preserve evidence and investigate Lumen audit storage and access; this does not establish anything about a medical device |
 | `restore_failed`, `drill_failed` | Restore or verification aborted | the owned database is still dropped (`cleanup=dropped_after_failure`); re-run, then inspect the tool versions |
 | `drill_server_refused`, `backup_source_refused` | Target is not on 55441-55449 loopback | fix the configuration; the dev and main-checkout databases are never used |
 | `cleanup=drop_failed` | The owned database may remain | list `mgdrill_*` databases on the test server and drop only those |

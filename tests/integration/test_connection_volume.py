@@ -8,20 +8,20 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.baselines.models import Baseline
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.detection import worker
-from mediguard_api.detection.models import AlertMatch, RuleDefinition, RuleEvaluation, RuleTask
-from mediguard_api.detection.rules import CATALOG, spec_digest
-from mediguard_api.ingestion import service as ingest_service
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_api.retention import recovery
-from mediguard_api.retention.eligibility import source_eligibility
-from mediguard_api.retention.models import RetentionPolicyRevision
-from mediguard_contracts.fixture_catalog import approved_fixtures, reviewed_input
+from lumen_api.audit.service import verify_chain
+from lumen_api.baselines.models import Baseline
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import transaction
+from lumen_api.detection import worker
+from lumen_api.detection.models import AlertMatch, RuleDefinition, RuleEvaluation, RuleTask
+from lumen_api.detection.rules import CATALOG, spec_digest
+from lumen_api.ingestion import service as ingest_service
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_api.retention import recovery
+from lumen_api.retention.eligibility import source_eligibility
+from lumen_api.retention.models import RetentionPolicyRevision
+from lumen_contracts.fixture_catalog import approved_fixtures, reviewed_input
 from sqlalchemy import func, select, update
 
 from tests.conftest import migration_config

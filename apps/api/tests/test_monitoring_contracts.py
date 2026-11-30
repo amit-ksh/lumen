@@ -5,11 +5,11 @@ from ipaddress import ip_address
 from uuid import uuid4
 
 import pytest
-from mediguard_api import pagination
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.errors import ApiError
-from mediguard_api.events.schemas import EventQuery
-from mediguard_api.monitoring.schemas import (
+from lumen_api import pagination
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.errors import ApiError
+from lumen_api.events.schemas import EventQuery
+from lumen_api.monitoring.schemas import (
     EventTotals,
     InventoryTotals,
     ObservedPeer,

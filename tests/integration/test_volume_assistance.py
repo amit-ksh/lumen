@@ -3,12 +3,12 @@
 from uuid import UUID
 
 import pytest
-from mediguard_api.ai.aliases import scoped_aliases
-from mediguard_api.ai.schemas import EvidenceBundle
-from mediguard_api.ai.workflow import Assistance
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.ingestion.models import NetworkEvent
+from lumen_api.ai.aliases import scoped_aliases
+from lumen_api.ai.schemas import EvidenceBundle
+from lumen_api.ai.workflow import Assistance
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.ingestion.models import NetworkEvent
 from sqlalchemy import update
 
 from tests.integration.auth_support import mutation_headers, signin

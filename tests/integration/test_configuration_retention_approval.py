@@ -7,18 +7,18 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.inventory.schemas import MappingCreate, MappingPublish
-from mediguard_api.inventory.service import create_mapping, publish_mapping
-from mediguard_api.retention.models import ConfigurationRetentionApproval
-from mediguard_api.retention.recovery import capture_record, check_coverage, check_record, snapshot
-from mediguard_api.retention.recovery_record import RecoveryBlocked
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.inventory.schemas import MappingCreate, MappingPublish
+from lumen_api.inventory.service import create_mapping, publish_mapping
+from lumen_api.retention.models import ConfigurationRetentionApproval
+from lumen_api.retention.recovery import capture_record, check_coverage, check_record, snapshot
+from lumen_api.retention.recovery_record import RecoveryBlocked
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import delete, select, text, update
 from sqlalchemy.exc import IntegrityError
 

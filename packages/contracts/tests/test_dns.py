@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 import pytest
-from mediguard_contracts.dns import (
+from lumen_contracts.dns import (
     ZeekDnsQuery,
     dns_fingerprint,
     dns_record_digest,
@@ -12,7 +12,7 @@ from mediguard_contracts.dns import (
     parse_dns_query,
     suffix_matches,
 )
-from mediguard_contracts.network import (
+from lumen_contracts.network import (
     MetadataDecodeError,
     SourceContext,
     normalize_connection,

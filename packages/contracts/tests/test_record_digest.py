@@ -4,8 +4,8 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
-from mediguard_contracts.fixture_catalog import approved_fixtures, reviewed_input
-from mediguard_contracts.network import (
+from lumen_contracts.fixture_catalog import approved_fixtures, reviewed_input
+from lumen_contracts.network import (
     MetadataDecodeError,
     SourceContext,
     normalize_connection,

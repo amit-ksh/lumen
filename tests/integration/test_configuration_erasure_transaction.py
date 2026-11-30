@@ -6,13 +6,13 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import CONFIGURATION_ERASURE_ACTION, verify_chain
-from mediguard_api.baselines.models import BaselinePeer, BaselineRevision, BaselineService
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.retention.models import ConfigurationErasure
-from mediguard_api.retention.recovery import capture_record, snapshot
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import CONFIGURATION_ERASURE_ACTION, verify_chain
+from lumen_api.baselines.models import BaselinePeer, BaselineRevision, BaselineService
+from lumen_api.db import transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.retention.models import ConfigurationErasure
+from lumen_api.retention.recovery import capture_record, snapshot
 from sqlalchemy import select, text, update
 
 from tests.integration.auth_support import mutation_headers, signin

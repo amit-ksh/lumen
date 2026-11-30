@@ -5,7 +5,7 @@ import "./pages.css";
 import "./lists.css";
 
 export const metadata: Metadata = {
-  title: "MediGuard — Lab workspace",
+  title: "Lumen — Lab workspace",
   description: "Synthetic agentless network monitoring and human investigation",
 };
 

@@ -10,13 +10,13 @@ from pathlib import Path
 from uuid import NAMESPACE_URL, UUID, uuid4, uuid5
 
 import httpx
-from mediguard_api.adapters.network import to_ecs
-from mediguard_contracts.fixture_catalog import reviewed_input
-from mediguard_contracts.network import SourceContext, normalize_connection
-from mediguard_runtime.private_files import PrivateFileError, read_private, write_private_once
+from lumen_api.adapters.network import to_ecs
+from lumen_contracts.fixture_catalog import reviewed_input
+from lumen_contracts.network import SourceContext, normalize_connection
+from lumen_runtime.private_files import PrivateFileError, read_private, write_private_once
 
 ENDPOINT = "https://127.0.0.1:9200"
-INDEX = "mediguard-synthetic-ecs-v1"
+INDEX = "lumen-synthetic-ecs-v1"
 FIXTURE = "metadata-v1-normal"
 MAX_RESPONSE = 32_768
 
@@ -40,7 +40,7 @@ def fixture_document() -> bytes:
         record,
         source,
         key,
-        event_id=uuid5(NAMESPACE_URL, f"mediguard:siem-demo:{approved.manifest_sha256}:{key}"),
+        event_id=uuid5(NAMESPACE_URL, f"lumen:siem-demo:{approved.manifest_sha256}:{key}"),
         # The fixture's receive clock is synthetic too, stable across disclosure retries.
         received_at=record.observed_at + timedelta(seconds=1),
     )
@@ -59,7 +59,7 @@ def _request(client: httpx.Client, method: str, path: str, body: bytes = b"") ->
 
 def deliver(client: httpx.Client, document: bytes) -> str:
     expected = json.loads(document)
-    facts = expected["MediGuard"]
+    facts = expected["Lumen"]
     identity = f"ecs-v1:{facts['tenant_id']}:{facts['id']}".encode()
     document_id = hashlib.sha256(identity).hexdigest()
     try:

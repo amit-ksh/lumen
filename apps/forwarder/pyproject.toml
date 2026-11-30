@@ -1,13 +1,13 @@
 [project]
-name = "mediguard-forwarder"
+name = "lumen-forwarder"
 version = "0.0.0"
 requires-python = "==3.13.*"
-dependencies = ["mediguard-contracts==0.0.0", "mediguard-runtime==0.0.0", "httpx==0.28.1"]
+dependencies = ["lumen-contracts==0.0.0", "lumen-runtime==0.0.0", "httpx==0.28.1"]
 
 [build-system]
 requires = ["hatchling==1.33.0"]
 build-backend = "hatchling.build"
 
 [tool.uv.sources]
-mediguard-contracts = { workspace = true }
-mediguard-runtime = { workspace = true }
+lumen-contracts = { workspace = true }
+lumen-runtime = { workspace = true }

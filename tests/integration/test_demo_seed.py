@@ -9,14 +9,14 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import Role, User
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.baselines.models import Baseline, BaselineRevision
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import effective_baseline, publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import (
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import Role, User
+from lumen_api.auth.passwords import Passwords
+from lumen_api.baselines.models import Baseline, BaselineRevision
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import effective_baseline, publish_baseline
+from lumen_api.db import transaction
+from lumen_api.demo.bundle import (
     CREDENTIAL_ID,
     SEGMENT_ID,
     SENSOR_ID,
@@ -27,16 +27,16 @@ from mediguard_api.demo.bundle import (
     generate_bundle,
     resource_id,
 )
-from mediguard_api.demo.models import DemoSeedRun
-from mediguard_api.demo.private_files import read_private, write_private_once
-from mediguard_api.demo.service import PROFILES, SeedError, provision_demo, seed_with_delivery
-from mediguard_api.inventory.models import Device, DeviceMapping, MappingRevision
-from mediguard_api.main import create_app
-from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.settings import Settings
-from mediguard_api.tenancy.models import Tenant
-from mediguard_api.tenancy.repository import TenantScope, create_tenant
+from lumen_api.demo.models import DemoSeedRun
+from lumen_api.demo.private_files import read_private, write_private_once
+from lumen_api.demo.service import PROFILES, SeedError, provision_demo, seed_with_delivery
+from lumen_api.inventory.models import Device, DeviceMapping, MappingRevision
+from lumen_api.main import create_app
+from lumen_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.settings import Settings
+from lumen_api.tenancy.models import Tenant
+from lumen_api.tenancy.repository import TenantScope, create_tenant
 from sqlalchemy import event, func, select, text, update
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import Session
@@ -281,7 +281,7 @@ def test_concurrent_seed_has_one_run_and_one_delivery(demo_case: DemoCase) -> No
 def test_seed_contention_longer_than_db_lock_timeout_keeps_one_durable_delivery(
     demo_case: DemoCase,
 ):
-    from mediguard_api.demo.service import SEED_LOCK_KEY
+    from lumen_api.demo.service import SEED_LOCK_KEY
 
     case = demo_case
     waiting = Event()
@@ -309,7 +309,7 @@ def test_seed_contention_longer_than_db_lock_timeout_keeps_one_durable_delivery(
 def test_seed_busy_deadline_preserves_transaction_and_does_not_write_bundle(
     demo_case: DemoCase, monkeypatch
 ):
-    from mediguard_api.demo import service
+    from lumen_api.demo import service
 
     case = demo_case
     ticks = iter([100.0, 131.0])
@@ -378,7 +378,7 @@ def test_phase_markers_can_share_initial_delivery_without_reissuing_secrets(
     assert case.run() == "created"
     original = read_private(case.path)
     bundle = decode_bundle(original)
-    from mediguard_api.demo.bundle import SYNTHETIC_EPOCH
+    from lumen_api.demo.bundle import SYNTHETIC_EPOCH
 
     with transaction(case.engine) as session:
         session.add(
@@ -414,7 +414,7 @@ def test_phase_markers_can_share_initial_delivery_without_reissuing_secrets(
 def test_file_delivery_failure_has_no_partial_database_seed(
     demo_case: DemoCase, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from mediguard_api.demo import service
+    from lumen_api.demo import service
 
     case = demo_case
 

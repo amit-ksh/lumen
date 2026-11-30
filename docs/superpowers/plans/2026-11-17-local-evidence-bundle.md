@@ -32,7 +32,7 @@ existing generated TypeScript client. No new dependency, secret or migration.
 
 ### Task 1: Install validated local evidence contract and composer
 
-**Files:** Create apps/api/src/mediguard_api/ai/{__init__,schemas,projection,aliases,assembly}.py;
+**Files:** Create apps/api/src/lumen_api/ai/{__init__,schemas,projection,aliases,assembly}.py;
 modify auth/proofs.py; create apps/api/tests/test_evidence_{contract,projection,aliases,assembly,proofs}.py.
 **Interfaces:** EvidenceBundle, BundleFacts, make_bundle, scoped_aliases,
 SelectedEvidence, assemble; consume approved investigations.schemas DTOs.

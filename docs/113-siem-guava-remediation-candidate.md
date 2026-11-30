@@ -124,7 +124,7 @@ other Java and OS dependencies. No exception or not-affected disposition is adde
 
 At resume, Docker reports all four existing containers stopped since17:14-17:15Z
 on17 November; the stop's cause is not established. Their identities and persistent
-volumes remain. Only the three recorded MediGuard containers are started, with
+volumes remain. Only the three recorded Lumen containers are started, with
 same IDs/mounts and unchanged .env/.env.test/private demo bundle. All become
 healthy81.99s, without restore/reseed/recreation. The isolated test DB's tmpfs is
 intentionally ephemeral. Cable Mongo remains stopped and untouched.

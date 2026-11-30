@@ -4,7 +4,7 @@ import { actorFor, expect, openSignIn, test, type Page } from "./fixture";
 
 type Account = { username: string; password: string };
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as {
   workspace: string;
   authorities: Record<string, Account>;

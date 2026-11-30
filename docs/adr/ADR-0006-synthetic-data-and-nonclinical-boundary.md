@@ -5,7 +5,7 @@
 
 ## Decision
 
-MVP fixtures/demos use fictional device profiles and benign synthetic traffic. MediGuard is presented as a non-clinical cybersecurity monitoring/analytics prototype; it does not perform clinical monitoring, diagnosis, treatment, alarm delivery or device control.
+MVP fixtures/demos use fictional device profiles and benign synthetic traffic. Lumen is presented as a non-clinical cybersecurity monitoring/analytics prototype; it does not perform clinical monitoring, diagnosis, treatment, alarm delivery or device control.
 
 ## Consequences
 

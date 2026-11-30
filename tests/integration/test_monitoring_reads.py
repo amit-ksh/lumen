@@ -9,13 +9,13 @@ from uuid import UUID, uuid4
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
-from mediguard_api import pagination
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import IncidentAlert
-from mediguard_api.inventory.schemas import MappingCreate
-from mediguard_api.inventory.service import create_mapping
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api import pagination
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.detection.models import IncidentAlert
+from lumen_api.inventory.schemas import MappingCreate
+from lumen_api.inventory.service import create_mapping
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import delete, event, inspect, text
 
 from tests.conftest import migration_config

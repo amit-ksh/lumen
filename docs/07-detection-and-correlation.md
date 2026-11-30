@@ -51,7 +51,7 @@ Evidence: count, window, tuple, sample event IDs and threshold. Default severity
 
 ### SYS-001 — Sensor heartbeat overdue
 
-Trigger: no valid heartbeat within threshold. Set sensor to `stale`; create/update telemetry-gap alert. This means MediGuard may not be receiving telemetry; it does not establish device compromise or failure.
+Trigger: no valid heartbeat within threshold. Set sensor to `stale`; create/update telemetry-gap alert. This means Lumen may not be receiving telemetry; it does not establish device compromise or failure.
 
 [ADR-0026](adr/ADR-0026-durable-sensor-visibility-episodes.md) implements the
 strict >180-second server-time predicate with enrollment grace, durable timers

@@ -6,12 +6,12 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit, verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.investigations.models import InvestigationHoldRevision, ManualIncident
-from mediguard_api.retention import recovery
-from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import AuditActor, AuditMetadata, append_audit, verify_chain
+from lumen_api.db import transaction
+from lumen_api.investigations.models import InvestigationHoldRevision, ManualIncident
+from lumen_api.retention import recovery
+from lumen_api.retention.recovery_record import RecoveryRecord, TenantRecord
 from sqlalchemy import delete, func, select, text
 from sqlalchemy.exc import IntegrityError
 

@@ -37,7 +37,7 @@ blocked reasons, explicitly authorize deletion, and verify durable results.
 Existing evidence, human history, replay identity and tenant isolation must stay
 correct. No universal legal period or implicit enablement is assumed. Never
 apply cleanup to the shared developer data merely to demonstrate the feature.
-Tests own their random mediguard_test schemas and synthetic records.
+Tests own their random lumen_test schemas and synthetic records.
 
 The full MG-066 commitment includes source metadata, derived evidence and closed
 investigations, immutable configuration dependencies, authentication/contact

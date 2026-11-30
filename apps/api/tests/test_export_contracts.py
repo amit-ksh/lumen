@@ -5,10 +5,10 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
-from mediguard_api.audit.service import AuditMetadata
-from mediguard_api.errors import ApiError
-from mediguard_api.exports.schemas import ExportFile, ExportSelection
-from mediguard_api.exports.service import csv_text
+from lumen_api.audit.service import AuditMetadata
+from lumen_api.errors import ApiError
+from lumen_api.exports.schemas import ExportFile, ExportSelection
+from lumen_api.exports.service import csv_text
 from pydantic import ValidationError
 
 
@@ -90,7 +90,7 @@ def test_incident_selection_preserves_kind_identity_even_when_uuid_collides():
         ("row_count", 2),
         ("byte_length", 1),
         ("content_sha256", "0" * 64),
-        ("filename", "mediguard-incidents.csv"),
+        ("filename", "lumen-incidents.csv"),
         ("row_count", True),
     ],
 )
@@ -101,7 +101,7 @@ def test_export_receipt_rejects_mismatched_selection_bytes_digest_filename_and_b
         records=[{"kind": "event", "id": uuid4()}],
         export_id=uuid4(),
         prepared_at=datetime.now(UTC),
-        filename="mediguard-events.csv",
+        filename="lumen-events.csv",
         row_count=1,
         byte_length=len(content.encode()),
         csv_content=content,

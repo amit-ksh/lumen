@@ -6,7 +6,7 @@
 
 ## Context
 
-Enterprise adapters for a maintenance system (CMMS), network access control (NAC) and LLDP would add asset context and hardware-address hints. MediGuard is agentless and passive, uses synthetic lab data only, and must not open outbound connections, ingest person or patient data, or let an external source change how identity is resolved. A contract and security review is required before any real adapter.
+Enterprise adapters for a maintenance system (CMMS), network access control (NAC) and LLDP would add asset context and hardware-address hints. Lumen is agentless and passive, uses synthetic lab data only, and must not open outbound connections, ingest person or patient data, or let an external source change how identity is resolved. A contract and security review is required before any real adapter.
 
 ## Decision
 

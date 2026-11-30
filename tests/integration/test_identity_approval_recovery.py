@@ -5,13 +5,13 @@ from hashlib import sha256
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import IdentityRetentionApproval, RetentionPolicyRevision
-from mediguard_api.retention.recovery_record import RecoveryBlocked, read_record
-from mediguard_api.sources.models import SourceCompletion
+from lumen_api.db import transaction
+from lumen_api.detection.__main__ import run_batch
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.retention import recovery
+from lumen_api.retention.models import IdentityRetentionApproval, RetentionPolicyRevision
+from lumen_api.retention.recovery_record import RecoveryBlocked, read_record
+from lumen_api.sources.models import SourceCompletion
 from sqlalchemy import delete
 
 from tests.integration.auth_support import mutation_headers, signin

@@ -125,7 +125,7 @@ scan remains an open release blocker.
 Other actual commands: Ruff `check` and `format --check` over apps/packages/
 scripts/tests; mypy over both apps' source, contracts/runtime source and scripts;
 `pnpm api:check`, `test:client`, `lint`, `typecheck`, `format:check`, `build`;
-`.venv/Scripts/python.exe -m scripts.app_e2e`; `uv build --package mediguard-api`;
+`.venv/Scripts/python.exe -m scripts.app_e2e`; `uv build --package lumen-api`;
 locked all-package/group `uv export` followed by hash-required `pip_audit -r`;
 `pnpm audit --audit-level moderate`; the worker, service doctor and native upgrade/
 replay proofs described below. Source scanner reports **335 text files, zero

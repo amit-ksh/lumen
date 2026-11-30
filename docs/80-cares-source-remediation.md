@@ -62,7 +62,7 @@ match between the built and packaged copies. ELF requirements reach GLIBC_2.38,
 which supplies the package's libc minimum.
 
 Ordinary offline apt installation upgrades exactly libcares2 to
-1.34.9-0mediguard1, with no forced dependencies or unrelated removals. Package
+1.34.9-0lumen1, with no forced dependencies or unrelated removals. Package
 copyright/licenses, original source manifest and exact patch manifest accompany
 the library. Candidate8a6b5b3abd42b79043e4e198558bd4674dac0f1e8c90010d73b7e059e6ca5e00
 retains92 installed packages and one residual libnl configuration record. It
@@ -80,7 +80,7 @@ SHA256e79569457479d18baa1ea27f21c5ccab9cf543a211c459ee7bdace2e3c52539f,
 updated12 November2026 at07:01UTC. Both distribution-selected HIGH/CRITICAL gates
 are zero. Full CycloneDX remains105 components/13 findings and four CVEs with
 other-vendor HIGH ratings. Preserve every finding and the source/package
-assessment mismatch. c-ares package identity is1.34.9-0mediguard1 in the SBOM;
+assessment mismatch. c-ares package identity is1.34.9-0lumen1 in the SBOM;
 absence of a scanner finding does not prove complete advisory coverage.
 
 Separate bounded presence probes confirm the Perl core interpreter works while

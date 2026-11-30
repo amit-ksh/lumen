@@ -1,4 +1,4 @@
-# MediGuard
+# Lumen
 
 Agentless network monitoring and human investigation, using synthetic network metadata.
 
@@ -65,9 +65,9 @@ reviewed synthetic metadata fixtures while the services run:
 
 ```powershell
 .venv/Scripts/python.exe scripts/doctor.py --services
-.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-normal
-.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-new-peer
-.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-failures
+.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-normal
+.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-new-peer
+.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-failures
 ```
 
 These inputs are hand-authored metadata, not device traffic. Normal baseline
@@ -90,7 +90,7 @@ pnpm api:check
 pnpm build
 ```
 
-test-db requires the separate mediguard_test database on loopback port 55432 and
+test-db requires the separate lumen_test database on loopback port 55432 and
 owns random schemas. It preserves the developer database on port 5432. test:ui checks the
 reference/transport UI; test:app runs real authenticated API/PostgreSQL/browser
 journeys with Axe accessibility checks and separate services. The complete
@@ -107,7 +107,7 @@ demo is not production or regulatory acceptance.
 
 ## Project records
 
-Current execution record: [repository audit](docs/27-repository-audit-and-plan.md), [dependency roadmap and full feature ledger](docs/28-implementation-roadmap.md), and [implementation state](docs/implementation-state.md). The supplied pack started without application code; completion claims require recorded runtime evidence. The active MediGuard mockup will be separate from the preserved Mediq reference.
+Current execution record: [repository audit](docs/27-repository-audit-and-plan.md), [dependency roadmap and full feature ledger](docs/28-implementation-roadmap.md), and [implementation state](docs/implementation-state.md). The supplied pack started without application code; completion claims require recorded runtime evidence. The active Lumen mockup will be separate from the preserved Mediq reference.
 
 Current evidence: [authentication/users](docs/33-authentication-and-access.md), [inventory/source-time identity](docs/34-inventory-and-static-identity.md), [sensor credentials/heartbeat](docs/35-sensor-credentials-and-heartbeat.md), [synthetic seed](docs/36-demo-seed.md), [baseline approvals/history](docs/37-baseline-publication.md), [generated transport](docs/38-browser-contract-and-client.md), [live login/inventory UI](docs/39-live-inventory-workspace.md), [reviewed metadata ingestion](docs/42-durable-metadata-ingestion.md), [deterministic evaluation](docs/45-durable-network-evaluation.md), [human workflows](docs/51-human-investigation-workflow.md) and the [analyst workspace](docs/53-analyst-workspace.md). Administration workspaces have local evidence in the implementation state. Complete combined native/scenario/release acceptance and all retained P1/P2 commitments remain required. After migration, explicit `python scripts/mg.py seed-demo` privately delivers local credentials and three fictional profiles/policies; it never resets operator changes.
 
@@ -146,7 +146,7 @@ If a repository already exists, Codex must inspect it before changing stack choi
 ## Proposed repository map
 
 ```text
-mediguard/
+lumen/
 ├── AGENTS.md
 ├── README.md
 ├── apps/{web,api,forwarder,simulator}/

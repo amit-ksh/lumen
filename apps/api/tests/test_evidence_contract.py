@@ -2,7 +2,7 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.ai.schemas import BundleFacts, EvidenceBundle, canonical_facts, make_bundle
+from lumen_api.ai.schemas import BundleFacts, EvidenceBundle, canonical_facts, make_bundle
 from pydantic import ValidationError
 
 AT = datetime(2026, 11, 5, tzinfo=UTC)
@@ -590,7 +590,7 @@ def test_exact_five_original_witnesses_must_include_the_anchor():
 
 
 def test_opaque_source_connection_label_is_not_a_minimized_connection_state():
-    from mediguard_api.ai.schemas import EventFact
+    from lumen_api.ai.schemas import EventFact
 
     data = {**network()["events"][0], "connection_state": "NAME123"}
     with pytest.raises(ValidationError):

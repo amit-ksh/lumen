@@ -11,7 +11,7 @@ import pytest
 from ai_eval import runner
 from ai_eval.builders import build_bundle
 from ai_eval.scorer import RunRecord, RunScore, check_required, score_final, score_run
-from mediguard_api.ai.assistant import Analysis, assist
+from lumen_api.ai.assistant import Analysis, assist
 from mock_ai_provider import MODEL_VERSION, MODES, transport
 from pydantic import SecretStr
 
@@ -323,7 +323,7 @@ def test_timeout_is_an_error_not_a_hang(cases, limits):
 
 def test_consistency_detects_unstable_output(cases, limits):
     state = {"n": 0}
-    from mediguard_api.ai.provider import Reply
+    from lumen_api.ai.provider import Reply
     from mock_ai_provider import candidate_text
 
     class Flaky:
@@ -346,7 +346,7 @@ def test_consistency_detects_unstable_output(cases, limits):
 def _digest(facts):
     import hashlib
 
-    from mediguard_api.ai.schemas import canonical_facts
+    from lumen_api.ai.schemas import canonical_facts
 
     return hashlib.sha256(canonical_facts(facts)).hexdigest()
 
@@ -521,7 +521,7 @@ def test_report_directory_is_gitignored():
 
 
 def test_reports_count_rejection_reasons_without_raw_text(cases, limits, tmp_path):
-    from mediguard_api.ai.provider import Reply
+    from lumen_api.ai.provider import Reply
 
     marker = "RAW-MODEL-TEXT-MARKER"
 

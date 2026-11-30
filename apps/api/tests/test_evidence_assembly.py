@@ -3,10 +3,10 @@ from datetime import timedelta
 from uuid import UUID
 
 import pytest
-from mediguard_api.ai.aliases import scoped_aliases
-from mediguard_api.ai.assembly import SelectedEvidence, assemble
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.investigations.schemas import (
+from lumen_api.ai.aliases import scoped_aliases
+from lumen_api.ai.assembly import SelectedEvidence, assemble
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.investigations.schemas import (
     EvidenceFact,
     EvidencePage,
     FailureSnapshotPage,
@@ -355,7 +355,7 @@ def test_duplicate_original_snapshot_is_not_silently_deduplicated_as_complete():
 
 
 def test_original_volume_reason_is_projected_without_restricted_arithmetic():
-    from mediguard_api.investigations.schemas import ConnectionVolume
+    from lumen_api.investigations.schemas import ConnectionVolume
 
     selected = network("NET-004")
     bundle = assemble(case(1, "medium"), (selected,), aliases(), AT)

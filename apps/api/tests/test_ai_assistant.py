@@ -45,8 +45,8 @@ def reply_bytes(facts, content=None):
 
 
 def test_synthetic_gemini_http_reply_becomes_cited_assistance_without_private_data():
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.gemini import Gemini
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.gemini import Gemini
 
     facts = evidence()
     key = "fictional-test-gemini-key-" + "z" * 32
@@ -94,7 +94,7 @@ def test_synthetic_gemini_http_reply_becomes_cited_assistance_without_private_da
     "rule", ["NET-001", "NET-002", "NET-003", "NET-004", "SYS-001", "mixed", "empty"]
 )
 def test_ai_off_is_immediate_current_evidence_explanation_without_transport(rule, monkeypatch):
-    from mediguard_api.ai.assistant import assist
+    from lumen_api.ai.assistant import assist
 
     def unexpected(*args, **kwargs):
         raise AssertionError("AI-off must not construct an HTTP client")
@@ -132,8 +132,8 @@ def test_ai_off_is_immediate_current_evidence_explanation_without_transport(rule
     ],
 )
 def test_model_injection_clinical_control_and_invented_text_is_not_echoed(attack):
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.gemini import Gemini
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.gemini import Gemini
 
     facts = evidence()
     malicious = candidate(facts, summary=attack)
@@ -168,8 +168,8 @@ def test_model_injection_clinical_control_and_invented_text_is_not_echoed(attack
     ],
 )
 def test_hypotheses_are_labelled_unknown_and_all_original_confidences_remain(rule, kind):
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.gemini import Gemini
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.gemini import Gemini
 
     facts = evidence(rule)
     body = candidate(facts, hypotheses=[{"kind": kind, "alert_ref": facts.alerts[0].ref}])
@@ -201,8 +201,8 @@ def test_hypotheses_are_labelled_unknown_and_all_original_confidences_remain(rul
 
 
 def test_sampling_is_disclosed_even_if_model_omits_the_gap():
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.gemini import Gemini
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.gemini import Gemini
 
     facts = evidence(count=7)
 
@@ -228,8 +228,8 @@ def test_sampling_is_disclosed_even_if_model_omits_the_gap():
 
 
 def test_invalid_evidence_cannot_become_a_plausible_fallback():
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.claims import ClaimError
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.claims import ClaimError
 
     with pytest.raises(ClaimError, match="^invalid_evidence$"):
         asyncio.run(assist(evidence().model_copy(update={"notes": "untrusted"})))
@@ -239,8 +239,8 @@ def test_invalid_evidence_cannot_become_a_plausible_fallback():
     "change,reason", [("value", "unsupported_claim"), ("digest", "stale_evidence")]
 )
 def test_semantically_invalid_provider_reply_falls_back_atomically(change, reason):
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.gemini import Gemini
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.gemini import Gemini
 
     facts = evidence("mixed")
     raw = json.loads(candidate(facts))
@@ -277,9 +277,9 @@ def test_semantically_invalid_provider_reply_falls_back_atomically(change, reaso
 def test_volume_assistance_rejects_provider_before_transport_and_retains_local_citations(
     mixed, monkeypatch
 ):
-    from mediguard_api.ai.assembly import assemble
-    from mediguard_api.ai.assistant import assist
-    from mediguard_api.ai.gemini import Gemini
+    from lumen_api.ai.assembly import assemble
+    from lumen_api.ai.assistant import assist
+    from lumen_api.ai.gemini import Gemini
     from test_evidence_assembly import AT, aliases, case, network, sensor
 
     selected = (network("NET-004"), sensor()) if mixed else (network("NET-004"),)

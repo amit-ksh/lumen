@@ -3,7 +3,7 @@ from hashlib import sha256
 from uuid import UUID
 
 import pytest
-from mediguard_api.retention.recovery_record import (
+from lumen_api.retention.recovery_record import (
     RECORD_BYTE_LIMIT,
     RecoveryBlocked,
     RecoveryRecord,

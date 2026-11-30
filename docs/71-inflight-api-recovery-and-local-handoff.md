@@ -118,7 +118,7 @@ manifest, lockfile, schema, generated API contract or UI changes.
 
 ## Resumed local environment
 
-On 12 November, the old test handles are missing, both existing MediGuard database
+On 12 November, the old test handles are missing, both existing Lumen database
 containers are stopped and native service checks fail. The existing Docker engine
 is running. Validate exact names, labels and image pins, then start only those two
 containers. Developer persistent volume is retained; the disposable tmpfs test

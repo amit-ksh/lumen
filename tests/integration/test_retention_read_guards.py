@@ -3,10 +3,10 @@
 from uuid import uuid4
 
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.detection import worker
-from mediguard_api.detection.models import NetworkAlert, NetworkIncident
-from mediguard_api.retention.models import RetentionPolicyRevision
+from lumen_api.db import transaction
+from lumen_api.detection import worker
+from lumen_api.detection.models import NetworkAlert, NetworkIncident
+from lumen_api.retention.models import RetentionPolicyRevision
 from sqlalchemy import select
 
 from tests.integration.auth_support import signin

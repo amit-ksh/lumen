@@ -15,32 +15,32 @@ from uuid import UUID, uuid4
 import httpx
 import pytest
 import uvicorn
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.detection.__main__ import follow
-from mediguard_api.detection.gap_models import (
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.detection.__main__ import follow
+from lumen_api.detection.gap_models import (
     HeartbeatGapJob,
     SensorGapAlert,
     SensorGapEpisode,
     SensorGapIncident,
     SensorGapTimer,
 )
-from mediguard_api.detection.models import (
+from lumen_api.detection.models import (
     AlertMatch,
     NetworkAlert,
     NetworkIncident,
     RuleEvaluation,
     RuleTask,
 )
-from mediguard_api.detection.temporal_models import SourceWindowClock
-from mediguard_api.factory import create_app
-from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
-from mediguard_api.sources.models import SourceCompletion
-from mediguard_contracts.network import MAX_LINE_BYTES
-from mediguard_forwarder.engine import Forwarder
-from mediguard_forwarder.state import Store
-from mediguard_forwarder.transport import Transport
-from mediguard_runtime.private_files import write_private_once
+from lumen_api.detection.temporal_models import SourceWindowClock
+from lumen_api.factory import create_app
+from lumen_api.ingestion.models import EvaluationJob, IngestBatch, NetworkEvent
+from lumen_api.sources.models import SourceCompletion
+from lumen_contracts.network import MAX_LINE_BYTES
+from lumen_forwarder.engine import Forwarder
+from lumen_forwarder.state import Store
+from lumen_forwarder.transport import Transport
+from lumen_runtime.private_files import write_private_once
 from pydantic import SecretStr
 from sqlalchemy import and_, func, inspect, or_, select
 
@@ -618,7 +618,7 @@ def verify_cli_recovery(
     command = [
         sys.executable,
         "-m",
-        "mediguard_forwarder",
+        "lumen_forwarder",
         "--fixture",
         "metadata-v1-" + fixture,
         "--api-port",

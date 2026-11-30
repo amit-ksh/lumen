@@ -20,7 +20,7 @@ type WorkerFixtures = {
 };
 type CaseFixtures = { isolatedActors: void };
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string; authorities: Record<string, Actor> };
 const origin = "http://127.0.0.1:3100";
 const providers = new WeakMap<Page, (role: Role) => Promise<Actor>>();

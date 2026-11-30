@@ -11,7 +11,7 @@ import {
 } from "./fixture";
 
 const { workspace } = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const incidents = "/api/v1/incidents";
 const consent = "I approve this decision for the reviewed investigation.";

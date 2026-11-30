@@ -35,7 +35,7 @@ def test_unreviewed_ai_enablement_is_rejected_everywhere(
     env = {
         **synthetic_environment(),
         "APP_ENV": app_env,
-        "WEB_ORIGIN": "https://mediguard.example.test",
+        "WEB_ORIGIN": "https://lumen.example.test",
         "DATABASE_URL": "postgresql+psycopg://unreachable.invalid/not-connected",
         "SESSION_SECRET": session_key,
         "SENSOR_TOKEN_PEPPER": sensor_key,
@@ -48,7 +48,7 @@ def test_unreviewed_ai_enablement_is_rejected_everywhere(
     program = """
 import json
 import sys
-from mediguard_api.settings import Settings
+from lumen_api.settings import Settings
 from pydantic import ValidationError
 
 kwargs = {"ai_enabled": True} if sys.argv[2] == "constructor" else {}
@@ -93,8 +93,8 @@ def test_unrelated_provider_key_does_not_enable_or_enter_runtime(
 import json
 import sys
 from fastapi.testclient import TestClient
-from mediguard_api.factory import create_app
-from mediguard_api.settings import Settings
+from lumen_api.factory import create_app
+from lumen_api.settings import Settings
 
 settings = Settings(_env_file=sys.argv[1], api_allowed_hosts=["testserver"])
 assert settings.ai_enabled is False

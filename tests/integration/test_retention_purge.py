@@ -7,14 +7,14 @@ from threading import Barrier
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import AuditActor, append_audit
-from mediguard_api.db import transaction
-from mediguard_api.detection.worker import LeaseLost
-from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import IngestBatch, IngestResult, NetworkEvent
-from mediguard_api.retention import purge, service
-from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
-from mediguard_api.retention.schemas import RetentionRetry
+from lumen_api.audit.service import AuditActor, append_audit
+from lumen_api.db import transaction
+from lumen_api.detection.worker import LeaseLost
+from lumen_api.errors import ApiError
+from lumen_api.ingestion.models import IngestBatch, IngestResult, NetworkEvent
+from lumen_api.retention import purge, service
+from lumen_api.retention.models import RetentionPolicyRevision, RetentionRun
+from lumen_api.retention.schemas import RetentionRetry
 from pydantic import ValidationError
 from sqlalchemy import insert, select, text
 from sqlalchemy.orm import Session

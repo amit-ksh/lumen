@@ -55,8 +55,7 @@ def service_ready(url: str, *, web: bool = False) -> bool:
                 return False
             if web:
                 return (
-                    response.headers.get_content_type() == "text/html"
-                    and b"<title>MediGuard" in body
+                    response.headers.get_content_type() == "text/html" and b"<title>Lumen" in body
                 )
             health: object = json.loads(body)
             return response.headers.get_content_type() == "application/json" and health == {
@@ -68,7 +67,7 @@ def service_ready(url: str, *, web: bool = False) -> bool:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Check MediGuard tools; never change host state.")
+    parser = argparse.ArgumentParser(description="Check Lumen tools; never change host state.")
     parser.add_argument("--services", action="store_true", help="also require local API and web")
     args = parser.parse_args()
     package = json.loads((ROOT / "package.json").read_text())
@@ -89,14 +88,14 @@ def main() -> int:
     }
     if args.services:
         try:
-            from mediguard_api.settings import local_settings
+            from lumen_api.settings import local_settings
 
             settings = local_settings(ROOT)
             _ = settings.development_web_port
         except (ImportError, OSError, ValueError):
             print("error: local_web_configuration_invalid")
             return 1
-        api = f"http://127.0.0.1:{env_value('MEDIGUARD_API_PORT', '8000')}"
+        api = f"http://127.0.0.1:{env_value('LUMEN_API_PORT', '8000')}"
         for name, url in {
             "api_live": f"{api}/health/live",
             "api_ready_schema": f"{api}/health/ready",

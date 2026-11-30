@@ -1,8 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 if (
-  process.env.MEDIGUARD_E2E !== "true" ||
-  !process.env.MEDIGUARD_E2E_CREDENTIALS
+  process.env.LUMEN_E2E !== "true" ||
+  !process.env.LUMEN_E2E_CREDENTIALS
 ) {
   throw new Error(
     "Use python -m scripts.app_e2e to provision the isolated lab",
@@ -34,7 +34,7 @@ export default defineConfig({
   ],
   webServer: {
     command:
-      "pnpm --filter @mediguard/web exec next dev --hostname 127.0.0.1 --port 3100",
+      "pnpm --filter @lumen/web exec next dev --hostname 127.0.0.1 --port 3100",
     url: "http://127.0.0.1:3100",
     reuseExistingServer: false,
     timeout: 120_000,

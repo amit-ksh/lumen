@@ -6,25 +6,25 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.dns.models import DnsObservation
-from mediguard_api.errors import ApiError
-from mediguard_api.identity.models import IdentityObservation, IdentityRuleEvaluation
-from mediguard_api.retention import (
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.dns.models import DnsObservation
+from lumen_api.errors import ApiError
+from lumen_api.identity.models import IdentityObservation, IdentityRuleEvaluation
+from lumen_api.retention import (
     positive_erasure,
     recovery,
     signal_evidence,
     signal_expiry,
     signal_observations,
 )
-from mediguard_api.retention import positive_erasure_progress as worker
-from mediguard_api.retention.models import (
+from lumen_api.retention import positive_erasure_progress as worker
+from lumen_api.retention.models import (
     PositiveEvidenceExpiry,
     PositiveEvidenceExpiryObservation,
 )
-from mediguard_api.retention.recovery_record import RecoveryBlocked, read_record
-from mediguard_api.retention.schemas import PositiveEvidenceApproval, SessionRetentionRequest
-from mediguard_api.signals.models import SignalAlert, SignalAlertEvidence, SignalIncident
+from lumen_api.retention.recovery_record import RecoveryBlocked, read_record
+from lumen_api.retention.schemas import PositiveEvidenceApproval, SessionRetentionRequest
+from lumen_api.signals.models import SignalAlert, SignalAlertEvidence, SignalIncident
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.exc import IntegrityError
 

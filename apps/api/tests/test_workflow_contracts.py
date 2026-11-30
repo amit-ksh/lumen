@@ -1,8 +1,8 @@
 from uuid import uuid4
 
 import pytest
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.investigations.workflow_schemas import AddNote, CreateManual, SetStatus
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.investigations.workflow_schemas import AddNote, CreateManual, SetStatus
 from pydantic import ValidationError
 
 

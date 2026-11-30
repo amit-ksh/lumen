@@ -6,7 +6,7 @@ import type { components } from "../../apps/web/src/lib/api/generated/schema.d.t
 type IntactDevice = components["schemas"]["DeviceView"];
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as {
   workspace: string;
   passwords: Record<string, string>;

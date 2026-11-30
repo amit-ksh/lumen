@@ -53,8 +53,8 @@ def load_thresholds(path: Path = THRESHOLDS) -> dict[str, Any]:
 
 def real_provider(name: str, settings: Any, **overrides: Any) -> Any:
     """Apply the F4 enablement gates; return a provider or raise GateError (no network)."""
-    from mediguard_api.ai.enablement import build_provider
-    from mediguard_api.ai.provider import ProviderError
+    from lumen_api.ai.enablement import build_provider
+    from lumen_api.ai.provider import ProviderError
 
     message = (
         f"refused: the {name} provider needs the F4 enablement gates (AI_ENABLED=true, "
@@ -83,7 +83,7 @@ class Recording:
         self.error: str | None = None
 
     async def generate(self, evidence: Any) -> Any:
-        from mediguard_api.ai.provider import ProviderError
+        from lumen_api.ai.provider import ProviderError
 
         self.raw, self.error = None, None
         try:
@@ -105,7 +105,7 @@ def percentile(values: list[float], fraction: float) -> float:
 async def one_run(
     facts: Any, provider: Recording | None, timeout: float, seen: list[Any]
 ) -> RunRecord:
-    from mediguard_api.ai.assistant import assist
+    from lumen_api.ai.assistant import assist
 
     start = time.perf_counter()
     seen.clear()
@@ -444,7 +444,7 @@ def evaluate_provider(
 
 
 def mock_provider(mode: str, seen: list[Any]) -> Any:
-    from mediguard_api.ai.openai_responses import OpenAIResponses
+    from lumen_api.ai.openai_responses import OpenAIResponses
     from mock_ai_provider import MODEL_VERSION, transport
     from pydantic import SecretStr
 
@@ -530,7 +530,7 @@ def main(argv: list[str] | None = None, *, settings_loader: Callable[[], Any] | 
             return 2
         try:
             if settings_loader is None:
-                from mediguard_api.settings import local_settings
+                from lumen_api.settings import local_settings
 
                 settings = local_settings(ROOT)
             else:

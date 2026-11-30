@@ -3,9 +3,9 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.investigations.models import InvestigationNote, InvestigationReceipt
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.investigations.models import InvestigationNote, InvestigationReceipt
 from sqlalchemy import event, select, text, update
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 
@@ -261,7 +261,7 @@ def test_database_rejects_unknown_or_missing_note_format(sensor_env, value):
 
 
 def test_markdown_retains_role_tenant_kind_origin_csrf_and_revocation_authority(sensor_env):
-    from mediguard_api.auth.models import User
+    from lumen_api.auth.models import User
 
     env = sensor_env
     identifier = create(env, env.info)["incident_id"]

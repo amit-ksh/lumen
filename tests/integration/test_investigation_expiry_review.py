@@ -5,12 +5,12 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.detection.models import NetworkIncident
-from mediguard_api.investigations.models import InvestigationHandle, InvestigationReceipt
-from mediguard_api.investigations.registry import state
-from mediguard_api.retention.models import RetentionPolicyRevision
+from lumen_api.audit.models import AuditEvent
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.detection.models import NetworkIncident
+from lumen_api.investigations.models import InvestigationHandle, InvestigationReceipt
+from lumen_api.investigations.registry import state
+from lumen_api.retention.models import RetentionPolicyRevision
 from sqlalchemy import select, text, update
 
 from tests.conftest import migration_config

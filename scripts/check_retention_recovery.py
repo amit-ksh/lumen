@@ -10,15 +10,15 @@ from dataclasses import asdict
 from hashlib import sha256
 from pathlib import Path
 
-from mediguard_api.db import database_engine
-from mediguard_api.retention.recovery import (
+from lumen_api.db import database_engine
+from lumen_api.retention.recovery import (
     capture_record,
     check_coverage,
     check_record,
     snapshot,
 )
-from mediguard_api.retention.recovery_record import RECORD_BYTE_LIMIT, RecoveryBlocked, read_record
-from mediguard_runtime.private_files import PrivateFileError, read_private, write_private_once
+from lumen_api.retention.recovery_record import RECORD_BYTE_LIMIT, RecoveryBlocked, read_record
+from lumen_runtime.private_files import PrivateFileError, read_private, write_private_once
 from sqlalchemy.engine import URL, make_url
 
 
@@ -39,7 +39,7 @@ def _url(name: str) -> URL:
 
 
 def _record_path() -> Path:
-    value = os.environ.get("MEDIGUARD_RECOVERY_RECORD_PATH")
+    value = os.environ.get("LUMEN_RECOVERY_RECORD_PATH")
     if not value:
         raise RecoveryBlocked("recovery_record_path_required")
     path = Path(value)
@@ -63,7 +63,7 @@ def _run(args: Sequence[str], cleanup: ExitStack) -> dict[str, object]:
     mode = tuple(args)
     if mode == ("capture-record",):
         path = _record_path()
-        reference = _url("MEDIGUARD_RECOVERY_REFERENCE_URL")
+        reference = _url("LUMEN_RECOVERY_REFERENCE_URL")
         engine = database_engine(reference.render_as_string(hide_password=False))
         cleanup.callback(engine.dispose)
         with snapshot(engine) as source:
@@ -72,12 +72,12 @@ def _run(args: Sequence[str], cleanup: ExitStack) -> dict[str, object]:
         return {"status": "record_captured", "sha256": sha256(data).hexdigest()}
 
     if mode == ("check-record",):
-        digest = os.environ.get("MEDIGUARD_RECOVERY_RECORD_SHA256")
+        digest = os.environ.get("LUMEN_RECOVERY_RECORD_SHA256")
         if not digest:
             raise RecoveryBlocked("trusted_recovery_digest_required")
         data = read_private(_record_path(), max_bytes=RECORD_BYTE_LIMIT)
         record = read_record(data, digest)
-        candidate = _url("MEDIGUARD_RECOVERY_CANDIDATE_URL")
+        candidate = _url("LUMEN_RECOVERY_CANDIDATE_URL")
         engine = database_engine(candidate.render_as_string(hide_password=False))
         cleanup.callback(engine.dispose)
         with snapshot(engine) as restored:
@@ -86,8 +86,8 @@ def _run(args: Sequence[str], cleanup: ExitStack) -> dict[str, object]:
 
     if mode:
         raise RecoveryBlocked("invalid_recovery_arguments")
-    reference = _url("MEDIGUARD_RECOVERY_REFERENCE_URL")
-    candidate = _url("MEDIGUARD_RECOVERY_CANDIDATE_URL")
+    reference = _url("LUMEN_RECOVERY_REFERENCE_URL")
+    candidate = _url("LUMEN_RECOVERY_CANDIDATE_URL")
     if (reference.port or 5432, reference.database) == (candidate.port or 5432, candidate.database):
         raise RecoveryBlocked("distinct_recovery_databases_required")
     reference_engine = database_engine(reference.render_as_string(hide_password=False))

@@ -124,7 +124,7 @@ One process-tree inspection did not execute: automatic approval review failed
 because its service usage limit was reached. No bypass occurred. After the
 stated reset time, normal approval succeeded and current process trees were
 verified. Only owned API/web launchers were stopped. A preservation connection
-timed out before any read/migration; Docker showed both MediGuard DB containers
+timed out before any read/migration; Docker showed both Lumen DB containers
 had stopped. Started only those existing containers; no developer-volume reset,
 other-repository operation or credential discovery occurred.
 

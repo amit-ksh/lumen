@@ -1,6 +1,6 @@
 """ADR-0060: SPECS is frozen; signal rules join the catalog beside it."""
 
-from mediguard_api.detection.rules import (
+from lumen_api.detection.rules import (
     CATALOG,
     DNS_SPEC,
     ID_001_SPEC,

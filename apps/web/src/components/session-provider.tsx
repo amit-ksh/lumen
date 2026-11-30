@@ -20,7 +20,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const channel =
       typeof BroadcastChannel === "undefined"
         ? undefined
-        : new BroadcastChannel("mediguard-session");
+        : new BroadcastChannel("lumen-session");
     const mayRestore = () => active && !document.hidden && !remote.size;
     session.setRestoreGuard(mayRestore);
     const refresh = () => {

@@ -6,11 +6,11 @@ from uuid import UUID
 import pytest
 from argon2 import PasswordHasher
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import AuthRateBucket, BrowserSession, User
-from mediguard_api.db import transaction
-from mediguard_api.main import create_app
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import AuthRateBucket, BrowserSession, User
+from lumen_api.db import transaction
+from lumen_api.main import create_app
 from sqlalchemy import event, func, select, update
 
 from tests.integration.auth_support import COOKIE, ORIGIN, AuthEnvironment, mutation_headers, signin

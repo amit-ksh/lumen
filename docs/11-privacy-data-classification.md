@@ -25,7 +25,7 @@ and compares fresh facts after waiting; drafts require human review.
 
 ## Privacy posture
 
-MVP uses synthetic lab traffic only. MediGuard collects connection metadata rather than packet payloads, but metadata is not automatically non-sensitive: IPs, device names, DNS queries, hostnames, timestamps and communication patterns can reveal people, facility or operational details.
+MVP uses synthetic lab traffic only. Lumen collects connection metadata rather than packet payloads, but metadata is not automatically non-sensitive: IPs, device names, DNS queries, hostnames, timestamps and communication patterns can reveal people, facility or operational details.
 
 Do not claim PHI is impossible in arbitrary captures. “No PHI” applies only to reviewed synthetic fixtures and no real patient traffic.
 

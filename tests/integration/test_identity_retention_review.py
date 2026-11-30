@@ -3,8 +3,8 @@
 from uuid import uuid4
 
 import pytest
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
 
 from tests.integration.auth_support import mutation_headers, signin
 from tests.integration.test_investigation_reads import fetch

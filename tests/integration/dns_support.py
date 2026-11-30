@@ -4,15 +4,15 @@ import json
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.dns.models import DnsObservation
-from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate
-from mediguard_api.inventory.service import create_device, create_mapping
-from mediguard_api.signals.models import SignalAlert, SignalAlertEvidence
-from mediguard_contracts.dns_catalog import reviewed_dns_input
+from lumen_api.audit.models import AuditEvent
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import transaction
+from lumen_api.dns.models import DnsObservation
+from lumen_api.inventory.schemas import DeviceCreate, MappingCreate
+from lumen_api.inventory.service import create_device, create_mapping
+from lumen_api.signals.models import SignalAlert, SignalAlertEvidence
+from lumen_contracts.dns_catalog import reviewed_dns_input
 from sqlalchemy import func, select
 
 from tests.integration.auth_support import mutation_headers

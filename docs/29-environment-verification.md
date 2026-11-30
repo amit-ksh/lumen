@@ -238,7 +238,7 @@ OpenAPI reports 70 total/61 browser operations; all three real roles and
 inherited no-op/denials pass. New API12244/worker27900 launchers retain web24700;
 all 13 doctor/service checks pass. Sensor administration is under
 [checkpoint56](56-sensor-administration-workspace.md). The 9 November continuation
-started the two existing MediGuard DB containers and restored owned hidden API/
+started the two existing Lumen DB containers and restored owned hidden API/
 worker/web processes without resetting, reseeding or changing normal credentials.
 All 13 doctor/service checks pass. Consult state and actual process liveness
 before acting on recorded IDs. Earlier schema and service paragraphs below are
@@ -328,7 +328,7 @@ Keep AI_ENABLED=false. Migrate an existing running checkout only after stopping
 its API/worker; restart both after upgrade. Never reset a volume for setup.
 
 For the requested future Gemini integration, the ignored repository-root .env
-has a GEMINI_API_KEY entry. Enter a key supplied specifically for MediGuard
+has a GEMINI_API_KEY entry. Enter a key supplied specifically for Lumen
 privately in that file; an existing entry is preserved. Fresh bootstrap and
 .env.example include an empty entry. Keep AI_ENABLED=false: this is a reserved
 server-side credential slot, not a working provider adapter. No key is loaded
@@ -369,9 +369,9 @@ results and sensor timers; the finite worker task only drains currently due work
 To exercise the reviewed synthetic path while API/worker run:
 
 ```powershell
-.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-normal
-.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-new-peer
-.venv/Scripts/python.exe -m mediguard_forwarder --fixture metadata-v1-failures
+.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-normal
+.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-new-peer
+.venv/Scripts/python.exe -m lumen_forwarder --fixture metadata-v1-failures
 ```
 
 The forwarder defaults to loopback API port8000. With an intentionally configured
@@ -506,6 +506,6 @@ recorded in that checkpoint. Full event/alert/incident workflow UI remains open.
 51 total/42 browser operations and index-only migration 0015. Native upgrade
 preserves 426 rows/43 tables and the private bundle; all three real synthetic
 roles read eight alerts/eight incidents while viewer raw-event access is denied.
-Owned API/web are restored after upgrade/build. Existing stopped MediGuard DB
+Owned API/web are restored after upgrade/build. Existing stopped Lumen DB
 containers were restarted without volume reset. Final service/browser/regression
 results, including an incomplete interrupted run, are in the state ledger.

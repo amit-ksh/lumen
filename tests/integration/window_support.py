@@ -1,10 +1,10 @@
 from contextlib import contextmanager
 
 from alembic import command
-from mediguard_api.baselines.models import BaselineRevision
-from mediguard_api.detection import worker
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.sources.models import SourceSession
+from lumen_api.baselines.models import BaselineRevision
+from lumen_api.detection import worker
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.sources.models import SourceSession
 from sqlalchemy import false, inspect, true
 from sqlalchemy.orm import registry
 
@@ -58,21 +58,19 @@ def legacy_input(env, monkeypatch):
     with monkeypatch.context() as patch:
         legacy_segment_reads(patch)
         for module in ("sources.service", "sources.completion", "ingestion.service"):
-            patch.setattr(f"mediguard_api.{module}.SourceSession", OriginalSourceSession)
-        patch.setattr("mediguard_api.baselines.service.BaselineRevision", OriginalRevision)
-        patch.setattr("mediguard_api.inventory.service.MappingRevision", OriginalMappingRevision)
-        patch.setattr("mediguard_api.inventory.resolver.MappingRevision", OriginalMappingRevision)
+            patch.setattr(f"lumen_api.{module}.SourceSession", OriginalSourceSession)
+        patch.setattr("lumen_api.baselines.service.BaselineRevision", OriginalRevision)
+        patch.setattr("lumen_api.inventory.service.MappingRevision", OriginalMappingRevision)
+        patch.setattr("lumen_api.inventory.resolver.MappingRevision", OriginalMappingRevision)
         patch.setattr(
             "tests.integration.test_event_snapshots.MappingRevision", OriginalMappingRevision
         )
-        patch.setattr("mediguard_api.ingestion.service.admit", lambda session, item, clock: None)
+        patch.setattr("lumen_api.ingestion.service.admit", lambda session, item, clock: None)
         # The historical producer predates retention and cannot query its tables.
-        patch.setattr("mediguard_api.sources.service.require_active_source", lambda *args: None)
-        patch.setattr(
-            "mediguard_api.sources.service.require_configuration_window", lambda *args: None
-        )
+        patch.setattr("lumen_api.sources.service.require_active_source", lambda *args: None)
+        patch.setattr("lumen_api.sources.service.require_configuration_window", lambda *args: None)
         # The tenant lifecycle column was added after this schema revision.
-        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.require_active", lambda *args: None)
         patch.setattr(worker, "source_is_active", lambda *_: true())
         patch.setattr(worker, "volume_configured", lambda: false())
         cached_statements = (

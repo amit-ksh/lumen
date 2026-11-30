@@ -23,7 +23,7 @@ pytestmark = pytest.mark.postgres
 def test_erasures_require_exact_admin_consent_and_expose_durable_progress(
     approval_scope, sensor_env
 ):
-    from mediguard_api.detection.__main__ import POSITIVE_ERASURE_QUEUE, run_batch
+    from lumen_api.detection.__main__ import POSITIVE_ERASURE_QUEUE, run_batch
 
     env, values, _, _ = approval_scope
     source = {"id": str(values["review_source_id"])}

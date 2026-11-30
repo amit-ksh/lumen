@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mediguard Release Review"
-  short_description: "Review MediGuard security and release readiness against"
-  default_prompt: "Use $mediguard-release-review for the selected MediGuard task."

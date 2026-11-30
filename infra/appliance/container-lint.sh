@@ -8,31 +8,31 @@ apt-get update -qq >/dev/null
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends systemd shellcheck >/dev/null 2>&1
 systemd-analyze --version | head -n 1
 shellcheck --version | sed -n 2p
-useradd --system mediguard
+useradd --system lumen
 printf '#!/bin/sh\nexit 0\n' >/usr/bin/podman
 chmod +x /usr/bin/podman
-mkdir -p /etc/mediguard /var/lib/mediguard/replay
-cp /src/mediguard.env.example /etc/mediguard/mediguard.env
-cp /src/images.env.example /etc/mediguard/images.env
+mkdir -p /etc/lumen /var/lib/lumen/replay
+cp /src/lumen.env.example /etc/lumen/lumen.env
+cp /src/images.env.example /etc/lumen/images.env
 for f in /src/systemd/*; do install -m 0644 "$f" /etc/systemd/system/; done
 echo "--- shellcheck"
 shellcheck -s sh /src/install.sh /src/container-lint.sh && echo shellcheck-ok
 echo "--- systemd-analyze verify"
 cd /etc/systemd/system
-systemd-analyze verify mediguard-api.service mediguard-worker.service \
-    mediguard-forwarder.service mediguard-zeek-replay.service mediguard.target && echo verify-ok
+systemd-analyze verify lumen-api.service lumen-worker.service \
+    lumen-forwarder.service lumen-zeek-replay.service lumen.target && echo verify-ok
 echo "--- install.sh staged"
 DESTDIR=/tmp/stage sh /src/install.sh
 find /tmp/stage -type f | sort
 echo "--- negative: live capture refused"
-sed 's/^MEDIGUARD_CAPTURE_MODE=.*/MEDIGUARD_CAPTURE_MODE=live/' /src/mediguard.env.example >/tmp/live.env
-if MEDIGUARD_ENV_FILE=/tmp/live.env DESTDIR=/tmp/stage2 sh /src/install.sh; then echo UNEXPECTED; else echo refused-ok; fi
+sed 's/^LUMEN_CAPTURE_MODE=.*/LUMEN_CAPTURE_MODE=live/' /src/lumen.env.example >/tmp/live.env
+if LUMEN_ENV_FILE=/tmp/live.env DESTDIR=/tmp/stage2 sh /src/install.sh; then echo UNEXPECTED; else echo refused-ok; fi
 echo "--- negative: tag image refused"
-printf 'MEDIGUARD_APP_IMAGE=x/y:latest\nMEDIGUARD_ZEEK_IMAGE=x/z:1\n' >/tmp/img.env
-if MEDIGUARD_IMAGES_FILE=/tmp/img.env DESTDIR=/tmp/stage3 sh /src/install.sh; then echo UNEXPECTED; else echo refused-ok; fi
+printf 'LUMEN_APP_IMAGE=x/y:latest\nLUMEN_ZEEK_IMAGE=x/z:1\n' >/tmp/img.env
+if LUMEN_IMAGES_FILE=/tmp/img.env DESTDIR=/tmp/stage3 sh /src/install.sh; then echo UNEXPECTED; else echo refused-ok; fi
 echo "--- negative: secret value refused"
 {
-    cat /src/mediguard.env.example
+    cat /src/lumen.env.example
     echo 'DB_PASSWORD=not-a-real-secret'
 } >/tmp/sec.env
-if MEDIGUARD_ENV_FILE=/tmp/sec.env DESTDIR=/tmp/stage4 sh /src/install.sh; then echo UNEXPECTED; else echo refused-ok; fi
+if LUMEN_ENV_FILE=/tmp/sec.env DESTDIR=/tmp/stage4 sh /src/install.sh; then echo UNEXPECTED; else echo refused-ok; fi

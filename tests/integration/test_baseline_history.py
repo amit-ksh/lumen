@@ -2,11 +2,11 @@ from datetime import timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.baselines.models import BaselinePeer, BaselineRevision
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline, snapshot_view
-from mediguard_api.db import transaction
-from mediguard_api.errors import ApiError
+from lumen_api.baselines.models import BaselinePeer, BaselineRevision
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline, snapshot_view
+from lumen_api.db import transaction
+from lumen_api.errors import ApiError
 from sqlalchemy import delete, select
 
 from tests.integration.auth_support import mutation_headers
@@ -173,7 +173,7 @@ def test_missing_snapshot_entries_fail_closed_instead_of_returning_partial_polic
     first = publish(env)
     # Simulate privileged DB damage; application has no destructive policy endpoint.
     with transaction(env.auth.engine) as session:
-        from mediguard_api.baselines.models import BaselineService
+        from lumen_api.baselines.models import BaselineService
 
         session.execute(
             delete(BaselineService).where(

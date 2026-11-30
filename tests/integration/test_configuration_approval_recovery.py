@@ -6,12 +6,12 @@ from ipaddress import ip_address
 from uuid import UUID
 
 import pytest
-from mediguard_api.baselines.models import BaselinePeer, BaselineRevision
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import ConfigurationRetentionApproval, RetentionPolicyRevision
-from mediguard_api.retention.recovery_record import RecoveryBlocked, read_record
+from lumen_api.baselines.models import BaselinePeer, BaselineRevision
+from lumen_api.db import transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.retention import recovery
+from lumen_api.retention.models import ConfigurationRetentionApproval, RetentionPolicyRevision
+from lumen_api.retention.recovery_record import RecoveryBlocked, read_record
 from sqlalchemy import delete, select, update
 
 from tests.integration.auth_support import mutation_headers, signin

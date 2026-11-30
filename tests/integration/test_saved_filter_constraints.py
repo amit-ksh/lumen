@@ -4,11 +4,11 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.auth.models import User
-from mediguard_api.db import transaction
-from mediguard_api.saved_filters.models import SavedFilter
-from mediguard_api.workspace.models import WorkspaceSettings
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.auth.models import User
+from lumen_api.db import transaction
+from lumen_api.saved_filters.models import SavedFilter
+from lumen_api.workspace.models import WorkspaceSettings
 from sqlalchemy import inspect, select
 from sqlalchemy.exc import DBAPIError
 

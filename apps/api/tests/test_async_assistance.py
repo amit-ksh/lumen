@@ -9,11 +9,11 @@ import json
 from typing import Any
 
 import pytest
-from mediguard_api.ai import assistant, jobs, provider, worker
-from mediguard_api.ai.assembly import assemble
-from mediguard_api.ai.claims import fallback_candidate
-from mediguard_api.ai.provider import ProviderError, Reply
-from mediguard_api.ai.workflow import Assistance, Generation
+from lumen_api.ai import assistant, jobs, provider, worker
+from lumen_api.ai.assembly import assemble
+from lumen_api.ai.claims import fallback_candidate
+from lumen_api.ai.provider import ProviderError, Reply
+from lumen_api.ai.workflow import Assistance, Generation
 from pydantic import ValidationError
 from test_evidence_assembly import AT, aliases, case
 
@@ -225,7 +225,7 @@ def test_ai_worker_usage_errors_do_not_echo_arguments(capsys):
 
 
 def test_worker_provider_is_built_with_the_long_read_timeout(tmp_path):
-    from mediguard_api.ai.gemini import Gemini
+    from lumen_api.ai.gemini import Gemini
     from pydantic import SecretStr
 
     default = Gemini(SecretStr("k" * 32), "gemini-test")
@@ -270,7 +270,7 @@ def test_post_bounded_honours_the_read_timeout_parameter(monkeypatch):
 def test_backup_dump_excludes_job_rows_and_counts_record_them_as_empty(monkeypatch):
     from types import SimpleNamespace
 
-    from mediguard_api.backup import pg, service
+    from lumen_api.backup import pg, service
     from sqlalchemy.engine import make_url
 
     seen: dict[str, Any] = {}

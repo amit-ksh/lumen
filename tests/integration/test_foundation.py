@@ -6,25 +6,25 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from argon2 import PasswordHasher
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import (
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import (
     AuditActor,
     AuditMetadata,
     append_audit,
     list_audit_events,
     verify_chain,
 )
-from mediguard_api.auth.models import BrowserSession, Role, User
-from mediguard_api.auth.service import provision_user
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, SegmentCreate
-from mediguard_api.inventory.service import create_device, create_mapping, create_segment
-from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.sensors.schemas import HeartbeatRequest, SensorCreate
-from mediguard_api.sensors.service import accept_heartbeat, authenticate_sensor, create_sensor
-from mediguard_api.tenancy.repository import (
+from lumen_api.auth.models import BrowserSession, Role, User
+from lumen_api.auth.service import provision_user
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.inventory.schemas import DeviceCreate, MappingCreate, SegmentCreate
+from lumen_api.inventory.service import create_device, create_mapping, create_segment
+from lumen_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.sensors.schemas import HeartbeatRequest, SensorCreate
+from lumen_api.sensors.service import accept_heartbeat, authenticate_sensor, create_sensor
+from lumen_api.tenancy.repository import (
     TenantScope,
     create_tenant,
     find_user,
@@ -393,10 +393,10 @@ def test_MG015_demo_marker_upgrade_preserves_sensor_credential_and_receipt(
     # Reproduce the old producer; SYS schedules did not exist at revision 0005.
     with monkeypatch.context() as patch:
         legacy_segment_reads(patch)
-        patch.setattr("mediguard_api.sensors.service.schedule_enrollment", lambda *args: None)
-        patch.setattr("mediguard_api.sensors.service.schedule_heartbeat", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.schedule_enrollment", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.schedule_heartbeat", lambda *args: None)
         # Tenant lifecycle (suspension) did not exist at revision 0005.
-        patch.setattr("mediguard_api.sensors.service.require_active", lambda *args: None)
+        patch.setattr("lumen_api.sensors.service.require_active", lambda *args: None)
         with (
             legacy_columns(raw_pg_engine, "sensor_credentials", "proof_erasure_run_id"),
             legacy_columns(raw_pg_engine, "capture_segments", "updated_at"),

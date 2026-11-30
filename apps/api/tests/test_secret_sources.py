@@ -6,8 +6,8 @@ from pathlib import Path
 
 import httpx
 import pytest
-from mediguard_api.secretstore import LabKvConfig, SecretError, SecretResolver, parse_ref
-from mediguard_api.settings import Settings
+from lumen_api.secretstore import LabKvConfig, SecretError, SecretResolver, parse_ref
+from lumen_api.settings import Settings
 from pydantic import ValidationError
 
 # pragma: allowlist nextline secret
@@ -50,8 +50,8 @@ def test_malformed_refs_are_rejected(ref: str) -> None:
 def test_valid_refs_parse_and_repr_hides_target() -> None:
     assert parse_ref("env:SESSION_SECRET").target == "SESSION_SECRET"
     assert parse_ref("file:/run/secrets/x").scheme == "file"
-    kv = parse_ref("lab-kv:mediguard/sensor#pepper")
-    assert (kv.target, kv.field) == ("mediguard/sensor", "pepper")
+    kv = parse_ref("lab-kv:lumen/sensor#pepper")
+    assert (kv.target, kv.field) == ("lumen/sensor", "pepper")
     assert "run/secrets" not in repr(parse_ref("file:/run/secrets/x"))
 
 
@@ -158,9 +158,9 @@ def kv_resolver(transport: httpx.BaseTransport, **overrides: object) -> SecretRe
 
 def test_lab_kv_reads_kv2_with_token_from_ref() -> None:
     seen: list[httpx.Request] = []
-    value = kv_resolver(kv_transport(seen)).resolve("lab-kv:mediguard/sensor#pepper")
+    value = kv_resolver(kv_transport(seen)).resolve("lab-kv:lumen/sensor#pepper")
     assert value.get_secret_value() == SECRET
-    assert str(seen[0].url) == "http://127.0.0.1:8200/v1/secret/data/mediguard/sensor"
+    assert str(seen[0].url) == "http://127.0.0.1:8200/v1/secret/data/lumen/sensor"
     assert seen[0].headers["X-Vault-Token"] == "fictional-lab-token"
 
 

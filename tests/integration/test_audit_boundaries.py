@@ -7,10 +7,10 @@ from time import monotonic, sleep
 from uuid import uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import AuditActor, append_audit
-from mediguard_api.auth.models import AuthRateBucket, BrowserSession, Role, User
-from mediguard_api.db import transaction
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import AuditActor, append_audit
+from lumen_api.auth.models import AuthRateBucket, BrowserSession, Role, User
+from lumen_api.db import transaction
 from sqlalchemy import delete, event, select, text, update
 
 from tests.integration.auth_support import AuthEnvironment, signin
@@ -380,7 +380,7 @@ def test_statement_timeout_is_unavailable_not_a_chain_failure(
         session.execute(text("SELECT pg_sleep(4)"))
         raise AssertionError("statement timeout was not enforced")
 
-    monkeypatch.setattr("mediguard_api.audit.reads.verify_chain", slow_verifier)
+    monkeypatch.setattr("lumen_api.audit.reads.verify_chain", slow_verifier)
     response = env.client.get("/api/v1/audit/verify")
     assert response.status_code == 503 and response.json()["error"]["code"] == "unavailable"
     assert "pg_sleep" not in response.text
@@ -390,7 +390,7 @@ def test_concurrent_append_cannot_change_the_verified_locked_head(
     auth_env: AuthEnvironment,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from mediguard_api.audit.service import verify_chain
+    from lumen_api.audit.service import verify_chain
 
     env = auth_env
     signin(env)
@@ -423,7 +423,7 @@ def test_concurrent_append_cannot_change_the_verified_locked_head(
             writer_pid = connection.connection.driver_connection.info.backend_pid
             writing.set()
 
-    monkeypatch.setattr("mediguard_api.audit.reads.verify_chain", hold_verified)
+    monkeypatch.setattr("lumen_api.audit.reads.verify_chain", hold_verified)
     event.listen(env.engine, "before_cursor_execute", observe)
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:

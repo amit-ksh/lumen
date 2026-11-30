@@ -10,14 +10,14 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.detection.models import NetworkAlert, RuleEvaluation
-from mediguard_api.detection.temporal_models import SourceWindowClock
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_api.sources.models import SourceCompletion, SourceSession
-from mediguard_contracts import pcap_catalog
-from mediguard_contracts.pcap_catalog import reviewed_pcap_input
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.detection.models import NetworkAlert, RuleEvaluation
+from lumen_api.detection.temporal_models import SourceWindowClock
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_api.sources.models import SourceCompletion, SourceSession
+from lumen_contracts import pcap_catalog
+from lumen_contracts.pcap_catalog import reviewed_pcap_input
 from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 

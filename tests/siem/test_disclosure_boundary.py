@@ -11,8 +11,8 @@ from uuid import UUID
 
 import httpx
 import pytest
-from mediguard_api.exports.schemas import ExportSelection
-from mediguard_runtime.private_files import PrivateFileError, read_private, write_private_once
+from lumen_api.exports.schemas import ExportSelection
+from lumen_runtime.private_files import PrivateFileError, read_private, write_private_once
 from pydantic import ValidationError
 
 from scripts import siem_demo

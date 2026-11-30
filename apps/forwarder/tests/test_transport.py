@@ -3,9 +3,9 @@ from uuid import uuid4
 
 import httpx
 import pytest
-from mediguard_contracts.machine import IngestRequest, IngestRow
-from mediguard_forwarder.errors import ForwarderError, Retryable
-from mediguard_forwarder.transport import Transport, origin_url, retry
+from lumen_contracts.machine import IngestRequest, IngestRow
+from lumen_forwarder.errors import ForwarderError, Retryable
+from lumen_forwarder.transport import Transport, origin_url, retry
 from pydantic import SecretStr
 
 
@@ -167,7 +167,7 @@ def test_non_json_duplicate_keys_and_oversized_streams_are_rejected():
 
 
 def test_cli_argument_failure_does_not_echo_submitted_values(capsys):
-    from mediguard_forwarder.__main__ import SafeParser
+    from lumen_forwarder.__main__ import SafeParser
 
     parser = SafeParser()
     with pytest.raises(SystemExit):
@@ -179,13 +179,13 @@ def test_cli_argument_failure_does_not_echo_submitted_values(capsys):
 
 @pytest.mark.parametrize("port", ["0", "-1", "65536", "private-port-sentinel"])
 def test_cli_rejects_invalid_local_port_before_reading_credentials(monkeypatch, capsys, port):
-    from mediguard_forwarder.__main__ import main
+    from lumen_forwarder.__main__ import main
 
     def unexpected_read(*args, **kwargs):
         raise AssertionError("invalid_port_must_not_read_credentials")
 
-    monkeypatch.setattr("sys.argv", ["mediguard-forwarder", "--api-port", port])
-    monkeypatch.setattr("mediguard_forwarder.__main__.read_private", unexpected_read)
+    monkeypatch.setattr("sys.argv", ["lumen-forwarder", "--api-port", port])
+    monkeypatch.setattr("lumen_forwarder.__main__.read_private", unexpected_read)
     if port == "private-port-sentinel":
         with pytest.raises(SystemExit) as result:
             main()

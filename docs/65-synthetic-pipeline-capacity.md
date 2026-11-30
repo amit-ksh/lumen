@@ -163,7 +163,7 @@ were resolved from registry metadata, linux/amd64. Build/runtime use no API key.
 
 Run nonroot, read-only, capability-free, no-new-privileges, private ephemeral
 /tmp and no host data/socket mounts. Share only the existing disposable test
-DB's network namespace; explicit loopback5432/mediguard_test credentials come
+DB's network namespace; explicit loopback5432/lumen_test credentials come
 from this repository and never appear in command arguments/logs. Each pytest
 case still owns/removes its random schema; no existing DB/volume is reset.
 No containerized developer deployment or accepted performance result is implied.
@@ -501,7 +501,7 @@ The container is nonroot/read-only/capability-free with private ephemeral /tmp;
 each case creates/removes its own random schema. Existing databases/volumes remain.
 
 ```powershell
-docker build --file infra/docker/capacity.Dockerfile --tag mediguard-capacity:local .
+docker build --file infra/docker/capacity.Dockerfile --tag lumen-capacity:local .
 @'
 import json, re, shutil, subprocess
 from dotenv import dotenv_values
@@ -515,15 +515,15 @@ compose = [docker, "compose", "--env-file", ".env.test", "-f", "infra/compose/te
 cid = subprocess.check_output(compose + ["ps", "-q", "db-test"], env=env, text=True).strip()
 assert re.fullmatch(r"[a-f0-9]{64}", cid)
 info = json.loads(subprocess.check_output([docker, "inspect", cid], env=env))[0]
-assert info["Name"] == "/mediguard-tests-db-test-1"
+assert info["Name"] == "/lumen-tests-db-test-1"
 assert info["Config"]["Image"] == "postgres:18.6@sha256:3a4264520e121176619f54ff867d12774bc81e95e7b84db58d63bccdb6144b81"
-assert info["Config"]["Labels"]["com.docker.compose.project"] == "mediguard-tests"
+assert info["Config"]["Labels"]["com.docker.compose.project"] == "lumen-tests"
 assert info["Config"]["Labels"]["com.docker.compose.service"] == "db-test"
 assert info["State"]["Health"]["Status"] == "healthy"
 url = make_url(dotenv_values(".env.test")["TEST_DATABASE_URL"])
 assert url.drivername == "postgresql+psycopg"
 assert url.host in {"127.0.0.1", "localhost"} and url.port == 55432
-assert url.database == url.username == "mediguard_test" and not url.query
+assert url.database == url.username == "lumen_test" and not url.query
 env["TEST_DATABASE_URL"] = url.set(port=5432).render_as_string(hide_password=False)
 subprocess.run([
     docker, "run", "--rm", "--pull", "never", "--read-only", "--cap-drop", "ALL",
@@ -531,7 +531,7 @@ subprocess.run([
     "--tmpfs", "/tmp:rw,nosuid,nodev,noexec,size=512m",
     "--tmpfs", "/spool:rw,nosuid,nodev,noexec,size=4m,mode=0700,uid=65534,gid=65534",
     "--network", "container:" + cid, "--env", "TEST_DATABASE_URL",
-    "mediguard-capacity:local",
+    "lumen-capacity:local",
 ], env=env, check=True)
 '@ | .venv/Scripts/python.exe -
 ```

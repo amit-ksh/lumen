@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import TypedDict, cast
 from uuid import UUID, uuid4, uuid5
 
-from mediguard_contracts.network import (
+from lumen_contracts.network import (
     SourceContext,
     ZeekConnection,
     normalize_connection,

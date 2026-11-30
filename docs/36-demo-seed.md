@@ -15,13 +15,13 @@ MG-014 local bootstrap, with MG-015 and current FR-001/002/008/018/019/020, NFR-
 
 Inspected AGENTS.md, clean `fabe36c`, manifests/locks/migrations, current services/tests, scenario/profile/identity contracts, target settings, task launcher, ignore rules and provisioning/audit/credential services. Previous checkpoint has 239 passing tests and the environment doctor passes all 13 checks. Used scenario and database-auth skills. [ADR-0015](adr/ADR-0015-deterministic-local-demo-provisioning.md) records the plan: stable fictional identities, random secrets, private exclusive delivery before database commit, marker-bound safe retries and no overwrite/reset of operator work.
 
-New modules in `apps/api/src/mediguard_api/demo/` implement bundle contracts, provisioning, CLI gates, private filesystem checks and the marker model. Alembic `0006_demo_seed.py` adds the phase marker; earlier migrations are unchanged. Trusted internal inventory/sensor helpers accept deterministic IDs/prepared token with proof validation; strict HTTP schemas still reject those fields. `scripts/mg.py seed-demo` now invokes the explicit CLI. No API startup hook seeds data.
+New modules in `apps/api/src/lumen_api/demo/` implement bundle contracts, provisioning, CLI gates, private filesystem checks and the marker model. Alembic `0006_demo_seed.py` adds the phase marker; earlier migrations are unchanged. Trusted internal inventory/sensor helpers accept deterministic IDs/prepared token with proof validation; strict HTTP schemas still reject those fields. `scripts/mg.py seed-demo` now invokes the explicit CLI. No API startup hook seeds data.
 
 ## Seed contents
 
 | Resource | Initial data |
 |---|---|
-| Tenant | `synthetic-lab` — MediGuard Synthetic Lab |
+| Tenant | `synthetic-lab` — Lumen Synthetic Lab |
 | Users | `admin`, `analyst`, `viewer`, corresponding server roles; independently generated passwords |
 | Segment | `lab-segment-a`, explicitly fictional fixture scope/no live coverage |
 | DEV-PM-01 | Patient Monitor Demo, static `192.0.2.11` |
@@ -40,7 +40,7 @@ python scripts/mg.py db-migrate
 python scripts/mg.py seed-demo
 ```
 
-The CLI requires `APP_ENV=development`, `DEMO_MODE=true`, AI off, configured session/sensor secrets and the named loopback PostgreSQL developer target: `mediguard` user, `mediguard_dev` DB, port 5432, actual `public` schema. Reject remote hosts, alternate targets/query options and test/demo/production deployment environments. Internal PostgreSQL tests use fixture-owned schemas, not a CLI target override. `DEMO_SEED` does not trigger automatic startup behavior; this is an explicit manual task.
+The CLI requires `APP_ENV=development`, `DEMO_MODE=true`, AI off, configured session/sensor secrets and the named loopback PostgreSQL developer target: `lumen` user, `lumen_dev` DB, port 5432, actual `public` schema. Reject remote hosts, alternate targets/query options and test/demo/production deployment environments. Internal PostgreSQL tests use fixture-owned schemas, not a CLI target override. `DEMO_SEED` does not trigger automatic startup behavior; this is an explicit manual task.
 
 Generated credentials are written exclusively to ignored `data/generated/local-demo/credentials.json`. Output contains status/path and synthetic provenance only, never passwords/token/DSN. The file is the initial local delivery, not a public retrieval endpoint or current credential inventory. Do not paste it into chat, issues or commits. Operator changes/rotation/revocation can invalidate initial values; rerunning seed does not reset them. Browser login UI is still pending; the actual API supports the seeded accounts.
 

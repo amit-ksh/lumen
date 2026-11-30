@@ -59,7 +59,7 @@ Ruff, formatting, strict typing for 163 sources, offline API
 packaging, generated contracts, 337 client tests and the pinned Node 24.22.2
 production build pass. The API wheel contains the exact changed Python modules.
 The developer environment passes all 13 readiness checks and the three
-MediGuard containers are healthy. Full browser, capacity and release gates
+Lumen containers are healthy. Full browser, capacity and release gates
 remain required.
 
 The purge entry point is internal. Worker scheduling, public admin controls,

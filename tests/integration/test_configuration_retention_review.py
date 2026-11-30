@@ -5,16 +5,16 @@ from ipaddress import ip_address
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.baselines.models import Baseline, BaselinePeer, BaselineRevision
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import effective_baseline, publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
-from mediguard_api.inventory.models import DeviceMapping, MappingRevision
-from mediguard_api.inventory.resolver import resolve_static_identity
-from mediguard_api.inventory.schemas import MappingCreate, MappingPublish
-from mediguard_api.inventory.service import create_mapping, publish_mapping
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.baselines.models import Baseline, BaselinePeer, BaselineRevision
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import effective_baseline, publish_baseline
+from lumen_api.db import transaction
+from lumen_api.ingestion.models import EventIdentityCandidate, NetworkEvent
+from lumen_api.inventory.models import DeviceMapping, MappingRevision
+from lumen_api.inventory.resolver import resolve_static_identity
+from lumen_api.inventory.schemas import MappingCreate, MappingPublish
+from lumen_api.inventory.service import create_mapping, publish_mapping
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import delete, select
 
 from tests.integration.auth_support import mutation_headers, signin
@@ -576,11 +576,11 @@ def test_clear_revision_binding_covers_exact_configuration_and_catalogue(sensor_
         *catalogue[1:],
     )
     monkeypatch.setattr(
-        "mediguard_api.retention.configuration.approved_fixtures", lambda: changed_catalogue
+        "lumen_api.retention.configuration.approved_fixtures", lambda: changed_catalogue
     )
     assert fetch(env.client, mapping_path)["timing"]["review_sha256"] != mapping_hash
     monkeypatch.setattr(
-        "mediguard_api.retention.configuration.approved_fixtures",
+        "lumen_api.retention.configuration.approved_fixtures",
         lambda: tuple(reversed(catalogue)),
     )
     assert fetch(env.client, mapping_path)["timing"]["review_sha256"] == mapping_hash
@@ -626,15 +626,11 @@ def test_clear_revision_binding_covers_exact_configuration_and_catalogue(sensor_
     overlap = catalogue[0].model_copy(
         update={"synthetic_start_at": start, "synthetic_end_at": start}
     )
-    monkeypatch.setattr(
-        "mediguard_api.retention.configuration.approved_fixtures", lambda: (overlap,)
-    )
+    monkeypatch.setattr("lumen_api.retention.configuration.approved_fixtures", lambda: (overlap,))
     blocked = fetch(env.client, mapping_path)
     assert blocked["overlapping_reviewed_fixtures"] == 1
     assert blocked["timing"]["review_sha256"] is None
-    monkeypatch.setattr(
-        "mediguard_api.retention.configuration.approved_fixtures", lambda: catalogue
-    )
+    monkeypatch.setattr("lumen_api.retention.configuration.approved_fixtures", lambda: catalogue)
 
     with transaction(env.engine) as session:
         session.execute(

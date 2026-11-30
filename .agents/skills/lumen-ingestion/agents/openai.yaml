@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Ingestion"
+  short_description: "Build or debug Lumen Zeek normalization, source"
+  default_prompt: "Use $lumen-ingestion for the selected Lumen task."

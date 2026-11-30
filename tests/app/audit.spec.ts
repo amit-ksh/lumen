@@ -18,7 +18,7 @@ import type {
 } from "../../apps/web/src/components/audit-read.ts";
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 async function fulfillJson(route: Route, response: APIResponse, body: unknown) {
   const headers = { ...response.headers() };

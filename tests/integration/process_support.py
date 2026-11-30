@@ -6,7 +6,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from mediguard_runtime.private_files import ensure_private_directory, write_private_once
+from lumen_runtime.private_files import ensure_private_directory, write_private_once
 
 
 def prepare_cli_workspace(directory: Path, token: str) -> None:

@@ -1,11 +1,11 @@
-# MediGuard appliance application image (F12; ADR-0058). Local lab; HA/fleet gated.
+# Lumen appliance application image (F12; ADR-0058). Local lab; HA/fleet gated.
 # One image runs the api, the detection worker and the forwarder (the command differs per unit).
 # The Zeek replay job uses the separately pinned infra/docker/zeek-security.Dockerfile image.
 # No live capture: nothing here opens a network interface for capture.
 FROM ghcr.io/astral-sh/uv:0.13.7@sha256:96f40d3904aad8d0bd010539001d36c8e2188b981e1334471a90c4a1d93bb490 AS uv
 FROM python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90 AS build
 COPY --from=uv /uv /usr/local/bin/uv
-WORKDIR /opt/mediguard
+WORKDIR /opt/lumen
 ENV UV_PYTHON_DOWNLOADS=never UV_LINK_MODE=copy
 COPY pyproject.toml uv.lock .python-version ./
 COPY apps/api/ apps/api/
@@ -16,16 +16,16 @@ RUN test ! -e .env \
     && uv sync --locked --all-packages --no-dev --no-editable --python /usr/local/bin/python --no-cache
 
 FROM python:3.13.18-slim-trixie@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
-COPY --from=build /opt/mediguard/.venv /opt/mediguard/.venv
-COPY apps/api/alembic.ini /opt/mediguard/apps/api/alembic.ini
-COPY apps/api/alembic/ /opt/mediguard/apps/api/alembic/
-WORKDIR /opt/mediguard
+COPY --from=build /opt/lumen/.venv /opt/lumen/.venv
+COPY apps/api/alembic.ini /opt/lumen/apps/api/alembic.ini
+COPY apps/api/alembic/ /opt/lumen/apps/api/alembic/
+WORKDIR /opt/lumen
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     APP_ENV=production \
     AI_ENABLED=false \
-    MEDIGUARD_CAPTURE_MODE=pcap_replay \
-    PATH=/opt/mediguard/.venv/bin:$PATH
+    LUMEN_CAPTURE_MODE=pcap_replay \
+    PATH=/opt/lumen/.venv/bin:$PATH
 USER 65532:65532
 EXPOSE 8000
-CMD ["uvicorn", "mediguard_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-access-log"]
+CMD ["uvicorn", "lumen_api.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers", "--no-access-log"]

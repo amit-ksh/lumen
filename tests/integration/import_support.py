@@ -2,7 +2,7 @@
 
 from uuid import UUID
 
-from mediguard_api.db import transaction
+from lumen_api.db import transaction
 from sqlalchemy import text
 
 from tests.integration.auth_support import mutation_headers, signin

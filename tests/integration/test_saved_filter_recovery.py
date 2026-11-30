@@ -2,11 +2,11 @@ from datetime import UTC, datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import AuditActor, AuditMetadata, append_audit
-from mediguard_api.db import transaction
-from mediguard_api.retention import recovery
-from mediguard_api.retention.recovery_record import RecoveryRecord, TenantRecord
-from mediguard_api.saved_filters.models import (
+from lumen_api.audit.service import AuditActor, AuditMetadata, append_audit
+from lumen_api.db import transaction
+from lumen_api.retention import recovery
+from lumen_api.retention.recovery_record import RecoveryRecord, TenantRecord
+from lumen_api.saved_filters.models import (
     SavedFilter,
     SavedFilterExpiry,
     SavedFilterRetentionPolicy,

@@ -7,12 +7,12 @@ from threading import Barrier
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import AuthRateBucket, BrowserSession, User
-from mediguard_api.db import transaction
-from mediguard_api.tenancy.models import Tenant
-from mediguard_api.workspace.models import WorkspaceSettings
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import AuthRateBucket, BrowserSession, User
+from lumen_api.db import transaction
+from lumen_api.tenancy.models import Tenant
+from lumen_api.workspace.models import WorkspaceSettings
 from sqlalchemy import event, func, select, update
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
@@ -410,7 +410,7 @@ def test_domain_audit_and_http_success_are_atomic(
         raise OperationalError("synthetic failure", None, Exception("private-sentinel"))
 
     if failure == "audit":
-        monkeypatch.setattr("mediguard_api.workspace.service.append_audit", fail)
+        monkeypatch.setattr("lumen_api.workspace.service.append_audit", fail)
     else:
         event.listen(Session, "before_commit", fail)
     try:

@@ -6,13 +6,13 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import CredentialRetentionRun
-from mediguard_api.sensors.models import SensorCredential, SensorHeartbeat
-from mediguard_api.sources.models import SourceCompletion, SourceSession
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_api.retention import recovery
+from lumen_api.retention.models import CredentialRetentionRun
+from lumen_api.sensors.models import SensorCredential, SensorHeartbeat
+from lumen_api.sources.models import SourceCompletion, SourceSession
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 

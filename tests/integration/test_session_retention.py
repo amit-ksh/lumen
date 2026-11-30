@@ -7,11 +7,11 @@ from uuid import uuid4
 import pytest
 from alembic import command
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import BrowserSession
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.retention.models import RetentionPolicyRevision, SessionRetentionRun
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import BrowserSession
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.retention.models import RetentionPolicyRevision, SessionRetentionRun
 from sqlalchemy import select, text
 
 from tests.conftest import migration_config

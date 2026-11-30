@@ -8,14 +8,14 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.detection.gap_models import SensorGapEpisode
-from mediguard_api.retention import recovery
-from mediguard_api.retention.models import HeartbeatRetentionRun
-from mediguard_api.sensors.models import SensorHeartbeat
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.detection.__main__ import run_batch
+from lumen_api.detection.gap_models import SensorGapEpisode
+from lumen_api.retention import recovery
+from lumen_api.retention.models import HeartbeatRetentionRun
+from lumen_api.sensors.models import SensorHeartbeat
 from sqlalchemy import select, text
 from sqlalchemy.exc import IntegrityError
 

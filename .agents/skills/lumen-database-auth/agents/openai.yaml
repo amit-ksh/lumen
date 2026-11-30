@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Database Auth"
+  short_description: "Implement Lumen PostgreSQL models/migrations, tenant"
+  default_prompt: "Use $lumen-database-auth for the selected Lumen task."

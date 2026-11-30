@@ -2,7 +2,7 @@
 
 ## Product deliverables
 
-- Working MediGuard dashboard.
+- Working Lumen dashboard.
 - FastAPI backend with PostgreSQL persistence and migrations.
 - Zeek `conn.log` JSON ingestion and authenticated forwarder.
 - Sensor registry and heartbeat.

@@ -118,7 +118,7 @@ The footer feature card replaces "Download app". It uses `--color-feature-bg`, r
 
 ## 3. Component inventory
 
-| Reference element | MediGuard component | Data source |
+| Reference element | Lumen component | Data source |
 |---|---|---|
 | Gradient hero stat | `StatCard variant="hero"` "Retained alerts": total, "N network · N sensor visibility", chip "N medium · N low severity". At zero: "No retained alerts. Not evidence of complete visibility." | `useResource("monitoring_summary_api_v1_dashboard_summary_get")` → `alerts` |
 | White stat cards | Human investigations (open, under review, unassigned); Registered devices (active, archived); Sensor contact (recent; stale, unknown) | same summary |

@@ -1,7 +1,7 @@
 import secrets
 
 import pytest
-from mediguard_api.settings import Settings
+from lumen_api.settings import Settings
 from pydantic import ValidationError
 
 

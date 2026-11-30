@@ -6,10 +6,10 @@ from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.exports import service
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.exports import service
 from sqlalchemy import event, select
 from sqlalchemy.exc import SQLAlchemyError
 
@@ -64,7 +64,7 @@ def test_selected_events_are_exact_ordered_minimized_and_committed_with_audit(se
     receipt = response.json()
     assert receipt["records"] == requested and receipt["row_count"] == 2
     assert (
-        receipt["filename"] == "mediguard-events.csv"
+        receipt["filename"] == "lumen-events.csv"
         and response.headers["cache-control"] == "no-store"
     )
     rows = decoded(receipt)

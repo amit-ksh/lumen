@@ -10,9 +10,9 @@ import sys
 
 import httpx
 import pytest
-from mediguard_api.ai.assistant import assist
-from mediguard_api.ai.claims import ClaimError
-from mediguard_api.ai.gemini import Gemini, ProviderError
+from lumen_api.ai.assistant import assist
+from lumen_api.ai.claims import ClaimError
+from lumen_api.ai.gemini import Gemini, ProviderError
 from pydantic import SecretStr
 from test_ai_assistant import ReplyStream, reply_bytes
 from test_ai_claims import evidence
@@ -157,7 +157,7 @@ def test_blocked_incomplete_nontext_or_malformed_response_never_becomes_assistan
 @pytest.mark.parametrize("phase", ["headers", "dribble"])
 def test_total_network_deadline_cancels_headers_and_dribbling_body(phase, monkeypatch):
     facts = evidence()
-    monkeypatch.setattr("mediguard_api.ai.gemini.NETWORK_DEADLINE_SECONDS", 0.03)
+    monkeypatch.setattr("lumen_api.ai.gemini.NETWORK_DEADLINE_SECONDS", 0.03)
     streams = []
     requests = []
 
@@ -237,7 +237,7 @@ def test_invalid_key_has_fixed_redacted_error_and_no_transport(key):
 
 
 def test_untrusted_full_bundle_is_rejected_before_any_http_call():
-    from mediguard_api.ai.assembly import assemble
+    from lumen_api.ai.assembly import assemble
     from test_evidence_assembly import AT, aliases, case, network
 
     facts = evidence()
@@ -271,9 +271,9 @@ def test_request_byte_limit_uses_actual_serialized_payload_before_transport(monk
     adapter = provider(handler)
     asyncio.run(adapter.generate(facts))
     size = len(requests[0].content)
-    monkeypatch.setattr("mediguard_api.ai.gemini.MAX_REQUEST_BYTES", size)
+    monkeypatch.setattr("lumen_api.ai.gemini.MAX_REQUEST_BYTES", size)
     asyncio.run(adapter.generate(facts))
-    monkeypatch.setattr("mediguard_api.ai.gemini.MAX_REQUEST_BYTES", size - 1)
+    monkeypatch.setattr("lumen_api.ai.gemini.MAX_REQUEST_BYTES", size - 1)
     with pytest.raises(ProviderError, match="^too_large$"):
         asyncio.run(adapter.generate(facts))
     assert len(requests) == 2
@@ -350,8 +350,8 @@ def test_synthetic_ambient_keys_and_proxy_do_not_select_credentials_or_network(t
     program = """
 import asyncio,json,sys,httpx
 from pydantic import SecretStr
-from mediguard_api.ai.gemini import Gemini
-from mediguard_api.ai.schemas import BundleFacts
+from lumen_api.ai.gemini import Gemini
+from lumen_api.ai.schemas import BundleFacts
 facts=BundleFacts.model_validate_json(sys.stdin.buffer.read())
 class Stream(httpx.AsyncByteStream):
     async def __aiter__(self): yield b'{}'
@@ -407,7 +407,7 @@ def test_explicit_credential_cannot_also_be_sent_in_url_or_json_body(key, model)
 
 @pytest.mark.parametrize("rule", ["NET-001", "NET-003", "SYS-001", "mixed", "empty"])
 def test_request_has_small_flat_schema_and_fixed_generation_config(rule):
-    from mediguard_api.ai.provider import MAX_REQUEST_BYTES
+    from lumen_api.ai.provider import MAX_REQUEST_BYTES
 
     facts = evidence(rule)
     seen = []
@@ -463,7 +463,7 @@ def assert_schema_is_servable(schema):
 def test_schema_stays_small_for_the_largest_eval_bundle():
     from ai_eval import runner
     from ai_eval.builders import build_bundle
-    from mediguard_api.ai.claims import candidate_response_schema
+    from lumen_api.ai.claims import candidate_response_schema
 
     sizes = []
     for case in runner.load_cases():
@@ -478,7 +478,7 @@ def test_schema_stays_small_for_the_largest_eval_bundle():
 
 
 def test_constrained_schema_is_only_a_hint_validation_still_rejects():
-    from mediguard_api.ai.claims import ClaimError, candidate_response_schema, validate_candidate
+    from lumen_api.ai.claims import ClaimError, candidate_response_schema, validate_candidate
     from test_ai_claims import candidate
 
     facts = evidence()

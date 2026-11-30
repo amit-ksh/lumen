@@ -8,17 +8,17 @@ from urllib.parse import urlsplit
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import Base, transaction
-from mediguard_api.detection.models import RuleTask
-from mediguard_api.detection.temporal_models import SourceWindowClock
-from mediguard_api.ingestion.models import EvaluationJob, IngestBatch
-from mediguard_api.retention.models import RetentionRun
-from mediguard_forwarder.engine import Forwarder
-from mediguard_forwarder.errors import ForwarderError
-from mediguard_forwarder.state import Store
-from mediguard_forwarder.transport import Transport
-from mediguard_runtime.private_files import ensure_private_directory, write_private_once
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import Base, transaction
+from lumen_api.detection.models import RuleTask
+from lumen_api.detection.temporal_models import SourceWindowClock
+from lumen_api.ingestion.models import EvaluationJob, IngestBatch
+from lumen_api.retention.models import RetentionRun
+from lumen_forwarder.engine import Forwarder
+from lumen_forwarder.errors import ForwarderError
+from lumen_forwarder.state import Store
+from lumen_forwarder.transport import Transport
+from lumen_runtime.private_files import ensure_private_directory, write_private_once
 from pydantic import SecretStr
 from sqlalchemy import event, func, select, text
 from sqlalchemy.exc import OperationalError
@@ -146,8 +146,8 @@ def test_expiry_precedes_row_parsing_and_batch_receipt_lookup(source_storage, mo
     def unexpected(*args, **kwargs):
         pytest.fail("expired source must stop before row parsing or old receipt lookup")
 
-    monkeypatch.setattr("mediguard_api.ingestion.service.parse_row", unexpected)
-    monkeypatch.setattr("mediguard_api.ingestion.service.receipt", unexpected)
+    monkeypatch.setattr("lumen_api.ingestion.service.parse_row", unexpected)
+    monkeypatch.setattr("lumen_api.ingestion.service.receipt", unexpected)
     response = send(env, body(source))
     assert response.status_code == 410
 
@@ -222,7 +222,7 @@ def test_expired_source_real_tcp_cli_halts_without_altering_completed_checkpoint
             [
                 sys.executable,
                 "-m",
-                "mediguard_forwarder",
+                "lumen_forwarder",
                 "--fixture",
                 "metadata-v1-normal",
                 "--api-port",

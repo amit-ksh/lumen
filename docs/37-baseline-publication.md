@@ -26,7 +26,7 @@ Monitor/ventilator profiles approve fictional collector `198.51.100.20/TCP/443` 
 
 Targeted runs: 50 contract/API cases, nine historical cases, 17 PostgreSQL constraint/upgrade cases and 21 complete seed cases passed. Empty migration and Alembic model drift check passed. Ruff check/format passed (91 Python files), strict mypy passed (53 sources), API source/wheel build passed and locked Python dependency audit reported no known vulnerabilities. Initial source scan: 226 text files, zero findings; final source/link/diff totals are recorded in the state ledger.
 
-Review corrections: split a long constraint literal, resolve a reused local-variable type in the seed phase and update expected current table/phase inventories. An attempted `uv run build --help` found no executable named `build`; the supported `uv build --package mediguard-api` command subsequently built both artifacts. No test or constraint was weakened. Earlier applied migrations remain unchanged.
+Review corrections: split a long constraint literal, resolve a reused local-variable type in the seed phase and update expected current table/phase inventories. An attempted `uv run build --help` found no executable named `build`; the supported `uv build --package lumen-api` command subsequently built both artifacts. No test or constraint was weakened. Earlier applied migrations remain unchanged.
 
 Full `python scripts/mg.py test-db`: **358 passed in 296.84 seconds**, including **191 PostgreSQL tests**; none skipped. A separate marked collection confirmed the PostgreSQL count. The isolated test DB/schema fixtures were used throughout; developer storage was not reset.
 

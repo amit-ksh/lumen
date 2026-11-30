@@ -11,7 +11,7 @@ import {
 
 type Scenario = { eligible: string; failed: string; run: string };
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as {
   workspace: string;
   retention_cases: Record<string, Scenario>;

@@ -238,8 +238,8 @@ P1/P2 features or waive applicable security, image, recovery, capacity, native,
 browser, accessibility, provenance or independent acceptance gates.
 
 Both previously absent daily schedules were restored through the app automation
-tool and their actual saved records verified ACTIVE: resume-mediguard-implementation
-targets the primary chat; resume-mediguard-adapters targets the isolated SIEM chat.
+tool and their actual saved records verified ACTIVE: resume-lumen-implementation
+targets the primary chat; resume-lumen-adapters targets the isolated SIEM chat.
 Both run05:00 Asia/Calcutta, resume only unfinished idle work, respect later stops
 and avoid duplicating active work. The side prompt reflects MG-084 rather than
 reopening accepted MG-083. Scheduling cannot reset limits or guarantee availability.

@@ -11,9 +11,9 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
-from mediguard_api.sensors import pki
-from mediguard_forwarder.errors import ForwarderError
-from mediguard_forwarder.tls import tls_client, tls_files
+from lumen_api.sensors import pki
+from lumen_forwarder.errors import ForwarderError
+from lumen_forwarder.tls import tls_client, tls_files
 
 from scripts.lab_ca import create
 

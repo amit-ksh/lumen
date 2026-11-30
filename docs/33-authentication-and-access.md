@@ -8,7 +8,7 @@ Requirements: FR-018/019 and NFR-002/004/005/006/012 in [acceptance](02-requirem
 
 Before coding, inspected AGENTS.md, Git status, package manifests/locks, current migrations/models/repositories/audit, settings/health/API launcher, running services, tests, backlog, contracts, threats and risks. The prior committed baseline was clean; all 57 existing Python/PostgreSQL tests and all 13 service-doctor checks passed. Used the project implementation/database-auth skills. Implementation order was contract/ADR, additive schema, proof/password/session services, routes/HTTP boundary, real database/failure tests, live migration verification and this evidence update.
 
-Implemented files are under `apps/api/src/mediguard_api/auth/`, `http_boundary.py`, `errors.py`, `main.py`, `settings.py` and Alembic `0003_browser_auth.py`. The first two applied migrations are unchanged. Updated the safe local launcher, bootstrap defaults, example configuration and health tests. New tests are in `apps/api/tests/test_auth_settings.py`, `test_session_proofs_passwords.py`, `tests/integration/test_auth_api.py` and `test_auth_boundaries.py`, with shared synthetic fixtures. Extended migration/history tests. A source inventory is maintained in `CONTENTS.txt`.
+Implemented files are under `apps/api/src/lumen_api/auth/`, `http_boundary.py`, `errors.py`, `main.py`, `settings.py` and Alembic `0003_browser_auth.py`. The first two applied migrations are unchanged. Updated the safe local launcher, bootstrap defaults, example configuration and health tests. New tests are in `apps/api/tests/test_auth_settings.py`, `test_session_proofs_passwords.py`, `tests/integration/test_auth_api.py` and `test_auth_boundaries.py`, with shared synthetic fixtures. Extended migration/history tests. A source inventory is maintained in `CONTENTS.txt`.
 
 ## Implemented behavior
 
@@ -37,7 +37,7 @@ Run `python scripts/mg.py db-migrate` explicitly, then start `api` and `web` in 
 | `uv run --locked ruff check apps/api packages/contracts tests scripts` | Passed |
 | `uv run --locked ruff format --check apps/api packages/contracts tests scripts` | 47 files already formatted |
 | `uv run --locked mypy apps/api/src packages/contracts/src scripts` | Passed, 29 source files |
-| `uv build --package mediguard-api --out-dir artifacts/build` | API sdist and wheel built |
+| `uv build --package lumen-api --out-dir artifacts/build` | API sdist and wheel built |
 | Locked `uv export --all-packages --no-emit-workspace`, then `pip-audit --disable-pip --require-hashes` | No known vulnerabilities found; pinned workspace source is covered by local checks |
 | `python scripts/mg.py db-migrate` | Applied additive dev upgrade to `0003_browser_auth`; prior storage preserved |
 | `python scripts/doctor.py --services` after restart | All 13 checks passed |

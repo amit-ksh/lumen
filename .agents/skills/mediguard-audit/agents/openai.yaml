@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mediguard Audit"
-  short_description: "Audit the MediGuard repository and iterate its"
-  default_prompt: "Use $mediguard-audit for the selected MediGuard task."

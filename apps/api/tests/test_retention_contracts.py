@@ -4,7 +4,7 @@ import secrets
 from uuid import uuid4
 
 import pytest
-from mediguard_api.retention.schemas import RetentionPolicyPatch, RetentionRunRequest
+from lumen_api.retention.schemas import RetentionPolicyPatch, RetentionRunRequest
 from pydantic import ValidationError
 
 

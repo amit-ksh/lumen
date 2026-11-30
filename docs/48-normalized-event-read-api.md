@@ -133,7 +133,7 @@ commit identifier; this is local acceptance, not full release assurance.
 ## Native upgrade and API proof
 
 Before any new read login, all **405 domain/infrastructure rows in 43 existing
-tables** and the protected MediGuard bundle were digested. Owned API/worker were
+tables** and the protected Lumen bundle were digested. Owned API/worker were
 paused, the DB upgraded 0013 to 0014 and model drift checked. Exact original row
 and bundle digests match after upgrade; the expected Alembic revision is separate.
 No reset, credential reissue or seed overwrite occurred. Restarted API launcher
@@ -164,6 +164,6 @@ Missing/corrupt history fails safely; privileged SQL can still rewrite facts.
 The rejected payload-sentinel exercise remains unexecuted and needs new explicit
 authorization; MG-107/R-029 image findings remain a release gate. No OpenAI key
 from cable/other repositories/global environment/profiles/credential stores was
-read or reused. External AI stays disabled until explicitly supplied MediGuard
+read or reused. External AI stays disabled until explicitly supplied Lumen
 credentials and existing review/enablement gates. No real data, payload capture,
 medical-device agent/control, push or deployment was used. Goal remains active.

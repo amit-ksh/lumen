@@ -10,15 +10,15 @@ from uuid import UUID, uuid4
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import AuditActor
-from mediguard_api.auth.dependencies import AuthRuntime
-from mediguard_api.auth.models import BrowserSession, Role, User
-from mediguard_api.auth.service import provision_user
-from mediguard_api.baselines.models import BaselineRevision
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline, snapshot_view
-from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import (
+from lumen_api.audit.service import AuditActor
+from lumen_api.auth.dependencies import AuthRuntime
+from lumen_api.auth.models import BrowserSession, Role, User
+from lumen_api.auth.service import provision_user
+from lumen_api.baselines.models import BaselineRevision
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline, snapshot_view
+from lumen_api.db import transaction
+from lumen_api.demo.bundle import (
     SEGMENT_ID,
     SYNTHETIC_EPOCH,
     TENANT_ID,
@@ -26,26 +26,26 @@ from mediguard_api.demo.bundle import (
     SeedBundle,
     resource_id,
 )
-from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.inventory.models import DeviceProfile, IdentityConfidence, MappingState
-from mediguard_api.inventory.schemas import (
+from lumen_api.detection.__main__ import run_batch
+from lumen_api.inventory.models import DeviceProfile, IdentityConfidence, MappingState
+from lumen_api.inventory.schemas import (
     DeviceArchive,
     DeviceCreate,
     MappingCreate,
     MappingPublish,
 )
-from mediguard_api.inventory.service import (
+from lumen_api.inventory.service import (
     archive_device,
     create_device,
     create_mapping,
     publish_mapping,
 )
-from mediguard_api.retention import purge
-from mediguard_api.retention.models import RetentionRun
-from mediguard_api.saved_filters.models import SavedFilter
-from mediguard_api.sensors.models import SensorCredential
-from mediguard_api.tenancy.repository import TenantScope
-from mediguard_contracts.fixture_catalog import MAX_FIXTURE_BYTES, reviewed_input
+from lumen_api.retention import purge
+from lumen_api.retention.models import RetentionRun
+from lumen_api.saved_filters.models import SavedFilter
+from lumen_api.sensors.models import SensorCredential
+from lumen_api.tenancy.repository import TenantScope
+from lumen_contracts.fixture_catalog import MAX_FIXTURE_BYTES, reviewed_input
 from pydantic import SecretStr
 from sqlalchemy import select, text
 from sqlalchemy.engine import Engine
@@ -73,8 +73,8 @@ def _owned_runtime(app: FastAPI, engine: Engine) -> AuthRuntime:
     now = runtime.clock()
     if (
         target.drivername != "postgresql+psycopg"
-        or target.database != "mediguard_test"
-        or target.username != "mediguard_test"
+        or target.database != "lumen_test"
+        or target.username != "lumen_test"
         or target.host not in {"127.0.0.1", "localhost"}
         or target.query
         or app.state.owns_engine
@@ -149,9 +149,7 @@ def prepare(
                         uuid4(),
                     )
             descriptor, reviewed = reviewed_input("metadata-v1-" + name)
-            resource = files("mediguard_contracts").joinpath(
-                "fixtures", "metadata-v1", name + ".jsonl"
-            )
+            resource = files("lumen_contracts").joinpath("fixtures", "metadata-v1", name + ".jsonl")
             with resource.open("rb") as handle:
                 content = handle.read(MAX_FIXTURE_BYTES + 1)
             if len(content) > MAX_FIXTURE_BYTES:

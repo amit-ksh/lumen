@@ -5,9 +5,9 @@ from threading import Event
 from time import monotonic, sleep
 
 import pytest
-from mediguard_api.auth.session_service import lock_tenant
-from mediguard_api.db import transaction
-from mediguard_api.retention.models import RetentionRun
+from lumen_api.auth.session_service import lock_tenant
+from lumen_api.db import transaction
+from lumen_api.retention.models import RetentionRun
 from sqlalchemy import event, text
 
 from tests.integration.test_retention_storage import run_values

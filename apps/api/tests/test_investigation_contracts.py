@@ -2,10 +2,10 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
-from mediguard_api import pagination
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.errors import ApiError
-from mediguard_api.investigations.schemas import InvestigationQuery, SensorEpisodeView
+from lumen_api import pagination
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.errors import ApiError
+from lumen_api.investigations.schemas import InvestigationQuery, SensorEpisodeView
 from pydantic import ValidationError
 
 

@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from itertools import count
 
-from mediguard_api.anchoring.store import (
+from lumen_api.anchoring.store import (
     LockRefused,
     ObjectExists,
     StoredVersion,

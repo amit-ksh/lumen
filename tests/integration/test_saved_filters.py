@@ -6,11 +6,11 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.saved_filters import service
-from mediguard_api.saved_filters.models import SavedFilter
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.saved_filters import service
+from lumen_api.saved_filters.models import SavedFilter
 from sqlalchemy import event, select
 from sqlalchemy.exc import SQLAlchemyError
 

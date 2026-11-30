@@ -8,15 +8,15 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.models import AuditHead
-from mediguard_api.db import transaction
-from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.mfa import totp
-from mediguard_api.retention import positive_erasure_progress as positive_worker
-from mediguard_api.retention.models import RetentionRun
-from mediguard_api.sensors.mtls import SensorMtls
-from mediguard_api.sensors.pki import IssuingCa
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.audit.models import AuditHead
+from lumen_api.db import transaction
+from lumen_api.detection.__main__ import run_batch
+from lumen_api.mfa import totp
+from lumen_api.retention import positive_erasure_progress as positive_worker
+from lumen_api.retention.models import RetentionRun
+from lumen_api.sensors.mtls import SensorMtls
+from lumen_api.sensors.pki import IssuingCa
+from lumen_contracts.fixture_catalog import approved_fixtures
 
 from scripts.app_e2e import browser_environment
 from scripts.lab_ca import create as create_lab_ca
@@ -53,7 +53,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
 
     def call(method, template, *, path=None, query=None, body=None, client=None, headers=None):
         operation = schema["paths"][template][method.lower()]
-        assert operation["x-mediguard-client"]["browser"]
+        assert operation["x-lumen-client"]["browser"]
         target, args, kwargs = template, {}, {}
         if path:
             args["path"] = path
@@ -1606,7 +1606,7 @@ def test_all_browser_operation_inputs_and_real_responses_match_javascript(invent
         op["operationId"]
         for entry in schema["paths"].values()
         for op in entry.values()
-        if op["x-mediguard-client"]["browser"]
+        if op["x-lumen-client"]["browser"]
     }
     assert seen == expected
     executable = shutil.which("pnpm")

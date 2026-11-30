@@ -4,11 +4,11 @@ from uuid import uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.ingestion.models import EventIdentityCandidate, NetworkEvent
-from mediguard_api.inventory.models import Device
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.ingestion.models import EventIdentityCandidate, NetworkEvent
+from lumen_api.inventory.models import Device
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import delete, event, inspect, select, text, update
 
 from tests.conftest import migration_config

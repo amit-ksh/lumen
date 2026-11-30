@@ -18,10 +18,10 @@ import pytest
 import yaml
 from jsonschema import Draft7Validator
 from jsonschema import ValidationError as SchemaValidationError
-from mediguard_api.adapters import network as adapter_module
-from mediguard_api.adapters.network import AdapterError, to_ecs, to_ocsf
-from mediguard_contracts.fixture_catalog import approved_fixtures, reviewed_input
-from mediguard_contracts.network import (
+from lumen_api.adapters import network as adapter_module
+from lumen_api.adapters.network import AdapterError, to_ecs, to_ocsf
+from lumen_contracts.fixture_catalog import approved_fixtures, reviewed_input
+from lumen_contracts.network import (
     MAX_COUNTER,
     CanonicalEvent,
     SourceContext,
@@ -60,7 +60,7 @@ def event(**changes: Any) -> CanonicalEvent:
 
 
 def facts(document: dict[str, Any]) -> dict[str, Any]:
-    return document["MediGuard"] if "MediGuard" in document else document["unmapped"]["mediguard"]
+    return document["Lumen"] if "Lumen" in document else document["unmapped"]["lumen"]
 
 
 @lru_cache
@@ -91,7 +91,7 @@ def validate_ecs(document: dict[str, Any]) -> None:
     def fields(value: dict[str, Any], prefix: str = "") -> None:
         for name, item in value.items():
             key = prefix + name
-            if key == "MediGuard":
+            if key == "Lumen":
                 continue
             if isinstance(item, dict):
                 fields(item, key + ".")
@@ -365,9 +365,9 @@ def test_validators_reject_wrong_standard_fields() -> None:
 @pytest.mark.parametrize("convert", CONVERT)
 def test_output_bound_is_atomic(convert: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     size = len(convert(event(), source=source()))
-    monkeypatch.setattr("mediguard_api.adapters.network.MAX_ADAPTER_BYTES", size)
+    monkeypatch.setattr("lumen_api.adapters.network.MAX_ADAPTER_BYTES", size)
     assert len(convert(event(), source=source())) == size
-    monkeypatch.setattr("mediguard_api.adapters.network.MAX_ADAPTER_BYTES", size - 1)
+    monkeypatch.setattr("lumen_api.adapters.network.MAX_ADAPTER_BYTES", size - 1)
     with pytest.raises(AdapterError, match="^metadata_too_large$"):
         convert(event(), source=source())
 
@@ -492,9 +492,9 @@ def test_installed_pipeline_in_isolated_process(tmp_path: Path) -> None:
 import json
 from datetime import timedelta
 from uuid import UUID
-from mediguard_contracts.fixture_catalog import approved_fixtures, reviewed_input
-from mediguard_contracts.network import SourceContext, normalize_connection
-from mediguard_api.adapters import network
+from lumen_contracts.fixture_catalog import approved_fixtures, reviewed_input
+from lumen_contracts.network import SourceContext, normalize_connection
+from lumen_api.adapters import network
 
 fixture = approved_fixtures()[0]
 _, rows = reviewed_input(fixture.fixture_id)

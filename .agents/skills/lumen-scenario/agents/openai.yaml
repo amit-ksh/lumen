@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Scenario"
+  short_description: "Author deterministic synthetic Lumen detection scenarios"
+  default_prompt: "Use $lumen-scenario for the selected Lumen task."

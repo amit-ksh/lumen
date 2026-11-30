@@ -31,7 +31,7 @@ test("a queued restore stays hidden until a remote authentication transition set
         new URL(request.url()).pathname === "/api/v1/auth/me",
     });
     nonce = await page.evaluate(() => {
-      const channel = new BroadcastChannel("mediguard-session");
+      const channel = new BroadcastChannel("lumen-session");
       (
         window as Window & { testSessionChannel?: BroadcastChannel }
       ).testSessionChannel = channel;

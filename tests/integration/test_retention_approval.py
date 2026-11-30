@@ -7,18 +7,18 @@ from threading import Barrier
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.reads import view
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.dependencies import AuthContext
-from mediguard_api.auth.session_service import resolve_session
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import RuleTask
-from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import EvaluationJob
-from mediguard_api.retention import service
-from mediguard_api.retention.models import RetentionRun
-from mediguard_api.retention.schemas import RetentionPolicyPatch, RetentionRunRequest
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.reads import view
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.dependencies import AuthContext
+from lumen_api.auth.session_service import resolve_session
+from lumen_api.db import transaction
+from lumen_api.detection.models import RuleTask
+from lumen_api.errors import ApiError
+from lumen_api.ingestion.models import EvaluationJob
+from lumen_api.retention import service
+from lumen_api.retention.models import RetentionRun
+from lumen_api.retention.schemas import RetentionPolicyPatch, RetentionRunRequest
 from sqlalchemy import event, select
 from sqlalchemy.exc import OperationalError, SQLAlchemyError
 

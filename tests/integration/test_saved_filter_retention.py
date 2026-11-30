@@ -7,11 +7,11 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.retention import recovery
-from mediguard_api.saved_filters.models import (
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.retention import recovery
+from lumen_api.saved_filters.models import (
     SavedFilter,
     SavedFilterExpiry,
     SavedFilterRetentionRun,

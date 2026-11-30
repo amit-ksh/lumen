@@ -3,14 +3,14 @@
 ## Proposed tree
 
 ```text
-mediguard/
+lumen/
 ├── AGENTS.md  README.md  package.json  pnpm-workspace.yaml
 ├── .nvmrc  .python-version  .gitignore  .env.example  Makefile
 ├── apps/
 │   ├── web/{app,components,features,lib/api,tests}/
-│   ├── api/{pyproject.toml,alembic,src/mediguard_api}/
-│   ├── sensor-forwarder/{pyproject.toml,src/mediguard_forwarder}/
-│   └── simulator/{pyproject.toml,src/mediguard_simulator}/
+│   ├── api/{pyproject.toml,alembic,src/lumen_api}/
+│   ├── sensor-forwarder/{pyproject.toml,src/lumen_forwarder}/
+│   └── simulator/{pyproject.toml,src/lumen_simulator}/
 ├── packages/{contracts,detection-rules}/
 ├── infra/{compose,zeek}/
 ├── data/fixtures/

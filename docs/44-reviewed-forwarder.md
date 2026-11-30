@@ -19,7 +19,7 @@ Full [roadmap commitments](28-implementation-roadmap.md) remain required.
 `apps/forwarder` is a separately installable Python package depending only on
 contracts, shared local runtime and the existing pinned HTTPX version. It does not
 depend on the API, SQLAlchemy/database stack or OpenAI. Machine DTOs and the capture
-diagnostics enum moved into `mediguard_contracts.machine`; API reexports preserve
+diagnostics enum moved into `lumen_contracts.machine`; API reexports preserve
 imports and the complete 42-operation OpenAPI snapshot remains byte-identical.
 
 Existing private-file/Windows ACL checks moved to `packages/runtime`; API imports

@@ -65,7 +65,7 @@ def main() -> int:
         "appliance-update",
         "ai-eval",
     )
-    parser = argparse.ArgumentParser(description="MediGuard local tasks; volumes are preserved.")
+    parser = argparse.ArgumentParser(description="Lumen local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
     parser.add_argument(
         "catalog_id", nargs="?", help="pcap-source only: a reviewed catalog id; never a path"
@@ -130,10 +130,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.detection",
+                "lumen_api.detection",
                 "--follow",
             ]
         ],
@@ -143,10 +143,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.ai.worker",
+                "lumen_api.ai.worker",
                 "--follow",
             ]
         ],
@@ -156,10 +156,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.detection",
+                "lumen_api.detection",
             ]
         ],
         "forwarder": [
@@ -168,10 +168,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-forwarder",
+                "lumen-forwarder",
                 "python",
                 "-m",
-                "mediguard_forwarder",
+                "lumen_forwarder",
             ]
         ],
         "zeek-verify": [
@@ -225,10 +225,10 @@ def main() -> int:
                     "run",
                     "--locked",
                     "--package",
-                    "mediguard-api",
+                    "lumen-api",
                     "python",
                     "-m",
-                    "mediguard_api.tenancy",
+                    "lumen_api.tenancy",
                     verb,
                     "--slug",
                     str(args.slug),
@@ -247,14 +247,14 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.mfa.reseal",
+                "lumen_api.mfa.reseal",
             ]
         ],
         "lab-ca": [
-            [uv, "run", "--locked", "--package", "mediguard-api", "python", "scripts/lab_ca.py"]
+            [uv, "run", "--locked", "--package", "lumen-api", "python", "scripts/lab_ca.py"]
         ],
         "mtls-proxy": [[sys.executable, "scripts/mtls_proxy.py"]],
         "audit-anchor": [
@@ -263,10 +263,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.anchoring.cli",
+                "lumen_api.anchoring.cli",
                 "anchor",
                 *(["--tenant-slug", args.tenant_slug] if args.tenant_slug else []),
                 *(["--init-bucket"] if args.init_bucket else []),
@@ -280,10 +280,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.anchoring.cli",
+                "lumen_api.anchoring.cli",
                 "verify",
                 *(["--tenant-slug", args.tenant_slug] if args.tenant_slug else []),
                 *(["--tenant-id", args.tenant_id] if args.tenant_id else []),
@@ -298,10 +298,10 @@ def main() -> int:
                     "run",
                     "--locked",
                     "--package",
-                    "mediguard-api",
+                    "lumen-api",
                     "python",
                     "-m",
-                    "mediguard_api.backup.cli",
+                    "lumen_api.backup.cli",
                     verb,
                     *(["--init-bucket"] if verb == "backup" and args.init_bucket_backup else []),
                     *(["--runs", args.runs or "1"] if verb == "drill" else []),
@@ -317,10 +317,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.appliance.cli",
+                "lumen_api.appliance.cli",
                 "verify" if args.verify else "rollback" if args.rollback else "apply",
                 *(["--manifest", args.manifest] if args.manifest else []),
                 *(["--bundle-dir", args.bundle_dir] if args.bundle_dir else []),
@@ -334,7 +334,7 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "apps/api/tests/ai_eval/runner.py",
                 "--provider",
@@ -360,7 +360,7 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "alembic",
                 "-c",
                 "apps/api/alembic.ini",
@@ -374,13 +374,13 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "uvicorn",
-                "mediguard_api.main:app",
+                "lumen_api.main:app",
                 "--host",
                 "127.0.0.1",
                 "--port",
-                env_value("MEDIGUARD_API_PORT", "8000"),
+                env_value("LUMEN_API_PORT", "8000"),
                 "--no-proxy-headers",
                 "--no-access-log",
             ]
@@ -392,10 +392,10 @@ def main() -> int:
                 "run",
                 "--locked",
                 "--package",
-                "mediguard-api",
+                "lumen-api",
                 "python",
                 "-m",
-                "mediguard_api.demo",
+                "lumen_api.demo",
             ]
         ],
         "seed-demo-scenario": [
@@ -474,7 +474,7 @@ def main() -> int:
         return 2
     if args.task == "web":
         try:
-            from mediguard_api.settings import local_settings
+            from lumen_api.settings import local_settings
 
             port = local_settings(ROOT).development_web_port
         except (ImportError, OSError, ValueError):
@@ -492,7 +492,7 @@ def main() -> int:
                 [executable, *command[1:]],
                 cwd=ROOT,
                 check=False,
-                env={**os.environ, "MEDIGUARD_API_PORT": env_value("MEDIGUARD_API_PORT", "8000")},
+                env={**os.environ, "LUMEN_API_PORT": env_value("LUMEN_API_PORT", "8000")},
             )
         except OSError:
             print("error: task_start_failed")

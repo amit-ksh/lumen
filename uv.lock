@@ -4,11 +4,11 @@ requires-python = "==3.13.*"
 
 [manifest]
 members = [
-    "mediguard-api",
-    "mediguard-contracts",
-    "mediguard-forwarder",
-    "mediguard-runtime",
-    "mediguard-workspace",
+    "lumen-api",
+    "lumen-contracts",
+    "lumen-forwarder",
+    "lumen-runtime",
+    "lumen-workspace",
 ]
 
 [[package]]
@@ -620,7 +620,7 @@ wheels = [
 ]
 
 [[package]]
-name = "mediguard-api"
+name = "lumen-api"
 version = "0.0.0"
 source = { editable = "apps/api" }
 dependencies = [
@@ -629,8 +629,8 @@ dependencies = [
     { name = "cryptography" },
     { name = "fastapi" },
     { name = "httpx" },
-    { name = "mediguard-contracts" },
-    { name = "mediguard-runtime" },
+    { name = "lumen-contracts" },
+    { name = "lumen-runtime" },
     { name = "psycopg", extra = ["binary"] },
     { name = "pydantic-settings" },
     { name = "sqlalchemy" },
@@ -644,8 +644,8 @@ requires-dist = [
     { name = "cryptography", specifier = "==50.0.2" },
     { name = "fastapi", specifier = "==0.162.0" },
     { name = "httpx", specifier = "==0.28.1" },
-    { name = "mediguard-contracts", editable = "packages/contracts" },
-    { name = "mediguard-runtime", editable = "packages/runtime" },
+    { name = "lumen-contracts", editable = "packages/contracts" },
+    { name = "lumen-runtime", editable = "packages/runtime" },
     { name = "psycopg", extras = ["binary"], specifier = "==3.3.8" },
     { name = "pydantic-settings", specifier = "==2.16.2" },
     { name = "sqlalchemy", specifier = "==2.1.8" },
@@ -653,7 +653,7 @@ requires-dist = [
 ]
 
 [[package]]
-name = "mediguard-contracts"
+name = "lumen-contracts"
 version = "0.0.0"
 source = { editable = "packages/contracts" }
 dependencies = [
@@ -664,29 +664,29 @@ dependencies = [
 requires-dist = [{ name = "pydantic", specifier = "==2.14.2" }]
 
 [[package]]
-name = "mediguard-forwarder"
+name = "lumen-forwarder"
 version = "0.0.0"
 source = { editable = "apps/forwarder" }
 dependencies = [
     { name = "httpx" },
-    { name = "mediguard-contracts" },
-    { name = "mediguard-runtime" },
+    { name = "lumen-contracts" },
+    { name = "lumen-runtime" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "httpx", specifier = "==0.28.1" },
-    { name = "mediguard-contracts", editable = "packages/contracts" },
-    { name = "mediguard-runtime", editable = "packages/runtime" },
+    { name = "lumen-contracts", editable = "packages/contracts" },
+    { name = "lumen-runtime", editable = "packages/runtime" },
 ]
 
 [[package]]
-name = "mediguard-runtime"
+name = "lumen-runtime"
 version = "0.0.0"
 source = { editable = "packages/runtime" }
 
 [[package]]
-name = "mediguard-workspace"
+name = "lumen-workspace"
 version = "0.0.0"
 source = { virtual = "." }
 

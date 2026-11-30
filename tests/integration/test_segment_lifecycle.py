@@ -6,10 +6,10 @@ from uuid import UUID
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.inventory.resolver import resolve_static_identity
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.inventory.resolver import resolve_static_identity
 from sqlalchemy import select, text
 from sqlalchemy.exc import DBAPIError
 

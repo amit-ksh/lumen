@@ -1,4 +1,4 @@
-# Codex Instructions — MediGuard
+# Codex Instructions — Lumen
 
 ## Operating rules
 
@@ -52,7 +52,7 @@ As applicable, every change must pass formatting/lint, static/type checks, unit 
 
 ## Project skills and continuation
 
-Discoverable project skills are in `.agents/skills/`. Use `mediguard-audit`, `mediguard-implement`, `mediguard-feature-plan`, `mediguard-release-review` and `mediguard-scenario` for the converted prompt workflows. Domain skills: `mediguard-ingestion`, `mediguard-database-auth`, `mediguard-detection`, `mediguard-ui`, `mediguard-environment`, `mediguard-ai`; load the one relevant to the current increment. Original `prompts/` files remain entry points.
+Discoverable project skills are in `.agents/skills/`. Use `lumen-audit`, `lumen-implement`, `lumen-feature-plan`, `lumen-release-review` and `lumen-scenario` for the converted prompt workflows. Domain skills: `lumen-ingestion`, `lumen-database-auth`, `lumen-detection`, `lumen-ui`, `lumen-environment`, `lumen-ai`; load the one relevant to the current increment. Original `prompts/` files remain entry points.
 
 Read `docs/implementation-state.md` when continuing this goal; dependency and feature commitments live in `docs/28-implementation-roadmap.md`. The user requests autonomous routine decisions while unavailable and a commit after each completed checkpoint. Preserve user changes and record actual verification before committing. Existing boundary approval requirements still apply.
 

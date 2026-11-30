@@ -7,28 +7,28 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.db import transaction
-from mediguard_api.detection.models import (
+from lumen_api.db import transaction
+from lumen_api.detection.models import (
     AlertMatch,
     NetworkIncident,
     RuleDefinition,
     RuleEvaluation,
     RuleTask,
 )
-from mediguard_api.detection.temporal_models import (
+from lumen_api.detection.temporal_models import (
     FailureWindowAnchor,
     FailureWindowSnapshot,
     FailureWindowWitness,
     SourceWindowClock,
     WindowAdmission,
 )
-from mediguard_api.detection.worker import run_one
-from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
-from mediguard_api.retention.eligibility import current_policy, source_eligibility
-from mediguard_api.retention.models import RetentionPolicyRevision, RetentionRun
-from mediguard_api.sources.models import SourceCompletion
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.detection.worker import run_one
+from lumen_api.errors import ApiError
+from lumen_api.ingestion.models import EvaluationJob, IngestBatch, IngestResult, NetworkEvent
+from lumen_api.retention.eligibility import current_policy, source_eligibility
+from lumen_api.retention.models import RetentionPolicyRevision, RetentionRun
+from lumen_api.sources.models import SourceCompletion
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import delete, func, inspect, select, update
 
 from tests.conftest import migration_config

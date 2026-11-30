@@ -4,7 +4,7 @@ import { actorFor, openSignIn, test, expect, type Page } from "./fixture";
 
 // F5: tenant profile and suspended-state screen. Local lab only; operator commands are CLI-only.
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
 

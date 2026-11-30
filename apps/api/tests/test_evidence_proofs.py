@@ -2,7 +2,7 @@ import hashlib
 import hmac
 
 import pytest
-from mediguard_api.auth.proofs import SessionProofs
+from lumen_api.auth.proofs import SessionProofs
 
 KEY = "fictional-evidence-purpose-fixture-" * 2
 

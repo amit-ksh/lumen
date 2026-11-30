@@ -5,9 +5,9 @@ from uuid import uuid4
 import pytest
 from argon2 import PasswordHasher, extract_parameters
 from argon2.low_level import Type
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.errors import ApiError
+from lumen_api.auth.passwords import Passwords
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.errors import ApiError
 
 
 def test_session_proofs_bind_routing_secret_and_csrf_domains() -> None:

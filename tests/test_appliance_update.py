@@ -8,16 +8,16 @@ from pathlib import Path
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from mediguard_api.appliance import cli
-from mediguard_api.appliance.manifest import (
+from lumen_api.appliance import cli
+from lumen_api.appliance.manifest import (
     UpdateRefused,
     build_payload,
     load_signed,
     sign_manifest,
 )
-from mediguard_api.appliance.updater import Appliance, Ports
+from lumen_api.appliance.updater import Appliance, Ports
 
-IMAGE = "registry.lab.invalid/mediguard/api@sha256:" + "a" * 64
+IMAGE = "registry.lab.invalid/lumen/api@sha256:" + "a" * 64
 
 
 class Recorder:
@@ -239,7 +239,7 @@ def test_unpinned_image_and_traversal_name_refused(tmp_path: Path, key: Ed25519P
             bundle_dir=bundle,
             artifact_files=["n.txt"],
             release_notes_file="n.txt",
-            images=["registry.lab.invalid/mediguard/api:latest"],
+            images=["registry.lab.invalid/lumen/api:latest"],
         )
     assert unpinned.value.code == "image_not_pinned_by_digest"
     with pytest.raises(UpdateRefused):
@@ -368,7 +368,7 @@ def test_secrets_never_in_output_state_or_journal(
 ) -> None:
     seed = seed_of(key)
     monkeypatch.setenv("TEST_UPDATE_KEY", seed)
-    monkeypatch.setenv("MEDIGUARD_UPDATE_SIGNING_KEY_REF", "env:TEST_UPDATE_KEY")
+    monkeypatch.setenv("LUMEN_UPDATE_SIGNING_KEY_REF", "env:TEST_UPDATE_KEY")
     bundle = tmp_path / "b"
     bundle.mkdir()
     (bundle / "a.tar").write_bytes(b"a")
@@ -383,7 +383,7 @@ def test_secrets_never_in_output_state_or_journal(
     )  # fmt: skip
     assert code == 0
     pub = tmp_path / "pub.txt"
-    from mediguard_api.appliance.manifest import public_line
+    from lumen_api.appliance.manifest import public_line
 
     pub.write_text("# lab key\n" + public_line(key.public_key()))
     root = tmp_path / "root"
@@ -409,7 +409,7 @@ def test_cli_wrong_key_and_missing_inputs(
 ) -> None:
     manifest, bundle = make_bundle(tmp_path, Ed25519PrivateKey.generate())
     pub = tmp_path / "pub.txt"
-    from mediguard_api.appliance.manifest import public_line
+    from lumen_api.appliance.manifest import public_line
 
     pub.write_text(public_line(key.public_key()))
     root = tmp_path / "root"

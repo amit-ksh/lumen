@@ -29,7 +29,7 @@ The source port, transaction id, TTLs, flags, RTT, class and rejected flag are n
 
 **Identity and idempotency.** Tenant and sensor come from the sensor credential. Body fields named `sensor_id` or `tenant_id` are rejected at the request or row level. `stable_record_key` is unique per tenant and sensor; the version-1 fingerprint binds tenant, sensor, key, time, endpoints, protocol and normalized name. A repeated key with identical facts is a duplicate; with different facts it is a `record_conflict`. Source time (`observed_at`) and server receive time (`received_at`) are stored separately, and a difference above 120 seconds sets `time_quality = skew_suspected`.
 
-**Conn identity is untouched.** `mediguard_contracts/network.py` is not edited. A regression test pins the conn `CanonicalEvent` fingerprint and record digest to values recorded before this change.
+**Conn identity is untouched.** `lumen_contracts/network.py` is not edited. A regression test pins the conn `CanonicalEvent` fingerprint and record digest to values recorded before this change.
 
 **Reads.** `GET /api/v1/events/dns` and `/{id}`, and `GET /api/v1/dns/alerts` and `/{id}`, require analyst or administrator. Viewers receive 403 because names are raw metadata. `EventDetail.observed_names` (at most 10) is joined at read time by tenant, capture segment, origin IP, answer IP and a window of the 300 seconds before the connection. It is correlation context, never a claim about a process or intent.
 
@@ -43,7 +43,7 @@ DNS-001 lives outside the frozen `SPECS` catalog and outside `network_alerts`: o
 
 **Retention.** `retention_policy_revisions.dns_observation_days` (1 to 3650, null and disabled by default) is wired into the policy view, patch, audit field list and read defaults. Identity-retention review lists `dns_evidence` as a device dependency, and the identity commitment includes DNS rows and approved domains.
 
-**Forwarder.** `mediguard-forwarder --dns-fixture <id>` sends only a packaged, digest-pinned fixture (`fixtures/dns-v1`). It has no path, interface or capture argument, no source session and no local checkpoint. Batch ids are derived from the fixture id and an optional run id, so retries are idempotent.
+**Forwarder.** `lumen-forwarder --dns-fixture <id>` sends only a packaged, digest-pinned fixture (`fixtures/dns-v1`). It has no path, interface or capture argument, no source session and no local checkpoint. Batch ids are derived from the fixture id and an optional run id, so retries are idempotent.
 
 ## Consequences and accepted limits
 

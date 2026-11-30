@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mediguard Database Auth"
-  short_description: "Implement MediGuard PostgreSQL models/migrations, tenant"
-  default_prompt: "Use $mediguard-database-auth for the selected MediGuard task."

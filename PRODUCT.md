@@ -1,4 +1,4 @@
-# MediGuard product context
+# Lumen product context
 
 <!-- impeccable:product-schema 1 -->
 
@@ -12,7 +12,7 @@ The user delegated routine technical decisions. Preserve accepted ADR-0003: Next
 
 ## Users and purpose
 
-Security analysts investigate observed network metadata, administrators manage inventory/sensors/baselines/access, and viewers read approved summaries. MediGuard connects fictional registered lab devices to passive observations and explainable deterministic alerts without device software changes. It supports human investigation; it does not establish device safety or clinical condition.
+Security analysts investigate observed network metadata, administrators manage inventory/sensors/baselines/access, and viewers read approved summaries. Lumen connects fictional registered lab devices to passive observations and explainable deterministic alerts without device software changes. It supports human investigation; it does not establish device safety or clinical condition.
 
 ## Operating context
 
@@ -24,7 +24,7 @@ The full feature ledger is [roadmap](docs/28-implementation-roadmap.md). AGENTS.
 
 ## Brand commitments and evidence
 
-User explicitly requests a light dashboard, large icons and use of the references folder. The supplied Mediq HTML supplies neutral/green surfaces, soft controls and readable typography; its patient-care content is not product truth for MediGuard. The supplied video is a visual reference only. There is no customer evidence or certification. Finite synthetic performance measurements are recorded in the implementation state; they are not a production SLA.
+User explicitly requests a light dashboard, large icons and use of the references folder. The supplied Mediq HTML supplies neutral/green surfaces, soft controls and readable typography; its patient-care content is not product truth for Lumen. The supplied video is a visual reference only. There is no customer evidence or certification. Finite synthetic performance measurements are recorded in the implementation state; they are not a production SLA.
 
 ## Assumptions
 

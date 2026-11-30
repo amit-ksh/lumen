@@ -14,7 +14,7 @@ from scripts.synthetic_pcap_failures import assert_zero_payload, datasets
 
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / "data/fixtures/zeek-9.0.1"
-TARGET = ROOT / "packages/contracts/src/mediguard_contracts/fixtures/pcap-v1"
+TARGET = ROOT / "packages/contracts/src/lumen_contracts/fixtures/pcap-v1"
 GENERATORS = {
     "header": "scripts/synthetic_pcap.py",
     "matrix": "scripts/synthetic_pcap.py",

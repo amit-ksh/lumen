@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from typing import Any
 from uuid import uuid4
 
-from mediguard_api.openapi import PUBLIC_BROWSER_ROUTES, PUBLIC_REDIRECT_PATHS
+from lumen_api.openapi import PUBLIC_BROWSER_ROUTES, PUBLIC_REDIRECT_PATHS
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
@@ -74,7 +74,7 @@ def operations(spec: dict[str, Any]) -> Iterator[tuple[str, str, dict[str, Any]]
     for path, item in spec["paths"].items():
         for method, operation in item.items():
             if (
-                operation.get("x-mediguard-client", {}).get("browser")
+                operation.get("x-lumen-client", {}).get("browser")
                 and path not in SESSION_ENTRY_PATHS
                 # Pre-session routes (login, MFA challenge, OIDC start) carry no tenant authority.
                 and path not in {public for public, _ in PUBLIC_BROWSER_ROUTES}
@@ -90,7 +90,7 @@ def sensor_operations(spec: dict[str, Any]) -> list[tuple[str, str]]:
         for method, operation in item.items()
         if not path.startswith("/health")
         and path not in PUBLIC_REDIRECT_PATHS
-        and not operation.get("x-mediguard-client", {}).get("browser")
+        and not operation.get("x-lumen-client", {}).get("browser")
     )
 
 

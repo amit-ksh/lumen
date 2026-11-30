@@ -1,11 +1,11 @@
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import Device, DeviceMapping, MappingRevision
-from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, SegmentCreate
-from mediguard_api.inventory.service import create_device, create_mapping, create_segment
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.inventory.models import Device, DeviceMapping, MappingRevision
+from lumen_api.inventory.schemas import DeviceCreate, MappingCreate, SegmentCreate
+from lumen_api.inventory.service import create_device, create_mapping, create_segment
 from sqlalchemy import func, select, update
 from sqlalchemy.exc import IntegrityError
 

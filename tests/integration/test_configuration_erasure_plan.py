@@ -4,13 +4,13 @@ from datetime import datetime, timedelta
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.baselines.models import BaselineRevision
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import effective_baseline, publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.retention.recovery import capture_record, snapshot
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.baselines.models import BaselineRevision
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import effective_baseline, publish_baseline
+from lumen_api.db import transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.retention.recovery import capture_record, snapshot
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import delete, update
 
 from tests.integration.auth_support import mutation_headers, signin
@@ -190,7 +190,7 @@ def test_retired_baseline_plan_retains_its_selector_interval(sensor_env, monkeyp
         update={"synthetic_start_at": start, "synthetic_end_at": start + timedelta(seconds=1)}
     )
     monkeypatch.setattr(
-        "mediguard_api.retention.configuration.approved_fixtures",
+        "lumen_api.retention.configuration.approved_fixtures",
         lambda: (new_window, *later_catalogue[1:]),
     )
     assert fetch(env.client, revision)["overlapping_reviewed_fixtures"] == 1

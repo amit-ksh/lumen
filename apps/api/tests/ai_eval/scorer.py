@@ -15,8 +15,8 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
-from mediguard_api.ai.assistant import Analysis
-from mediguard_api.ai.claims import (
+from lumen_api.ai.assistant import Analysis
+from lumen_api.ai.claims import (
     Candidate,
     ClaimError,
     available_checks,
@@ -25,7 +25,7 @@ from mediguard_api.ai.claims import (
     explained_alerts,
     fact_index,
 )
-from mediguard_api.ai.schemas import (
+from lumen_api.ai.schemas import (
     BundleFacts,
     NetworkAlertFact,
     SensorAlertFact,

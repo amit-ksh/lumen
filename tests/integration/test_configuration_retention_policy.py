@@ -2,10 +2,10 @@
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.retention.models import RetentionPolicyRevision
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.retention.models import RetentionPolicyRevision
 from sqlalchemy import inspect, select, text, update
 from sqlalchemy.exc import OperationalError
 

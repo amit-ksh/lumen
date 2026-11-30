@@ -33,14 +33,14 @@ MODES = (
 
 
 def _facts(request_body: dict):
-    from mediguard_api.ai.schemas import BundleFacts
+    from lumen_api.ai.schemas import BundleFacts
 
     sent = json.loads(request_body["input"])
     return BundleFacts.model_validate(sent["evidence"], strict=False), sent["facts_sha256"]
 
 
 def candidate_text(mode: str, request_body: dict) -> str:
-    from mediguard_api.ai.claims import fallback_candidate
+    from lumen_api.ai.claims import fallback_candidate
 
     facts, digest = _facts(request_body)
     base = json.loads(fallback_candidate(facts).model_dump_json())

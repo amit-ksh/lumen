@@ -4,7 +4,7 @@ import type { Locator } from "@playwright/test";
 import { openSignIn, test, expect, actorFor, type Page } from "./fixture";
 
 const accounts = JSON.parse(
-  readFileSync(process.env.MEDIGUARD_E2E_CREDENTIALS!, "utf8"),
+  readFileSync(process.env.LUMEN_E2E_CREDENTIALS!, "utf8"),
 ) as { workspace: string };
 const origin = "http://127.0.0.1:3100";
 

@@ -4,11 +4,11 @@ from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.main import create_app
-from mediguard_api.secretstore import KeyRing
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.settings import Settings
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.main import create_app
+from lumen_api.secretstore import KeyRing
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.settings import Settings
 
 NOW = datetime(2026, 11, 20, 12, 0, tzinfo=UTC)
 

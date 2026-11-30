@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Audit"
+  short_description: "Audit the Lumen repository and iterate its"
+  default_prompt: "Use $lumen-audit for the selected Lumen task."

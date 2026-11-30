@@ -33,7 +33,7 @@
       },
       "network": {"properties": {"transport": {"type": "keyword"}}},
       "observer": {"properties": {"type": {"type": "keyword"}}},
-      "MediGuard": {"type": "object", "enabled": false}
+      "Lumen": {"type": "object", "enabled": false}
     }
   }
 }

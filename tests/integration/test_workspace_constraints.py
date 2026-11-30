@@ -5,23 +5,23 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import TENANT_ID, decode_bundle
-from mediguard_api.demo.models import DemoSeedRun
-from mediguard_api.demo.private_files import read_private
-from mediguard_api.demo.service import seed_with_delivery
-from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
-from mediguard_api.detection.models import AlertMatch, NetworkAlert, NetworkIncident, RuleEvaluation
-from mediguard_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
-from mediguard_api.factory import create_app
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.sources.models import SourceCompletion, SourceSession
-from mediguard_api.tenancy.repository import TenantScope
-from mediguard_api.workspace.models import WorkspaceSettings
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.passwords import Passwords
+from lumen_api.db import transaction
+from lumen_api.demo.bundle import TENANT_ID, decode_bundle
+from lumen_api.demo.models import DemoSeedRun
+from lumen_api.demo.private_files import read_private
+from lumen_api.demo.service import seed_with_delivery
+from lumen_api.detection.gap_models import SensorGapAlert, SensorGapEpisode, SensorGapIncident
+from lumen_api.detection.models import AlertMatch, NetworkAlert, NetworkIncident, RuleEvaluation
+from lumen_api.detection.temporal_models import FailureWindowSnapshot, FailureWindowWitness
+from lumen_api.factory import create_app
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.sources.models import SourceCompletion, SourceSession
+from lumen_api.tenancy.repository import TenantScope
+from lumen_api.workspace.models import WorkspaceSettings
 from sqlalchemy import inspect, select
 from sqlalchemy.exc import DBAPIError
 

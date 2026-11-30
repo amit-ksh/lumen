@@ -2,9 +2,9 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 import pytest
-from mediguard_api import pagination
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.errors import ApiError
+from lumen_api import pagination
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.errors import ApiError
 
 
 def test_cursor_is_bound_to_tenant_user_purpose_filters_and_key_with_exact_time():
@@ -48,7 +48,7 @@ def test_large_valid_filter_context_is_hashed_before_signing():
 
 
 def test_equivalent_timestamp_offsets_and_ipv6_spellings_have_one_filter_context():
-    from mediguard_api.events.schemas import EventQuery
+    from lumen_api.events.schemas import EventQuery
 
     utc = EventQuery.model_validate(
         {

@@ -21,7 +21,7 @@ Migration0018 adds only the tenant-owned override and composite updater FK.
 
 [ADR-0009](adr/ADR-0009-ingestion-and-evaluation-correctness.md) is authoritative for replay identity, timestamp precision, indexed batch outcomes, checkpoints, immutable historical references and durable evaluation. Executable schemas add `source_session_id`, `fingerprint_version`, `stable_record_key`, `capture_segment_id`, `mapping_revision_id`, `baseline_revision_id` and evaluation time quality where applicable. Referenced tenant resources require composite tenant foreign keys. Zeek UID alone is not stable replay identity.
 
-The first executable network contract is in `packages/contracts/src/mediguard_contracts/network.py`, with synthetic fixtures and validation tests. [Foundation record](32-contracts-and-database-foundation.md) defines current limits and verification scope. Unrepresentable/malformed source times are rejected rather than normalized into an event with an invented time; `invalid_source_time` is a row rejection, while stored valid events carry `normal` or `skew_suspected`.
+The first executable network contract is in `packages/contracts/src/lumen_contracts/network.py`, with synthetic fixtures and validation tests. [Foundation record](32-contracts-and-database-foundation.md) defines current limits and verification scope. Unrepresentable/malformed source times are rejected rather than normalized into an event with an invented time; `invalid_source_time` is a row rejection, while stored valid events carry `normal` or `skew_suspected`.
 
 ## Canonical network event
 
@@ -69,19 +69,19 @@ Zeek fields vary by version/protocol. Required fields must validate; optional fi
 
 MVP resolves origin IP to a static configured mapping inside a tenant/lab segment. Mapping includes effective period and optionally MAC/interface context. IP is not a stable hardware identity. If zero or multiple devices match, leave unresolved/ambiguous; do not guess.
 
-Executable inventory/mapping schemas are in `apps/api/src/mediguard_api/inventory/schemas.py`; [ADR-0013](adr/ADR-0013-inventory-and-historical-static-identity.md) and [checkpoint](34-inventory-and-static-identity.md) specify fields, bounds and tests. Stable mapping bindings reference tenant/device/capture segment; append-only revisions reference author, address, confidence, state, rationale and UTC effective/recorded times. Choose the highest published version eligible at source time before filtering address/state/end. This supports future cancellation and prevents old revisions from reappearing. Archive time affects current/future identity while preserving earlier resolution. The internal resolver returns resolved/unknown/ambiguous, exact selected revision or bounded candidate IDs/count lower bound. [Ingestion](42-durable-metadata-ingestion.md) now persists that selection and normalized candidate rows. Device profile/name edits do not rewrite mapping snapshots or stored evidence.
+Executable inventory/mapping schemas are in `apps/api/src/lumen_api/inventory/schemas.py`; [ADR-0013](adr/ADR-0013-inventory-and-historical-static-identity.md) and [checkpoint](34-inventory-and-static-identity.md) specify fields, bounds and tests. Stable mapping bindings reference tenant/device/capture segment; append-only revisions reference author, address, confidence, state, rationale and UTC effective/recorded times. Choose the highest published version eligible at source time before filtering address/state/end. This supports future cancellation and prevents old revisions from reappearing. Archive time affects current/future identity while preserving earlier resolution. The internal resolver returns resolved/unknown/ambiguous, exact selected revision or bounded candidate IDs/count lower bound. [Ingestion](42-durable-metadata-ingestion.md) now persists that selection and normalized candidate rows. Device profile/name edits do not rewrite mapping snapshots or stored evidence.
 
 ## Sensor credential contract
 
 One high-entropy token per sensor. Store only a one-way hash/HMAC using a server-held pepper. Display raw token once. Bind token to sensor and tenant server-side. Revoke/rotate with audit event. Use TLS outside local development. The request body cannot select a different sensor or tenant.
 
-Executable registry/credential/heartbeat contracts are in `apps/api/src/mediguard_api/sensors/`; [ADR-0014](adr/ADR-0014-sensor-credentials-and-heartbeat-contact.md) and [checkpoint](35-sensor-credentials-and-heartbeat.md) define current evidence. Sensor bearer proofs are separate from user sessions; only token HMAC/key fingerprint are stored, with one unrevoked credential per sensor. Heartbeat UUID keys are scoped by credential-derived tenant/sensor; same normalized request returns its original ACK without refreshing last-seen, conflicts return 409. Receipts preserve credential/sequence/server contact/previous-contact lineage and typed reported diagnostics. Sender clocks and body identity/payload extensions are rejected. Contact time is sampled after authenticated serialization and is not wire-arrival measurement; diagnostics/declared mode never establish packet coverage.
+Executable registry/credential/heartbeat contracts are in `apps/api/src/lumen_api/sensors/`; [ADR-0014](adr/ADR-0014-sensor-credentials-and-heartbeat-contact.md) and [checkpoint](35-sensor-credentials-and-heartbeat.md) define current evidence. Sensor bearer proofs are separate from user sessions; only token HMAC/key fingerprint are stored, with one unrevoked credential per sensor. Heartbeat UUID keys are scoped by credential-derived tenant/sensor; same normalized request returns its original ACK without refreshing last-seen, conflicts return 409. Receipts preserve credential/sequence/server contact/previous-contact lineage and typed reported diagnostics. Sender clocks and body identity/payload extensions are rejected. Contact time is sampled after authenticated serialization and is not wire-arrival measurement; diagnostics/declared mode never establish packet coverage.
 
 [Checkpoint134](134-revoked-sensor-proof-retention.md) defines the additive revoked proof policy, bounded erasure receipt and preserved credential identity on the isolated branch.
 
 ## Executable baseline contract
 
-`apps/api/src/mediguard_api/baselines/` implements tenant/device/capture-segment containers and immutable full approval snapshots under [ADR-0016](adr/ADR-0016-immutable-scoped-baseline-publication.md); [evidence](37-baseline-publication.md) records exact scope. Revisions contain state/version, owner/approver, rationale, UTC recorded/effective interval and derived peer/service counts. Required explicit arrays are bounded to 100 each; canonical peer IPs and scoped nullable service tuples are unique. Peer annotations do not infer identity; configured service labels do not imply observed L7 telemetry. PostgreSQL composite tenant and same-revision peer FKs use RESTRICT. Normal publication cannot backdate.
+`apps/api/src/lumen_api/baselines/` implements tenant/device/capture-segment containers and immutable full approval snapshots under [ADR-0016](adr/ADR-0016-immutable-scoped-baseline-publication.md); [evidence](37-baseline-publication.md) records exact scope. Revisions contain state/version, owner/approver, rationale, UTC recorded/effective interval and derived peer/service counts. Required explicit arrays are bounded to 100 each; canonical peer IPs and scoped nullable service tuples are unique. Peer annotations do not infer identity; configured service labels do not imply observed L7 telemetry. PostgreSQL composite tenant and same-revision peer FKs use RESTRICT. Normal publication cannot backdate.
 
 Historical selection uses highest eligible publication version before state/end filtering. Active empty policy is distinct from missing/not-yet-effective/retired/expired configuration. Current context includes published version, explicit status/reason and selected full snapshot when available. Device archive excludes at/after archive time; earlier policy remains readable. Ingestion now persists the selected immutable baseline/revision and reason at original source time. Detection evaluation and alert evidence remain required; pending jobs do not claim implemented detectors.
 
@@ -149,7 +149,7 @@ Use a consistent error envelope with machine code, human-safe message and reques
 
 ## Executable browser/user contracts
 
-`apps/api/src/mediguard_api/auth/schemas.py` defines strict extra-field rejection, secret-wrapped bounded password inputs, safe user views and UUID cursor pages. The error contract is `{"request_id": "UUID", "error": {"code": "stable_code", "message": "safe text"}}`; validation errors never include submitted values. Login/me/rotation return user, CSRF proof and absolute expiry; the session credential appears only in a host-only HttpOnly cookie. User views omit password/session hashes. User access PATCH requires a positive integer version and non-null role/active changes; conflicts return 409.
+`apps/api/src/lumen_api/auth/schemas.py` defines strict extra-field rejection, secret-wrapped bounded password inputs, safe user views and UUID cursor pages. The error contract is `{"request_id": "UUID", "error": {"code": "stable_code", "message": "safe text"}}`; validation errors never include submitted values. Login/me/rotation return user, CSRF proof and absolute expiry; the session credential appears only in a host-only HttpOnly cookie. User views omit password/session hashes. User access PATCH requires a positive integer version and non-null role/active changes; conflicts return 409.
 
 Migration `0003_browser_auth` adds tenant-owned sessions with a composite tenant/user FK, stored token HMAC, user-version snapshot, created/authenticated/expiry/revocation times and indexes. `auth_rate_buckets` is explicitly global infrastructure state containing HMAC-only keys and short-lived counters, never plaintext credential-routing labels. [ADR-0012](adr/ADR-0012-browser-authentication-and-session-lifecycle.md) and [verification](33-authentication-and-access.md) define its narrow exception to tenant-owned query rules. Future resource and sensor contracts still require implementation and their own authorization tests.
 
@@ -273,7 +273,7 @@ No database migration, durable export object or additional collection is added.
 
 ## Synthetic DNS enrichment contracts (ADR-0047)
 
-`ZeekDnsQuery` (`mediguard_contracts/dns.py`) is a closed allowlist (`extra="forbid"`) of
+`ZeekDnsQuery` (`lumen_contracts/dns.py`) is a closed allowlist (`extra="forbid"`) of
 `ts`, `uid`, `id.orig_h`, `id.resp_h`, `id.resp_p`, `proto` (`tcp`/`udp`), `query`,
 `qtype_name` (`A`, `AAAA`, `CNAME`, `PTR`, `SRV`), optional `rcode_name` and up to eight IP
 `answers`. `query` is normalized (lower case, one trailing dot removed, IDNA, at most 253
@@ -315,7 +315,7 @@ count. `GET /api/v1/dns/alerts` and `/dns/alerts/{id}` are removed.
 
 ## Synthetic passive identity contracts (ADR-0048)
 
-`PassiveIdentityObservation` (`mediguard_contracts/identity.py`) is a closed allowlist
+`PassiveIdentityObservation` (`lumen_contracts/identity.py`) is a closed allowlist
 (`extra="forbid"`): `ts`, `uid`, `kind` (`dhcp_lease` or `arp_observation`), `mac`
 (normalized lower-case colon form, **only the synthetic locally administered `02:` prefix**),
 `ip`, `lease_seconds` (60 to 604800, DHCP only) and an optional `segment` slug that must equal

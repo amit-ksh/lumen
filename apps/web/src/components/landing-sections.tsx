@@ -38,7 +38,7 @@ const limits = [
   {
     icon: ComputerIcon,
     title: "No agent, no image changes",
-    text: "MediGuard never asks you to install software on a device.",
+    text: "Lumen never asks you to install software on a device.",
   },
   {
     icon: Activity01Icon,

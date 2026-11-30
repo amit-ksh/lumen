@@ -3,22 +3,22 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.baselines.models import BaselineRevision
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.ingestion.models import (
+from lumen_api.baselines.models import BaselineRevision
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import transaction
+from lumen_api.ingestion.models import (
     EvaluationJob,
     EventIdentityCandidate,
     IngestBatch,
     IngestResult,
     NetworkEvent,
 )
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.inventory.schemas import DeviceCreate, MappingCreate, MappingPublish
-from mediguard_api.inventory.service import create_device, create_mapping, publish_mapping
-from mediguard_api.sensors.models import SensorCredential
-from mediguard_api.sources.models import SourceSession
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.inventory.schemas import DeviceCreate, MappingCreate, MappingPublish
+from lumen_api.inventory.service import create_device, create_mapping, publish_mapping
+from lumen_api.sensors.models import SensorCredential
+from lumen_api.sources.models import SourceSession
 from sqlalchemy import delete, event, func, select, update
 from sqlalchemy.exc import DataError, IntegrityError
 

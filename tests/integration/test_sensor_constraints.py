@@ -1,13 +1,13 @@
 from uuid import UUID, uuid4
 
 import pytest
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.db import transaction
-from mediguard_api.inventory.schemas import SegmentCreate
-from mediguard_api.inventory.service import create_segment
-from mediguard_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
-from mediguard_api.sensors.schemas import SensorCreate
-from mediguard_api.sensors.service import create_sensor
+from lumen_api.audit.service import verify_chain
+from lumen_api.db import transaction
+from lumen_api.inventory.schemas import SegmentCreate
+from lumen_api.inventory.service import create_segment
+from lumen_api.sensors.models import Sensor, SensorCredential, SensorHeartbeat
+from lumen_api.sensors.schemas import SensorCreate
+from lumen_api.sensors.service import create_sensor
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 

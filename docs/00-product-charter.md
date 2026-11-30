@@ -2,7 +2,7 @@
 
 ## Product
 
-**MediGuard** is a QNX-aware, agentless cybersecurity monitoring and investigation platform for healthcare/embedded-device network environments. Its MVP observes network metadata at a controlled sensor point, maps observed endpoints to a manually configured demo inventory, detects deviations from approved communication baselines and presents evidence for human investigation.
+**Lumen** is a QNX-aware, agentless cybersecurity monitoring and investigation platform for healthcare/embedded-device network environments. Its MVP observes network metadata at a controlled sensor point, maps observed endpoints to a manually configured demo inventory, detects deviations from approved communication baselines and presents evidence for human investigation.
 
 “QNX-aware” describes the intended target environment and device profiles. MVP does not inspect QNX internals and cannot prove a given endpoint is running QNX. A QNX host/VM may optionally generate traffic, but is not a prerequisite.
 

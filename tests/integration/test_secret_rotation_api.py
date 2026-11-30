@@ -2,8 +2,8 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from mediguard_api.auth.proofs import SessionProofs
-from mediguard_api.sensors.proofs import SensorProofs
+from lumen_api.auth.proofs import SessionProofs
+from lumen_api.sensors.proofs import SensorProofs
 
 from tests.integration.sensor_support import SensorEnvironment, bearer, heartbeat_body
 

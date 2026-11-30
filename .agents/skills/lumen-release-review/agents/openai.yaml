@@ -1,0 +1,4 @@
+interface:
+  display_name: "Lumen Release Review"
+  short_description: "Review Lumen security and release readiness against"
+  default_prompt: "Use $lumen-release-review for the selected Lumen task."

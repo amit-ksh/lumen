@@ -5,8 +5,8 @@ import json
 from datetime import UTC, datetime
 
 import pytest
-from mediguard_api.oidc.discovery import check_issuer
-from mediguard_api.oidc.jwt import TokenError, sign_hs256, verify_id_token
+from lumen_api.oidc.discovery import check_issuer
+from lumen_api.oidc.jwt import TokenError, sign_hs256, verify_id_token
 
 KEY = b"synthetic-client-secret-0123456789abcdef"
 NOW = datetime(2026, 11, 5, 12, 0, tzinfo=UTC)

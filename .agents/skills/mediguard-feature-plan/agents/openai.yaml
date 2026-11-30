@@ -1,4 +1,0 @@
-interface:
-  display_name: "Mediguard Feature Plan"
-  short_description: "Plan a new or changed MediGuard feature, including"
-  default_prompt: "Use $mediguard-feature-plan for the selected MediGuard task."

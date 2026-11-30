@@ -1995,7 +1995,7 @@
           "selected": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/mediguard_api__baselines__schemas__RevisionView"
+                "$ref": "#/components/schemas/lumen_api__baselines__schemas__RevisionView"
               },
               {
                 "type": "null"
@@ -7999,8 +7999,8 @@
           },
           "filename": {
             "enum": [
-              "mediguard-events.csv",
-              "mediguard-incidents.csv"
+              "lumen-events.csv",
+              "lumen-incidents.csv"
             ],
             "title": "Filename",
             "type": "string"
@@ -10525,8 +10525,8 @@
             "type": "string"
           },
           "filename": {
-            "const": "mediguard-import.csv",
-            "default": "mediguard-import.csv",
+            "const": "lumen-import.csv",
+            "default": "lumen-import.csv",
             "title": "Filename",
             "type": "string"
           },
@@ -19130,7 +19130,7 @@
         "title": "WorkspacePatch",
         "type": "object"
       },
-      "mediguard_api__baselines__schemas__RevisionPage": {
+      "lumen_api__baselines__schemas__RevisionPage": {
         "properties": {
           "items": {
             "items": {
@@ -19165,7 +19165,7 @@
         "title": "RevisionPage",
         "type": "object"
       },
-      "mediguard_api__baselines__schemas__RevisionView": {
+      "lumen_api__baselines__schemas__RevisionView": {
         "properties": {
           "approved_by_user_id": {
             "format": "uuid",
@@ -19289,13 +19289,13 @@
         "title": "RevisionView",
         "type": "object"
       },
-      "mediguard_api__inventory__schemas__RevisionPage": {
+      "lumen_api__inventory__schemas__RevisionPage": {
         "properties": {
           "items": {
             "items": {
               "anyOf": [
                 {
-                  "$ref": "#/components/schemas/mediguard_api__inventory__schemas__RevisionView"
+                  "$ref": "#/components/schemas/lumen_api__inventory__schemas__RevisionView"
                 },
                 {
                   "$ref": "#/components/schemas/ErasedMappingRevision"
@@ -19324,7 +19324,7 @@
         "title": "RevisionPage",
         "type": "object"
       },
-      "mediguard_api__inventory__schemas__RevisionView": {
+      "lumen_api__inventory__schemas__RevisionView": {
         "properties": {
           "actor_user_id": {
             "format": "uuid",
@@ -19408,7 +19408,7 @@
     }
   },
   "info": {
-    "title": "MediGuard API",
+    "title": "Lumen API",
     "version": "0.0.0"
   },
   "openapi": "3.1.0",
@@ -19706,7 +19706,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -19877,7 +19877,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -20060,7 +20060,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -20243,7 +20243,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -20426,7 +20426,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -20799,7 +20799,7 @@
         "tags": [
           "audit"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -20937,7 +20937,7 @@
         "tags": [
           "audit"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -21063,7 +21063,7 @@
         "tags": [
           "audit"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -21214,7 +21214,7 @@
         "tags": [
           "audit"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -21350,7 +21350,7 @@
         "tags": [
           "audit"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -21488,7 +21488,7 @@
         "tags": [
           "audit"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -21647,7 +21647,7 @@
         "tags": [
           "audit"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -21791,7 +21791,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "establish"
@@ -21917,7 +21917,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "clear"
@@ -22043,7 +22043,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "establish"
@@ -22169,7 +22169,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -22305,7 +22305,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -22441,7 +22441,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "establish"
@@ -22567,7 +22567,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -22703,7 +22703,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -22829,7 +22829,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -22963,7 +22963,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -23100,7 +23100,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -23236,7 +23236,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "establish"
@@ -23409,7 +23409,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -23549,7 +23549,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -23685,7 +23685,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -23811,7 +23811,7 @@
         "tags": [
           "auth"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "establish"
@@ -24002,7 +24002,7 @@
         "tags": [
           "baselines"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -24039,7 +24039,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mediguard_api__baselines__schemas__RevisionView"
+                  "$ref": "#/components/schemas/lumen_api__baselines__schemas__RevisionView"
                 }
               }
             },
@@ -24160,7 +24160,7 @@
         "tags": [
           "baselines"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -24338,7 +24338,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -24487,7 +24487,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -24635,7 +24635,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -24802,7 +24802,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -24936,7 +24936,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -25074,7 +25074,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -25220,7 +25220,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -25368,7 +25368,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -25516,7 +25516,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -25678,7 +25678,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -25804,7 +25804,7 @@
         "tags": [
           "selected monitoring"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -25978,7 +25978,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -26112,7 +26112,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -26250,7 +26250,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -26412,7 +26412,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -26558,7 +26558,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -26749,7 +26749,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -26883,7 +26883,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -27021,7 +27021,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -27072,7 +27072,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mediguard_api__inventory__schemas__RevisionPage"
+                  "$ref": "#/components/schemas/lumen_api__inventory__schemas__RevisionPage"
                 }
               }
             },
@@ -27183,7 +27183,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -27218,7 +27218,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mediguard_api__inventory__schemas__RevisionView"
+                  "$ref": "#/components/schemas/lumen_api__inventory__schemas__RevisionView"
                 }
               }
             },
@@ -27329,7 +27329,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -27496,7 +27496,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -27630,7 +27630,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -27776,7 +27776,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -27922,7 +27922,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -28070,7 +28070,7 @@
         "tags": [
           "inventory"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -28228,7 +28228,7 @@
         "tags": [
           "baselines"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -28289,7 +28289,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mediguard_api__baselines__schemas__RevisionPage"
+                  "$ref": "#/components/schemas/lumen_api__baselines__schemas__RevisionPage"
                 }
               }
             },
@@ -28400,7 +28400,7 @@
         "tags": [
           "baselines"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -28445,7 +28445,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/mediguard_api__baselines__schemas__RevisionView"
+                  "$ref": "#/components/schemas/lumen_api__baselines__schemas__RevisionView"
                 }
               }
             },
@@ -28556,7 +28556,7 @@
         "tags": [
           "baselines"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -28694,7 +28694,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -28920,7 +28920,7 @@
         "tags": [
           "selected monitoring"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -29068,7 +29068,7 @@
         "tags": [
           "dns enrichment"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -29194,7 +29194,7 @@
         "tags": [
           "dns enrichment"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -29328,7 +29328,7 @@
         "tags": [
           "dns enrichment"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -29728,7 +29728,7 @@
         "tags": [
           "normalized metadata"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -30022,7 +30022,7 @@
         "tags": [
           "dns enrichment"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -30160,7 +30160,7 @@
         "tags": [
           "dns enrichment"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -30298,7 +30298,7 @@
         "tags": [
           "normalized metadata"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -30434,7 +30434,7 @@
         "tags": [
           "selected metadata export"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -30721,7 +30721,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -30859,7 +30859,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -31020,7 +31020,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -31168,7 +31168,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -31294,7 +31294,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -31428,7 +31428,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -31585,7 +31585,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -31720,7 +31720,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -31858,7 +31858,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -31996,7 +31996,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -32134,7 +32134,7 @@
         "tags": [
           "external imports"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -32456,7 +32456,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -32590,7 +32590,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -32766,7 +32766,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -32950,7 +32950,7 @@
         "tags": [
           "investigation evidence"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -33111,7 +33111,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -33264,7 +33264,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -33425,7 +33425,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -33579,7 +33579,7 @@
         "tags": [
           "local evidence preparation"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -33730,7 +33730,7 @@
         "tags": [
           "local evidence preparation"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -33883,7 +33883,7 @@
         "tags": [
           "local evidence preparation"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -34067,7 +34067,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -34251,7 +34251,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -34412,7 +34412,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -34575,7 +34575,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -34728,7 +34728,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -34889,7 +34889,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -35052,7 +35052,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -35205,7 +35205,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -35366,7 +35366,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -35529,7 +35529,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -35692,7 +35692,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -35838,7 +35838,7 @@
         "tags": [
           "metadata ingestion"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -35974,7 +35974,7 @@
         "tags": [
           "dns enrichment"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -36110,7 +36110,7 @@
         "tags": [
           "passive identity"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -36269,7 +36269,7 @@
         "tags": [
           "human investigation workflow"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -36395,7 +36395,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -36529,7 +36529,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -36667,7 +36667,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -36803,7 +36803,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -36949,7 +36949,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -37087,7 +37087,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -37233,7 +37233,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -37381,7 +37381,7 @@
         "tags": [
           "oidc-providers"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -37538,7 +37538,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -37676,7 +37676,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -37814,7 +37814,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -37962,7 +37962,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -38100,7 +38100,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -38248,7 +38248,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -38404,7 +38404,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -38542,7 +38542,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -38703,7 +38703,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -38874,7 +38874,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -39010,7 +39010,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -39148,7 +39148,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -39274,7 +39274,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -39412,7 +39412,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -39548,7 +39548,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -39686,7 +39686,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -39812,7 +39812,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -39948,7 +39948,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -40086,7 +40086,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -40212,7 +40212,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -40371,7 +40371,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -40532,7 +40532,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -40670,7 +40670,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -40808,7 +40808,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -40954,7 +40954,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -41090,7 +41090,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -41228,7 +41228,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -41354,7 +41354,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -41480,7 +41480,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -41614,7 +41614,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -41760,7 +41760,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -41906,7 +41906,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -42044,7 +42044,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -42180,7 +42180,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -42318,7 +42318,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -42466,7 +42466,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -42602,7 +42602,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -42740,7 +42740,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -42866,7 +42866,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -43004,7 +43004,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -43142,7 +43142,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -43290,7 +43290,7 @@
         "tags": [
           "source retention"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -43432,7 +43432,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -43566,7 +43566,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -43692,7 +43692,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -43826,7 +43826,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -43952,7 +43952,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -44088,7 +44088,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -44226,7 +44226,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -44374,7 +44374,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -44510,7 +44510,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -44656,7 +44656,7 @@
         "tags": [
           "private saved filters"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -44792,7 +44792,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -44918,7 +44918,7 @@
         "tags": [
           "source sessions"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -45072,7 +45072,7 @@
         "tags": [
           "source sessions"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -45220,7 +45220,7 @@
         "tags": [
           "source sessions"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -45378,7 +45378,7 @@
         "tags": [
           "source sessions"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -45526,7 +45526,7 @@
         "tags": [
           "source sessions"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -45683,7 +45683,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -45817,7 +45817,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -45955,7 +45955,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -46101,7 +46101,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -46239,7 +46239,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -46385,7 +46385,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -46543,7 +46543,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -46691,7 +46691,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -46839,7 +46839,7 @@
         "tags": [
           "sensors"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -46980,7 +46980,7 @@
         "tags": [
           "workspace context"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -47129,7 +47129,7 @@
         "tags": [
           "workspace context"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -47255,7 +47255,7 @@
         "tags": [
           "tenant"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -47389,7 +47389,7 @@
         "tags": [
           "tenant"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -47546,7 +47546,7 @@
         "tags": [
           "users"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -47680,7 +47680,7 @@
         "tags": [
           "users"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -47818,7 +47818,7 @@
         "tags": [
           "users"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -47964,7 +47964,7 @@
         "tags": [
           "users"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -48102,7 +48102,7 @@
         "tags": [
           "users"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": true,
           "session": "none"
@@ -48228,7 +48228,7 @@
         "tags": [
           "workspace context"
         ],
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": true,
           "csrf": false,
           "session": "none"
@@ -48251,7 +48251,7 @@
           }
         },
         "summary": "Live",
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"
@@ -48284,7 +48284,7 @@
           }
         },
         "summary": "Ready",
-        "x-mediguard-client": {
+        "x-lumen-client": {
           "browser": false,
           "csrf": false,
           "session": "none"

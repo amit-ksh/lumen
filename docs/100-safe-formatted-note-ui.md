@@ -294,7 +294,7 @@ keep the full goal and four-hour continuation active after the checkpoint.
 
 The settled252-case launch fails before creating a schema in6.58s because the
 existing test database container is stopped. It produces no browser acceptance.
-Inspect the existing mediguard-tests/db-test identity and exact pinned image,
+Inspect the existing lumen-tests/db-test identity and exact pinned image,
 start only that stopped container, and verify healthy. No recreation, developer
 volume/data/reset/reseed or private configuration change. The recovered complete
 252-case run uses the same406 source hashes, zero retries and owned teardown;

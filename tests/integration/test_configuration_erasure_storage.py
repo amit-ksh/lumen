@@ -5,27 +5,27 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent
-from mediguard_api.audit.service import (
+from lumen_api.audit.models import AuditEvent
+from lumen_api.audit.service import (
     CONFIGURATION_ERASURE_ACTION,
     CONFIGURATION_ERASURE_RESOURCE,
     AuditActor,
     AuditMetadata,
     append_audit,
 )
-from mediguard_api.baselines.models import BaselineRevision
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import MIGRATION_HEAD, transaction
-from mediguard_api.inventory.models import MappingRevision
-from mediguard_api.inventory.schemas import MappingPublish
-from mediguard_api.inventory.service import publish_mapping
-from mediguard_api.retention.configuration import configuration_fingerprint, read_publication
-from mediguard_api.retention.models import ConfigurationErasure
-from mediguard_api.retention.recovery import capture_record, check_coverage, check_record, snapshot
-from mediguard_api.retention.recovery_record import RecoveryBlocked
-from mediguard_api.sources.models import SourceSession
-from mediguard_contracts.fixture_catalog import approved_fixtures
+from lumen_api.baselines.models import BaselineRevision
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import MIGRATION_HEAD, transaction
+from lumen_api.inventory.models import MappingRevision
+from lumen_api.inventory.schemas import MappingPublish
+from lumen_api.inventory.service import publish_mapping
+from lumen_api.retention.configuration import configuration_fingerprint, read_publication
+from lumen_api.retention.models import ConfigurationErasure
+from lumen_api.retention.recovery import capture_record, check_coverage, check_record, snapshot
+from lumen_api.retention.recovery_record import RecoveryBlocked
+from lumen_api.sources.models import SourceSession
+from lumen_contracts.fixture_catalog import approved_fixtures
 from sqlalchemy import insert, inspect, select, text, update
 from sqlalchemy.exc import IntegrityError
 
@@ -228,7 +228,7 @@ def finite_approval(sensor_env, kind, monkeypatch):
     assert policy.status_code == 200
     # Model a catalogue that adds these reviewed inputs only after the recorded erasure.
     monkeypatch.setattr(
-        "mediguard_api.retention.configuration.approved_fixtures",
+        "lumen_api.retention.configuration.approved_fixtures",
         lambda: tuple(
             item
             for item in fixtures
@@ -303,7 +303,7 @@ def test_erased_interval_fences_sensor_paths_and_preserves_unaffected_history(
                 update={"synthetic_start_at": instant, "synthetic_end_at": instant}
             )
             change.setattr(
-                "mediguard_api.sources.service.approved_fixtures",
+                "lumen_api.sources.service.approved_fixtures",
                 lambda selected=boundary: (selected,),
             )
             response = register(sensor_env, simulation_run_id=str(uuid4()))
@@ -312,7 +312,7 @@ def test_erased_interval_fences_sensor_paths_and_preserves_unaffected_history(
     # An interval starting exactly at the exclusive end remains eligible.
     with monkeypatch.context() as change:
         change.setattr(
-            "mediguard_api.sources.service.approved_fixtures",
+            "lumen_api.sources.service.approved_fixtures",
             lambda: (
                 fixture.model_copy(update={"synthetic_start_at": until, "synthetic_end_at": until}),
             ),

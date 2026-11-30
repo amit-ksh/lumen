@@ -3,21 +3,21 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.auth.models import Role
-from mediguard_api.auth.passwords import Passwords
-from mediguard_api.db import transaction
-from mediguard_api.demo.bundle import TENANT_ID, TENANT_SLUG, decode_bundle
-from mediguard_api.demo.private_files import read_private
-from mediguard_api.demo.service import seed_with_delivery
-from mediguard_api.detection.gap_models import SensorGapAlert, SensorGapIncident
-from mediguard_api.detection.models import NetworkAlert, NetworkIncident, RuleTask
-from mediguard_api.detection.temporal_models import FailureWindowWitness
-from mediguard_api.factory import create_app
-from mediguard_api.ingestion.models import NetworkEvent
-from mediguard_api.sensors.proofs import SensorProofs
-from mediguard_api.sources.models import SourceCompletion, SourceSession
-from mediguard_api.tenancy.repository import TenantScope
+from lumen_api.audit.service import verify_chain
+from lumen_api.auth.models import Role
+from lumen_api.auth.passwords import Passwords
+from lumen_api.db import transaction
+from lumen_api.demo.bundle import TENANT_ID, TENANT_SLUG, decode_bundle
+from lumen_api.demo.private_files import read_private
+from lumen_api.demo.service import seed_with_delivery
+from lumen_api.detection.gap_models import SensorGapAlert, SensorGapIncident
+from lumen_api.detection.models import NetworkAlert, NetworkIncident, RuleTask
+from lumen_api.detection.temporal_models import FailureWindowWitness
+from lumen_api.factory import create_app
+from lumen_api.ingestion.models import NetworkEvent
+from lumen_api.sensors.proofs import SensorProofs
+from lumen_api.sources.models import SourceCompletion, SourceSession
+from lumen_api.tenancy.repository import TenantScope
 from sqlalchemy import func, select
 
 from scripts.app_scenarios import prepare

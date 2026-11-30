@@ -1,12 +1,12 @@
 import httpx
 import pytest
-from mediguard_api.db import transaction
-from mediguard_api.ingestion.models import EvaluationJob, NetworkEvent
-from mediguard_api.sources.models import SourceCompletion
-from mediguard_forwarder.engine import Forwarder
-from mediguard_forwarder.errors import ForwarderError, Retryable
-from mediguard_forwarder.state import Store
-from mediguard_forwarder.transport import Transport
+from lumen_api.db import transaction
+from lumen_api.ingestion.models import EvaluationJob, NetworkEvent
+from lumen_api.sources.models import SourceCompletion
+from lumen_forwarder.engine import Forwarder
+from lumen_forwarder.errors import ForwarderError, Retryable
+from lumen_forwarder.state import Store
+from lumen_forwarder.transport import Transport
 from pydantic import SecretStr
 from sqlalchemy import func, select
 
@@ -88,7 +88,7 @@ def test_response_loss_retains_pending_key_and_recovers_committed_event(
 
     monkeypatch.setattr(forwarder.transport, "ingest", lost)
     # Avoid real backoff in this explicit lost-response test.
-    monkeypatch.setattr("mediguard_forwarder.engine.retry", lambda operation, **kwargs: operation())
+    monkeypatch.setattr("lumen_forwarder.engine.retry", lambda operation, **kwargs: operation())
     with pytest.raises(Retryable):
         forwarder.step(state)
     pending = forwarder.store.load()
@@ -160,7 +160,7 @@ def test_pending_input_mutation_halts_and_full_file_rotation_replays_without_dup
         raise Retryable("transport_unknown")
 
     monkeypatch.setattr(forwarder.transport, "ingest", lose)
-    monkeypatch.setattr("mediguard_forwarder.engine.retry", lambda operation, **kwargs: operation())
+    monkeypatch.setattr("lumen_forwarder.engine.retry", lambda operation, **kwargs: operation())
     with pytest.raises(Retryable):
         forwarder.step(state)
     forwarder.path.write_text(RAW.replace("SyntheticC001", "OtherUIDX") + "\n", encoding="utf-8")
@@ -197,7 +197,7 @@ def test_deterministic_413_split_uses_real_indexed_api_outcomes(sensor_env, tmp_
     import json
     from uuid import uuid4, uuid5
 
-    from mediguard_contracts.machine import IngestRow
+    from lumen_contracts.machine import IngestRow
 
     keys = []
 
@@ -272,7 +272,7 @@ def test_pending_rename_is_drained_from_explicit_rotation_suffix(sensor_env, tmp
         raise Retryable("transport_unknown")
 
     monkeypatch.setattr(forwarder.transport, "ingest", lose)
-    monkeypatch.setattr("mediguard_forwarder.engine.retry", lambda operation, **kwargs: operation())
+    monkeypatch.setattr("lumen_forwarder.engine.retry", lambda operation, **kwargs: operation())
     with pytest.raises(Retryable):
         forwarder.step(state)
     forwarder.path.rename(forwarder.path.with_name(forwarder.path.name + ".1"))
@@ -298,7 +298,7 @@ def test_forwarder_contact_is_explicit_fixture_diagnostics_and_lost_ack_retry_is
         raise Retryable("transport_unknown")
 
     monkeypatch.setattr(forwarder.transport, "heartbeat", lost)
-    monkeypatch.setattr("mediguard_forwarder.engine.retry", lambda operation, **kwargs: operation())
+    monkeypatch.setattr("lumen_forwarder.engine.retry", lambda operation, **kwargs: operation())
     with pytest.raises(Retryable):
         forwarder.pulse(state)
     saved = forwarder.store.load()

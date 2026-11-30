@@ -14,8 +14,8 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
-from mediguard_api.sensors import pki
-from mediguard_api.sensors.mtls import SensorMtls
+from lumen_api.sensors import pki
+from lumen_api.sensors.mtls import SensorMtls
 
 from scripts.lab_ca import create
 from scripts.mtls_proxy import make_server
@@ -91,14 +91,14 @@ def test_valid_client_certificate_is_forwarded_as_a_signed_fingerprint(lab) -> N
         lab,
         (chain, key),
         {
-            "x-mediguard-client-fingerprint": "ab" * 32,
-            "x-mediguard-client-signature": "cd" * 32,
+            "x-lumen-client-fingerprint": "ab" * 32,
+            "x-lumen-client-signature": "cd" * 32,
             "Authorization": "Bearer opaque",
         },
     )
     assert response.status == 200
     seen = json.loads(response.read())
-    assert seen["x-mediguard-client-fingerprint"] == fingerprint
+    assert seen["x-lumen-client-fingerprint"] == fingerprint
     assert seen["authorization"] == "Bearer opaque"
     # The API-side verifier accepts exactly what the proxy produced.
     request = SimpleNamespace(

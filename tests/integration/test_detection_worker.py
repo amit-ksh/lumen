@@ -7,14 +7,14 @@ from uuid import UUID, uuid4
 
 import pytest
 from alembic import command
-from mediguard_api.audit.models import AuditEvent, AuditHead
-from mediguard_api.audit.service import verify_chain
-from mediguard_api.baselines.schemas import BaselinePublish
-from mediguard_api.baselines.service import publish_baseline
-from mediguard_api.db import transaction
-from mediguard_api.detection import worker
-from mediguard_api.detection.__main__ import run_batch
-from mediguard_api.detection.models import (
+from lumen_api.audit.models import AuditEvent, AuditHead
+from lumen_api.audit.service import verify_chain
+from lumen_api.baselines.schemas import BaselinePublish
+from lumen_api.baselines.service import publish_baseline
+from lumen_api.db import transaction
+from lumen_api.detection import worker
+from lumen_api.detection.__main__ import run_batch
+from lumen_api.detection.models import (
     AlertMatch,
     IncidentAlert,
     NetworkAlert,
@@ -23,9 +23,9 @@ from mediguard_api.detection.models import (
     RuleEvaluation,
     RuleTask,
 )
-from mediguard_api.detection.worker import Lease, LeaseLost, claim, run_one
-from mediguard_api.errors import ApiError
-from mediguard_api.ingestion.models import EvaluationJob
+from lumen_api.detection.worker import Lease, LeaseLost, claim, run_one
+from lumen_api.errors import ApiError
+from lumen_api.ingestion.models import EvaluationJob
 from sqlalchemy import delete, event, func, select, text, update
 from sqlalchemy.exc import DBAPIError, IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session

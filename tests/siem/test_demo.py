@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 import pytest
-from mediguard_runtime.private_files import read_private, write_private_once
+from lumen_runtime.private_files import read_private, write_private_once
 
 from scripts import siem_demo
 from scripts.siem_demo import ENDPOINT, INDEX, DeliveryError, deliver, fixture_document
@@ -76,10 +76,10 @@ def test_only_packaged_reviewed_synthetic_metadata_is_built() -> None:
     assert first == fixture_document()
     body = json.loads(first)
     assert body["ecs"]["version"] == "9.2.0"
-    assert body["MediGuard"]["fixture_id"] == "metadata-v1-normal"
-    assert body["MediGuard"]["data_scope"] == "synthetic_lab"
-    assert body["MediGuard"]["source_type"] == "fixture"
-    assert body["MediGuard"]["severity"] is None
+    assert body["Lumen"]["fixture_id"] == "metadata-v1-normal"
+    assert body["Lumen"]["data_scope"] == "synthetic_lab"
+    assert body["Lumen"]["source_type"] == "fixture"
+    assert body["Lumen"]["severity"] is None
     assert body["source"]["ip"] == "192.0.2.11"
     assert body["destination"]["ip"] == "198.51.100.20"
 
