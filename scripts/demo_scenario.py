@@ -53,6 +53,12 @@ EXPECTED_RULES = ("NET-001", "NET-002", "NET-003", "SYS-001", "DNS-001", "ID-001
 SECOND_TENANT_SLUG = "demo-isolation-b"
 SECOND_TENANT_NAME = "Synthetic Isolation Lab B"
 WAIT_FOR_WORKER_SECONDS = 90
+GAP_RULE = "SYS-001"
+
+
+def rules_to_expect(without_sensor_gap: bool) -> tuple[str, ...]:
+    """SYS-001 needs a heartbeat gap above 180 s; a running heartbeat loop leaves nothing to say."""
+    return tuple(rule for rule in EXPECTED_RULES if not (without_sensor_gap and rule == GAP_RULE))
 
 
 class ScenarioError(Exception):
@@ -807,6 +813,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--keepalive", action="store_true", help="after seeding, send a heartbeat every 60 s"
     )
+    parser.add_argument(
+        "--without-sensor-gap",
+        action="store_true",
+        help="do not wait for the SYS-001 heartbeat-gap alert (a heartbeat loop is running)",
+    )
     args = parser.parse_args(argv)
     try:
         from lumen_api.settings import Settings
@@ -832,6 +843,7 @@ def main(argv: list[str] | None = None) -> int:
                 base_url=f"http://127.0.0.1:{port}", timeout=30.0, trust_env=False
             ),
             effects=real_effects(port, settings.audit_anchor_endpoint),
+            expected_rules=rules_to_expect(args.without_sensor_gap),
             second=SecondTenant(
                 SECOND_TENANT_SLUG, SECOND_TENANT_NAME, _second_credentials(SECOND_TENANT_SLUG)
             ),

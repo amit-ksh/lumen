@@ -1,0 +1,36 @@
+# Used only by api.Dockerfile (BuildKit per-Dockerfile ignore); the root .dockerignore serves the capacity image.
+# Keep the build context small and free of secrets. Applies to infra/docker/*.Dockerfile builds.
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+data/generated
+data/lab-pki
+artifacts
+**/node_modules
+**/.venv
+.tools
+**/.next
+**/.next-*
+.claude
+test-results
+playwright-report
+references/*.mp4
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+*.pem
+*.key
+docs
+qnx
+tests
+prompts
+templates
+infra/zeek
+infra/siem
+infra/appliance
+apps/web/public/prototype.html
+apps/web/public/assets

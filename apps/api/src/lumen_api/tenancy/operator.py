@@ -10,7 +10,6 @@ import argparse
 import json
 import re
 import secrets
-import subprocess
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,6 +33,7 @@ from lumen_api.demo.private_files import (
     read_private,
     write_private_once,
 )
+from lumen_api.lab_target import is_lab_host, is_private_delivery
 from lumen_api.settings import Settings
 from lumen_api.tenancy.models import Tenant
 from lumen_api.tenancy.repository import TenantScope, create_tenant
@@ -66,7 +66,7 @@ def validate_lab(settings: Settings) -> None:
         raise OperatorError("lab_configuration_required") from None
     if (
         target.drivername != "postgresql+psycopg"
-        or target.host not in {"127.0.0.1", "localhost"}
+        or not is_lab_host(target.host, target.port)
         or (target.port or 5432) not in DEVELOPER_PORTS
         or target.database != "lumen_dev"
         or target.username != "lumen"
@@ -218,13 +218,7 @@ def delivery_path(root: Path, slug: str) -> Path:
             _no_link(candidate)
         if candidate.is_symlink() or not candidate.resolve().is_relative_to(root):
             raise OperatorError("unsafe_delivery_path")
-    ignored = subprocess.run(
-        ["git", "check-ignore", "--quiet", "--", str(path)],
-        cwd=root,
-        capture_output=True,
-        check=False,
-    )
-    if ignored.returncode != 0:
+    if not is_private_delivery(root, path):
         raise OperatorError("ignored_delivery_required")
     generated.mkdir(parents=True, exist_ok=True)
     try:

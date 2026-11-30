@@ -1,0 +1,162 @@
+# Lumen one-command demo for hackathon judges. Synthetic lab data only; no capture; external AI off.
+#
+#   docker compose -f infra/compose/demo.yaml up --build
+#
+# Open http://127.0.0.1:3020 . Show the lab sign-in values with:
+#   docker compose -f infra/compose/demo.yaml exec api python -m lumen_api.demo.credentials
+# Reset to a clean state with:  docker compose -f infra/compose/demo.yaml down -v
+#
+# Every published port is bound to 127.0.0.1. The database is not published at all. Secrets are
+# generated at first start into a named volume (never baked into an image, never printed).
+# See docs/run-with-docker.md.
+name: lumen-demo
+
+x-api-image: &api-image
+  image: lumen-demo-api:local
+  build:
+    context: ../..
+    dockerfile: infra/docker/api.Dockerfile
+
+x-lab-environment: &lab-environment
+  WEB_ORIGIN: http://127.0.0.1:3020
+  API_ALLOWED_HOSTS: '["127.0.0.1","localhost","api"]'
+  AI_ENABLED: "false"
+
+services:
+  init:
+    <<: *api-image
+    command: ["python", "scripts/demo_init_secrets.py"]
+    volumes:
+      - lumen_demo_secrets:/run/lumen-secrets
+    restart: "no"
+
+  db:
+    image: postgres:18.7@sha256:2ea8630df176ad090ec92136dee850397c5af8781e4bcf2e4162593691c61bbc
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_USER: lumen
+      POSTGRES_DB: lumen_dev
+      POSTGRES_PASSWORD_FILE: /run/lumen-secrets/pg_password
+    volumes:
+      - lumen_demo_pgdata:/var/lib/postgresql
+      - lumen_demo_secrets:/run/lumen-secrets:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lumen -d lumen_dev"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  migrate:
+    <<: *api-image
+    command: ["alembic", "-c", "apps/api/alembic.ini", "upgrade", "head"]
+    environment: *lab-environment
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - lumen_demo_secrets:/run/lumen-secrets:ro
+    restart: "no"
+
+  api:
+    <<: *api-image
+    environment: *lab-environment
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8020:8000"
+    volumes:
+      - lumen_demo_secrets:/run/lumen-secrets:ro
+      - lumen_demo_generated:/app/data/generated:ro
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health/ready', timeout=3)"
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 5s
+    restart: unless-stopped
+
+  # Creates the synthetic tenant, users, lab devices and the demo scenario through the real API,
+  # the real forwarder (reviewed fixtures only) and the detection worker. Idempotent: a second run
+  # changes nothing. It shares the API network namespace, so the lab guards see loopback for the
+  # API and the private compose host `db` for the database.
+  seed:
+    <<: *api-image
+    network_mode: "service:api"
+    command:
+      - sh
+      - -c
+      - |
+        python -m lumen_api.demo || exit 1
+        python -m scripts.demo_scenario --without-sensor-gap
+        status=$$?
+        # Exit 2 means an alert family is still pending; the worker keeps running and
+        # `docker compose -f infra/compose/demo.yaml run --rm seed` can be repeated safely.
+        [ "$$status" -le 2 ] || exit "$$status"
+    environment: *lab-environment
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - lumen_demo_secrets:/run/lumen-secrets:ro
+      - lumen_demo_generated:/app/data/generated
+    restart: "no"
+
+  worker:
+    <<: *api-image
+    command: ["python", "-m", "lumen_api.detection", "--follow"]
+    environment: *lab-environment
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - lumen_demo_secrets:/run/lumen-secrets:ro
+    restart: unless-stopped
+
+  # A sensor heartbeat every 60 seconds so the Overview keeps showing recent contact.
+  heartbeat:
+    <<: *api-image
+    command: ["python", "scripts/demo_heartbeat.py"]
+    environment: *lab-environment
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    volumes:
+      - lumen_demo_generated:/app/data/generated:ro
+    restart: unless-stopped
+
+  web:
+    image: lumen-demo-web:local
+    build:
+      context: ../..
+      dockerfile: infra/docker/web.Dockerfile
+      args:
+        NEXT_PUBLIC_LUMEN_BUILD: ${LUMEN_DEMO_BUILD:-demo}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:3020:3000"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 5s
+      timeout: 5s
+      retries: 24
+      start_period: 5s
+    restart: unless-stopped
+
+volumes:
+  lumen_demo_pgdata:
+  lumen_demo_secrets:
+  lumen_demo_generated:

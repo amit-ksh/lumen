@@ -24,11 +24,11 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/health/:probe(live|ready)",
-        destination: `http://127.0.0.1:${testApiPort()}/health/:probe`,
+        destination: `http://${apiHost()}:${testApiPort()}/health/:probe`,
       },
       {
         source: "/api/v1/:path*",
-        destination: `http://127.0.0.1:${testApiPort()}/api/v1/:path*`,
+        destination: `http://${apiHost()}:${testApiPort()}/api/v1/:path*`,
       },
     ];
   },
@@ -52,4 +52,11 @@ function testApiPort(): string {
   )
     throw new Error("A loopback test API port is required");
   return value;
+}
+
+// The containerised demo builds with LUMEN_API_HOST=api (the Compose service name). The value is
+// baked into the build, restricted to a bare lowercase hostname, and defaults to loopback.
+function apiHost(): string {
+  const host = process.env.LUMEN_API_HOST;
+  return host && /^[a-z][a-z0-9-]{0,62}$/.test(host) ? host : "127.0.0.1";
 }
