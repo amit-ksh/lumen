@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Layers01Icon } from "@hugeicons/core-free-icons";
+import {
+  DocumentValidationIcon,
+  Layers01Icon,
+} from "@hugeicons/core-free-icons";
+import { EmptyState } from "./ui";
 import { BaselinePanel } from "./inventory-detail";
 import { usePages, RecordPager } from "./investigation-common";
 import {
@@ -79,7 +83,16 @@ export function Baselines() {
                 ))}
               </select>
             </label>
-            {!devices.data.items.length && <p>No inventory on this page.</p>}
+            {!devices.data.items.length && (
+              <EmptyState
+                icon={DocumentValidationIcon}
+                title="No inventory on this page."
+                action={{ label: "Refresh", run: () => void devices.refetch() }}
+              >
+                Baselines belong to registered devices. Register a device in
+                Devices first; without a baseline nothing can be compared.
+              </EmptyState>
+            )}
             <RecordPager
               label="Baseline inventory"
               pages={pages}

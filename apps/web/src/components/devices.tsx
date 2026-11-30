@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EmptyState } from "./ui";
 import {
   ComputerIcon,
   PlusSignIcon,
@@ -180,11 +181,28 @@ export function Devices({
         ) : (
           <>
             {!rows.length ? (
-              <div className="state-panel">
-                {filter
-                  ? "No records on this page match your filter."
-                  : "No registered devices in this view."}
-              </div>
+              <EmptyState
+                icon={ComputerIcon}
+                title={
+                  filter
+                    ? "No records on this page match your filter."
+                    : "No registered devices in this view."
+                }
+                action={
+                  filter
+                    ? { label: "Clear filter", run: () => setFilter("") }
+                    : state.user?.role === "admin"
+                      ? {
+                          label: "Register device",
+                          run: () => setCreating(true),
+                        }
+                      : { label: "Refresh", run: () => void query.refetch() }
+                }
+              >
+                An empty list is a statement about this view, not about the
+                network. Devices appear here once an administrator registers
+                them.
+              </EmptyState>
             ) : (
               <div
                 className="table-scroll"

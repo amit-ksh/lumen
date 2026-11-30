@@ -1,6 +1,8 @@
 "use client";
 
 import { useState, type ComponentType, type FormEvent } from "react";
+import { EmptyState } from "./ui";
+import { AlertCircleIcon, Briefcase01Icon } from "@hugeicons/core-free-icons";
 import { PlusSignIcon } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
@@ -460,10 +462,22 @@ function InvestigationList({
                 {alerts.data.items.length ? (
                   <AlertTable items={alerts.data.items} choose={openAlert} />
                 ) : (
-                  <p>
-                    No alerts match this view. This does not establish absence
-                    of activity or complete capture visibility.
-                  </p>
+                  <EmptyState
+                    icon={AlertCircleIcon}
+                    title="No alerts retained in this view."
+                    action={{
+                      label: "Clear alert filters",
+                      run: () => {
+                        pages.reset();
+                        setFilters({});
+                        setFilterForm((value) => value + 1);
+                      },
+                    }}
+                  >
+                    No alerts match this view. Silence is a telemetry question,
+                    not a clean bill of health: it does not establish absence of
+                    activity or complete capture visibility.
+                  </EmptyState>
                 )}
               </>
             )}
@@ -556,7 +570,21 @@ function InvestigationList({
                     )}
                   </CsvSelection>
                 ) : (
-                  <p>No investigations match this view.</p>
+                  <EmptyState
+                    icon={Briefcase01Icon}
+                    title="No investigations match this view."
+                    action={{
+                      label: "Clear incident filters",
+                      run: () => {
+                        pages.reset();
+                        setFilters({});
+                        setFilterForm((value) => value + 1);
+                      },
+                    }}
+                  >
+                    Investigations are opened by people from an alert or by
+                    hand. None being open says nothing about the network.
+                  </EmptyState>
                 )}
               </>
             )}

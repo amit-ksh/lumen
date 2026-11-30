@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Clock01Icon, ShieldKeyIcon } from "@hugeicons/core-free-icons";
+import { EmptyState } from "./ui";
 import { ApiFailure, type Inputs, type Outputs } from "../lib/api/client.ts";
 import { AuditEpochPreview } from "./audit-epoch-preview";
 import { useSession } from "./session-provider";
@@ -151,7 +152,17 @@ function AuditWorkspace() {
         ) : (
           <>
             {!list.data.items.length && (
-              <p>No audit events match these filters.</p>
+              <EmptyState
+                icon={Clock01Icon}
+                title="No audit events match these filters."
+                action={{
+                  label: "Refresh",
+                  run: () => void list.refetch(),
+                }}
+              >
+                Widen the filters or the time range. An empty result is about
+                these filters, not a statement that nothing happened.
+              </EmptyState>
             )}
             <div className="table-scroll">
               <table>

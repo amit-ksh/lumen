@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { InformationCircleIcon } from "@hugeicons/core-free-icons";
+import {
+  InformationCircleIcon,
+  UserGroupIcon,
+} from "@hugeicons/core-free-icons";
+import { EmptyState } from "./ui";
 import { useSession } from "./session-provider";
 import {
   ErrorPanel,
@@ -78,7 +82,16 @@ function UserWorkspace() {
             <ErrorPanel error={list.error} retry={refresh} />
           ) : (
             <>
-              {!list.data.items.length && <p>No accounts on this page.</p>}
+              {!list.data.items.length && (
+                <EmptyState
+                  icon={UserGroupIcon}
+                  title="No accounts on this page."
+                  action={{ label: "Refresh", run: refresh }}
+                >
+                  Create an account to give someone access. Roles decide what
+                  each person can read or change.
+                </EmptyState>
+              )}
               <div className="table-scroll">
                 <table>
                   <caption className="sr-only">

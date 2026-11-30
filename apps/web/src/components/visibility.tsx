@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { EmptyState } from "./ui";
 import { useSession } from "./session-provider";
 import { SegmentEditor } from "./segment-editor";
 import { Sensors } from "./sensors";
@@ -113,9 +114,21 @@ function Segments({ cursors, setCursors }: CursorProps) {
         ) : (
           <>
             {!query.data.items.length && (
-              <div className="state-panel">
-                No capture segments have been configured.
-              </div>
+              <EmptyState
+                icon={Layers01Icon}
+                title="No capture segments have been configured."
+                action={
+                  state.user?.role === "admin"
+                    ? {
+                        label: "Create capture segment",
+                        run: () => setEditing(true),
+                      }
+                    : { label: "Refresh", run: refresh }
+                }
+              >
+                Segments describe where a sensor looks. Without one, sensors and
+                baselines have no scope, and nothing is covered.
+              </EmptyState>
             )}
             {query.data.items.map((segment) => (
               <article className="segment-card" key={segment.id}>

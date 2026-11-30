@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { EmptyState } from "./ui";
 import { Radar01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import { useSession } from "./session-provider";
 import {
@@ -143,9 +144,21 @@ export function Sensors({ initialId }: { initialId?: string } = {}) {
         ) : (
           <>
             {!query.data.items.length && (
-              <div className="state-panel">
-                No sensors have been registered in this workspace.
-              </div>
+              <EmptyState
+                icon={Radar01Icon}
+                title="No sensors have been registered in this workspace."
+                action={
+                  state.user?.role === "admin"
+                    ? {
+                        label: "Register sensor",
+                        run: () => setRegistering(true),
+                      }
+                    : { label: "Refresh", run: refresh }
+                }
+              >
+                Until a sensor reports, nothing here is observed. That is a
+                telemetry gap, not a clean bill of health.
+              </EmptyState>
             )}
             <div className="sensor-grid">
               {query.data.items.map((sensor) => (

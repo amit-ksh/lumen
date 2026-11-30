@@ -1,5 +1,7 @@
 "use client";
 
+import { EmptyState } from "./ui";
+import { Activity01Icon } from "@hugeicons/core-free-icons";
 import { useState, type FormEvent } from "react";
 import type { Inputs } from "../lib/api/client.ts";
 import { useSession } from "./session-provider";
@@ -672,10 +674,22 @@ function AuthorizedEvents({ initialEvent, initialFilters }: EventsProps) {
                 )}
               </CsvSelection>
             ) : (
-              <p>
-                No network events match this view. This does not establish
-                absence of traffic or complete capture coverage.
-              </p>
+              <EmptyState
+                icon={Activity01Icon}
+                title="No network events retained in this view."
+                action={{
+                  label: "Clear event filters",
+                  run: () => {
+                    pages.reset();
+                    setFilters({});
+                    setFilterForm((value) => value + 1);
+                  },
+                }}
+              >
+                No network events match this view. Silence is a telemetry
+                question: it does not establish absence of traffic or complete
+                capture coverage.
+              </EmptyState>
             )}
             <RecordPager
               label="Network events"
