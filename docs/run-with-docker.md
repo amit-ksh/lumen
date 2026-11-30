@@ -38,9 +38,39 @@ A fictional "Lumen Synthetic Lab" workspace built from reviewed fixtures: four r
 
 A heartbeat service sends one sensor heartbeat a minute so the Overview shows recent contact. To see the telemetry-gap story (silence is a gap in visibility, not proof of anything), stop it for more than three minutes: `docker compose -f infra/compose/demo.yaml stop heartbeat`, then `start heartbeat` to recover.
 
+## Seed the full developer demo
+
+Use a fresh local dev database with the QNX lab tap and the WORM audit store running. Set `AUDIT_ANCHOR_BUCKET` in the ignored `.env` to a fresh bucket name for this database. If reusing a checkout, archive its prior `data/generated/` directory to keep credentials and forwarder checkpoints tied to the old database. [QNX lab setup](qnx-lab.md), [WORM audit store setup](adr/ADR-0055-worm-audit-anchoring-lab.md)
+
+Start and migrate the local dev database from the repository root.
+
+```powershell
+python scripts/mg.py infra-up
+python scripts/mg.py db-migrate
+python scripts/mg.py seed-demo
+```
+
+Run `python scripts/mg.py api` in a separate terminal and wait for it to be ready. Then seed the fixtures, generate the QNX burst, and allow the lab sensors' heartbeat timers to elapse before draining the worker.
+
+```powershell
+python scripts/mg.py seed-demo-scenario --without-sensor-gap
+python scripts/mg.py seed-qnx-lab
+python scripts/mg.py qnx-demo --mode burst --window 30
+Start-Sleep -Seconds 185
+python scripts/mg.py worker
+python scripts/mg.py audit-anchor --init-bucket --tenant-slug synthetic-lab
+python scripts/mg.py audit-verify-anchor --tenant-slug synthetic-lab
+```
+
+Alerts should show NET-001, NET-002, NET-003, NET-004, DNS-001, ID-001, ID-002 and SYS-001. SYS-001 records the elapsed sensor heartbeat gap. NET-004 uses a new QNX burst after `seed-qnx-lab` publishes the connection limit. `audit-verify-anchor` should report `status=ok` and `database_checked=True` for `synthetic-lab`.
+
+The three seed commands can be repeated against the same database without duplicating events or alerts. Run the QNX burst step once per clean demo to populate NET-004. Each subsequent burst captures a new window. Start `seed-demo-scenario --keepalive` after the gap has appeared if you want recent sensor contact while recording.
+
+If the seed reports `anchor_object_conflict`, choose a fresh `AUDIT_ANCHOR_BUCKET` in the ignored `.env`, then rerun `audit-anchor --init-bucket` for `synthetic-lab` and verify it. Keep the older locked objects and bucket intact. Restart the local API with the new settings if you plan to open the Audit page.
+
 ## Troubleshooting
 
-- **Port already in use**: something else holds `3020` or `8020`. Stop it, or change the left-hand port numbers in `infra/compose/demo.yaml` (and `WEB_ORIGIN` for the web port).
+- **Port already in use**: set `LUMEN_DEMO_WEB_PORT` or `LUMEN_DEMO_API_PORT` in your local environment and rerun Compose. The web port override also sets the allowed web origin and public site URL.
 - **See what is happening**: `docker compose -f infra/compose/demo.yaml ps -a` and `... logs seed` (the seed prints status lines, never credentials).
 - **Seed said `incomplete`**: re-run `docker compose -f infra/compose/demo.yaml run --rm seed`; it only adds what is missing.
 - **Sign-in fails after you deleted only one volume**: the secrets, database and credentials belong together. Run `down -v` and start again.

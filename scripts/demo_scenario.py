@@ -6,12 +6,12 @@ the real API, the real forwarder and the real detection worker wherever the prod
 and never resets, rewrites or deletes anything. Every step first reads the current state and
 writes only what is missing, so a second run changes nothing and operator edits survive.
 
-Two honest limits. The baseline and binding APIs refuse back-dated starts, so the DNS and
+The baseline and binding APIs refuse back-dated starts, so the DNS and
 identity fixtures cannot keep their November source times; for those two fixtures only the
 `ts` field is re-based (and compressed) to just after the configuration was approved, and every
 other field is the reviewed row verbatim. The NET fixtures keep their reviewed source times.
-NET-004 needs a limit effective at those source times, which the API forbids, so the volume
-fixture adds events but no volume alert.
+The volume fixture adds events. For NET-004, use `seed-qnx-lab` and a fresh `qnx-demo --mode burst`
+window after the volume limit is published.
 """
 
 import argparse
@@ -72,7 +72,7 @@ class ScenarioError(Exception):
 @dataclass(frozen=True)
 class StepResult:
     name: str
-    status: str  # done | unchanged | skipped
+    status: str  # done | unchanged | skipped | refused
     detail: str = ""
 
 
@@ -761,6 +761,12 @@ def real_effects(api_port: int, anchor_endpoint: str | None) -> Effects:
             ]
         )
         if result.returncode != 0:
+            conflict = f"tenant={TENANT} status=refused code=anchor_object_conflict"
+            if conflict in result.stdout.splitlines():
+                return (
+                    "refused",
+                    "anchor_object_conflict. Set AUDIT_ANCHOR_BUCKET to a fresh lab bucket name.",
+                )
             return "skipped", f"anchor command exit {result.returncode}"
         return "done", "chain head anchored (or unchanged)"
 
@@ -816,7 +822,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--without-sensor-gap",
         action="store_true",
-        help="do not wait for the SYS-001 heartbeat-gap alert (a heartbeat loop is running)",
+        help="do not wait for a SYS-001 heartbeat gap during this seed run",
     )
     args = parser.parse_args(argv)
     try:
@@ -860,6 +866,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{item.status:9} {item.name}: {item.detail}")
     if missing:
         print("incomplete: no alert yet for " + ", ".join(missing))
+    refused = any(item.status == "refused" for item in results)
+    if refused:
+        print("incomplete: audit anchor refused")
+    if missing or refused:
         return 2
     print("complete: every expected alert family is present")
     if args.keepalive:

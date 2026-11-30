@@ -29,6 +29,8 @@ Never say or show: "detects attacks/compromise", "stops", "blocks", "protects pa
 | 7 Boundaries | 2:22 to 2:34 | 12 s |
 | 8 Close | 2:34 to 2:40 | 6 s |
 
+Before recording, follow the [developer demo seed sequence](../run-with-docker.md#seed-the-full-developer-demo) to populate the DNS investigation, verify the audit anchor and confirm the alert families. In scene 4 you can capture a new burst to show the live pipeline. Use the values from the resulting alert when you record the voice-over.
+
 ## Scenes
 
 ### 1. Hook (0:00 to 0:10)

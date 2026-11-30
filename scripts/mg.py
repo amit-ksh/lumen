@@ -114,6 +114,9 @@ def main() -> int:
     qnx.add_argument("--window", default="40", help="tap window seconds (10-55)")
     scenario = parser.add_argument_group("seed-demo-scenario (local lab only)")
     scenario.add_argument("--keepalive", action="store_true")
+    scenario.add_argument(
+        "--without-sensor-gap", action="store_true", help="do not wait for SYS-001"
+    )
     updates = parser.add_argument_group("appliance-update (local lab; HA/fleet gated)")
     updates.add_argument("--verify", action="store_true")
     updates.add_argument("--rollback", action="store_true")
@@ -465,6 +468,7 @@ def main() -> int:
                 "-m",
                 "scripts.demo_scenario",
                 *(["--keepalive"] if args.keepalive else []),
+                *(["--without-sensor-gap"] if args.without_sensor_gap else []),
             ]
         ],
         "test": [[uv, "run", "--locked", "--all-packages", "pytest", "-m", "not capacity"]],

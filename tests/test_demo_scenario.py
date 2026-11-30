@@ -86,3 +86,24 @@ def test_rebasing_changes_only_the_clock():
 def test_operation_ids_are_deterministic_and_distinct():
     assert demo_scenario._op("incident", "create") == demo_scenario._op("incident", "create")
     assert demo_scenario._op("incident", "note", "1") != demo_scenario._op("incident", "note", "2")
+
+
+def test_worm_conflict_reports_fresh_bucket_without_echoing_subprocess_output(monkeypatch):
+    endpoint = "http://127.0.0.1:19000"
+    monkeypatch.setattr(
+        httpx,
+        "get",
+        lambda url, **kwargs: httpx.Response(200, request=httpx.Request("GET", url)),
+    )
+    monkeypatch.setattr(
+        demo_scenario,
+        "_run",
+        lambda command: SimpleNamespace(
+            returncode=1,
+            stdout="tenant=synthetic-lab status=refused code=anchor_object_conflict\n",
+            stderr="arbitrary subprocess output",
+        ),
+    )
+    status, detail = demo_scenario.real_effects(8012, endpoint).anchor()
+    assert status == "refused"
+    assert detail == "anchor_object_conflict. Set AUDIT_ANCHOR_BUCKET to a fresh lab bucket name."

@@ -115,13 +115,14 @@ python scripts/bootstrap_env.py          # writes the ignored .env with generate
 python scripts/mg.py infra-up            # PostgreSQL in Docker
 python scripts/mg.py db-migrate
 python scripts/mg.py seed-demo
-python scripts/mg.py seed-demo-scenario  # alerts, DNS and identity examples, an investigation
 python scripts/mg.py api                 # separate terminals: api, worker-follow, web
 python scripts/mg.py worker-follow
 python scripts/mg.py web
 ```
 
 Generated lab credentials live in `data/generated/local-demo/credentials.json` (ignored by Git). Keep `AI_ENABLED=false`. Checks: `pnpm typecheck`, `pnpm lint`, `pnpm build`, `python scripts/mg.py test` (backend), `python scripts/mg.py test-app` (browser, includes axe checks in light and dark). The [end-to-end testing guide](docs/e2e-testing-guide.md) walks through the running demo.
+
+With the API running, use the developer demo seed sequence to populate alerts, the DNS investigation and the audit anchor. [Full developer demo seed](docs/run-with-docker.md#seed-the-full-developer-demo)
 
 ## Features
 
