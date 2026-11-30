@@ -43,6 +43,7 @@ import { ThemeToggle } from "./theme-toggle";
 import { Overview } from "./overview";
 import { Topology } from "./topology";
 import { SystemStatus } from "./system-status";
+import { ShellHelp } from "./shell-help";
 import { AlertToast, useAlertWatch } from "./alert-watch";
 import { Investigations } from "./investigations";
 import { RelatedCases } from "./related-cases";
@@ -419,15 +420,18 @@ function Workspace() {
         </nav>
         <div className="sidebar-footer">
           <div className="sidebar-caveat">
-            <Icon icon={Search01Icon} size={26} />
-            <strong>Evidence for human review</strong>
+            <strong>
+              <Icon icon={Search01Icon} size={18} strokeWidth={2} />
+              Evidence for human review
+            </strong>
             <p>Capture coverage and device availability are unverified.</p>
           </div>
-          <Link href="/prototype.html">Design preview ↗</Link>
           <p className="build-info">
-            <span>Lumen v{LUMEN_VERSION}</span>
-            <span>Build {LUMEN_BUILD}</span>
+            <span>
+              Lumen v{LUMEN_VERSION} · {LUMEN_BUILD}
+            </span>
             <span>Synthetic lab data</span>
+            <Link href="/prototype.html">Design preview ↗</Link>
           </p>
         </div>
       </aside>
@@ -447,6 +451,7 @@ function Workspace() {
           <GoToPage choices={choices} go={(id) => go({ view: id })} />
           <div className="account-controls">
             <ThemeToggle />
+            <ShellHelp go={(target) => go({ view: target })} />
             <button
               className="icon-button"
               aria-label="Verify session again"
