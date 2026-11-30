@@ -60,3 +60,38 @@ export async function expectAccessibleInBothThemes(page: Page) {
   ).toBeLessThanOrEqual(page.viewportSize()!.width);
   await page.emulateMedia({ colorScheme: "light" });
 }
+
+/** Creates an owned manual investigation through the API and returns its title. */
+export async function createManualCase(authority: {
+  client: import("@playwright/test").APIRequestContext;
+  csrf: string;
+}) {
+  const title = "Timeline " + crypto.randomUUID().slice(0, 8);
+  const created = await authority.client.post("/api/v1/incidents", {
+    headers: {
+      Origin: "http://127.0.0.1:3100",
+      "X-CSRF-Token": authority.csrf,
+    },
+    data: {
+      operation_id: crypto.randomUUID(),
+      title,
+      summary: "Human review of fictional lab metadata only.",
+    },
+  });
+  expect(created.status()).toBe(200);
+  return title;
+}
+
+export async function openCase(page: Page, title: string) {
+  await openPage(page, "Incidents");
+  await page
+    .getByRole("button", {
+      name: "Review investigation: " + title,
+      exact: true,
+    })
+    .first()
+    .click();
+  await expect(
+    page.getByRole("heading", { name: title, exact: true }),
+  ).toBeVisible();
+}

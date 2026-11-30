@@ -19,6 +19,7 @@ import { WorkflowDialog } from "./workflow-action";
 import type { WorkflowAction } from "./workflow-intent";
 import { HistoryPanel, NotesPanel } from "./incident-activity";
 import { AssistancePanel } from "./assistance-panel";
+import { IncidentTimeline } from "./incident-timeline";
 import { InvestigationHold } from "./investigation-hold";
 import {
   AlertTable,
@@ -513,6 +514,7 @@ export function IncidentRecord({
                 refreshTarget={refresh}
               />
             )}
+            <IncidentTimeline target={target} openAlert={openAlert} />
             <div className="activity-grid">
               <NotesPanel target={target} observe={observe} />
               <HistoryPanel
