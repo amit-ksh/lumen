@@ -8,6 +8,10 @@ import {
   Radar01Icon,
   Settings01Icon,
   InformationCircleIcon,
+  CpuIcon,
+  FilterIcon,
+  NetworkIcon,
+  Search01Icon,
 } from "@hugeicons/core-free-icons";
 import { Icon } from "./ui";
 import { LandingPreview } from "./landing-preview";
@@ -32,6 +36,28 @@ const steps = [
     icon: Briefcase01Icon,
     title: "Human investigation",
     text: "People review the evidence, add notes, set status and keep an audit trail. Nothing is decided automatically.",
+  },
+];
+const qnxFlow = [
+  {
+    icon: CpuIcon,
+    title: "Synthetic QNX 8.0 device",
+    text: "A C program with real-time priorities, a timer-pulse sampler and a /dev/lumen-sim resource manager. Not a medical device.",
+  },
+  {
+    icon: NetworkIcon,
+    title: "Hypervisor tap",
+    text: "QEMU copies the guest's packets outside the guest, like a SPAN port on a virtual switch.",
+  },
+  {
+    icon: FilterIcon,
+    title: "Header-only sanitizer",
+    text: "Cuts every frame at the transport header and refuses the file unless 0 payload bytes remain.",
+  },
+  {
+    icon: Search01Icon,
+    title: "Zeek, then Lumen",
+    text: "A pinned Zeek reads connection metadata. Lumen applies its deterministic rules and shows the evidence.",
   },
 ];
 const limits = [
@@ -75,8 +101,36 @@ const limits = [
 export function LandingSections() {
   return (
     <>
-      {/* QNX PLACEHOLDER: a QNX section is planned here once lab evidence exists.
-          Do not claim QNX support beyond "running alongside QNX 8.0 lab devices". */}
+      <section
+        className="landing-section"
+        id="qnx"
+        aria-labelledby="qnx-heading"
+      >
+        <h2 id="qnx-heading" className="section-title">
+          Built alongside QNX 8.0
+        </h2>
+        <figure className="qnx-figure">
+          <ol className="qnx-flow">
+            {qnxFlow.map((step, index) => (
+              <li
+                key={step.title}
+                className="qnx-node"
+                style={{ "--i": index } as CSSProperties}
+              >
+                <span className="step-icon">
+                  <Icon icon={step.icon} size={24} strokeWidth={2} />
+                </span>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <figcaption>
+            Lab demo: a synthetic QNX 8.0 device under QEMU. Lumen runs no code
+            on the device.
+          </figcaption>
+        </figure>
+      </section>
       <section className="landing-section" aria-labelledby="preview-heading">
         <h2 id="preview-heading" className="section-title">
           See the shape of a workspace
