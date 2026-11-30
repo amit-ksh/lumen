@@ -20,4 +20,5 @@ The hackathon requires a working project that runs on or targets QNX 8.0 (hardwa
 
 - The demo shows a real QNX 8.0 workload and Lumen explaining its traffic, with no agent and no payload.
 - New code paths: the simulator (C, QNX), a QEMU lab runner, a sanitizer and a lab importer. Each gets tests: the sanitizer is tested on host with fixture frames, including payload-bearing ones that must be stripped and malformed ones that must be refused.
-- Risk R-0xx: lab-tap code could be pointed at a real interface. Mitigation: it reads only QEMU dump files from the lab directory, there is no interface-capture code, and the documentation says lab only.
+- Risk R-046 (docs/12-risk-register.md): lab-tap code could be pointed at a real interface. Mitigation: it reads only QEMU dump files from the lab directory, there is no interface-capture code, and the documentation says lab only.
+- Implementation facts (2026-11-30): the lab image needed `--users=root/<lab password>` for root (`--root=yes` only stops services dropping privilege); as root the point 2 resource manager attaches and was verified. The sanitizer drops (and counts) ARP, skips IPv6 hop-by-hop/destination options and keeps `orig_len`; Zeek's byte counters therefore stay non-zero (derived from IP/UDP length fields). `mg qnx-tap-import` stops before the API.

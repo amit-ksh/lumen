@@ -43,6 +43,7 @@ def main() -> int:
         "zeek-replay",
         "zeek-verify",
         "pcap-source",
+        "qnx-tap-import",
         "forwarder",
         "worker",
         "worker-follow",
@@ -68,7 +69,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Lumen local tasks; volumes are preserved.")
     parser.add_argument("task", choices=tasks, nargs="?", default="doctor")
     parser.add_argument(
-        "catalog_id", nargs="?", help="pcap-source only: a reviewed catalog id; never a path"
+        "catalog_id",
+        nargs="?",
+        help="pcap-source: a reviewed catalog id (never a path); "
+        "qnx-tap-import: a lab *.sanitized.pcap with its manifest",
     )
     rotation = parser.add_argument_group("secrets-rotate")
     rotation.add_argument("--dry-run", action="store_true")
@@ -117,8 +121,11 @@ def main() -> int:
         parser.error("tenant commands require --slug")
     if args.task == "tenant-onboard" and not args.name:
         parser.error("tenant-onboard requires --name")
-    if (args.task == "pcap-source") != (args.catalog_id is not None):
-        parser.error("pcap-source takes exactly one reviewed catalog id; other tasks take none")
+    if (args.task in {"pcap-source", "qnx-tap-import"}) != (args.catalog_id is not None):
+        parser.error(
+            "pcap-source takes one reviewed catalog id and qnx-tap-import one sanitized lab "
+            "pcap; other tasks take none"
+        )
     local_uv = ROOT / ".tools" / "uv" / "bin" / ("uv.exe" if os.name == "nt" else "uv")
     uv = str(local_uv) if local_uv.exists() else "uv"
     compose = ["docker", "compose", "--env-file", ".env", "-f", "infra/compose/compose.yaml"]
@@ -186,6 +193,18 @@ def main() -> int:
                 "python",
                 "-m",
                 "scripts.pcap_source",
+                str(args.catalog_id),
+            ]
+        ],
+        "qnx-tap-import": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--all-packages",
+                "python",
+                "-m",
+                "scripts.qnx_tap_import",
                 str(args.catalog_id),
             ]
         ],

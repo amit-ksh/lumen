@@ -1,6 +1,6 @@
 # QNX lab evidence (ADR-0065 points 1-3, 6)
 
-Recorded 2026-11-30 (guest clock 2026-11-30, host WSL clock 06:13 UTC). Everything below is copied from real runs; excerpts are verbatim, with only blank lines and unrelated output removed. Nothing here is a claim that Lumen runs on, or supports, real QNX medical devices. Scope: the synthetic simulator only. The hypervisor tap and sanitizer (ADR-0065 point 4) are not built.
+Recorded 2026-11-30 (guest clock 2026-11-30, host WSL clock 06:13 UTC). Everything below is copied from real runs; excerpts are verbatim, with only blank lines and unrelated output removed. Nothing here is a claim that Lumen runs on, or supports, real QNX medical devices. Scope: the synthetic simulator, and (in the 2026-11-30 later update at the end) the tap, sanitizer and Zeek import.
 
 ## Environment
 
@@ -127,7 +127,110 @@ The refused TCP connect is counted without a crash; the unanswered NTP queries a
 
 ## Not verified
 
-- `/dev/lumen-sim` resource manager attach and its read/write handlers (no privilege; see above).
+- ~~`/dev/lumen-sim` resource manager attach~~ now verified, see the later update.
 - aarch64 execution.
-- Packet-level capture of the traffic, DNS packets on the wire, and any Zeek/Lumen processing (ADR-0065 point 4, awaiting owner approval).
+- Packet-level capture and Zeek processing are now recorded in the later update; the API/UI end to end alert is not.
 - `new-peer` uses the same host (10.0.2.2) with an alternate port, since slirp offers no second lab address; a genuinely new IP peer is not demonstrated.
+
+## Update 2026-11-30 (later): root-enabled lab image, resource manager verified, tap run
+
+Supersedes the "not exercised" statements above for the resource manager. The `qnxdev` result above stays as recorded history.
+
+### Root-enabled lab image
+
+`mkqnximage` documents `--root=[yes|no]` as "if no, have services drop root after start-up" (it does not enable root login). Root login by password is permitted by the image's sshd config (`PermitRootLogin yes` unless `--ssh-ident` is used) and the root password comes from `--users`. New image, built in a separate directory (`C:\Users\<user>\qnx-vm-root`) so the previous one stayed untouched:
+
+```
+mkqnximage --type=qemu --arch=x86_64 --ssh-ident=none --hostname=lumen-qnx --ram=1G --cpu=2 --users=root/lumenlab:qnxdev/qnxdev --root=yes --noprompt
+Options with non-default values:
+--root='yes'
+--users='root:qnxdev'
+```
+
+The lab-only credentials are `root` / `lumenlab` and `qnxdev` / `qnxdev` (a QEMU user-mode guest, reachable only via `127.0.0.1:2222`). The previous image is kept at `~/qnx-vm/output.nonroot-backup` (WSL). `start-qnx.sh` paths are unchanged. Guest after the swap: `QNX lumen-qnx 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64`, `uid=0(root) gid=0(root)`.
+
+### Resource manager (ADR-0065 point 2), run as root
+
+Run: `SKIP_BUILD=1 QNX_USER=root QNX_PASS=lumenlab qnx/scripts/deploy-and-run.sh --duration 600`.
+
+```
+bedside-sim: SYNTHETIC lab simulator v1 starting (not a medical device)
+bedside-sim: resource manager attached at /dev/lumen-sim
+     pid tid name                         prio STATE          Blocked
+  733205   1 tmp/bedside-sim               10r SIGWAITINFO
+  733205   2 tmp/bedside-sim               15r RECEIVE        2
+  733205   3 tmp/bedside-sim               30r RECEIVE        1
+  733205   4 tmp/bedside-sim               20r CONDVAR        (0x4302e79468)
+  733205   5 tmp/bedside-sim               10r CONDVAR        (0x4302e79468)
+```
+
+Then, over ssh as root (`cat`/`echo` on the device node):
+
+```
+crw-rw-rw-  1 root root 0,   1 2026-11-30 06:32 /dev/lumen-sim
+--- cat
+lumen-sim synthetic=1 v1 mode=normal uptime_s=10 packets_sent=11 ... mode_changes=0 prio(policy): sampler=30/RR sender=20/RR housekeeping=10/RR resmgr=10/RR
+--- echo burst
+rc=0
+lumen-sim synthetic=1 v1 mode=burst uptime_s=11 packets_sent=59 ... mode_changes=1 ...
+--- echo bogus
+rc=1
+--- echo normal
+lumen-sim synthetic=1 v1 mode=normal uptime_s=12 packets_sent=61 ... mode_changes=2 ...
+bedside-sim: mode -> burst
+bedside-sim: mode -> normal
+ls: /tmp/lumen-sim.ctl: No such file or directory
+```
+
+`cat` reads the status, `echo burst` switches the mode (packets_sent jumped 11 to 59 in a second), an unknown mode is rejected (`echo` exits 1), and the FIFO fallback was not created. One oddity, not investigated: the status line reports `resmgr=10/RR` while `pidin` shows the resource-manager thread at 15r; the status is assembled by a different thread than the one that serves the request, so treat the `resmgr=` field in the status line as unreliable. `pidin` is the authority.
+
+### Tap (ADR-0065 point 4): QEMU filter-dump, rotation, sanitizer, Zeek
+
+`qnx/scripts/start-qnx.sh` (installed as `~/qnx-vm/start-qnx.sh`) with `TAP=1 start` added `-object filter-dump,id=lumentap,netdev=net0,file=~/qnx-vm/tap/raw/<UTC timestamp>.pcap,maxlen=128`. `tap-rotate` ran `object_del lumentap` then `object_add filter-dump,...` over the QEMU monitor socket, which closed each dump cleanly and opened a new one:
+
+```
+lab tap ON (lab VM netdev only): /home/<user>/qnx-vm/tap/raw/20261130T063622.pcap
+closed: /home/<user>/qnx-vm/tap/raw/20261130T063622.pcap
+open:   /home/<user>/qnx-vm/tap/raw/20261130T063704.pcap
+closed: /home/<user>/qnx-vm/tap/raw/20261130T063704.pcap
+open:   /home/<user>/qnx-vm/tap/raw/20261130T063716.pcap
+```
+
+Session: boot and normal (file 1), `echo burst` for 12 s (file 2), `echo new-port` for 15 s (file 3). Sanitizing each closed dump with `python -m scripts.qnx_tap_sanitize <raw>` (the raw file is deleted on success):
+
+| dump | result | packets | by protocol | payload_bytes |
+|---|---|---|---|---|
+| file 1, first try | `refused: unsupported_protocol; nothing was written` (IPv6 hop-by-hop MLD from the guest, protocol 0) | | | |
+| file 1, after the sanitizer learned hop-by-hop/destination-option headers | sanitized, 11 ARP frames dropped and counted | 508 | tcp 434, udp 34, icmp 33, icmpv6 7 | 0 |
+| file 2 (burst) | sanitized | 1169 | tcp 41, udp 564, icmp 564 | 0 |
+| file 3 (new-port) | sanitized | 124 | tcp 42, udp 41, icmp 41 | 0 |
+
+The ICMP packets in files 2 and 3 are the host's port-unreachable replies to telemetry datagrams that had no listener; ICMP errors normally quote the offending datagram and the sanitizer cuts them at 8 bytes. A manifest, file 2 (verbatim):
+
+```
+{
+  "arp_frames_dropped": 0,
+  "first_packet_time": "2026-11-30T06:37:45.688329Z",
+  "input_sha256": "d0f4b80b25fdb30fd85ddacff7765da36d80fa10f97c560fc8a4f02a661a5840",
+  "lab_only": true,
+  "last_packet_time": "2026-11-30T06:37:57.887964Z",
+  "manifest_version": 1,
+  "output_bytes": 68346,
+  "packet_count": 1169,
+  "payload_bytes": 0,
+  "protocols": { "icmp": 564, "tcp": 41, "udp": 564 },
+  "sha256": "71ebd9ef7984cfa73b2fdf9f1c908e2d53ba323ad996faec012af9e0107b136a",
+  "source": "qnx-lab-tap",
+  "synthetic": true
+}
+```
+
+A search of all three sanitized files for the simulator marker `LUMEN` found 0 matches. `python -m scripts.qnx_tap_import <sanitized.pcap>` (pinned `zeek/zeek:9.0.1@sha256:524cb0ce...249dd0`, profile `strict-metadata-v1`, pulled by digest on 2026-11-30 because it was not present locally) produced:
+
+| sanitized dump | conn.log records | notes |
+|---|---|---|
+| file 1 (boot, normal) | 27 | udp/5683 1 (29 packets, orig_pkts), tcp/7400 1 (REJ), tcp/22 12 (the operator's own ssh deploy channel), udp/53, 123, 67, 68, icmp/133,134,136,3,0 |
+| file 2 (burst) | 4 | udp/5683 1 flow with orig_pkts 564 in 12 s, tcp/7400 1, tcp/22 1, icmp/3 1 |
+| file 3 (new-port) | 5 | udp/5683 1 (orig_pkts 25), **udp/5999 1 (orig_pkts 16)**, tcp/22 1, icmp/3 1, icmp/0 1 |
+
+The burst shows as 564 packets in 12 s on one flow against 25 to 29 for normal telemetry, and the new port as an extra flow to udp/5999. Observation: Zeek's `orig_bytes`/`orig_ip_bytes` are non-zero (for example 26784 and 42576 for the burst flow) because Zeek derives them from the IP and UDP length fields, not from captured bytes; nothing was captured past the transport header. The existing reviewed-catalog path (`zeek_verify.records`) rejects `orig_bytes` other than 0 or null, so a path-based forwarder mode needs an explicit decision about volume counters. Nothing was sent to the API.
