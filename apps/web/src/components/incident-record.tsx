@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   Archive01Icon,
+  File01Icon,
   Layers01Icon,
   PlusSignIcon,
 } from "@hugeicons/core-free-icons";
@@ -20,6 +21,7 @@ import type { WorkflowAction } from "./workflow-intent";
 import { HistoryPanel, NotesPanel } from "./incident-activity";
 import { AssistancePanel } from "./assistance-panel";
 import { IncidentTimeline } from "./incident-timeline";
+import { IncidentReport } from "./incident-report";
 import { InvestigationHold } from "./investigation-hold";
 import {
   AlertTable,
@@ -172,6 +174,7 @@ export function IncidentRecord({
     initialNote?: string;
   }>();
   const [ack, setAck] = useState<Receipt>();
+  const [reporting, setReporting] = useState(false);
   const [observed, setObserved] = useState(0);
   const [assignmentChanged, setAssignmentChanged] = useState(false);
   const observe = useCallback(
@@ -220,6 +223,14 @@ export function IncidentRecord({
         initialNote: draft,
       });
   }
+  if (reporting && item)
+    return (
+      <IncidentReport
+        target={target}
+        incident={item}
+        back={() => setReporting(false)}
+      />
+    );
   return (
     <>
       <BackButton label="Back to investigations" back={back} />
@@ -240,7 +251,17 @@ export function IncidentRecord({
               eyebrow={kindLabels[item.kind] + " investigation"}
               title={item.title}
               actions={
-                <RefreshButton busy={query.isFetching} refresh={refresh} />
+                <>
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => setReporting(true)}
+                  >
+                    <Icon icon={File01Icon} size={19} />
+                    Export report
+                  </button>
+                  <RefreshButton busy={query.isFetching} refresh={refresh} />
+                </>
               }
             >
               {item.summary}
