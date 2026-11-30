@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   description:
     "Lumen is agentless network-metadata monitoring and human investigation for medical-device lab networks. Synthetic lab data only.",
   applicationName: "Lumen",
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3010",
+  ),
   openGraph: {
     title: "Lumen · Agentless visibility",
     description:

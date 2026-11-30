@@ -1380,6 +1380,8 @@ dd {
   }
   .account-name {
     margin-right: auto;
+    min-width: 0;
+    flex: 1 1 120px;
   }
   .main-content {
     padding: 12px 0 20px;
@@ -1752,6 +1754,10 @@ p {
   font-variant-numeric: tabular-nums;
 }
 @media (max-width: 760px) {
+  .topbar .account-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .topbar .theme-toggle {
     margin-right: auto;
   }
