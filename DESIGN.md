@@ -1,6 +1,6 @@
 # Lumen interface system
 
-Derived from the supplied Mediq reference and the user's pinned light-dashboard direction. Mode: Operate. Primary workflow: find the signal, inspect evidence, record a human decision.
+The current look is the **Lumen identity** section below, which supersedes the earlier green palette (originally derived from a third-party UI reference that is not part of this repository). Mode: Operate. Primary workflow: find the signal, inspect evidence, record a human decision.
 
 ## Visual authority
 

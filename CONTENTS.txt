@@ -685,14 +685,12 @@ prompts/02-feature-planning.md
 prompts/03-security-and-release-review.md
 prompts/04-test-scenario-authoring.md
 pyproject.toml
-references/Mediq – UI Mockup & Design System.html
 references/assets/FONT-LICENSE.txt
 references/assets/HUGEICONS-LICENSE.txt
 references/assets/plus-jakarta-400.woff2
 references/assets/plus-jakarta-600.woff2
 references/assets/plus-jakarta-700.woff2
 references/assets/plus-jakarta-latin.woff2
-references/f439478d11fa79bcf5d694aca82b8c3a.mp4
 references/mediguard-dashboard.html
 scripts/__init__.py
 scripts/app_e2e.py
