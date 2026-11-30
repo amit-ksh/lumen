@@ -64,15 +64,22 @@ class SourceSession(Base):
         ),
         CheckConstraint("source_type IN ('fixture', 'zeek')", name="source_type_allowed"),
         CheckConstraint(
-            "provenance IN ('hand_authored_synthetic', 'reviewed_synthetic_pcap')",
+            "provenance IN ('hand_authored_synthetic', 'reviewed_synthetic_pcap', 'qnx_lab_tap')",
             name="provenance_allowed",
         ),
         CheckConstraint(
             "(source_type = 'fixture' AND provenance = 'hand_authored_synthetic' "
-            "AND pcap_sha256 IS NULL AND zeek_runtime_digest IS NULL) OR "
+            "AND pcap_sha256 IS NULL AND zeek_runtime_digest IS NULL "
+            "AND tap_packet_count IS NULL AND tap_payload_bytes IS NULL) OR "
             "(source_type = 'zeek' AND provenance = 'reviewed_synthetic_pcap' "
             "AND pcap_sha256 IS NOT NULL AND pcap_sha256 ~ '^[a-f0-9]{64}$' "
-            "AND zeek_runtime_digest IS NOT NULL AND zeek_runtime_digest ~ '^[a-f0-9]{64}$')",
+            "AND zeek_runtime_digest IS NOT NULL AND zeek_runtime_digest ~ '^[a-f0-9]{64}$' "
+            "AND tap_packet_count IS NULL AND tap_payload_bytes IS NULL) OR "
+            "(source_type = 'zeek' AND provenance = 'qnx_lab_tap' "
+            "AND pcap_sha256 IS NOT NULL AND pcap_sha256 ~ '^[a-f0-9]{64}$' "
+            "AND zeek_runtime_digest IS NOT NULL AND zeek_runtime_digest ~ '^[a-f0-9]{64}$' "
+            "AND tap_packet_count IS NOT NULL AND tap_packet_count >= 1 "
+            "AND tap_payload_bytes IS NOT NULL AND tap_payload_bytes = 0)",
             name="provenance_binding",
         ),
         CheckConstraint("fixture_id ~ '^[A-Za-z0-9_.:-]{1,128}$'", name="fixture_id_format"),
@@ -96,6 +103,8 @@ class SourceSession(Base):
     content_sha256: Mapped[str] = mapped_column(String(64))
     pcap_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
     zeek_runtime_digest: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tap_packet_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    tap_payload_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
     record_count: Mapped[int] = mapped_column(Integer)
     synthetic_start_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     synthetic_end_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))

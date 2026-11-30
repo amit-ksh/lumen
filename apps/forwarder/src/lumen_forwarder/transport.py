@@ -19,6 +19,7 @@ from lumen_contracts.machine import (
     IdentityIngestRequest,
     IngestRequest,
     PcapSourceRegister,
+    QnxLabTapSourceRegister,
     RegistrationResult,
     SourceComplete,
     SourceRegister,
@@ -137,7 +138,9 @@ class Transport:
         except ValueError:
             raise ForwarderError("invalid_response") from None
 
-    def register(self, payload: SourceRegister | PcapSourceRegister) -> SourceView:
+    def register(
+        self, payload: SourceRegister | PcapSourceRegister | QnxLabTapSourceRegister
+    ) -> SourceView:
         return self.request("/api/v1/sensor/source-sessions", payload, RegistrationResult).source
 
     def source(self, source_id: UUID) -> SourceView:

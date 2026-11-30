@@ -7,6 +7,9 @@ from lumen_contracts.machine import (
     PcapSourceRegister as PcapSourceRegister,
 )
 from lumen_contracts.machine import (
+    QnxLabTapSourceRegister as QnxLabTapSourceRegister,
+)
+from lumen_contracts.machine import (
     RegistrationResult as RegistrationResult,
 )
 from lumen_contracts.machine import (

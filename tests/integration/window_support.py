@@ -34,6 +34,8 @@ def legacy_input(env, monkeypatch):
     class OriginalSourceSession:
         pcap_sha256 = None
         zeek_runtime_digest = None
+        tap_packet_count = None
+        tap_payload_bytes = None
 
         def __init__(self, **values):
             for name, value in values.items():
@@ -53,7 +55,12 @@ def legacy_input(env, monkeypatch):
     original.map_imperatively(
         OriginalSourceSession,
         SourceSession.__table__,
-        exclude_properties=["pcap_sha256", "zeek_runtime_digest"],
+        exclude_properties=[
+            "pcap_sha256",
+            "zeek_runtime_digest",
+            "tap_packet_count",
+            "tap_payload_bytes",
+        ],
     )
     with monkeypatch.context() as patch:
         legacy_segment_reads(patch)

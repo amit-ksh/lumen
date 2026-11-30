@@ -40,6 +40,8 @@ def main() -> int:
         "db-migrate",
         "seed-demo",
         "seed-demo-scenario",
+        "seed-qnx-lab",
+        "qnx-demo",
         "zeek-replay",
         "zeek-verify",
         "pcap-source",
@@ -103,6 +105,13 @@ def main() -> int:
     )
     evaluation.add_argument("--mock-mode", default="ok")
     evaluation.add_argument("--confirm-egress", action="store_true")
+    qnx = parser.add_argument_group("qnx-demo (QNX lab VM in WSL2; lab only)")
+    qnx.add_argument(
+        "--mode",
+        choices=("normal", "new-peer", "new-port", "burst", "unapproved-name"),
+        default="normal",
+    )
+    qnx.add_argument("--window", default="40", help="tap window seconds (10-55)")
     scenario = parser.add_argument_group("seed-demo-scenario (local lab only)")
     scenario.add_argument("--keepalive", action="store_true")
     updates = parser.add_argument_group("appliance-update (local lab; HA/fleet gated)")
@@ -415,6 +424,35 @@ def main() -> int:
                 "python",
                 "-m",
                 "lumen_api.demo",
+            ]
+        ],
+        "qnx-demo": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--all-packages",
+                "python",
+                "-m",
+                "scripts.qnx_demo",
+                "--mode",
+                args.mode,
+                "--window",
+                args.window,
+                "--api-port",
+                env_value("LUMEN_API_PORT", "8000"),
+            ]
+        ],
+        "seed-qnx-lab": [
+            [
+                uv,
+                "run",
+                "--locked",
+                "--package",
+                "lumen-api",
+                "python",
+                "-m",
+                "lumen_api.demo.qnx_lab",
             ]
         ],
         "seed-demo-scenario": [

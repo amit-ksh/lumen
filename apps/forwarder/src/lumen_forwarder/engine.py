@@ -11,6 +11,7 @@ from lumen_contracts.machine import (
     IngestRequest,
     IngestRow,
     PcapSourceRegister,
+    QnxLabTapSourceRegister,
     ReportedCaptureState,
     SourceComplete,
     SourceRegister,
@@ -25,6 +26,7 @@ from lumen_contracts.network import (
 from lumen_contracts.pcap_catalog import ApprovedPcap, reviewed_pcap_input
 
 from lumen_forwarder.errors import ForwarderError, SplitBatch
+from lumen_forwarder.qnx_tap import TapInput
 from lumen_forwarder.reader import FileIdentity, Line, identity, read_lines
 from lumen_forwarder.state import Entry, Pending, State, Store
 from lumen_forwarder.transport import Transport, retry
@@ -61,14 +63,19 @@ class Forwarder:
         *,
         simulation_run_id: UUID | None = None,
         reviewed_pcap: bool = False,
+        tap: TapInput | None = None,
     ) -> None:
         self.transport, self.store, self.path = transport, store, path
         self.reviewed_pcap = reviewed_pcap
-        self.approved: ApprovedFixture | ApprovedPcap
+        self.tap = tap
+        self.approved: ApprovedFixture | ApprovedPcap | TapInput
         self.expected: tuple[tuple[str, ZeekConnection], ...]
-        self.approved, self.expected = (
-            reviewed_pcap_input(fixture_id) if reviewed_pcap else reviewed_input(fixture_id)
-        )
+        if tap is not None:
+            self.approved, self.expected = tap, tap.expected
+        else:
+            self.approved, self.expected = (
+                reviewed_pcap_input(fixture_id) if reviewed_pcap else reviewed_input(fixture_id)
+            )
         self.simulation_run_id = simulation_run_id
 
     def _retry[T](self, operation: Callable[[], T]) -> T:
@@ -100,7 +107,9 @@ class Forwarder:
         self.store.save(state)
         return state
 
-    def _registration(self) -> SourceRegister | PcapSourceRegister:
+    def _registration(self) -> SourceRegister | PcapSourceRegister | QnxLabTapSourceRegister:
+        if self.tap is not None:
+            return self.tap.registration
         if self.reviewed_pcap:
             # The server resolves every digest from its own catalog; none is sent.
             return PcapSourceRegister(
@@ -132,9 +141,17 @@ class Forwarder:
             or source.manifest_sha256 != self.approved.manifest_sha256
             or source.content_sha256 != self.approved.content_sha256
             or source.simulation_run_id != self.simulation_run_id
-            or (source.source_type == "zeek") != isinstance(self.approved, ApprovedPcap)
+            or (source.source_type == "zeek") != isinstance(self.approved, ApprovedPcap | TapInput)
+            or (self.tap is not None) != (source.provenance == "qnx_lab_tap")
             or (
-                isinstance(self.approved, ApprovedPcap)
+                self.tap is not None
+                and (
+                    source.tap_packet_count != self.tap.registration.packet_count
+                    or source.tap_payload_bytes != 0
+                )
+            )
+            or (
+                isinstance(self.approved, ApprovedPcap | TapInput)
                 and (
                     source.pcap_sha256 != self.approved.pcap_sha256
                     or source.zeek_runtime_digest != self.approved.zeek_runtime_digest

@@ -12,6 +12,7 @@ from lumen_api.sources.completion import complete_source, completion_detail
 from lumen_api.sources.schemas import (
     CompletionView,
     PcapSourceRegister,
+    QnxLabTapSourceRegister,
     RegistrationResult,
     SourceCatalog,
     SourceComplete,
@@ -33,7 +34,7 @@ def source_inputs(context: AuthenticatedSensor) -> SourceCatalog:
     "/source-sessions", response_model=RegistrationResult, responses={410: {"model": ErrorEnvelope}}
 )
 def register(
-    payload: SourceRegister | PcapSourceRegister,
+    payload: SourceRegister | PcapSourceRegister | QnxLabTapSourceRegister,
     context: AuthenticatedSensor,
     request: Request,
 ) -> RegistrationResult:

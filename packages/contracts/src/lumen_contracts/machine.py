@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from lumen_contracts.fixture_catalog import ApprovedFixture
 from lumen_contracts.network import MAX_BATCH_RECORDS, MAX_LINE_BYTES, Fingerprint, RecordKey
@@ -182,15 +182,52 @@ class PcapSourceRegister(RequestContract):
         return value
 
 
+class QnxLabTapSourceRegister(RequestContract):
+    """Sanitized lab-tap import (ADR-0065 point 4). Sensor and tenant come from the credential.
+
+    The server never receives the PCAP, so the digest, packet count and ``payload_bytes`` are
+    sensor assertions taken from the importer manifest. ``payload_bytes`` must be exactly 0.
+    """
+
+    schema_version: Literal[1] = 1
+    input_kind: Literal["qnx_lab_tap"]
+    pcap_sha256: Fingerprint
+    packet_count: int = Field(strict=True, ge=1, le=500_000)
+    payload_bytes: Literal[0]
+    import_manifest_sha256: Fingerprint
+    connections_sha256: Fingerprint
+    zeek_runtime_digest: Fingerprint
+    record_count: int = Field(strict=True, ge=1, le=10_000)
+    window_start_at: AwareDatetime
+    window_end_at: AwareDatetime
+    simulation_run_id: UUID | None = None
+
+    @field_validator("schema_version", "payload_bytes", mode="before")
+    @classmethod
+    def exact_version(cls, value: object) -> object:
+        if type(value) is not int:
+            raise ValueError("Value must be an integer")
+        return value
+
+    @model_validator(mode="after")
+    def ordered_window(self) -> "QnxLabTapSourceRegister":
+        if self.window_end_at < self.window_start_at:
+            raise ValueError("Window end precedes window start")
+        return self
+
+
 class SourceView(BaseModel):
     model_config = ConfigDict(from_attributes=True, frozen=True, extra="forbid")
     fixture_id: RecordKey
     source_type: Literal["fixture", "zeek"]
-    provenance: Literal["hand_authored_synthetic", "reviewed_synthetic_pcap"]
+    provenance: Literal["hand_authored_synthetic", "reviewed_synthetic_pcap", "qnx_lab_tap"]
     manifest_sha256: Fingerprint
     content_sha256: Fingerprint
     pcap_sha256: Fingerprint | None = None
     zeek_runtime_digest: Fingerprint | None = None
+    # Sensor-asserted lab-tap manifest facts; null for every other provenance.
+    tap_packet_count: int | None = Field(default=None, ge=1)
+    tap_payload_bytes: Literal[0] | None = None
     record_count: int = Field(ge=1, le=10000)
     synthetic_start_at: AwareDatetime
     synthetic_end_at: AwareDatetime

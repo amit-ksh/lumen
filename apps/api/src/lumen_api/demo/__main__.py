@@ -52,12 +52,12 @@ def validate_target(settings: Settings) -> str:
     ).hexdigest()
 
 
-def delivery_path(root: Path) -> Path:
+def delivery_path(root: Path, directory: str = "local-demo") -> Path:
     if not (root / "AGENTS.md").is_file() or not (root / "uv.lock").is_file():
         raise SeedError("repository_root_required")
     parent = root / "data" / "generated"
-    path = parent / "local-demo" / "credentials.json"
-    for candidate in [root / "data", parent, parent / "local-demo", path]:
+    path = parent / directory / "credentials.json"
+    for candidate in [root / "data", parent, parent / directory, path]:
         if candidate.exists():
             _no_link(candidate)
         if candidate.is_symlink() or not candidate.resolve().is_relative_to(root):
