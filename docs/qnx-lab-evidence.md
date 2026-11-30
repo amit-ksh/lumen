@@ -205,13 +205,13 @@ Session: boot and normal (file 1), `echo burst` for 12 s (file 2), `echo new-por
 | file 2 (burst) | sanitized | 1169 | tcp 41, udp 564, icmp 564 | 0 |
 | file 3 (new-port) | sanitized | 124 | tcp 42, udp 41, icmp 41 | 0 |
 
-The ICMP packets in files 2 and 3 are the host's port-unreachable replies to telemetry datagrams that had no listener; ICMP errors normally quote the offending datagram and the sanitizer cuts them at 8 bytes. A manifest, file 2 (verbatim):
+The ICMP packets in files 2 and 3 are the host's port-unreachable replies to telemetry datagrams that had no listener; ICMP errors normally quote the offending datagram and the sanitizer cuts them at 8 bytes. A manifest, file 2 (hashes shortened to 16 hex digits):
 
 ```
 {
   "arp_frames_dropped": 0,
   "first_packet_time": "2026-11-30T06:37:45.688329Z",
-  "input_sha256": "d0f4b80b25fdb30fd85ddacff7765da36d80fa10f97c560fc8a4f02a661a5840",
+  "input_sha256": "d0f4b80b25fdb30f…",
   "lab_only": true,
   "last_packet_time": "2026-11-30T06:37:57.887964Z",
   "manifest_version": 1,
@@ -219,7 +219,7 @@ The ICMP packets in files 2 and 3 are the host's port-unreachable replies to tel
   "packet_count": 1169,
   "payload_bytes": 0,
   "protocols": { "icmp": 564, "tcp": 41, "udp": 564 },
-  "sha256": "71ebd9ef7984cfa73b2fdf9f1c908e2d53ba323ad996faec012af9e0107b136a",
+  "sha256": "71ebd9ef7984cfa7…",
   "source": "qnx-lab-tap",
   "synthetic": true
 }

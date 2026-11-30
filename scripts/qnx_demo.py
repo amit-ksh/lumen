@@ -17,6 +17,7 @@ with `TAP=1`, and the pinned Zeek image present locally.
 
 import argparse
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -35,7 +36,8 @@ MODES = ("normal", "new-peer", "new-port", "burst", "unapproved-name")
 # Lab-only credentials of the throwaway QEMU guest (docs/qnx-lab-evidence.md); never a real host.
 GUEST = "root@127.0.0.1"
 GUEST_PORT = "2222"
-GUEST_PASSWORD = "lumenlab"
+# pragma: allowlist nextline secret -- documented password of the local throwaway lab VM
+GUEST_PASSWORD = os.environ.get("LUMEN_QNX_GUEST_PASSWORD", "lumenlab")
 SSH = (
     f"sshpass -p {GUEST_PASSWORD} ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null "
     f"-o LogLevel=ERROR -o ConnectTimeout=10 -p {GUEST_PORT} {GUEST}"
