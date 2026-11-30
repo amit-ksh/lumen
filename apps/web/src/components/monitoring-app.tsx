@@ -99,6 +99,7 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
           <nav aria-label="Landing sections">
             <a href="#how">How it works</a>
             <a href="#boundaries">Boundaries</a>
+            <Link href="/security">Security</Link>
             <ThemeToggle />
             <a className="button secondary" href="#sign-in">
               Go to sign in
@@ -189,7 +190,10 @@ function SessionGate({ landing }: { landing?: ReactNode }) {
         </main>
         <footer className="landing-footer">
           <span>Lumen · Synthetic metadata only</span>
-          <span>Agentless · No clinical interpretation</span>
+          <span>
+            Agentless · No clinical interpretation ·{" "}
+            <Link href="/security">Security and boundaries</Link>
+          </span>
         </footer>
       </div>
     </div>
