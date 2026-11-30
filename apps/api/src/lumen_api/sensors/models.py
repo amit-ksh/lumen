@@ -88,6 +88,10 @@ class Sensor(Base):
     passive_identity_opt_in: Mapped[bool] = mapped_column(
         Boolean, server_default=text("false"), deferred=True
     )
+    # Per-sensor opt-in for the QNX lab tap (ADR-0065 point 4); same deferred server default.
+    qnx_lab_tap_opt_in: Mapped[bool] = mapped_column(
+        Boolean, server_default=text("false"), deferred=True
+    )
 
 
 class SensorCredential(Base):

@@ -9047,6 +9047,55 @@ export interface components {
       /** Items */
       items: components["schemas"]["PublicProvider"][];
     };
+    /**
+     * QnxLabTapSourceRegister
+     * @description Sanitized lab-tap import (ADR-0065 point 4). Sensor and tenant come from the credential.
+     *
+     *     The server never receives the PCAP, so the digest, packet count and ``payload_bytes`` are
+     *     sensor assertions taken from the importer manifest. ``payload_bytes`` must be exactly 0.
+     */
+    QnxLabTapSourceRegister: {
+      /** Connections Sha256 */
+      connections_sha256: string;
+      /** Import Manifest Sha256 */
+      import_manifest_sha256: string;
+      /**
+       * Input Kind
+       * @constant
+       */
+      input_kind: "qnx_lab_tap";
+      /** Packet Count */
+      packet_count: number;
+      /**
+       * Payload Bytes
+       * @constant
+       */
+      payload_bytes: 0;
+      /** Pcap Sha256 */
+      pcap_sha256: string;
+      /** Record Count */
+      record_count: number;
+      /**
+       * Schema Version
+       * @default 1
+       * @constant
+       */
+      schema_version?: 1;
+      /** Simulation Run Id */
+      simulation_run_id?: string | null;
+      /**
+       * Window End At
+       * Format: date-time
+       */
+      window_end_at: string;
+      /**
+       * Window Start At
+       * Format: date-time
+       */
+      window_start_at: string;
+      /** Zeek Runtime Digest */
+      zeek_runtime_digest: string;
+    };
     /** ReceiptView */
     ReceiptView: {
       /**
@@ -10261,7 +10310,12 @@ export interface components {
       slug: string;
       /** Source Provenance */
       source_provenance?:
-        ("hand_authored_synthetic" | "reviewed_synthetic_pcap") | null;
+        | (
+            | "hand_authored_synthetic"
+            | "reviewed_synthetic_pcap"
+            | "qnx_lab_tap"
+          )
+        | null;
       /**
        * Tenant Id
        * Format: uuid
@@ -10856,7 +10910,8 @@ export interface components {
        * Provenance
        * @enum {string}
        */
-      provenance: "hand_authored_synthetic" | "reviewed_synthetic_pcap";
+      provenance:
+        "hand_authored_synthetic" | "reviewed_synthetic_pcap" | "qnx_lab_tap";
       /** Record Count */
       record_count: number;
       /**
@@ -10881,6 +10936,10 @@ export interface components {
        * Format: date-time
        */
       synthetic_start_at: string;
+      /** Tap Packet Count */
+      tap_packet_count?: number | null;
+      /** Tap Payload Bytes */
+      tap_payload_bytes?: 0 | null;
       /**
        * Tenant Id
        * Format: uuid
@@ -30526,7 +30585,8 @@ export interface operations {
       content: {
         "application/json":
           | components["schemas"]["SourceRegister"]
-          | components["schemas"]["PcapSourceRegister"];
+          | components["schemas"]["PcapSourceRegister"]
+          | components["schemas"]["QnxLabTapSourceRegister"];
       };
     };
     responses: {

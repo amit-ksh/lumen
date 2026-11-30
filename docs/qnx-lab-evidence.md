@@ -234,3 +234,22 @@ A search of all three sanitized files for the simulator marker `LUMEN` found 0 m
 | file 3 (new-port) | 5 | udp/5683 1 (orig_pkts 25), **udp/5999 1 (orig_pkts 16)**, tcp/22 1, icmp/3 1, icmp/0 1 |
 
 The burst shows as 564 packets in 12 s on one flow against 25 to 29 for normal telemetry, and the new port as an extra flow to udp/5999. Observation: Zeek's `orig_bytes`/`orig_ip_bytes` are non-zero (for example 26784 and 42576 for the burst flow) because Zeek derives them from the IP and UDP length fields, not from captured bytes; nothing was captured past the transport header. The existing reviewed-catalog path (`zeek_verify.records`) rejects `orig_bytes` other than 0 or null, so a path-based forwarder mode needs an explicit decision about volume counters. Nothing was sent to the API.
+
+## Tap to Lumen end to end (2026-11-30, worktree claude/qnx-ingest)
+
+Setup: `seed-demo`, `seed-qnx-lab` (migration `0057_qnx_lab_tap`), API on 8011, `worker-follow`, web on 3011, simulator as root (`SKIP_BUILD=1 QNX_USER=root QNX_PASS=lumenlab qnx/scripts/deploy-and-run.sh --duration 600`; binary copied from the identical-source program worktree build).
+
+Normal session (manual steps: rotate, sanitize, `mg.py qnx-tap-import`, `lumen_forwarder --qnx-tap 584cf4ae30e9706c --api-port 8011`): sanitized 52 packets, `payload_bytes` 0; Zeek 3 conn records (udp/5683, tcp/7400 REJ, icmp/3); forwarder `{"status": "complete", ..., "mode": "qnx_lab_tap"}`; 3 events, 2 attributed to the device (the ICMP error row has origin 127.0.0.1, identity unknown), 0 matched rules. Running the forwarder again, and again after deleting its checkpoint directory, left 3 events and 1 source session (re-registration `existing`, rows `duplicate`).
+
+Scripted sessions (`mg.py qnx-demo`, window 30 s):
+
+| mode | packets | `payload_bytes` | conn records | events for device | alerts |
+|---|---|---|---|---|---|
+| new-port | 124 | 0 | 6 (udp/5999, udp/5683, udp/53, tcp/7400, icmp) | 4 | NET-002 medium, high evidence, high identity, responder 10.0.2.2:5999/udp |
+| burst | 2850 | 0 | 3 | 2 | NET-004 medium (udp/5683 flow, orig_bytes 69064 against the 32768 limit) |
+
+Database after the three imports: 12 events, 3 `qnx_lab_tap` source sessions (`tap_payload_bytes` 0 on each), alerts NET-002 x1 and NET-004 x1 (no NET-001, no NET-003, no DNS-001, for the reasons in the ADR note). API read-back (admin session): device `QNX bedside simulator (lab)`, events with `identity_confidence high`, `time_quality skew_suspected`, source and receive times different. The alerts page also shows SYS-001 heartbeat-gap alerts, which are telemetry gaps for the lab sensors (heartbeats are sent once per forwarder run), not device findings. Screenshots (ignored, local): `artifacts/qnx-evidence/alerts.png`, `devices.png`, `events.png` from the web app on 3011.
+
+Observed clock offset: pcap timestamps were 28 to 36 minutes ahead of the host clock (for example first packet 07:36:40Z for a dump opened at 07:06:31Z). Cause not investigated; Lumen keeps source and receive time separately and flags the events `skew_suspected`.
+
+Not proven: a real second lab peer, NET-003 and DNS-001 from tap data, the symlink-refusal unit test on this Windows host (skipped, no symlink privilege).

@@ -45,3 +45,5 @@ class WorkspaceSettings(Base):
     dns_enrichment_enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
     # Synthetic passive DHCP/ARP identity (ADR-0048): off unless an administrator opts in.
     passive_identity_enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    # QNX lab tap (ADR-0065 point 4): off unless the lab seed enables it; sensor opt-in too.
+    qnx_lab_tap_enabled: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))

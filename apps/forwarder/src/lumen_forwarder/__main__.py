@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -6,8 +7,8 @@ from pathlib import Path
 from typing import Never
 from uuid import UUID
 
-from lumen_contracts.fixture_catalog import reviewed_input
-from lumen_contracts.pcap_catalog import pcap_catalog, reviewed_pcap_input
+from lumen_contracts.fixture_catalog import ApprovedFixture, reviewed_input
+from lumen_contracts.pcap_catalog import ApprovedPcap, pcap_catalog, reviewed_pcap_input
 from lumen_runtime.durable import exclusive_state
 from lumen_runtime.private_files import (
     _no_link,
@@ -19,6 +20,7 @@ from pydantic import SecretStr
 
 from lumen_forwarder.engine import Forwarder
 from lumen_forwarder.errors import ForwarderError
+from lumen_forwarder.qnx_tap import TapInput, load_tap
 from lumen_forwarder.state import Store, unique_json
 from lumen_forwarder.tls import tls_client, tls_files
 from lumen_forwarder.transport import Transport
@@ -41,7 +43,9 @@ def make_transport(args: argparse.Namespace, token: str) -> Transport:
 
 
 def main() -> int:
-    parser = SafeParser(description="Reviewed synthetic fixture metadata only; no capture input.")
+    parser = SafeParser(
+        description="Reviewed synthetic fixture metadata, or one sanitized lab tap import by id."
+    )
     parser.add_argument("--fixture", default="metadata-v1-normal")
     parser.add_argument(
         "--pcap-catalog",
@@ -54,6 +58,11 @@ def main() -> int:
     parser.add_argument(
         "--identity-fixture",
         help="Reviewed synthetic passive identity fixture id (ADR-0048); never a path or capture",
+    )
+    parser.add_argument(
+        "--qnx-tap",
+        help="Sanitized QNX lab-tap import id (16 hex) under data/generated/qnx-tap/ (ADR-0065); "
+        "never a path. Needs the lab sensor credentials and the server opt-ins.",
     )
     parser.add_argument("--simulation-run-id", type=UUID)
     parser.add_argument("--follow", action="store_true")
@@ -72,14 +81,29 @@ def main() -> int:
             or not (root / "apps/forwarder/pyproject.toml").is_file()
         ):
             raise ForwarderError("workspace_required")
+        if args.qnx_tap is not None and (
+            args.dns_fixture is not None
+            or args.identity_fixture is not None
+            or args.pcap_catalog is not None
+        ):
+            raise ForwarderError("invalid_arguments")
         if args.dns_fixture is not None:
             return run_dns(root, args)
         if args.identity_fixture is not None:
             return run_identity(root, args)
         pcap = args.pcap_catalog is not None
         input_id = args.pcap_catalog if pcap else args.fixture
-        approved, _ = reviewed_pcap_input(input_id) if pcap else reviewed_input(input_id)
-        delivery = root / "data/generated/local-demo/credentials.json"
+        tap = (
+            load_tap(root, args.qnx_tap, simulation_run_id=args.simulation_run_id)
+            if args.qnx_tap is not None
+            else None
+        )
+        if tap is not None:
+            approved: ApprovedFixture | ApprovedPcap | TapInput = tap
+        else:
+            approved, _ = reviewed_pcap_input(input_id) if pcap else reviewed_input(input_id)
+        lab = "qnx-lab" if tap is not None else "local-demo"
+        delivery = root / f"data/generated/{lab}/credentials.json"
         for ancestor in [delivery, *delivery.parents]:
             if ancestor == root:
                 break
@@ -101,7 +125,14 @@ def main() -> int:
         path = directory / "connections.jsonl"
         transport = make_transport(args, token)
         with exclusive_state(directory):
-            if not path.exists() and pcap:
+            if tap is not None:
+                if not path.exists():
+                    write_private_once(path, tap.content, max_bytes=2_097_152)
+                elif hashlib.sha256(read_private(path, max_bytes=2_097_152)).hexdigest() != (
+                    tap.content_sha256
+                ):
+                    raise ForwarderError("input_changed")
+            elif not path.exists() and pcap:
                 entry = next(item for item in pcap_catalog().entries if item.catalog_id == input_id)
                 assert entry.zeek_output is not None
                 from importlib.resources import files
@@ -111,8 +142,6 @@ def main() -> int:
                 )
                 with resource.open("rb") as handle:
                     packaged = handle.read(1_048_577)
-                import hashlib
-
                 if hashlib.sha256(packaged).hexdigest() != approved.content_sha256:
                     raise ForwarderError("reviewed_input_changed")
                 write_private_once(path, packaged, max_bytes=1_048_576)
@@ -132,8 +161,6 @@ def main() -> int:
                         )
                         with source.open("rb") as handle:
                             content = handle.read(2_097_153)
-                        import hashlib
-
                         if (
                             len(content) > 2_097_152
                             or hashlib.sha256(content).hexdigest() != approved.content_sha256
@@ -148,6 +175,7 @@ def main() -> int:
                 approved.fixture_id,
                 simulation_run_id=args.simulation_run_id,
                 reviewed_pcap=pcap,
+                tap=tap,
             )
             state = forwarder.pulse(forwarder.start())
             last_pulse = time.monotonic()
@@ -164,6 +192,7 @@ def main() -> int:
                                     "status": "complete",
                                     "synthetic_only": True,
                                     "source_session_id": str(updated.source.id),
+                                    **({"lab_only": True, "mode": "qnx_lab_tap"} if tap else {}),
                                 }
                             )
                         )

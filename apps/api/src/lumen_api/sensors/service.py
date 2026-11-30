@@ -160,7 +160,7 @@ def project_sensor(
         health=health,
         reported_diagnostics=diagnostics,
         source_provenance=cast(
-            Literal["hand_authored_synthetic", "reviewed_synthetic_pcap"] | None,
+            Literal["hand_authored_synthetic", "reviewed_synthetic_pcap", "qnx_lab_tap"] | None,
             source_provenance,
         ),
     )

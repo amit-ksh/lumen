@@ -226727,7 +226727,11 @@ const schema701 = {
     source_provenance: {
       anyOf: [
         {
-          enum: ["hand_authored_synthetic", "reviewed_synthetic_pcap"],
+          enum: [
+            "hand_authored_synthetic",
+            "reviewed_synthetic_pcap",
+            "qnx_lab_tap",
+          ],
           type: "string",
         },
         { type: "null" },
@@ -228343,7 +228347,9 @@ function validate1192(
                                         if (!(
                                           data14 ===
                                             "hand_authored_synthetic" ||
-                                          data14 === "reviewed_synthetic_pcap"
+                                          data14 ===
+                                            "reviewed_synthetic_pcap" ||
+                                          data14 === "qnx_lab_tap"
                                         )) {
                                           const err10 = {
                                             instancePath:
@@ -230245,7 +230251,9 @@ function validate1213(
                                         if (!(
                                           data14 ===
                                             "hand_authored_synthetic" ||
-                                          data14 === "reviewed_synthetic_pcap"
+                                          data14 ===
+                                            "reviewed_synthetic_pcap" ||
+                                          data14 === "qnx_lab_tap"
                                         )) {
                                           const err10 = {
                                             instancePath:
@@ -231499,7 +231507,9 @@ function validate1222(
                                         if (!(
                                           data14 ===
                                             "hand_authored_synthetic" ||
-                                          data14 === "reviewed_synthetic_pcap"
+                                          data14 ===
+                                            "reviewed_synthetic_pcap" ||
+                                          data14 === "qnx_lab_tap"
                                         )) {
                                           const err10 = {
                                             instancePath:
@@ -235412,7 +235422,9 @@ function validate1250(
                                         if (!(
                                           data14 ===
                                             "hand_authored_synthetic" ||
-                                          data14 === "reviewed_synthetic_pcap"
+                                          data14 ===
+                                            "reviewed_synthetic_pcap" ||
+                                          data14 === "qnx_lab_tap"
                                         )) {
                                           const err10 = {
                                             instancePath:

@@ -81,8 +81,20 @@ Guarantees of `scripts/qnx_tap_sanitize.py` (stdlib only, tests in `tests/test_q
 
 `scripts/qnx_tap_import.py` (`mg.py qnx-tap-import`) refuses unless the file is named `*.sanitized.pcap`, its manifest says `source: qnx-lab-tap`, `lab_only: true`, `payload_bytes: 0`, the manifest sha256 equals the file's, and a re-walk of the capture finds zero bytes beyond transport headers. It then runs the pinned `strict-metadata-v1` Zeek container exactly as `mg pcap-source` does (no network, read-only, capabilities dropped, analyzer inventory checked, only `conn.log` accepted), validates each connection record against the reviewed contract, and writes `data/generated/qnx-tap/<sha256 prefix>/connections.jsonl` plus `import.json`. It never contacts the API. The pinned image is `zeek/zeek:9.0.1@sha256:524cb0ce...`; it must be present locally (`docker pull` by digest once).
 
-Known caveats: Zeek's byte counters (`orig_bytes`, `orig_ip_bytes`) come from IP/UDP length fields, so they are non-zero even though no payload was captured; the reviewed-catalog path rejects non-zero counters, so a path-based forwarder mode must decide how to treat them. A long flow that spans a rotation appears as one conn.log record per dump. The operator's own ssh deploy channel is visible in the tap as tcp/22 flows. Network metadata (addresses, ports, timing) is still sensitive in real settings; here it is all synthetic lab data.
+Known caveats: Zeek's byte counters (`orig_bytes`, `orig_ip_bytes`) come from IP/UDP length fields, so they are non-zero even though no payload was captured; the reviewed-catalog path rejects non-zero counters, so the `qnx_lab_tap` source kind accepts them as header-derived sizes (ADR-0065 implementation note). A long flow that spans a rotation appears as one conn.log record per dump. The operator's own ssh deploy channel is visible in the tap as tcp/22 flows. Network metadata (addresses, ports, timing) is still sensitive in real settings; here it is all synthetic lab data.
 
 ## Limits
 
-Synthetic and lab only; single-shot demo quality (no config file, no auth on the control path, fixed 10 Hz sampling); `new-peer` varies the port on the same host because slirp has no second lab address; the aarch64 binary is built but never run; the end-to-end path to the Lumen API (forwarder reading the import result) is not wired up yet.
+Synthetic and lab only; single-shot demo quality (no config file, no auth on the control path, fixed 10 Hz sampling); `new-peer` varies the port on the same host because slirp has no second lab address; the aarch64 binary is built but never run; the QEMU filter-dump timestamps drifted ahead of the host clock by 28-36 minutes in the recorded runs, so imported events are `skew_suspected` (see evidence).
+
+## Lumen pipeline (tap to events and alerts)
+
+One-time: `mg.py infra-up`, `db-migrate`, `seed-demo`, `seed-qnx-lab` (adds the device "QNX bedside simulator (lab)" at 10.0.2.15, its baseline, the lab tap sensor with its own credential file, and the two opt-ins that the server requires). Run `mg.py api`, `mg.py worker-follow`, the VM with `TAP=1`, and optionally `mg.py web`.
+
+Per run, one command (Windows; drives WSL through `wsl.exe`):
+
+```
+python scripts/mg.py qnx-demo --mode burst --window 30      # modes: normal new-peer new-port burst unapproved-name
+```
+
+It sets the mode over ssh, opens a fresh tap window, waits, closes it, sanitizes, runs the Zeek import, runs `lumen_forwarder --qnx-tap <id>`, drains the worker and prints events and alerts read through the authenticated API. The ssh channel is kept outside the window, so tcp/22 never enters the evidence. Details: ADR-0065 implementation note.

@@ -8,7 +8,7 @@ from sqlalchemy.engine import Engine, make_url
 from sqlalchemy.exc import ArgumentError
 from sqlalchemy.orm import DeclarativeBase, Session
 
-MIGRATION_HEAD = "0056_ai_assistance_jobs"
+MIGRATION_HEAD = "0057_qnx_lab_tap"
 
 
 class Base(DeclarativeBase):

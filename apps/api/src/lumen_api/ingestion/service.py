@@ -34,7 +34,7 @@ from lumen_api.ingestion.schemas import BatchReceipt, IngestRequest, IngestRow, 
 from lumen_api.inventory.resolver import resolve_static_identity
 from lumen_api.sensors.service import SensorIdentity
 from lumen_api.sources.models import SourceCompletion, SourceSession
-from lumen_api.sources.service import owned_source
+from lumen_api.sources.service import owned_source, tap_record_key
 
 
 @dataclass(frozen=True)
@@ -103,6 +103,27 @@ def reviewed_hashes(source: SourceSession, keys: set[str]) -> dict[str, str]:
     ):
         raise ApiError(503, "source_input_unavailable", "Reviewed input is unavailable")
     return {key: record_digest(record) for key, record in records if key in keys}
+
+
+def tap_row_accepted(source: SourceSession, row: ParsedRow) -> bool:
+    """Lab-tap rows have no packaged catalog; bind each to the registered key shape and window.
+
+    The key must be this source's own ``qnx-<pcap digest prefix>-<ordinal>`` within the declared
+    record count, no application service label may be present, and the source time must fall in
+    the registered window (the completion check then requires the exact bounds).
+    """
+    record = row.record
+    assert record is not None and source.pcap_sha256 is not None
+    prefix = tap_record_key(source.pcap_sha256, 0).rsplit("-", 1)[0] + "-"
+    tail = row.key[len(prefix) :]
+    return (
+        row.key.startswith(prefix)
+        and len(tail) == 5
+        and tail.isdigit()
+        and int(tail) < source.record_count
+        and record.service is None
+        and source.synthetic_start_at <= record.observed_at <= source.synthetic_end_at
+    )
 
 
 def create_event(
@@ -298,9 +319,13 @@ def accept_batch(
             elif completed:
                 code = "source_completed"
             else:
-                if expected is None:
-                    expected = reviewed_hashes(source, keys)
-                if expected.get(row.key) != row.digest:
+                if source.provenance == "qnx_lab_tap":
+                    reviewed = tap_row_accepted(source, row)
+                else:
+                    if expected is None:
+                        expected = reviewed_hashes(source, keys)
+                    reviewed = expected.get(row.key) == row.digest
+                if not reviewed:
                     code = "unreviewed_record"
                 else:
                     item, event_dependents = create_event(session, identity, source, row, now)

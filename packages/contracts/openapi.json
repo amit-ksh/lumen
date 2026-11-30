@@ -14160,6 +14160,96 @@
         "title": "PublicProviders",
         "type": "object"
       },
+      "QnxLabTapSourceRegister": {
+        "additionalProperties": false,
+        "description": "Sanitized lab-tap import (ADR-0065 point 4). Sensor and tenant come from the credential.\n\nThe server never receives the PCAP, so the digest, packet count and ``payload_bytes`` are\nsensor assertions taken from the importer manifest. ``payload_bytes`` must be exactly 0.",
+        "properties": {
+          "connections_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Connections Sha256",
+            "type": "string"
+          },
+          "import_manifest_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Import Manifest Sha256",
+            "type": "string"
+          },
+          "input_kind": {
+            "const": "qnx_lab_tap",
+            "title": "Input Kind",
+            "type": "string"
+          },
+          "packet_count": {
+            "maximum": 500000.0,
+            "minimum": 1.0,
+            "title": "Packet Count",
+            "type": "integer"
+          },
+          "payload_bytes": {
+            "const": 0,
+            "title": "Payload Bytes",
+            "type": "integer"
+          },
+          "pcap_sha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Pcap Sha256",
+            "type": "string"
+          },
+          "record_count": {
+            "maximum": 10000.0,
+            "minimum": 1.0,
+            "title": "Record Count",
+            "type": "integer"
+          },
+          "schema_version": {
+            "const": 1,
+            "default": 1,
+            "title": "Schema Version",
+            "type": "integer"
+          },
+          "simulation_run_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Simulation Run Id"
+          },
+          "window_end_at": {
+            "format": "date-time",
+            "title": "Window End At",
+            "type": "string"
+          },
+          "window_start_at": {
+            "format": "date-time",
+            "title": "Window Start At",
+            "type": "string"
+          },
+          "zeek_runtime_digest": {
+            "pattern": "^[a-f0-9]{64}$",
+            "title": "Zeek Runtime Digest",
+            "type": "string"
+          }
+        },
+        "required": [
+          "input_kind",
+          "pcap_sha256",
+          "packet_count",
+          "payload_bytes",
+          "import_manifest_sha256",
+          "connections_sha256",
+          "zeek_runtime_digest",
+          "record_count",
+          "window_start_at",
+          "window_end_at"
+        ],
+        "title": "QnxLabTapSourceRegister",
+        "type": "object"
+      },
       "ReceiptView": {
         "additionalProperties": false,
         "properties": {
@@ -17182,7 +17272,8 @@
               {
                 "enum": [
                   "hand_authored_synthetic",
-                  "reviewed_synthetic_pcap"
+                  "reviewed_synthetic_pcap",
+                  "qnx_lab_tap"
                 ],
                 "type": "string"
               },
@@ -18471,7 +18562,8 @@
           "provenance": {
             "enum": [
               "hand_authored_synthetic",
-              "reviewed_synthetic_pcap"
+              "reviewed_synthetic_pcap",
+              "qnx_lab_tap"
             ],
             "title": "Provenance",
             "type": "string"
@@ -18516,6 +18608,30 @@
             "format": "date-time",
             "title": "Synthetic Start At",
             "type": "string"
+          },
+          "tap_packet_count": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tap Packet Count"
+          },
+          "tap_payload_bytes": {
+            "anyOf": [
+              {
+                "const": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tap Payload Bytes"
           },
           "tenant_id": {
             "format": "uuid",
@@ -44938,6 +45054,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/PcapSourceRegister"
+                  },
+                  {
+                    "$ref": "#/components/schemas/QnxLabTapSourceRegister"
                   }
                 ],
                 "title": "Payload"
