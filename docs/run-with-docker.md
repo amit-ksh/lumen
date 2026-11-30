@@ -48,4 +48,6 @@ A heartbeat service sends one sensor heartbeat a minute so the Overview shows re
 
 ## How it is built
 
+On Docker Desktop for Linux amd64, the standalone web image is **407 MB**, down from **1.35 GB**. The pinned Node base accounts for about 335 MB of that size. The runtime adds only the traced Next.js server and its static and public assets.
+
 Images use pinned base digests, multi-stage builds, locked dependencies (`uv sync --locked`, `pnpm install --frozen-lockfile`) and a non-root user. The lab guards of the seed commands still apply: development mode, demo mode, AI off, database `lumen_dev` with role `lumen`. The only addition is that the database host may be the private Compose name `db` (port 5432) when the image sets `LUMEN_LAB_CONTAINER=lumen-demo`; any other host, name, port or option is still refused.

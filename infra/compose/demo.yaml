@@ -12,13 +12,13 @@
 name: lumen-demo
 
 x-api-image: &api-image
-  image: lumen-demo-api:local
+  image: ${COMPOSE_PROJECT_NAME:-lumen-demo}-api:local
   build:
     context: ../..
     dockerfile: infra/docker/api.Dockerfile
 
 x-lab-environment: &lab-environment
-  WEB_ORIGIN: http://127.0.0.1:3020
+  WEB_ORIGIN: http://127.0.0.1:${LUMEN_DEMO_WEB_PORT:-3020}
   API_ALLOWED_HOSTS: '["127.0.0.1","localhost","api"]'
   AI_ENABLED: "false"
 
@@ -67,7 +67,7 @@ services:
       migrate:
         condition: service_completed_successfully
     ports:
-      - "127.0.0.1:8020:8000"
+      - "127.0.0.1:${LUMEN_DEMO_API_PORT:-8020}:8000"
     volumes:
       - lumen_demo_secrets:/run/lumen-secrets:ro
       - lumen_demo_generated:/app/data/generated:ro
@@ -133,17 +133,18 @@ services:
     restart: unless-stopped
 
   web:
-    image: lumen-demo-web:local
+    image: ${COMPOSE_PROJECT_NAME:-lumen-demo}-web:local
     build:
       context: ../..
       dockerfile: infra/docker/web.Dockerfile
       args:
         NEXT_PUBLIC_LUMEN_BUILD: ${LUMEN_DEMO_BUILD:-demo}
+        NEXT_PUBLIC_SITE_URL: http://127.0.0.1:${LUMEN_DEMO_WEB_PORT:-3020}
     depends_on:
       api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:3020:3000"
+      - "127.0.0.1:${LUMEN_DEMO_WEB_PORT:-3020}:3000"
     healthcheck:
       test:
         - CMD

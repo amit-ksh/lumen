@@ -1,4 +1,4 @@
-# Lumen demo web image: production `next build` + `next start`. Synthetic lab demo only.
+# Lumen demo web image: production Next.js standalone server. Synthetic lab demo only.
 # Dependencies come from pnpm-lock.yaml (`--frozen-lockfile`); no secrets are baked in. The only
 # values built in are public: the build label, the site URL and the API service name used by the
 # server-side proxy (/api/v1 and /health are proxied to http://api:8000 inside the Compose network).
@@ -24,10 +24,9 @@ RUN node scripts/sync_prototype.mjs && pnpm --filter @lumen/web exec next build
 FROM node:24.22.2-trixie-slim@sha256:0820eaa85e07d0490446dd01d14707e17e6108a36988cf374899cd057eb3812d
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=3000
 WORKDIR /repo
-COPY --from=build --chown=65532:65532 /repo/node_modules node_modules
-COPY --from=build --chown=65532:65532 /repo/package.json /repo/pnpm-workspace.yaml ./
-COPY --from=build --chown=65532:65532 /repo/apps/web apps/web
-WORKDIR /repo/apps/web
+COPY --from=build --chown=65532:65532 /repo/apps/web/.next/standalone ./
+COPY --from=build --chown=65532:65532 /repo/apps/web/.next/static apps/web/.next/static
+COPY --from=build --chown=65532:65532 /repo/apps/web/public apps/web/public
 USER 65532:65532
 EXPOSE 3000
-CMD ["node", "node_modules/next/dist/bin/next", "start", "--hostname", "0.0.0.0", "--port", "3000"]
+CMD ["node", "apps/web/server.js"]
