@@ -1,0 +1,60 @@
+.status-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.status-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-row);
+  background: var(--color-bg-surface);
+}
+.status-row strong {
+  display: block;
+}
+.status-row p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--color-text-secondary);
+}
+.status-mark {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+.tone-ok .status-mark {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-text);
+}
+.tone-attention .status-mark {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+}
+.tone-unknown .status-mark {
+  background: var(--color-pattern-bg);
+  color: var(--color-text-secondary);
+}
+.tone-unknown {
+  border-style: dashed;
+}
+.status-value {
+  max-width: 14rem;
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  .status-row {
+    grid-template-columns: 36px minmax(0, 1fr);
+  }
+  .status-value {
+    grid-column: 2;
+    justify-self: start;
+  }
+}

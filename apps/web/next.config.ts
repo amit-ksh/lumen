@@ -23,6 +23,10 @@ const nextConfig: NextConfig = {
   async rewrites() {
     return [
       {
+        source: "/health/:probe(live|ready)",
+        destination: `http://127.0.0.1:${testApiPort()}/health/:probe`,
+      },
+      {
         source: "/api/v1/:path*",
         destination: `http://127.0.0.1:${testApiPort()}/api/v1/:path*`,
       },

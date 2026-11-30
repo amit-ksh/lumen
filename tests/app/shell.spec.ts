@@ -58,6 +58,7 @@ test("shell keeps navigation names and is accessible for admin", async ({
     "Users",
     "Audit",
     "Settings",
+    "System status",
   ]);
   await expect(nav.getByRole("button", { name: "Overview" })).toHaveAttribute(
     "aria-current",

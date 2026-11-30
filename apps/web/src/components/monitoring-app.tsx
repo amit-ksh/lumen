@@ -29,6 +29,7 @@ import {
   Activity01Icon,
   UserGroupIcon,
   NetworkIcon,
+  ServerStack01Icon,
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
@@ -41,6 +42,7 @@ import { LumenLogo } from "./lumen-logo";
 import { ThemeToggle } from "./theme-toggle";
 import { Overview } from "./overview";
 import { Topology } from "./topology";
+import { SystemStatus } from "./system-status";
 import { AlertToast, useAlertWatch } from "./alert-watch";
 import { Investigations } from "./investigations";
 import { RelatedCases } from "./related-cases";
@@ -59,6 +61,7 @@ type Destination =
         | "overview"
         | "segments"
         | "topology"
+        | "status"
         | "baselines"
         | "users"
         | "audit"
@@ -352,7 +355,10 @@ function Workspace() {
         { id: "settings" as const, label: "Settings", icon: Settings01Icon },
       ]
     : [];
-  const choices = [...menu, ...general];
+  const system = [
+    { id: "status" as const, label: "System status", icon: ServerStack01Icon },
+  ];
+  const choices = [...menu, ...general, ...system];
   const pageLabel =
     view === "security"
       ? "Account security"
@@ -380,7 +386,7 @@ function Workspace() {
         <nav aria-label="Main navigation">
           {[
             { heading: "Menu", items: menu },
-            { heading: "General", items: general },
+            { heading: "General", items: [...general, ...system] },
           ]
             .filter((group) => group.items.length)
             .map((group) => (
@@ -512,6 +518,8 @@ function Workspace() {
                     : undefined
                 }
               />
+            ) : route.view === "status" ? (
+              <SystemStatus />
             ) : route.view === "topology" ? (
               <Topology
                 open={(kind, id) =>
