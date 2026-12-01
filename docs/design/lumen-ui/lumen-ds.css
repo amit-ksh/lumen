@@ -218,7 +218,7 @@ svg.lucide {
     box-shadow var(--d-2) var(--ease-out);
 }
 .btn:active {
-  scale: 0.97;
+  scale: 0.96;
 }
 .btn:disabled {
   opacity: 0.5;
