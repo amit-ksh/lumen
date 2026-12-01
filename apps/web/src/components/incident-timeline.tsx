@@ -1,7 +1,7 @@
 "use client";
 
 import "../app/timeline.css";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   AlertCircleIcon,
   Briefcase01Icon,
@@ -120,7 +120,7 @@ export function TimelineList({
               <NoteContent
                 body={entry.note.body}
                 body_format={entry.note.body_format}
-                headingLevel={4}
+                headingLevel={3}
               />
             ) : (
               entry.text && <p className="timeline-text">{entry.text}</p>
@@ -148,7 +148,9 @@ export function IncidentTimeline({
   target: IncidentRef;
   openAlert: (ref: AlertRef) => void;
 }) {
-  const data = useTimelineData(target);
+  // Read only on request: the panels below already page the same records, and
+  // three extra lists on every human action would spend the investigation read budget.
+  const [open, setOpen] = useState(false);
   return (
     <section className="panel" aria-labelledby="case-timeline-title">
       <div className="panel-heading">
@@ -159,26 +161,47 @@ export function IncidentTimeline({
             Each entry names its clock: source event time or server record time.
           </p>
         </div>
+        <button
+          type="button"
+          className="button secondary"
+          aria-expanded={open}
+          aria-controls="case-timeline-body"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? "Hide timeline" : "Show timeline"}
+        </button>
       </div>
-      {data.error ? (
-        <ErrorPanel error={data.error} retry={data.retry} />
-      ) : data.pending || !data.entries ? (
-        <Loading text="Merging recorded activity…" />
-      ) : (
-        <>
-          {data.entries.length === 0 ? (
-            <p>No recorded activity yet.</p>
-          ) : (
-            <TimelineList entries={data.entries} openAlert={openAlert} />
-          )}
-          {data.truncated && (
-            <p className="small muted">
-              Only the newest {PAGE} records of each kind were read. Older
-              activity is in the panels below.
-            </p>
-          )}
-        </>
-      )}
+      <div id="case-timeline-body" hidden={!open}>
+        {open && <TimelineBody target={target} openAlert={openAlert} />}
+      </div>
     </section>
+  );
+}
+
+function TimelineBody({
+  target,
+  openAlert,
+}: {
+  target: IncidentRef;
+  openAlert: (ref: AlertRef) => void;
+}) {
+  const data = useTimelineData(target);
+  if (data.error) return <ErrorPanel error={data.error} retry={data.retry} />;
+  if (data.pending || !data.entries)
+    return <Loading text="Merging recorded activity…" />;
+  return (
+    <>
+      {data.entries.length === 0 ? (
+        <p>No recorded activity yet.</p>
+      ) : (
+        <TimelineList entries={data.entries} openAlert={openAlert} />
+      )}
+      {data.truncated && (
+        <p className="small muted">
+          Only the newest {PAGE} records of each kind were read. Older activity
+          is in the panels below.
+        </p>
+      )}
+    </>
   );
 }

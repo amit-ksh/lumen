@@ -123,7 +123,7 @@ test("Go to page dialog filters destinations, closes on Escape and returns focus
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("mobile navigation stays visible and light under dark color scheme", async ({
+test("mobile navigation stays visible and follows the dark color scheme", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "mobile", "mobile layout check");
@@ -138,6 +138,7 @@ test("mobile navigation stays visible and light under dark color scheme", async 
     () =>
       getComputedStyle(document.querySelector(".workspace")!).backgroundColor,
   );
-  expect(background).toBe("rgb(255, 255, 255)");
+  // Lumen identity (ADR-0064): with no stored choice the theme follows the OS (--color-bg-frame).
+  expect(background).toBe("rgb(13, 21, 38)");
   await assertAccessible(page);
 });

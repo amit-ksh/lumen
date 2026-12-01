@@ -15,7 +15,12 @@ test("investigation timeline merges recorded activity and names its clock", asyn
   await openCase(page, title);
   const timeline = page.getByRole("region", { name: "Investigation timeline" });
   await expect(timeline).toBeVisible();
-  await expect(timeline.getByText("Investigation created")).toBeVisible();
+  await timeline
+    .getByRole("button", { name: "Show timeline", exact: true })
+    .click();
+  await expect(
+    timeline.getByText("Investigation created", { exact: true }),
+  ).toBeVisible();
   await expect(timeline.getByText("Server record time").first()).toBeVisible();
   // The existing panels stay.
   await expect(

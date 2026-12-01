@@ -461,9 +461,14 @@
     border-radius: 0;
   }
   .landing-header {
+    flex-wrap: wrap;
+    row-gap: 8px;
     padding-inline: 12px;
     border-radius: var(--radius-card);
     padding-block: 8px;
+  }
+  .landing-header nav {
+    margin-inline-start: auto;
   }
   .landing-header nav a:not(.button) {
     display: none;

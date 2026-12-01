@@ -50,7 +50,8 @@ async function card(page: Page, name: string): Promise<Locator> {
     await expect(
       page.getByRole("heading", { name: "Configured capture scopes" }),
     ).toBeVisible();
-    await expect(page.getByText("Loading")).toHaveCount(0);
+    // Case-sensitive: segment slugs such as "loading-<uuid>" must not match.
+    await expect(page.getByText(/^Loading/)).toHaveCount(0);
     if (await target.count()) return target;
     const next = page
       .getByRole("navigation", { name: "Capture segment pages", exact: true })

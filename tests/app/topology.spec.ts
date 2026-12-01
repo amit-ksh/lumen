@@ -3,16 +3,17 @@ import { expectAccessibleInBothThemes, openPage, signInAs } from "./helpers";
 
 test("topology shows sensors, segments and devices with a keyboard list", async ({
   page,
-}) => {
+}, info) => {
   await signInAs(page, "analyst");
   await openPage(page, "Topology");
   await expect(page.getByRole("region", { name: "Legend" })).toContainText(
     "Telemetry gap",
   );
-  await expect(page.getByRole("button", { name: "Map" })).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
+  // Narrow screens (<= 760px) open the list view by default.
+  const initial = info.project.name === "mobile" ? "List" : "Map";
+  await expect(
+    page.getByRole("button", { name: initial, exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
   await expectAccessibleInBothThemes(page);
   await page.getByRole("button", { name: "List", exact: true }).click();
   await expect(

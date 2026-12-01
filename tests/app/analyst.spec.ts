@@ -558,7 +558,7 @@ test("viewer reviews actual overview, peers, typed rule witnesses and related ca
       .locator(".overview-stat")
       .filter({ hasText: "Retained alerts" })
       .locator(".metric-value"),
-  ).toHaveText("8");
+  ).toHaveText(String(summary.alerts.total));
   await expect(
     page.getByText("Synthetic lab · Capture coverage unverified", {
       exact: true,
@@ -657,7 +657,9 @@ test("admin completes a manual human investigation and preserves safe immutable 
     .getByLabel("Investigation note", { exact: true })
     .fill(note);
   await save(page);
-  await expect(page.getByText(note, { exact: true })).toBeVisible();
+  // The investigation timeline repeats notes; check the notes panel itself.
+  const notesPanel = page.getByRole("region", { name: "Investigation notes" });
+  await expect(notesPanel.getByText(note, { exact: true })).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.dataset.unsafe),
   ).toBeUndefined();
@@ -1155,7 +1157,10 @@ test("formatted notes require human source review and persist safe presentation"
     .fill(plainSource);
   await save(page);
   await expect(
-    page.locator(".note-body").filter({ hasText: plainSource }),
+    page
+      .getByRole("region", { name: "Investigation notes" })
+      .locator(".note-body")
+      .filter({ hasText: plainSource }),
   ).toBeVisible();
   const writes: unknown[] = [];
   page.on("request", (request) => {
