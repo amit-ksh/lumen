@@ -53,7 +53,7 @@
   .play-link .ring { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.8); box-shadow: 0 0 0 1px var(--line), 0 8px 18px -10px rgb(24 24 27 / 0.3); transition: scale 150ms ease-out; }
   @media (hover: hover) { .play-link:hover .ring { scale: 1.06; } }
   .hero-visual { position: relative; height: 100%; min-height: 0; display: grid; place-items: center; padding: clamp(8px, 2vh, 24px) 64px clamp(8px, 2vh, 24px) 8px; }
-  .video-card { position: relative; display: block; width: 100%; max-height: 100%; aspect-ratio: 16 / 10.6; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgb(24 24 27 / 0.45); color: inherit; text-decoration: none; rotate: -1.2deg; transition: rotate 400ms var(--ease-ui), translate 400ms var(--ease-ui), box-shadow 400ms var(--ease-ui); }
+  .video-card { position: relative; display: block; width: 100%; max-height: 100%; aspect-ratio: 16 / 10.6; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgb(24 24 27 / 0.45); color: inherit; text-decoration: none; transition: rotate 400ms var(--ease-ui), translate 400ms var(--ease-ui), box-shadow 400ms var(--ease-ui); }
   .video-card img { display: block; width: 100%; height: calc(100% - 30px); object-fit: cover; object-position: top left; }
   .vc-bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--ink-3); }
   .vc-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
@@ -64,7 +64,7 @@
   .vc-ring { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: #fff; }
   .vc-ring svg { width: 20px; height: 20px; margin-left: 2px; fill: currentColor; }
   @media (prefers-reduced-motion: no-preference) { .vc-ring::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--accent); animation: ring 2.2s var(--ease-out) infinite; } }
-  @media (hover: hover) { .video-card:hover { rotate: 0deg; translate: 0 -4px; box-shadow: 0 0 0 1px var(--line), 0 50px 90px -40px rgb(24 24 27 / 0.5); } .video-card:hover .vc-play { scale: 1.04; } }
+  @media (hover: hover) { .video-card:hover { translate: 0 -4px; box-shadow: 0 0 0 1px var(--line), 0 50px 90px -40px rgb(24 24 27 / 0.5); } .video-card:hover .vc-play { scale: 1.04; } }
   #bench { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
   #bench .bench-bare { --anatomy-card: transparent; --anatomy-strong: var(--active); --anatomy-paper: #ffffff; --anatomy-face: #ffffff; --anatomy-top: #ffffff; --anatomy-page: transparent; position: relative; width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; background: none; }
   #bench .bench-bare .iso-stage { width: 100%; height: 100%; min-height: 0; outline-offset: -6px; border-radius: 24px; }
@@ -286,9 +286,8 @@
 
 <div class="hero-shell">
   <header class="hero" aria-labelledby="hero-title">
-    <span class="watermark" aria-hidden="true">LUMEN</span>
     <div class="nav">
-      <a class="brand" href="#top" aria-label="Lumen home" style="text-decoration:none;color:inherit"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset=".45" stop-color="#ec4899"/><stop offset="1" stop-color="#9d174d"/></linearGradient><radialGradient id="lm-s" cx=".28" cy=".2" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="5" y="7" width="28" height="27" rx="9" fill="#9d174d" opacity=".35"/><rect x="2" y="2" width="30" height="30" rx="9.5" fill="url(#lm-g)"/><rect x="2" y="2" width="30" height="30" rx="9.5" fill="url(#lm-s)"/><circle cx="16" cy="18" r="7.4" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="16" cy="18" r="2.6" fill="#fff"/><path d="M25 5.6l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#fff"/></svg></span>Lumen</a>
+      <a class="brand" href="#top" aria-label="Lumen home" style="text-decoration:none;color:inherit"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="lm-f" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#be185d"/></linearGradient><linearGradient id="lm-b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbcfe8"/><stop offset="1" stop-color="#c4b5fd"/></linearGradient></defs><rect x="2" y="11" width="21" height="21" rx="3" fill="url(#lm-b)"/><rect x="11" y="3" width="22" height="22" rx="3" fill="url(#lm-f)" opacity=".94"/><path d="M22 7.2 23.9 12.1 28.8 14 23.9 15.9 22 20.8 20.1 15.9 15.2 14 20.1 12.1Z" fill="#fff"/></svg></span>Lumen</a>
       <nav aria-label="Main">
         <a href="#top" aria-current="page">Home</a>
         <a href="#why">Why Lumen</a>

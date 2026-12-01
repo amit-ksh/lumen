@@ -1245,7 +1245,6 @@ svg.lucide {
   place-items: center;
   width: 36px;
   height: 36px;
-  filter: drop-shadow(0 6px 10px rgb(190 24 93 / 0.35));
 }
 .brand-mark svg {
   width: 36px;
