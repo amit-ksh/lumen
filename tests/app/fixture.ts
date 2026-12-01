@@ -162,10 +162,10 @@ export async function openSignIn(page: Page) {
     exact: true,
   });
   // The landing keeps sign-in in a dialog: open it unless the session already did.
+  // The header button; phones hide the section links but keep this button.
   const openLab = page
-    .getByRole("navigation", { name: "Landing sections" })
-    .locator("..")
-    .getByRole("button", { name: "Open the lab", exact: true });
+    .getByRole("button", { name: "Open the lab", exact: true })
+    .first();
   await expect(form.or(unavailable).or(openLab).first()).toBeVisible({
     timeout: 30_000,
   });

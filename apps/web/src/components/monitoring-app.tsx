@@ -35,7 +35,6 @@ import {
   InformationCircleIcon,
   CpuIcon,
   PlayIcon,
-  SecurityCheckIcon,
   Cancel01Icon,
   Calendar03Icon,
 } from "@hugeicons/core-free-icons";
@@ -259,78 +258,7 @@ function SessionGate({
                     </span>
                   </span>
                 </a>
-                <div className="lp-float lp-float-a" aria-hidden="true">
-                  <span className="lp-tile">
-                    <Icon icon={SecurityCheckIcon} size={18} strokeWidth={2} />
-                  </span>
-                  <span>
-                    <b>0 B payload</b>
-                    <small>stored, ever</small>
-                  </span>
-                </div>
-                <div className="lp-float lp-float-b" aria-hidden="true">
-                  <span className="lp-tile neutral">
-                    <Icon icon={AlertCircleIcon} size={18} strokeWidth={2} />
-                  </span>
-                  <span>
-                    <b>Every alert explained</b>
-                    <small>rule, evidence, threshold</small>
-                  </span>
-                </div>
               </div>
-            </div>
-            <div className="lp-hero-foot">
-              <a className="lp-glass lp-watch" href="#how">
-                <span className="lp-watch-art" aria-hidden="true">
-                  <Icon icon={PlayIcon} size={18} strokeWidth={2} />
-                </span>
-                <span>
-                  <b>See it run</b>
-                  <small>From device to decision in four steps</small>
-                </span>
-              </a>
-              <div className="lp-glass lp-stats">
-                <div>
-                  <span className="lp-tile">
-                    <Icon icon={ComputerIcon} size={18} strokeWidth={2} />
-                  </span>
-                  <span>
-                    <b>0</b>
-                    <small>agents on devices</small>
-                  </span>
-                </div>
-                <div>
-                  <span className="lp-tile">
-                    <Icon icon={SecurityCheckIcon} size={18} strokeWidth={2} />
-                  </span>
-                  <span>
-                    <b>0 B</b>
-                    <small>payload stored</small>
-                  </span>
-                </div>
-                <div>
-                  <span className="lp-tile">
-                    <Icon
-                      icon={DocumentValidationIcon}
-                      size={18}
-                      strokeWidth={2}
-                    />
-                  </span>
-                  <span>
-                    <b>8</b>
-                    <small>explainable rules</small>
-                  </span>
-                </div>
-              </div>
-              <a className="lp-glass lp-proof" href="#qnx">
-                <span>
-                  <b>Proven on QNX 8.0</b>
-                  <small>A real-time workload, watched from outside.</small>
-                </span>
-                <span className="lp-go" aria-hidden="true">
-                  <Icon icon={ArrowRight01Icon} size={18} />
-                </span>
-              </a>
             </div>
           </section>
         </div>
