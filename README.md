@@ -78,6 +78,8 @@ The API is a modular monolith. Sensor identity and tenant come from the authenti
 Needs Docker with Compose, about 4 GB of free memory, and free ports 3020 and 8020 on 127.0.0.1. Full guide: [docs/run-with-docker.md](docs/run-with-docker.md).
 
 ```
+git clone https://github.com/amit-ksh/lumen.git
+cd lumen
 docker compose -f infra/compose/demo.yaml up --build
 ```
 
