@@ -140,3 +140,23 @@ Voice-over: "Lumen: visibility for the networks of devices we cannot touch."
 10. Rate limits: each role gets 120 reads a minute; do not rehearse and record in the same minute.
 11. After recording, check the final cut for any on-screen password or token, then upload as **Public** on YouTube with the title "Lumen: agentless visibility for medical-device networks (QNX 8.0 lab)". Description: the one-line pitch, the repo link, and "Synthetic lab data. Not a medical device. Investigative signals, not findings."
 12. Total length must be under 3:00 after editing; the target is 2:40.
+
+## Recorded full walkthrough (8:09, 2026-12-01)
+
+A captioned, silent screen recording of the whole product, taken in one continuous browser take against the dev stack (API 8010, production web build on 3010) and the QNX 8.0 lab VM. Every terminal line is live output: guest commands run over the lab VM's ssh port, and the pipeline runs `mg.py qnx-demo`. Two live tap windows raised the alerts shown later in the take. The file is kept outside the repository. Devpost judges are only asked to watch 3 minutes, so cut it down with the timeline above, or upload the long version as a second, unlisted video.
+
+| Time | Chapter |
+|---|---|
+| 0:00 | Title |
+| 0:06 | Landing page: problem, outcomes, how it works, QNX proof, limits |
+| 0:53 | How it connects: QNX guest, tap, header-only sanitizer, Zeek, forwarder, Lumen |
+| 1:14 | QNX 8.0 guest live: `uname -a`, `pidin -p bedside-sim` (SCHED_RR priorities), `cat /dev/lumen-sim` (resource manager), start-up log |
+| 1:39 | Sign-in dialog and the overview |
+| 2:11 | The QNX device in inventory: static identity, approved baseline, observed peers |
+| 2:38 | Live pipeline, burst mode: 30 s tap window, `payload_bytes=0`, Zeek, forwarder, worker, NET-004 |
+| 4:09 | Live pipeline, new-port mode: NET-002 for a port outside the baseline |
+| 5:39 | Alerts list and alert evidence (rule and version, separate confidences, source and receive time) |
+| 6:30 | Network events and topology |
+| 6:57 | Investigation detail |
+| 7:23 | Sensors, audit history, system status |
+| 7:50 | Limits and close |
