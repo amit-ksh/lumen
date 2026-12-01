@@ -37,9 +37,19 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       }, 1_000);
     };
     const hide = () => session.suspend();
+    // Focus returns without the page ever being hidden (browser chrome, a dialog, another
+    // window), or a tab becomes visible again: verify in place so the open workspace and
+    // any draft survive an unchanged identity. A changed or failed check still clears.
+    const revalidate = () => {
+      if (mayRestore()) void session.revalidate().catch(() => undefined);
+    };
     const visibility = () => {
-      if (document.hidden) hide();
-      else refresh();
+      // A ready workspace stays mounted while the tab is in the background (drafts,
+      // filters and scroll position survive a tab switch); any other state is hidden
+      // as before and restored when visible.
+      if (document.hidden) {
+        if (session.getSnapshot().status !== "ready") hide();
+      } else revalidate();
     };
     // A cleared visible session must settle even if a lifecycle resume signal
     // was missed. The controller coalesces checks and failures are terminal.
@@ -84,11 +94,6 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     // Delay first restore one microtask so React's development effect rehearsal does not abort it.
     queueMicrotask(refresh);
     watchChecking();
-    // Focus returns without the page ever being hidden (browser chrome, a dialog, another
-    // window): verify in place so the open workspace and any draft survive an unchanged identity.
-    const revalidate = () => {
-      if (mayRestore()) void session.revalidate().catch(() => undefined);
-    };
     window.addEventListener("focus", revalidate);
     window.addEventListener("online", revalidate);
     window.addEventListener("pageshow", revalidate);
