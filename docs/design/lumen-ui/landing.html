@@ -30,7 +30,7 @@
   .hero { position: relative; isolation: isolate; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: calc(100svh - 12px); min-height: 640px; max-height: 1000px; overflow: hidden; border-radius: 32px; background: var(--canvas); }
   .hero::before { content: ""; position: absolute; inset: 0; z-index: -2; background: radial-gradient(60% 80% at 100% 20%, #fbcfe0 0%, transparent 60%), radial-gradient(45% 60% at 82% 95%, #fcd9c4 0%, transparent 65%), radial-gradient(40% 50% at 55% 10%, #ece3fb 0%, transparent 70%), var(--canvas); }
   @media (prefers-reduced-motion: no-preference) { .hero::before { animation: wash 18s var(--ease-in-out) infinite alternate; background-size: 115% 115%; } @keyframes wash { to { background-position: 6% 4%, 94% 8%, 50% 90%, 0 0; } } }
-  .watermark { position: absolute; z-index: -1; left: 50%; top: 11%; translate: -50% 0; font-size: clamp(7rem, min(22vw, 34vh), 21rem); font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; color: rgb(24 24 27 / 0.035); white-space: nowrap; pointer-events: none; user-select: none; }
+  .watermark { position: absolute; z-index: -1; left: 50%; top: 88px; translate: -50% 0; font-size: clamp(6rem, min(19vw, 26vh), 18rem); font-weight: 800; letter-spacing: -0.06em; line-height: 0.8; color: rgb(24 24 27 / 0.035); white-space: nowrap; pointer-events: none; user-select: none; }
   .nav { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; padding: 22px 28px 0; }
   .nav nav { display: flex; gap: 4px; }
   .nav nav a { position: relative; padding: 8px 14px; color: var(--ink-2); font-size: var(--t-md); font-weight: 500; text-decoration: none; transition: color 150ms var(--ease-ui); }
@@ -39,8 +39,8 @@
   @media (hover: hover) { .nav nav a:hover { color: var(--ink); } }
   .nav .end { display: flex; justify-content: flex-end; gap: 8px; }
   .nav .btn-accent { box-shadow: 0 10px 24px -10px rgb(194 37 92 / 0.6); }
-  .hero-main { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: center; gap: 12px; min-height: 0; padding: 0 28px; }
-  .hero-copy { display: grid; gap: clamp(12px, 2.2vh, 22px); align-content: center; max-width: 660px; }
+  .hero-main { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: center; gap: 12px; min-height: 0; padding: 0 28px; }
+  .hero-copy { display: grid; gap: clamp(12px, 2.2vh, 22px); align-content: end; align-self: end; max-width: 660px; padding-bottom: clamp(4px, 2vh, 20px); }
   .badge-pill { justify-self: start; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 8px; border-radius: var(--r-pill); background: rgb(255 255 255 / 0.75); box-shadow: 0 1px 2px rgb(24 24 27 / 0.06), 0 0 0 1px var(--line); font-size: var(--t-sm); font-weight: 600; }
   .badge-pill .tile { width: 24px; height: 24px; border-radius: 50%; border: 0; background: var(--active); color: #fff; }
   .badge-pill .tile svg { width: 13px; height: 13px; }
@@ -52,7 +52,19 @@
   .play-link { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); font-weight: 600; text-decoration: none; }
   .play-link .ring { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.8); box-shadow: 0 0 0 1px var(--line), 0 8px 18px -10px rgb(24 24 27 / 0.3); transition: scale 150ms ease-out; }
   @media (hover: hover) { .play-link:hover .ring { scale: 1.06; } }
-  .hero-visual { position: relative; height: 100%; min-height: 0; display: grid; place-items: center; }
+  .hero-visual { position: relative; height: 100%; min-height: 0; display: grid; place-items: center; padding: clamp(8px, 2vh, 24px) 64px clamp(8px, 2vh, 24px) 8px; }
+  .video-card { position: relative; display: block; width: 100%; max-height: 100%; aspect-ratio: 16 / 10.6; overflow: hidden; border-radius: 22px; background: var(--surface); box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgb(24 24 27 / 0.45); color: inherit; text-decoration: none; rotate: -1.2deg; transition: rotate 400ms var(--ease-ui), translate 400ms var(--ease-ui), box-shadow 400ms var(--ease-ui); }
+  .video-card img { display: block; width: 100%; height: calc(100% - 30px); object-fit: cover; object-position: top left; }
+  .vc-bar { display: flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; background: var(--surface-2); border-bottom: 1px solid var(--line); font-size: 11px; color: var(--ink-3); }
+  .vc-bar i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+  .vc-bar span { margin-left: 8px; }
+  .vc-play { position: absolute; left: 50%; top: 54%; translate: -50% -50%; display: flex; align-items: center; gap: 14px; padding: 10px 20px 10px 10px; border-radius: var(--r-pill); background: rgb(24 24 27 / 0.82); backdrop-filter: blur(10px); color: #fff; box-shadow: 0 20px 40px -16px rgb(24 24 27 / 0.6); white-space: nowrap; transition: scale 300ms var(--ease-ui); }
+  .vc-play b { display: block; font-size: var(--t-md); }
+  .vc-play small { color: #d4d4d8; font-size: var(--t-xs); }
+  .vc-ring { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--accent); color: #fff; }
+  .vc-ring svg { width: 20px; height: 20px; margin-left: 2px; fill: currentColor; }
+  @media (prefers-reduced-motion: no-preference) { .vc-ring::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--accent); animation: ring 2.2s var(--ease-out) infinite; } }
+  @media (hover: hover) { .video-card:hover { rotate: 0deg; translate: 0 -4px; box-shadow: 0 0 0 1px var(--line), 0 50px 90px -40px rgb(24 24 27 / 0.5); } .video-card:hover .vc-play { scale: 1.04; } }
   #bench { position: relative; width: 100%; height: 100%; display: grid; place-items: center; }
   #bench .bench-bare { --anatomy-card: transparent; --anatomy-strong: var(--active); --anatomy-paper: #ffffff; --anatomy-face: #ffffff; --anatomy-top: #ffffff; --anatomy-page: transparent; position: relative; width: 100%; height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); justify-items: center; background: none; }
   #bench .bench-bare .iso-stage { width: 100%; height: 100%; min-height: 0; outline-offset: -6px; border-radius: 24px; }
@@ -69,8 +81,8 @@
   .float-chip { position: absolute; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 16px; background: rgb(255 255 255 / 0.86); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px var(--line), 0 18px 34px -18px rgb(24 24 27 / 0.35); font-size: var(--t-sm); }
   .float-chip b { display: block; font-size: var(--t-md); }
   .float-chip small { color: var(--ink-3); }
-  .chip-a { left: 4%; top: 16%; }
-  .chip-b { right: 12%; bottom: 20%; }
+  .chip-a { left: -2%; top: 10%; }
+  .chip-b { right: 6%; bottom: 6%; }
   @media (prefers-reduced-motion: no-preference) { .float-chip { animation: bob 7s var(--ease-in-out) infinite; } .chip-b { animation-delay: -3.5s; } @keyframes bob { 50% { translate: 0 -8px; } } }
   .hero-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px; align-items: end; padding: clamp(8px, 1.6vh, 16px) 28px clamp(14px, 3vh, 26px); }
   .glass { border-radius: 22px; background: rgb(255 255 255 / 0.82); backdrop-filter: blur(12px); box-shadow: 0 0 0 1px var(--line), 0 20px 40px -24px rgb(24 24 27 / 0.35); }
@@ -110,6 +122,17 @@
   @media (prefers-reduced-motion: no-preference) { .lens { animation: spin-slow 22s linear infinite; } @keyframes spin-slow { to { rotate: 1turn; } } }
   .statement-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
   .statement-foot p { max-width: 46ch; margin-top: 12px; color: var(--ink-2); font-size: 17px; }
+
+  /* problem / answer */
+  .problem { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
+  .problem h2 { margin-top: 16px; font-size: clamp(2.2rem, 4.4vw, 3.8rem); font-weight: 700; letter-spacing: -0.04em; line-height: 1.04; }
+  .problem-copy { display: grid; gap: 18px; justify-items: start; padding-top: 34px; }
+  .problem-copy p { color: var(--ink-2); font-size: 18px; line-height: 1.6; }
+  .problem-copy .answer b { color: var(--ink); }
+  .problem-points { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 56px; }
+  .problem-points > div { display: grid; gap: 10px; padding: 22px; border-radius: 22px; background: var(--canvas); }
+  .problem-points b { font-size: var(--t-lg); }
+  .problem-points p { color: var(--ink-2); }
 
   /* outcome cards */
   .outcomes-bg { background: var(--canvas); padding-block: 96px; margin-top: 120px; }
@@ -235,10 +258,13 @@
     .nav nav { display: none; }
     .nav { grid-template-columns: 1fr auto; padding: 18px 18px 0; }
     .hero-main { grid-template-columns: minmax(0, 1fr); padding: 28px 18px 8px; }
-    .hero-visual { height: 360px; }
+    .hero-visual { height: auto; padding: 8px 0; }
     .hero-foot { grid-template-columns: minmax(0, 1fr); padding: 0 18px 18px; }
     .float-chip { display: none; }
-    .head-row, .statement-top, .proof-split, .cta-band { grid-template-columns: minmax(0, 1fr); }
+    .watermark { display: none; }
+    .head-row, .problem, .problem-points, .proof-split, .cta-band { grid-template-columns: minmax(0, 1fr); }
+    .problem-copy { padding-top: 0; }
+    .video-card { rotate: 0deg; }
     .head-row p { justify-self: start; }
     .outcomes, .steps4 { grid-template-columns: minmax(0, 1fr); }
     .bento { grid-template-columns: minmax(0, 1fr); }
@@ -262,7 +288,7 @@
   <header class="hero" aria-labelledby="hero-title">
     <span class="watermark" aria-hidden="true">LUMEN</span>
     <div class="nav">
-      <a class="brand" href="#top" aria-label="Lumen home" style="text-decoration:none;color:inherit"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen</a>
+      <a class="brand" href="#top" aria-label="Lumen home" style="text-decoration:none;color:inherit"><span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><defs><linearGradient id="lm-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9a8d4"/><stop offset=".45" stop-color="#ec4899"/><stop offset="1" stop-color="#9d174d"/></linearGradient><radialGradient id="lm-s" cx=".28" cy=".2" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="5" y="7" width="28" height="27" rx="9" fill="#9d174d" opacity=".35"/><rect x="2" y="2" width="30" height="30" rx="9.5" fill="url(#lm-g)"/><rect x="2" y="2" width="30" height="30" rx="9.5" fill="url(#lm-s)"/><circle cx="16" cy="18" r="7.4" fill="none" stroke="#fff" stroke-width="3.2"/><circle cx="16" cy="18" r="2.6" fill="#fff"/><path d="M25 5.6l1.3 3 3 1.3-3 1.3-1.3 3-1.3-3-3-1.3 3-1.3z" fill="#fff"/></svg></span>Lumen</a>
       <nav aria-label="Main">
         <a href="#top" aria-current="page">Home</a>
         <a href="#why">Why Lumen</a>
@@ -284,9 +310,13 @@
         </div>
       </div>
       <div class="hero-visual">
-        <div id="bench" data-variant="bare"></div>
+        <a class="video-card" href="dashboard.html" aria-label="Take the product tour: the Lumen dashboard">
+          <span class="vc-bar" aria-hidden="true"><i></i><i></i><i></i><span>lumen · synthetic lab</span></span>
+          <img src="hero-dashboard.webp" alt="The Lumen dashboard: alerts, investigations, devices and a network-events chart for the synthetic lab" width="1440" height="900">
+          <span class="vc-play"><span class="vc-ring"><i data-lucide="play"></i></span><span><b>Take the product tour</b><small>Dashboard, alerts and the QNX lab</small></span></span>
+        </a>
         <div class="float-chip chip-a" aria-hidden="true"><span class="tile accent"><i data-lucide="shield-check"></i></span><div><b>0 B payload</b><small>stored, ever</small></div></div>
-        <div class="float-chip chip-b" aria-hidden="true"><span class="tile"><i data-lucide="siren"></i></span><div><b>NET-004 explained</b><small>rule, evidence, threshold</small></div></div>
+        <div class="float-chip chip-b" aria-hidden="true"><span class="tile"><i data-lucide="siren"></i></span><div><b>Every alert explained</b><small>rule, evidence, threshold</small></div></div>
       </div>
       <nav class="rail" aria-label="Jump to">
         <a href="#why" aria-label="Why Lumen" data-tip="Why Lumen"><i data-lucide="eye"></i></a>
@@ -308,15 +338,22 @@
 </div>
 
 <main>
-  <section class="block wrap statement" id="why" aria-labelledby="statement-title">
-    <div class="statement-top reveal">
-      <span class="eyebrow-dot">The blind spot</span>
-      <p>Infusion pumps, patient monitors and bedside devices can't run security software, and often aren't allowed to. <strong>So changes on the device network can go unnoticed</strong> until someone goes looking. Lumen looks for you, from the outside.</p>
+  <section class="block wrap" id="why" aria-labelledby="statement-title">
+    <div class="problem reveal">
+      <div>
+        <span class="eyebrow-dot">The problem</span>
+        <h2 id="statement-title">Medical devices can't run security software.</h2>
+      </div>
+      <div class="problem-copy">
+        <p>Infusion pumps, monitors and bedside devices can't take extra software, so most teams can't see what those devices do on the network.</p>
+        <p class="answer"><b>Lumen watches the network, not the device.</b> Connect one sensor to the network switch and see what every device sends and receives. Nothing is ever installed on the devices themselves.</p>
+        <a class="btn btn-primary btn-lg" href="#how">See how it works<i data-lucide="arrow-right"></i></a>
+      </div>
     </div>
-    <div class="mark-stage" aria-hidden="true"><span class="big">AGENTLESS</span><span class="lens"></span></div>
-    <div class="statement-foot reveal">
-      <div><h2 id="statement-title">Visibility that starts<br>at the wire</h2><p>One passive sensor on a mirror port. No installs, no firmware changes, no downtime for the devices you're responsible for.</p></div>
-      <a class="btn btn-primary btn-lg" href="#how">How it works<i data-lucide="arrow-right"></i></a>
+    <div class="problem-points reveal">
+      <div><span class="tile accent"><i data-lucide="plug-zap"></i></span><b>Plug in, don't install</b><p>One sensor on the switch. Devices stay exactly as they are.</p></div>
+      <div><span class="tile accent"><i data-lucide="message-square-text"></i></span><b>Plain-language alerts</b><p>Each alert says what changed and why it matters.</p></div>
+      <div><span class="tile accent"><i data-lucide="lock-keyhole"></i></span><b>No patient data</b><p>Only traffic headers are kept, never message contents.</p></div>
     </div>
   </section>
 
@@ -463,7 +500,6 @@
 
 <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script src="lumen-ds.js"></script>
-<script src="bench-figure.js"></script>
 <script>
 (function () {
   const { reduce, $ } = window.Lumen;

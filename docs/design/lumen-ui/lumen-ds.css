@@ -1243,15 +1243,18 @@ svg.lucide {
 .brand-mark {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: linear-gradient(140deg, var(--brand-a), var(--brand-b));
-  color: #fff;
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(0 6px 10px rgb(190 24 93 / 0.35));
 }
 .brand-mark svg {
-  width: 18px;
-  height: 18px;
+  width: 36px;
+  height: 36px;
+}
+.brand {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
 }
 .nav-group {
   display: grid;
