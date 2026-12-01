@@ -1,10 +1,11 @@
-@import "@fontsource/plus-jakarta-sans/400.css";
-@import "@fontsource/plus-jakarta-sans/500.css";
-@import "@fontsource/plus-jakarta-sans/600.css";
-@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 :root {
   color-scheme: light;
-  /* primitives: Lumen ink-navy and luminous teal. Components use semantic tokens only. */
+  /* Light only. Palette from the owner's reference: near-white neutrals, ink-black active
+     states, pink brand accent, indigo charts. Components use semantic tokens only. */
   --ink-950: #0a1324;
   --ink-900: #0b1a33;
   --ink-800: #0f3b57;
@@ -20,45 +21,35 @@
   --neutral-500: #66758c;
 
   /* semantic tokens: the only tier components use */
-  --color-bg-frame: #ffffff;
-  --color-bg-canvas: #f4f6fa;
+  --color-bg-frame: #f2ecef;
+  --color-bg-canvas: #f7f7f8;
   --color-bg-surface: #ffffff;
-  --color-bg-subtle: #f6f8fb;
-  --color-bg-chip: #edf1f6;
-  --color-text: #0f1b2d;
-  --color-text-secondary: #4e5d73;
+  --color-bg-subtle: #fafafa;
+  --color-bg-chip: #f1f1f3;
+  --color-text: #18181b;
+  --color-text-secondary: #52525b;
   --color-text-on-accent: #ffffff;
-  --color-text-on-chip: #3f4e63;
-  --color-text-placeholder: #5c6a7e;
-  --color-accent-solid: #0b6e78;
-  --color-accent-solid-hover: #095a63;
-  --color-accent-soft: #e3f4f5;
-  --color-accent-indicator: #0e8a96;
-  --color-accent-text: #0a5a62;
-  --color-accent-border: #7fb8bd;
-  --color-glow: #67e8f9;
-  --color-hero:
-    radial-gradient(
-      60% 80% at 100% 0%,
-      color-mix(in oklab, var(--color-glow) 30%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(135deg in oklab, #0b1a33, #0f3b57 55%, #0b6e78);
-  --color-button-primary: linear-gradient(90deg in oklab, #095a63, #0b6e78);
-  --color-feature-bg: radial-gradient(
-    120% 90% at 100% 0% in oklab,
-    #10304a,
-    #0a1324
-  );
-  --color-feature-text-secondary: #a9d3da;
+  --color-text-on-chip: #52525b;
+  --color-text-placeholder: #6b6b74;
+  --color-accent-solid: #c2255c;
+  --color-accent-solid-hover: #9d174d;
+  --color-accent-soft: #fde8f1;
+  --color-accent-indicator: #db2777;
+  --color-accent-text: #be185d;
+  --color-accent-border: #f0a6c6;
+  --color-glow: #f9a8d4;
+  --color-hero: linear-gradient(135deg in oklab, #18181b, #3b2340 60%, #9d174d);
+  --color-button-primary: #18181b;
+  --color-feature-bg: linear-gradient(140deg in oklab, #18181b, #27272a);
+  --color-feature-text-secondary: #d4d4d8;
   --color-on-dark-soft: var(--color-on-dark-soft);
   --color-on-dark-strong: var(--color-on-dark-strong);
   --color-on-dark-border: var(--color-on-dark-border);
-  --color-chart-1: #0e8a96;
-  --color-chart-2: #1b2945;
-  --color-chart-3: #67c6cf;
-  --color-pattern-line: #66758c;
-  --color-pattern-bg: #eef1f6;
+  --color-chart-1: #5b53d6;
+  --color-chart-2: #18181b;
+  --color-chart-3: #8b7ff0;
+  --color-pattern-line: #71717a;
+  --color-pattern-bg: #f1f1f3;
   --color-pattern-warn-line: #7a4b00;
   --color-pattern-warn-bg: #fff1d6;
   --pattern-gap: repeating-linear-gradient(
@@ -70,9 +61,9 @@
   --color-warning-bg: #fff1d6;
   --color-danger-text: #9b2c2c;
   --color-danger-bg: #fceae8;
-  --color-border-input: #7a8699;
-  --color-divider: #e3e8ef;
-  --color-focus: #0b6e78;
+  --color-border-input: #8a8a93;
+  --color-divider: #ececef;
+  --color-focus: #c2255c;
   --color-hover-overlay: oklch(0 0 0 / 0.05);
   --color-scrim: oklch(0.2 0.05 255 / 0.4);
   --color-sheen: oklch(1 0 0 / 0.65);
@@ -127,124 +118,6 @@
   --secondary: var(--color-text-secondary);
   --line: var(--color-divider);
   --soft: var(--color-accent-soft);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --color-bg-frame: #0d1526;
-    --color-bg-canvas: #0a1120;
-    --color-bg-surface: #111a2c;
-    --color-bg-subtle: #0f1829;
-    --color-bg-chip: #1b2842;
-    --color-text: #e6ecf5;
-    --color-text-secondary: #a3b0c4;
-    --color-text-on-accent: #ffffff;
-    --color-text-on-chip: #bcc7d8;
-    --color-text-placeholder: #8c9ab0;
-    --color-accent-solid: #0e7c87;
-    --color-accent-solid-hover: #0b6670;
-    --color-accent-soft: #0f2e3a;
-    --color-accent-indicator: #2bb5c2;
-    --color-accent-text: #5ee0ea;
-    --color-accent-border: #2c6b75;
-    --color-hero:
-      radial-gradient(
-        60% 80% at 100% 0%,
-        color-mix(in oklab, var(--color-glow) 24%, transparent),
-        transparent 70%
-      ),
-      linear-gradient(135deg in oklab, #0b1a33, #0f3b57 55%, #0b6e78);
-    --color-button-primary: linear-gradient(90deg in oklab, #0b6670, #0e7c87);
-    --color-feature-bg: radial-gradient(
-      120% 90% at 100% 0% in oklab,
-      #10304a,
-      #070d1a
-    );
-    --color-chart-1: #2bb5c2;
-    --color-chart-2: #8da2c6;
-    --color-chart-3: #67c6cf;
-    --color-pattern-line: #7d8ca3;
-    --color-pattern-bg: #16213a;
-    --color-pattern-warn-line: #f5b54a;
-    --color-pattern-warn-bg: #2e2410;
-    --color-warning-text: #f5b54a;
-    --color-warning-bg: #2e2410;
-    --color-danger-text: #f59a8f;
-    --color-danger-bg: #33191a;
-    --color-border-input: #5b6b85;
-    --color-divider: #1e2a40;
-    --color-focus: #5ee0ea;
-    --color-hover-overlay: oklch(1 0 0 / 0.06);
-    --color-scrim: oklch(0.1 0.03 255 / 0.65);
-    --color-sheen: oklch(1 0 0 / 0.07);
-    --color-shadow: oklch(0 0 0 / 0.6);
-    --shadow-border:
-      0 0 0 1px oklch(1 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.4),
-      0 2px 4px 0 oklch(0 0 0 / 0.25);
-    --shadow-border-hover:
-      0 0 0 1px oklch(1 0 0 / 0.14), 0 1px 2px -1px oklch(0 0 0 / 0.5),
-      0 2px 4px 0 oklch(0 0 0 / 0.3);
-    --shadow-overlay:
-      0 0 0 1px oklch(1 0 0 / 0.1), 0 16px 32px -12px oklch(0 0 0 / 0.7);
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --color-bg-frame: #0d1526;
-  --color-bg-canvas: #0a1120;
-  --color-bg-surface: #111a2c;
-  --color-bg-subtle: #0f1829;
-  --color-bg-chip: #1b2842;
-  --color-text: #e6ecf5;
-  --color-text-secondary: #a3b0c4;
-  --color-text-on-accent: #ffffff;
-  --color-text-on-chip: #bcc7d8;
-  --color-text-placeholder: #8c9ab0;
-  --color-accent-solid: #0e7c87;
-  --color-accent-solid-hover: #0b6670;
-  --color-accent-soft: #0f2e3a;
-  --color-accent-indicator: #2bb5c2;
-  --color-accent-text: #5ee0ea;
-  --color-accent-border: #2c6b75;
-  --color-hero:
-    radial-gradient(
-      60% 80% at 100% 0%,
-      color-mix(in oklab, var(--color-glow) 24%, transparent),
-      transparent 70%
-    ),
-    linear-gradient(135deg in oklab, #0b1a33, #0f3b57 55%, #0b6e78);
-  --color-button-primary: linear-gradient(90deg in oklab, #0b6670, #0e7c87);
-  --color-feature-bg: radial-gradient(
-    120% 90% at 100% 0% in oklab,
-    #10304a,
-    #070d1a
-  );
-  --color-chart-1: #2bb5c2;
-  --color-chart-2: #8da2c6;
-  --color-chart-3: #67c6cf;
-  --color-pattern-line: #7d8ca3;
-  --color-pattern-bg: #16213a;
-  --color-pattern-warn-line: #f5b54a;
-  --color-pattern-warn-bg: #2e2410;
-  --color-warning-text: #f5b54a;
-  --color-warning-bg: #2e2410;
-  --color-danger-text: #f59a8f;
-  --color-danger-bg: #33191a;
-  --color-border-input: #5b6b85;
-  --color-divider: #1e2a40;
-  --color-focus: #5ee0ea;
-  --color-hover-overlay: oklch(1 0 0 / 0.06);
-  --color-scrim: oklch(0.1 0.03 255 / 0.65);
-  --color-sheen: oklch(1 0 0 / 0.07);
-  --color-shadow: oklch(0 0 0 / 0.6);
-  --shadow-border:
-    0 0 0 1px oklch(1 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.4),
-    0 2px 4px 0 oklch(0 0 0 / 0.25);
-  --shadow-border-hover:
-    0 0 0 1px oklch(1 0 0 / 0.14), 0 1px 2px -1px oklch(0 0 0 / 0.5),
-    0 2px 4px 0 oklch(0 0 0 / 0.3);
-  --shadow-overlay:
-    0 0 0 1px oklch(1 0 0 / 0.1), 0 16px 32px -12px oklch(0 0 0 / 0.7);
 }
 
 /* Live lab workspace. Shared palette and grouping come from the preserved light reference. */
@@ -1309,10 +1182,12 @@ dd {
     padding: 12px 16px;
     border-radius: 0;
   }
-  .workspace-label,
   .nav-heading,
   .sidebar-footer {
     display: none;
+  }
+  .workspace-label {
+    margin: 4px 6px 8px;
   }
   .sidebar nav {
     flex-direction: row;
@@ -1899,5 +1774,61 @@ p {
 @media (max-width: 760px) {
   .main-content {
     padding: 20px 16px;
+  }
+}
+
+/* Lumen v3 workspace (docs/design/lumen-ui/dashboard.html): white surfaces on a soft pink
+   mist, an ink-black pill for the current page, quiet chrome. */
+.workspace {
+  background:
+    radial-gradient(40% 50% at 12% 0%, #fbe3ee, transparent 70%),
+    radial-gradient(40% 50% at 95% 10%, #ece4fb, transparent 70%),
+    var(--color-bg-frame);
+}
+.sidebar,
+.topbar {
+  background: rgb(255 255 255 / 0.82);
+  box-shadow:
+    0 0 0 1px rgb(255 255 255 / 0.9),
+    0 18px 40px -28px rgb(24 24 27 / 0.25);
+}
+.main-content {
+  background: rgb(255 255 255 / 0.6);
+}
+.sidebar nav button {
+  border-radius: 12px;
+}
+.sidebar nav button[aria-current="page"] {
+  background: var(--color-text);
+  color: #ffffff;
+}
+.sidebar nav button[aria-current="page"] svg {
+  color: #ffffff;
+}
+.sidebar nav button[aria-current="page"]::before {
+  display: none;
+}
+.sidebar nav button[aria-current="page"] .nav-badge {
+  background: #ffffff;
+  color: var(--color-text);
+}
+.date-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg-surface);
+  box-shadow: 0 0 0 1px var(--color-divider);
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .date-pill {
+    display: none;
   }
 }

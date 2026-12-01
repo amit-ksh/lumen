@@ -2,6 +2,15 @@ import { test, expect, type Page } from "./fixture";
 
 type TraceWindow = Window & { visibilityTrace?: unknown[] };
 
+/** The landing keeps sign-in in a dialog: an anonymous visit shows it once the person asks. */
+async function expectSignInForm(page: Page) {
+  const field = page.getByLabel("Workspace", { exact: true });
+  const openLab = page.getByRole("button", { name: "Open the lab", exact: true });
+  await expect(field.or(openLab.first())).toBeVisible();
+  if (!(await field.isVisible())) await openLab.first().click();
+  await expect(field).toBeVisible();
+}
+
 test("a queued restore stays hidden until a remote authentication transition settles", async ({
   page,
 }) => {
@@ -59,7 +68,7 @@ test("a queued restore stays hidden until a remote authentication transition set
       channel?.close();
     }, nonce);
   }
-  await expect(page.getByLabel("Workspace", { exact: true })).toBeVisible();
+  await expectSignInForm(page);
 });
 async function trace(page: Page) {
   await page.addInitScript(() => {
@@ -130,7 +139,7 @@ test("a visible suspended restore settles without another focus or pageshow even
     // workspace must settle rather than depend on another focus event.
     await page.evaluate(() => window.dispatchEvent(new Event("pagehide")));
     release();
-    await expect(page.getByLabel("Workspace", { exact: true })).toBeVisible();
+    await expectSignInForm(page);
   } catch (error) {
     console.log(
       "visible_suspended_restore",
@@ -157,9 +166,7 @@ test("foreground anonymous tabs finish restoration after repeated background nav
       await expect
         .poll(() => current.evaluate(() => document.visibilityState))
         .toBe("visible");
-      await expect(
-        current.getByLabel("Workspace", { exact: true }),
-      ).toBeVisible();
+      await expectSignInForm(current);
     } catch (error) {
       await info.attach("visibility-diagnostics", {
         body: Buffer.from(
@@ -221,7 +228,7 @@ test("foreground transition during a delayed restore discards old authority and 
     await expect
       .poll(() => page.evaluate(() => document.visibilityState))
       .toBe("visible");
-    await expect(page.getByLabel("Workspace", { exact: true })).toBeVisible();
+    await expectSignInForm(page);
   } catch (error) {
     await info.attach("delayed-restore-diagnostics", {
       body: Buffer.from(
@@ -294,9 +301,7 @@ for (const unavailable of [false, true]) {
           }),
         ).toBeVisible();
       } else
-        await expect(
-          page.getByLabel("Workspace", { exact: true }),
-        ).toBeVisible();
+        await expectSignInForm(page);
       expect(reads).toBe(1);
     },
   );

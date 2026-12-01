@@ -14,36 +14,41 @@ export default function OpengraphImage() {
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 80,
-        color: "#e6ecf5",
+        color: "#18181b",
         background:
-          "radial-gradient(circle at 90% 0%, rgba(103,232,249,0.32), rgba(103,232,249,0) 55%), linear-gradient(135deg, #0b1a33, #0f3b57 60%, #0b6e78)",
+          "radial-gradient(circle at 92% 8%, #fbcfe0, rgba(251,207,224,0) 55%), radial-gradient(circle at 80% 100%, #fcd9c4, rgba(252,217,196,0) 55%), #f7f7f8",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-        <svg width="96" height="96" viewBox="0 0 32 32" fill="none">
+        <svg width="96" height="96" viewBox="0 0 36 36">
+          <rect x="2" y="11" width="21" height="21" rx="3" fill="#f5c2dc" />
+          <rect x="11" y="3" width="22" height="22" rx="3" fill="#db2777" />
           <path
-            d="M25.4 12.58A10 10 0 1 1 19.42 6.6"
-            stroke="#e6ecf5"
-            strokeWidth="2.6"
-            strokeLinecap="round"
+            d="M22 7.2 23.9 12.1 28.8 14 23.9 15.9 22 20.8 20.1 15.9 15.2 14 20.1 12.1Z"
+            fill="#ffffff"
           />
-          <path
-            d="M16 16 26.5 5.5"
-            stroke="#67e8f9"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="16" cy="16" r="3.4" fill="#67e8f9" />
         </svg>
-        <div style={{ fontSize: 72, fontWeight: 700 }}>Lumen</div>
+        <div style={{ fontSize: 72, fontWeight: 800, letterSpacing: -2 }}>
+          Lumen
+        </div>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        <div style={{ fontSize: 64, fontWeight: 700, lineHeight: 1.1 }}>
-          Light on blind spots.
+        <div style={{ fontSize: 72, fontWeight: 700, lineHeight: 1.05 }}>
+          Every device, seen.
         </div>
-        <div style={{ fontSize: 34, color: "#b9c7da", lineHeight: 1.3 }}>
-          Agentless visibility for medical-device networks, running alongside
-          QNX 8.0 lab devices. Synthetic lab data.
+        <div
+          style={{
+            fontSize: 72,
+            fontWeight: 700,
+            lineHeight: 1.05,
+            color: "#be185d",
+          }}
+        >
+          Nothing installed.
+        </div>
+        <div style={{ fontSize: 30, color: "#52525b", lineHeight: 1.3 }}>
+          Agentless visibility for medical-device networks, built alongside QNX
+          8.0. Synthetic lab data.
         </div>
       </div>
     </div>,

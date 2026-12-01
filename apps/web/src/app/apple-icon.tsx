@@ -10,23 +10,18 @@ export default function AppleIcon() {
         width: "100%",
         height: "100%",
         display: "flex",
-        background: "#0b1a33",
+        alignItems: "center",
+        justifyContent: "center",
+        background: "#ffffff",
       }}
     >
-      <svg width="180" height="180" viewBox="0 0 32 32" fill="none">
+      <svg width="140" height="140" viewBox="0 0 36 36">
+        <rect x="2" y="11" width="21" height="21" rx="3" fill="#f5c2dc" />
+        <rect x="11" y="3" width="22" height="22" rx="3" fill="#db2777" />
         <path
-          d="M25.4 12.58A10 10 0 1 1 19.42 6.6"
-          stroke="#e6ecf5"
-          strokeWidth="2.6"
-          strokeLinecap="round"
+          d="M22 7.2 23.9 12.1 28.8 14 23.9 15.9 22 20.8 20.1 15.9 15.2 14 20.1 12.1Z"
+          fill="#ffffff"
         />
-        <path
-          d="M16 16 26.5 5.5"
-          stroke="#67e8f9"
-          strokeWidth="2.2"
-          strokeLinecap="round"
-        />
-        <circle cx="16" cy="16" r="3.4" fill="#67e8f9" />
       </svg>
     </div>,
     size,

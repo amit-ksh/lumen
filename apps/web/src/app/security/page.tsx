@@ -16,7 +16,6 @@ import {
 } from "@hugeicons/core-free-icons";
 import { Icon } from "../../components/ui";
 import { LumenLogo } from "../../components/lumen-logo";
-import { ThemeToggle } from "../../components/theme-toggle";
 import "../landing.css";
 import "../security.css";
 
@@ -95,7 +94,6 @@ export default function SecurityPage() {
               <Icon icon={ArrowLeft01Icon} size={18} />
               Home
             </Link>
-            <ThemeToggle />
           </nav>
         </header>
         <main id="main-content" className="security-main">

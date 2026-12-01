@@ -161,6 +161,15 @@ export async function openSignIn(page: Page) {
     name: "Session unavailable",
     exact: true,
   });
+  // The landing keeps sign-in in a dialog: open it unless the session already did.
+  const openLab = page
+    .getByRole("navigation", { name: "Landing sections" })
+    .locator("..")
+    .getByRole("button", { name: "Open the lab", exact: true });
+  await expect(form.or(unavailable).or(openLab)).toBeVisible({
+    timeout: 30_000,
+  });
+  if (!(await form.or(unavailable).isVisible())) await openLab.click();
   try {
     await expect(form.or(unavailable)).toBeVisible({ timeout: 30_000 });
   } catch (error) {

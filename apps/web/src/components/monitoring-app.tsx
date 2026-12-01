@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { LandingPreview } from "./landing-preview";
 import {
   Fragment,
   useEffect,
@@ -31,16 +30,21 @@ import {
   NetworkIcon,
   ServerStack01Icon,
   InformationCircleIcon,
+  CpuIcon,
+  PlayIcon,
+  SecurityCheckIcon,
+  Cancel01Icon,
+  Calendar03Icon,
 } from "@hugeicons/core-free-icons";
 import type { Inputs } from "../lib/api/client.ts";
 import { SessionProvider, useSession } from "./session-provider";
+import { SIGN_IN_PROMPT } from "../lib/session.ts";
 import { Devices } from "./devices";
 import { Visibility } from "./visibility";
 import { AccountSecurity, MfaChallenge, RecoveryCodesBanner } from "./mfa";
 import { SsoSignIn } from "./oidc";
-import { Icon, Loading, useModalFocusTrap } from "./ui";
+import { Icon, Loading, readableDate, useModalFocusTrap } from "./ui";
 import { LumenLogo } from "./lumen-logo";
-import { ThemeToggle } from "./theme-toggle";
 import { Overview } from "./overview";
 import { Topology } from "./topology";
 import { SystemStatus } from "./system-status";
@@ -78,147 +82,307 @@ type Destination =
 
 const LUMEN_VERSION = process.env.NEXT_PUBLIC_LUMEN_VERSION ?? "0.0.0";
 const LUMEN_BUILD = process.env.NEXT_PUBLIC_LUMEN_BUILD || "dev";
+// Public demo video (YouTube); until it is set, the hero card scrolls to "How it works".
+const DEMO_URL = process.env.NEXT_PUBLIC_LUMEN_DEMO_URL || "";
 
-export default function MonitoringApp({ landing }: { landing?: ReactNode }) {
+export default function MonitoringApp({
+  landing,
+  footer,
+}: {
+  landing?: ReactNode;
+  footer?: ReactNode;
+}) {
   return (
     <SessionProvider>
-      <SessionGate landing={landing} />
+      <SessionGate landing={landing} footer={footer} />
     </SessionProvider>
   );
 }
-function SessionGate({ landing }: { landing?: ReactNode }) {
+function SessionGate({
+  landing,
+  footer,
+}: {
+  landing?: ReactNode;
+  footer?: ReactNode;
+}) {
   const { session, state } = useSession();
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [asked, setAsked] = useState(false);
+  // A dismissal holds for the state it was made in; a new state may open the dialog again.
+  const stateKey = state.status + "|" + (state.message ?? "");
+  const [dismissedFor, setDismissedFor] = useState<string | null>(null);
+  const ask = () => {
+    setDismissedFor(null);
+    setAsked(true);
+  };
+  const close = () => {
+    setAsked(false);
+    setDismissedFor(stateKey);
+  };
   useEffect(() => {
     if (state.status !== "ready")
       document.title = "Lumen · Agentless visibility";
   }, [state.status]);
+  // The dialog opens on request, and on its own whenever the session needs the person:
+  // a sign-out or expiry message, an unavailable check, a suspended workspace or MFA.
+  const needsPerson =
+    state.status === "mfa" ||
+    state.status === "unavailable" ||
+    state.status === "suspended" ||
+    (state.status === "anonymous" &&
+      !!state.message &&
+      state.message !== SIGN_IN_PROMPT);
+  const open =
+    state.status !== "ready" &&
+    dismissedFor !== stateKey &&
+    (asked || needsPerson);
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    if (open && !node.open) node.showModal();
+    if (!open && node.open) node.close();
+  }, [open]);
+  useEffect(() => {
+    // Links anywhere on the landing (including server-rendered sections) open the dialog.
+    const fromHash = () => {
+      if (location.hash === "#sign-in") {
+        ask();
+        history.replaceState(null, "", location.pathname + location.search);
+      }
+    };
+    fromHash();
+    addEventListener("hashchange", fromHash);
+    return () => removeEventListener("hashchange", fromHash);
+  }, []);
   if (state.status === "ready") return <Workspace key={state.epoch} />;
   return (
-    <div className="landing lx">
-      <div className="landing-shell">
-        <header className="landing-header">
-          <LumenLogo size={32} />
-          <nav aria-label="Landing sections">
-            <a href="#how">How it works</a>
-            <a href="#qnx">QNX lab</a>
-            <a href="#boundaries">Boundaries</a>
-            <Link href="/security">Security</Link>
-          </nav>
-          <div className="lx-actions">
-            <ThemeToggle />
-            <a className="button" href="#sign-in">
-              Sign in
-            </a>
-          </div>
-        </header>
-        <main>
-          <section className="lx-hero" aria-labelledby="lx-title">
-            <p
-              className="lx-badge hero-in"
-              style={{ "--g": 0 } as CSSProperties}
-            >
-              <span className="status-dot" aria-hidden="true" />
-              Built alongside QNX 8.0 · Synthetic lab
-            </p>
-            <h1 id="lx-title">
-              {"Network visibility without touching the device"
-                .split(" ")
-                .map((word, index) => (
-                  <span
-                    key={index}
-                    className="hero-word"
-                    style={{ "--w": index } as CSSProperties}
-                  >
-                    {word}
+    <div className="lp">
+      <main>
+        <div className="lp-hero-shell">
+          <section className="lp-hero" aria-labelledby="lp-title">
+            <div className="lp-nav">
+              <LumenLogo size={34} />
+              <nav aria-label="Landing sections">
+                <a href="#top" aria-current="page">
+                  Home
+                </a>
+                <a href="#why">Why Lumen</a>
+                <a href="#how">How it works</a>
+                <a href="#qnx">QNX lab</a>
+                <Link href="/security">Security</Link>
+              </nav>
+              <div className="lp-nav-end">
+                <button type="button" className="button accent" onClick={ask}>
+                  Open the lab
+                  <Icon icon={ArrowRight01Icon} size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="lp-hero-main" id="top">
+              <div className="lp-hero-copy">
+                <span
+                  className="lp-badge"
+                  style={{ "--i": 0 } as CSSProperties}
+                >
+                  <span className="lp-badge-icon">
+                    <Icon icon={CpuIcon} size={14} strokeWidth={2} />
                   </span>
-                ))}
-            </h1>
-            <p className="lx-sub hero-in" style={{ "--g": 2 } as CSSProperties}>
-              No agent. No payloads. Every decision stays with a person.
-            </p>
-            <div
-              className="lx-cta hero-in"
-              style={{ "--g": 3 } as CSSProperties}
-            >
-              <a className="button" href="#sign-in">
-                Sign in
-                <Icon icon={ArrowRight01Icon} size={18} />
-              </a>
-              <a className="button secondary" href="#how">
-                How it works
-              </a>
+                  Built alongside QNX 8.0
+                </span>
+                <h1 id="lp-title" style={{ "--i": 1 } as CSSProperties}>
+                  Every device, seen.
+                  <br />
+                  <span className="accent">Nothing installed.</span>
+                </h1>
+                <p style={{ "--i": 2 } as CSSProperties}>
+                  Lumen gives clinical engineering and security teams clear,
+                  explained visibility into medical-device networks, without
+                  agents, without payloads and without guesswork.
+                </p>
+                <div className="lp-ctas" style={{ "--i": 3 } as CSSProperties}>
+                  <button
+                    type="button"
+                    className="button accent large"
+                    onClick={ask}
+                  >
+                    Open the live lab
+                    <Icon icon={ArrowRight01Icon} size={20} />
+                  </button>
+                  <a className="lp-play-link" href="#how">
+                    <span className="lp-ring">
+                      <Icon icon={PlayIcon} size={18} strokeWidth={2} />
+                    </span>
+                    See how it works
+                  </a>
+                </div>
+              </div>
+              <div className="lp-hero-visual">
+                <a
+                  className="lp-video"
+                  href={DEMO_URL || "#how"}
+                  {...(DEMO_URL ? { target: "_blank", rel: "noreferrer" } : {})}
+                >
+                  <span className="lp-video-bar" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <span>lumen · synthetic lab</span>
+                  </span>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static poster, no optimisation needed */}
+                  <img
+                    src="/landing/product-tour.webp"
+                    alt="The Lumen workspace: retained alerts, investigations, devices and a network-events chart for the synthetic lab"
+                    width={1440}
+                    height={900}
+                  />
+                  <span className="lp-video-play">
+                    <span className="lp-video-ring">
+                      <Icon icon={PlayIcon} size={20} strokeWidth={2} />
+                    </span>
+                    <span>
+                      <b>
+                        {DEMO_URL ? "Watch the demo" : "Take the product tour"}
+                      </b>
+                      <small>Dashboard, alerts and the QNX lab</small>
+                    </span>
+                  </span>
+                </a>
+                <div className="lp-float lp-float-a" aria-hidden="true">
+                  <span className="lp-tile">
+                    <Icon icon={SecurityCheckIcon} size={18} strokeWidth={2} />
+                  </span>
+                  <span>
+                    <b>0 B payload</b>
+                    <small>stored, ever</small>
+                  </span>
+                </div>
+                <div className="lp-float lp-float-b" aria-hidden="true">
+                  <span className="lp-tile neutral">
+                    <Icon icon={AlertCircleIcon} size={18} strokeWidth={2} />
+                  </span>
+                  <span>
+                    <b>Every alert explained</b>
+                    <small>rule, evidence, threshold</small>
+                  </span>
+                </div>
+              </div>
             </div>
-            <div
-              className="lx-stage hero-in"
-              style={{ "--g": 4 } as CSSProperties}
-            >
-              <LandingPreview />
+            <div className="lp-hero-foot">
+              <a className="lp-glass lp-watch" href="#how">
+                <span className="lp-watch-art" aria-hidden="true">
+                  <Icon icon={PlayIcon} size={18} strokeWidth={2} />
+                </span>
+                <span>
+                  <b>See it run</b>
+                  <small>From device to decision in four steps</small>
+                </span>
+              </a>
+              <div className="lp-glass lp-stats">
+                <div>
+                  <span className="lp-tile">
+                    <Icon icon={ComputerIcon} size={18} strokeWidth={2} />
+                  </span>
+                  <span>
+                    <b>0</b>
+                    <small>agents on devices</small>
+                  </span>
+                </div>
+                <div>
+                  <span className="lp-tile">
+                    <Icon icon={SecurityCheckIcon} size={18} strokeWidth={2} />
+                  </span>
+                  <span>
+                    <b>0 B</b>
+                    <small>payload stored</small>
+                  </span>
+                </div>
+                <div>
+                  <span className="lp-tile">
+                    <Icon
+                      icon={DocumentValidationIcon}
+                      size={18}
+                      strokeWidth={2}
+                    />
+                  </span>
+                  <span>
+                    <b>8</b>
+                    <small>explainable rules</small>
+                  </span>
+                </div>
+              </div>
+              <a className="lp-glass lp-proof" href="#qnx">
+                <span>
+                  <b>Proven on QNX 8.0</b>
+                  <small>A real-time workload, watched from outside.</small>
+                </span>
+                <span className="lp-go" aria-hidden="true">
+                  <Icon icon={ArrowRight01Icon} size={18} />
+                </span>
+              </a>
             </div>
           </section>
-          {landing}
-          <section
-            id="sign-in"
-            className="lx-signin"
-            aria-label="Workspace access"
+        </div>
+        {landing}
+      </main>
+      {footer}
+      <dialog
+        ref={dialog}
+        className="lp-dialog"
+        aria-label="Workspace access"
+        onClose={close}
+        onClick={(event) => {
+          if (event.target === event.currentTarget) close();
+        }}
+      >
+        <div className="sign-in-panel">
+          {state.status === "checking" ? (
+            <div>
+              <h2>Checking your session</h2>
+              <Loading text="Verifying workspace access…" />
+            </div>
+          ) : state.status === "unavailable" ? (
+            <div>
+              <h2>Session unavailable</h2>
+              <p role="alert">{state.message}</p>
+              <div className="form-actions">
+                <button
+                  className="button"
+                  onClick={() => void session.refresh()}
+                >
+                  Check session again
+                </button>
+                <button
+                  className="button secondary"
+                  onClick={session.showSignIn}
+                >
+                  Sign in
+                </button>
+              </div>
+            </div>
+          ) : state.status === "suspended" ? (
+            <SuspendedScreen />
+          ) : state.status === "mfa" ? (
+            <MfaChallenge />
+          ) : (
+            <Login />
+          )}
+          <p className="demo-notice">
+            <Icon icon={InformationCircleIcon} size={18} strokeWidth={2} />
+            <span>
+              <strong>Synthetic lab data only.</strong> Do not enter patient
+              data, PHI or production captures.
+            </span>
+          </p>
+          <button
+            type="button"
+            className="icon-button lp-dialog-close"
+            aria-label="Close"
+            onClick={close}
           >
-            <div className="sign-in-panel">
-              {state.status === "checking" ? (
-                <div>
-                  <h2>Checking your session</h2>
-                  <Loading text="Verifying workspace access…" />
-                </div>
-              ) : state.status === "unavailable" ? (
-                <div>
-                  <h2>Session unavailable</h2>
-                  <p role="alert">{state.message}</p>
-                  <div className="form-actions">
-                    <button
-                      className="button"
-                      onClick={() => void session.refresh()}
-                    >
-                      Check session again
-                    </button>
-                    <button
-                      className="button secondary"
-                      onClick={session.showSignIn}
-                    >
-                      Sign in
-                    </button>
-                  </div>
-                </div>
-              ) : state.status === "suspended" ? (
-                <SuspendedScreen />
-              ) : state.status === "mfa" ? (
-                <MfaChallenge />
-              ) : (
-                <Login />
-              )}
-            </div>
-            <p className="demo-notice">
-              <Icon icon={InformationCircleIcon} size={18} strokeWidth={2} />
-              <span>
-                <strong>Synthetic lab data only.</strong> Do not enter patient
-                data, PHI or production captures.
-              </span>
-            </p>
-          </section>
-        </main>
-        <footer className="landing-footer">
-          <div className="lx-footer-brand">
-            <LumenLogo size={28} />
-            <span>Light on blind spots. Synthetic metadata only.</span>
-          </div>
-          <nav aria-label="Footer">
-            <a href="#how">How it works</a>
-            <a href="#boundaries">Boundaries</a>
-            <Link href="/security">Security and boundaries</Link>
-            <Link href="/prototype.html">Design preview</Link>
-          </nav>
-          <span className="lx-footer-note">
-            Agentless · No clinical interpretation · Apache-2.0
-          </span>
-        </footer>
-      </div>
+            <Icon icon={Cancel01Icon} size={18} />
+          </button>
+        </div>
+      </dialog>
     </div>
   );
 }
@@ -454,17 +618,17 @@ function Workspace() {
         <header className="topbar">
           <GoToPage choices={choices} go={(id) => go({ view: id })} />
           <div className="account-controls">
-            <ThemeToggle />
+            <UtcClock />
             <ShellHelp go={(target) => go({ view: target })} />
             <button
               type="button"
               className="account-trigger"
               popoverTarget="account-menu"
-              aria-label={`Account: ${state.user?.display_name ?? ""}`}
               title="Account"
             >
-              <span className="monogram" aria-hidden="true">
-                {initials}
+              <span className="monogram">{initials}</span>
+              <span className="sr-only">
+                Account: {state.user?.display_name ?? ""}
               </span>
             </button>
             <div id="account-menu" className="account-menu" popover="auto">
@@ -605,6 +769,28 @@ type NavChoice = {
   icon: Parameters<typeof Icon>[0]["icon"];
 };
 /** Navigation only: filters this role's own destinations, never records. */
+/** The current date and time in UTC, the clock every record in Lumen uses. */
+function UtcClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(timer);
+  }, []);
+  const iso = now.toISOString();
+  const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][
+    now.getUTCDay()
+  ];
+  return (
+    <time
+      className="date-pill"
+      dateTime={iso}
+      title="Coordinated Universal Time"
+    >
+      <Icon icon={Calendar03Icon} size={17} strokeWidth={2} />
+      {day}, {readableDate(iso.slice(0, 10))} · {iso.slice(11, 16)} UTC
+    </time>
+  );
+}
 function GoToPage({
   choices,
   go,

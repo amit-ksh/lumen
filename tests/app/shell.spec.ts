@@ -66,7 +66,7 @@ test("shell keeps navigation names and is accessible for admin", async ({
   );
   await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
   // Session and account actions live in the account menu behind the avatar.
-  await page.getByRole("button", { name: /^Account: / }).click();
+  await page.getByRole("button", { name: /Account: / }).click();
   await expect(
     page.getByRole("button", { name: "Verify session again" }),
   ).toBeVisible();
@@ -126,7 +126,7 @@ test("Go to page dialog filters destinations, closes on Escape and returns focus
   ).toHaveAttribute("aria-current", "page");
 });
 
-test("mobile navigation stays visible and follows the dark color scheme", async ({
+test("mobile navigation stays visible and stays light under a dark color scheme", async ({
   page,
 }, info) => {
   test.skip(info.project.name !== "mobile", "mobile layout check");
@@ -141,7 +141,7 @@ test("mobile navigation stays visible and follows the dark color scheme", async 
     () =>
       getComputedStyle(document.querySelector(".workspace")!).backgroundColor,
   );
-  // Lumen identity (ADR-0064): with no stored choice the theme follows the OS (--color-bg-frame).
-  expect(background).toBe("rgb(13, 21, 38)");
+  // Lumen v3 is light only, whatever the OS scheme (--color-bg-frame).
+  expect(background).toBe("rgb(242, 236, 239)");
   await assertAccessible(page);
 });

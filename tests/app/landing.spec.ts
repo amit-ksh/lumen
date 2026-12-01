@@ -11,59 +11,7 @@ async function settle(page: Page) {
     ),
   );
 }
-
-test("landing keeps the sign-in card and states the boundaries honestly", async ({
-  page,
-}) => {
-  await openSignIn(page);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(
-    page.getByRole("heading", { name: "Sign in to your workspace" }),
-  ).toBeVisible();
-  await expect(page.getByLabel("Workspace", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Username", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Password", { exact: true })).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Sign in", exact: true }),
-  ).toHaveCount(1);
-  await expect(
-    page.getByRole("navigation", { name: "Landing sections" }),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "How it works" }),
-  ).toBeVisible();
-  const boundaries = page.getByRole("heading", {
-    name: "Boundaries and limitations",
-  });
-  await expect(boundaries).toBeVisible();
-  for (const text of [
-    "No agent, no image changes",
-    "Metadata only",
-    "Silence is a gap",
-    "No device control",
-    "No clinical use",
-  ]) {
-    await expect(page.getByRole("heading", { name: text })).toBeVisible();
-  }
-  await expect(
-    page.getByText("Do not enter patient data, PHI or production captures."),
-  ).toBeVisible();
-  // The preview is labelled synthetic and exposes no form fields.
-  await expect(
-    page.getByText(
-      "Illustrative synthetic preview. Not live data, not your workspace.",
-    ),
-  ).toBeVisible();
-  const preview = page.locator(".pv");
-  await expect(preview).toHaveAttribute("aria-hidden", "true");
-  await expect(preview.locator("label, input, button, a")).toHaveCount(0);
-});
-
-test("landing is accessible without horizontal scroll at 320px and 200% zoom", async ({
-  page,
-}) => {
-  await openSignIn(page);
-  await settle(page);
+async function axe(page: Page) {
   const report = await new AxeBuilder({ page }).analyze();
   expect(
     report.violations.map((v) => ({
@@ -71,6 +19,84 @@ test("landing is accessible without horizontal scroll at 320px and 200% zoom", a
       nodes: v.nodes.map((n) => n.target),
     })),
   ).toEqual([]);
+}
+
+test("the hero fits the first screen and sign-in opens as a dialog", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { level: 1, name: /Every device, seen\./ }),
+  ).toBeVisible();
+  // First visit: the landing, not a sign-in form.
+  await expect(page.getByLabel("Workspace", { exact: true })).toBeHidden();
+  if (info.project.name === "desktop") {
+    const bottom = await page.evaluate(
+      () => document.querySelector(".lp-hero")!.getBoundingClientRect().bottom,
+    );
+    expect(bottom).toBeLessThanOrEqual(page.viewportSize()!.height + 1);
+  }
+  await page
+    .getByRole("button", { name: "Open the live lab", exact: true })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "Workspace access" });
+  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("heading", { name: "Sign in to your workspace" }),
+  ).toBeVisible();
+  await expect(dialog.getByLabel("Workspace", { exact: true })).toBeFocused();
+  await expect(dialog.getByLabel("Username", { exact: true })).toBeVisible();
+  await expect(dialog.getByLabel("Password", { exact: true })).toBeVisible();
+  await expect(
+    dialog.getByText("Do not enter patient data, PHI or production captures."),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  // Section links open it too.
+  await page.getByRole("link", { name: "Try it in the lab" }).click();
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(dialog).toBeHidden();
+});
+
+test("landing states the product boundaries in plain words", async ({
+  page,
+}) => {
+  await page.goto("/");
+  for (const name of [
+    "Medical devices can't run security software.",
+    "Why teams choose Lumen",
+    "From mirror port to decision, in four steps",
+    "Proven on a real QNX 8.0 workload",
+    "Designed to do less, on purpose",
+  ])
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+  for (const text of [
+    "No agents on devices",
+    "No payload, ever",
+    "No blocking or remote control",
+    "No clinical decisions",
+    "Silence reported as a gap",
+  ])
+    await expect(page.getByText(text, { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("contentinfo").getByRole("link", {
+      name: "Security and boundaries",
+    }),
+  ).toBeVisible();
+});
+
+test("landing is accessible without horizontal scroll at 320px and 200% zoom", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await settle(page);
+  await axe(page);
+  await openSignIn(page);
+  await settle(page);
+  await axe(page);
+  await page.keyboard.press("Escape");
   await page.setViewportSize({ width: 320, height: 700 });
   await settle(page);
   expect(
@@ -83,25 +109,17 @@ test("landing is accessible without horizontal scroll at 320px and 200% zoom", a
   ).toBeLessThanOrEqual(640);
 });
 
-test("preview pause control toggles and the preview starts paused under reduced motion", async ({
-  page,
-}) => {
+test("under reduced motion the landing does not move", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await openSignIn(page);
-  const toggle = page.getByRole("button", { name: "Pause preview" });
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
-  // No movement, scale or blur under reduce.
-  const styles = await page.evaluate(() =>
-    [...document.querySelectorAll(".hero-word, .step-card, .pv-bar")].map(
-      (el) => {
+  await page.goto("/");
+  await settle(page);
+  const moving = await page.evaluate(() =>
+    [...document.querySelectorAll(".lp-hero-copy > *, .lp-float, .lp-video")]
+      .map((el) => {
         const style = getComputedStyle(el);
-        return style.translate + "|" + style.filter;
-      },
-    ),
+        return style.translate + "|" + style.filter + "|" + style.animationName;
+      })
+      .filter((value) => !/^none\|none\|(none|lp-fade)$/.test(value)),
   );
-  expect(styles.every((value) => value === "none|none")).toBe(true);
+  expect(moving).toEqual([]);
 });

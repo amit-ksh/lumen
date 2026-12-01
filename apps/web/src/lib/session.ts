@@ -35,6 +35,10 @@ function sameIdentity(before: User | undefined, after: User): boolean {
     before.active === after.active
   );
 }
+/** The routine message of a plain "not signed in" check; it does not need the person's attention. */
+export const SIGN_IN_PROMPT = "Sign in to continue.";
+/** A session this page was using is gone (signed out elsewhere, revoked or expired early). */
+export const SESSION_ENDED = "Your session ended. Sign in again.";
 export const SERVER_SESSION: SessionState = { status: "checking", epoch: 0 };
 
 export class SessionController {
@@ -79,7 +83,10 @@ export class SessionController {
     this.#mayRestore = allowed;
   }
 
+  /** True once this page has held a ready session; a later loss then needs the person. */
+  #hadSession = false;
   #set(state: SessionState) {
+    if (state.status === "ready") this.#hadSession = true;
     this.#state = state;
     for (const listener of this.#listeners) listener();
   }
@@ -207,7 +214,9 @@ export class SessionController {
             "anonymous",
             operation === "login_route_api_v1_auth_login_post"
               ? "Sign-in was not accepted. Check your workspace and credentials."
-              : "Sign in to continue.",
+              : this.#hadSession
+                ? SESSION_ENDED
+                : SIGN_IN_PROMPT,
           );
         } else if (
           error instanceof ApiFailure &&
