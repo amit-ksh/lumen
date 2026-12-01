@@ -246,8 +246,12 @@ def snapshot(connection, *, historical=False):
     }
     later_columns = {
         "tenants": {"lifecycle_state", "mfa_required"},
-        "sensors": {"dns_enrichment_opt_in", "passive_identity_opt_in"},
-        "workspace_settings": {"dns_enrichment_enabled", "passive_identity_enabled"},
+        "sensors": {"dns_enrichment_opt_in", "passive_identity_opt_in", "qnx_lab_tap_opt_in"},
+        "workspace_settings": {
+            "dns_enrichment_enabled",
+            "passive_identity_enabled",
+            "qnx_lab_tap_enabled",
+        },
         "sensor_credentials": {"proof_erasure_run_id"},
         "sensor_heartbeats": {"diagnostic_erasure_run_id"},
         "baseline_revisions": {"connection_byte_limit", "domain_count", "erasure_id"},
@@ -262,7 +266,12 @@ def snapshot(connection, *, historical=False):
         },
         "network_incidents": {"evidence_expiry_id"},
         "network_alerts": {"evidence_expiry_id", "expired_incident_id"},
-        "source_sessions": {"pcap_sha256", "zeek_runtime_digest"},
+        "source_sessions": {
+            "pcap_sha256",
+            "zeek_runtime_digest",
+            "tap_packet_count",
+            "tap_payload_bytes",
+        },
         "investigation_handles": {"signal_id"},
         "manual_incident_alerts": {"signal_id"},
     }
