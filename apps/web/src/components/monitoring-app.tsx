@@ -6,7 +6,10 @@ import {
   useEffect,
   useRef,
   useState,
+  type ChangeEvent,
+  type Dispatch,
   type FormEvent,
+  type SetStateAction,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -98,6 +101,8 @@ export default function MonitoringApp({
     </SessionProvider>
   );
 }
+type LoginDraft = { workspace: string; username: string; password: string };
+const EMPTY_LOGIN: LoginDraft = { workspace: "", username: "", password: "" };
 function SessionGate({
   landing,
   footer,
@@ -108,6 +113,9 @@ function SessionGate({
   const { session, state } = useSession();
   const dialog = useRef<HTMLDialogElement>(null);
   const [asked, setAsked] = useState(false);
+  // Typed sign-in values live here, not in the form: a focus or visibility recheck briefly
+  // swaps the form for "Checking your session", and that must not empty the fields.
+  const [draft, setDraft] = useState<LoginDraft>(EMPTY_LOGIN);
   // A dismissal holds for the state it was made in; a new state may open the dialog again.
   const stateKey = state.status + "|" + (state.message ?? "");
   const [dismissedFor, setDismissedFor] = useState<string | null>(null);
@@ -366,7 +374,7 @@ function SessionGate({
           ) : state.status === "mfa" ? (
             <MfaChallenge />
           ) : (
-            <Login />
+            <Login draft={draft} onDraft={setDraft} />
           )}
           <p className="demo-notice">
             <Icon icon={InformationCircleIcon} size={18} strokeWidth={2} />
@@ -412,24 +420,34 @@ function SuspendedScreen({ onSignIn }: { onSignIn: () => void }) {
     </div>
   );
 }
-function Login() {
+function Login({
+  draft,
+  onDraft,
+}: {
+  draft: LoginDraft;
+  onDraft: Dispatch<SetStateAction<LoginDraft>>;
+}) {
   const { session, state } = useSession();
   const [sending, setSending] = useState(false);
   const workspace = useRef<HTMLInputElement>(null);
+  const field =
+    (name: keyof LoginDraft) => (event: ChangeEvent<HTMLInputElement>) => {
+      const value = event.currentTarget.value;
+      onDraft((current) => ({ ...current, [name]: value }));
+    };
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
-    const form = event.currentTarget;
-    const data = new FormData(form);
     setSending(true);
     try {
       await session.login({
-        tenant_slug: String(data.get("workspace")).trim(),
-        username: String(data.get("username")).trim(),
-        password: String(data.get("password")),
+        tenant_slug: draft.workspace.trim(),
+        username: draft.username.trim(),
+        password: draft.password,
       });
     } finally {
-      form.reset();
+      // The password is never kept after an attempt; workspace and username stay for a retry.
+      onDraft((current) => ({ ...current, password: "" }));
       setSending(false);
     }
   }
@@ -448,6 +466,8 @@ function Login() {
         <input
           ref={workspace}
           name="workspace"
+          value={draft.workspace}
+          onChange={field("workspace")}
           autoComplete="organization"
           placeholder="synthetic-lab"
           pattern={"[a-z][a-z0-9\\-]*"}
@@ -461,6 +481,8 @@ function Login() {
         Username
         <input
           name="username"
+          value={draft.username}
+          onChange={field("username")}
           autoComplete="username"
           required
           maxLength={254}
@@ -472,6 +494,8 @@ function Login() {
         Password
         <input
           name="password"
+          value={draft.password}
+          onChange={field("password")}
           type="password"
           autoComplete="current-password"
           required

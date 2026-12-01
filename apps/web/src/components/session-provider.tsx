@@ -43,13 +43,20 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     const revalidate = () => {
       if (mayRestore()) void session.revalidate().catch(() => undefined);
     };
+    // A signed-out page holds no workspace data, and other tabs announce sign-in over the
+    // channel, so focus and tab switches leave it (and a half-typed sign-in) alone.
+    const signedOut = () => session.getSnapshot().status === "anonymous";
+    const returned = () => {
+      if (!signedOut()) revalidate();
+    };
     const visibility = () => {
       // A ready workspace stays mounted while the tab is in the background (drafts,
-      // filters and scroll position survive a tab switch); any other state is hidden
-      // as before and restored when visible.
+      // filters and scroll position survive a tab switch); so does the signed-out landing.
+      // Any other state is hidden as before and restored when visible.
       if (document.hidden) {
-        if (session.getSnapshot().status !== "ready") hide();
-      } else revalidate();
+        const status = session.getSnapshot().status;
+        if (status !== "ready" && status !== "anonymous") hide();
+      } else returned();
     };
     // A cleared visible session must settle even if a lifecycle resume signal
     // was missed. The controller coalesces checks and failures are terminal.
@@ -94,7 +101,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
     // Delay first restore one microtask so React's development effect rehearsal does not abort it.
     queueMicrotask(refresh);
     watchChecking();
-    window.addEventListener("focus", revalidate);
+    window.addEventListener("focus", returned);
     window.addEventListener("online", revalidate);
     window.addEventListener("pageshow", revalidate);
     window.addEventListener("pagehide", hide);
@@ -105,7 +112,7 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       unsubscribe();
       channel?.close();
       for (const timer of remote.values()) clearTimeout(timer);
-      window.removeEventListener("focus", revalidate);
+      window.removeEventListener("focus", returned);
       window.removeEventListener("online", revalidate);
       window.removeEventListener("pageshow", revalidate);
       window.removeEventListener("pagehide", hide);
