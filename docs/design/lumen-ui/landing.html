@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen Landing Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="lumen-ds.css">
+<style>
+  /* Landing layout: split hero with a living product mockup, a metadata ticker, then one idea
+     per section, each carrying a small working piece of the product (micro-UI). */
+  .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .progress { position: fixed; inset: 0 0 auto; height: 3px; z-index: 70; background: linear-gradient(90deg, var(--accent), var(--accent-glow)); transform-origin: 0 50%; scale: 0 1; }
+  @supports (animation-timeline: scroll()) { @media (prefers-reduced-motion: no-preference) { .progress { animation: grow-x linear both; animation-timeline: scroll(root); } @keyframes grow-x { to { scale: 1 1; } } } }
+
+  /* header */
+  .site-head { position: sticky; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 50; margin-top: 10px; }
+  .site-head .bar { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 0 10px 0 18px; border-radius: var(--r-pill); }
+  .site-head nav { display: flex; gap: 2px; margin: 0 auto; }
+  .site-head nav a { padding: 8px 14px; border-radius: var(--r-pill); color: var(--ink-2); font-size: var(--t-md); font-weight: 500; text-decoration: none; transition: background-color var(--d-2), color var(--d-2); }
+  .site-head nav a:hover { background: var(--neutral-bg); color: var(--ink); }
+  .site-head .end { display: flex; gap: 6px; align-items: center; }
+  .site-head .btn-icon { border-color: transparent; background: transparent; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 48px; align-items: center; padding-block: 72px 56px; }
+  .live-badge { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 10px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-size: var(--t-sm); font-weight: 600; color: var(--ink-2); box-shadow: var(--shadow-1); }
+  .hero h1 { margin-top: 22px; font-size: var(--t-display); font-weight: 800; letter-spacing: -0.045em; line-height: 1.0; }
+  .hero h1 .word { display: inline-block; }
+  .hero h1 em { font-style: normal; }
+  .hero h1 em .word { background: linear-gradient(100deg, var(--accent), var(--chart-2)); -webkit-background-clip: text; background-clip: text; color: transparent; padding-bottom: 0.08em; }
+  .hero .lede { max-width: 46ch; margin-top: 22px; color: var(--ink-2); font-size: 18px; }
+  .hero .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .hero .stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 36px; margin-top: 40px; }
+  .hero .stats strong { display: block; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .hero .stats > div > span { font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero h1 .word { animation: word-in 700ms var(--ease-out) both; animation-delay: calc(120ms + var(--w) * 70ms); }
+    @keyframes word-in { from { opacity: 0; translate: 0 0.35em; filter: blur(6px); } }
+  }
+
+  /* mockup stage */
+  .stage { position: relative; min-height: 470px; }
+  .stage::before { content: ""; position: absolute; inset: 6% 4% 0 8%; border-radius: 40px; background: radial-gradient(60% 60% at 60% 40%, color-mix(in oklab, var(--accent-glow) 38%, transparent), transparent 75%); filter: blur(30px); z-index: -1; }
+  .feed { position: absolute; inset: 40px 30px 60px 50px; padding: 16px; border-radius: var(--r-xl); }
+  .feed-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 600; }
+  .feed-head .chip { margin-left: auto; }
+  .feed-rows { display: grid; gap: 6px; }
+  .ev { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: var(--t-sm); }
+  .ev .mono { color: var(--ink-3); font-size: 11.5px; }
+  .ev .flow { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  .ev.flag { border-color: color-mix(in oklab, var(--sev-med) 45%, var(--line)); background: var(--sev-med-bg); }
+  @media (prefers-reduced-motion: no-preference) { .ev.new { animation: row-in 520ms var(--ease-spring); } @keyframes row-in { from { opacity: 0; translate: 0 -10px; scale: 0.98; } } }
+  .float { position: absolute; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--shadow-2); }
+  .float-payload { top: 0; left: 0; width: 190px; }
+  .float-payload strong { display: block; font-size: 34px; letter-spacing: -0.03em; line-height: 1.1; }
+  .float-alert { top: 110px; right: -10px; width: 250px; }
+  .float-alert h4 { margin: 8px 0 6px; font-size: var(--t-md); }
+  .float-beat { bottom: 0; left: 70px; width: 230px; display: grid; gap: 6px; }
+  .float-beat svg { width: 100%; height: 36px; }
+  .float-beat path { fill: none; stroke: var(--chart-1); stroke-width: 2; }
+  @media (prefers-reduced-motion: no-preference) {
+    .float { animation: bob 7s var(--ease-in-out) infinite; }
+    .float-alert { animation-delay: -2.5s; }
+    .float-beat { animation-delay: -4.5s; }
+    @keyframes bob { 50% { translate: 0 -8px; } }
+    .float-beat path { stroke-dasharray: 300; animation: beat 2.8s linear infinite; }
+    @keyframes beat { from { stroke-dashoffset: 300; } 70%, to { stroke-dashoffset: 0; } }
+  }
+
+  /* ticker */
+  .ticker { overflow: hidden; padding-block: 14px; border-block: 1px solid var(--line); background: color-mix(in oklab, var(--surface) 70%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .ticker-track { display: flex; gap: 10px; width: max-content; }
+  .ticker .chip { gap: 8px; min-height: 30px; padding: 0 12px; border: 1px solid var(--line); background: var(--surface); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+  .ticker .chip b { color: var(--accent-ink); font-weight: 500; }
+  @media (prefers-reduced-motion: no-preference) { .ticker-track { animation: marquee 48s linear infinite; } .ticker:hover .ticker-track { animation-play-state: paused; } @keyframes marquee { to { translate: -50% 0; } } }
+  @media (prefers-reduced-motion: reduce) { .ticker-track { flex-wrap: wrap; width: auto; justify-content: center; } }
+
+  /* sections */
+  section.block { padding-block: 104px 0; scroll-margin-top: 90px; }
+  .head { display: grid; justify-items: center; gap: 12px; margin-bottom: 44px; text-align: center; }
+  .head h2 { font-size: clamp(2rem, 3.6vw, 2.9rem); font-weight: 700; letter-spacing: -0.035em; }
+  .head p { max-width: 54ch; color: var(--ink-2); font-size: 17px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .why { display: grid; gap: 16px; padding: 18px; }
+  .why h3 { font-size: var(--t-lg); }
+  .why p { color: var(--ink-2); font-size: var(--t-md); }
+  .micro { position: relative; height: 150px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); overflow: hidden; }
+  /* micro 1: refused install */
+  .m-install { display: grid; align-content: center; gap: 10px; }
+  .m-install .row { display: flex; align-items: center; gap: 10px; font-size: var(--t-sm); font-weight: 600; }
+  .m-install .btn { justify-self: start; }
+  /* micro 2: heartbeat to gap */
+  .m-gap svg { width: 100%; height: 80px; }
+  .m-gap path { fill: none; stroke: var(--chart-1); stroke-width: 2.2; stroke-linecap: round; }
+  .m-gap .badge { position: absolute; right: 14px; bottom: 14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .m-gap path { stroke-dasharray: 520; animation: flat 5s var(--ease-in-out) infinite; }
+    @keyframes flat { 0% { stroke-dashoffset: 520; } 45%, 100% { stroke-dashoffset: 0; } }
+    .m-gap .badge { animation: gap-in 5s var(--ease-out) infinite; }
+    @keyframes gap-in { 0%, 50% { opacity: 0; translate: 0 6px; } 60%, 100% { opacity: 1; translate: 0 0; } }
+  }
+  /* micro 3: packet stripped to headers */
+  .m-packet { display: grid; align-content: center; gap: 12px; }
+  .pk { display: flex; height: 36px; border-radius: 10px; overflow: hidden; font-family: var(--font-mono); font-size: 11px; font-weight: 500; }
+  .pk span { display: grid; place-items: center; }
+  .pk .h1 { width: 18%; background: var(--sev-low-bg); color: var(--sev-low); }
+  .pk .h2 { width: 18%; background: var(--accent-soft); color: var(--accent-ink); }
+  .pk .h3 { width: 14%; background: var(--neutral-bg); color: var(--ink-2); }
+  .pk .pl { flex: 1; background: repeating-linear-gradient(45deg, var(--sev-high-bg) 0 6px, transparent 6px 12px); color: var(--sev-high); border: 1px dashed var(--sev-high); border-radius: 0 10px 10px 0; }
+  .m-packet .out { display: flex; justify-content: space-between; font-size: var(--t-xs); color: var(--ink-3); }
+  @media (prefers-reduced-motion: no-preference) { .pk .pl { animation: strip 4.5s var(--ease-in-out) infinite; } @keyframes strip { 0%, 35% { flex-basis: 50%; opacity: 1; } 60%, 100% { flex-basis: 0%; opacity: 0; padding: 0; border-width: 0; } } }
+
+  /* flow pipeline */
+  .flow-card { padding: 26px; }
+  .pipe { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .pipe::before { content: ""; position: absolute; top: 27px; left: 10%; right: 10%; height: 2px; background: repeating-linear-gradient(90deg, var(--line-2) 0 8px, transparent 8px 14px); }
+  .node { position: relative; display: grid; justify-items: center; gap: 10px; padding: 0; border: 0; background: none; text-align: center; cursor: pointer; }
+  .node .tile { width: 56px; height: 56px; border-radius: 18px; background: var(--surface); transition: background-color var(--d-3), color var(--d-3), scale var(--d-3) var(--ease-spring), box-shadow var(--d-3); }
+  .node b { font-size: var(--t-sm); }
+  .node small { color: var(--ink-3); font-size: var(--t-xs); }
+  .node[aria-selected="true"] .tile { background: var(--active); color: var(--on-active); scale: 1.08; box-shadow: var(--shadow-2); }
+  .packet { position: absolute; top: 22px; left: 10%; width: 12px; height: 12px; border-radius: 50%; background: var(--sev-high); box-shadow: 0 0 0 4px var(--sev-high-bg); pointer-events: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    .packet { animation: travel 5s linear infinite; }
+    .packet.p2 { animation-delay: -1.66s; } .packet.p3 { animation-delay: -3.33s; }
+    @keyframes travel {
+      0% { left: 10%; background: var(--sev-high); box-shadow: 0 0 0 4px var(--sev-high-bg); scale: 1; }
+      45% { background: var(--sev-high); scale: 1; }
+      52% { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); scale: 0.6; }
+      100% { left: 88%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); scale: 0.6; }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) { .packet { display: none; } }
+  .pipe-legend { display: flex; justify-content: center; gap: 18px; margin-top: 18px; font-size: var(--t-xs); color: var(--ink-3); }
+  .pipe-legend i { display: inline-block; width: 9px; height: 9px; margin-right: 6px; border-radius: 50%; vertical-align: -1px; }
+  .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: center; margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--line); }
+  .panel h3 { font-size: var(--t-xl); }
+  .panel p { margin-top: 8px; color: var(--ink-2); }
+  .term { padding: 16px; border-radius: var(--r-md); background: #0b141e; color: #d6e2ee; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; min-height: 150px; white-space: pre-wrap; overflow-x: auto; }
+  .term .c { color: #7ee3ec; } .term .d { color: #8a9aab; } .term .w { color: #f6c46b; }
+  @media (prefers-reduced-motion: no-preference) { .panel-body.swap { animation: fade-up var(--d-3) var(--ease-out); } }
+
+  /* QNX split */
+  .split { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 40px; align-items: center; }
+  .checks { display: grid; gap: 14px; margin-top: 24px; list-style: none; padding: 0; }
+  .checks li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+  .checks .tile { width: 32px; height: 32px; border-radius: 10px; }
+  .checks b { display: block; }
+  .checks span { color: var(--ink-2); font-size: var(--t-sm); }
+  .window { overflow: hidden; border-radius: var(--r-lg); box-shadow: var(--shadow-3); }
+  .window-bar { display: flex; align-items: center; gap: 6px; padding: 10px 14px; background: #121d29; color: #8a9aab; font-size: var(--t-xs); font-family: var(--font-mono); }
+  .window-bar i { width: 10px; height: 10px; border-radius: 50%; background: #2a3a4c; }
+  .window .term { border-radius: 0; min-height: 300px; }
+  .caret { display: inline-block; width: 8px; height: 1.1em; vertical-align: -2px; background: #7ee3ec; }
+  @media (prefers-reduced-motion: no-preference) { .caret { animation: blink 1s steps(1) infinite; } @keyframes blink { 50% { opacity: 0; } } }
+
+  /* bento */
+  .bento { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
+  .bento .card { display: grid; align-content: start; gap: 14px; padding: 20px; }
+  .bento h3 { font-size: var(--t-lg); }
+  .bento p { color: var(--ink-2); font-size: var(--t-sm); }
+  .b-wide { grid-column: span 4; } .b-mid { grid-column: span 2; } .b-third { grid-column: span 2; }
+  .witness { display: grid; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+  .witness .top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .meter { position: relative; height: 12px; border-radius: var(--r-pill); background: var(--neutral-bg); overflow: visible; }
+  .meter .fill { position: absolute; inset: 0 auto 0 0; width: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--chart-1), var(--sev-med)); transform-origin: left; }
+  .meter .limit { position: absolute; top: -6px; bottom: -6px; left: 47.4%; width: 2px; background: var(--ink); }
+  .witness .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; font-size: var(--t-xs); color: var(--ink-3); }
+  .witness .facts b { display: block; color: var(--ink); font-size: var(--t-sm); font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) { .reveal.in .meter .fill { animation: fill-in 1.4s var(--ease-out) 0.3s both; } @keyframes fill-in { from { scale: 0 1; } } }
+  .topo svg { width: 100%; height: 150px; }
+  .topo .link { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 4 6; }
+  .topo .nd { fill: var(--surface); stroke: var(--line-2); }
+  .topo text { fill: var(--ink-2); font-size: 10.5px; font-family: var(--font-ui); font-weight: 600; }
+  @media (prefers-reduced-motion: no-preference) { .topo .link { animation: dash 1.6s linear infinite; } @keyframes dash { to { stroke-dashoffset: -20; } } }
+  .tl { display: grid; gap: 10px; list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--line); }
+  .tl li { position: relative; font-size: var(--t-sm); }
+  .tl li::before { content: ""; position: absolute; left: -22px; top: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
+  .tl small { display: block; color: var(--ink-3); font-size: var(--t-xs); }
+  .chain { display: flex; align-items: center; gap: 6px; overflow: hidden; }
+  .blk { flex: none; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); }
+  .blk.new { border-color: var(--accent); color: var(--accent-ink); background: var(--accent-soft); }
+  .chain .arrow { flex: none; color: var(--ink-3); }
+  @media (prefers-reduced-motion: no-preference) { .reveal.in .blk.new { animation: blk-in 900ms var(--ease-spring) 0.4s both; } @keyframes blk-in { from { opacity: 0; translate: 16px 0; } } }
+  .gauge svg { width: 100%; max-width: 200px; height: auto; display: block; margin: 0 auto; }
+  .gauge .track { fill: none; stroke: var(--neutral-bg); stroke-width: 14; stroke-linecap: round; }
+  .gauge .val { fill: none; stroke: var(--chart-1); stroke-width: 14; stroke-linecap: round; stroke-dasharray: 50 100; }
+  @media (prefers-reduced-motion: no-preference) { .reveal.in .gauge .val { animation: arc 1.2s var(--ease-out) both; } @keyframes arc { from { stroke-dasharray: 0 100; } } }
+  .theme-demo { padding: 14px; border-radius: var(--r-md); border: 1px solid var(--line); background: var(--surface-2); transition: background-color var(--d-4) var(--ease-out), color var(--d-4); }
+  .theme-demo.dark { background: #0f1923; color: #e8eef4; border-color: #1b2836; }
+  .theme-demo.dark .muted { color: #8c9aa8; }
+  .theme-demo .row { display: flex; align-items: center; justify-content: space-between; }
+
+  /* boundaries */
+  .never { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .never li { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-weight: 600; transition: translate var(--d-3) var(--ease-spring), box-shadow var(--d-3); }
+  .never li:hover { translate: 0 -3px; box-shadow: var(--shadow-2); }
+  .never li svg { color: var(--accent-ink); }
+  .never-note { margin-top: 18px; text-align: center; color: var(--ink-3); font-size: var(--t-sm); }
+
+  /* closing band + footer */
+  .cta { position: relative; overflow: hidden; display: grid; justify-items: center; gap: 16px; margin-top: 110px; padding: 64px 24px; border-radius: 32px; background: linear-gradient(135deg, #0b1a33, #0f3b57 55%, #0b6e78); color: #fff; text-align: center; }
+  .cta h2 { font-size: clamp(1.9rem, 3.4vw, 2.8rem); letter-spacing: -0.035em; }
+  .cta p { color: #b7d6dc; max-width: 46ch; }
+  .cta .btn-secondary { background: transparent; color: #fff; border-color: rgb(255 255 255 / 0.35); }
+  .cta::before { content: ""; position: absolute; width: 520px; height: 520px; right: -160px; top: -260px; border-radius: 50%; background: radial-gradient(circle, rgb(103 232 249 / 0.35), transparent 65%); }
+  @media (prefers-reduced-motion: no-preference) { .cta::before { animation: orbit 14s var(--ease-in-out) infinite alternate; } @keyframes orbit { to { translate: -240px 180px; } } }
+  footer.site-foot { margin-top: 64px; padding-block: 40px calc(40px + env(safe-area-inset-bottom, 0px)); background: var(--footer-bg); color: var(--footer-fg); font-size: var(--t-sm); }
+  footer .cols { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: center; }
+  footer .brand { color: #fff; }
+  footer a { color: #e6edf5; text-decoration: none; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 6px 20px; }
+
+  /* sign-in dialog form */
+  .signin-form { display: grid; gap: 14px; }
+  .signin-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 12px; border-radius: var(--r-sm); background: var(--warn-bg); color: var(--warn); font-size: var(--t-xs); font-weight: 600; }
+
+  @media (max-width: 1000px) {
+    .hero, .split, .panel { grid-template-columns: minmax(0, 1fr); }
+    .stage { min-height: 460px; }
+    .site-head nav { display: none; }
+    .site-head .end { margin-left: auto; }
+    .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .b-wide, .b-mid, .b-third { grid-column: span 2; }
+  }
+  @media (max-width: 720px) {
+    .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    .pipe { grid-template-columns: repeat(5, minmax(56px, 1fr)); overflow-x: auto; }
+    .node small { display: none; }
+    .hero .stats { gap: 22px; }
+    .hero .stats strong { font-size: 24px; }
+    .feed { inset: 70px 0 70px 0; }
+    .float-payload { width: 160px; }
+    .float-alert { right: 0; top: auto; bottom: 70px; width: 220px; }
+    .float-beat { display: none; }
+    .ev { grid-template-columns: minmax(0, 1fr) auto; }
+    .ev .mono, .ev .bytes { display: none; }
+    .bento { grid-template-columns: minmax(0, 1fr); }
+    .b-wide, .b-mid, .b-third { grid-column: auto; }
+    .witness .facts { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="mist" aria-hidden="true"></div>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="site-head wrap">
+  <div class="bar frame">
+    <a class="brand" href="#top" aria-label="Lumen home" style="text-decoration:none;color:inherit"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen</a>
+    <nav aria-label="Sections">
+      <a href="#why">Why agentless</a>
+      <a href="#flow">How it works</a>
+      <a href="#qnx">QNX lab</a>
+      <a href="#features">Features</a>
+      <a href="#boundaries">Boundaries</a>
+    </nav>
+    <div class="end">
+      <button class="btn btn-icon" data-theme-toggle data-tip="Theme"></button>
+      <button class="btn btn-primary" data-open="signin"><i data-lucide="log-in"></i>Sign in</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero wrap" aria-labelledby="hero-title">
+    <div>
+      <span class="live-badge rise" style="--i:0"><span class="live-dot" aria-hidden="true"></span>QNX 8.0 lab device · headers streaming</span>
+      <h1 id="hero-title">
+        <span class="word" style="--w:0">See</span> <span class="word" style="--w:1">the</span> <span class="word" style="--w:2">network.</span>
+        <em><span class="word" style="--w:3">Never</span> <span class="word" style="--w:4">touch</span> <span class="word" style="--w:5">the</span> <span class="word" style="--w:6">device.</span></em>
+      </h1>
+      <p class="lede rise" style="--i:6">Lumen reads connection metadata around medical-device labs, explains every signal with a versioned rule, and leaves each decision to a person.</p>
+      <div class="ctas rise" style="--i:8">
+        <button class="btn btn-primary btn-lg" data-open="signin">Open the lab<i data-lucide="arrow-right"></i></button>
+        <a class="btn btn-secondary btn-lg hint-bounce" href="#flow">See the flow<i data-lucide="arrow-down"></i></a>
+      </div>
+      <div class="stats rise" style="--i:10">
+        <div><strong data-count="0">0</strong><span>Agents on a device</span></div>
+        <div><strong><span data-count="0">0</span> B</strong><span>Payload stored</span></div>
+        <div><strong data-count="8">8</strong><span>Explained rule families</span></div>
+      </div>
+    </div>
+
+    <div class="stage" aria-label="Illustrative synthetic preview of Lumen" role="img">
+      <div class="feed frame" aria-hidden="true">
+        <div class="feed-head"><i data-lucide="activity"></i>Live metadata<span class="chip">synthetic</span></div>
+        <div class="feed-rows" id="feed"></div>
+      </div>
+      <div class="float float-payload" aria-hidden="true">
+        <span class="eyebrow">Payload bytes</span>
+        <strong>0</strong>
+        <span class="badge b-recent">verified per capture</span>
+      </div>
+      <div class="float float-alert" aria-hidden="true">
+        <div style="display:flex;gap:6px;align-items:center"><span class="badge b-med">Medium</span><span class="mono muted">NET-004 · v1</span></div>
+        <h4>Connection volume above the approved limit</h4>
+        <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="chip">Evidence: high</span><span class="chip">Identity: high</span></div>
+      </div>
+      <div class="float float-beat" aria-hidden="true">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">Sensor heartbeat</span><span class="live-dot"></span></div>
+        <svg viewBox="0 0 230 36" preserveAspectRatio="none"><path d="M0 22 L40 22 L52 8 L62 30 L72 22 L120 22 L132 6 L142 32 L152 22 L230 22"/></svg>
+        <span class="mono muted">last receipt 00:00:12 ago</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker" aria-label="Example metadata records (synthetic)">
+    <div class="ticker-track" id="ticker"></div>
+  </div>
+
+  <section class="block wrap" id="why" aria-labelledby="why-title">
+    <div class="head reveal"><span class="eyebrow">Why agentless</span><h2 id="why-title">Medical devices can't carry your tooling</h2><p>So Lumen watches the wire around them and is honest about what it cannot see.</p></div>
+    <div class="grid-3">
+      <article class="card why reveal" style="--i:0">
+        <div class="micro m-install" aria-hidden="true">
+          <div class="row"><i data-lucide="package-x"></i>Install monitoring agent on bedside-sim?</div>
+          <button class="btn btn-secondary btn-sm" disabled tabindex="-1">Install</button>
+          <span class="badge b-recent">Target image unchanged</span>
+        </div>
+        <h3>No room for an agent</h3>
+        <p>Nothing is installed on a device and no firmware image changes.</p>
+      </article>
+      <article class="card why reveal" style="--i:1">
+        <div class="micro m-gap" aria-hidden="true">
+          <svg viewBox="0 0 300 80" preserveAspectRatio="none"><path d="M0 44 L30 44 L40 20 L50 64 L60 44 L100 44 L110 18 L120 68 L130 44 L170 44 L300 44"/></svg>
+          <span class="badge b-unknown">Telemetry gap</span>
+        </div>
+        <h3>Silence is not safety</h3>
+        <p>When data stops, Lumen calls it a visibility gap, never a clean bill.</p>
+      </article>
+      <article class="card why reveal" style="--i:2">
+        <div class="micro m-packet" aria-hidden="true">
+          <div class="pk"><span class="h1">Eth</span><span class="h2">IPv4</span><span class="h3">UDP</span><span class="pl">payload</span></div>
+          <div class="out"><span>header only</span><span class="mono">payload_bytes: 0</span></div>
+        </div>
+        <h3>Payloads stay private</h3>
+        <p>Frames are cut at the transport header before anything is analysed.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="block wrap" id="flow" aria-labelledby="flow-title">
+    <div class="head reveal"><span class="eyebrow">How it works</span><h2 id="flow-title">From a mirror port to a human decision</h2><p>Follow one packet. The payload is gone before Zeek ever sees it.</p></div>
+    <div class="card flow-card reveal">
+      <div class="pipe" role="tablist" aria-label="Pipeline steps" data-seg id="pipe">
+        <button class="node" role="tab" aria-selected="true" data-value="0"><span class="tile"><i data-lucide="cpu"></i></span><b>QNX device</b><small>synthetic traffic</small></button>
+        <button class="node" role="tab" aria-selected="false" data-value="1"><span class="tile"><i data-lucide="split"></i></span><b>Hypervisor tap</b><small>outside the guest</small></button>
+        <button class="node" role="tab" aria-selected="false" data-value="2"><span class="tile"><i data-lucide="scissors"></i></span><b>Sanitizer</b><small>headers only</small></button>
+        <button class="node" role="tab" aria-selected="false" data-value="3"><span class="tile"><i data-lucide="list-tree"></i></span><b>Zeek</b><small>connection log</small></button>
+        <button class="node" role="tab" aria-selected="false" data-value="4"><span class="tile"><i data-lucide="scan-eye"></i></span><b>Lumen</b><small>explained signal</small></button>
+        <span class="packet" aria-hidden="true"></span><span class="packet p2" aria-hidden="true"></span><span class="packet p3" aria-hidden="true"></span>
+      </div>
+      <div class="pipe-legend" aria-hidden="true"><span><i style="background:var(--sev-high)"></i>frame with payload</span><span><i style="background:var(--accent)"></i>header only</span></div>
+      <div class="panel" role="tabpanel" aria-live="polite">
+        <div class="panel-body" id="panel-text"></div>
+        <div class="term" id="panel-term" aria-label="Example output"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="qnx" aria-labelledby="qnx-title">
+    <div class="split">
+      <div class="reveal">
+        <span class="eyebrow">Built alongside QNX 8.0</span>
+        <h2 id="qnx-title" style="margin-top:10px;font-size:clamp(2rem,3.4vw,2.7rem);letter-spacing:-0.035em">A real QNX workload, watched from the outside</h2>
+        <p style="margin-top:14px;color:var(--ink-2)">A small C program built with QNX qcc runs in a QNX 8.0 VM. It is a synthetic device, not a medical one. Lumen runs no code on it.</p>
+        <ul class="checks">
+          <li><span class="tile accent"><i data-lucide="timer"></i></span><div><b>Timer pulses</b><span>A 10 Hz sampler driven by ChannelCreate and MsgReceivePulse.</span></div></li>
+          <li><span class="tile accent"><i data-lucide="layers"></i></span><div><b>Real-time priorities</b><span>SCHED_RR threads at 30, 20, 15 and 10, confirmed with pidin.</span></div></li>
+          <li><span class="tile accent"><i data-lucide="file-cog"></i></span><div><b>Resource manager</b><span>Switch lab scenarios through /dev/lumen-sim.</span></div></li>
+        </ul>
+      </div>
+      <div class="window reveal" style="--i:2">
+        <div class="window-bar"><i></i><i></i><i></i><span style="margin-left:8px">root@lumen-qnx: ~ (synthetic lab)</span></div>
+        <div class="term" id="qnx-term" aria-label="QNX terminal session, recorded lab output"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block wrap" id="features" aria-labelledby="features-title">
+    <div class="head reveal"><span class="eyebrow">Inside the workspace</span><h2 id="features-title">Evidence first, opinions never</h2><p>Every screen shows where a signal came from and what is still unknown.</p></div>
+    <div class="bento">
+      <article class="card b-wide reveal">
+        <h3>Alerts that explain themselves</h3>
+        <div class="witness" aria-label="Example rule witness, synthetic">
+          <div class="top"><span class="badge b-med">Medium</span><b>Connection volume above the approved limit</b><span class="mono muted">NET-004 v1</span></div>
+          <div class="meter" aria-hidden="true"><span class="fill"></span><span class="limit"></span></div>
+          <div class="facts"><div>Observed<b>69,064 B</b></div><div>Approved limit<b>32,768 B</b></div><div>Basis<b>header-derived</b></div></div>
+        </div>
+        <p>Severity, evidence confidence and identity confidence stay separate fields.</p>
+      </article>
+      <article class="card b-mid reveal" style="--i:1">
+        <h3>Visibility gaps</h3>
+        <div class="gauge" aria-label="1 of 2 sensors with recent heartbeat">
+          <svg viewBox="0 0 200 110"><path class="track" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/><path class="val" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/><text x="100" y="92" text-anchor="middle" style="fill:var(--ink);font-weight:700;font-size:24px;font-family:var(--font-ui)">1 of 2</text></svg>
+        </div>
+        <p>Sensor contact confirms receipt, not coverage.</p>
+      </article>
+      <article class="card b-third reveal">
+        <h3>Topology at a glance</h3>
+        <div class="topo" aria-hidden="true">
+          <svg viewBox="0 0 260 150">
+            <path class="link" d="M60 75 C 95 75, 95 40, 130 40"/><path class="link" d="M60 75 C 95 75, 95 110, 130 110"/><path class="link" d="M170 40 C 200 40, 200 30, 220 30"/><path class="link" d="M170 40 C 200 40, 200 70, 220 70"/><path class="link" d="M170 110 C 200 110, 200 120, 220 120"/>
+            <rect class="nd" x="10" y="60" width="50" height="30" rx="8"/><text x="35" y="79" text-anchor="middle">sensor</text>
+            <rect class="nd" x="130" y="25" width="40" height="30" rx="8"/><text x="150" y="44" text-anchor="middle">seg A</text>
+            <rect class="nd" x="130" y="95" width="40" height="30" rx="8"/><text x="150" y="114" text-anchor="middle">seg B</text>
+            <circle class="nd" cx="232" cy="30" r="11"/><circle class="nd" cx="232" cy="70" r="11"/><circle class="nd" cx="232" cy="120" r="11"/>
+          </svg>
+        </div>
+        <p>Sensors, segments and devices, with alert counts per node.</p>
+      </article>
+      <article class="card b-third reveal" style="--i:1">
+        <h3>Human investigations</h3>
+        <ol class="tl">
+          <li>Investigation opened<small>analyst · 09:12 UTC</small></li>
+          <li>NET-004 alert attached<small>analyst · 09:14 UTC</small></li>
+          <li>Note: lab burst scenario<small>analyst · 09:20 UTC</small></li>
+        </ol>
+        <p>Notes and status changes stay in an append-only history.</p>
+      </article>
+      <article class="card b-third reveal" style="--i:2">
+        <h3>Tamper-evident audit</h3>
+        <div class="chain" aria-hidden="true"><span class="blk">#98 3f1a…</span><i data-lucide="chevron-right" class="arrow"></i><span class="blk">#99 b07c…</span><i data-lucide="chevron-right" class="arrow"></i><span class="blk new">#100 e42d…</span></div>
+        <p>Each audit event is hash-chained and anchored to write-once storage.</p>
+        <div class="theme-demo" id="theme-demo">
+          <div class="row"><span><b>Easy on the eyes</b><br><span class="muted" style="font-size:12px">Light and dark themes</span></span><label class="switch"><input type="checkbox" id="demo-dark" aria-label="Preview dark theme"></label></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="block wrap" id="boundaries" aria-labelledby="never-title">
+    <div class="head reveal"><span class="eyebrow">Boundaries</span><h2 id="never-title">What Lumen will never do</h2></div>
+    <ul class="never reveal" style="list-style:none;margin:0;padding:0">
+      <li><i data-lucide="package-x"></i>Install an agent</li>
+      <li><i data-lucide="eye-off"></i>Read packet payloads</li>
+      <li><i data-lucide="ban"></i>Block, isolate or reboot</li>
+      <li><i data-lucide="stethoscope"></i>Make clinical calls</li>
+      <li><i data-lucide="badge-check"></i>Claim certification</li>
+      <li><i data-lucide="bot"></i>Let AI decide</li>
+    </ul>
+    <p class="never-note">Alerts are investigative signals, not confirmed compromise. Synthetic lab data only.</p>
+  </section>
+
+  <div class="wrap">
+    <section class="cta reveal" aria-labelledby="cta-title">
+      <h2 id="cta-title">Open the synthetic lab</h2>
+      <p>Sign in with the lab account to explore alerts, topology and investigations built from the QNX 8.0 device.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;position:relative">
+        <button class="btn btn-accent btn-lg" data-open="signin">Sign in<i data-lucide="arrow-right"></i></button>
+        <a class="btn btn-secondary btn-lg" href="#boundaries">Read the boundaries</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap cols">
+    <div style="display:grid;gap:8px"><span class="brand"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen</span><span>Light on blind spots. Synthetic metadata only.</span></div>
+    <nav aria-label="Footer"><a href="#flow">How it works</a><a href="#qnx">QNX lab</a><a href="#boundaries">Security and boundaries</a><a href="index.html">Design system</a></nav>
+    <span>Agentless · Apache-2.0</span>
+  </div>
+</footer>
+
+<dialog class="dialog" id="signin" aria-labelledby="signin-title">
+  <form class="dialog-inner" method="dialog" id="signin-form">
+    <div class="dialog-head">
+      <div><h2 id="signin-title">Sign in to your workspace</h2><p>Use the account provided by your lab administrator.</p></div>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button>
+    </div>
+    <div class="signin-form">
+      <div class="field"><label for="ws">Workspace</label><input class="input" id="ws" name="workspace" value="synthetic-lab" autocomplete="organization"></div>
+      <div class="field"><label for="user">Username</label><input class="input" id="user" name="username" autocomplete="username" required></div>
+      <div class="field"><label for="pw">Password</label><input class="input" id="pw" name="password" type="password" autocomplete="current-password" required></div>
+      <button class="btn btn-primary btn-lg" type="submit" id="signin-submit">Sign in<i data-lucide="arrow-right"></i></button>
+      <div class="divider-text">or</div>
+      <button class="btn btn-secondary" type="button"><i data-lucide="key-round"></i>Use single sign-on</button>
+      <p class="signin-note"><i data-lucide="flask-conical"></i>Synthetic lab data only. Do not enter patient data, PHI or production captures.</p>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="lumen-ds.js"></script>
+<script>
+(function () {
+  const { reduce, $ } = window.Lumen;
+  Lumen.icons();
+
+  /* live metadata feed (synthetic) */
+  const flows = [
+    ["10.0.2.15 → 10.0.2.2", "udp/5683", "214 B"],
+    ["10.0.2.15 → 10.0.2.2", "tcp/7400", "1,286 B"],
+    ["10.0.2.15 → 10.0.2.3", "udp/53", "96 B"],
+    ["10.0.2.15 → 10.0.2.2", "udp/123", "76 B"],
+    ["10.0.2.15 → 10.0.2.2", "udp/5999", "312 B", true],
+    ["10.0.2.15 → 10.0.2.2", "udp/5683", "69,064 B", true],
+  ];
+  const feed = $("#feed");
+  let n = 0;
+  function addRow(animate) {
+    const f = flows[n % flows.length];
+    n++;
+    const now = new Date(Date.now() - (6 - n) * 900);
+    const row = document.createElement("div");
+    row.className = "ev" + (f[3] ? " flag" : "") + (animate ? " new" : "");
+    row.innerHTML = `<span class="mono">${now.toISOString().slice(11, 19)}</span><span class="flow">${f[0]}</span><span class="chip mono">${f[1]}</span><span class="bytes mono">${f[2]}</span>`;
+    feed.prepend(row);
+    while (feed.children.length > 6) feed.lastChild.remove();
+  }
+  for (let i = 0; i < 6; i++) addRow(false);
+  if (!reduce) setInterval(() => addRow(true), 1900);
+
+  /* ticker (duplicated for a seamless loop) */
+  const items = [
+    ["conn", "udp/5683 · 10.0.2.15 → 10.0.2.2 · 214 B"], ["conn", "udp/53 · 10.0.2.15 → 10.0.2.3 · 96 B"], ["alert", "NET-002 · new port udp/5999"],
+    ["conn", "tcp/7400 · S1 · 1,286 B"], ["manifest", "payload_bytes 0 · 1,169 packets"], ["alert", "NET-004 · 69,064 B over 32,768 B"],
+    ["heartbeat", "sensor qnx-lab-tap · seq 214"], ["conn", "udp/123 · 76 B"],
+  ];
+  const html = items.map(([k, v]) => `<span class="chip"><b>${k}</b>${v}</span>`).join("");
+  $("#ticker").innerHTML = html + (reduce ? "" : html.replace(/<span class="chip">/g, '<span class="chip" aria-hidden="true">'));
+
+  /* pipeline: auto-advance, click to choose, pause while hovered or focused */
+  const steps = [
+    { t: "Synthetic QNX 8.0 device", p: "Real-time threads send telemetry, heartbeats, NTP and DNS for reserved names inside the QEMU network.", term: '<span class="c">#</span> echo burst &gt; /dev/lumen-sim\n<span class="c">#</span> cat /dev/lumen-sim\nlumen-sim synthetic=1 v1 mode=burst uptime_s=11\n  packets_sent=59 … mode_changes=1\n<span class="d">recorded lab output · synthetic values</span>' },
+    { t: "Hypervisor tap", p: "QEMU copies the guest's frames outside the guest, like a SPAN port on a virtual switch. Nothing runs on the device.", term: '<span class="d">(qemu)</span> object_add filter-dump,id=lumentap,\n        netdev=n0,file=raw.pcap,maxlen=128\n<span class="d">raw dump stays in an ignored lab folder</span>' },
+    { t: "Header-only sanitizer", p: "Every frame is cut at the end of its transport header. The file is refused unless zero payload bytes remain.", term: '{\n  "packet_count": 1169,\n  <span class="w">"payload_bytes": 0</span>,\n  "lab_only": true,\n  "sha256": "71ebd9ef7984cfa7…"\n}' },
+    { t: "Pinned Zeek", p: "A digest-pinned Zeek reads the sanitized capture and writes connection metadata. No DNS names: those were payload.", term: '<span class="d">id.orig_h   id.resp_h  proto  service</span>\n10.0.2.15   10.0.2.2   udp    -\n<span class="d">orig_bytes</span> 69064  <span class="d">(header-derived)</span>' },
+    { t: "Lumen explains it", p: "A versioned rule compares the connection with the approved baseline and opens an investigative signal for a person to review.", term: '<span class="w">NET-004 v1</span>  severity=medium\nobserved 69,064 B &gt; approved 32,768 B\nevidence=high identity=high\n<span class="d">a signal, not a verdict</span>' },
+  ];
+  const pipe = $("#pipe");
+  const text = $("#panel-text");
+  const term = $("#panel-term");
+  let active = 0;
+  let paused = false;
+  function show(i) {
+    active = i;
+    [...pipe.querySelectorAll(".node")].forEach((b, j) => b.setAttribute("aria-selected", String(j === i)));
+    text.innerHTML = `<h3>${steps[i].t}</h3><p>${steps[i].p}</p>`;
+    term.innerHTML = steps[i].term;
+    text.classList.remove("swap"); term.classList.remove("swap");
+    void text.offsetWidth;
+    text.classList.add("panel-body", "swap"); term.classList.add("swap");
+  }
+  show(0);
+  pipe.addEventListener("lumen:change", (e) => show(Number(e.detail)));
+  ["pointerenter", "focusin"].forEach((ev) => pipe.parentElement.addEventListener(ev, () => (paused = true)));
+  ["pointerleave", "focusout"].forEach((ev) => pipe.parentElement.addEventListener(ev, () => (paused = false)));
+  if (!reduce) setInterval(() => { if (!paused) show((active + 1) % steps.length); }, 3800);
+
+  /* QNX terminal types once in view (full text shown immediately with reduced motion) */
+  /* verbatim from docs/qnx-lab-evidence.md (recorded 2026-11-30); columns trimmed only */
+  const qnx = [
+    '<span class="c">#</span> uname -a',
+    "QNX lumen-qnx 8.0.0 2026/10/30-09:10:05EDT x86pc x86_64",
+    '<span class="c">#</span> pidin -p bedside-sim',
+    '<span class="d">     pid tid name               prio STATE</span>',
+    "  733205   1 tmp/bedside-sim     10r SIGWAITINFO",
+    "  733205   2 tmp/bedside-sim     15r RECEIVE   <span class=\"d\"># resmgr</span>",
+    "  733205   3 tmp/bedside-sim     30r RECEIVE   <span class=\"d\"># sampler</span>",
+    "  733205   4 tmp/bedside-sim     20r CONDVAR   <span class=\"d\"># sender</span>",
+    "  733205   5 tmp/bedside-sim     10r CONDVAR   <span class=\"d\"># housekeeping</span>",
+    '<span class="c">#</span> ls -l /dev/lumen-sim',
+    "crw-rw-rw-  1 root root 0,   1 2026-11-30 06:32 /dev/lumen-sim",
+  ];
+  const qt = $("#qnx-term");
+  /* the full recorded output is visible at rest; the typing only replays it once in view */
+  qt.innerHTML = qnx.join("\n");
+  if (!reduce) {
+    let started = false;
+    const start = () => {
+      if (started) return; started = true;
+      qt.innerHTML = '<span class="caret"></span>';
+      let line = 0;
+      const next = () => {
+        if (line >= qnx.length) { qt.innerHTML = qnx.join("\n") + '\n<span class="c">#</span> <span class="caret"></span>'; return; }
+        qt.innerHTML = qnx.slice(0, line + 1).join("\n") + ' <span class="caret"></span>';
+        line++;
+        setTimeout(next, qnx[line - 1].startsWith('<span class="c">') ? 650 : 160);
+      };
+      next();
+    };
+    qt.addEventListener("lumen:visible", start);
+    Lumen.watch(qt);
+  }
+
+  /* theme demo switch flips only its own card */
+  $("#demo-dark").addEventListener("change", (e) => $("#theme-demo").classList.toggle("dark", e.target.checked));
+
+  /* sign-in (template only) */
+  $("#signin-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const btn = $("#signin-submit");
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Signing in…';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.innerHTML = 'Sign in<i data-lucide="arrow-right"></i>';
+      Lumen.icons();
+      $("#signin").close();
+      Lumen.toast("<b>Template only.</b> In the app this opens the workspace. <a href=\"dashboard.html\">View the dashboard template</a>.", "log-in");
+    }, reduce ? 0 : 1100);
+  });
+})();
+</script>
+</body>
+</html>

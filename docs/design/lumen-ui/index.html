@@ -1,0 +1,322 @@
+<title>Lumen Design System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="lumen-ds.css">
+<style>
+  /* Reference layout: sticky header with the two templates one click away; a left index and
+     one long page of foundations, components and patterns, each with a live preview. */
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--canvas); }
+  .ds-head { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 30; border-bottom: 1px solid var(--line); background: color-mix(in oklab, var(--canvas) 86%, transparent); backdrop-filter: blur(14px); }
+  .ds-head .in { display: flex; align-items: center; gap: 12px; max-width: 1240px; min-height: 64px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .ds-head .in > .grow { flex: 1; }
+  .ds-head .brand small { margin-left: 6px; color: var(--ink-3); font-weight: 600; font-size: var(--t-sm); }
+  .ds { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 40px; max-width: 1240px; margin: 0 auto; padding-block: 32px 80px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .toc { position: sticky; top: 88px; align-self: start; display: grid; gap: 2px; font-size: var(--t-sm); }
+  .toc .eyebrow { margin: 14px 0 4px 10px; }
+  .toc a { padding: 6px 10px; border-radius: var(--r-xs); color: var(--ink-2); text-decoration: none; }
+  .toc a:hover, .toc a.on { background: var(--neutral-bg); color: var(--ink); }
+  .content { display: grid; gap: 64px; min-width: 0; }
+  .intro h1 { font-size: var(--t-3xl); font-weight: 800; letter-spacing: -0.04em; }
+  .intro > p { max-width: 62ch; margin-top: 12px; color: var(--ink-2); font-size: var(--t-lg); }
+  .tpl-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+  .tpl { display: grid; gap: 6px; padding: 18px; text-decoration: none; color: inherit; transition: translate var(--d-3) var(--ease-spring), box-shadow var(--d-3); }
+  .tpl:hover { translate: 0 -3px; box-shadow: var(--shadow-2); }
+  .tpl b { display: flex; align-items: center; gap: 8px; font-size: var(--t-lg); }
+  .tpl span { color: var(--ink-3); font-size: var(--t-sm); }
+  section.sec { display: grid; gap: 18px; scroll-margin-top: 90px; }
+  section.sec > header h2 { font-size: var(--t-2xl); font-weight: 700; }
+  section.sec > header p { max-width: 62ch; margin-top: 6px; color: var(--ink-2); }
+  .principles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .principles .card { display: grid; gap: 8px; padding: 16px; }
+  .principles p { color: var(--ink-2); font-size: var(--t-sm); }
+  .sw-group { display: grid; gap: 10px; }
+  .sw-group h3 { font-size: var(--t-md); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .sw { overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+  .sw i { display: block; height: 56px; border-bottom: 1px solid var(--line); }
+  .sw div { padding: 8px 10px; font-size: var(--t-xs); }
+  .sw b { display: block; font-size: var(--t-sm); }
+  .sw code { font-family: var(--font-mono); color: var(--ink-3); }
+  .type-row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 16px; align-items: baseline; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .type-row code { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--ink-3); }
+  .scale { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; }
+  .scale .sp { display: grid; justify-items: center; gap: 6px; font-size: var(--t-xs); color: var(--ink-3); }
+  .scale .sp i { display: block; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 4px; }
+  .radii { display: flex; flex-wrap: wrap; gap: 14px; }
+  .radii div { display: grid; place-items: center; width: 84px; height: 64px; border: 1px solid var(--line-2); background: var(--surface); font-size: var(--t-xs); color: var(--ink-3); }
+  .elev { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .elev div { display: grid; place-items: center; height: 84px; border-radius: var(--r-lg); background: var(--surface); font-size: var(--t-sm); color: var(--ink-2); }
+  .demo { display: grid; gap: 14px; padding: 20px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--canvas); }
+  .demo .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .demo-label { font-size: var(--t-xs); font-weight: 600; color: var(--ink-3); letter-spacing: 0.06em; text-transform: uppercase; }
+  .note { font-size: var(--t-sm); color: var(--ink-2); }
+  .note b { color: var(--ink); }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .motion-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .motion-grid .card { display: grid; gap: 10px; padding: 16px; }
+  .motion-grid .stagebox { display: grid; place-items: center; height: 90px; border-radius: var(--r-md); background: var(--surface-2); border: 1px dashed var(--line-2); }
+  .motion-grid .dot-box { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); }
+  .motion-grid code { font-family: var(--font-mono); font-size: var(--t-xs); color: var(--ink-3); }
+  .play .dot-box.a { animation: fade-up var(--d-4) var(--ease-out); }
+  .play .dot-box.b { animation: pop var(--d-4) var(--ease-spring); }
+  @keyframes pop { from { scale: 0.6; opacity: 0; } }
+  .icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+  .icons div { display: grid; justify-items: center; gap: 6px; padding: 12px 6px; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--surface); font-size: 10.5px; color: var(--ink-3); text-align: center; }
+  .icons svg { width: 20px; height: 20px; color: var(--ink); }
+  .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .dos .card { padding: 16px; }
+  .dos h4 { display: flex; gap: 8px; align-items: center; margin-bottom: 8px; }
+  .dos ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: var(--t-sm); display: grid; gap: 6px; }
+  .coach.static { position: relative; }
+  .mini-side { width: 240px; padding: 10px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); }
+  @media (max-width: 960px) {
+    .ds { grid-template-columns: minmax(0, 1fr); }
+    .toc { display: none; }
+    .principles, .motion-grid, .three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 620px) {
+    .principles, .motion-grid, .two, .three, .tpl-links, .dos, .elev { grid-template-columns: minmax(0, 1fr); }
+    .type-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .ds-head .tpl-btn span { display: none; }
+  }
+</style>
+
+<div class="mist" aria-hidden="true"></div>
+<header class="ds-head">
+  <div class="in">
+    <span class="brand"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen<small>Design system v3</small></span>
+    <span class="grow"></span>
+    <a class="btn btn-secondary btn-sm tpl-btn" href="landing.html"><i data-lucide="panels-top-left"></i><span>Landing</span></a>
+    <a class="btn btn-primary btn-sm tpl-btn" href="dashboard.html"><i data-lucide="layout-dashboard"></i><span>Dashboard</span></a>
+    <button class="btn btn-icon btn-sm" data-theme-toggle></button>
+  </div>
+</header>
+
+<div class="ds">
+  <nav class="toc" aria-label="Contents">
+    <span class="eyebrow">Foundations</span>
+    <a href="#principles">Principles</a><a href="#color">Colour</a><a href="#type">Typography</a><a href="#space">Space, radius, depth</a><a href="#motion">Motion</a><a href="#icons">Icons</a>
+    <span class="eyebrow">Components</span>
+    <a href="#buttons">Buttons</a><a href="#seg">Segmented control</a><a href="#inputs">Inputs</a><a href="#badges">Badges and chips</a><a href="#cards">Stat cards</a><a href="#lists">Lists</a><a href="#table">Table</a><a href="#chart">Chart</a><a href="#feedback">Banner, notice, toast</a><a href="#dialog">Dialog</a><a href="#states">Empty and loading</a><a href="#nav">Navigation</a>
+    <span class="eyebrow">Patterns</span>
+    <a href="#cues">Navigation cues</a><a href="#voice">Voice and honesty</a>
+  </nav>
+
+  <main class="content">
+    <section class="intro">
+      <span class="eyebrow">Lumen · agentless network visibility</span>
+      <h1 style="margin-top:8px">One calm system for the landing page and the workspace</h1>
+      <p>Frosted frame, white cards with hairline borders, ink-black pills for the active choice and a single teal accent. Severity and contact colours are semantic. Motion is used to show what changed and where to go next.</p>
+      <div class="tpl-links">
+        <a class="card tpl" href="landing.html"><b><i data-lucide="panels-top-left"></i>Landing template</b><span>Split hero with a live product mockup, metadata ticker, pipeline walk-through, sign-in dialog.</span></a>
+        <a class="card tpl" href="dashboard.html"><b><i data-lucide="layout-dashboard"></i>Dashboard template</b><span>Sidebar, segmented top bar, summary cards, trend chart, newest alerts, devices table, first-visit guide.</span></a>
+      </div>
+    </section>
+
+    <section class="sec" id="principles"><header><h2>Principles</h2></header>
+      <div class="principles">
+        <div class="card"><span class="tile accent"><i data-lucide="file-search"></i></span><b>Evidence before opinion</b><p>Show where a signal came from before saying what it means.</p></div>
+        <div class="card"><span class="tile accent"><i data-lucide="feather"></i></span><b>Calm by default</b><p>White space, hairlines and one accent. Colour is reserved for state.</p></div>
+        <div class="card"><span class="tile accent"><i data-lucide="eye"></i></span><b>Honest about gaps</b><p>Silence is a visibility gap. Never style zero as safe.</p></div>
+        <div class="card"><span class="tile accent"><i data-lucide="move-right"></i></span><b>Motion explains</b><p>Animate what changed and the next step. Nothing moves for decoration alone.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="color"><header><h2>Colour</h2><p>Every value is a token with a light and a dark definition. Switch the theme in the header to compare.</p></header>
+      <div id="swatches"></div>
+    </section>
+
+    <section class="sec" id="type"><header><h2>Typography</h2><p>Plus Jakarta Sans for interface and display, JetBrains Mono for identifiers, timestamps and rule IDs. Dates read as 1 Dec 2026, 10:42:04 UTC.</p></header>
+      <div>
+        <div class="type-row"><code>display · 800</code><span style="font-size:var(--t-display);font-weight:800;letter-spacing:-0.045em;line-height:1">See the network</span></div>
+        <div class="type-row"><code>3xl · 40 · 800</code><span style="font-size:var(--t-3xl);font-weight:800;letter-spacing:-0.04em">Page heading</span></div>
+        <div class="type-row"><code>2xl · 28 · 700</code><span style="font-size:var(--t-2xl);font-weight:700;letter-spacing:-0.03em">Section · 1,284</span></div>
+        <div class="type-row"><code>xl · 20 · 600</code><span style="font-size:var(--t-xl);font-weight:600">Welcome back, Admin</span></div>
+        <div class="type-row"><code>lg · 16 · 600</code><span style="font-size:var(--t-lg);font-weight:600">Card title</span></div>
+        <div class="type-row"><code>md · 14 · 400</code><span>Body text explains evidence in plain words, about sixty-five characters per line.</span></div>
+        <div class="type-row"><code>sm · 12.5 · 500</code><span style="font-size:var(--t-sm);color:var(--ink-3)">Label, helper and table text</span></div>
+        <div class="type-row"><code>xs · 11 · 600 caps</code><span class="eyebrow">Eyebrow label</span></div>
+        <div class="type-row"><code>mono · 12.5</code><span class="mono">NET-004 v1 · 10.0.2.15 → 10.0.2.2 · 1 Dec 2026, 09:58:12 UTC</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="space"><header><h2>Space, radius, depth</h2><p>A 4-pixel base. Cards use radius 18, controls are pills, depth comes from a hairline plus one soft shadow.</p></header>
+      <div class="demo"><span class="demo-label">Spacing</span><div class="scale" id="spacing"></div></div>
+      <div class="two">
+        <div class="demo"><span class="demo-label">Radius</span><div class="radii"><div style="border-radius:var(--r-xs)">xs 8</div><div style="border-radius:var(--r-sm)">sm 10</div><div style="border-radius:var(--r-md)">md 14</div><div style="border-radius:var(--r-lg)">lg 18</div><div style="border-radius:var(--r-xl)">xl 24</div><div style="border-radius:var(--r-pill)">pill</div></div></div>
+        <div class="demo"><span class="demo-label">Elevation</span><div class="elev"><div style="box-shadow:var(--shadow-1);border:1px solid var(--line)">1 · card</div><div style="box-shadow:var(--shadow-2);border:1px solid var(--line)">2 · float</div><div style="box-shadow:var(--shadow-3)">3 · dialog</div></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="motion"><header><h2>Motion</h2><p>Short and purposeful. Content is visible at rest; motion only replays it. With reduced motion, every animation below is switched off and loops become static states.</p></header>
+      <div class="demo" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div class="note"><b>Durations</b><br><span class="mono">d-1 120 · d-2 200 · d-3 320 · d-4 520 · d-5 900 ms</span></div>
+        <div class="note"><b>Easing</b><br><span class="mono">out (.22,1,.36,1) · spring (.34,1.56,.64,1)</span></div>
+        <div class="note"><b>Stagger</b><br><span class="mono">60 ms per item, max 8 items</span></div>
+      </div>
+      <div class="motion-grid" id="motion-demos">
+        <div class="card"><div class="stagebox"><span class="dot-box a"></span></div><b>Rise</b><code>fade-up · d-4 · out</code><span class="note">Cards and sections entering.</span></div>
+        <div class="card"><div class="stagebox"><span class="dot-box b"></span></div><b>Pop</b><code>scale · d-4 · spring</code><span class="note">Dialogs, toasts, new rows.</span></div>
+        <div class="card"><div class="stagebox"><button class="btn btn-primary btn-sm pulse">Next step</button></div><b>Pulse ring</b><code>ring · 2.2 s loop</code><span class="note">Points at the one next action.</span></div>
+        <div class="card"><div class="stagebox"><span class="live-dot"></span></div><b>Live dot</b><code>live · 1.8 s loop</code><span class="note">Data is arriving right now.</span></div>
+        <div class="card"><div class="stagebox" style="padding:0 16px"><div class="skeleton" style="height:12px;width:100%"></div></div><b>Shimmer</b><code>shimmer · 1.4 s</code><span class="note">Loading, never longer than needed.</span></div>
+        <div class="card"><div class="stagebox"><span class="btn btn-secondary btn-sm hint-bounce">Scroll<i data-lucide="arrow-down"></i></span></div><b>Nudge</b><code>nudge · 1.8 s</code><span class="note">Invites the next scroll or click.</span></div>
+      </div>
+      <div><button class="btn btn-secondary btn-sm" id="replay"><i data-lucide="rotate-ccw"></i>Replay rise and pop</button></div>
+    </section>
+
+    <section class="sec" id="icons"><header><h2>Icons</h2><p>Lucide line icons at 18 px, stroke 1.9. Icons support a label; they never replace one.</p></header>
+      <div class="icons" id="icon-grid"></div>
+    </section>
+
+    <section class="sec" id="buttons"><header><h2>Buttons</h2><p>Primary is ink-black: one per view. Accent teal is for the landing call to action. Pressed buttons scale to 97%.</p></header>
+      <div class="demo">
+        <div class="row"><button class="btn btn-primary">Primary</button><button class="btn btn-accent">Accent</button><button class="btn btn-secondary">Secondary</button><button class="btn btn-ghost">Ghost</button><button class="btn btn-danger">Remove</button><button class="btn btn-primary" disabled>Disabled</button></div>
+        <div class="row"><button class="btn btn-primary btn-sm">Small</button><button class="btn btn-primary">Default</button><button class="btn btn-primary btn-lg">Large</button><button class="btn btn-primary"><span class="spinner" aria-hidden="true"></span>Signing in…</button></div>
+        <div class="row"><button class="btn btn-icon" aria-label="Refresh" data-tip="Refresh"><i data-lucide="refresh-cw"></i></button><button class="btn btn-icon" aria-label="Notifications" data-tip="Notifications"><i data-lucide="bell"></i></button><button class="btn btn-icon btn-sm" aria-label="More" data-tip="More"><i data-lucide="ellipsis"></i></button><button class="btn btn-secondary"><i data-lucide="arrow-up-right"></i>With icon</button></div>
+      </div>
+    </section>
+
+    <section class="sec" id="seg"><header><h2>Segmented control</h2><p>Switches views or filters in place. The active option is an ink pill.</p></header>
+      <div class="demo"><div class="row"><div class="seg" role="tablist" data-seg aria-label="Example views"><button role="tab" aria-selected="true"><i data-lucide="layout-grid"></i>Overview</button><button role="tab" aria-selected="false"><i data-lucide="siren"></i>Alerts</button><button role="tab" aria-selected="false"><i data-lucide="monitor-smartphone"></i>Devices</button></div><div class="seg" data-seg aria-label="Range"><button aria-pressed="false">7d</button><button aria-pressed="true">14d</button><button aria-pressed="false">30d</button></div></div></div>
+    </section>
+
+    <section class="sec" id="inputs"><header><h2>Inputs</h2><p>Labels sit above fields. Focus shows a teal ring. Errors say what to fix.</p></header>
+      <div class="demo">
+        <div class="three">
+          <div class="field"><label for="d-ws">Workspace</label><input class="input" id="d-ws" value="synthetic-lab"><span class="hint">Given by your lab administrator</span></div>
+          <div class="field"><label for="d-pw">Password</label><input class="input" id="d-pw" type="password" aria-invalid="true" value="xxxx"><span class="hint" style="color:var(--sev-high)">Password is incorrect. Check it and try again.</span></div>
+          <div class="field"><label for="d-sel">Severity</label><select class="select" id="d-sel"><option>All severities</option><option>Medium</option><option>Low</option></select></div>
+        </div>
+        <div class="row"><div class="search" style="width:280px"><i data-lucide="search"></i><input class="input" id="d-search" placeholder="Go to page" aria-label="Go to page"><span class="kbd">Ctrl K</span></div><label class="check"><input type="checkbox" id="d-check" checked>Include archived</label><label class="switch"><input type="checkbox" id="d-switch" checked>Live refresh</label></div>
+      </div>
+    </section>
+
+    <section class="sec" id="badges"><header><h2>Badges and chips</h2><p>Severity is filled. Status and contact are outlined. Unknown is dashed. Deltas are neutral: more alerts is not good or bad by itself.</p></header>
+      <div class="demo">
+        <div class="row"><span class="demo-label" style="width:90px">Severity</span><span class="badge b-high">High</span><span class="badge b-med">Medium</span><span class="badge b-low">Low</span></div>
+        <div class="row"><span class="demo-label" style="width:90px">Status</span><span class="badge b-open">Open</span><span class="badge b-review">Under review</span><span class="badge b-resolved">Resolved</span></div>
+        <div class="row"><span class="demo-label" style="width:90px">Contact</span><span class="badge b-recent">Recent</span><span class="badge b-stale">Stale</span><span class="badge b-unknown">Unknown</span></div>
+        <div class="row"><span class="demo-label" style="width:90px">Other</span><span class="delta"><i data-lucide="plus"></i>2 since yesterday</span><span class="delta"><i data-lucide="arrow-up-right"></i>12%</span><span class="chip">Evidence: high</span><span class="chip mono">udp/5683</span><span class="count">7</span></div>
+      </div>
+    </section>
+
+    <section class="sec" id="cards"><header><h2>Stat cards</h2><p>Value, label and icon tile on top; one comparison or caveat in the footer. Numbers count up once when they first appear.</p></header>
+      <div class="three">
+        <article class="card stat"><div class="stat-main"><div><div class="stat-value" data-count="7">7</div><div class="stat-label">Retained alerts</div></div><span class="tile"><i data-lucide="siren"></i></span></div><div class="stat-foot"><span>4 medium · 3 low</span><span class="delta"><i data-lucide="plus"></i>2</span></div></article>
+        <article class="card stat"><div class="stat-main"><div><div class="stat-value" data-count="6">6</div><div class="stat-label">Open investigations</div></div><span class="tile"><i data-lucide="briefcase"></i></span></div><div class="stat-foot"><span>0 resolved today</span><span class="badge b-review">1 review</span></div></article>
+        <article class="card stat"><div class="stat-main"><div><div class="stat-value">1 <small class="muted">of 2</small></div><div class="stat-label">Sensors with recent contact</div></div><span class="tile accent"><span class="live-dot"></span></span></div><div class="stat-foot"><span>Contact is not coverage</span><span class="badge b-unknown">1 gap</span></div></article>
+      </div>
+    </section>
+
+    <section class="sec" id="lists"><header><h2>Lists</h2><p>Leading tile shows the kind, the title truncates, the end column holds state and time.</p></header>
+      <div class="card" style="padding:4px 18px"><ul class="list">
+        <li class="list-row"><span class="thumb med"><i data-lucide="gauge"></i></span><div style="min-width:0"><div class="title">Connection volume above the approved limit</div><div class="sub mono">NET-004 · QNX bedside simulator</div></div><div class="end"><span class="badge b-med">Medium</span><span>09:58 UTC</span></div></li>
+        <li class="list-row"><span class="thumb low"><i data-lucide="door-open"></i></span><div style="min-width:0"><div class="title">Port outside the approved baseline</div><div class="sub mono">NET-002 · QNX bedside simulator</div></div><div class="end"><span class="badge b-low">Low</span><span>09:41 UTC</span></div></li>
+      </ul></div>
+    </section>
+
+    <section class="sec" id="table"><header><h2>Table</h2><p>Hairline rows, hover tint, the open action appears on hover or focus. Wide tables scroll inside their card.</p></header>
+      <div class="card"><div class="table-wrap"><table class="table">
+        <thead><tr><th>Device</th><th>Segment</th><th>Identity</th><th class="num">Alerts</th><th>Contact</th></tr></thead>
+        <tbody>
+          <tr><td><span class="cell-main"><span class="thumb" style="width:32px;height:32px"><i data-lucide="cpu"></i></span>QNX bedside simulator (lab)</span></td><td>QEMU lab network</td><td><span class="badge b-recent">High</span></td><td class="num"><span class="count">2</span></td><td><span class="badge b-recent">Recent</span></td></tr>
+          <tr><td><span class="cell-main"><span class="thumb" style="width:32px;height:32px"><i data-lucide="router"></i></span>Telemetry hub demo</span></td><td>Fictional segment A</td><td><span class="badge b-review">Ambiguous</span></td><td class="num"><span class="count">1</span></td><td><span class="badge b-stale">Stale</span></td></tr>
+          <tr><td><span class="cell-main"><span class="thumb" style="width:32px;height:32px"><i data-lucide="wind"></i></span>Ventilator demo</span></td><td>Fictional segment B</td><td><span class="badge b-unknown">Unknown</span></td><td class="num muted">0</td><td><span class="badge b-unknown">Unknown</span></td></tr>
+        </tbody></table></div></div>
+    </section>
+
+    <section class="sec" id="chart"><header><h2>Chart</h2><p>One scale for marks, ticks and labels. The line draws once on first view; hover shows a tooltip and a focus band.</p></header>
+      <div class="card"><div class="card-body"><div class="chart" id="ds-chart"></div></div></div>
+    </section>
+
+    <section class="sec" id="feedback"><header><h2>Banner, notice, toast</h2><p>The banner greets and offers one next step. A notice states a caveat in one line. A toast reports something that just happened.</p></header>
+      <div class="banner"><div><h2>Welcome back, Admin</h2><p>Here is what the synthetic lab recorded since your last visit.</p></div><button class="btn btn-primary btn-sm">Review newest alert<i data-lucide="arrow-right"></i></button></div>
+      <div class="notice"><i data-lucide="info"></i><span><strong>Capture coverage unverified.</strong> Sensor contact confirms received heartbeats, not complete visibility.</span></div>
+      <div><button class="btn btn-secondary btn-sm" id="toast-btn"><i data-lucide="bell"></i>Show a toast</button></div>
+    </section>
+
+    <section class="sec" id="dialog"><header><h2>Dialog</h2><p>Native dialog with a blurred backdrop. Esc, the close button and a backdrop click all close it. Focus moves to the first field.</p></header>
+      <div class="demo"><div class="row"><button class="btn btn-primary" data-open="ds-dialog"><i data-lucide="log-in"></i>Open sign-in dialog</button></div></div>
+      <dialog class="dialog" id="ds-dialog" aria-labelledby="ds-dialog-title"><form class="dialog-inner" method="dialog">
+        <div class="dialog-head"><div><h2 id="ds-dialog-title">Sign in to your workspace</h2><p>Use the account provided by your lab administrator.</p></div><button type="button" class="btn btn-ghost btn-icon btn-sm" data-close aria-label="Close"><i data-lucide="x"></i></button></div>
+        <div class="field"><label for="dd-user">Username</label><input class="input" id="dd-user" autocomplete="username"></div>
+        <div class="field"><label for="dd-pw">Password</label><input class="input" id="dd-pw" type="password" autocomplete="current-password"></div>
+        <button class="btn btn-primary btn-lg">Sign in</button>
+      </form></dialog>
+    </section>
+
+    <section class="sec" id="states"><header><h2>Empty and loading</h2><p>An empty state names what is missing and never implies safety. Skeletons match the shape that will load.</p></header>
+      <div class="two">
+        <div class="card"><div class="empty"><span class="tile"><i data-lucide="inbox"></i></span><b>No alerts retained in this view</b><p>No record matched these filters. This is not evidence that nothing happened.</p><button class="btn btn-secondary btn-sm">Clear filters</button></div></div>
+        <div class="card card-body" style="display:grid;gap:12px"><div class="skeleton" style="height:22px;width:40%"></div><div class="skeleton" style="height:12px;width:80%"></div><div class="skeleton" style="height:12px;width:65%"></div><div class="skeleton" style="height:120px"></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="nav"><header><h2>Navigation</h2><p>Ink pill for the current page, nested items on a guide line, counts on the right. The top bar holds view tabs, the UTC date, notifications, theme and account.</p></header>
+      <div class="two">
+        <div class="mini-side"><div class="nav-group"><span class="eyebrow">Main menu</span><span class="nav-item" aria-current="page"><i data-lucide="layout-grid"></i>Overview</span><div class="nav-sub"><span class="nav-item" aria-current="page"><i data-lucide="gauge"></i>Summary</span><span class="nav-item"><i data-lucide="siren"></i>Alerts<span class="count">7</span></span></div><span class="nav-item"><i data-lucide="monitor-smartphone"></i>Devices</span><span class="nav-item"><i data-lucide="network"></i>Topology</span></div></div>
+        <div class="demo" style="align-content:start"><div class="row"><span class="datepill"><i data-lucide="calendar"></i><span data-clock>Tue, 1 Dec 2026, 10:42 UTC</span></span><button class="btn btn-icon bell" style="position:relative" aria-label="Notifications"><i data-lucide="bell"></i><span class="bell-badge"></span></button><button class="avatar" aria-label="Account">FD</button></div></div>
+      </div>
+    </section>
+
+    <section class="sec" id="cues"><header><h2>Navigation cues</h2><p>Animation tells people where to go: a pulse ring on the one next action, a three-step guide on first visit, a nudge toward content below, a live dot where data arrives.</p></header>
+      <div class="two">
+        <div class="demo" style="align-content:start"><div class="row"><button class="btn btn-primary pulse">Review newest alert<i data-lucide="arrow-right"></i></button></div>
+          <div class="coach static" style="width:100%;max-width:300px"><strong>Start here</strong>The newest alert came from the QNX lab device. Open it to see the evidence.<div class="coach-foot"><span class="dots"><i class="on"></i><i></i><i></i></span><button class="btn">Next</button></div></div></div>
+        <div class="dos">
+          <div class="card" style="grid-column:1/-1"><h4><i data-lucide="check"></i>Use cues for</h4><ul><li>The single next step after a change.</li><li>New data arriving (live dot, toast, row flash).</li><li>A first visit, with Skip always visible.</li></ul></div>
+          <div class="card" style="grid-column:1/-1"><h4><i data-lucide="x"></i>Avoid</h4><ul><li>More than one pulsing element per view.</li><li>Cues that block reading or loop with no purpose.</li><li>Motion when the viewer asked for reduced motion.</li></ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="voice"><header><h2>Voice and honesty</h2><p>The interface follows the product boundary: signals, not verdicts; gaps, not safety.</p></header>
+      <div class="dos">
+        <div class="card"><h4><i data-lucide="check"></i>Say</h4><ul><li>Investigative signal, not confirmed compromise.</li><li>No recent contact: a visibility gap.</li><li>Header-derived bytes, synthetic lab data.</li><li>Sign in to your workspace.</li></ul></div>
+        <div class="card"><h4><i data-lucide="x"></i>Don't say</h4><ul><li>Threat detected, device compromised.</li><li>All clear, network is safe.</li><li>Disconnect or remove the device.</li><li>Certified, compliant, clinical.</li></ul></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="lumen-ds.js"></script>
+<script>
+(function () {
+  const { $, $$ } = window.Lumen;
+  const groups = [
+    ["Surfaces", [["bg", "Page"], ["canvas", "Canvas"], ["surface", "Card"], ["surface-2", "Subtle"], ["line", "Hairline"], ["line-2", "Border"]]],
+    ["Ink and accent", [["ink", "Ink"], ["ink-2", "Ink 2"], ["ink-3", "Ink 3"], ["active", "Active pill"], ["accent", "Accent"], ["accent-soft", "Accent soft"]]],
+    ["Severity", [["sev-high", "High"], ["sev-high-bg", "High bg"], ["sev-med", "Medium"], ["sev-med-bg", "Medium bg"], ["sev-low", "Low"], ["sev-low-bg", "Low bg"]]],
+    ["State and charts", [["ok", "Recent / open"], ["warn", "Stale / review"], ["neutral", "Unknown / resolved"], ["chart-1", "Chart 1"], ["chart-2", "Chart 2"], ["banner-a", "Banner"]]],
+  ];
+  function paint() {
+    const cs = getComputedStyle(document.documentElement);
+    $("#swatches").innerHTML = groups.map(([g, list]) => `<div class="sw-group" style="margin-bottom:18px"><h3>${g}</h3><div class="swatches">${list.map(([t, n]) => `<div class="sw"><i style="background:var(--${t})"></i><div><b>${n}</b><code>--${t} · ${cs.getPropertyValue("--" + t).trim()}</code></div></div>`).join("")}</div></div>`).join("");
+  }
+  paint();
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", paint);
+
+  $("#spacing").innerHTML = [4, 8, 12, 16, 20, 24, 32, 40, 56, 96].map((s) => `<span class="sp"><i style="width:${s}px;height:${s}px"></i>${s}</span>`).join("");
+  const icons = ["layout-grid", "siren", "briefcase", "monitor-smartphone", "radar", "network", "activity", "ruler", "users", "scroll-text", "settings", "server", "bell", "search", "calendar", "cpu", "scissors", "split", "list-tree", "scan-eye", "eye-off", "package-x", "heart-pulse", "fingerprint", "gauge", "door-open", "arrow-up-right", "sliders-horizontal", "log-in", "info"];
+  $("#icon-grid").innerHTML = icons.map((n) => `<div><i data-lucide="${n}"></i>${n}</div>`).join("");
+
+  const vals = [72, 81, 77, 95, 88, 64, 70, 92, 104, 98, 86, 117, 102, 98];
+  const labels = vals.map((_, i) => { const d = new Date(Date.UTC(2026, 10, 18 + i)); return d.getUTCDate() + " " + ["Nov", "Dec"][d.getUTCMonth() - 10]; });
+  Lumen.chart($("#ds-chart"), vals, labels, { max: 120, unit: "records", label: "Example chart: retained records per day, synthetic" });
+
+  $("#replay").addEventListener("click", () => { const g = $("#motion-demos"); g.classList.remove("play"); void g.offsetWidth; g.classList.add("play"); });
+  $("#toast-btn").addEventListener("click", () => Lumen.toast("<b>1 new alert.</b> NET-002 on QNX bedside simulator.", "bell"));
+
+  /* contents: highlight the section in view */
+  const links = $$(".toc a");
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#" + e.target.id)); }), { rootMargin: "-40% 0px -55% 0px" });
+  $$("section.sec").forEach((s) => io.observe(s));
+  Lumen.icons();
+})();
+</script>

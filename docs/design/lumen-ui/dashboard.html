@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lumen Dashboard Template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="lumen-ds.css">
+<style>
+  /* Dashboard layout: one frosted frame on the mist; sidebar | main. Main reads top-down:
+     greeting and the one next step, four summary cards, trend + newest alerts, then devices. */
+  body { padding: 20px max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+  .app { display: grid; grid-template-columns: 248px minmax(0, 1fr); max-width: 1440px; min-height: calc(100dvh - 40px); margin: 0 auto; overflow: hidden; }
+  .side { border-right: 1px solid var(--line); }
+  .side-top { display: flex; align-items: center; justify-content: space-between; }
+  .side .search .input { background: var(--surface); }
+  .side-foot { margin-top: auto; display: grid; gap: 2px; }
+  .side-foot .build { padding: 10px 10px 0; color: var(--ink-3); font-size: var(--t-xs); }
+  .nav-parent .chev { margin-left: auto; transition: rotate var(--d-3) var(--ease-out); }
+  .nav-parent[aria-expanded="false"] .chev { rotate: -90deg; }
+  .nav-sub-wrap { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--d-3) var(--ease-out); }
+  .nav-sub-wrap.closed { grid-template-rows: 0fr; }
+  .nav-sub-wrap > .nav-sub { overflow: hidden; min-height: 0; }
+
+  .main { display: grid; align-content: start; gap: 16px; min-width: 0; padding: 12px 20px 24px; }
+  .topbar .grow { flex: 1; }
+  .menu-btn { display: none; }
+  .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .row-2 { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 14px; }
+  .chart-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .chart-head .big { display: flex; align-items: center; gap: 10px; font-size: var(--t-2xl); font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .banner .actions { position: relative; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .table-tools { display: flex; align-items: center; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .table-tools .search { width: 220px; }
+  .table-card .card-head { flex-wrap: wrap; padding-bottom: 12px; }
+  .row-link { opacity: 0; transition: opacity var(--d-2), translate var(--d-2); translate: -4px 0; }
+  .table tbody tr:hover .row-link, .table tbody tr:focus-within .row-link { opacity: 1; translate: 0 0; }
+  .coach { top: calc(100% + 12px); right: 0; }
+  .coach::before { left: auto; right: 40px; }
+  .bell { position: relative; }
+  .new-flash { animation: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    tr.new-flash td { animation: flash 2.4s var(--ease-out); }
+    @keyframes flash { 0%, 30% { background: var(--accent-soft); } }
+  }
+  .scrim { display: none; }
+
+  @media (max-width: 1100px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .row-2 { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 860px) {
+    body { padding: 0; }
+    .app { grid-template-columns: minmax(0, 1fr); min-height: 100dvh; border-radius: 0; }
+    .side { position: fixed; inset: 0 auto 0 0; z-index: 80; width: 272px; background: var(--surface); translate: -100% 0; transition: translate var(--d-3) var(--ease-out); padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+    .side.open { translate: 0 0; }
+    .scrim { position: fixed; inset: 0; z-index: 79; background: rgb(7 13 19 / 0.4); }
+    .scrim.open { display: block; }
+    .menu-btn { display: inline-flex; }
+    .main { padding: 8px 16px 24px; }
+    .topbar .seg, .datepill { display: none; }
+    .coach { right: auto; left: 0; }
+    .coach::before { left: 24px; right: auto; }
+  }
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: minmax(0, 1fr); }
+    .banner { flex-direction: column; align-items: flex-start; }
+    .table-tools .search { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="mist" aria-hidden="true"></div>
+<div class="scrim" id="scrim"></div>
+
+<div class="app frame">
+  <aside class="side" id="side" aria-label="Sidebar">
+    <div class="side-top">
+      <span class="brand"><span class="brand-mark"><i data-lucide="scan-eye"></i></span>Lumen</span>
+      <button class="btn btn-ghost btn-icon btn-sm" aria-label="Collapse sidebar" data-tip="Collapse"><i data-lucide="panel-left"></i></button>
+    </div>
+    <div class="search"><i data-lucide="search"></i><input class="input" id="side-search" placeholder="Search" aria-label="Go to page"><span class="kbd">Ctrl K</span></div>
+    <nav aria-label="Main navigation" style="display:grid;gap:18px">
+      <div class="nav-group">
+        <span class="eyebrow">Main menu</span>
+        <button class="nav-item nav-parent" aria-current="page" aria-expanded="true" id="nav-parent"><i data-lucide="layout-grid"></i>Overview<i data-lucide="chevron-down" class="chev"></i></button>
+        <div class="nav-sub-wrap" id="nav-sub">
+          <div class="nav-sub">
+            <a class="nav-item" href="#" aria-current="page"><i data-lucide="gauge"></i>Summary</a>
+            <a class="nav-item pulse" href="#" style="border-radius:var(--r-sm)"><i data-lucide="siren"></i>Alerts<span class="count">7</span></a>
+            <a class="nav-item" href="#"><i data-lucide="briefcase"></i>Investigations<span class="count">6</span></a>
+          </div>
+        </div>
+        <a class="nav-item" href="#"><i data-lucide="monitor-smartphone"></i>Devices</a>
+        <a class="nav-item" href="#"><i data-lucide="radar"></i>Sensors</a>
+        <a class="nav-item" href="#"><i data-lucide="network"></i>Topology</a>
+        <a class="nav-item" href="#"><i data-lucide="activity"></i>Network events</a>
+        <a class="nav-item" href="#"><i data-lucide="ruler"></i>Baselines</a>
+      </div>
+      <div class="nav-group">
+        <span class="eyebrow">Workspace</span>
+        <a class="nav-item" href="#"><i data-lucide="users"></i>Users</a>
+        <a class="nav-item" href="#"><i data-lucide="scroll-text"></i>Audit</a>
+        <a class="nav-item" href="#"><i data-lucide="settings"></i>Settings</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <span class="eyebrow" style="padding:0 10px 6px">Other</span>
+      <a class="nav-item" href="#"><i data-lucide="server"></i>System status</a>
+      <a class="nav-item" href="#"><i data-lucide="circle-help"></i>Help and shortcuts</a>
+      <span class="build mono">Lumen v0.1.0 · synthetic lab</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-icon menu-btn" id="menu-btn" aria-label="Open menu"><i data-lucide="menu"></i></button>
+      <div class="seg" role="tablist" aria-label="Overview views" data-seg>
+        <button role="tab" aria-selected="true"><i data-lucide="layout-grid"></i>Overview</button>
+        <button role="tab" aria-selected="false"><i data-lucide="siren"></i>Alerts</button>
+        <button role="tab" aria-selected="false"><i data-lucide="monitor-smartphone"></i>Devices</button>
+      </div>
+      <span class="grow"></span>
+      <span class="datepill"><i data-lucide="calendar"></i><span data-clock>Tue, 1 Dec 2026, 10:42 UTC</span></span>
+      <button class="btn btn-icon bell" aria-label="Notifications, 1 new" data-tip="Notifications"><i data-lucide="bell"></i><span class="bell-badge"></span></button>
+      <button class="btn btn-icon" data-theme-toggle data-tip="Theme"></button>
+      <button class="avatar" aria-label="Account: Fictional Demo Admin">FD</button>
+    </header>
+
+    <section class="banner rise" style="--i:0" aria-labelledby="hello">
+      <div>
+        <h2 id="hello">Welcome back, Admin</h2>
+        <p>Here is what the synthetic lab recorded since your last visit. Capture coverage is unverified.</p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-secondary btn-sm" href="#">Open topology</a>
+        <button class="btn btn-primary btn-sm pulse" id="next-step">Review newest alert<i data-lucide="arrow-right"></i></button>
+        <div class="coach" id="coach" role="dialog" aria-labelledby="coach-title" hidden>
+          <strong id="coach-title">Start here</strong>
+          <span id="coach-text">The newest alert came from the QNX lab device. Open it to see the rule witness and evidence.</span>
+          <div class="coach-foot"><span class="dots" id="coach-dots"><i class="on"></i><i></i><i></i></span><span style="display:flex;gap:6px"><button class="btn btn-ghost btn-sm" id="coach-skip" style="color:inherit;background:transparent">Skip</button><button class="btn" id="coach-next">Next</button></span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Summary">
+      <article class="card stat rise" style="--i:1">
+        <div class="stat-main"><div><div class="stat-value" data-count="7">7</div><div class="stat-label">Retained alerts</div></div><span class="tile"><i data-lucide="siren"></i></span></div>
+        <div class="stat-foot"><span>4 medium · 3 low</span><span class="delta"><i data-lucide="plus"></i>2 today</span></div>
+      </article>
+      <article class="card stat rise" style="--i:2">
+        <div class="stat-main"><div><div class="stat-value" data-count="6">6</div><div class="stat-label">Open investigations</div></div><span class="tile"><i data-lucide="briefcase"></i></span></div>
+        <div class="stat-foot"><span>0 resolved today</span><span class="badge b-review">1 under review</span></div>
+      </article>
+      <article class="card stat rise" style="--i:3">
+        <div class="stat-main"><div><div class="stat-value" data-count="5">5</div><div class="stat-label">Registered devices</div></div><span class="tile"><i data-lucide="monitor-smartphone"></i></span></div>
+        <div class="stat-foot"><span>1 QNX lab device</span><span class="chip">5 active</span></div>
+      </article>
+      <article class="card stat rise" style="--i:4">
+        <div class="stat-main"><div><div class="stat-value">1 <small class="muted">of 2</small></div><div class="stat-label">Sensors with recent contact</div></div><span class="tile accent"><span class="live-dot" aria-hidden="true"></span></span></div>
+        <div class="stat-foot"><span>Contact is not coverage</span><span class="badge b-unknown">1 gap</span></div>
+      </article>
+    </section>
+
+    <section class="row-2">
+      <article class="card rise" style="--i:5" aria-labelledby="trend-title">
+        <div class="card-head"><h3 id="trend-title"><i data-lucide="chart-spline"></i>Network events</h3><div class="actions"><div class="seg" data-seg aria-label="Range"><button aria-pressed="false">7d</button><button aria-pressed="true">14d</button><button aria-pressed="false">30d</button></div></div></div>
+        <div class="card-body">
+          <div class="chart-head">
+            <div><div class="big"><span data-count="1284">1284</span><span class="delta"><i data-lucide="arrow-up-right"></i>12% vs. prior 14d</span></div><div class="stat-label">Retained connection records, synthetic lab</div></div>
+            <a class="btn btn-secondary btn-sm" href="#">Open events</a>
+          </div>
+          <div class="chart" id="chart" style="margin-top:12px"></div>
+        </div>
+      </article>
+      <article class="card rise" style="--i:6" aria-labelledby="alerts-title">
+        <div class="card-head"><h3 id="alerts-title"><i data-lucide="siren"></i>Newest alerts</h3><div class="actions"><a class="btn btn-ghost btn-sm" href="#">See all</a></div></div>
+        <div class="card-body" style="padding-top:6px">
+          <ul class="list" id="alert-list">
+            <li class="list-row"><span class="thumb med"><i data-lucide="gauge"></i></span><div style="min-width:0"><div class="title">Connection volume above the approved limit</div><div class="sub mono">NET-004 · QNX bedside simulator</div></div><div class="end"><span class="badge b-med">Medium</span><span>09:58 UTC</span></div></li>
+            <li class="list-row"><span class="thumb low"><i data-lucide="door-open"></i></span><div style="min-width:0"><div class="title">Port outside the approved baseline</div><div class="sub mono">NET-002 · QNX bedside simulator</div></div><div class="end"><span class="badge b-low">Low</span><span>09:41 UTC</span></div></li>
+            <li class="list-row"><span class="thumb med"><i data-lucide="fingerprint"></i></span><div style="min-width:0"><div class="title">Address claimed by two hardware IDs</div><div class="sub mono">ID-001 · Telemetry hub demo</div></div><div class="end"><span class="badge b-med">Medium</span><span>08:12 UTC</span></div></li>
+            <li class="list-row"><span class="thumb low"><i data-lucide="heart-pulse"></i></span><div style="min-width:0"><div class="title">Sensor heartbeat gap</div><div class="sub mono">SYS-001 · Replay sensor 01</div></div><div class="end"><span class="badge b-low">Low</span><span>07:30 UTC</span></div></li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <article class="card table-card rise" style="--i:7" aria-labelledby="devices-title">
+      <div class="card-head">
+        <h3 id="devices-title"><i data-lucide="monitor-smartphone"></i>Devices</h3>
+        <div class="seg" data-seg role="tablist" aria-label="Device filter" id="dev-filter" style="margin-left:8px">
+          <button role="tab" aria-selected="true" data-value="all">All</button>
+          <button role="tab" aria-selected="false" data-value="alerts">With alerts</button>
+          <button role="tab" aria-selected="false" data-value="gap">Contact gaps</button>
+        </div>
+        <div class="table-tools">
+          <div class="search"><i data-lucide="search"></i><input class="input" id="dev-search" placeholder="Search devices" aria-label="Search devices"></div>
+          <button class="btn btn-icon btn-sm" aria-label="Filter" data-tip="Filter"><i data-lucide="sliders-horizontal"></i></button>
+          <button class="btn btn-icon btn-sm" aria-label="Sort" data-tip="Sort"><i data-lucide="arrow-down-wide-narrow"></i></button>
+          <button class="btn btn-icon btn-sm" aria-label="More" data-tip="More"><i data-lucide="ellipsis"></i></button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th><span class="sr-only">Select</span></th><th>Device</th><th>Segment</th><th>Identity</th><th>Last seen</th><th class="num">Alerts</th><th>Contact</th><th><span class="sr-only">Open</span></th></tr></thead>
+          <tbody id="dev-body"></tbody>
+        </table>
+      </div>
+    </article>
+    <p class="muted" style="font-size:var(--t-xs);text-align:center">Template with fictional synthetic values. Alerts are investigative signals, not confirmed compromise.</p>
+  </div>
+</div>
+
+<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script src="lumen-ds.js"></script>
+<script>
+(function () {
+  const { $, $$, reduce } = window.Lumen;
+
+  /* devices table (synthetic) */
+  const devices = [
+    { icon: "cpu", name: "QNX bedside simulator (lab)", tag: "DEV-QNX-01", seg: "QEMU lab network", id: ["b-recent", "High"], seen: "10:41 UTC", alerts: 2, contact: ["b-recent", "Recent"] },
+    { icon: "heart-pulse", name: "Patient monitor demo", tag: "DEV-PM-01", seg: "Fictional segment A", id: ["b-recent", "High"], seen: "10:38 UTC", alerts: 4, contact: ["b-recent", "Recent"] },
+    { icon: "syringe", name: "Infusion pump demo", tag: "DEV-IP-01", seg: "Fictional segment A", id: ["b-review", "Medium"], seen: "10:12 UTC", alerts: 0, contact: ["b-recent", "Recent"] },
+    { icon: "router", name: "Telemetry hub demo", tag: "DEV-HUB-01", seg: "Fictional segment A", id: ["b-review", "Ambiguous"], seen: "08:12 UTC", alerts: 1, contact: ["b-stale", "Stale"] },
+    { icon: "wind", name: "Ventilator demo", tag: "DEV-VENT-01", seg: "Fictional segment B", id: ["b-unknown", "Unknown"], seen: "Not recorded", alerts: 0, contact: ["b-unknown", "Unknown"] },
+  ];
+  const body = $("#dev-body");
+  function render(filter = "all", q = "") {
+    const rows = devices.filter((d) => (filter === "alerts" ? d.alerts > 0 : filter === "gap" ? d.contact[1] !== "Recent" : true) && (d.name + d.tag).toLowerCase().includes(q.toLowerCase()));
+    body.innerHTML = rows.length
+      ? rows.map((d, i) => `<tr class="${reduce ? "" : "reveal in"}" style="--i:${i}">
+          <td><label class="check"><input type="checkbox" aria-label="Select ${d.name}"></label></td>
+          <td><span class="cell-main"><span class="thumb" style="width:32px;height:32px;border-radius:10px"><i data-lucide="${d.icon}"></i></span><span>${d.name}<br><span class="mono muted" style="font-weight:400">${d.tag}</span></span></span></td>
+          <td>${d.seg}</td><td><span class="badge ${d.id[0]}">${d.id[1]}</span></td>
+          <td class="mono">${d.seen}</td><td class="num">${d.alerts ? `<span class="count">${d.alerts}</span>` : '<span class="muted">0</span>'}</td>
+          <td><span class="badge ${d.contact[0]}">${d.contact[1]}</span></td>
+          <td><a class="btn btn-ghost btn-icon btn-sm row-link" href="#" aria-label="Open ${d.name}"><i data-lucide="arrow-up-right"></i></a></td></tr>`).join("")
+      : `<tr><td colspan="8"><div class="empty"><span class="tile"><i data-lucide="search-x"></i></span><b>No devices match</b><p>No retained device matches this filter. This is not evidence that the network is complete.</p></div></td></tr>`;
+    Lumen.icons();
+  }
+  render();
+  let filter = "all";
+  $("#dev-filter").addEventListener("lumen:change", (e) => { filter = e.detail; render(filter, $("#dev-search").value); });
+  $("#dev-search").addEventListener("input", (e) => render(filter, e.target.value));
+  body.addEventListener("change", (e) => { const tr = e.target.closest("tr"); if (tr) tr.setAttribute("aria-selected", String(e.target.checked)); });
+
+  /* trend chart */
+  const values = [72, 81, 77, 95, 88, 64, 70, 92, 104, 98, 86, 117, 102, 98];
+  const labels = values.map((_, i) => { const d = new Date(Date.UTC(2026, 10, 18 + i)); return d.getUTCDate() + " " + ["Nov", "Dec"][d.getUTCMonth() - 10]; });
+  Lumen.chart($("#chart"), values, labels, { max: 120, unit: "records", label: "Retained connection records per day, last 14 days, synthetic" });
+
+  /* sidebar sub-menu */
+  $("#nav-parent").addEventListener("click", (e) => {
+    const open = e.currentTarget.getAttribute("aria-expanded") === "true";
+    e.currentTarget.setAttribute("aria-expanded", String(!open));
+    $("#nav-sub").classList.toggle("closed", open);
+  });
+
+  /* mobile drawer */
+  const side = $("#side"), scrim = $("#scrim");
+  const setDrawer = (open) => { side.classList.toggle("open", open); scrim.classList.toggle("open", open); };
+  $("#menu-btn").addEventListener("click", () => setDrawer(true));
+  scrim.addEventListener("click", () => setDrawer(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setDrawer(false); if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#side-search").focus(); } });
+
+  /* coach mark: three-step first-visit guide */
+  const coachSteps = [
+    ["Start here", "The newest alert came from the QNX lab device. Open it to see the rule witness and evidence."],
+    ["Check the map", "Topology shows which sensor watches which segment. A dashed node means no recent contact."],
+    ["Record a decision", "Attach alerts to an investigation, add notes and set a status. Lumen never closes anything for you."],
+  ];
+  const coach = $("#coach"); let step = 0;
+  function showStep() {
+    $("#coach-title").textContent = coachSteps[step][0];
+    $("#coach-text").textContent = coachSteps[step][1];
+    $$("#coach-dots i").forEach((d, i) => d.classList.toggle("on", i === step));
+    $("#coach-next").textContent = step === coachSteps.length - 1 ? "Done" : "Next";
+  }
+  setTimeout(() => { coach.hidden = false; showStep(); }, reduce ? 0 : 1600);
+  $("#coach-next").addEventListener("click", () => { if (step < coachSteps.length - 1) { step++; showStep(); } else coach.hidden = true; });
+  $("#coach-skip").addEventListener("click", () => (coach.hidden = true));
+  $("#next-step").addEventListener("click", () => { coach.hidden = true; $("#next-step").classList.remove("pulse"); Lumen.toast("Opening <b>NET-004</b>: connection volume above the approved limit.", "siren"); });
+
+  /* a new alert arrives: toast + badge, no page reload */
+  setTimeout(() => {
+    Lumen.toast('<b>1 new alert.</b> NET-002 on QNX bedside simulator. <a href="#alert-list">Review</a>', "bell");
+  }, reduce ? 3000 : 6500);
+
+  Lumen.icons();
+})();
+</script>
+</body>
+</html>
