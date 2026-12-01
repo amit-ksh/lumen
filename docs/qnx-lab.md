@@ -10,7 +10,7 @@ Nothing here claims Lumen runs on, or supports, real QNX medical devices. The hy
 
 ## Build
 
-From a Windows cmd shell (QNX SDP 8.0 Windows host tools; default `C:\Users\<user>\qnx800`, or pass the SDP root as argument):
+From a Windows cmd shell (QNX SDP 8.0 Windows host tools; default `%USERPROFILE%\qnx800`, or pass the SDP root as argument):
 
 ```
 qnx\bedside-sim\build.bat

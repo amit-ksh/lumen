@@ -1,9 +1,9 @@
 @echo off
 rem Build bedside-sim for QNX 8.0 (x86_64 and aarch64le) from a Windows cmd shell.
-rem Usage: build.bat [qnxsdp-root]     default C:\Users\<user>\qnx800
+rem Usage: build.bat [qnxsdp-root]     default %USERPROFILE%\qnx800
 setlocal
 set "SDP=%~1"
-if "%SDP%"=="" set "SDP=C:\Users\<user>\qnx800"
+if "%SDP%"=="" set "SDP=%USERPROFILE%\qnx800"
 call "%SDP%\qnxsdp-env.bat" >nul || exit /b 1
 cd /d "%~dp0"
 if not exist build mkdir build
