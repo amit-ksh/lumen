@@ -28,7 +28,6 @@ import {
   BackButton,
   endpoint,
   Facts,
-  InvestigationCaveat,
   kindLabels,
   RecordPager,
   Reference,
@@ -266,7 +265,6 @@ export function IncidentRecord({
             >
               {item.summary}
             </PageHeading>
-            <InvestigationCaveat />
             {stale && (
               <p className="form-notice" role="status">
                 A more recent human action or assignment is available. Refresh

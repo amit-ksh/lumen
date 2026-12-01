@@ -68,7 +68,7 @@ test("the tour is replayable from help, traps focus, closes on Escape", async ({
   ).toBe("1");
 });
 
-test("sidebar footer fits without scrolling at 1440x900", async ({
+test("sidebar fits without scrolling at 1440x900", async ({
   page,
 }, info) => {
   test.skip(info.project.name === "mobile", "desktop layout check");
@@ -79,8 +79,5 @@ test("sidebar footer fits without scrolling at 1440x900", async ({
     return side.scrollHeight <= side.clientHeight + 1;
   });
   expect(fits).toBe(true);
-  await expect(
-    page.getByRole("link", { name: /Design preview/ }),
-  ).toBeVisible();
   await expect(nav(page)).toBeVisible();
 });

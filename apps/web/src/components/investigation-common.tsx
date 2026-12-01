@@ -1,11 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import {
-  ArrowLeft01Icon,
-  RefreshIcon,
-  InformationCircleIcon,
-} from "@hugeicons/core-free-icons";
+import { ArrowLeft01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
 import type { Outputs } from "../lib/api/client.ts";
 import { Icon, Time } from "./ui";
 
@@ -106,21 +102,6 @@ export function RefreshButton({
       <Icon icon={RefreshIcon} size={19} />
       Refresh
     </button>
-  );
-}
-export function InvestigationCaveat() {
-  return (
-    <div className="visibility-note">
-      <Icon icon={InformationCircleIcon} size={36} />
-      <div>
-        <strong>Investigative signals · Synthetic lab</strong>
-        <p>
-          Alerts support human review. Sensor contact, capture visibility and
-          device identity are separate; these records do not establish clinical
-          condition.
-        </p>
-      </div>
-    </div>
   );
 }
 export function Status({ value }: { value: Incident["status"] }) {

@@ -16,7 +16,6 @@ import {
   PauseIcon,
   PlayIcon,
   Radar01Icon,
-  InformationCircleIcon,
 } from "@hugeicons/core-free-icons";
 import {
   ErrorPanel,
@@ -44,8 +43,6 @@ type Props = {
 };
 
 const LIVE_INTERVAL = 60_000;
-/** One-time-per-page-session flags: the entrance and count-up never replay. */
-const played = { value: false };
 
 export function Count({ value }: { value: string }) {
   return (
@@ -57,44 +54,10 @@ export function Count({ value }: { value: string }) {
 
 type Style = CSSProperties & Record<`--${string}`, string | number>;
 
-/**
- * The DOM text is always the exact final count. While `animate` is set, the
- * real text is transparent and a CSS counter overlay animates up to it. The
- * overlay only exists under `prefers-reduced-motion: no-preference`.
- */
-function MetricValue({ value, animate }: { value: string; animate: boolean }) {
-  const count = Number(value);
-  const reduced = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const previous = useRef<number | null>(null);
-  const [from, setFrom] = useState(0);
-  const [run, setRun] = useState(0);
-  const [active, setActive] = useState(
-    animate && count > 0 && count < 1000 && !reduced(),
-  );
-  // A later change counts from the old value to the new one. Text stays final.
-  useEffect(() => {
-    const before = previous.current;
-    previous.current = count;
-    if (before === null || before === count) return;
-    if (count < 1000 && before < 1000 && !reduced()) {
-      setFrom(before);
-      setRun((value) => value + 1);
-      setActive(true);
-    }
-  }, [count]);
-  useEffect(() => {
-    if (!active) return;
-    const timer = window.setTimeout(() => setActive(false), 1400);
-    return () => window.clearTimeout(timer);
-  }, [active, run]);
+/** Counts render as their exact final value; the dashboard does not animate on arrival. */
+function MetricValue({ value }: { value: string }) {
   return (
-    <strong
-      key={run}
-      className={"metric-value" + (active ? " is-counting" : "")}
-      style={{ "--mg-n": count, "--mg-from": from } as Style}
-      onAnimationEnd={() => setActive(false)}
-    >
+    <strong className="metric-value">
       <Count value={value} />
     </strong>
   );
@@ -130,7 +93,6 @@ function StatCard({
   value,
   link,
   open,
-  animate,
   step,
   hero = false,
   children,
@@ -140,7 +102,6 @@ function StatCard({
   value: string;
   link: string;
   open: () => void;
-  animate: boolean;
   step: number;
   hero?: boolean;
   children: ReactNode;
@@ -157,7 +118,7 @@ function StatCard({
         </span>
         <ArrowChip label={link} onClick={open} />
       </header>
-      <MetricValue value={value} animate={animate} />
+      <MetricValue value={value} />
       <div className="stat-foot">{children}</div>
     </section>
   );
@@ -243,9 +204,7 @@ function IdentityBars({ events }: { events: Summary["events"] }) {
         </tbody>
       </table>
       <p className="card-foot">
-        Clock skew suspected: <Count value={events.skew_suspected} />. Striped
-        columns have no retained events in that category; that is not a measure
-        of safety.
+        Clock skew suspected: <Count value={events.skew_suspected} />
       </p>
     </>
   );
@@ -578,12 +537,7 @@ export function Overview({
     }
     seen.current = new Set([...(seen.current ?? []), ...keys]);
   }, [alerts.data]);
-  const [first] = useState(() => !played.value);
   const value = summary.data;
-  useEffect(() => {
-    if (value) played.value = true;
-  }, [value]);
-  const animate = first;
   const contactGaps = value
     ? Number(value.sensors.stale_contact) +
       Number(value.sensors.unknown_contact)
@@ -612,16 +566,6 @@ export function Overview({
       >
         Follow the evidence into a human investigation.
       </PageHeading>
-      <div className="visibility-note">
-        <Icon icon={InformationCircleIcon} size={40} />
-        <div>
-          <strong>Synthetic lab · Capture coverage unverified</strong>
-          <p>
-            Sensor contact confirms received heartbeats. It does not establish
-            complete traffic visibility or device condition.
-          </p>
-        </div>
-      </div>
       {summary.isError ? (
         <ErrorPanel
           error={summary.error}
@@ -665,12 +609,11 @@ export function Overview({
             </div>
           </div>
           <div className="bento-host">
-            <div className={"bento" + (animate ? " is-entering" : "")}>
+            <div className="bento">
               <div className="overview-stats">
                 <StatCard
                   hero
                   step={0}
-                  animate={animate}
                   title="Retained alerts"
                   icon={AlertCircleIcon}
                   value={value.alerts.total}
@@ -697,7 +640,6 @@ export function Overview({
                 </StatCard>
                 <StatCard
                   step={1}
-                  animate={animate}
                   title="Human investigations"
                   icon={Briefcase01Icon}
                   value={value.incidents.total}
@@ -715,7 +657,6 @@ export function Overview({
                 </StatCard>
                 <StatCard
                   step={1}
-                  animate={animate}
                   title="Registered devices"
                   icon={ComputerIcon}
                   value={value.inventory.registered}
@@ -729,7 +670,6 @@ export function Overview({
                 </StatCard>
                 <StatCard
                   step={1}
-                  animate={animate}
                   title="Sensor contact"
                   icon={Radar01Icon}
                   value={value.sensors.recent_contact}
@@ -763,9 +703,6 @@ export function Overview({
                   {contactGaps === 1
                     ? "sensor without recent contact"
                     : "sensors without recent contact"}
-                </p>
-                <p className="gap-sub">
-                  Silence is a telemetry gap, not a safe state.
                 </p>
                 <dl className="gap-list">
                   <div>
@@ -849,10 +786,6 @@ export function Overview({
                 <header className="card-head">
                   <div>
                     <h2>Recently recorded alerts</h2>
-                    <p>
-                      Severity, evidence and identity confidence remain
-                      separate.
-                    </p>
                   </div>
                   <button
                     type="button"

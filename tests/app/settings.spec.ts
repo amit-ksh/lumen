@@ -82,6 +82,9 @@ async function fulfill(route: Route, response: APIResponse, body: unknown) {
   delete headers["content-encoding"];
   await route.fulfill({ response, headers, json: body });
 }
+async function openAccount(page: Page) {
+  await page.getByRole("button", { name: /Account: / }).click();
+}
 function workspaceLabel(page: Page) {
   return page.getByLabel("Workspace label", { exact: true });
 }
@@ -385,7 +388,9 @@ test("failed context refresh hides the old shared label without inventing a fall
 }) => {
   await signIn(page);
   await navigate(page);
+  await openAccount(page);
   await expect(workspaceLabel(page)).toBeVisible();
+  await page.keyboard.press("Escape");
   await page.route(contextUrl, (route) =>
     route.fulfill({
       status: 503,
@@ -400,6 +405,7 @@ test("failed context refresh hides the old shared label without inventing a fall
     page.getByLabel("Workspace context", { exact: true }),
   ).toContainText("Workspace label unavailable");
   await page.unroute(contextUrl);
+  await openAccount(page);
   await page
     .getByRole("button", { name: "Refresh workspace context", exact: true })
     .click();

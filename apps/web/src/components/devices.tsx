@@ -101,16 +101,6 @@ export function Devices({
       >
         Registered lab assets and their approved configuration.
       </PageHeading>
-      <div className="visibility-note">
-        <Icon icon={ComputerIcon} size={36} />
-        <div>
-          <strong>Inventory is ready for review</strong>
-          <p>
-            Review recorded observations and investigative signals in a device
-            detail. Capture coverage and device availability remain unverified.
-          </p>
-        </div>
-      </div>
       {query.data && (
         <StatStrip
           label="Devices on this page at a glance"
@@ -145,7 +135,7 @@ export function Devices({
             <h2 id="inventory-title">Registered devices</h2>
             <p>
               {query.data
-                ? `${query.data.items.length} records on this page${query.data.next_cursor ? "; more pages available" : ""}`
+                ? `${query.data.items.length} records${query.data.next_cursor ? " · more pages" : ""}`
                 : "A verified inventory page will appear here."}
             </p>
           </div>

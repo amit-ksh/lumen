@@ -482,7 +482,8 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr);
   gap: 16px;
   align-items: end;
-  padding: clamp(8px, 1.6vh, 16px) clamp(28px, 3.4vw, 52px) clamp(14px, 3vh, 26px);
+  padding: clamp(8px, 1.6vh, 16px) clamp(28px, 3.4vw, 52px)
+    clamp(14px, 3vh, 26px);
 }
 .lp-glass {
   border-radius: 22px;

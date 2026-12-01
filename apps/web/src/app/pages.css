@@ -122,53 +122,6 @@
   }
 }
 
-/* staggered first-load entrance (at most four steps) */
-@media (prefers-reduced-motion: no-preference) {
-  .main-content
-    > :is(
-      .page-heading,
-      .visibility-note,
-      .panel,
-      .bento-detail,
-      .detail-grid,
-      .activity-grid,
-      .form-notice,
-      .state-panel,
-      .skeleton-lines,
-      .back-button
-    ) {
-    animation: page-rise var(--dur-base) var(--ease-out) both;
-    animation-delay: calc(var(--rise, 0) * var(--stagger));
-  }
-  .main-content > :nth-child(2) {
-    --rise: 1;
-  }
-  .main-content > :nth-child(3) {
-    --rise: 2;
-  }
-  .main-content > :nth-child(n + 4) {
-    --rise: 3;
-  }
-  @keyframes page-rise {
-    from {
-      translate: 0 12px;
-      filter: blur(4px);
-    }
-  }
-  .sensor-card,
-  .segment-card {
-    animation: page-rise var(--dur-base) var(--ease-out) both;
-  }
-  .sensor-card:nth-child(2),
-  .segment-card:nth-child(2) {
-    animation-delay: var(--stagger);
-  }
-  .sensor-card:nth-child(n + 3),
-  .segment-card:nth-child(n + 3) {
-    animation-delay: calc(2 * var(--stagger));
-  }
-}
-
 /* WT-002: scrolling tables and the nav strip show that more is off screen */
 .table-scroll {
   background:

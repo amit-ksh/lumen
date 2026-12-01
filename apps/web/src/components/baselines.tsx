@@ -1,15 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import {
-  DocumentValidationIcon,
-  Layers01Icon,
-} from "@hugeicons/core-free-icons";
+import { DocumentValidationIcon } from "@hugeicons/core-free-icons";
 import { EmptyState } from "./ui";
 import { BaselinePanel } from "./inventory-detail";
 import { usePages, RecordPager } from "./investigation-common";
 import {
-  Icon,
   ErrorPanel,
   Loading,
   PageHeading,
@@ -35,16 +31,6 @@ export function Baselines() {
         Review immutable device/segment approvals. Current administrators can
         publish complete, reasoned snapshots.
       </PageHeading>
-      <div className="visibility-note">
-        <Icon icon={Layers01Icon} size={40} />
-        <div>
-          <strong>Configuration and observations remain separate</strong>
-          <p>
-            Approved policy does not establish device identity, capture coverage
-            or clinical condition. Changes preserve original alert evidence.
-          </p>
-        </div>
-      </div>
       <section className="panel">
         <h2>Choose inventory scope</h2>
         {devices.isPending || devices.isFetching ? (

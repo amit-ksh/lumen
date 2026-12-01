@@ -17,7 +17,6 @@ import { EventRecord } from "./events";
 import { WorkflowDialog } from "./workflow-action";
 import {
   AlertTable,
-  InvestigationCaveat,
   kindLabels,
   RecordPager,
   RefreshButton,
@@ -229,7 +228,6 @@ function InvestigationList({
           ? "Deterministic investigative signals with original evidence."
           : "Human investigation state, original membership and immutable activity."}
       </PageHeading>
-      <InvestigationCaveat />
       {mode === "alerts" && alerts.data && (
         <StatStrip
           label="Alerts on this page at a glance"
@@ -449,13 +447,10 @@ function InvestigationList({
           <ErrorPanel error={query.error} retry={() => void query.refetch()} />
         ) : (
           <>
-            <p>
+            <p className="small muted">
               {query.data.items.length}
-              {query.data.items.length === 1 ? " record" : " records"} on this
-              page
-              {query.data.next_cursor ? "; more pages available" : ""}. Live
-              pages can change as records arrive; refresh from the first page
-              for new records.
+              {query.data.items.length === 1 ? " record" : " records"}
+              {query.data.next_cursor ? " · more pages" : ""}
             </p>
             {mode === "alerts" && alerts.data && (
               <>

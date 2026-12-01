@@ -46,7 +46,8 @@ import { Devices } from "./devices";
 import { Visibility } from "./visibility";
 import { AccountSecurity, MfaChallenge, RecoveryCodesBanner } from "./mfa";
 import { SsoSignIn } from "./oidc";
-import { Icon, Loading, readableDate, useModalFocusTrap } from "./ui";
+import { Icon, Loading, useModalFocusTrap } from "./ui";
+import { formatClock } from "../lib/dates.ts";
 import { LumenLogo } from "./lumen-logo";
 import { Overview } from "./overview";
 import { Topology } from "./topology";
@@ -83,8 +84,6 @@ type Destination =
   | { view: "incidents"; deviceId?: string }
   | { view: "events"; filters?: EventFilters };
 
-const LUMEN_VERSION = process.env.NEXT_PUBLIC_LUMEN_VERSION ?? "0.0.0";
-const LUMEN_BUILD = process.env.NEXT_PUBLIC_LUMEN_BUILD || "dev";
 // Public demo video (YouTube); until it is set, the hero card scrolls to "How it works".
 const DEMO_URL = process.env.NEXT_PUBLIC_LUMEN_DEMO_URL || "";
 
@@ -595,10 +594,6 @@ function Workspace() {
           Skip to main content
         </a>
         <LumenLogo size={34} className="sidebar-logo" />
-        <div className="workspace-label">
-          <span className="status-dot" />
-          <WorkspaceLabel />
-        </div>
         <nav aria-label="Main navigation">
           {[
             { heading: "Menu", items: menu },
@@ -629,15 +624,6 @@ function Workspace() {
               </div>
             ))}
         </nav>
-        <div className="sidebar-footer">
-          <p className="build-info">
-            <span>
-              Lumen v{LUMEN_VERSION} · {LUMEN_BUILD}
-            </span>
-            <span>Synthetic lab data</span>
-            <Link href="/prototype.html">Design preview ↗</Link>
-          </p>
-        </div>
       </aside>
       <div className="workspace-body">
         <header className="topbar">
@@ -660,6 +646,7 @@ function Workspace() {
               <div className="account-name">
                 <strong>{state.user?.display_name}</strong>
                 <small>{state.user?.role}</small>
+                <WorkspaceLabel />
               </div>
               <button
                 type="button"
@@ -779,10 +766,6 @@ function Workspace() {
             )}
           </Fragment>
         </main>
-        <footer className="workspace-footer">
-          Lumen v{LUMEN_VERSION} · Build {LUMEN_BUILD} · Synthetic lab data{" "}
-          <span>Agentless · Metadata only · Investigative signals</span>
-        </footer>
       </div>
     </div>
   );
@@ -802,9 +785,6 @@ function UtcClock() {
     return () => clearInterval(timer);
   }, []);
   const iso = now.toISOString();
-  const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][
-    now.getUTCDay()
-  ];
   return (
     <time
       className="date-pill"
@@ -812,7 +792,7 @@ function UtcClock() {
       title="Coordinated Universal Time"
     >
       <Icon icon={Calendar03Icon} size={17} strokeWidth={2} />
-      {day}, {readableDate(iso.slice(0, 10))} · {iso.slice(11, 16)} UTC
+      {formatClock(now)}
     </time>
   );
 }

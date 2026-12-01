@@ -1,15 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import {
-  InformationCircleIcon,
-  UserGroupIcon,
-} from "@hugeicons/core-free-icons";
+import { UserGroupIcon } from "@hugeicons/core-free-icons";
 import { EmptyState } from "./ui";
 import { useSession } from "./session-provider";
 import {
   ErrorPanel,
-  Icon,
   Loading,
   PageHeading,
   Pagination,
@@ -141,16 +137,6 @@ function UserWorkspace() {
           )}
         </section>
         <aside className="users-side" aria-label="Workspace permissions">
-          <div className="visibility-note">
-            <Icon icon={InformationCircleIcon} size={40} />
-            <div>
-              <strong>Workspace permissions</strong>
-              <p>
-                Roles control access to Lumen records. They do not grant
-                medical-device control. Keep at least one active administrator.
-              </p>
-            </div>
-          </div>
           {list.data && (
             <section className="panel role-mix">
               <h2>Accounts on this page</h2>
@@ -170,7 +156,6 @@ function UserWorkspace() {
                 <dt>Inactive accounts</dt>
                 <dd>{list.data.items.filter((u) => !u.active).length}</dd>
               </dl>
-              <p className="small muted">Counts cover the loaded page only.</p>
             </section>
           )}
         </aside>

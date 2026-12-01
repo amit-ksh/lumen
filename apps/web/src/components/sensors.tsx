@@ -90,16 +90,6 @@ export function Sensors({ initialId }: { initialId?: string } = {}) {
       >
         Collector contact and declared capture context.
       </PageHeading>
-      <div className="visibility-note">
-        <Icon icon={Radar01Icon} size={40} />
-        <div>
-          <strong>Contact and coverage are separate signals</strong>
-          <p>
-            Heartbeat timestamps describe sensor contact. Capture coverage and
-            device availability remain unverified.
-          </p>
-        </div>
-      </div>
       {query.data && (
         <StatStrip
           label="Sensors on this page at a glance"

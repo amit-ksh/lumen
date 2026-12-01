@@ -101,11 +101,6 @@ export function SavedFilters({
         <Icon icon={Bookmark01Icon} size={36} />
         <div>
           <h2 id={heading}>Saved filters</h2>
-          <p className="small muted">
-            Private to your account for {resource}. Only applied filters are
-            saved; draft fields and results are excluded. Time bounds stay
-            fixed.
-          </p>
         </div>
       </div>
       <button

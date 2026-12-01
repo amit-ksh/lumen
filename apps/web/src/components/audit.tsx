@@ -67,22 +67,6 @@ export function Audit() {
     </p>
   );
 }
-function Caveat() {
-  return (
-    <div className="visibility-note">
-      <Icon icon={Clock01Icon} size={40} />
-      <div>
-        <strong>Local application history · Synthetic lab</strong>
-        <p>
-          Reading an entry does not verify its integrity. A local chain check
-          cannot rule out a privileged consistent rewrite without an independent
-          anchor, or verify later appends. These records do not establish
-          medical-device safety.
-        </p>
-      </div>
-    </div>
-  );
-}
 function AuditWorkspace() {
   const pages = usePages();
   const [filters, setFilters] = useState<AuditFilters>({});
@@ -118,7 +102,6 @@ function AuditWorkspace() {
         Recorded application actions, current tenant only. Newest sequence
         first.
       </PageHeading>
-      <Caveat />
       <div className="bento-columns">
         <Verification />
         <section
@@ -490,12 +473,6 @@ function AnchorStatus({
       ) : (
         <>
           <p role="status">{anchorText[data.status.state]}</p>
-          <p>
-            Anchors are signed chain heads written to a lab object-lock bucket.
-            They are recorded by an operator command; this page shows the
-            database record, and the bucket itself is checked with the
-            independent verifier command. Lab custody is not independent.
-          </p>
           <Facts
             values={[
               ["Anchors recorded", String(data.status.anchor_count)],
@@ -558,7 +535,6 @@ function AuditDetail({ id, back }: { id: string; back: () => void }) {
       >
         Original minimized metadata and chain references.
       </PageHeading>
-      <Caveat />
       {query.isPending || query.isFetching ? (
         <Loading />
       ) : query.isError ? (

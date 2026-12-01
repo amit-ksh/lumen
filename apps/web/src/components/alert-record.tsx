@@ -17,7 +17,6 @@ import {
   BackButton,
   endpoint,
   Facts,
-  InvestigationCaveat,
   kindLabels,
   RecordPager,
   Reference,
@@ -592,7 +591,6 @@ export function AlertRecord({
             >
               {item.description}
             </PageHeading>
-            <InvestigationCaveat />
             <div className="bento-detail">
               <section className="panel" aria-labelledby="alert-signal-title">
                 <div className="panel-heading">

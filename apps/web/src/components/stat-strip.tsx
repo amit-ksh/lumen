@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 export type Stat = {
   label: string;
   value: number;
-  note: string;
+  /** Kept for callers; the strip shows the label and count only. */
+  note?: string;
   hero?: boolean;
 };
 
@@ -27,7 +28,6 @@ export function StatStrip({
         >
           <span className="mini-stat-label">{stat.label}</span>
           <strong className="mini-stat-value">{stat.value}</strong>
-          <span className="mini-stat-note">{stat.note}</span>
         </div>
       ))}
     </section>

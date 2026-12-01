@@ -422,10 +422,6 @@ export function RetentionSettings({
             Edit investigation policy
           </button>
         </div>
-        <p>
-          Review individual cases in Incidents. The period begins after human
-          resolution and advances with a later case update or hold release.
-        </p>
         {policy.isFetching || policy.isPending ? (
           <Loading text="Checking the investigation policy…" />
         ) : policy.isError ? (

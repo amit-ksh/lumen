@@ -560,11 +560,6 @@ test("viewer reviews actual overview, peers, typed rule witnesses and related ca
       .locator(".metric-value"),
   ).toHaveText(String(summary.alerts.total));
   await expect(
-    page.getByText("Synthetic lab · Capture coverage unverified", {
-      exact: true,
-    }),
-  ).toBeVisible();
-  await expect(
     page
       .getByRole("navigation", { name: "Main navigation" })
       .getByRole("button", { name: "Network events", exact: true }),

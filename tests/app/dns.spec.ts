@@ -197,9 +197,6 @@ test("DNS enrichment is off by default; an administrator enables it and alert ev
     // Punycode stays literal; it is never decoded or interpreted.
     await expect(facts).toContainText("xn--e1afmkfd.test");
     await expect(facts).not.toContainText("api.corp.example.test");
-    await expect(
-      page.getByText("Investigative signals · Synthetic lab"),
-    ).toBeVisible();
     expect(await facts.locator("img, script, a, iframe").count()).toBe(0);
     await accessible(page);
 

@@ -13,7 +13,6 @@ import {
   BackButton,
   endpoint,
   Facts,
-  InvestigationCaveat,
   RecordPager,
   Reference,
   RefreshButton,
@@ -78,7 +77,6 @@ function AuthorizedEventRecord({ id, back }: { id: string; back: () => void }) {
               Original network facts and historical attribution. No packet
               payload or device-internal telemetry.
             </PageHeading>
-            <InvestigationCaveat />
             <section className="panel" aria-labelledby="event-time-title">
               <h2 id="event-time-title">Source and receive clocks</h2>
               <Facts
@@ -387,7 +385,6 @@ function AuthorizedEvents({ initialEvent, initialFilters }: EventsProps) {
         Bounded historical network metadata. Observation and server receive
         times remain separate.
       </PageHeading>
-      <InvestigationCaveat />
       {query.data && (
         <StatStrip
           label="Network events on this page at a glance"

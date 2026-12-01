@@ -1,6 +1,7 @@
 "use client";
 
 import { HugeiconsIcon, type HugeiconsProps } from "@hugeicons/react";
+import { formatTimestamp } from "../lib/dates.ts";
 import { RefreshIcon, AlertCircleIcon } from "@hugeicons/core-free-icons";
 import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -191,52 +192,29 @@ export function ActionError({ error }: { error: unknown }) {
   );
 }
 /** Displays UTC to the second; the exact API value stays in `dateTime` and the title. */
-const secondPrecision =
-  /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|\+00:?00)$/;
-const MONTHS = [
-  "Jan",
-  "Feb",
-  "Mar",
-  "Apr",
-  "May",
-  "Jun",
-  "Jul",
-  "Aug",
-  "Sep",
-  "Oct",
-  "Nov",
-  "Dec",
-];
-/** "2026-12-01" -> "1 Dec 2026"; fixed English months so server and client render alike. */
-export function readableDate(isoDate: string) {
-  const [year, month, day] = isoDate.split("-");
-  return `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`;
-}
 export function Time({ value }: { value: string | null }) {
   if (!value) return <span className="muted">Not recorded</span>;
-  const match = secondPrecision.exec(value);
   return (
     <time dateTime={value} title={value} className="timestamp">
-      {match ? readableDate(match[1]) + ", " + match[2] + " UTC" : value}
+      {formatTimestamp(value)}
     </time>
   );
 }
 export function PageHeading({
   title,
-  children,
   actions,
 }: {
-  /** Kept for callers; the clean shell shows the title and one short line only. */
+  /** Kept for callers; the clean shell shows the title only. */
   eyebrow?: string;
   title: string;
-  children: React.ReactNode;
+  /** Kept for callers; descriptive copy is not shown, so pages stay quiet. */
+  children?: React.ReactNode;
   actions?: React.ReactNode;
 }) {
   return (
     <header className="page-heading">
       <div>
         <h1 tabIndex={-1}>{title}</h1>
-        <p>{children}</p>
       </div>
       <div className="heading-actions">{actions}</div>
     </header>

@@ -427,39 +427,25 @@ function Legend() {
       <ul>
         <li>
           <span className="swatch recent" aria-hidden="true" />
-          <span>
-            Sensor with a recent heartbeat. Contact only: capture coverage is
-            unverified.
-          </span>
+          <span>Recent heartbeat</span>
         </li>
         <li>
           <span className="swatch gap" aria-hidden="true" />
-          <span>
-            Telemetry gap: no recent heartbeat. Missing contact is a visibility
-            question, not a finding about any device.
-          </span>
+          <span>Telemetry gap</span>
         </li>
         <li>
           <span className="swatch unknown" aria-hidden="true" />
-          <span>
-            Contact unknown or credential revoked: nothing is reported.
-          </span>
+          <span>Contact unknown</span>
         </li>
         <li>
           <span className="swatch badge" aria-hidden="true">
             3
           </span>
-          <span>
-            Retained alerts attributed to that node. Investigative signals, not
-            confirmed compromise.
-          </span>
+          <span>Retained alerts</span>
         </li>
         <li>
           <span className="swatch edge" aria-hidden="true" />
-          <span>
-            Sensor captures a segment; segment holds a statically mapped device.
-            Dashed: contact not confirmed.
-          </span>
+          <span>Capture link · dashed when unconfirmed</span>
         </li>
       </ul>
     </section>

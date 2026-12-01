@@ -294,3 +294,7 @@
 .chain-card > details {
   padding: 16px 22px 20px;
 }
+/* the light half of the card keeps the same inset as its dark head */
+.chain-card > .audit-check-result {
+  padding: 20px 22px 0;
+}

@@ -226,7 +226,6 @@ export function BatchRetentionSettings({
           {copy.edit}
         </button>
       </div>
-      <p>{copy.description} Each batch requires a separate approval.</p>
       {policy && (
         <Facts
           values={[

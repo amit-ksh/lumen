@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Settings01Icon, RefreshIcon } from "@hugeicons/core-free-icons";
+import { RefreshIcon } from "@hugeicons/core-free-icons";
 import { ApiFailure, type Outputs } from "../lib/api/client.ts";
 import type { SessionState } from "../lib/session.ts";
 import { useSession } from "./session-provider";
@@ -134,17 +134,6 @@ function SettingsWorkspace() {
         Review the workspace label, retention policies, and application
         boundaries.
       </PageHeading>
-      <div className="visibility-note">
-        <Icon icon={Settings01Icon} size={40} />
-        <div>
-          <strong>Presentation preferences</strong>
-          <p>
-            A label helps identify this synthetic workspace. It changes no
-            tenant authority, evidence, capture coverage or medical-device
-            behavior.
-          </p>
-        </div>
-      </div>
       <div className="bento-columns bento-masonry">
         {current.isPending || current.isFetching ? (
           <Loading text="Loading current workspace settings…" />
@@ -196,10 +185,6 @@ function SettingsWorkspace() {
                   ],
                 ]}
               />
-              <p className="small">
-                Version 0 is inherited registration data. Reading settings does
-                not create an approval.
-              </p>
             </section>
             <TenantProfilePanel />
             {state.user?.role === "admin" && <OidcProvidersPanel />}

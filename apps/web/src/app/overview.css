@@ -764,53 +764,6 @@
 
 /* motion: movement, scale and blur only when the person has no preference */
 @media (prefers-reduced-motion: no-preference) {
-  .metric-value.is-counting .exact-count {
-    color: transparent;
-  }
-  .metric-value.is-counting::after {
-    content: counter(mgc);
-    counter-reset: mgc var(--mg-count);
-    position: absolute;
-    inset: 0;
-    animation: mg-count var(--dur-count) var(--ease-emphasis) both;
-  }
-  @keyframes mg-count {
-    from {
-      --mg-count: var(--mg-from, 0);
-    }
-    to {
-      --mg-count: var(--mg-n);
-    }
-  }
-  .bento.is-entering > * {
-    animation: bento-in var(--dur-base) var(--ease-out) both;
-    animation-delay: calc(var(--step, 0) * var(--stagger));
-  }
-  @keyframes bento-in {
-    from {
-      opacity: 0;
-      translate: 0 12px;
-      filter: blur(4px);
-    }
-  }
-  .bar-fill {
-    animation: bar-grow var(--dur-grow) var(--ease-emphasis) both;
-    animation-delay: calc(300ms + var(--bar-i, 0) * var(--stagger));
-  }
-  @keyframes bar-grow {
-    from {
-      scale: 1 0;
-    }
-  }
-  .arc {
-    animation: arc-sweep var(--dur-sweep) var(--ease-emphasis) both;
-    animation-delay: calc(200ms + var(--arc-i, 0) * 150ms);
-  }
-  @keyframes arc-sweep {
-    from {
-      stroke-dasharray: 0 100;
-    }
-  }
   .row.is-new {
     animation: attention 1200ms var(--ease-out) both;
   }
@@ -871,20 +824,6 @@
     }
     to {
       translate: 100% 0;
-    }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bento.is-entering > * {
-    animation: fade-in var(--dur-fast) var(--ease-out) both;
-  }
-  .bar-fill,
-  .arc {
-    animation: fade-in var(--dur-fast) var(--ease-out) both;
-  }
-  @keyframes fade-in {
-    from {
-      opacity: 0;
     }
   }
 }

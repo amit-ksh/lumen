@@ -356,14 +356,6 @@ input::placeholder {
 .sidebar .lumen-logo {
   padding: 4px 6px;
 }
-.workspace-label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  font-size: 11px;
-  color: var(--secondary);
-  margin: 16px 12px 20px;
-}
 .status-dot {
   width: 6px;
   height: 6px;
@@ -381,11 +373,6 @@ input::placeholder {
 }
 .nav-group + .nav-group {
   margin-top: 16px;
-}
-.build-info a {
-  color: var(--color-text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
 }
 .account-name strong,
 .sign-out {
@@ -444,10 +431,6 @@ input::placeholder {
   .sidebar nav button:hover {
     background: var(--color-hover-overlay);
   }
-}
-.sidebar-footer {
-  margin-top: auto;
-  padding-top: 12px;
 }
 .sidebar-caveat {
   padding: 12px 14px;
@@ -653,15 +636,6 @@ input::placeholder {
     .go-dialog[open] {
       translate: 0 -8px;
     }
-  }
-}
-.main-content > * {
-  animation: page-in var(--dur-fast) var(--ease-out);
-}
-/* translate only: an opacity fade makes axe measure mid-fade text contrast (c009) */
-@keyframes page-in {
-  from {
-    translate: 0 6px;
   }
 }
 .page-heading {
@@ -919,14 +893,6 @@ tr:last-child td {
 .error-panel p {
   color: inherit;
 }
-.workspace-footer {
-  padding: 0 24px 4px;
-  color: var(--secondary);
-  display: flex;
-  justify-content: space-between;
-  gap: 15px;
-  font-size: 11px;
-}
 .back-link {
   margin-bottom: 16px;
   font-size: 12px;
@@ -1182,12 +1148,8 @@ dd {
     padding: 12px 16px;
     border-radius: 0;
   }
-  .nav-heading,
-  .sidebar-footer {
+  .nav-heading {
     display: none;
-  }
-  .workspace-label {
-    margin: 4px 6px 8px;
   }
   .sidebar nav {
     flex-direction: row;
@@ -1317,10 +1279,6 @@ dd {
   .summary-symbol {
     width: 60px;
     height: 60px;
-  }
-  .workspace-footer {
-    padding: 16px 20px;
-    flex-wrap: wrap;
   }
   .editor-dialog {
     padding: 23px;
@@ -1593,16 +1551,6 @@ p {
   letter-spacing: -0.035em;
   line-height: 1;
 }
-.build-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 10px;
-  margin: 8px 8px 0;
-  font-size: 11px;
-  line-height: 1.6;
-  color: var(--color-text-secondary);
-  font-variant-numeric: tabular-nums;
-}
 @media (max-width: 760px) {
   .topbar .account-controls {
     flex-wrap: wrap;
@@ -1619,9 +1567,6 @@ p {
   .sidebar nav button {
     min-height: 38px;
     padding-block: 4px;
-  }
-  .workspace-label {
-    margin-block: 8px 12px;
   }
   .nav-group + .nav-group {
     margin-top: 10px;
@@ -1712,10 +1657,6 @@ p {
   .menu-item:hover {
     background: var(--color-hover-overlay);
   }
-}
-.sidebar .workspace-label .workspace-context {
-  font-size: 12px;
-  max-width: 100%;
 }
 
 /* Clean, breathable workspace (Lumen v2). Same tokens; less chrome, more space. */
@@ -1831,4 +1772,14 @@ p {
   .date-pill {
     display: none;
   }
+}
+
+/* Workspace name lives in the account menu, not the sidebar. */
+.account-name .workspace-context {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-divider);
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  max-width: 100%;
 }
