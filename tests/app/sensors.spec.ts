@@ -200,7 +200,10 @@ async function closeResult(page: Page) {
     .getByRole("dialog")
     .getByRole("button", { name: "Close and refresh registry", exact: true })
     .click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("region", {
       name: "Sensor registration details",
@@ -576,7 +579,10 @@ for (const kind of ["register", "rename", "rotate", "revoke"] as const)
       .getByRole("dialog")
       .getByRole("button", { name: "Refresh and review", exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Editor dialogs only: the sign-in dialog may open once the session ends.
+    await expect(
+      page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+    ).toHaveCount(0);
     if (kind === "register") {
       await openSensor(page, actual);
       await change(page, "rotate");
@@ -644,7 +650,10 @@ for (const failure of [
       .getByRole("dialog")
       .getByRole("button", { name: "Refresh and review", exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Editor dialogs only: the sign-in dialog may open once the session ends.
+    await expect(
+      page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+    ).toHaveCount(0);
     expect(attempts).toBe(1);
   });
 
@@ -709,7 +718,10 @@ test("failed required reads cannot draft a sensor replacement and scope choices 
       }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(
     page.getByRole("button", { name: "Register sensor", exact: true }),
   ).toBeFocused();
@@ -821,7 +833,10 @@ for (const changeKind of ["role", "deactivate"] as const)
         exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Editor dialogs only: the sign-in dialog may open once the session ends.
+    await expect(
+      page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+    ).toHaveCount(0);
     await absentFromStorage(page, result.token);
   });
 
@@ -847,7 +862,10 @@ test("cross-tab sign-out clears masked credential delivery without later retriev
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await absentFromStorage(page, result.token);
   await other.close();
 });

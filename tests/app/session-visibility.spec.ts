@@ -3,11 +3,27 @@ import { test, expect, type Page } from "./fixture";
 type TraceWindow = Window & { visibilityTrace?: unknown[] };
 
 /** The landing keeps sign-in in a dialog: an anonymous visit shows it once the person asks. */
+/** The landing keeps every session state in the access dialog; open it without a sign-in. */
+async function openAccess(page: Page) {
+  await page
+    .getByRole("button", { name: "Open the lab", exact: true })
+    .first()
+    .click();
+}
+
 async function expectSignInForm(page: Page) {
   const field = page.getByLabel("Workspace", { exact: true });
-  const openLab = page.getByRole("button", { name: "Open the lab", exact: true });
-  await expect(field.or(openLab.first())).toBeVisible();
-  if (!(await field.isVisible())) await openLab.first().click();
+  const openLab = page.getByRole("button", {
+    name: "Open the lab",
+    exact: true,
+  });
+  await expect(field.or(openLab.first()).first()).toBeVisible();
+  const access = page.getByRole("dialog", { name: "Workspace access" });
+  await expect(async () => {
+    if (!(await access.isVisible()))
+      await openLab.first().click({ timeout: 2_000 });
+    await expect(access).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
   await expect(field).toBeVisible();
 }
 
@@ -54,6 +70,7 @@ test("a queued restore stays hidden until a remote authentication transition set
     // still block a replacement read and the sign-in/workspace views.
     await page.waitForLoadState("networkidle");
     expect(reads).toBe(1);
+    await openAccess(page);
     await expect(
       page.getByRole("heading", { name: "Checking your session", exact: true }),
     ).toBeVisible();
@@ -273,6 +290,7 @@ for (const unavailable of [false, true]) {
       await page.bringToFront();
       await page.goto("/");
       await page.waitForLoadState("networkidle");
+      await openAccess(page);
       await expect(
         page.getByRole("heading", {
           name: "Checking your session",
@@ -300,8 +318,7 @@ for (const unavailable of [false, true]) {
             exact: true,
           }),
         ).toBeVisible();
-      } else
-        await expectSignInForm(page);
+      } else await expectSignInForm(page);
       expect(reads).toBe(1);
     },
   );

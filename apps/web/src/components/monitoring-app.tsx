@@ -119,6 +119,11 @@ function SessionGate({
     setAsked(false);
     setDismissedFor(stateKey);
   };
+  // Moving to the sign-in form from inside the dialog keeps the dialog open.
+  const toSignIn = () => {
+    setAsked(true);
+    session.showSignIn();
+  };
   useEffect(() => {
     if (state.status !== "ready")
       document.title = "Lumen · Agentless visibility";
@@ -351,16 +356,13 @@ function SessionGate({
                 >
                   Check session again
                 </button>
-                <button
-                  className="button secondary"
-                  onClick={session.showSignIn}
-                >
+                <button className="button secondary" onClick={toSignIn}>
                   Sign in
                 </button>
               </div>
             </div>
           ) : state.status === "suspended" ? (
-            <SuspendedScreen />
+            <SuspendedScreen onSignIn={toSignIn} />
           ) : state.status === "mfa" ? (
             <MfaChallenge />
           ) : (
@@ -386,8 +388,7 @@ function SessionGate({
     </div>
   );
 }
-function SuspendedScreen() {
-  const { session } = useSession();
+function SuspendedScreen({ onSignIn }: { onSignIn: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus(), []);
   return (
@@ -405,7 +406,7 @@ function SuspendedScreen() {
         Suspension is an administrative state. It is not a finding about any
         device or network. Contact your lab operator to resume access.
       </p>
-      <button className="button secondary" onClick={session.showSignIn}>
+      <button className="button secondary" onClick={onSignIn}>
         Back to sign-in
       </button>
     </div>

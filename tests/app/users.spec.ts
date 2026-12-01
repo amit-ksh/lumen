@@ -397,7 +397,10 @@ for (const kind of ["create", "access", "revoke"] as const)
       .getByRole("dialog")
       .getByRole("button", { name: "Refresh and review", exact: true })
       .click();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Editor dialogs only: the sign-in dialog may open once the session ends.
+    await expect(
+      page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+    ).toHaveCount(0);
     expect(attempts).toBe(1);
   });
 
@@ -442,7 +445,10 @@ test("competing access approval rejects the stale draft and requires a fresh rev
     .getByRole("dialog")
     .getByRole("button", { name: "Refresh and review", exact: true })
     .click();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await page
     .getByRole("button", { name: "Change user access", exact: true })
     .click();
@@ -519,7 +525,10 @@ for (const kind of ["access", "revoke"] as const)
         exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Editor dialogs only: the sign-in dialog may open once the session ends.
+    await expect(
+      page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("region", { name: "Workspace user details", exact: true }),
     ).toHaveCount(0);
@@ -613,7 +622,10 @@ test("failed current account reads cannot create a replacement draft and sign-ou
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await assertNoPasswordStorage(page, password);
   await other.close();
 });

@@ -237,7 +237,10 @@ async function approve(page: Page) {
     .click();
   const result = await response;
   expect(result.status()).toBe(201);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(
     page.getByText("Status at last successful check", { exact: true }),
   ).toBeVisible();
@@ -549,7 +552,10 @@ for (const failure of ["response loss", "competing approval"] as const) {
         .getByText(/Draft source: latest published version 2/),
     ).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Editor dialogs only: the sign-in dialog may open once the session ends.
+    await expect(
+      page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+    ).toHaveCount(0);
     await expect(
       page.getByRole("button", {
         name: "Draft baseline approval",
@@ -754,7 +760,10 @@ test("failed latest reads cannot create an empty replacement and sign-out clears
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(
     page.getByText("Unsent fictional approval draft.", { exact: true }),
   ).toHaveCount(0);

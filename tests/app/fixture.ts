@@ -166,10 +166,15 @@ export async function openSignIn(page: Page) {
     .getByRole("navigation", { name: "Landing sections" })
     .locator("..")
     .getByRole("button", { name: "Open the lab", exact: true });
-  await expect(form.or(unavailable).or(openLab)).toBeVisible({
+  await expect(form.or(unavailable).or(openLab).first()).toBeVisible({
     timeout: 30_000,
   });
-  if (!(await form.or(unavailable).isVisible())) await openLab.click();
+  const access = page.getByRole("dialog", { name: "Workspace access" });
+  // The session may open the dialog itself at any moment; never click behind it.
+  await expect(async () => {
+    if (!(await access.isVisible())) await openLab.click({ timeout: 2_000 });
+    await expect(access).toBeVisible({ timeout: 1_000 });
+  }).toPass({ timeout: 30_000 });
   try {
     await expect(form.or(unavailable)).toBeVisible({ timeout: 30_000 });
   } catch (error) {

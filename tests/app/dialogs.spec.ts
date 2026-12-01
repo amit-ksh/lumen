@@ -57,7 +57,10 @@ test("dialog traps Tab, keeps the draft and restores focus on Escape", async ({
   const report = await new AxeBuilder({ page }).analyze();
   expect(report.violations.map((v) => v.id)).toEqual([]);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(opener).toBeFocused();
 });
 

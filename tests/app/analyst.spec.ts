@@ -925,7 +925,10 @@ test("cross-tab sign-out clears the current investigation and unsent draft", asy
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(page.getByText(title, { exact: true })).toHaveCount(0);
   expect(writes).toBe(0);
   expect(
@@ -1028,7 +1031,10 @@ for (const draftFormat of ["plain_text", "markdown"] as const) {
           exact: true,
         }),
       ).toBeVisible();
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      // Editor dialogs only: the sign-in dialog may open once the session ends.
+      await expect(
+        page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+      ).toHaveCount(0);
       await expect(page.getByText(title, { exact: true })).toHaveCount(0);
       if (change === "role") {
         await signIn(page, "viewer", username, password);

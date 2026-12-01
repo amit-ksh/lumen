@@ -146,7 +146,7 @@ test("a suspended tenant gets a clear screen, no workspace data and a way back",
   await expect(heading).toBeVisible();
   await expect(heading).toBeFocused();
   await expect(
-    page.getByRole("region", { name: "Workspace access" }).getByRole("alert"),
+    page.getByRole("dialog", { name: "Workspace access" }).getByRole("alert"),
   ).toContainText("not a finding about any device");
   // No workspace navigation, no signed-in data, and no device-action advice.
   await expect(
@@ -154,7 +154,7 @@ test("a suspended tenant gets a clear screen, no workspace data and a way back",
   ).toHaveCount(0);
   await expect(
     page
-      .getByRole("region", { name: "Workspace access" })
+      .getByRole("dialog", { name: "Workspace access" })
       .getByText(/disconnect|disable|remove|replace/i),
   ).toHaveCount(0);
   await accessible(page);

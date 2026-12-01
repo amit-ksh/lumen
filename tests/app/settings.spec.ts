@@ -168,7 +168,10 @@ test("settings approval persists a safe workspace label, no-op provenance and ac
   expect(await page.locator("main script").count()).toBe(0);
   await review(page, label);
   await approve(page);
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   expect(await read(page)).toEqual(saved);
   await page.reload();
   await expect(workspaceLabel(page)).toHaveText(label);
@@ -484,7 +487,10 @@ test("late reviewed settings cannot restore a draft after cross-tab sign-out", a
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(workspaceLabel(page)).toHaveCount(0);
 });
 

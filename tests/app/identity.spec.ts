@@ -198,7 +198,10 @@ async function approve(page: Page, existing = false) {
   );
   expect(result.status).toBe(201);
   const body = result.body as Mapping | Revision;
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   await expect(
     page.getByText(/Mapping approval verified at publication version/),
   ).toBeVisible();
@@ -592,7 +595,10 @@ test("capture chooser pages retain the selected scope and failed parent reads ca
       ),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   const mapping = await seedMapping(page, mappingDevice, "2001:db8::66");
   await openDevice(page, mappingDevice);
   const url = `**/api/v1/device-mappings/${mapping.id}`;
@@ -895,7 +901,10 @@ for (const change of ["role", "deactivate"] as const) {
         exact: true,
       }),
     ).toBeVisible();
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Editor dialogs only: the sign-in dialog may open once the session ends.
+    await expect(
+      page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+    ).toHaveCount(0);
     expect(attempts).toBe(0);
   });
 }
@@ -932,7 +941,10 @@ test("cross-tab sign-out removes an unsent static mapping approval", async ({
       exact: true,
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   expect(attempts).toBe(0);
   await other.close();
 });

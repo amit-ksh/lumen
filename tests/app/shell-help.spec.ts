@@ -59,7 +59,10 @@ test("the tour is replayable from help, traps focus, closes on Escape", async ({
   ).toBe(true);
   await expectAccessibleInBothThemes(page);
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toHaveCount(0);
+  // Editor dialogs only: the sign-in dialog may open once the session ends.
+  await expect(
+    page.getByRole("dialog").and(page.locator(":not(.lp-dialog)")),
+  ).toHaveCount(0);
   expect(
     await page.evaluate(() => localStorage.getItem("lumen-tour-done")),
   ).toBe("1");
